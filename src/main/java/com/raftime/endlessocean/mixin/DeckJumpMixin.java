@@ -38,7 +38,7 @@ public abstract class DeckJumpMixin extends Entity {
         // beyond the rail the sea takes over and ordinary momentum applies
         if (!h.covers(was.x, was.z) && !h.covers(was.x + 1, was.z) && !h.covers(was.x - 1, was.z) && !h.covers(was.x, was.z + 1) && !h.covers(was.x, was.z - 1)) { eo$deck = null; return; }
         Vec3 v = s.logicalPose().transformPosition(was).subtract(position());
-        if (v.horizontalDistanceSqr() > 9) return;
+        if (v.horizontalDistanceSqr() > 400) return; // a teleport, not a lag spike
         Vector3d carried = ((LivingEntityMovementExtension) self).sable$getInheritedVelocity();
         carried.x = v.x; carried.z = v.z;
     }

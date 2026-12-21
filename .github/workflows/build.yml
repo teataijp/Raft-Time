@@ -32,3 +32,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: server-logs, path: "server*.log" }
+      - name: Production NeoForge server with the built jar and the supplied mod versions
+        shell: bash
+        run: |
+          rm -rf /tmp/prod && mkdir -p /tmp/prod/mods && cp build/libs/endlessocean-neoforge-1.21.1-*.jar /tmp/prod/mods/ && cd /tmp/prod
+          for v in vmXpTRHT PsPYpoCC Uq7Y2azw k7D9pAsm fTRMVgyZ 8lywiRts; do
+            curl -sL -A raft-time-ci https://api.modrinth.com/v2/version/$v | jq -r '.files[0]|.url+" "+.hashes.sha1' > f; read u h < f
+            curl -sL -o mods/$v.jar "$u"; echo "$h  mods/$v.jar" | sha1sum -c
+          done
+          curl -sL -o inst.jar https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.267/neoforge-21.1.267-installer.jar
+          java -jar inst.jar --installServer > inst.log 2>&1; tail -1 inst.log
+          echo eula=true > eula.txt
+          printf 'online-mode=false\nlevel-type=endlessocean\\:endless_ocean\nlevel-seed=voyage\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nspawn-protection=0\n' > server.properties
+          echo '-Xmx4G -Dendlessocean.selftest=true' > user_jvm_args.txt
+          for n in 1 2; do timeout 900 ./run.sh nogui > prod$n.log 2>&1 || echo "prod $n exit $?"; grep -aE 'FAIL|DONE' prod$n.log | sed 's/^/PRODUCTION /'; done
+          grep -aE 'FATAL|Mixin apply.*fail|Exception' prod1.log prod2.log | sort | uniq -c | sort -rn | cut -c1-250 | head -20

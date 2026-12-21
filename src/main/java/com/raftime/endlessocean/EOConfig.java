@@ -60,7 +60,7 @@ public final class EOConfig {
         b.pop().push("frames");
         b.comment("Percent chance per source at 3000, 5000, 10000 and 20000 blocks from the first spawn");
         F_BARREL = curve(b, "barrel", 0.01, 0.10, 0.50, 1.0); F_CHEST = curve(b, "chest", 0.05, 0.50, 2.0, 4.0);
-        F_WRECK = curve(b, "wreck", 0.5, 5, 15, 20); F_ISLAND = curve(b, "island", 2, 15, 25, 30);
+        F_WRECK = curve(b, "wreck", 0.5, 15, 35, 40); F_ISLAND = curve(b, "island", 2, 45, 60, 65);
         b.pop().push("weapons");
         CANNON_DMG = b.defineInRange("cannonDamage", 35.0, 0, 1000); HARPOON_DMG = b.defineInRange("harpoonDamage", 15.0, 0, 1000); BALLISTA_DMG = b.defineInRange("ballistaDamage", 25.0, 0, 1000);
         CANNON_RELOAD = b.defineInRange("cannonReloadTicks", 100, 1, 1200); HARPOON_RELOAD = b.defineInRange("harpoonReloadTicks", 60, 1, 1200); BALLISTA_RELOAD = b.defineInRange("ballistaReloadTicks", 50, 1, 1200);
