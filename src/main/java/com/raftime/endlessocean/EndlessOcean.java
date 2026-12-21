@@ -22,6 +22,7 @@ public final class EndlessOcean {
         NeoForge.EVENT_BUS.register(Adventure.class);
         NeoForge.EVENT_BUS.register(RaftCommand.class);
         NeoForge.EVENT_BUS.addListener(ShipPhysics::onPhysics);
+        if (Boolean.getBoolean("endlessocean.demo")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.Demo.class);
         if (Boolean.getBoolean("endlessocean.selftest")) NeoForge.EVENT_BUS.register(SelfTest.class);
     }
 }

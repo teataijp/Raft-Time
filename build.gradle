@@ -23,10 +23,10 @@ neoForge {
     accessTransformers.from('src/main/resources/META-INF/accesstransformer.cfg')
     runs {
         configureEach { logLevel = org.slf4j.event.Level.INFO }
-        client { client() }
+        client { client(); if (System.getProperty('clienttest') != null) { systemProperty('endlessocean.clienttest', 'true'); jvmArgument('-Xmx1700m'); programArguments.addAll('--username', 'Crew1', '--quickPlayMultiplayer', 'localhost:25565', '--width', '1280', '--height', '720') } }
         // extra dev clients for multiplayer checks: ./gradlew runClient2
-        client2 { client(); gameDirectory = file('run/client2'); programArguments.addAll('--username', 'Crew2') }
-        server { server(); systemProperty("endlessocean.selftest", System.getProperty("selftest", "false")); programArgument '--nogui' }
+        client2 { client(); gameDirectory = file('run/client2'); programArguments.addAll('--username', 'Crew2'); if (System.getProperty('clienttest') != null) { systemProperty('endlessocean.clienttest', 'true'); jvmArgument('-Xmx1700m'); programArguments.addAll('--quickPlayMultiplayer', 'localhost:25565', '--width', '1280', '--height', '720') } }
+        server { server(); systemProperty("endlessocean.selftest", System.getProperty("selftest", "false")); systemProperty("endlessocean.demo", System.getProperty("demo", "false")); programArgument '--nogui' }
     }
     mods { "${mod_id}" { sourceSet sourceSets.main } }
 }
