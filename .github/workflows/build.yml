@@ -17,3 +17,18 @@ jobs:
         shell: bash -eo pipefail {0}
       - uses: actions/upload-artifact@v4
         with: { name: endlessocean-jar, path: build/libs/*.jar }
+      - name: Dedicated server self-test, then restart test
+        shell: bash
+        run: |
+          mkdir -p run && cd run
+          echo eula=true > eula.txt
+          printf 'online-mode=false\nlevel-type=endlessocean\\:endless_ocean\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nspawn-protection=0\n' > server.properties
+          cd ..
+          for n in 1 2; do
+            timeout 1100 ./gradlew runServer -Dselftest=true --console=plain > server$n.log 2>&1 || echo "server $n exit $?"
+            grep -aE 'SELFTEST' server$n.log | sed 's/^.*\[SELFTEST\]/[SELFTEST]/' || true
+          done
+          echo "==== problems"; grep -aE 'ERROR|Exception|Caused by|FATAL|Mixin apply|^\s+at com.raftime' server1.log server2.log | grep -v 'AuthlibProfile\|yggdrasil' | sort | uniq -c | sort -rn | cut -c1-330 | head -70
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: server-logs, path: "server*.log" }

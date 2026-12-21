@@ -111,8 +111,7 @@ public final class OceanRenderer {
         Pose3dc p = sub.renderPose(pt); Vector3dc rp = p.rotationPoint();
         // plot coordinates are tens of millions of blocks out, so everything is shifted next to the hull before floats are used
         Matrix4d m = new Matrix4d().translate(p.position().x() - cam.x, p.position().y() - cam.y, p.position().z() - cam.z).rotate(new Quaterniond(p.orientation())).translate(-(rp.x() - h.minX), -(rp.y() - hullBase), -(rp.z() - h.minZ)).invert();
-        Uniform u = null; if (shader.getUniform("ShipInv") instanceof Uniform q) u = q;
-        if (u != null) u.set(new Matrix4f(m));
+        shader.safeGetUniform("ShipInv").set(new Matrix4f(m));
         set("HullMap", 0, 0, h.sizeX, h.sizeZ); set("HullY", 0);
         double yaw = ShipPhysics.heading(p, sub.getLevel().getBlockState(ClientState.core).hasProperty(com.raftime.endlessocean.block.RaftCoreBlock.FACING) ? sub.getLevel().getBlockState(ClientState.core).getValue(com.raftime.endlessocean.block.RaftCoreBlock.FACING) : net.minecraft.core.Direction.SOUTH);
         Vec3 mid = Ships.toWorld(p, new Vec3(h.minX + h.sizeX / 2.0, ClientState.core.getY(), h.minZ + h.sizeZ / 2.0));

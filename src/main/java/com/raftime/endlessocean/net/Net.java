@@ -20,11 +20,11 @@ import java.util.UUID;
 
 public final class Net {
     private Net() {}
-    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> type(String n) { return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, n)); }
+    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> id(String n) { return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, n)); }
 
     /** The sea, the ship's identity and the few ship values the renderers need. */
     public record Sea(boolean active, WaveState s, UUID ship, BlockPos core, float rudder, float anchor, boolean anchorDown, float speed) implements CustomPacketPayload {
-        public static final Type<Sea> TYPE = type("sea");
+        public static final Type<Sea> TYPE = id("sea");
         public static final StreamCodec<FriendlyByteBuf, Sea> CODEC = StreamCodec.of(Sea::write, Sea::read);
         private static void write(FriendlyByteBuf b, Sea p) {
             b.writeBoolean(p.active); WaveState s = p.s;
@@ -44,20 +44,20 @@ public final class Net {
     }
 
     public record StationState(BlockPos pos, boolean on) implements CustomPacketPayload {
-        public static final Type<StationState> TYPE = type("station");
+        public static final Type<StationState> TYPE = id("station");
         public static final StreamCodec<ByteBuf, StationState> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, StationState::pos, ByteBufCodecs.BOOL, StationState::on, StationState::new);
         @Override public Type<StationState> type() { return TYPE; }
     }
 
     /** Player input while at a wheel or weapon. The server owns every consequence. */
     public record Input(boolean left, boolean right, boolean fire, boolean leave, float yaw, float pitch) implements CustomPacketPayload {
-        public static final Type<Input> TYPE = type("input");
+        public static final Type<Input> TYPE = id("input");
         public static final StreamCodec<ByteBuf, Input> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Input::left, ByteBufCodecs.BOOL, Input::right, ByteBufCodecs.BOOL, Input::fire, ByteBufCodecs.BOOL, Input::leave, ByteBufCodecs.FLOAT, Input::yaw, ByteBufCodecs.FLOAT, Input::pitch, Input::new);
         @Override public Type<Input> type() { return TYPE; }
     }
 
     public record AcceptReturn() implements CustomPacketPayload {
-        public static final Type<AcceptReturn> TYPE = type("return");
+        public static final Type<AcceptReturn> TYPE = id("return");
         public static final StreamCodec<ByteBuf, AcceptReturn> CODEC = StreamCodec.unit(new AcceptReturn());
         @Override public Type<AcceptReturn> type() { return TYPE; }
     }

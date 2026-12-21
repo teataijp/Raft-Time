@@ -71,8 +71,8 @@ public abstract class FloatingEntity extends Entity {
         }
     }
 
-    public void catchIn(BlockPos net, Vec3 local) {
-        netPos = net; netLocal = local; claimed = true; entityData.set(CAUGHT, true);
+    public void catchIn(BlockPos at, Vec3 local) {
+        netPos = at; netLocal = local; claimed = true; entityData.set(CAUGHT, true);
         level().playSound(null, getX(), getY(), getZ(), com.raftime.endlessocean.Reg.SOUND_NET.get(), net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
     }
 
