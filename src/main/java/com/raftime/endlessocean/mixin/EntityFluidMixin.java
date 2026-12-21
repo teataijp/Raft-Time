@@ -39,6 +39,8 @@ public abstract class EntityFluidMixin {
         Entity self = (Entity) (Object) this;
         double s = Ocean.of(level).surface(level, getX(), getZ(), 0), bottom = getBoundingBox().minY;
         FluidType water = NeoForgeMod.WATER_TYPE.value();
+        // air below the block sea level is a real air pocket, such as a sealed hull
+        if (s > bottom && bottom < WaveModel.WATER_BLOCK_Y && self.getFluidTypeHeight(water) <= 0) return;
         if (s <= bottom + 0.001) { setFluidTypeHeight(water, 0); return; }
         if (Ships.isDry(level, self.position(), 0)) { setFluidTypeHeight(water, 0); return; }
         setFluidTypeHeight(water, s - bottom);
@@ -49,6 +51,7 @@ public abstract class EntityFluidMixin {
         Entity self = (Entity) (Object) this;
         if (!level.isClientSide && Encounter.isExposed(self)) { forgeFluidTypeOnEyes = NeoForgeMod.WATER_TYPE.value(); return; }
         if (!eo$nearSurface()) return;
+        if (getEyeY() < WaveModel.WATER_BLOCK_Y && forgeFluidTypeOnEyes != NeoForgeMod.WATER_TYPE.value()) return;
         boolean wet = getEyeY() < Ocean.of(level).surface(level, getX(), getZ(), 0) && !Ships.isDry(level, new net.minecraft.world.phys.Vec3(getX(), getEyeY(), getZ()), 0);
         forgeFluidTypeOnEyes = wet ? NeoForgeMod.WATER_TYPE.value() : NeoForgeMod.EMPTY_TYPE.value();
     }

@@ -20,6 +20,7 @@ public abstract class CameraFluidMixin {
         if (l == null || c.getReturnValue() != FogType.NONE && c.getReturnValue() != FogType.WATER) return;
         Ocean o = Ocean.of(l);
         if (!o.appliesTo(l) || position.y < 40 || position.y > 84 || !o.isSeaColumn(l, position.x, position.z)) return;
+        if (position.y < 62 && c.getReturnValue() == FogType.NONE) return;
         float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         c.setReturnValue(position.y < o.surface(l, position.x, position.z, pt) && !Ships.isDry(l, position, pt) ? FogType.WATER : FogType.NONE);
     }
