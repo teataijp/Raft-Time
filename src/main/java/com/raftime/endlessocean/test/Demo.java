@@ -61,16 +61,16 @@ public final class Demo {
         if (t == 2150) { var w = Ocean.of(l).state.copy(); Weather.rogue(l, d, w, 11); w.rogueX += w.rogueDirX * 120; w.rogueZ += w.rogueDirZ * 120; Ocean.of(l).state = w; view = new Vec3(-24, 12, 22); say("rogue wave"); }
         if (t == 2500) { Weather.end(d, l.random); OceanLayout y = ((OceanChunkGenerator) l.getChunkSource().getGenerator()).layout(); int n = 0; for (var i : y.islandsNear(0, 0, 1400)) if (n++ < 40) say("island " + i.biome() + " " + i.site() + " " + i.x() + "," + i.z()); }
         String[] want = {"TROPICAL", "VOLCANIC", "FROZEN", "DESERT", "JUNGLE", "ROCKY"};
-        for (int k = 0; k < want.length; k++) if (t == 2600 + k * 220) { OceanLayout y = ((OceanChunkGenerator) l.getChunkSource().getGenerator()).layout(); final String q = want[k]; y.islandsNear(0, 0, 2600).stream().filter(i -> i.biome().name().equals(q)).min(Comparator.comparingDouble(i -> Math.hypot(i.x(), i.z()) + (i.site() == OceanLayout.Site.NONE ? 900 : 0))).ifPresent(i -> { fixed = new BlockPos(i.x(), 72, i.z()); view = new Vec3(i.radius() * 1.15 + 10, 26, i.radius() * 1.15 + 10); say("view " + i); }); }
-        if (t == 3920) { OceanLayout y = ((OceanChunkGenerator) l.getChunkSource().getGenerator()).layout(); y.wrecksNear(0, 0, 900).stream().filter(w -> w.hull() == OceanLayout.Hull.MERCHANT && !w.deep()).min(Comparator.comparingDouble(w -> Math.hypot(w.x(), w.z()))).ifPresent(w -> { fixed = new BlockPos(w.x(), (int) y.seabed(w.x(), w.z()) + 3, w.z()); view = new Vec3(13, 5, 13); say("wreck " + w); }); }
-        if (t == 4140) { view = new Vec3(10, 30, 10); say("wreck from above"); }
-        if (t == 4300) { fixed = null; view = new Vec3(-20, 14, 16); ring(a); }
-        if (t == 4520) view = new Vec3(-34, 26, 34);
-        if (t > 4700 && t < 6400 && t % 5 == 0 && a != null) { a.setHealth(20); Entity x = d.bossId == null ? null : l.getEntity(d.bossId); if (t % 200 == 0) say("boss " + (x == null ? "gone" : x.position() + " hp " + ((LivingEntity) x).getHealth())); }
-        if (t == 6400) { if (l.getEntity(d.bossId) instanceof LivingEntity x) x.kill(); say("killed " + d.phase); view = new Vec3(-30, 16, 30); }
-        if (t > 6900 && d.phase == AdventureData.Phase.GATE && d.gatePos.lengthSqr() > 1) { if (t < 7100) { double yaw = d.gateYaw; view = new Vec3(-Math.sin(yaw) * 26 + 8, 12, -Math.cos(yaw) * 26); } else d.speed = 9; if (t % 100 == 0) say("gate " + d.gatePos + " core " + Ships.worldCenter(l, d.corePos)); }
-        if (t == 7700) say("end " + d.phase + " credits " + d.creditsShown);
-        if (t == 7900) s.halt(false);
+        for (int k = 0; k < want.length; k++) if (t == 2600 + k * 500) { OceanLayout y = ((OceanChunkGenerator) l.getChunkSource().getGenerator()).layout(); final String q = want[k]; y.islandsNear(0, 0, 2600).stream().filter(i -> i.biome().name().equals(q)).min(Comparator.comparingDouble(i -> Math.hypot(i.x(), i.z()) + (i.site() == OceanLayout.Site.NONE ? 900 : 0))).ifPresent(i -> { fixed = new BlockPos(i.x(), 70, i.z()); view = new Vec3(i.radius() * 0.8 + 8, 24, i.radius() * 0.8 + 8); say("view " + i); }); }
+        if (t == 5700) { OceanLayout y = ((OceanChunkGenerator) l.getChunkSource().getGenerator()).layout(); y.wrecksNear(0, 0, 900).stream().filter(w -> w.hull() == OceanLayout.Hull.MERCHANT && !w.deep()).min(Comparator.comparingDouble(w -> Math.hypot(w.x(), w.z()))).ifPresent(w -> { fixed = new BlockPos(w.x(), (int) y.seabed(w.x(), w.z()) + 3, w.z()); view = new Vec3(13, 5, 13); say("wreck " + w); }); }
+        if (t == 6000) { view = new Vec3(10, 30, 10); say("wreck from above"); }
+        if (t == 6150) { fixed = null; view = new Vec3(-20, 14, 16); ring(a); }
+        if (t == 6370) view = new Vec3(-34, 26, 34);
+        if (t > 6500 && t < 8200 && t % 5 == 0 && a != null) { a.setHealth(20); Entity x = d.bossId == null ? null : l.getEntity(d.bossId); if (t % 200 == 0) say("boss " + (x == null ? "gone" : x.position() + " hp " + ((LivingEntity) x).getHealth())); }
+        if (t == 8200) { if (l.getEntity(d.bossId) instanceof LivingEntity x) x.kill(); say("killed " + d.phase); view = new Vec3(-30, 16, 30); }
+        if (t > 8700 && d.phase == AdventureData.Phase.GATE && d.gatePos.lengthSqr() > 1) { if (t < 8900) { double yaw = d.gateYaw; view = new Vec3(-Math.sin(yaw) * 26 + 8, 12, -Math.cos(yaw) * 26); } else d.speed = 9; if (t % 100 == 0) say("gate " + d.gatePos + " core " + Ships.worldCenter(l, d.corePos)); }
+        if (t == 9500) say("end " + d.phase + " credits " + d.creditsShown);
+        if (t == 9700) s.halt(false);
     }
 
     private static void build() {

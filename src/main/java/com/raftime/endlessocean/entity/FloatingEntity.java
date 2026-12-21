@@ -58,9 +58,11 @@ public abstract class FloatingEntity extends Entity {
     }
 
     private void tryCatch() {
-        SubLevel s = Ships.over(level(), position().add(0, 0.5, 0));
-        if (s == null) for (int i = 0; i < 4 && s == null; i++) s = Ships.over(level(), position().add(i < 2 ? i * 2 - 1 : 0, 0.5, i < 2 ? 0 : i * 2 - 5));
-        if (s == null) return;
+        var box = getBoundingBox().inflate(1.5);
+        for (SubLevel s : dev.ryanhcode.sable.Sable.HELPER.getAllIntersecting(level(), new dev.ryanhcode.sable.companion.math.BoundingBox3d(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ))) { tryCatch(s); if (isCaught()) return; }
+    }
+
+    private void tryCatch(SubLevel s) {
         Vec3 l = Ships.toLocal(s.logicalPose(), position().add(0, getBbHeight() / 2, 0));
         for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(l).offset(-1, -1, -1), BlockPos.containing(l).offset(1, 1, 1))) {
             if (!(level().getBlockState(p).getBlock() instanceof CollectionNetBlock) || p.getCenter().distanceTo(l) > 1.35) continue;

@@ -45,7 +45,7 @@ void main() {
         vec3 above = texture(SceneColor, clamp(uv + off, 0.002, 0.998)).rgb;
         float window = smoothstep(0.55, 0.8, view.y);
         vec3 col = mix(vec3(0.03, 0.18, 0.26) * (0.25 + day), above + 0.08 * day, 0.25 + 0.65 * window);
-        fragColor = vec4(col, 1.0);
+        fragColor = vec4(mix(col, FogColor.rgb, smoothstep(FogStart, FogEnd, dist)), 1.0);
         return;
     }
     float raw = depthAt(uv), thick = max(raw - own, 0.0);
@@ -54,7 +54,7 @@ void main() {
     if (rd < own) { ruv = uv; rd = raw; }
     thick = max(rd - own, 0.0);
     vec3 floorCol = texture(SceneColor, ruv).rgb;
-    vec3 deep = mix(vec3(0.015, 0.15, 0.24), vec3(0.03, 0.09, 0.12), Storm) * (0.12 + 0.95 * day);
+    vec3 deep = mix(vec3(0.015, 0.15, 0.24), vec3(0.05, 0.14, 0.18), Storm) * (0.16 + 0.95 * day);
     vec3 shallow = vec3(0.08, 0.42, 0.45) * (0.15 + 0.85 * day);
     vec3 absorb = exp(-thick * vec3(0.20, 0.085, 0.065) * (1.0 + Storm * 0.6));
     vec3 body = floorCol * absorb + mix(shallow, deep, clamp(thick / 14.0, 0.0, 1.0)) * (1.0 - absorb);
@@ -75,11 +75,11 @@ void main() {
     }
     float fres = 0.02 + 0.98 * pow(1.0 - max(dot(-view, n), 0.0), 5.0);
     vec3 col = mix(body, refl, clamp(fres, 0.0, 0.92));
-    float sun = pow(max(dot(r, normalize(SunDir.xyz)), 0.0), 220.0) * (1.0 - Storm);
-    col += vec3(1.0, 0.92, 0.72) * sun * 1.6 * day;
+    float sun = pow(max(dot(r, normalize(SunDir.xyz)), 0.0), 320.0) * (1.0 - Storm);
+    col += vec3(1.0, 0.92, 0.72) * sun * 1.0 * day;
 
     float f1 = fbm(w * 0.55 + vec2(Seconds * 0.12, 0.0)), f2 = fbm(w * 1.9 - vec2(0.0, Seconds * 0.2));
-    float crest = smoothstep(0.35, 1.0, vHeight * (0.22 + 0.25 * (1.0 - Storm)) + (1.0 - vNormal.y) * 2.2) * smoothstep(0.42, 0.7, f1);
+    float crest = smoothstep(0.35, 1.0, vHeight * (0.22 + 0.25 * (1.0 - Storm)) + (1.0 - vNormal.y) * 2.2) * smoothstep(0.42 - 0.12 * Storm, 0.7 - 0.1 * Storm, f1);
     float touch = (1.0 - smoothstep(0.0, 0.75, thick)) * smoothstep(0.25, 0.6, f2);
     float wake = 0.0;
     if (WakeSpeed > 0.5) {

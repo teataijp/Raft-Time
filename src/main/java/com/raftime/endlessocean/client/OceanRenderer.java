@@ -77,7 +77,7 @@ public final class OceanRenderer {
         set("Origin", (float) (ox - cam.x), (float) (WaveModel.SEA_SURFACE - cam.y), (float) (oz - cam.z));
         set("OriginMod", (float) Mth.positiveModulo(ox, 1024), (float) Mth.positiveModulo(oz, 1024));
         set("ShoreMap", (float) (shoreX * Ocean.CELL - ox), (float) (shoreZ * Ocean.CELL - oz), 1f / (SHORE * Ocean.CELL));
-        float day = Mth.clamp(Mth.cos(l.getTimeOfDay(pt) * Mth.TWO_PI) * 2 + 0.5f, 0.07f, 1f) * (1 - 0.55f * (float) s.storm);
+        float day = Mth.clamp(Mth.cos(l.getTimeOfDay(pt) * Mth.TWO_PI) * 2 + 0.5f, 0.07f, 1f) * (1 - 0.35f * (float) s.storm);
         float a = l.getSunAngle(pt); set("SunDir", -Mth.sin(a), Math.max(0.05f, Mth.cos(a)), 0.0f, day);
         Vec3 sky = l.getSkyColor(cam, pt); float[] fog = RenderSystem.getShaderFogColor();
         set("Sky", (float) sky.x, (float) sky.y, (float) sky.z); set("Horizon", fog[0], fog[1], fog[2]);

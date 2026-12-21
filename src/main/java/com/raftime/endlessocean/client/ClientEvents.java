@@ -125,7 +125,7 @@ public final class ClientEvents {
     /** The storm darkens the horizon as it builds. */
     private static void sky(ViewportEvent.ComputeFogColor e) {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || !Ocean.get(true).appliesTo(mc.level)) return;
-        float s = (float) Ocean.get(true).state.storm * 0.55f; e.setRed(e.getRed() * (1 - s)); e.setGreen(e.getGreen() * (1 - s)); e.setBlue(e.getBlue() * (1 - s * 0.85f));
+        float s = (float) Ocean.get(true).state.storm * 0.3f; e.setRed(e.getRed() * (1 - s)); e.setGreen(e.getGreen() * (1 - s)); e.setBlue(e.getBlue() * (1 - s * 0.85f));
     }
 
     private static void wake(Minecraft mc) {
