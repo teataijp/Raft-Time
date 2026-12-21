@@ -451,6 +451,8 @@ public final class Encounter {
             double off = s * Math.min(width / 2 - 4, 14 + f * 0.25), x = c.x + fx * f + fz * off, z = c.z + fz * f - fx * off;
             l.getChunk(Mth.floor(x) >> 4, Mth.floor(z) >> 4);
             if (o.cell(l, Mth.floor(x / Ocean.CELL), Mth.floor(z / Ocean.CELL)) < 0.7) return false;
+            SubLevel there = Ships.over(l, new Vec3(x, 63, z));
+            if (there != null && !there.getUniqueId().equals(AdventureData.get(l.getServer()).shipId)) return false;
         }
         return true;
     }

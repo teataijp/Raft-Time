@@ -26,7 +26,7 @@ jobs:
           cd ..
           for n in 1 2; do
             timeout 1100 ./gradlew runServer -Dselftest=true --console=plain > server$n.log 2>&1 || echo "server $n exit $?"
-            grep -aE 'SELFTEST' server$n.log | sed 's/^.*\[SELFTEST\]/[SELFTEST]/' || true
+            grep -aE 'SELFTEST|DBG' server$n.log  || true
           done
           echo "==== problems"; grep -aE 'ERROR|Exception|Caused by|FATAL|Mixin apply|^\s+at com.raftime' server1.log server2.log | grep -v 'AuthlibProfile\|yggdrasil' | sort | uniq -c | sort -rn | cut -c1-330 | head -70
       - uses: actions/upload-artifact@v4

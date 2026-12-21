@@ -21,6 +21,7 @@ public class AdventureData extends SavedData {
     public UUID shipId;
     public BlockPos corePos = BlockPos.ZERO;
     public String shipName = "";
+    public Vec3 shipAt = Vec3.ZERO;
     public final Set<UUID> participants = new HashSet<>();
     /** Counts only ticks with someone online. Every schedule uses this clock, never wall time. */
     public long activeTicks;
@@ -99,7 +100,7 @@ public class AdventureData extends SavedData {
         t.putDouble("bossHealth", bossHealth);
         putVec(t, "portal", portalPos); putVec(t, "exit", exitPos); t.putLong("ring", ringCenter.asLong());
         t.putBoolean("victory", victorySaved); t.putBoolean("credits", creditsShown);
-        putVec(t, "gate", gatePos); t.putFloat("gateYaw", gateYaw); t.putFloat("gateW", gateWidth); t.putFloat("gateH", gateHeight);
+        putVec(t, "gate", gatePos); putVec(t, "shipAt", shipAt); t.putFloat("gateYaw", gateYaw); t.putFloat("gateW", gateWidth); t.putFloat("gateH", gateHeight);
         return t;
     }
 
@@ -127,7 +128,7 @@ public class AdventureData extends SavedData {
         d.bossHealth = t.getDouble("bossHealth");
         d.portalPos = getVec(t, "portal"); d.exitPos = getVec(t, "exit"); d.ringCenter = BlockPos.of(t.getLong("ring"));
         d.victorySaved = t.getBoolean("victory"); d.creditsShown = t.getBoolean("credits");
-        d.gatePos = getVec(t, "gate"); d.gateYaw = t.getFloat("gateYaw"); d.gateWidth = t.getFloat("gateW"); d.gateHeight = t.getFloat("gateH");
+        d.gatePos = getVec(t, "gate"); d.shipAt = getVec(t, "shipAt"); d.gateYaw = t.getFloat("gateYaw"); d.gateWidth = t.getFloat("gateW"); d.gateHeight = t.getFloat("gateH");
         return d;
     }
 }

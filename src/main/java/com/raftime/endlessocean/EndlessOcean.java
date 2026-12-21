@@ -15,6 +15,7 @@ public final class EndlessOcean {
     public static final String ID = "endlessocean";
     public EndlessOcean(IEventBus bus, ModContainer mod) {
         Reg.init(bus);
+        Adventure.init();
         bus.addListener(Net::register);
         mod.registerConfig(ModConfig.Type.COMMON, EOConfig.COMMON);
         mod.registerConfig(ModConfig.Type.CLIENT, EOConfig.CLIENT);

@@ -50,6 +50,8 @@ public final class Adventure {
     private static boolean frozenByUs, ticketed;
 
     private Adventure() {}
+    /** Loads this class early: Sable reads saved loading tickets before any event reaches us. */
+    public static void init() {}
 
     public static boolean isPreset(Level l) { return l instanceof ServerLevel s && s.dimension() == Level.OVERWORLD && s.getChunkSource().getGenerator() instanceof OceanChunkGenerator; }
     public static boolean isPresetServer(MinecraftServer s) { return isPreset(s.overworld()); }
@@ -211,6 +213,7 @@ public final class Adventure {
             if (l.getGameTime() % 200 == 0) ShipDurability.refresh(l);
             board(l, d);
             rescue(l, d, ship);
+            if (l.getGameTime() % 20 == 0 && ship != null) d.shipAt = Ships.worldCenter(l, d.corePos);
             if (l.getGameTime() % 20 == 0) for (ServerPlayer p : l.players()) remember(p, d, ship);
             d.setDirty();
         }
@@ -236,7 +239,11 @@ public final class Adventure {
             PENDING_BOARD.put(id, t + 1);
             if (t < 2 || !p.isAlive()) continue;
             if (ShipSpots.toShip(p, true)) PENDING_BOARD.remove(id);
-            else { p.setDeltaMovement(Vec3.ZERO); p.fallDistance = 0; }
+            else {
+                // the ship is stored in chunks near its last position, so go there and let it load
+                if (t == 40 && d.shipAt != Vec3.ZERO) p.teleportTo(l, d.shipAt.x, d.shipAt.y + 3, d.shipAt.z, p.getYRot(), p.getXRot());
+                p.setDeltaMovement(Vec3.ZERO); p.fallDistance = 0;
+            }
         }
     }
 
