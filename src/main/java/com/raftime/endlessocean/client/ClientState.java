@@ -1,0 +1,60 @@
+package com.raftime.endlessocean.client;
+
+import com.raftime.endlessocean.net.Net;
+import com.raftime.endlessocean.ocean.*;
+import com.raftime.endlessocean.ship.Ships;
+import dev.ryanhcode.sable.sublevel.ClientSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.UUID;
+
+/** What this client knows about the voyage. Values between packets are eased, never predicted. */
+public final class ClientState {
+    private ClientState() {}
+    public static UUID ship; public static BlockPos core = BlockPos.ZERO;
+    public static float rudder, rudderOld, rudderTarget, anchor, anchorOld, anchorTarget, speed; public static boolean anchorDown;
+    public static BlockPos station; public static boolean fire;
+    private static WaveState target = new WaveState(); private static boolean wasActive;
+
+    public static void receive(Net.Sea p) {
+        Ocean o = Ocean.get(true);
+        boolean first = !o.active;
+        o.active = p.active(); target = p.s();
+        if (first) { o.state = target.copy(); }
+        ship = p.ship(); core = p.core(); rudderTarget = p.rudder(); anchorTarget = p.anchor(); anchorDown = p.anchorDown(); speed = p.speed();
+        if (o.active != wasActive) { wasActive = o.active; Minecraft.getInstance().levelRenderer.allChanged(); }
+    }
+    public static void receive(Net.StationState p) { station = p.on() ? p.pos() : null; fire = false; }
+
+    public static void reset() { ship = null; station = null; rudder = rudderOld = rudderTarget = anchor = anchorOld = anchorTarget = speed = 0; target = new WaveState(); wasActive = false; Ocean.get(true).reset(); Ships.clear(true); }
+
+    public static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null || mc.isPaused()) return;
+        rudderOld = rudder; rudder += (rudderTarget - rudder) * 0.35f; anchorOld = anchor; anchor += (anchorTarget - anchor) * 0.35f;
+        Ocean o = Ocean.get(true);
+        if (o.active) {
+            WaveState s = target.copy(), c = o.state;
+            s.waveHeight = c.waveHeight + (target.waveHeight - c.waveHeight) * 0.25; s.storm = c.storm + (target.storm - c.storm) * 0.25;
+            s.currentX = c.currentX + (target.currentX - c.currentX) * 0.25; s.currentZ = c.currentZ + (target.currentZ - c.currentZ) * 0.25;
+            o.state = s;
+            // the current carries swimmers; each client moves its own player, like every other movement
+            var p = mc.player;
+            if (p.isInWater() && !p.getAbilities().flying && !p.isPassenger() && Ships.under(p) == null && o.isSeaColumn(mc.level, p.getX(), p.getZ()))
+                p.setDeltaMovement(p.getDeltaMovement().add(s.currentX / 20 * 0.12, 0, s.currentZ / 20 * 0.12));
+        }
+        if (station != null) {
+            PacketDistributor.sendToServer(new Net.Input(mc.options.keyLeft.isDown(), mc.options.keyRight.isDown(), fire, mc.options.keyShift.isDown(), mc.player.getYRot(), mc.player.getXRot()));
+            fire = false;
+        }
+    }
+
+    public static ClientSubLevel clientShip() {
+        Minecraft mc = Minecraft.getInstance();
+        SubLevel s = mc.level == null ? null : Ships.byId(mc.level, ship);
+        return s instanceof ClientSubLevel c ? c : null;
+    }
+}

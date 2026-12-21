@@ -1,0 +1,26 @@
+package com.raftime.endlessocean.mixin;
+
+import com.raftime.endlessocean.ocean.Ocean;
+import com.raftime.endlessocean.ship.Ships;
+import net.minecraft.client.*;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FogType;
+import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** Underwater fog starts at the real wave surface. */
+@Mixin(Camera.class)
+public abstract class CameraFluidMixin {
+    @Shadow private Vec3 position;
+    @Inject(method = "getFluidInCamera", at = @At("RETURN"), cancellable = true)
+    private void eo$waves(CallbackInfoReturnable<FogType> c) {
+        Level l = Minecraft.getInstance().level;
+        if (l == null || c.getReturnValue() != FogType.NONE && c.getReturnValue() != FogType.WATER) return;
+        Ocean o = Ocean.of(l);
+        if (!o.appliesTo(l) || position.y < 40 || position.y > 84 || !o.isSeaColumn(l, position.x, position.z)) return;
+        float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        c.setReturnValue(position.y < o.surface(l, position.x, position.z, pt) && !Ships.isDry(l, position, pt) ? FogType.WATER : FogType.NONE);
+    }
+}

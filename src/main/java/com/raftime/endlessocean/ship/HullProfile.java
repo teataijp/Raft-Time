@@ -1,0 +1,101 @@
+package com.raftime.endlessocean.ship;
+
+import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
+import dev.ryanhcode.sable.sublevel.SubLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.PriorityQueue;
+
+/**
+ * Per-column summary of a ship. It answers "would the sea be inside the hull at this local point?" by finding the level
+ * at which outside water spills over the rim of each column. Rebuilt only after blocks change.
+ */
+public final class HullProfile {
+    public static final HullProfile EMPTY = new HullProfile(0, 0, 0, 0);
+    public final int minX, minZ, sizeX, sizeZ;
+    /** Lowest block bottom, highest block top and spill level in local coordinates. */
+    public final float[] bottom, top, rim;
+    public int blocks;
+    public double minY = Double.MAX_VALUE;
+
+    private HullProfile(int minX, int minZ, int sizeX, int sizeZ) {
+        this.minX = minX; this.minZ = minZ; this.sizeX = sizeX; this.sizeZ = sizeZ;
+        bottom = new float[sizeX * sizeZ]; top = new float[sizeX * sizeZ]; rim = new float[sizeX * sizeZ];
+    }
+
+    public static HullProfile build(SubLevel sub) {
+        BoundingBox3ic b = sub.getPlot().getBoundingBox();
+        if (b == null || b.maxX() < b.minX()) return EMPTY;
+        int sx = b.maxX() - b.minX() + 1, sz = b.maxZ() - b.minZ() + 1;
+        if ((long) sx * sz > 1_000_000L) return EMPTY;
+        HullProfile p = new HullProfile(b.minX(), b.minZ(), sx, sz);
+        Level level = sub.getLevel();
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int x = 0; x < sx; x++) for (int z = 0; z < sz; z++) {
+            int i = x * sz + z;
+            p.bottom[i] = Float.MAX_VALUE; p.top[i] = -Float.MAX_VALUE;
+            float wall = -Float.MAX_VALUE;
+            boolean open = false;
+            for (int y = b.minY(); y <= b.maxY(); y++) {
+                BlockState s = level.getBlockState(m.set(b.minX() + x, y, b.minZ() + z));
+                if (s.isAir()) { if (p.bottom[i] != Float.MAX_VALUE) open = true; continue; }
+                p.blocks++;
+                boolean solid = s.blocksMotion();
+                if (!solid) { if (p.bottom[i] != Float.MAX_VALUE) open = true; continue; }
+                if (p.bottom[i] == Float.MAX_VALUE) { p.bottom[i] = y; p.minY = Math.min(p.minY, y); }
+                p.top[i] = y + 1;
+                // the wall that keeps water out is the unbroken stack that starts at the hull bottom
+                if (!open) wall = y + 1;
+            }
+            p.rim[i] = wall;
+        }
+        p.spill();
+        return p;
+    }
+
+    /** Priority flood from the outside edge: every column ends up at the lowest rim water must cross to reach it. */
+    private void spill() {
+        boolean[] done = new boolean[rim.length];
+        PriorityQueue<float[]> q = new PriorityQueue<>((u, v) -> Float.compare(u[0], v[0]));
+        for (int x = 0; x < sizeX; x++) for (int z = 0; z < sizeZ; z++) {
+            int i = x * sizeZ + z;
+            if (x == 0 || z == 0 || x == sizeX - 1 || z == sizeZ - 1 || bottom[i] == Float.MAX_VALUE) { done[i] = true; q.add(new float[]{rim[i], x, z}); }
+        }
+        while (!q.isEmpty()) {
+            float[] c = q.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                int x = (int) c[1] + d.getStepX(), z = (int) c[2] + d.getStepZ();
+                if (x < 0 || z < 0 || x >= sizeX || z >= sizeZ) continue;
+                int i = x * sizeZ + z;
+                if (done[i]) continue;
+                done[i] = true;
+                rim[i] = Math.max(rim[i], c[0]);
+                q.add(new float[]{rim[i], x, z});
+            }
+        }
+    }
+
+    private int index(double lx, double lz) {
+        int x = (int) Math.floor(lx) - minX, z = (int) Math.floor(lz) - minZ;
+        return x < 0 || z < 0 || x >= sizeX || z >= sizeZ ? -1 : x * sizeZ + z;
+    }
+
+    /** True when the ship keeps the sea out of this local point, given the sea height at that spot in local terms. */
+    public boolean isDry(double lx, double ly, double lz, double localSurface) {
+        int i = index(lx, lz);
+        if (i < 0 || bottom[i] == Float.MAX_VALUE || ly < bottom[i]) return false;
+        if (localSurface <= rim[i]) return true;
+        // under a roof: a sheltered cabin stays dry unless the sea stands over the whole column
+        if (ly < top[i] - 1 && localSurface < top[i]) return true;
+        // a thin film running over an open deck does not turn it into swimming water
+        return ly >= rim[i] - 0.2 && localSurface - rim[i] < 0.9;
+    }
+
+    public boolean covers(double lx, double lz) {
+        int i = index(lx, lz);
+        return i >= 0 && bottom[i] != Float.MAX_VALUE;
+    }
+}

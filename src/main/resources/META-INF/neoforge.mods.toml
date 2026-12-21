@@ -1,0 +1,38 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved"
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "Endless Ocean"
+authors = "teataijp"
+description = '''Nine blocks of wood, one endless ocean, and something enormous underneath it.'''
+[[mixins]]
+config = "endlessocean.mixins.json"
+[[dependencies.endlessocean]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.228,)"
+[[dependencies.endlessocean]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+[[dependencies.endlessocean]]
+modId = "sable"
+type = "required"
+versionRange = "[2.0.5,)"
+ordering = "AFTER"
+[[dependencies.endlessocean]]
+modId = "cataclysm"
+type = "required"
+versionRange = "[3.33,)"
+ordering = "AFTER"
+[[dependencies.endlessocean]]
+modId = "benssharks"
+type = "required"
+versionRange = "[1.2.6,)"
+ordering = "AFTER"
+[[dependencies.endlessocean]]
+modId = "geckolib"
+type = "required"
+versionRange = "[4.7,)"

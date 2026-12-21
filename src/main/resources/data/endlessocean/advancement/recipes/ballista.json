@@ -1,0 +1,32 @@
+{
+ "parent": "minecraft:recipes/root",
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "minecraft:crossbow"
+     }
+    ]
+   }
+  },
+  "known": {
+   "trigger": "minecraft:recipe_unlocked",
+   "conditions": {
+    "recipe": "endlessocean:ballista"
+   }
+  }
+ },
+ "requirements": [
+  [
+   "has",
+   "known"
+  ]
+ ],
+ "rewards": {
+  "recipes": [
+   "endlessocean:ballista"
+  ]
+ }
+}

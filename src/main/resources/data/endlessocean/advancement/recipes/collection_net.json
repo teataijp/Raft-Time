@@ -1,0 +1,32 @@
+{
+ "parent": "minecraft:recipes/root",
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "minecraft:string"
+     }
+    ]
+   }
+  },
+  "known": {
+   "trigger": "minecraft:recipe_unlocked",
+   "conditions": {
+    "recipe": "endlessocean:collection_net"
+   }
+  }
+ },
+ "requirements": [
+  [
+   "has",
+   "known"
+  ]
+ ],
+ "rewards": {
+  "recipes": [
+   "endlessocean:collection_net"
+  ]
+ }
+}

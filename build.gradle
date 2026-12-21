@@ -1,0 +1,50 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.78'
+}
+version = mod_version
+group = 'com.raftime'
+base { archivesName = "${mod_id}-neoforge-1.21.1" }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    exclusiveContent {
+        forRepository { maven { name = 'RyanHCode'; url = 'https://maven.ryanhcode.dev/releases' } }
+        filter { includeGroup 'dev.ryanhcode.sable'; includeGroup 'dev.ryanhcode.sable-companion' }
+    }
+}
+
+neoForge {
+    version = neo_version
+    accessTransformers.from('src/main/resources/META-INF/accesstransformer.cfg')
+    runs {
+        configureEach { logLevel = org.slf4j.event.Level.INFO }
+        client { client() }
+        // extra dev clients for multiplayer checks: ./gradlew runClient2
+        client2 { client(); gameDirectory = file('run/client2'); programArguments.addAll('--username', 'Crew2') }
+        server { server(); systemProperty("endlessocean.selftest", System.getProperty("selftest", "false")); programArgument '--nogui' }
+    }
+    mods { "${mod_id}" { sourceSet sourceSets.main } }
+}
+
+dependencies {
+    // Every library here stays an external, unmodified download. Nothing is bundled in our jar.
+    implementation "maven.modrinth:sable:${sable_version}"
+    compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:${sable_companion_version}"
+    runtimeOnly "maven.modrinth:l_enders-cataclysm:${cataclysm_version}"
+    runtimeOnly "maven.modrinth:bens-sharks:${sharks_version}"
+    runtimeOnly "maven.modrinth:geckolib:${geckolib_version}"
+    runtimeOnly "maven.modrinth:lionfish-api:${lionfish_version}"
+    runtimeOnly "maven.modrinth:curios:${curios_version}"
+}
+
+processResources {
+    def p = [mod_id: mod_id, mod_version: mod_version]
+    inputs.properties p
+    filesMatching('META-INF/neoforge.mods.toml') { expand p }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 21; options.compilerArgs << '-Xmaxerrs' << '400' }

@@ -1,0 +1,173 @@
+package com.raftime.endlessocean.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.vertex.*;
+import com.mojang.math.Axis;
+import com.raftime.endlessocean.*;
+import com.raftime.endlessocean.block.*;
+import com.raftime.endlessocean.item.PaddleItem;
+import com.raftime.endlessocean.net.Net;
+import com.raftime.endlessocean.ocean.*;
+import com.raftime.endlessocean.ship.*;
+import dev.ryanhcode.sable.sublevel.*;
+import net.minecraft.client.*;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.resources.sounds.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.*;
+import net.minecraft.util.*;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.item.*;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.*;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.*;
+import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
+import net.neoforged.neoforge.client.extensions.common.*;
+import net.neoforged.neoforge.client.gui.*;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.*;
+import java.util.function.DoubleSupplier;
+
+@Mod(value = EndlessOcean.ID, dist = Dist.CLIENT)
+public final class ClientEvents {
+    public static final KeyMapping RETURN = new KeyMapping("key.endlessocean.return", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.endlessocean");
+    private static final List<Loop> LOOPS = new ArrayList<>();
+
+    public ClientEvents(IEventBus bus, ModContainer mod) {
+        mod.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        bus.addListener((RegisterKeyMappingsEvent e) -> e.register(RETURN));
+        bus.addListener((ModelEvent.RegisterAdditional e) -> { for (String s : Parts.ALL) e.register(Parts.id(s)); });
+        bus.addListener(ClientEvents::shaders); bus.addListener(ClientEvents::renderers); bus.addListener(ClientEvents::extensions);
+        NeoForge.EVENT_BUS.addListener(OceanRenderer::render);
+        NeoForge.EVENT_BUS.addListener(ClientEvents::tick); NeoForge.EVENT_BUS.addListener(ClientEvents::move); NeoForge.EVENT_BUS.addListener(ClientEvents::click); NeoForge.EVENT_BUS.addListener(ClientEvents::camera);
+        NeoForge.EVENT_BUS.addListener(ClientEvents::sound); NeoForge.EVENT_BUS.addListener(ClientEvents::sky);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { ClientState.reset(); LOOPS.clear(); });
+        if (System.getProperty("endlessocean.clienttest") != null) NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::tick);
+    }
+
+    private static void shaders(RegisterShadersEvent e) {
+        try { e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "ocean"), DefaultVertexFormat.POSITION), s -> OceanRenderer.shader = s); }
+        catch (java.io.IOException x) { throw new RuntimeException("Endless Ocean water shader failed to load", x); }
+    }
+
+    private static void renderers(EntityRenderersEvent.RegisterRenderers e) {
+        e.registerBlockEntityRenderer(Reg.CORE_BE.get(), BlockRenderers.Core::new); e.registerBlockEntityRenderer(Reg.SAIL_BE.get(), BlockRenderers.Sail::new); e.registerBlockEntityRenderer(Reg.WHEEL_BE.get(), BlockRenderers.Wheel::new);
+        e.registerBlockEntityRenderer(Reg.RUDDER_BE.get(), BlockRenderers.Rudder::new); e.registerBlockEntityRenderer(Reg.WINCH_BE.get(), BlockRenderers.Winch::new); e.registerBlockEntityRenderer(Reg.WEAPON_BE.get(), BlockRenderers.Weapon::new);
+        e.registerEntityRenderer(Reg.CONTAINER.get(), EntityRenderers2.Container::new); e.registerEntityRenderer(Reg.DEBRIS.get(), EntityRenderers2.Debris::new); e.registerEntityRenderer(Reg.HOOK.get(), EntityRenderers2.Hook::new);
+        e.registerEntityRenderer(Reg.PROJECTILE.get(), EntityRenderers2.Shot::new); e.registerEntityRenderer(Reg.RIFT.get(), EntityRenderers2.Rift::new);
+    }
+
+    private static void extensions(RegisterClientExtensionsEvent e) {
+        e.registerItem(new IClientItemExtensions() {
+            @Override public HumanoidModel.ArmPose getArmPose(LivingEntity l, InteractionHand h, ItemStack s) { return l.isUsingItem() && l.getUsedItemHand() == h ? HumanoidModel.ArmPose.CROSSBOW_CHARGE : HumanoidModel.ArmPose.ITEM; }
+            @Override public boolean applyForgeHandTransform(PoseStack ps, LocalPlayer p, HumanoidArm arm, ItemStack s, float pt, float equip, float swing) {
+                if (!p.isUsingItem() || p.getUseItem() != s) return false;
+                float t = ((p.getTicksUsingItem() + pt) % PaddleItem.STROKE) / PaddleItem.STROKE * Mth.TWO_PI; int k = arm == HumanoidArm.RIGHT ? 1 : -1;
+                // reach forward, dip, pull back, lift
+                ps.translate(k * (0.48 + 0.08 * Mth.cos(t)), -0.42 - 0.2 * Mth.sin(t), -0.78 + 0.26 * Mth.cos(t + 2.6f)); ps.mulPose(Axis.XP.rotationDegrees(-62 + 34 * Mth.cos(t + 2.6f))); ps.mulPose(Axis.ZP.rotationDegrees(k * 14)); return true;
+            }
+        }, Reg.PADDLE.get());
+        e.registerItem(new IClientItemExtensions() {
+            @Override public boolean applyForgeHandTransform(PoseStack ps, LocalPlayer p, HumanoidArm arm, ItemStack s, float pt, float equip, float swing) {
+                if (!p.isUsingItem() || p.getUseItem() != s) return false;
+                float t = ((p.getTicksUsingItem() + pt + 4) % 10) / 10, k = t < 0.6f ? t / 0.6f : 1 - (t - 0.6f) / 0.4f; int d = arm == HumanoidArm.RIGHT ? 1 : -1;
+                ps.translate(d * 0.5, -0.45 + 0.28 * k, -0.72); ps.mulPose(Axis.XP.rotationDegrees(-70 + 68 * k)); return true;
+            }
+        }, Reg.HAMMER.get());
+    }
+
+    // ------------------------------------------------------------ input
+
+    private static void tick(ClientTickEvent.Post e) {
+        Minecraft mc = Minecraft.getInstance();
+        while (RETURN.consumeClick()) if (mc.player != null) PacketDistributor.sendToServer(new Net.AcceptReturn());
+        if (mc.level == null) return;
+        if (mc.level.getGameTime() % 20 == 0) OceanRenderer.refreshEnabled();
+        ClientState.tick(); sails(mc); ambience(mc); wake(mc);
+    }
+
+    private static void sails(Minecraft mc) {
+        for (var c : allPlots(mc)) for (var h : c.getPlot().getLoadedChunks()) for (var be : h.getChunk().getBlockEntities().values()) if (be instanceof SailBlockEntity s) s.clientTick();
+    }
+    private static List<? extends SubLevel> allPlots(Minecraft mc) { var c = dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer((net.minecraft.world.level.Level) mc.level); return c == null ? List.of() : c.getAllSubLevels(); }
+
+    private static void move(MovementInputUpdateEvent e) {
+        if (ClientState.station == null) return;
+        var i = e.getInput(); i.forwardImpulse = 0; i.leftImpulse = 0; i.up = i.down = i.left = i.right = i.jumping = i.shiftKeyDown = false;
+    }
+    private static void click(InputEvent.InteractionKeyMappingTriggered e) {
+        if (ClientState.station == null) return;
+        if (e.isAttack()) ClientState.fire = true;
+        e.setSwingHand(false); e.setCanceled(true);
+    }
+
+    // ------------------------------------------------------------ view
+
+    private static void camera(ViewportEvent.ComputeCameraAngles e) {
+        Minecraft mc = Minecraft.getInstance(); double k = EOConfig.CAMERA_ROCK.get();
+        if (k <= 0 || mc.player == null || !(Ships.under(mc.player) instanceof ClientSubLevel s)) return;
+        Vec3 up = Ships.dirToWorld(s.renderPose((float) e.getPartialTick()), new Vec3(0, 1, 0));
+        double y = Math.toRadians(e.getYaw()); Vec3 f = new Vec3(-Math.sin(y), 0, Math.cos(y)), r = new Vec3(-Math.cos(y), 0, -Math.sin(y));
+        e.setRoll(e.getRoll() + (float) (Math.toDegrees(Math.asin(Mth.clamp(up.dot(r), -1, 1))) * k));
+        e.setPitch(e.getPitch() + (float) (Math.toDegrees(Math.asin(Mth.clamp(up.dot(f), -1, 1))) * k));
+    }
+    /** The storm darkens the horizon as it builds. */
+    private static void sky(ViewportEvent.ComputeFogColor e) {
+        Minecraft mc = Minecraft.getInstance(); if (mc.level == null || !Ocean.get(true).appliesTo(mc.level)) return;
+        float s = (float) Ocean.get(true).state.storm * 0.55f; e.setRed(e.getRed() * (1 - s)); e.setGreen(e.getGreen() * (1 - s)); e.setBlue(e.getBlue() * (1 - s * 0.85f));
+    }
+
+    private static void wake(Minecraft mc) {
+        ClientSubLevel s = ClientState.clientShip(); if (s == null || ClientState.speed < 2 || mc.isPaused()) return;
+        HullProfile h = Ships.profile(s); if (h.sizeX == 0) return; RandomSource r = mc.level.random;
+        for (int i = 0; i < Math.min(6, 1 + ClientState.speed / 2); i++) {
+            Vec3 w = Ships.toWorld(s.logicalPose(), new Vec3(h.minX + r.nextInt(h.sizeX) + 0.5, ClientState.core.getY() + 0.4, h.minZ + r.nextInt(h.sizeZ) + 0.5));
+            mc.level.addParticle(ParticleTypes.SPLASH, w.x + r.nextGaussian(), Ocean.get(true).surface(mc.level, w.x, w.z, 0) + 0.1, w.z + r.nextGaussian(), 0, 0.1, 0);
+        }
+    }
+
+    // ------------------------------------------------------------ sound
+
+    private static double volume(String p) {
+        if (p.startsWith("boss")) return EOConfig.V_BOSS.get(); if (p.startsWith("hook") || p.equals("reel") || p.equals("net")) return EOConfig.V_HOOK.get();
+        return switch (p) { case "ocean_ambience" -> EOConfig.V_OCEAN.get(); case "waves", "rogue_wave" -> EOConfig.V_WAVES.get(); case "storm" -> EOConfig.V_STORM.get(); case "ship_creak", "crash" -> EOConfig.V_CREAK.get();
+            case "cannon", "harpoon", "ballista", "reload" -> EOConfig.V_WEAPON.get(); default -> EOConfig.V_SAIL.get(); };
+    }
+    private static void sound(PlaySoundEvent e) {
+        if (!(e.getSound() instanceof AbstractSoundInstance a) || a instanceof Loop) return; ResourceLocation l = a.getLocation();
+        if (l.getNamespace().equals(EndlessOcean.ID)) a.volume *= (float) volume(l.getPath()); else if (l.getNamespace().equals("cataclysm") && l.getPath().contains("leviathan")) a.volume *= EOConfig.V_BOSS.get().floatValue();
+    }
+
+    private static void ambience(Minecraft mc) {
+        LOOPS.removeIf(l -> l.isStopped() || !mc.getSoundManager().isActive(l) && l.age > 40);
+        if (!Ocean.get(true).appliesTo(mc.level) || mc.player == null || !LOOPS.isEmpty()) return;
+        WaveSounds(mc);
+    }
+    private static void WaveSounds(Minecraft mc) {
+        Ocean o = Ocean.get(true);
+        DoubleSupplier near = () -> Mth.clamp(1.1 - Math.abs(mc.player.getY() - 63) / 45, 0, 1) * (mc.player.isUnderWater() ? 0.25 : 1);
+        LOOPS.add(new Loop(Reg.SOUND_OCEAN.get(), () -> 0.35 * near.getAsDouble() * EOConfig.V_OCEAN.get()));
+        LOOPS.add(new Loop(Reg.SOUND_WAVES.get(), () -> Mth.clamp(0.12 + o.state.waveHeight * 0.16, 0, 0.9) * near.getAsDouble() * EOConfig.V_WAVES.get()));
+        LOOPS.add(new Loop(Reg.SOUND_STORM.get(), () -> o.state.storm * 0.85 * EOConfig.V_STORM.get()));
+        LOOPS.add(new Loop(Reg.SOUND_CREAK.get(), () -> mc.player != null && Ships.under(mc.player) != null ? Mth.clamp(0.08 + o.state.waveHeight * 0.1 + Math.abs(ClientState.speed) * 0.018, 0, 0.7) * EOConfig.V_CREAK.get() : 0));
+        LOOPS.forEach(mc.getSoundManager()::play);
+    }
+
+    private static final class Loop extends AbstractTickableSoundInstance {
+        private final DoubleSupplier vol; int age;
+        Loop(SoundEvent s, DoubleSupplier v) { super(s, SoundSource.AMBIENT, SoundInstance.createUnseededRandom()); vol = v; looping = true; delay = 0; relative = true; attenuation = Attenuation.NONE; volume = 0.001f; }
+        @Override public boolean canStartSilent() { return true; }
+        @Override public void tick() { age++; if (Minecraft.getInstance().player == null || !Ocean.get(true).active) { stop(); return; } volume += ((float) vol.getAsDouble() - volume) * 0.05f; }
+    }
+}

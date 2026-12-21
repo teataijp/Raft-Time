@@ -1,0 +1,55 @@
+package com.raftime.endlessocean.mixin;
+
+import com.raftime.endlessocean.boss.Encounter;
+import com.raftime.endlessocean.ocean.*;
+import com.raftime.endlessocean.ship.Ships;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.fluids.FluidType;
+import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Makes water contact follow the moving surface instead of the flat block layer, on both sides alike. */
+@Mixin(Entity.class)
+public abstract class EntityFluidMixin {
+    @Shadow private Level level;
+    @Shadow private FluidType forgeFluidTypeOnEyes;
+    @Shadow public abstract AABB getBoundingBox();
+    @Shadow public abstract double getX();
+    @Shadow public abstract double getY();
+    @Shadow public abstract double getZ();
+    @Shadow public abstract double getEyeY();
+    @Shadow protected abstract void setFluidTypeHeight(FluidType t, double h);
+    @Shadow public abstract net.minecraft.core.BlockPos blockPosition();
+
+    @Unique private boolean eo$nearSurface() {
+        Ocean o = Ocean.of(level);
+        if (!o.appliesTo(level)) return false;
+        double y = getY();
+        return y > 40 && y < 84 && Math.abs(getX()) < 1.5e7 && o.isSeaColumn(level, getX(), getZ());
+    }
+
+    @Inject(method = "updateFluidHeightAndDoFluidPushing()V", at = @At("RETURN"))
+    private void eo$followWaves(CallbackInfo ci) {
+        if (!eo$nearSurface()) return;
+        Entity self = (Entity) (Object) this;
+        double s = Ocean.of(level).surface(level, getX(), getZ(), 0), bottom = getBoundingBox().minY;
+        FluidType water = NeoForgeMod.WATER_TYPE.value();
+        if (s <= bottom + 0.001) { setFluidTypeHeight(water, 0); return; }
+        if (Ships.isDry(level, self.position(), 0)) { setFluidTypeHeight(water, 0); return; }
+        setFluidTypeHeight(water, s - bottom);
+    }
+
+    @Inject(method = "updateFluidOnEyes", at = @At("RETURN"))
+    private void eo$eyes(CallbackInfo ci) {
+        Entity self = (Entity) (Object) this;
+        if (!level.isClientSide && Encounter.isExposed(self)) { forgeFluidTypeOnEyes = NeoForgeMod.WATER_TYPE.value(); return; }
+        if (!eo$nearSurface()) return;
+        boolean wet = getEyeY() < Ocean.of(level).surface(level, getX(), getZ(), 0) && !Ships.isDry(level, new net.minecraft.world.phys.Vec3(getX(), getEyeY(), getZ()), 0);
+        forgeFluidTypeOnEyes = wet ? NeoForgeMod.WATER_TYPE.value() : NeoForgeMod.EMPTY_TYPE.value();
+    }
+}
