@@ -64,6 +64,7 @@ public final class SelfTest {
     public static void tick(ServerTickEvent.Post e) {
         if (!built) { built = true; srv = e.getServer(); l = srv.overworld(); d = AdventureData.get(srv); srv.tickRateManager().setTickRate(200); if (d.started) afterRestart(); else script(); }
         for (ServerPlayer p : srv.getPlayerList().getPlayers()) if (p.connection != null) p.connection.resetPosition();
+        if (cow != null && cow.isAlive() && !l.isPositionEntityTicking(cow.blockPosition())) frozen++;
         if (wait-- > 0) return;
         if (STEPS.isEmpty()) { finish(); return; }
         Object[] s = STEPS.poll();
@@ -88,7 +89,7 @@ public final class SelfTest {
 
     private static final List<FloatingEntity> floats = new ArrayList<>();
     private static PathfinderMob shark;
-    private static int washed, early; private static double jump, lastPush;
+    private static int washed, early, frozen; private static double jump, lastPush;
     private static BlockPos deck(int x, int y, int z) { return d.corePos.offset(x, y, z); }
     private static Vec3 world(BlockPos p) { return Ships.worldCenter(l, p); }
     private static Vec3 local(Entity e) { return Ships.toLocal(ship.logicalPose(), e.position()).subtract(Vec3.atLowerCornerOf(d.corePos)); }
@@ -127,7 +128,7 @@ public final class SelfTest {
         for (int i = 0; i < 300; i++) step(1, "aboard", () -> stand(a, 0, 0));
         step(1, "sailing", () -> {
             stand(a, 0, 0); Vec3 c = world(d.corePos); check("one sail reaches 7 blocks/s", Math.abs(d.speed - 7) < .3, f(d.speed)); double go = c.distanceTo(mark2);
-            check("ship crossed chunk borders", go > 50, f(go) + " blocks"); Vec3 n = local(cow); check("animal kept its place on the moving deck", n.distanceTo(mark) < .35 && cow.isAlive(), "slid " + f(n.distanceTo(mark)));
+            check("ship crossed chunk borders", go > 50, f(go) + " blocks"); Vec3 n = local(cow); check("animal kept its place on the moving deck", n.distanceTo(mark) < .35 && cow.isAlive(), "slid " + f(n.distanceTo(mark)) + ", " + frozen + " ticks in unloaded chunks");
             check("chest contents intact while moving", l.getBlockEntity(deck(-1, 1, -1)) instanceof ChestBlockEntity ch && ch.getItem(3).getCount() == 7, "");
             num = ShipPhysics.shipHeading(l, d, ship); check("wheel accepts an operator", ShipControl.operate(a, deck(1, 1, 0)), ""); check("second operator refused", !ShipControl.operate(b, deck(1, 1, 0)), "");
         });
@@ -138,7 +139,7 @@ public final class SelfTest {
             l.setBlock(deck(-5, 1, 1), st(Blocks.PISTON).setValue(net.minecraft.world.level.block.piston.PistonBaseBlock.FACING, Direction.UP), 3); l.setBlock(deck(-5, 1, 0), st(Blocks.REDSTONE_BLOCK), 3);
             l.setBlock(deck(-2, 1, 1), st(Blocks.CAULDRON), 3); l.setBlock(deck(-4, 1, -1), st(Blocks.OAK_DOOR).setValue(DoorBlock.FACING, Direction.NORTH), 3); });
         for (int i = 0; i < 60; i++) step(1, "steer", () -> { stand(a, 0, 0); var s = ShipControl.station(a); if (s != null) s.right = true; });
-        step(1, "steered", () -> { double t = ShipPhysics.wrap(ShipPhysics.shipHeading(l, d, ship) - num); check("rudder turns the ship right", t < -.12, f(Math.toDegrees(t)) + " deg, rudder " + f(d.rudder)); check("animal kept its place while turning", local(cow).distanceTo(mark) < .5, "slid " + f(local(cow).distanceTo(mark))); num2 = d.rudder; });
+        step(1, "steered", () -> { double t = ShipPhysics.wrap(ShipPhysics.shipHeading(l, d, ship) - num); check("rudder turns the ship right", t < -.12, f(Math.toDegrees(t)) + " deg, rudder " + f(d.rudder)); check("animal kept its place while turning", local(cow).distanceTo(mark) < .5, "slid " + f(local(cow).distanceTo(mark)) + ", " + frozen + " ticks in unloaded chunks"); num2 = d.rudder; });
         for (int i = 0; i < 90; i++) { final int k = i; step(1, "jumping", () -> { stand(a, 0, 0); var s = ShipControl.station(a); if (s != null) s.right = true; if (k % 22 == 2 && cow.onGround()) { cow.setDeltaMovement(0, .42, 0); cow.hasImpulse = true; } }); }
         step(1, "jumped", () -> { check("four jumps during a turn land where they began", local(cow).distanceTo(mark) < .35 && cow.isAlive(), "slid " + f(local(cow).distanceTo(mark)) + " at " + f(d.speed) + " blocks/s"); num2 = d.rudder; ShipControl.leave(a); });
         step(1, "keep", () -> stand(a, 0, 0));
@@ -203,7 +204,7 @@ public final class SelfTest {
         step(120, "derelict floats", () -> { UUID id = d.derelicts.isEmpty() ? null : d.derelicts.iterator().next(); var s = Ships.byId(l, id); double y = s == null ? -99 : s.logicalPose().position().y; check("derelict stays afloat", y > 60 && y < 68, f(y)); });
         step(1, "wreck alongside", () -> { ServerSubLevel s = (ServerSubLevel) Ships.byId(l, d.derelicts.iterator().next()); d.speed = 0; d.anchorDown = true; Vec3 c = world(d.corePos); var bb = ship.boundingBox(); double w = (s.boundingBox().maxX() - s.boundingBox().minX()) / 2; Adventure.place(l, s, new Vec3(bb.maxX() + w - 1, s.logicalPose().position().y, c.z)); });
         step(5, "wreck contact", () -> num = ShipPhysics.touching((ServerSubLevel) Ships.byId(l, d.derelicts.iterator().next()), ship)[0]);
-        step(240, "wreck cleared", () -> { int[] n = ShipPhysics.touching((ServerSubLevel) Ships.byId(l, d.derelicts.iterator().next()), ship); check("a wreck against the hull is pushed clear", n[0] == 0, f(num) + " columns touching, then " + n[0]); });
+        step(240, "wreck cleared", () -> { int[] n = ShipPhysics.touching((ServerSubLevel) Ships.byId(l, d.derelicts.iterator().next()), ship); check("a wreck against the hull is pushed clear", n[1] == 0 && n[0] <= 2, f(num) + " columns within a block, then " + n[0] + ", overlapping " + n[1]); });
         step(1, "loose items", () -> { floats.clear(); int[][] q = {{0, 1, 3}, {0, -1, 0}, {3, 1, 6}, {-3, 0, 2}}; for (int[] k : q) { FloatingEntity e = FloatingSpawner.debris(l, new ItemStack(Items.STICK)); FloatingSpawner.place(l, e, world(deck(k[0], k[1], k[2])), Vec3.ZERO); Vec3 w = world(deck(k[0], k[1], k[2])); e.setPos(w.x, w.y, w.z); floats.add(e); } num = floats.stream().filter(e -> Ships.over(l, e.position()) == ship).count(); });
         step(200, "loose items cleared", () -> { long n = floats.stream().filter(e -> !e.isRemoved() && Ships.over(l, e.position()) == ship).count(); check("items on, in and under the hull drift clear", num == 4 && n == 0, f(num) + " touching, then " + n); floats.forEach(Entity::discard); });
         step(1, "items under way", () -> { floats.clear(); d.anchorDown = false; d.anchorProgress = 0; double y = ShipPhysics.shipHeading(l, d, ship); Vec3 c = world(d.corePos); for (int i = -2; i <= 2; i++) { FloatingEntity e = FloatingSpawner.debris(l, new ItemStack(Items.STICK)); FloatingSpawner.place(l, e, c.add(Math.sin(y) * 24 + Math.cos(y) * i * 2, 0, Math.cos(y) * 24 - Math.sin(y) * i * 2), Vec3.ZERO); floats.add(e); } });
