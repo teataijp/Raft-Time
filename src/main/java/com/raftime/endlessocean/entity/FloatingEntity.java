@@ -129,12 +129,13 @@ public abstract class FloatingEntity extends Entity {
         var bb = s.boundingBox();
         if (getX() < bb.minX() - 3 || getX() > bb.maxX() + 3 || getZ() < bb.minZ() - 3 || getZ() > bb.maxZ() + 3) return null;
         Vec3 at = Ships.toLocal(s.logicalPose(), position().add(0, getBbHeight() / 2, 0));
+        var h = Ships.profile(s);
         BlockPos best = null; double bd = GATHER * GATHER;
         for (BlockPos p : ShipStructure.NETS) {
             double dx = p.getX() + 0.5 - at.x, dz = p.getZ() + 0.5 - at.z, d = dx * dx + dz * dz;
             if (d < bd && Math.abs(p.getY() + 0.5 - at.y) < HEIGHT
                     // the list is refreshed at the end of the tick, so a net broken just now may still be in it
-                    && l.getBlockState(p).getBlock() instanceof CollectionNetBlock && slot(l, p) >= 0) { bd = d; best = p; }
+                    && l.getBlockState(p).getBlock() instanceof CollectionNetBlock && slot(l, p) >= 0 && clearWay(h, at, p)) { bd = d; best = p; }
         }
         if (best == null) return null;
         Vec3 c = best.getCenter(), way = c.subtract(at);
@@ -145,6 +146,13 @@ public abstract class FloatingEntity extends Entity {
         Ocean o = Ocean.of(l);
         double sea = o.appliesTo(l) ? o.surface(l, getX(), getZ(), 0) - draft() : getY();
         return new Vec3(ship.x * 0.8 + pull.x, Math.max(-0.4, Math.min(0.4, (sea - getY()) * 0.35)), ship.z * 0.8 + pull.z);
+    }
+
+    /** A net only draws in what it can reach over open water. Pulled at through the hull, a find would be pinned to the ship instead. */
+    private boolean clearWay(com.raftime.endlessocean.ship.HullProfile h, Vec3 at, BlockPos net) {
+        double x = net.getX() + 0.5 - at.x, z = net.getZ() + 0.5 - at.z;
+        for (int i = 0; i < 8; i++) if (h.covers(at.x + x * i / 8, at.z + z * i / 8)) return false;
+        return true;
     }
 
     /** First free slot of a net for this object, or -1. Containers use slot 0, loose finds 1 to 4. */
