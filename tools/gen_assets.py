@@ -94,7 +94,7 @@ for (x,y) in ((7,14.4),(7,-1.4),(14.4,7),(-1.4,7)): rim.append(b(x if x!=7 else 
 M['part/wheel_rim']=rim
 M['block/rudder']=[b(6,1,13,10,3,16,'iron'),b(6,12,13,10,14,16,'iron'),b(7,-6,13.4,9,16,15,'iron_dark')]
 M['part/rudder_blade']=[b(7.1,-16,2,8.9,6,13,'wood'),b(7.2,6,8,8.8,16,13,'wood'),b(6.7,-13,1.5,9.3,-11,13.2,'iron'),b(6.7,2,1.5,9.3,4,13.2,'iron'),b(7.3,-16,-1,8.7,-4,2,'wood_dark')]
-M['block/anchor']=[b(1,0,2,15,2,13,'wood_dark'),b(2,2,5,4,11,10,'wood'),b(12,2,5,14,11,10,'wood'),b(6,11,10,10,13,20,'iron_dark'),b(7,12,18,9,15,21,'iron'),b(14,6,6,17,8,8,'iron')]
+M['block/anchor']=[b(1,0,2,15,2,13,'wood_dark'),b(2,2,5,4,12,11.5,'wood'),b(12,2,5,14,12,11.5,'wood'),b(1.8,11.2,9.8,14.2,13.2,11.8,'wood'),b(6,11,10,10,13,20,'iron_dark'),b(7,12,18,9,15,21,'iron'),b(14,6,6,17,8,8,'iron')]
 M['part/anchor_drum']=[b(4,5.5,5,12,10.5,10,'rope'),b(4,6,4.5,12,10,10.5,'rope'),b(3.8,7.2,6.5,12.2,8.8,8.1,'iron')]
 M['part/anchor_iron']=[b(7,2,7,9,15,9,'iron_dark'),b(4.5,12,7.2,11.5,13.4,8.8,'iron_dark'),b(6.4,15,7.4,9.6,16.4,8.6,'iron'),b(2.5,1,7,13.5,3,9,'iron_dark'),b(1.5,2,7,3.5,6,9,'iron_dark',R_('z',22.5,(2.5,2,8))),b(12.5,2,7,14.5,6,9,'iron_dark',R_('z',-22.5,(13.5,2,8)))]
 M['block/collection_net']=[b(0,0,7.9,16,16,8.1,'net'),b(0,0,7.2,1.4,16,8.8,'wood_dark'),b(14.6,0,7.2,16,16,8.8,'wood_dark'),b(0,14.6,7.2,16,16,8.8,'rope'),b(0,0,7.2,16,1.2,8.8,'rope')]
@@ -116,7 +116,7 @@ M['part/bolt_shaft']=[b(7.5,7.5,-5,8.5,8.5,14,'wood_light'),b(7.1,7.1,13,8.9,8.9
 # hand tools
 # what is left in the hand while the hook is out: a few turns of rope round the fist and a loose tail
 M['item/hook_cast']=[b(6.4,3,6.4,9.6,5,9.6,'rope'),b(6.2,5.2,6.2,9.8,7,9.8,'rope'),b(7.2,7,7.2,8.8,11,8.8,'rope'),b(7.3,-4,7.3,8.7,3,8.7,'rope')]
-def tool(head): return [b(7.2,-4,7.2,8.8,8,8.8,'wood'),b(6.6,-3,6.6,9.4,0,9.4,'rope')]+[((x0,y0+9,z0),(x1,y1+9,z1),t,r) for ((x0,y0,z0),(x1,y1,z1),t,r) in head]
+def tool(head): return [b(7.2,-4,7.2,8.8,11,8.8,'wood'),b(6.6,-3,6.6,9.4,0,9.4,'rope')]+[((x0,y0+9,z0),(x1,y1+9,z1),t,r) for ((x0,y0,z0),(x1,y1,z1),t,r) in head]
 M['item/wooden_hook']=tool(hook('wood_dark')); M['item/iron_hook']=tool(hook('iron')); M['item/diamond_hook']=tool(hook('diamond'))
 # blade up: a T grip at the bottom, the hand low on the shaft, a tapered blade at the far end
 M['item/paddle']=[b(7.2,-11,7.2,8.8,17,8.8,'wood'),b(5.4,-12.5,7,10.6,-10.5,9,'wood_dark'),b(6.8,2,6.8,9.2,5,9.2,'rope'),b(6.8,14.5,6.9,9.2,16.5,9.1,'rope'),b(6.4,16.5,7.4,9.6,18.5,8.6,'wood_light'),b(5.4,18.5,7.5,10.6,28,8.5,'wood_light'),b(6.3,28,7.5,9.7,29.5,8.5,'wood_light'),b(7.6,18,7.2,8.4,27,8.8,'wood')]
@@ -132,13 +132,16 @@ M['item/harpoon']=M['part/harpoon_shaft']; M['item/reinforced_harpoon']=[(a,c,'i
 M['item/bolt']=M['part/bolt_shaft']; M['item/piercing_bolt']=[(a,c,'iron_dark' if t=='wood_light' else 'diamond' if t=='iron' else t,r) for a,c,t,r in M['part/bolt_shaft']]; M['item/explosive_bolt']=M['part/bolt_shaft']+[b(6.4,6.4,8,9.6,9.6,12,'band')]
 
 DISP_TOOL={'thirdperson_righthand':{'rotation':[0,-90,0],'translation':[0,5,1],'scale':[.8]*3},'thirdperson_lefthand':{'rotation':[0,90,0],'translation':[0,5,1],'scale':[.8]*3},'firstperson_righthand':{'rotation':[0,-90,12],'translation':[1,4,0],'scale':[.7]*3},'firstperson_lefthand':{'rotation':[0,90,-12],'translation':[1,4,0],'scale':[.7]*3},'gui':{'rotation':[25,-35,-40],'translation':[0,-1,0],'scale':[.62]*3},'ground':{'translation':[0,2,0],'scale':[.5]*3},'fixed':{'rotation':[0,180,0],'scale':[.7]*3}}
-DISP_ROD=json.loads(json.dumps(DISP_TOOL)); DISP_ROD['gui']={'rotation':[20,55,0],'translation':[-1,0,0],'scale':[.6]*3}
+DISP_ROD=json.loads(json.dumps(DISP_TOOL)); DISP_ROD['gui']={'rotation':[20,55,0],'translation':[0,0,0],'scale':[.6]*3}
 DISP_BALL=json.loads(json.dumps(DISP_TOOL)); DISP_BALL['gui']={'rotation':[25,35,0],'scale':[1.5]*3}
+# these two are bigger than a ball and would spill over the edge of an inventory slot
+DISP_COIL=json.loads(json.dumps(DISP_BALL)); DISP_COIL['gui']={'rotation':[25,35,0],'translation':[0,.6,0],'scale':[1.2]*3}
+DISP_PILE=json.loads(json.dumps(DISP_BALL)); DISP_PILE['gui']={'rotation':[25,35,0],'translation':[-1.5,3.2,0],'scale':[1.2]*3}
 def mirror(d):
     for h in ('thirdperson','firstperson'):
         r=json.loads(json.dumps(d[h+'_righthand'])); r['rotation'][1]*=-1; r['rotation'][2]*=-1; d[h+'_lefthand']=r
     return d
-FLAT={'gui':{'rotation':[0,0,-45],'scale':[.56]*3},'ground':{'rotation':[90,0,0],'translation':[0,1,0],'scale':[.5]*3},'fixed':{'rotation':[0,180,45],'scale':[.52]*3}}
+FLAT={'gui':{'rotation':[0,0,-45],'scale':[.48]*3},'ground':{'rotation':[90,0,0],'translation':[0,1,0],'scale':[.5]*3},'fixed':{'rotation':[0,180,45],'scale':[.52]*3}}
 # carried with the blade up and forward; while paddling the same model is turned over so the blade meets the water
 DISP_PADDLE=mirror({'thirdperson_righthand':{'rotation':[50,0,0],'translation':[0,3,1],'scale':[.85]*3},'firstperson_righthand':{'rotation':[-8,22,-10],'translation':[1.5,1,-1],'scale':[.62]*3},**FLAT})
 DISP_PADDLING=mirror({'thirdperson_righthand':{'rotation':[-131,0,0],'translation':[0,2,-1],'scale':[.85]*3},'firstperson_righthand':{'rotation':[180,0,0],'translation':[0,0,0],'scale':[.5]*3},**FLAT})
@@ -213,7 +216,7 @@ def model(name,boxes,display=None,particle=None):
 for n,x in M.items():
     d=None
     if n.startswith('item/'):
-        k=n[5:]; d=DISP_PADDLE if k=='paddle' else DISP_PADDLING if k=='paddle_in_use' else DISP_ROD if 'harpoon' in k or 'bolt' in k else DISP_BALL if 'round' in k or 'ball' in k or k=='rope' else DISP_TOOL
+        k=n[5:]; d=DISP_PADDLE if k=='paddle' else DISP_PADDLING if k=='paddle_in_use' else DISP_ROD if 'harpoon' in k or 'bolt' in k else DISP_COIL if k=='rope' else DISP_PILE if k=='scatter_round' else DISP_BALL if 'round' in k or 'ball' in k else DISP_TOOL
     model(n,x,d)
 f=f'{A}models/item/paddle.json'; p=json.load(open(f)); p['gui_light']='front'; p['overrides']=[{'predicate':{'endlessocean:paddling':1},'model':'endlessocean:item/paddle_in_use'}]; w(f,p)
 for h in ('wooden_hook','iron_hook','diamond_hook'): f=f'{A}models/item/{h}.json'; p=json.load(open(f)); p['overrides']=[{'predicate':{'endlessocean:cast':1},'model':'endlessocean:item/hook_cast'}]; w(f,p)
@@ -238,9 +241,9 @@ def merge(n,parts,scale,shift=(0,0,0)):
     c=[(q0,q1,x,r) for q0,q1,x,r in el if all(-16<=v<=32 for v in q0+q1)]
     d={'gui':{'rotation':[28,215,0],'translation':list(shift),'scale':[scale]*3},'ground':{'translation':[0,3,0],'scale':[.3]*3},'fixed':{'scale':[.5]*3},'thirdperson_righthand':{'rotation':[75,45,0],'translation':[0,2.5,0],'scale':[.35]*3},'firstperson_righthand':{'rotation':[0,45,0],'scale':[.35]*3},'firstperson_lefthand':{'rotation':[0,225,0],'scale':[.35]*3}}
     model('item/'+n,c,d)
-merge('ship_wheel',[('block/ship_wheel',(0,-3,0)),('part/wheel_rim',(0,5.5,-4.5))],.52,(0,-1,0)); merge('rudder',[('block/rudder',(0,4,0)),('part/rudder_blade',(0,4,0))],.5,(0,1,0))
+merge('ship_wheel',[('block/ship_wheel',(0,-3,0)),('part/wheel_rim',(0,5.5,-4.5))],.52,(0,-1,0)); merge('rudder',[('block/rudder',(0,4,0)),('part/rudder_blade',(0,4,0))],.44,(0,1.7,0))
 merge('anchor',[('part/anchor_iron',(0,0,0))],.8); merge('cannon',[('block/cannon',(0,0,-4)),('part/cannon_barrel',(0,2,-4))],.5); merge('harpoon_launcher',[('block/harpoon_launcher',(0,0,0)),('part/harpoon_arm',(0,2,-2))],.55); merge('ballista',[('block/ballista',(0,0,0)),('part/ballista_bow',(0,2,-2))],.5)
-M['sailcloth']=[b(-4,2,8,20,18,8.6,'cloth'),b(-6,18,7,22,20.5,9.6,'wood'),b(6.6,-10,7,9.4,24,9.6,'wood_dark'),b(5,8,7.8,11,14,8.8,'band')]; merge('sail',[('sailcloth',(0,0,0))],.48,(0,-1,0))
+M['sailcloth']=[b(-4,2,8,20,18,8.6,'cloth'),b(-6,18,7,22,20.5,9.6,'wood'),b(6.6,-10,7,9.4,24,9.6,'wood_dark')]; merge('sail',[('sailcloth',(0,0,0))],.48,(0,.3,0))
 
 # ---------------------------------------------------------------- the heart, drawn pixel by pixel
 def heart(i,r):
@@ -261,10 +264,10 @@ tex('tidal_heart',(0,0,0),heart,16,'item'); w(A+'models/item/tidal_heart.json',{
 # ---------------------------------------------------------------- language
 L={'itemGroup.endlessocean':'Endless Ocean','key.categories.endlessocean':'Endless Ocean','key.endlessocean.return':'Return to Ship','generator.endlessocean.endless_ocean':'Endless Ocean',
 'block.endlessocean.raft_core':'Raft Core','block.endlessocean.foundation':'Foundation','block.endlessocean.reinforced_foundation':'Reinforced Foundation','block.endlessocean.sail':'Sail','block.endlessocean.ship_wheel':'Ship Wheel','block.endlessocean.rudder':'Rudder','block.endlessocean.anchor':'Anchor','block.endlessocean.collection_net':'Collection Net','block.endlessocean.rope_coil':'Coil of Rope','block.endlessocean.cannon':'Cannon','block.endlessocean.harpoon_launcher':'Harpoon Launcher','block.endlessocean.ballista':'Ballista',
-'item.endlessocean.wooden_hook':'Wooden Hook','item.endlessocean.iron_hook':'Iron Hook','item.endlessocean.diamond_hook':'Diamond Hook','item.endlessocean.paddle':'Paddle','item.endlessocean.repair_hammer':'Repair Hammer','item.endlessocean.rope':'Rope','item.endlessocean.tidal_heart':'Tidal Heart','item.endlessocean.tidal_heart.desc':'+%s hearts, forever','endlessocean.heart.gained':'The sea has made you stronger: +%s hearts','endlessocean.heart.full':'Your heart can hold no more of the sea','item.endlessocean.cannonball':'Cannonball','item.endlessocean.explosive_round':'Explosive Round','item.endlessocean.incendiary_round':'Incendiary Round','item.endlessocean.scatter_round':'Scatter Round','item.endlessocean.harpoon':'Harpoon','item.endlessocean.reinforced_harpoon':'Reinforced Harpoon','item.endlessocean.bolt':'Ballista Bolt','item.endlessocean.piercing_bolt':'Piercing Bolt','item.endlessocean.explosive_bolt':'Explosive Bolt',
+'item.endlessocean.wooden_hook':'Wooden Hook','item.endlessocean.iron_hook':'Iron Hook','item.endlessocean.diamond_hook':'Diamond Hook','item.endlessocean.paddle':'Paddle','item.endlessocean.repair_hammer':'Repair Hammer','item.endlessocean.rope':'Rope','item.endlessocean.tidal_heart':'Tidal Heart','item.endlessocean.tidal_heart.desc':'+%s hearts, forever','endlessocean.place.no_edge':'This has to go at the edge of the ship','endlessocean.heart.gained':'The sea has made you stronger: +%s hearts','endlessocean.heart.full':'Your heart can hold no more of the sea','item.endlessocean.cannonball':'Cannonball','item.endlessocean.explosive_round':'Explosive Round','item.endlessocean.incendiary_round':'Incendiary Round','item.endlessocean.scatter_round':'Scatter Round','item.endlessocean.harpoon':'Harpoon','item.endlessocean.reinforced_harpoon':'Reinforced Harpoon','item.endlessocean.bolt':'Ballista Bolt','item.endlessocean.piercing_bolt':'Piercing Bolt','item.endlessocean.explosive_bolt':'Explosive Bolt',
 'entity.endlessocean.floating_container':'Floating Cargo','entity.endlessocean.barrel':'Floating Barrel','entity.endlessocean.chest':'Floating Chest','entity.endlessocean.crate':'Supply Crate','entity.endlessocean.debris':'Debris','entity.endlessocean.hook':'Hook','entity.endlessocean.ship_projectile':'Shot','entity.endlessocean.rift':'Rift',
-'death.attack.endlessocean.ship_weapon':'%1$s was blown out of the water','death.attack.endlessocean.ship_weapon.player':"%1$s was blown out of the water by %2$s",
-'endlessocean.wheel.no_ship':'This wheel only answers aboard your own ship','endlessocean.station.busy':'Someone is already using this','endlessocean.weapon.no_ammo':'No ammunition','endlessocean.hammer.core':'Raft Core: indestructible','endlessocean.hammer.no_material':'You need matching material to repair this',
+'death.attack.endlessocean.ship_weapon':'%1$s was blown out of the water by %2$s','death.attack.endlessocean.ship_weapon.item':'%1$s was blown out of the water by %2$s using %3$s','death.attack.endlessocean.ship_weapon.player':'%1$s was blown out of the water while fighting %2$s',
+'endlessocean.wheel.no_ship':'This wheel only answers aboard your own ship','endlessocean.station.busy':'Someone is already using this','endlessocean.weapon.no_ammo':'No ammunition','endlessocean.hammer.core':'The Raft Core cannot be damaged','endlessocean.hammer.no_material':'You need matching material to repair this',
 'endlessocean.rescue.offer':'Stranded. Press %s to return to your ship','endlessocean.no_nether':'Only the sea lies ahead','endlessocean.ring.refused':'The eye will not settle here. It needs deep, open water nearby',
 'endlessocean.start.wrong_world':'This world was not created with the Endless Ocean preset','endlessocean.start.already':'The run has already started. Nothing was changed','endlessocean.start.nobody':'Nobody is ready to sail','endlessocean.start.no_water':'No safe open water was found. Nothing was changed','endlessocean.start.failed':'The raft could not be built. Nothing was changed'}
 for g,names in {'volume':{'oceanAmbience':'Ocean ambience','waves':'Waves','storms':'Storms','shipDamage':'Ship damage','sailingEquipment':'Sailing equipment','weapons':'Weapons','hooks':'Hooks','bossAudio':'Boss audio'},'graphics':{'renderWaves':'Moving sea','screenSpaceReflections':'Reflections','cameraRocking':'Camera rocking'}}.items():
@@ -272,10 +275,24 @@ for g,names in {'volume':{'oceanAmbience':'Ocean ambience','waves':'Waves','stor
     for k,v in names.items(): L['endlessocean.configuration.'+k]=v
 for k in __import__('re').findall(r'(?:defineInRange|push|curve|define)\((?:b, )?"(\w+)"',open('src/main/java/com/raftime/endlessocean/EOConfig.java').read()):
     L.setdefault('endlessocean.configuration.'+k,__import__('re').sub('([A-Z])',lambda m:' '+m[1].lower(),k).capitalize())
+CONF=dict(session='Time and boats',dayMinutes='Day length (minutes)',nightMinutes='Night length (minutes)',boatSpeed='Vanilla boat speed',
+ navigation='Sailing',oneSailSpeed='Speed with 1 sail',twoSailSpeed='Speed with 2 sails',threeSailSpeed='Speed with 3 sails',fourSailSpeed='Speed with 4 or more sails',rudderDegrees='Largest rudder angle',turnRate='Turning speed',paddlePower='Paddle strength',paddleMaxSpeed='Top speed with paddles',anchorDropTicks='Anchor drop time (ticks)',anchorRaiseTicks='Anchor raise time (ticks)',impactDamageSpeed='Safe collision speed',
+ stormMinMinutes='Shortest time between storms (minutes)',stormMaxMinutes='Longest time between storms (minutes)',peakMinSeconds='Shortest storm peak (seconds)',peakMaxSeconds='Longest storm peak (seconds)',rampSeconds='Storm build-up time (seconds)',calmWaveMin='Smallest calm waves',calmWaveMax='Largest calm waves',stormWaveMin='Smallest storm waves',stormWaveMax='Largest storm waves',rogueChance='Rogue wave chance',rogueMin='Smallest rogue wave',rogueMax='Largest rogue wave',
+ strandedSeconds='Time before rescue (seconds)',strandedDistance='Distance before rescue (blocks)',gathering='Finds and world',floatingItemsMin='Fewest drifting items',floatingItemsMax='Most drifting items',islandSpacing='Island spacing (blocks)',wreckCell='Wreck spacing (blocks)',
+ frames='End Portal Frames',barrel='Barrels and crates',chest='Floating chests',wreck='Wrecks',island='Islands',cannonDamage='Cannon damage',cannonReloadTicks='Cannon reload time (ticks)',harpoonReloadTicks='Harpoon reload time (ticks)',ballistaReloadTicks='Ballista reload time (ticks)',
+ boss='Leviathan',breachMinSeconds='Shortest time between surface attacks (seconds)',breachMaxSeconds='Longest time between surface attacks (seconds)',shipHit='Damage to the ship per hit',leashBlocks='Farthest distance from the ship (blocks)',legendary='Legendary finds',islandMain='Main island chest',wreckMain='Main wreck chest',maxExtraHearts='Most extra hearts per player')
+TIPS=dict(rudderDegrees='How far the rudder swings to either side, in degrees',anchorDropTicks='20 ticks are one second',anchorRaiseTicks='20 ticks are one second',peakMinSeconds='How long a storm stays at full strength',peakMaxSeconds='How long a storm stays at full strength',rampSeconds='How long a storm takes to reach full strength',calmWaveMin='Wave height in blocks',calmWaveMax='Wave height in blocks',stormWaveMin='Wave height in blocks',stormWaveMax='Wave height in blocks',rogueMin='Wave height in blocks',rogueMax='Wave height in blocks',
+ strandedSeconds='How long a player must be away from the ship before they are offered a way back',strandedDistance='How far from the ship a player counts as stranded',wreckCell='World generation. Change only before creating a world. Smaller values mean more wrecks',screenSpaceReflections='Mirror the sky and ship in the water',
+ oceanAmbience='The steady sound of open water',shipDamage='Collisions and breaking planks',sailingEquipment='Sails, anchor, paddles and hammer')
+for k,v in CONF.items(): assert 'endlessocean.configuration.'+k in L,k; L['endlessocean.configuration.'+k]=v
+for k,v in TIPS.items(): assert 'endlessocean.configuration.'+k in L,k; L['endlessocean.configuration.'+k+'.tooltip']=v
 L['endlessocean.configuration.title']='Endless Ocean'
+# the endless loops (sea, waves, storm) stay out of the subtitles, or they would never leave the screen
+SUB=dict(rogue_wave='Rogue wave roars',sail='Sail flaps',anchor_chain='Anchor chain rattles',paddle='Paddle splashes',wheel='Ship wheel turns',cannon='Cannon fires',harpoon='Harpoon launches',ballista='Ballista fires',reload='Weapon reloads',crash='Hull cracks',hammer='Hammer strikes',hook_throw='Hook flies',hook_hit='Hook catches',reel='Rope reels in',net='Net catches something',boss_roar='Leviathan roars',boss_warning='Leviathan stirs',boss_splash='Leviathan breaches')
+for k,v in SUB.items(): L['subtitles.endlessocean.'+k]=v
 w(A+'lang/en_us.json',L)
 S='ocean_ambience waves storm rogue_wave sail anchor_chain paddle wheel cannon harpoon ballista reload crash hammer hook_throw hook_hit reel net boss_roar boss_warning boss_splash'.split()
-w(A+'sounds.json',{s:{'sounds':[{'name':'endlessocean:'+s,'stream':s in('ocean_ambience','waves','storm')}]} for s in S})
+w(A+'sounds.json',{s:{'sounds':[{'name':'endlessocean:'+s,'stream':s in('ocean_ambience','waves','storm')}],**({'subtitle':'subtitles.endlessocean.'+s} if s in SUB else {})} for s in S})
 
 # ---------------------------------------------------------------- recipes
 E='endlessocean:'
@@ -325,7 +342,7 @@ mid=[it('iron_ingot',14,2,6),it('gunpowder',9,1,4),it('chain',6,1,3),it('gold_in
 eye=lambda e,p,z,n:[it('ender_eye',e,1,2),it('ender_pearl',2*p,1,3),it('blaze_powder',2*z,1,4),{'type':'minecraft:empty','weight':2*n+e}]
 table('floating/barrel',[(3,5,basic,None),(0,1,food,None),(1,1,eye(1,2,2,95),None),frame('barrel')]); table('floating/crate',[(2,4,basic+mid[:3],None),(1,2,food,None),(1,1,eye(1,2,2,95),None),frame('barrel')])
 table('floating/chest',[(3,5,basic,None),(1,3,mid,None),(1,1,eye(2,5,4,60),None),frame('chest')])
-# ---- legendary finds: one or two levels past the enchanting table's best, and hearts
+# ---- legendary finds: one level past the enchanting table's best, and hearts
 def leg(item,name,wt,**ench):
     return {'type':'minecraft:item','name':item if ':' in item else 'minecraft:'+item,'weight':wt,'functions':[{'function':'minecraft:set_enchantments','enchantments':{'minecraft:'+k:v for k,v in ench.items()}},{'function':'minecraft:set_components','components':{'minecraft:rarity':'epic'}},{'function':'minecraft:set_name','target':'item_name','name':{'translate':'endlessocean.legend.'+name}}]}
 LEG=[('diamond_sword','tidebreaker','Tidebreaker',9,dict(sharpness=6,looting=4,sweeping_edge=4,unbreaking=4,mending=1)),
@@ -339,7 +356,7 @@ LEG=[('diamond_sword','tidebreaker','Tidebreaker',9,dict(sharpness=6,looting=4,s
  ('diamond_leggings','undertow','Undertow',6,dict(protection=5,swift_sneak=4,unbreaking=4,mending=1)),
  ('diamond_boots','wavewalkers','Wavewalkers',7,dict(protection=5,feather_falling=5,depth_strider=3,unbreaking=4,mending=1)),
  ('fishing_rod','old_faithful','Old Faithful',5,dict(luck_of_the_sea=4,lure=4,unbreaking=4,mending=1)),
- (E+'diamond_hook','long_arm','The Long Arm',5,dict(unbreaking=5,mending=1))]
+ (E+'diamond_hook','long_arm','The Long Arm',5,dict(unbreaking=4,mending=1))]
 lang=json.load(open(A+'lang/en_us.json')); lang.update({'endlessocean.legend.'+k:v for _,k,v,_,_ in LEG}); w(A+'lang/en_us.json',lang)
 legendary=[leg(i,k,wt,**e) for i,k,_,wt,e in LEG]+[it(E+'tidal_heart',36)]
 legend=lambda s:(1,1,legendary,[{'condition':'endlessocean:legendary_roll','source':s}])

@@ -42,7 +42,8 @@ import java.util.function.DoubleSupplier;
 @Mod(value = EndlessOcean.ID, dist = Dist.CLIENT)
 public final class ClientEvents {
     public static final KeyMapping RETURN = new KeyMapping("key.endlessocean.return", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.endlessocean");
-    private static final List<Loop> LOOPS = new ArrayList<>();
+    private static final Loop[] LOOPS = new Loop[3];
+    private static double worldFov = 70, handFov = 70;
 
     public ClientEvents(IEventBus bus, ModContainer mod) {
         mod.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
@@ -51,8 +52,8 @@ public final class ClientEvents {
         bus.addListener(ClientEvents::setup); bus.addListener(ClientEvents::shaders); bus.addListener(ClientEvents::renderers); bus.addListener(ClientEvents::extensions);
         NeoForge.EVENT_BUS.addListener(OceanRenderer::render);
         NeoForge.EVENT_BUS.addListener(ClientEvents::wash); NeoForge.EVENT_BUS.addListener(ClientEvents::tick); NeoForge.EVENT_BUS.addListener(ClientEvents::move); NeoForge.EVENT_BUS.addListener(ClientEvents::click); NeoForge.EVENT_BUS.addListener(ClientEvents::camera);
-        NeoForge.EVENT_BUS.addListener(ClientEvents::hands); NeoForge.EVENT_BUS.addListener(ClientEvents::sound); NeoForge.EVENT_BUS.addListener(ClientEvents::sky);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { ClientState.reset(); LOOPS.clear(); com.raftime.endlessocean.entity.HookEntity.clearCast(); });
+        NeoForge.EVENT_BUS.addListener(ClientEvents::hands); NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ClientEvents::fov); NeoForge.EVENT_BUS.addListener(ClientEvents::sound); NeoForge.EVENT_BUS.addListener(ClientEvents::sky);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { ClientState.reset(); Arrays.fill(LOOPS, null); com.raftime.endlessocean.entity.HookEntity.clearCast(); });
         if (System.getProperty("endlessocean.clienttest") != null) NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::tick);
     }
 
@@ -124,6 +125,11 @@ public final class ClientEvents {
         ps.popPose();
     }
 
+    private static void fov(ViewportEvent.ComputeFov e) { if (e.usedConfiguredFov()) worldFov = e.getFOV(); else handFov = e.getFOV(); }
+    /** Hands are drawn with their own field of view. This carries a spot on screen beside them over to the near plane, which knows only the option. */
+    static float handScale(double option) { return (float) (half(worldFov) / half(option) * half(70) / half(handFov)); }
+    private static double half(double fov) { return Math.tan(Math.toRadians(Mth.clamp(fov, 1, 170) / 2)); }
+
     // ------------------------------------------------------------ input
 
     private static void tick(ClientTickEvent.Post e) {
@@ -187,23 +193,24 @@ public final class ClientEvents {
     }
 
     private static void ambience(Minecraft mc) {
-        LOOPS.removeIf(l -> l.isStopped() || !mc.getSoundManager().isActive(l) && l.age > 40);
-        if (!Ocean.get(true).appliesTo(mc.level) || mc.player == null || !LOOPS.isEmpty()) return;
+        // counted here, because a sound the engine refused (muted, no free channel) never ticks itself
+        for (int i = 0; i < LOOPS.length; i++) if (LOOPS[i] != null && (LOOPS[i].isStopped() || ++LOOPS[i].age > 40 && !mc.getSoundManager().isActive(LOOPS[i]))) LOOPS[i] = null;
+        if (!Ocean.get(true).appliesTo(mc.level) || mc.player == null || LOOPS[0] != null && LOOPS[1] != null && LOOPS[2] != null) return;
         WaveSounds(mc);
     }
     private static void WaveSounds(Minecraft mc) {
         Ocean o = Ocean.get(true);
         DoubleSupplier near = () -> Mth.clamp(1.1 - Math.abs(mc.player.getY() - 63) / 45, 0, 1) * (mc.player.isUnderWater() ? 0.25 : 1);
-        LOOPS.add(new Loop(Reg.SOUND_OCEAN.get(), () -> 0.35 * near.getAsDouble() * EOConfig.V_OCEAN.get()));
-        LOOPS.add(new Loop(Reg.SOUND_WAVES.get(), () -> Mth.clamp(0.12 + o.state.waveHeight * 0.16, 0, 0.9) * near.getAsDouble() * EOConfig.V_WAVES.get()));
-        LOOPS.add(new Loop(Reg.SOUND_STORM.get(), () -> o.state.storm * 0.85 * EOConfig.V_STORM.get()));
-        LOOPS.forEach(mc.getSoundManager()::play);
+        loop(mc, 0, new Loop(Reg.SOUND_OCEAN.get(), () -> 0.35 * near.getAsDouble() * EOConfig.V_OCEAN.get()));
+        loop(mc, 1, new Loop(Reg.SOUND_WAVES.get(), () -> Mth.clamp(0.12 + o.state.waveHeight * 0.16, 0, 0.9) * near.getAsDouble() * EOConfig.V_WAVES.get()));
+        loop(mc, 2, new Loop(Reg.SOUND_STORM.get(), () -> o.state.storm * 0.85 * EOConfig.V_STORM.get()));
     }
+    private static void loop(Minecraft mc, int i, Loop l) { if (LOOPS[i] == null) { LOOPS[i] = l; mc.getSoundManager().play(l); } }
 
     private static final class Loop extends AbstractTickableSoundInstance {
         private final DoubleSupplier vol; int age;
         Loop(SoundEvent s, DoubleSupplier v) { super(s, SoundSource.AMBIENT, SoundInstance.createUnseededRandom()); vol = v; looping = true; delay = 0; relative = true; attenuation = Attenuation.NONE; volume = 0.001f; }
         @Override public boolean canStartSilent() { return true; }
-        @Override public void tick() { age++; if (Minecraft.getInstance().player == null || !Ocean.get(true).active) { stop(); return; } volume += ((float) vol.getAsDouble() - volume) * 0.05f; }
+        @Override public void tick() { var mc = Minecraft.getInstance(); if (mc.player == null || mc.level == null || !Ocean.get(true).appliesTo(mc.level)) { stop(); return; } volume += ((float) vol.getAsDouble() - volume) * 0.05f; }
     }
 }

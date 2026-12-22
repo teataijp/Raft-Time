@@ -54,7 +54,7 @@ public class ShipProjectile extends Entity {
         Vec3 v = getDeltaMovement();
         WeaponKind k = ammo().weapon;
         if (level().isClientSide) {
-            if (held() == null) { setPos(position().add(v)); setDeltaMovement(v.add(0, -k.gravity, 0)); aim(v); if (k == WeaponKind.CANNON) level().addParticle(ammo() == AmmoType.INCENDIARY_SHOT ? ParticleTypes.FLAME : ParticleTypes.SMOKE, getX(), getY(), getZ(), 0, 0, 0); }
+            if (entityData.get(HELD) < 0) { setPos(position().add(v)); setDeltaMovement(v.add(0, -k.gravity, 0)); aim(v); if (k == WeaponKind.CANNON) level().addParticle(ammo() == AmmoType.INCENDIARY_SHOT ? ParticleTypes.FLAME : ParticleTypes.SMOKE, getX(), getY(), getZ(), 0, 0, 0); }
             return;
         }
         if (entityData.get(HELD) >= 0) { tether(); return; }
@@ -67,7 +67,7 @@ public class ShipProjectile extends Entity {
         if (block != null && block.getType() != HitResult.Type.MISS) stop = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(sl, stop);
         ServerPlayer own = owner();
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(sl, this, a, stop, new AABB(a, stop).inflate(1.0),
-                e -> e.isPickable() && e.isAlive() && !(e instanceof ShipProjectile) && !(e == own && tickCount < 5) && !pierced.contains(e.getId()), 0.35f);
+                e -> e.isPickable() && e.isAlive() && !(e instanceof ShipProjectile) && !(e == own && tickCount < 5) && !pierced.contains(e.getId()) && !pierced.contains(root(e).getId()), 0.35f);
         if (hit != null) { setPos(hit.getLocation()); if (strike(sl, hit.getEntity(), own)) return; }
         else if (block != null && block.getType() == HitResult.Type.BLOCK) { setPos(stop); land(sl, block.getBlockPos(), own); return; }
         Ocean o = Ocean.of(sl);
@@ -89,9 +89,12 @@ public class ShipProjectile extends Entity {
         sl.playSound(null, p.x, p.y, p.z, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.BLOCKS, 1.6f, 0.8f);
     }
 
+    /** The whole creature behind one of its hit boxes. */
+    private static Entity root(Entity e) { return e instanceof net.neoforged.neoforge.entity.PartEntity<?> p ? p.getParent() : e; }
+
     /** Returns true when the projectile is spent. */
     private boolean strike(ServerLevel sl, Entity e, ServerPlayer own) {
-        Entity root = e instanceof net.neoforged.neoforge.entity.PartEntity<?> p ? p.getParent() : e;
+        Entity root = root(e);
         pierced.add(e.getId()); pierced.add(root.getId());
         // Cataclysm voids damage by distance to the attacker; ship guns outrange that rule, so the boss sees the shot alone
         DamageSource src = sl.damageSources().source(Reg.SHIP_WEAPON, this, Encounter.isBoss(root) ? null : own);

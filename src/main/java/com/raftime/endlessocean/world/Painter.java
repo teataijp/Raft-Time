@@ -27,7 +27,11 @@ public final class Painter {
         if (!in(p)) return;
         BlockState t = s.rotate(level, p, rot);
         if (t.hasProperty(BlockStateProperties.WATERLOGGED)) t = t.setValue(BlockStateProperties.WATERLOGGED, level.getFluidState(p).isSource());
-        level.setBlock(p, t, 2 | 16);
+        // fences, panes, bars and walls only join up with their neighbours once everything around them stands
+        boolean joins = t.getBlock() instanceof CrossCollisionBlock || t.getBlock() instanceof WallBlock;
+        if (joins && chunk == null) t = Block.updateFromNeighbourShapes(t, level, p);
+        level.setBlock(p, t, joins && chunk == null ? 2 : 2 | 16);
+        if (joins && chunk != null) level.getChunk(p).markPosForPostprocessing(p);
     }
     public void set(int x, int y, int z, Block b) { set(x, y, z, b.defaultBlockState()); }
     public void box(int x0, int y0, int z0, int x1, int y1, int z1, Block b) { for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++) set(x, y, z, b); }

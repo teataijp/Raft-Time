@@ -1,11 +1,10 @@
 {
  "ambientocclusion": true,
  "textures": {
-  "band": "endlessocean:block/band",
   "cloth": "endlessocean:block/cloth",
   "wood": "endlessocean:block/wood",
   "wood_dark": "endlessocean:block/wood_dark",
-  "particle": "endlessocean:block/band"
+  "particle": "endlessocean:block/cloth"
  },
  "elements": [
   {
@@ -211,74 +210,6 @@
      "texture": "#wood_dark"
     }
    }
-  },
-  {
-   "from": [
-    5,
-    8,
-    7.8
-   ],
-   "to": [
-    11,
-    14,
-    8.8
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      6,
-      0,
-      12,
-      6
-     ],
-     "texture": "#band"
-    },
-    "east": {
-     "uv": [
-      6,
-      0,
-      7.0,
-      6
-     ],
-     "texture": "#band"
-    },
-    "south": {
-     "uv": [
-      6,
-      0,
-      12,
-      6
-     ],
-     "texture": "#band"
-    },
-    "west": {
-     "uv": [
-      6,
-      0,
-      7.0,
-      6
-     ],
-     "texture": "#band"
-    },
-    "up": {
-     "uv": [
-      6,
-      0,
-      12,
-      1.0
-     ],
-     "texture": "#band"
-    },
-    "down": {
-     "uv": [
-      6,
-      0,
-      12,
-      1.0
-     ],
-     "texture": "#band"
-    }
-   }
   }
  ],
  "display": {
@@ -290,7 +221,7 @@
    ],
    "translation": [
     0,
-    -1,
+    0.3,
     0
    ],
    "scale": [

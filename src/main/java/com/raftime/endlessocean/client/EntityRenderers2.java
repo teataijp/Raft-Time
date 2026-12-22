@@ -59,8 +59,8 @@ public final class EntityRenderers2 {
         // the same spot on screen as the fist, whatever the field of view
         int s = (pl.getMainArm() == HumanoidArm.RIGHT) == (pl.getMainHandItem().getItem() instanceof com.raftime.endlessocean.item.HookItem) ? 1 : -1;
         float c = CrewPoses.reelCycle(pl, pt), wide = mc.getWindow().getWidth() / (float) mc.getWindow().getHeight();
-        double fov = mc.options.fov().get();
-        return pl.getEyePosition(pt).add(mc.gameRenderer.getMainCamera().getNearPlane().getPointOnPlane(s * (0.86f + 0.03f * Mth.cos(c)) / wide, -0.52f + 0.07f * Mth.sin(c)).scale(960 / fov));
+        double fov = mc.options.fov().get(); float k = ClientEvents.handScale(fov);
+        return pl.getEyePosition(pt).add(mc.gameRenderer.getMainCamera().getNearPlane().getPointOnPlane(s * (1.005f + 0.05f * Mth.cos(c)) * k / wide, (-0.68f - 0.034f * Mth.cos(c) + 0.062f * Mth.sin(c)) * k).scale(960 / fov));
     }
 
     public static class Hook extends EntityRenderer<HookEntity> {

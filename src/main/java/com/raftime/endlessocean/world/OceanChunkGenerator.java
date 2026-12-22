@@ -20,6 +20,7 @@ import java.util.concurrent.CompletableFuture;
 /** Open sea without continents. No vanilla structure is ever placed, so strongholds cannot bypass the voyage. */
 public class OceanChunkGenerator extends ChunkGenerator {
     public static final MapCodec<OceanChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(BiomeSource.CODEC.fieldOf("biome_source").forGetter(ChunkGenerator::getBiomeSource)).apply(i, OceanChunkGenerator::new));
+    private static final int LAVA = 92;   // a level lake, three blocks under the crater's rim
     private volatile OceanLayout layout;
     public OceanChunkGenerator(BiomeSource b) { super(b); }
     @Override protected MapCodec<? extends ChunkGenerator> codec() { return CODEC; }
@@ -67,8 +68,8 @@ public class OceanChunkGenerator extends ChunkGenerator {
             int x = x0 + dx, z = z0 + dz, top = (int) Math.floor(l.height(x, z, near));
             OceanLayout.Island is = null; double s = 9;
             for (OceanLayout.Island i : near) { double k = l.shore(i, x, z); if (k < 1.5 && k < s) { is = i; s = k; } }
-            boolean crater = is != null && is.biome() == OceanLayout.Biome.VOLCANIC && s < 0.17;
-            for (int y = -64; y <= Math.max(top, 62) || crater && y <= top + 3; y++) {
+            boolean crater = is != null && is.biome() == OceanLayout.Biome.VOLCANIC && s < 0.2;
+            for (int y = -64; y <= Math.max(top, crater ? LAVA : 62); y++) {
                 BlockState st = y == -64 ? Blocks.BEDROCK.defaultBlockState() : y <= top ? ground(l, is, x, y, z, top, s) : crater ? Blocks.LAVA.defaultBlockState() : Blocks.WATER.defaultBlockState();
                 c.setBlockState(p.set(dx, y, dz), st, false);
                 floor.update(dx, y, dz, st); surf.update(dx, y, dz, st);
@@ -84,8 +85,9 @@ public class OceanChunkGenerator extends ChunkGenerator {
         super.applyBiomeDecoration(level, c, m);
         OceanLayout l = layout();
         int x = c.getPos().getMiddleBlockX(), z = c.getPos().getMiddleBlockZ();
-        for (OceanLayout.Wreck w : l.wrecksNear(x, z, 34)) WreckBuilder.build(new Painter(level, c.getPos()), l, w);
-        for (OceanLayout.Island i : l.islandsNear(x, z, 40)) if (i.site() != OceanLayout.Site.NONE) SiteBuilder.build(new Painter(level, c.getPos()), l, i);
+        // the lists are by map cell; only what can reach this chunk is worth drawing
+        for (OceanLayout.Wreck w : l.wrecksNear(x, z, 34)) if (Math.hypot(w.x() - x, w.z() - z) < 40) WreckBuilder.build(new Painter(level, c.getPos()), l, w);
+        for (OceanLayout.Island i : l.islandsNear(x, z, 40)) if (i.site() != OceanLayout.Site.NONE && Math.hypot(i.x() - x, i.z() - z) < i.radius() + 32) SiteBuilder.build(new Painter(level, c.getPos()), l, i);
     }
 
     @Override

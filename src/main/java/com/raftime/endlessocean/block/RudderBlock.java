@@ -25,6 +25,7 @@ public class RudderBlock extends HorizontalDirectionalBlock implements EntityBlo
         BlockState s = defaultBlockState().setValue(FACING, want);
         if (s.canSurvive(c.getLevel(), c.getClickedPos())) return s;
         for (Direction d : Direction.Plane.HORIZONTAL) if (s.setValue(FACING, d).canSurvive(c.getLevel(), c.getClickedPos())) return s.setValue(FACING, d);
+        if (!c.getLevel().isClientSide && c.getPlayer() != null) c.getPlayer().displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.place.no_edge"), true);
         return null;
     }
 

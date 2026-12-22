@@ -31,8 +31,9 @@ public final class SharkHabits {
         @Override public boolean canUse() {
             if (--rest > 0 || !mob.isInWater()) return false;
             rest = 40;
-            Player p = mob.level().getNearestPlayer(mob, 26);
-            if (!(p instanceof ServerPlayer sp) || !swimming(sp) || mob.getRandom().nextInt(3) != 0) return false;
+            // the nearest swimmer, even with crewmates standing closer on deck
+            Player p = mob.level().getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), 26, e -> e instanceof ServerPlayer s && swimming(s));
+            if (!(p instanceof ServerPlayer sp) || mob.getRandom().nextInt(3) != 0) return false;
             prey = sp; return true;
         }
         @Override public void start() { state = 0; time = 0; circle = 60 + mob.getRandom().nextInt(101); angle = Math.atan2(mob.getZ() - prey.getZ(), mob.getX() - prey.getX()); dir = mob.getRandom().nextBoolean() ? 1 : -1; healthThen = mob.getHealth(); }

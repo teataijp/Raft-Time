@@ -11,5 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(HumanoidModel.class)
 public abstract class CrewPoseMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
-    private void eo$work(LivingEntity e, float a, float b, float c, float d, float f, CallbackInfo ci) { CrewPoses.pose((HumanoidModel<?>) (Object) this, e); }
+    private void eo$work(LivingEntity e, float a, float b, float c, float d, float f, CallbackInfo ci) {
+        // vanilla poses the bare first person arm with all zeroes; that one stays as it is
+        if (a != 0 || b != 0 || c != 0 || d != 0 || f != 0) CrewPoses.pose((HumanoidModel<?>) (Object) this, e);
+    }
 }

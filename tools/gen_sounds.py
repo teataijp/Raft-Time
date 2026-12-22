@@ -41,6 +41,12 @@ save('hammer',clank(880,24,.4)*.5+bp(n(.4),200,900)*env(.4,.001,32),.75)
 save('hook_throw',bp(n(.5),400,2600)*np.sin(np.pi*t(.5)/.5)**2,.55); save('hook_hit',bp(n(.35),180,1200)*env(.35,.001,22)+clank(500,30)*.3,.7)
 x=np.zeros(int(SR*.3)); [at(x,bp(n(.05),900,4000)*env(.05,.001,70),i*.07) for i in range(4)]; save('reel',x,.4)
 save('net',bp(n(.6),250,1800)*env(.6,.03,8),.6)
-def roar(d,f0): u=t(d); f=f0*(1+.5*np.sin(np.pi*u/d))*(1+.05*np.sin(2*np.pi*23*u)); ph=np.cumsum(f)/SR; y=sum(np.sin(2*np.pi*ph*k+k)/k**.8 for k in range(1,16)); return np.tanh(y*(1+.6*lp(n(d),60)*8))*np.sin(np.pi*u/d)**.6+lp(n(d),260)*np.sin(np.pi*u/d)*.8
-y=lp(roar(5.5,34),900); e=np.zeros(int(SR*7)); at(e,y,0); at(e,y*.35,.42); at(e,y*.2,.9); save('boss_roar',e,.98)
-save('boss_warning',lp(roar(2.4,58),700),.85); save('boss_splash',lp(n(3.2),260)*env(3.2,.02,1.8)*2.2+bp(n(3.2),400,5000)*env(3.2,.05,2.6),.95)
+# the creature: a low voice of a few soft, unsteady harmonics under a lot of breath. No clipping: driven hard it turns into a square wave buzz
+def wander(d,a): x=lp(n(d+1),a)[SR:]; return x/np.std(x)
+def voice(d,f0,growl):
+    u=t(d); f=f0*(1+.45*np.sin(np.pi*u/d)+.035*wander(d,5)); ph=np.cumsum(f)/SR
+    y=sum(np.sin(2*np.pi*ph*k+k*k)/k**1.25*(1+.35*wander(d,3)) for k in range(1,9)); y*=np.maximum(.1,1+growl*wander(d,28))
+    a=bp(n(d),90,420)*(1+growl*wander(d,28)); c=bp(n(d),350,1500)
+    return (y/np.std(y)+a/np.std(a)*.9+c/np.std(c)*.3)*np.sin(np.pi*u/d)**1.2
+y=lp(voice(5.5,58,.45),1800); e=np.zeros(int(SR*7)); at(e,y,0); at(e,lp(y,900)*.35,.42); at(e,lp(y,600)*.2,.9); save('boss_roar',e,.88)
+save('boss_warning',lp(voice(2.4,72,.2),1100),.7); save('boss_splash',lp(n(3.2),260)*env(3.2,.02,1.8)*2.2+bp(n(3.2),400,5000)*env(3.2,.05,2.6),.85)

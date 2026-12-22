@@ -28,7 +28,14 @@ public class HookEntity extends Entity {
     private boolean landed;
 
     public HookEntity(EntityType<?> t, Level l) { super(t, l); }
-    public static HookEntity of(Player p) { HookEntity h = ACTIVE.get(p.getUUID()); if (h != null && h.isRemoved()) { ACTIVE.remove(p.getUUID()); return null; } return h; }
+    public static HookEntity of(Player p) {
+        HookEntity h = ACTIVE.get(p.getUUID());
+        if (h == null) return null;
+        if (h.isRemoved()) { ACTIVE.remove(p.getUUID()); return null; }
+        // left behind in another dimension, where it may no longer tick to notice
+        if (h.level() != p.level()) { h.discard(); return null; }
+        return h;
+    }
     public static void clear() { ACTIVE.clear(); }
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) { b.define(OWNER, -1); b.define(TARGET, -1); b.define(TIER, 0); }
     public static HookEntity castBy(Entity e) { HookEntity h = CAST.get(e.getId()); return h == null || h.isRemoved() || h.level() != e.level() ? null : h; }
@@ -55,7 +62,7 @@ public class HookEntity extends Entity {
         idle++;
         Entity t = target();
         if (entityData.get(TARGET) >= 0) {
-            if (t == null || t.isRemoved()) { entityData.set(TARGET, -1); landed = true; }
+            if (t == null || t.isRemoved() || t instanceof FloatingEntity n && n.isCaught()) { entityData.set(TARGET, -1); landed = true; }
             else { setPos(t.getX(), t.getY(0.6), t.getZ()); if (t instanceof FloatingEntity f) f.hooked = 5; return; }
         }
         Vec3 v = getDeltaMovement();
@@ -97,7 +104,7 @@ public class HookEntity extends Entity {
             return;
         }
         double flat = Math.sqrt(to.x * to.x + to.z * to.z);
-        boolean arrived = dist < 1.9 || t instanceof FloatingEntity f && flat < 3.6 && f.horizontalCollision;
+        boolean arrived = dist < 1.9 || t instanceof FloatingEntity f && (flat < 3.6 && f.horizontalCollision || flat < 1.2); // against the hull, or straight below a high deck
         if (arrived) {
             if (t instanceof FloatingContainer c) { c.collectInto(p); discard(); return; }
             if (t instanceof DebrisEntity d) { d.give(p); discard(); return; }
@@ -112,6 +119,7 @@ public class HookEntity extends Entity {
     }
 
     @Override public void remove(RemovalReason r) { super.remove(r); if (level().isClientSide) CAST.values().removeIf(h -> h == this); else ACTIVE.values().removeIf(h -> h == this); }
+    @Override public void onClientRemoval() { CAST.values().removeIf(h -> h == this); }
     @Override public boolean shouldBeSaved() { return false; }
     @Override protected void addAdditionalSaveData(CompoundTag t) {}
     @Override protected void readAdditionalSaveData(CompoundTag t) {}

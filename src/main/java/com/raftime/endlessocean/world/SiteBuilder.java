@@ -63,10 +63,12 @@ final class SiteBuilder {
                 if (r.nextInt(3) == 0) p.set(r.nextBoolean() ? -2 : 2, floor + 1 + r.nextInt(3), z, r.nextInt(12) == 0 ? Blocks.DIAMOND_ORE : r.nextInt(3) == 0 ? Blocks.COAL_ORE : Blocks.IRON_ORE); }
             p.chest(0, floor + 1, len, d == 0 ? Blocks.CHEST : Blocks.BARREL, d == 0 ? MAIN : SIDE);
         }
+        // the tunnel behind the ladder cut away what its lowest rungs hang on
+        p.at(s[0], s[1], s[2], 0); for (int y = floor + 1; y <= floor + 3; y++) p.set(0, y, -2, Blocks.OAK_LOG);
     }
 
     private static void outpost(Painter p, OceanLayout l, Island i, RandomSource r) {
-        int[] s = spot(l, i, r, r.nextDouble() * 6.28, 0.35); p.at(s[0], s[1], s[2], r.nextInt(4));
+        int[] s = spot(l, i, r, r.nextDouble() * 6.28, i.biome() == Biome.VOLCANIC ? 0.6 : 0.35); p.at(s[0], s[1], s[2], r.nextInt(4));
         for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) {
             p.footing(x, 0, z, Blocks.COBBLESTONE); p.set(x, 0, z, Blocks.DARK_OAK_PLANKS);
             boolean edge = Math.abs(x) == 5 || Math.abs(z) == 5;
@@ -80,13 +82,15 @@ final class SiteBuilder {
         p.mob(0, 1, 2, EntityType.PILLAGER); p.mob(-2, 1, 1, EntityType.PILLAGER); p.mob(0, 8, -2, EntityType.PILLAGER); p.mob(2, 1, 1, EntityType.VINDICATOR);
     }
 
+    private static final int[][] STAIR = {{2, 0}, {2, 1}, {1, 1}, {1, 2}, {0, 2}, {-1, 2}, {-1, 1}, {-2, 1}, {-2, 0}, {-2, -1}, {-1, -1}, {-1, -2}, {0, -2}, {1, -2}, {1, -1}, {2, -1}};
     private static void lighthouse(Painter p, OceanLayout l, Island i, RandomSource r) {
         int[] s = spot(l, i, r, r.nextDouble() * 6.28, 0.62); p.at(s[0], s[1], s[2], 0); int tall = 19;
-        for (int y = 0; y <= tall; y++) { double rad = 4.3 - y * 0.09;
+        for (int y = 0; y <= tall; y++) { double rad = 4.3 - y * 0.05;
             for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) { double d = Math.hypot(x, z); if (d > rad) continue; boolean shell = d > rad - 1.1;
                 if (y == 0) p.footing(x, 0, z, Blocks.STONE_BRICKS);
                 p.set(x, y, z, y == 0 || y == tall ? Blocks.STONE_BRICKS : shell ? z > 2 && x == 0 && y < 3 ? Blocks.AIR : y / 4 % 2 == 0 ? Blocks.WHITE_CONCRETE : Blocks.RED_CONCRETE : Blocks.AIR); } }
-        for (int y = 1; y <= tall; y++) { double a = y * 0.7; p.set((int) Math.round(Math.cos(a) * 2), y, (int) Math.round(Math.sin(a) * 2), Blocks.STONE_BRICKS); if (y == tall) for (int k = -3; k <= 0; k++) p.set((int) Math.round(Math.cos(a + k * .7) * 2), tall, (int) Math.round(Math.sin(a + k * .7) * 2), Blocks.AIR); }
+        // a spiral stair, one block up per step, that comes out through a hole in the lantern room's floor
+        for (int y = 1; y < tall; y++) { int[] c = STAIR[(y + 4) % STAIR.length]; p.set(c[0], y, c[1], Blocks.STONE_BRICKS); if (y > tall - 4) p.set(c[0], tall, c[1], Blocks.AIR); }
         for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) { boolean e = Math.abs(x) == 2 || Math.abs(z) == 2; for (int y = 1; y <= 3; y++) p.set(x, tall + y, z, e && Math.abs(x) + Math.abs(z) < 4 ? y == 1 ? Blocks.AIR : Blocks.GLASS : e ? Blocks.STONE_BRICK_WALL : Blocks.AIR); p.set(x, tall + 4, z, Blocks.DEEPSLATE_TILES); }
         p.set(0, tall + 1, 0, Blocks.GLOWSTONE); p.set(0, tall + 2, 0, Blocks.GLOWSTONE);
         p.chest(1, tall + 1, 1, Blocks.CHEST, MAIN); p.chest(-2, 1, 0, Blocks.BARREL, SIDE);

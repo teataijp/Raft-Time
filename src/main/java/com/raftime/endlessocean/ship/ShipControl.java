@@ -10,20 +10,28 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.*;
 
 /** Crew controls, 20 times a second: sails, wheel, rudder, anchor, paddles and unattended behaviour. */
 public final class ShipControl {
     /** What a player is currently operating, and their latest input. */
-    public static final class Station { public BlockPos pos; public boolean left, right, fire; public float yaw, pitch; }
+    public static final class Station { public BlockPos pos; ResourceKey<Level> dim; boolean wheel; public boolean left, right, fire; public float yaw, pitch; }
     private static final Map<UUID, Station> STATIONS = new HashMap<>();
+    /** Feet to block centre. Must stay beyond what a player can click from, or a wheel used at arm's length is lost again at once. */
+    private static final double REACH = 6.5;
     private static double releaseFrom; private static int releaseTicks = 1000;
     private static int emptyDeck; private static boolean furled;
 
@@ -33,38 +41,51 @@ public final class ShipControl {
     public static Station station(ServerPlayer p) { return STATIONS.get(p.getUUID()); }
 
     public static ServerPlayer operator(ServerLevel level, BlockPos pos) {
-        for (var e : STATIONS.entrySet()) if (e.getValue().pos.equals(pos)) return level.getServer().getPlayerList().getPlayer(e.getKey());
+        for (var e : STATIONS.entrySet()) if (e.getValue().pos.equals(pos) && e.getValue().dim == level.dimension()) {
+            ServerPlayer p = level.getServer().getPlayerList().getPlayer(e.getKey());
+            if (p != null && holds(p, e.getValue())) return p;
+            drop(level.getServer(), e.getKey());
+            return null;
+        }
         return null;
+    }
+
+    /** A station ends when the block is gone, the player dies or changes dimension, or they are carried out of reach. */
+    private static boolean holds(ServerPlayer p, Station s) {
+        if (!p.isAlive() || p.isSpectator() || p.serverLevel().dimension() != s.dim) return false;
+        BlockState st = p.serverLevel().getBlockState(s.pos);
+        return (s.wheel ? st.getBlock() instanceof ShipWheelBlock : st.getBlock() instanceof WeaponBlock)
+                && p.position().distanceToSqr(Ships.worldCenter(p.serverLevel(), s.pos)) <= REACH * REACH;
     }
 
     public static boolean operate(ServerPlayer p, BlockPos pos) {
         ServerPlayer other = operator(p.serverLevel(), pos);
         if (other != null && other != p) return false;
         leave(p);
-        Station s = new Station(); s.pos = pos.immutable(); s.yaw = p.getYRot(); s.pitch = p.getXRot();
+        Station s = new Station(); s.pos = pos.immutable(); s.dim = p.serverLevel().dimension(); s.wheel = p.serverLevel().getBlockState(pos).getBlock() instanceof ShipWheelBlock; s.yaw = p.getYRot(); s.pitch = p.getXRot();
         STATIONS.put(p.getUUID(), s);
         Net.sendStation(p, pos, true);
         return true;
     }
 
-    public static void leave(ServerPlayer p) {
-        Station s = STATIONS.remove(p.getUUID());
+    public static void leave(ServerPlayer p) { drop(p.server, p.getUUID()); }
+
+    /** The wheel or weapon at this spot is gone, so whoever held it is free to move again. */
+    public static void vacate(ServerLevel level, BlockPos pos) {
+        for (UUID id : List.copyOf(STATIONS.keySet())) { Station s = STATIONS.get(id); if (s.pos.equals(pos) && s.dim == level.dimension()) drop(level.getServer(), id); }
+    }
+
+    private static void drop(MinecraftServer server, UUID id) {
+        Station s = STATIONS.remove(id);
         if (s == null) return;
-        if (p.serverLevel().getBlockState(s.pos).getBlock() instanceof ShipWheelBlock) {
-            releaseFrom = AdventureData.get(p.server).rudder; releaseTicks = 0;
-        }
-        Net.sendStation(p, s.pos, false);
+        if (s.wheel) { releaseFrom = AdventureData.get(server).rudder; releaseTicks = 0; }
+        PacketDistributor.sendToAllPlayers(new Net.StationState(id, s.pos, false));
     }
 
     public static void tick(ServerLevel level, AdventureData d, SubLevel ship) {
-        // stations end when the block is gone, the player dies, or they are carried out of reach
         for (UUID id : List.copyOf(STATIONS.keySet())) {
             ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
-            if (p == null) { if (level.getBlockState(STATIONS.get(id).pos).getBlock() instanceof ShipWheelBlock) { releaseFrom = d.rudder; releaseTicks = 0; } STATIONS.remove(id); continue; }
-            Station s = STATIONS.get(id);
-            BlockState st = level.getBlockState(s.pos);
-            if (!p.isAlive() || p.isSpectator() || !(st.getBlock() instanceof ShipWheelBlock || st.getBlock() instanceof WeaponBlock)
-                    || p.position().distanceToSqr(Ships.worldCenter(level, s.pos)) > 16) leave(p);
+            if (p == null || !holds(p, STATIONS.get(id))) drop(level.getServer(), id);
         }
         if (ship == null) return;
 
@@ -111,9 +132,13 @@ public final class ShipControl {
         boolean aboard = false;
         for (ServerPlayer p : level.players()) if (p.isAlive() && Ships.under(p) == ship) { aboard = true; break; }
         if (aboard) { emptyDeck = 0; furled = false; }
-        else if (++emptyDeck > 60 && !furled) {
-            furled = true;
-            for (BlockPos p : ShipStructure.SAILS) if (level.getBlockEntity(p) instanceof SailBlockEntity s) s.setOpen(false);
+        else {
+            // the ship drifts even with the crew far away, so animals aboard must keep ticking or it leaves them behind
+            if (emptyDeck++ % 40 == 0) { BlockPos at = BlockPos.containing(Ships.worldCenter(level, d.corePos)); level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(at), 4, at); }
+            if (emptyDeck > 60 && !furled) {
+                furled = true;
+                for (BlockPos p : ShipStructure.SAILS) if (level.getBlockEntity(p) instanceof SailBlockEntity s) s.setOpen(false);
+            }
         }
         d.setDirty();
     }

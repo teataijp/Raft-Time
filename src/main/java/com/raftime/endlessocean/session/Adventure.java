@@ -257,7 +257,7 @@ public final class Adventure {
             if (ShipSpots.toShip(p, true)) { PENDING_BOARD.remove(id); ShipSpots.holdClient(p, Ships.byId(l, d.shipId)); }
             else {
                 // the ship is stored in chunks near its last position, so go there and let it load
-                if (t == 40 && d.shipAt != Vec3.ZERO) p.teleportTo(l, d.shipAt.x, d.shipAt.y + 3, d.shipAt.z, p.getYRot(), p.getXRot());
+                if (t == 40 && d.shipAt.lengthSqr() > 0) p.teleportTo(l, d.shipAt.x, d.shipAt.y + 3, d.shipAt.z, p.getYRot(), p.getXRot());
                 p.setDeltaMovement(Vec3.ZERO); p.fallDistance = 0;
             }
         }
@@ -304,7 +304,9 @@ public final class Adventure {
 
     @SubscribeEvent
     public static void logout(PlayerEvent.PlayerLoggedOutEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || !isPresetServer(p.server)) return;
+        if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        // mounted weapons work in any world, and must be free again for the next player there too
+        if (!isPresetServer(p.server)) { ShipControl.leave(p); return; }
         ServerLevel l = p.server.overworld();
         AdventureData d = AdventureData.get(p.server);
         if (d.started) remember(p, d, Ships.byId(l, d.shipId));
@@ -315,11 +317,11 @@ public final class Adventure {
 
     @SubscribeEvent
     public static void respawn(PlayerEvent.PlayerRespawnEvent e) {
-        if (e.getEntity() instanceof ServerPlayer h) TidalHeartItem.refresh(h, true);
+        if (e.getEntity() instanceof ServerPlayer h) TidalHeartItem.refresh(h, !e.isEndConquered());
         if (!(e.getEntity() instanceof ServerPlayer p) || !isPresetServer(p.server) || !AdventureData.get(p.server).started) return;
         AdventureData.get(p.server).lastLocal.remove(p.getUUID());
         Encounter.freshRespawn(p);
-        if (!ShipSpots.toShip(p, false)) PENDING_BOARD.put(p.getUUID(), 0);
+        if (ShipSpots.toShip(p, false)) PENDING_BOARD.remove(p.getUUID()); else PENDING_BOARD.put(p.getUUID(), 0);
         Net.syncAll(p);
     }
 
@@ -344,6 +346,8 @@ public final class Adventure {
         ResourceLocation id = EntityType.getKey(e.getEntity().getType());
         boolean natural = e.getSpawnType() == MobSpawnType.NATURAL || e.getSpawnType() == MobSpawnType.CHUNK_GENERATION;
         if (!natural) return;
+        // the waiting crew cannot fight or leave the platform, so its first nights are quiet
+        if (e.getSpawnType() == MobSpawnType.NATURAL && e.getEntity() instanceof Enemy && !AdventureData.get(l.getServer()).started) { e.setSpawnCancelled(true); e.setCanceled(true); return; }
         // of the added sharks, only the supplied Blue Shark belongs to this ocean
         if (id.getNamespace().equals("benssharks") && !id.getPath().equals("blue_shark")) { e.setSpawnCancelled(true); e.setCanceled(true); return; }
         if (e.getEntity() instanceof Enemy && (Ships.containing(l, BlockPos.containing(e.getX(), e.getY(), e.getZ())) != null || Ships.over(l, new Vec3(e.getX(), e.getY(), e.getZ())) != null)) { e.setSpawnCancelled(true); e.setCanceled(true); }
@@ -362,11 +366,11 @@ public final class Adventure {
         Item[] pool = {Items.STRING, Items.STICK, Items.OAK_PLANKS, Items.IRON_NUGGET, Items.IRON_INGOT, Items.GUNPOWDER, Items.LEATHER, Items.FEATHER, Items.COAL, Items.ENDER_PEARL, Items.GOLD_INGOT, Items.BLAZE_POWDER};
         int[] weight = {18, 14, 14, 14, 10, 7, 7, 7, 6, 2, 2, 1};
         int r = p.getRandom().nextInt(102);
-        for (int i = 0; i < pool.length; i++) if ((r -= weight[i]) < 0) { if (!p.getInventory().add(new ItemStack(pool[i], 1 + (weight[i] > 10 ? p.getRandom().nextInt(3) : 0)))) p.drop(new ItemStack(pool[i]), false); return; }
+        for (int i = 0; i < pool.length; i++) if ((r -= weight[i]) < 0) { ItemStack s = new ItemStack(pool[i], 1 + (weight[i] > 10 ? p.getRandom().nextInt(3) : 0)); p.getInventory().add(s); if (!s.isEmpty()) p.drop(s, false); return; }
     }
 
-    /** Placed frames come back with a diamond or better pickaxe. The matching mining speed lives in a mixin. */
-    @SubscribeEvent
+    /** Placed frames come back with a diamond or better pickaxe. The matching mining speed lives in a mixin. Runs last, so a protected block drops nothing. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void broke(BlockEvent.BreakEvent e) {
         if (!(e.getLevel() instanceof ServerLevel l) || !isPreset(l) || !e.getState().is(Blocks.END_PORTAL_FRAME) || e.getPlayer().hasInfiniteMaterials() || !canLiftFrame(e.getPlayer().getMainHandItem())) return;
         Block.popResource(l, e.getPos(), new ItemStack(Items.END_PORTAL_FRAME));
@@ -388,13 +392,13 @@ public final class Adventure {
     /** The eye in the sky never points anywhere here, so it must not be wasted. */
     @SubscribeEvent public static void throwEye(PlayerInteractEvent.RightClickItem e) { if (e.getItemStack().is(Items.ENDER_EYE) && Ocean.of(e.getLevel()).active) { e.setCanceled(true); e.setCancellationResult(net.minecraft.world.InteractionResult.FAIL); } }
 
-    @SubscribeEvent public static void died(LivingDeathEvent e) { if (e.getEntity().level() instanceof ServerLevel l && isPreset(l)) Encounter.onDeath(l, e.getEntity()); }
+    @SubscribeEvent(priority = EventPriority.LOWEST) public static void died(LivingDeathEvent e) { if (e.getEntity().level() instanceof ServerLevel l && isPreset(l)) Encounter.onDeath(l, e.getEntity()); }
     @SubscribeEvent public static void hurt(LivingDamageEvent.Post e) { if (e.getEntity().level() instanceof ServerLevel l && isPreset(l) && Encounter.isBoss(e.getEntity()) && e.getSource().getEntity() instanceof ServerPlayer p) Encounter.noteDamage(p, e.getNewDamage()); }
     /** Nothing mends the Leviathan during the fight. */
     @SubscribeEvent public static void heal(LivingHealEvent e) { if (Encounter.isBoss(e.getEntity())) e.setCanceled(true); }
     @SubscribeEvent public static void hurtIn(LivingIncomingDamageEvent e) { Encounter.filterStacked(e); }
 
-    /** Explosions of any kind also wear down nearby hull blocks that survived them. The core is always spared. */
+    /** No explosion ever removes the core. */
     @SubscribeEvent
     public static void exploded(ExplosionEvent.Detonate e) {
         if (!(e.getLevel() instanceof ServerLevel l) || !isPreset(l)) return;

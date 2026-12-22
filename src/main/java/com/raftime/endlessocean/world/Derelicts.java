@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.*;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 
 import java.util.*;
@@ -52,6 +53,7 @@ public final class Derelicts {
             @Override public void set(int x, int y, int z, Block b) { BlockPos p = base.offset(x, y, z); if (b == Blocks.AIR) return; l.setBlock(p, b.defaultBlockState(), 2 | 16); blocks.add(p); }
             @Override public void chest(int x, int y, int z, Block b, boolean main) { set(x, y, z, b); chests.put(base.offset(x, y, z), main); }
         }, h, r, 0.03f, false);
+        for (BlockPos p : blocks) { BlockState b = l.getBlockState(p); if (b.getBlock() instanceof CrossCollisionBlock) l.setBlock(p, Block.updateFromNeighbourShapes(b, l, p), 2 | 16); }
         // only one connected body may set sail
         LinkedHashSet<BlockPos> body = new LinkedHashSet<>(); ArrayDeque<BlockPos> q = new ArrayDeque<>(); BlockPos first = base.offset(0, 0, 0);
         q.add(first); body.add(first);
@@ -62,7 +64,10 @@ public final class Derelicts {
         int x0 = Integer.MAX_VALUE, y0 = x0, z0 = x0, x1 = Integer.MIN_VALUE, y1 = x1, z1 = x1;
         for (BlockPos p : body) { x0 = Math.min(x0, p.getX()); y0 = Math.min(y0, p.getY()); z0 = Math.min(z0, p.getZ()); x1 = Math.max(x1, p.getX()); y1 = Math.max(y1, p.getY()); z1 = Math.max(z1, p.getZ()); }
         ServerSubLevel s = SubLevelAssemblyHelper.assembleBlocks(l, first, body, new BoundingBox3i(x0, y0, z0, x1, y1, z1));
-        if (s == null || s.isRemoved()) return null;
+        if (s == null || s.isRemoved()) {   // never leave a hull hanging in the sky
+            for (BlockPos p : body) { net.minecraft.world.Clearable.tryClear(l.getBlockEntity(p)); l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16); }
+            return null;
+        }
         double line = s.getPlot().getBoundingBox().minY() + (h == Hull.FISHING ? 0.7 : h == Hull.MERCHANT ? 2.0 : 2.6);
         CompoundTag t = s.getUserDataTag() == null ? new CompoundTag() : s.getUserDataTag().copy();
         t.putDouble(ShipPhysics.WATERLINE, line); s.setUserDataTag(t);

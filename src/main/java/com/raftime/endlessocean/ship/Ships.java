@@ -4,6 +4,7 @@ import com.raftime.endlessocean.ocean.Ocean;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
+import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
@@ -25,7 +26,10 @@ public final class Ships {
     public static HullProfile profile(SubLevel sub) {
         Map<UUID, HullProfile> map = sub.getLevel().isClientSide ? CLIENT : SERVER;
         HullProfile p = map.get(sub.getUniqueId());
-        if (p == null) { p = HullProfile.build(sub); map.put(sub.getUniqueId(), p); }
+        // blocks that arrive with a loading chunk may never be reported as changes, but they do move the bounds
+        BoundingBox3ic b = sub.getPlot().getBoundingBox();
+        boolean none = b == null || b.maxX() < b.minX();
+        if (p == null || (none ? p != HullProfile.EMPTY : p.minX != b.minX() || p.minZ != b.minZ() || p.sizeX != b.maxX() - b.minX() + 1 || p.sizeZ != b.maxZ() - b.minZ() + 1)) { p = HullProfile.build(sub); map.put(sub.getUniqueId(), p); }
         return p;
     }
 

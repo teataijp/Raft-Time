@@ -31,11 +31,12 @@ public final class Parts {
         Vec3 from = new Vec3(side * 0.33, 1.2, 0.02), d = hand.subtract(from);
         ps.pushPose(); ps.translate(-from.x, from.y, from.z);
         ps.mulPose(new org.joml.Quaternionf().rotationTo(0, 1, 0, (float) -d.x, (float) d.y, (float) d.z));
-        float k = 0.9375f; ps.scale(k, (float) Mth.clamp(d.length() / (10 / 16.0), 0.7, 1.3), k); ps.translate(side / 16f, 0, 0);
+        float k = 0.9375f; ps.scale(k, (float) Mth.clamp(d.length() / (10 / 16.0), 0.7, 1.3), k); ps.translate(side * (p.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? 0.5f : 1) / 16f, 0, 0);
+        boolean shown = arm.visible, sleeved = sleeve.visible;
         arm.resetPose(); arm.setPos(0, 0, 0); arm.visible = true; arm.render(ps, b.getBuffer(RenderType.entitySolid(p.getSkin().texture())), light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
         sleeve.resetPose(); sleeve.setPos(0, 0, 0); sleeve.visible = p.isModelPartShown(side > 0 ? net.minecraft.world.entity.player.PlayerModelPart.RIGHT_SLEEVE : net.minecraft.world.entity.player.PlayerModelPart.LEFT_SLEEVE);
         sleeve.render(ps, b.getBuffer(RenderType.entityTranslucent(p.getSkin().texture())), light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
-        arm.resetPose(); sleeve.resetPose(); ps.popPose();
+        arm.resetPose(); sleeve.resetPose(); arm.visible = shown; sleeve.visible = sleeved; ps.popPose();
     }
     /** Turns a part modelled facing south to a block's facing, about the block centre. */
     public static void face(PoseStack ps, Direction d) { ps.translate(0.5, 0, 0.5); ps.mulPose(Axis.YP.rotationDegrees(-d.toYRot())); ps.translate(-0.5, 0, -0.5); }

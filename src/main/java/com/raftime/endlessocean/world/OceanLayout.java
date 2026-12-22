@@ -4,6 +4,7 @@ import com.raftime.endlessocean.EOConfig;
 import net.minecraft.util.RandomSource;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Deterministic placement of islands, wrecks and seabed. Pure maths on the world seed, so every chunk agrees. */
 public final class OceanLayout {
@@ -14,7 +15,8 @@ public final class OceanLayout {
     public record Wreck(int x, int z, Hull hull, int turn, boolean deep, long seed) {}
 
     public final long seed; private final int islandCell, wreckCell;
-    private final Map<Long, Optional<Island>> islands = Collections.synchronizedMap(new HashMap<>());
+    // asked for every column by several world generation threads at once
+    private final Map<Long, Optional<Island>> islands = new ConcurrentHashMap<>(); private final Map<Long, Optional<Wreck>> wrecks = new ConcurrentHashMap<>();
 
     public OceanLayout(long seed) { this(seed, EOConfig.ISLAND_SPACING.get(), EOConfig.WRECK_SPACING.get()); }
     public OceanLayout(long seed, int islandCell, int wreckCell) { this.seed = seed; this.islandCell = islandCell; this.wreckCell = wreckCell; }
@@ -44,7 +46,8 @@ public final class OceanLayout {
 
     public double nearestIsland(int x, int z) { double b = 1e9; for (Island i : islandsNear(x, z, islandCell)) b = Math.min(b, Math.hypot(i.x - x, i.z - z) - i.radius); return b; }
 
-    public Optional<Wreck> wreckIn(int cx, int cz) {
+    public Optional<Wreck> wreckIn(int cx, int cz) { return wrecks.computeIfAbsent(key(cx, cz), k -> findWreck(cx, cz)); }
+    private Optional<Wreck> findWreck(int cx, int cz) {
         RandomSource r = RandomSource.create(mix(seed ^ 0x5EA, cx, cz));
         if (r.nextFloat() > 0.6f) return Optional.empty();
         int x = cx * wreckCell + 20 + r.nextInt(wreckCell - 40), z = cz * wreckCell + 20 + r.nextInt(wreckCell - 40);

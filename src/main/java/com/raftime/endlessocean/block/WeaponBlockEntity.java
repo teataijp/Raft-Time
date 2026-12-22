@@ -27,9 +27,13 @@ public class WeaponBlockEntity extends SyncedBlockEntity {
     public long firedAt = -1000;
     public float shownYaw = Float.NaN, shownPitch;
     private int sinceSync;
+    /** Aim last sent to clients. Measuring from here keeps the barrel honest during slow, careful aiming too. */
+    private float sentYaw, sentPitch;
 
     public WeaponBlockEntity(BlockPos p, BlockState s) { super(Reg.WEAPON_BE.get(), p, s); yaw = s.hasProperty(WeaponBlock.FACING) ? s.getValue(WeaponBlock.FACING).toYRot() : 0; }
     public WeaponKind kind() { return ((WeaponBlock) getBlockState().getBlock()).kind; }
+
+    @Override public void sync() { sentYaw = yaw; sentPitch = pitch; sinceSync = 0; super.sync(); }
 
     public void tick() {
         if (level instanceof ServerLevel sl) serverTick(sl);
@@ -44,8 +48,8 @@ public class WeaponBlockEntity extends SyncedBlockEntity {
         Vec3 aim = Vec3.directionFromRotation(net.minecraft.util.Mth.clamp(st.pitch, -k.up, -k.down), st.yaw);
         Vec3 local = sub == null ? aim : Ships.dirToLocal(sub.logicalPose(), aim);
         float ny = (float) Math.toDegrees(Math.atan2(-local.x, local.z)), np = (float) -Math.toDegrees(Math.asin(net.minecraft.util.Mth.clamp(local.y, -1, 1)));
-        boolean moved = Math.abs(ny - yaw) > 0.5 || Math.abs(np - pitch) > 0.5;
         yaw = ny; pitch = np;
+        boolean moved = Math.abs(net.minecraft.util.Mth.wrapDegrees(ny - sentYaw)) > 0.5 || Math.abs(np - sentPitch) > 0.5;
 
         if (loaded.isEmpty()) {
             int slot = findAmmo(op, k);
@@ -59,7 +63,7 @@ public class WeaponBlockEntity extends SyncedBlockEntity {
             }
         } else if (st.fire) fire(sl, op, aim);
         st.fire = false;
-        if (moved && ++sinceSync >= 3) { sinceSync = 0; sync(); }
+        if (++sinceSync >= 3 && moved) sync();
     }
 
     private static int findAmmo(ServerPlayer p, WeaponKind k) {

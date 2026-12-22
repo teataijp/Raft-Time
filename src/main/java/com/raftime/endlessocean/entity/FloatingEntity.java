@@ -17,6 +17,9 @@ import net.minecraft.world.phys.*;
 /** Shared behaviour of things adrift: ride the waves, move with the current, and get caught in nets. */
 public abstract class FloatingEntity extends Entity {
     private static final EntityDataAccessor<Boolean> CAUGHT = SynchedEntityData.defineId(FloatingEntity.class, EntityDataSerializers.BOOLEAN);
+    /** The net holding this and the offset from its middle, so clients can hang it on the ship they see instead of trailing behind. */
+    private static final EntityDataAccessor<java.util.Optional<BlockPos>> NET = SynchedEntityData.defineId(FloatingEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    private static final EntityDataAccessor<org.joml.Vector3f> HANG = SynchedEntityData.defineId(FloatingEntity.class, EntityDataSerializers.VECTOR3);
     public double driftX, driftZ;
     /** A player interacted with this object, so distance cleanup must leave it alone. */
     public boolean claimed;
@@ -30,7 +33,7 @@ public abstract class FloatingEntity extends Entity {
     /** Slots this takes up in a net, which holds one container and up to four loose finds. */
     protected boolean bulky() { return false; }
     public boolean isCaught() { return entityData.get(CAUGHT); }
-    @Override protected void defineSynchedData(SynchedEntityData.Builder b) { b.define(CAUGHT, false); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder b) { b.define(CAUGHT, false); b.define(NET, java.util.Optional.empty()); b.define(HANG, new org.joml.Vector3f()); }
     @Override public boolean isPickable() { return !isRemoved(); }
     @Override public boolean isPushable() { return false; }
     @Override protected MovementEmission getMovementEmission() { return MovementEmission.NONE; }
@@ -41,6 +44,7 @@ public abstract class FloatingEntity extends Entity {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
+            if (isCaught() && hang()) return;
             if (lerpSteps > 0) { setPos(getX() + (lerpX - getX()) / lerpSteps, getY() + (lerpY - getY()) / lerpSteps, getZ() + (lerpZ - getZ()) / lerpSteps); lerpSteps--; }
             return;
         }
@@ -64,6 +68,17 @@ public abstract class FloatingEntity extends Entity {
         } else v = isInWater() ? new Vec3(v.x * 0.9, 0.04, v.z * 0.9) : new Vec3(v.x * 0.9, v.y - 0.05, v.z * 0.9);
         setDeltaMovement(v);
         move(MoverType.SELF, v);
+    }
+
+    /** Client side: follows the net on the ship as this client has it. False while the ship is unknown here. */
+    private boolean hang() {
+        BlockPos net = entityData.get(NET).orElse(null);
+        SubLevel s = net == null ? null : Ships.containing(level(), net);
+        if (s == null) return false;
+        Vec3 w = Ships.toWorld(s.logicalPose(), net.getCenter().add(new Vec3(entityData.get(HANG))));
+        setPos(w.x, w.y - getBbHeight() / 2, w.z);
+        lerpSteps = 0;
+        return true;
     }
 
     /** Motion that takes this object off, round or under a vessel it touches. Null when nothing is in the way. */
@@ -117,7 +132,9 @@ public abstract class FloatingEntity extends Entity {
         BlockPos best = null; double bd = GATHER * GATHER;
         for (BlockPos p : ShipStructure.NETS) {
             double dx = p.getX() + 0.5 - at.x, dz = p.getZ() + 0.5 - at.z, d = dx * dx + dz * dz;
-            if (d < bd && Math.abs(p.getY() + 0.5 - at.y) < HEIGHT && slot(l, p) >= 0) { bd = d; best = p; }
+            if (d < bd && Math.abs(p.getY() + 0.5 - at.y) < HEIGHT
+                    // the list is refreshed at the end of the tick, so a net broken just now may still be in it
+                    && l.getBlockState(p).getBlock() instanceof CollectionNetBlock && slot(l, p) >= 0) { bd = d; best = p; }
         }
         if (best == null) return null;
         Vec3 c = best.getCenter(), way = c.subtract(at);
@@ -154,8 +171,12 @@ public abstract class FloatingEntity extends Entity {
     }
 
     public void catchIn(BlockPos at, Vec3 local) {
-        netPos = at; netLocal = local; claimed = true; entityData.set(CAUGHT, true);
+        netPos = at; netLocal = local; claimed = true; showCaught();
         level().playSound(null, getX(), getY(), getZ(), com.raftime.endlessocean.Reg.SOUND_NET.get(), net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
+    }
+
+    private void showCaught() {
+        entityData.set(NET, java.util.Optional.of(netPos)); entityData.set(HANG, netLocal.subtract(netPos.getCenter()).toVector3f()); entityData.set(CAUGHT, true);
     }
 
     private void holdInNet() {
@@ -176,6 +197,6 @@ public abstract class FloatingEntity extends Entity {
     }
     @Override protected void readAdditionalSaveData(CompoundTag t) {
         driftX = t.getDouble("DriftX"); driftZ = t.getDouble("DriftZ"); claimed = t.getBoolean("Claimed");
-        if (t.contains("Net")) { netPos = BlockPos.of(t.getLong("Net")); netSlot = t.getInt("NetSlot"); netLocal = new Vec3(t.getDouble("NX"), t.getDouble("NY"), t.getDouble("NZ")); entityData.set(CAUGHT, true); }
+        if (t.contains("Net")) { netPos = BlockPos.of(t.getLong("Net")); netSlot = t.getInt("NetSlot"); netLocal = new Vec3(t.getDouble("NX"), t.getDouble("NY"), t.getDouble("NZ")); showCaught(); }
     }
 }

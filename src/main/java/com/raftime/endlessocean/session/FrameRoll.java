@@ -33,6 +33,7 @@ public record FrameRoll(String source) implements LootItemCondition {
     }
 
     public static double chance(double[] v, double dist) {
+        if (v.length < AT.length) return v.length == 0 ? 0 : v[0]; // a shortened list in the config
         if (dist <= AT[0]) return v[0];
         for (int i = 1; i < AT.length; i++) if (dist <= AT[i]) return v[i - 1] + (v[i] - v[i - 1]) * (dist - AT[i - 1]) / (AT[i] - AT[i - 1]);
         return v[AT.length - 1];

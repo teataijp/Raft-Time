@@ -38,7 +38,8 @@ public final class ShipStructure {
         // Sable restores saved ships while the server is still creating its worlds; nothing has changed yet at that point
         if (!(sub.getLevel() instanceof ServerLevel level) || level.getServer().overworld() == null) return;
         AdventureData d = AdventureData.get(level.getServer());
-        if (state.isAir()) d.damage.remove(pos.asLong());
+        // broken by hand: also clear the cracks, or the next block placed here would seem damaged
+        if (state.isAir() && d.damage.containsKey(pos.asLong())) { d.damage.remove(pos.asLong()); d.setDirty(); ShipDurability.crack(level, pos, -1); }
         if (sub.getUniqueId() == null || !sub.getUniqueId().equals(d.shipId)) return;
         partsDirty = true;
         if (state.isAir()) REMOVED.add(pos.asLong());
@@ -46,7 +47,10 @@ public final class ShipStructure {
 
     public static void tick(ServerLevel level, AdventureData d, SubLevel ship) {
         // whatever another mod does to it, the core is the ship's identity and always comes back
-        if (level.hasChunk(d.corePos.getX() >> 4, d.corePos.getZ() >> 4) && !level.getBlockState(d.corePos).is(Reg.RAFT_CORE.get())) level.setBlock(d.corePos, Reg.RAFT_CORE.get().defaultBlockState(), 3);
+        if (level.hasChunk(d.corePos.getX() >> 4, d.corePos.getZ() >> 4) && !level.getBlockState(d.corePos).is(Reg.RAFT_CORE.get())) {
+            level.setBlock(d.corePos, Reg.RAFT_CORE.get().defaultBlockState(), 3);
+            if (level.getBlockEntity(d.corePos) instanceof RaftCoreBlockEntity be && !d.shipName.isEmpty()) { be.name = d.shipName; be.sync(); }
+        }
         if (!REMOVED.isEmpty()) {
             long[] gone = REMOVED.toLongArray();
             REMOVED.clear();

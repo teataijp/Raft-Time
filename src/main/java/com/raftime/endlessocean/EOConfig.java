@@ -36,11 +36,11 @@ public final class EOConfig {
         b.push("session");
         DAY_MINUTES = b.comment("Length of daylight in real minutes").defineInRange("dayMinutes", 16.0, 0.5, 240);
         NIGHT_MINUTES = b.comment("Length of night in real minutes").defineInRange("nightMinutes", 4.0, 0.5, 240);
-        BOAT_SPEED = b.comment("Vanilla boat speed compared with normal").defineInRange("boatSpeed", 0.25, 0.01, 1);
+        BOAT_SPEED = b.comment("Vanilla boat speed compared with normal. Each player's own game reads this, so use the same value everywhere").defineInRange("boatSpeed", 0.25, 0.01, 1);
         b.pop().push("navigation");
         SAIL_1 = b.comment("Ship speed in blocks per second for 1, 2, 3 and 4+ open sails").defineInRange("oneSailSpeed", 2.8, 0, 40);
         SAIL_2 = b.defineInRange("twoSailSpeed", 3.6, 0, 40); SAIL_3 = b.defineInRange("threeSailSpeed", 4.0, 0, 40); SAIL_4 = b.defineInRange("fourSailSpeed", 4.4, 0, 40);
-        RUDDER_MAX = b.defineInRange("rudderDegrees", 40.0, 1, 80);
+        RUDDER_MAX = b.comment("How far the rudder blade is drawn swinging. Looks only, read by each player's own game; turnRate sets how fast the ship turns").defineInRange("rudderDegrees", 40.0, 1, 80);
         TURN_RATE = b.comment("Turn rate in degrees per second at full rudder and speed").defineInRange("turnRate", 16.0, 1, 90);
         PADDLE_POWER = b.comment("Speed added per stroke, blocks per second").defineInRange("paddlePower", 0.75, 0, 10);
         PADDLE_MAX = b.comment("Fastest speed paddles alone can reach").defineInRange("paddleMaxSpeed", 3.6, 0, 20);
@@ -52,7 +52,7 @@ public final class EOConfig {
         STORM_RAMP = b.defineInRange("rampSeconds", 60, 1, 600);
         CALM_MIN = b.defineInRange("calmWaveMin", 0.1, 0, 5); CALM_MAX = b.defineInRange("calmWaveMax", 0.6, 0, 5);
         STORM_WAVE_MIN = b.defineInRange("stormWaveMin", 3.0, 0, 15); STORM_WAVE_MAX = b.defineInRange("stormWaveMax", 6.0, 0, 15);
-        ROGUE_CHANCE = b.defineInRange("rogueChance", 0.3, 0, 1); ROGUE_MIN = b.defineInRange("rogueMin", 8.0, 1, 30); ROGUE_MAX = b.defineInRange("rogueMax", 12.0, 1, 30);
+        ROGUE_CHANCE = b.comment("Chance of one rogue wave in each natural storm, 0 to 1. rogueMin and rogueMax are its height in blocks").defineInRange("rogueChance", 0.3, 0, 1); ROGUE_MIN = b.defineInRange("rogueMin", 8.0, 1, 30); ROGUE_MAX = b.defineInRange("rogueMax", 12.0, 1, 30);
         b.pop().push("rescue");
         RESCUE_SECONDS = b.defineInRange("strandedSeconds", 60, 1, 3600); RESCUE_DISTANCE = b.defineInRange("strandedDistance", 50.0, 1, 1000);
         b.pop().push("gathering");
@@ -60,7 +60,7 @@ public final class EOConfig {
         ISLAND_SPACING = b.comment("World generation. Change only before creating a world. 960 means about 2,900 blocks of sailing between islands sighted; four times as many islands at half the value").defineInRange("islandSpacing", 960, 300, 6000);
         WRECK_SPACING = b.defineInRange("wreckCell", 170, 64, 2000);
         b.pop().push("frames");
-        b.comment("Percent chance per source at 3000, 5000, 10000 and 20000 blocks from the first spawn");
+        b.comment("Percent chance per source at 3000, 5000, 10000 and 20000 blocks from the first spawn. Keep four numbers in each list and write them with a decimal point, such as 45.0");
         F_BARREL = curve(b, "barrel", 0.01, 0.10, 0.50, 1.0); F_CHEST = curve(b, "chest", 0.05, 0.50, 2.0, 4.0);
         F_WRECK = curve(b, "wreck", 0.5, 15, 35, 40); F_ISLAND = curve(b, "island", 2, 45, 60, 65);
         b.pop().push("weapons");
@@ -71,7 +71,7 @@ public final class EOConfig {
         SHIP_HIT = b.comment("Structural damage of one direct ship attack").defineInRange("shipHit", 60.0, 0, 5000);
         LEASH = b.comment("The Leviathan never gets further than this from the ship during the fight, in blocks").defineInRange("leashBlocks", 50, 24, 200);
         b.pop().push("legendary");
-        b.comment("Percent chance per chest: below 4000 blocks from the first spawn, just past 4000, and from 10000 on");
+        b.comment("Percent chance per chest: below 4000 blocks from the first spawn, just past 4000, and from 10000 on. Keep three numbers in each list and write them with a decimal point, such as 45.0");
         L_ISLAND_MAIN = curve(b, "islandMain", 5, 30, 45); L_ISLAND = curve(b, "island", 1, 6, 10); L_WRECK_MAIN = curve(b, "wreckMain", 3, 18, 28); L_WRECK = curve(b, "wreck", 0.5, 4, 7);
         MAX_HEARTS = b.comment("Most extra hearts one player can gain from Tidal Hearts").defineInRange("maxExtraHearts", 20, 0, 500);
         b.pop();

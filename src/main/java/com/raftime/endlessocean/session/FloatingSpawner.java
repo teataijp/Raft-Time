@@ -34,7 +34,9 @@ public final class FloatingSpawner {
             if (dist < 62 && !e.isCaught()) near++;
             boolean crewNear = false;
             for (ServerPlayer p : l.players()) if (p.distanceTo(e) < 100) crewNear = true;
-            if (dist > 110 && !crewNear && !e.claimed && !e.isCaught() && e.hooked == 0) e.discard();
+            // a box the crew has emptied is only litter
+            boolean kept = e.claimed && !(e instanceof FloatingContainer b && b.items.isEmpty());
+            if (dist > 110 && !crewNear && !kept && !e.isCaught() && e.hooked == 0) e.discard();
         }
         int min = EOConfig.FLOATING_MIN.get(), max = EOConfig.FLOATING_MAX.get();
         int want = near < min ? Math.min(2, min - near) : near < max && l.random.nextInt(4) == 0 ? 1 : 0;

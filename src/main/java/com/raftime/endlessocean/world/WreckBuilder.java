@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.*;
 
+import java.util.Locale;
 import java.util.function.*;
 
 /** Hull shapes shared by sunken wrecks and drifting derelicts. */
@@ -69,6 +70,6 @@ public final class WreckBuilder {
         Hull h = Hull.values()[l.random.nextInt(4)];
         int y = 62; while (y > -50 && !l.getBlockState(at.atY(y)).isSolid()) y--;
         paint(new Painter(l, null).at(at.getX(), y, at.getZ(), l.random.nextInt(4)), h, l.random, false);
-        return h.name().toLowerCase();
+        return h == Hull.FISHING ? "fishing boat" : h == Hull.MERCHANT ? "merchant ship" : h.name().toLowerCase(Locale.ROOT);
     }
 }

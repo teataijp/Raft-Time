@@ -35,12 +35,12 @@ public final class ClientState {
         if (me != null && me.getUUID().equals(p.who())) { station = p.on() ? p.pos() : null; fire = false; }
     }
 
-    public static void reset() { ship = null; station = null; CREW.clear(); rudder = rudderOld = rudderTarget = anchor = anchorOld = anchorTarget = speed = 0; target = new WaveState(); wasActive = false; Ocean.get(true).reset(); Ships.clear(true); }
+    public static void reset() { ship = null; core = BlockPos.ZERO; station = null; fire = false; anchorDown = false; CREW.clear(); rudder = rudderOld = rudderTarget = anchor = anchorOld = anchorTarget = speed = 0; target = new WaveState(); wasActive = false; Ocean.get(true).reset(); Ships.clear(true); }
 
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.isPaused()) return;
-        rudderOld = rudder; rudder += (rudderTarget - rudder) * 0.35f; anchorOld = anchor; anchor += (anchorTarget - anchor) * 0.35f;
+        rudderOld = rudder; rudder += net.minecraft.util.Mth.clamp((rudderTarget - rudder) * 0.35f, -0.048f, 0.048f); anchorOld = anchor; anchor += (anchorTarget - anchor) * 0.35f;
         Ocean o = Ocean.get(true);
         if (o.active) {
             WaveState s = target.copy(), c = o.state;

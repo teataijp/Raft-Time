@@ -44,6 +44,7 @@ public class WeaponBlock extends HorizontalDirectionalBlock implements EntityBlo
 
     @Override
     protected void onRemove(BlockState s, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (!s.is(next.getBlock()) && level instanceof ServerLevel sl) ShipControl.vacate(sl, pos);
         if (!s.is(next.getBlock()) && level.getBlockEntity(pos) instanceof WeaponBlockEntity be && !be.loaded.isEmpty()) {
             Block.popResource(level, pos, be.loaded.copy());
             be.loaded = net.minecraft.world.item.ItemStack.EMPTY;

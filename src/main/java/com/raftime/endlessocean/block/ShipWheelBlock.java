@@ -6,7 +6,7 @@ import com.raftime.endlessocean.ship.*;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.*;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.*;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -33,7 +33,14 @@ public class ShipWheelBlock extends HorizontalDirectionalBlock implements Entity
             SubLevel ship = Ships.containing(level, pos);
             if (ship == null || !ship.getUniqueId().equals(AdventureData.get(sp.server).shipId)) sp.displayClientMessage(Component.translatable("endlessocean.wheel.no_ship"), true);
             else if (!ShipControl.operate(sp, pos)) sp.displayClientMessage(Component.translatable("endlessocean.station.busy"), true);
+            else { var w = Ships.worldCenter(level, pos); level.playSound(null, w.x, w.y, w.z, com.raftime.endlessocean.Reg.SOUND_WHEEL.get(), net.minecraft.sounds.SoundSource.BLOCKS, 0.5f, 1f); }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected void onRemove(BlockState s, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (!s.is(next.getBlock()) && level instanceof ServerLevel sl) ShipControl.vacate(sl, pos);
+        super.onRemove(s, level, pos, next, moved);
     }
 }

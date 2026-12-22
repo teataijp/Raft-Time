@@ -42,6 +42,8 @@ public class RepairHammerItem extends Item {
         float max = ShipDurability.maxHp(st);
         if (Float.isInfinite(max)) { p.displayClientMessage(Component.translatable("endlessocean.hammer.core"), true); return; }
         float hp = ShipDurability.hp(AdventureData.get(p.server), pos, st);
+        // the readout would otherwise cover the reason why nothing is being repaired
+        if (hp < max && p.isUsingItem() && p.getUseItem() == s && !p.hasInfiniteMaterials() && supply(p, st) < 0) { p.displayClientMessage(Component.translatable("endlessocean.hammer.no_material"), true); return; }
         p.displayClientMessage(st.getBlock().getName().append(": " + Math.round(hp) + " / " + Math.round(max) + " HP").withStyle(hp >= max ? ChatFormatting.GREEN : hp > max / 2 ? ChatFormatting.YELLOW : ChatFormatting.RED), true);
     }
 
@@ -57,10 +59,8 @@ public class RepairHammerItem extends Item {
     public static boolean strike(ServerLevel level, ServerPlayer p, BlockPos pos, ItemStack hammer) {
         BlockState st = level.getBlockState(pos);
         if (Ships.containing(level, pos) == null || AdventureData.get(p.server).damage.getOrDefault(pos.asLong(), 0f) <= 0) return false;
-        Predicate<ItemStack> m = material(st);
         if (!p.hasInfiniteMaterials()) {
-            int slot = -1;
-            for (int i = 0; i < p.getInventory().getContainerSize() && slot < 0; i++) if (m.test(p.getInventory().getItem(i))) slot = i;
+            int slot = supply(p, st);
             if (slot < 0) { p.displayClientMessage(Component.translatable("endlessocean.hammer.no_material"), true); return false; }
             p.getInventory().getItem(slot).shrink(1);
         }
@@ -70,6 +70,13 @@ public class RepairHammerItem extends Item {
         level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, st), w.x, w.y + 0.5, w.z, 8, 0.3, 0.1, 0.3, 0.05);
         hammer.hurtAndBreak(1, p, EquipmentSlot.MAINHAND);
         return true;
+    }
+
+    /** Inventory slot holding something that can mend this block, or -1. */
+    private static int supply(ServerPlayer p, BlockState st) {
+        Predicate<ItemStack> m = material(st);
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (m.test(p.getInventory().getItem(i))) return i;
+        return -1;
     }
 
     private static Predicate<ItemStack> material(BlockState s) {

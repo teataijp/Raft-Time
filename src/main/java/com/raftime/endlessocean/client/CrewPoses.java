@@ -21,7 +21,10 @@ public final class CrewPoses {
     private CrewPoses() {}
     /** Helmsman's feet to the wheel block's centre, the rim's centre height, its distance ahead, and the grip radius. */
     public static final double STAND = 1.0, RIM_Y = 1.06, RIM_AHEAD = 0.68, GRIP = 0.36;
-    private static final double PX = 0.9375 / 16, SHOULDER_Y = 22 * PX, SHOULDER_X = 5 * PX, ARM = 0.62;
+    /** The arm's centre line at the shoulder, the length from there to the middle of the fist, and how far a shoulder leans in to reach. */
+    private static final double PX = 0.9375 / 16, SHOULDER_Y = 22 * PX, SHOULDER_X = 6 * PX, REACH = 9 * PX, LEAN = 2 * PX;
+    private static float lift, liftOld;
+    private static int tries;
 
     // ------------------------------------------------------------ the wheel
 
@@ -31,18 +34,26 @@ public final class CrewPoses {
         return p != null && e.level().getBlockState(p).getBlock() instanceof ShipWheelBlock ? p : null;
     }
 
+    /** Whether this helmsman stands where the rim is in reach. They may still be walking up, or have no room behind the wheel. */
+    public static boolean inReach(Player p, BlockPos w) {
+        if (!(Ships.containing(p.level(), w) instanceof SubLevel s)) return false;
+        Vec3 d = Ships.toLocal(s.logicalPose(), p.position()).subtract(spot(w, p.level().getBlockState(w).getValue(ShipWheelBlock.FACING)));
+        return d.horizontalDistance() < 0.45 && Math.abs(d.y) < 0.6;
+    }
+
     private static Vec3 spot(BlockPos w, Direction f) { return new Vec3(w.getX() + 0.5 - f.getStepX() * STAND, w.getY(), w.getZ() + 0.5 - f.getStepZ() * STAND); }
 
     /** Walks the helmsman up to the wheel and keeps them there, facing it, however the ship moves. */
     public static void tick(Minecraft mc) {
+        liftOld = lift; lift += (Math.min(1, Math.abs(ClientState.rudder - ClientState.rudderOld) * 60) - lift) * 0.4f;
+        if (wheel(mc.player) == null) tries = 0;
         for (Player p : mc.level.players()) {
             BlockPos w = wheel(p);
             if (w == null || !(Ships.containing(mc.level, w) instanceof ClientSubLevel s)) continue;
             Direction f = mc.level.getBlockState(w).getValue(ShipWheelBlock.FACING);
             Vec3 dir = Ships.dirToWorld(s.logicalPose(), new Vec3(f.getStepX(), 0, f.getStepZ()));
             float yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
-            p.yBodyRotO = p.yBodyRot + Mth.wrapDegrees(p.yBodyRotO - p.yBodyRot);
-            p.yBodyRot = p.yBodyRotO = yaw;
+            p.yBodyRot = p.yBodyRotO + Mth.wrapDegrees(yaw - p.yBodyRotO);
             if (p instanceof LocalPlayer me && !me.isPassenger()) approach(me, s, w, f);
         }
     }
@@ -52,7 +63,16 @@ public final class CrewPoses {
         BlockPos feet = BlockPos.containing(to.x, to.y + 0.1, to.z);
         BlockState floor = p.level().getBlockState(feet.below());
         // no room behind the wheel: steer from where they stand
-        if (floor.getCollisionShape(p.level(), feet.below()).isEmpty() || !open(p, feet) || !open(p, feet.above()) || at.distanceTo(to) > 5) return;
+        if (floor.getCollisionShape(p.level(), feet.below()).isEmpty() || !open(p, feet) || !open(p, feet.above()) || at.distanceTo(to) > 7) return;
+        // something is in the way and the server keeps putting them back: let them steer from there
+        if (to.distanceTo(at) < 0.3) tries = 0; else if (++tries > 60) return;
+        // from the bow side the way leads around the wheel, not through it
+        double cx = w.getX() + 0.5, cz = w.getZ() + 0.5, fx = f.getStepX(), fz = f.getStepZ();
+        double ahead = (at.x - cx) * fx + (at.z - cz) * fz, across = (at.x - cx) * -fz + (at.z - cz) * fx;
+        if (ahead > -0.55) {
+            boolean beside = Math.abs(across) > 0.64; double a = beside ? -STAND : ahead, c = beside ? across : across < 0 ? -0.7 : 0.7;
+            to = new Vec3(cx + fx * a - fz * c, to.y, cz + fz * a + fx * c);
+        }
         Vec3 step = to.subtract(at); double d = step.length();
         Vec3 next = d < 0.02 ? to : at.add(step.scale(Math.min(1, Math.max(0.35, 0.12 / d))));
         Vec3 world = Ships.toWorld(s.logicalPose(), next);
@@ -65,12 +85,12 @@ public final class CrewPoses {
 
     /**
      * Where a hand holds the rim, from the helmsman's feet: right, up, ahead. Each hand rides along with the rim, then
-     * lets go and reaches back for the next spoke, and the two never let go together.
+     * lets go and reaches back for the next spoke, and the two never let go together. On a still wheel both rest on the rim.
      */
-    public static Vec3 grip(int side, float turn) {
-        double period = 90, hold = 0.78, c = turn / period + (side > 0 ? 0.28 : 0.5), k = c - Math.floor(c), half = period * hold / 2, a, back = 0;
+    public static Vec3 grip(int side, float turn, float pt) {
+        double period = 90, hold = 0.6, c = turn / period + (side > 0 ? 0.1 : 0.5), k = c - Math.floor(c), half = period * hold / 2, a, back = 0;
         if (k < hold) a = -half + k * period;
-        else { double r = (k - hold) / (1 - hold); a = half - 2 * half * r * r * (3 - 2 * r); back = Math.sin(r * Math.PI) * 0.12; }
+        else { double r = (k - hold) / (1 - hold); a = half - 2 * half * r * r * (3 - 2 * r); back = Math.sin(r * Math.PI) * 0.12 * Mth.lerp(pt, liftOld, lift); }
         a = Math.toRadians(a + side * 52);
         return new Vec3(Math.sin(a) * GRIP, RIM_Y + Math.cos(a) * GRIP, RIM_AHEAD - back);
     }
@@ -84,9 +104,11 @@ public final class CrewPoses {
 
     public static Vec3 ropeHandWorld(Player p, float pt) {
         int side = p.getMainArm() == HumanoidArm.RIGHT ? 1 : -1; if (!(p.getMainHandItem().getItem() instanceof com.raftime.endlessocean.item.HookItem)) side = -side;
-        Vec3 h = ropeHand(p, side, pt); float y = Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot) * Mth.DEG_TO_RAD;
-        return p.getPosition(pt).add(-Mth.cos(y) * h.x - Mth.sin(y) * h.z, h.y - (p.isCrouching() ? 0.2 : 0), -Mth.sin(y) * h.x + Mth.cos(y) * h.z);
+        Vec3 h = swimming(p, pt) ? new Vec3(side * 0.2, 0.4, 0.5) : fist(side, ropeHand(p, side, pt)); float y = Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot) * Mth.DEG_TO_RAD;
+        return p.getPosition(pt).add(-Mth.cos(y) * h.x - Mth.sin(y) * h.z, h.y - (p.isCrouching() ? 0.31 : 0), -Mth.sin(y) * h.x + Mth.cos(y) * h.z);
     }
+
+    private static boolean swimming(LivingEntity e, float pt) { return e.getSwimAmount(pt) > 0 || e.isFallFlying(); }
 
     /** Stroke position: 1 with the blade furthest out, -1 closest in, and how deep it is. The blade bites close in and pushes outward. */
     public static float ahead(float ticks) { return -Mth.cos(phase(ticks)); }
@@ -97,18 +119,23 @@ public final class CrewPoses {
     public static void pose(HumanoidModel<?> m, LivingEntity e) {
         if (!(e instanceof Player p)) return;
         float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
-        if (wheel(p) != null) {
+        BlockPos w = wheel(p);
+        if (w != null) {
+            // the body stays square to the wheel, so the head only turns as far as a neck does
+            m.head.yRot = Mth.clamp(Mth.wrapDegrees(m.head.yRot * Mth.RAD_TO_DEG), -80, 80) * Mth.DEG_TO_RAD; m.hat.copyFrom(m.head);
+            if (!inReach(p, w)) return;
             float turn = wheelTurn(pt);
-            aim(m.rightArm, 1, grip(1, turn)); aim(m.leftArm, -1, grip(-1, turn));
+            aim(m.rightArm, 1, grip(1, turn, pt)); aim(m.leftArm, -1, grip(-1, turn, pt));
             return;
         }
+        if (swimming(p, pt)) return;
         boolean right = p.getMainArm() == HumanoidArm.RIGHT;
         if (p.isUsingItem() && p.getUseItem().getItem() instanceof PaddleItem) {
             float t = p.getTicksUsingItem() + pt, a = ahead(t), d = depth(t);
             boolean r = right == (p.getUsedItemHand() == net.minecraft.world.InteractionHand.MAIN_HAND); int s = r ? 1 : -1;
             // lower hand on the shaft, upper hand on the grip
-            aim(r ? m.rightArm : m.leftArm, s, new Vec3(s * 0.26, 0.98 - 0.12 * d, 0.42 + 0.14 * a));
-            aim(r ? m.leftArm : m.rightArm, -s, new Vec3(s * 0.12, 1.36 - 0.08 * d, 0.46 + 0.07 * a));
+            aim(r ? m.rightArm : m.leftArm, s, new Vec3(s * 0.1, 0.98 - 0.12 * d, 0.42 + 0.14 * a));
+            aim(r ? m.leftArm : m.rightArm, -s, new Vec3(s * (0.04 * a), 1.3, 0.57 + 0.11 * a));
             return;
         }
         if (HookEntity.castBy(p) != null) {
@@ -118,9 +145,15 @@ public final class CrewPoses {
         }
     }
 
+    /** The shoulder a hand reaches from: it leans in a little for anything beyond the arm's length. */
+    private static Vec3 shoulder(int side, Vec3 to) { return new Vec3(side * SHOULDER_X, SHOULDER_Y, Mth.clamp(to.distanceTo(new Vec3(side * SHOULDER_X, SHOULDER_Y, 0)) - REACH, 0, LEAN)); }
+    /** Where the fist really ends up when aimed at a spot. */
+    private static Vec3 fist(int side, Vec3 to) { Vec3 s = shoulder(side, to); return s.add(to.subtract(s).normalize().scale(REACH)); }
+
     /** Turns an arm so its hand points at a spot given from the feet as right, up, ahead. */
     private static void aim(ModelPart arm, int side, Vec3 to) {
-        Vec3 d = new Vec3(-(to.x - side * SHOULDER_X), -(to.y - SHOULDER_Y), -to.z).normalize();
+        Vec3 s = shoulder(side, to), d = s.subtract(to).normalize();
+        arm.x = -5 * side; arm.z = (float) (-s.z / PX);
         arm.xRot = (float) -Math.acos(Mth.clamp(d.y, -1, 1)); arm.yRot = (float) Math.atan2(-d.x, -d.z); arm.zRot = 0;
     }
 }

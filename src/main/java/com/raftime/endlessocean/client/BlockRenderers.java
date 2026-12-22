@@ -63,10 +63,10 @@ public final class BlockRenderers {
             ps.translate(0.5, 1.06, 0.2); ps.mulPose(Axis.ZP.rotationDegrees(CrewPoses.wheelTurn(pt))); ps.translate(-0.5, -0.5, -0.5);
             Parts.draw("wheel_rim", ps, b, light, ov); ps.popPose();
             var mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc.player == null || mc.getCameraEntity() != mc.player || !mc.options.getCameraType().isFirstPerson() || !be.getBlockPos().equals(CrewPoses.wheel(mc.player)) || mc.player.isInvisible()) return;
+            if (mc.player == null || mc.getCameraEntity() != mc.player || !mc.options.getCameraType().isFirstPerson() || !be.getBlockPos().equals(CrewPoses.wheel(mc.player)) || mc.player.isInvisible() || !CrewPoses.inReach(mc.player, be.getBlockPos())) return;
             ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(ShipWheelBlock.FACING)); ps.translate(0.5, 0, 0.5 - CrewPoses.STAND);
             float turn = CrewPoses.wheelTurn(pt);
-            for (int s = -1; s <= 1; s += 2) Parts.arm(mc.player, s, CrewPoses.grip(s, turn), ps, b, light);
+            for (int s = -1; s <= 1; s += 2) Parts.arm(mc.player, s, CrewPoses.grip(s, turn, pt), ps, b, light);
             ps.popPose();
         }
         @Override public AABB getRenderBoundingBox(PartBlockEntity be) { return new AABB(be.getBlockPos()).inflate(1); }
@@ -105,7 +105,8 @@ public final class BlockRenderers {
         @Override public AABB getRenderBoundingBox(WeaponBlockEntity be) { return new AABB(be.getBlockPos()).inflate(2); }
         @Override public void render(WeaponBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {
             if (Float.isNaN(be.shownYaw)) { be.shownYaw = be.yaw; be.shownPitch = be.pitch; }
-            be.shownYaw = Mth.rotLerp(0.18f, be.shownYaw, be.yaw); be.shownPitch = Mth.lerp(0.18f, be.shownPitch, be.pitch);
+            float ease = 1 - (float) Math.exp(-0.6 * net.minecraft.client.Minecraft.getInstance().getTimer().getRealtimeDeltaTicks());
+            be.shownYaw = Mth.rotLerp(ease, be.shownYaw, be.yaw); be.shownPitch = Mth.lerp(ease, be.shownPitch, be.pitch);
             float since = be.getLevel().getGameTime() - be.firedAt + pt, kick = since < 14 ? (float) (Math.exp(-since * 0.28) * Math.min(1, since)) : 0;
             WeaponKind k = be.kind();
             ps.pushPose(); ps.translate(0.5, 0.62, 0.5); ps.mulPose(Axis.YP.rotationDegrees(-be.shownYaw)); ps.mulPose(Axis.XP.rotationDegrees(be.shownPitch - (k == WeaponKind.CANNON ? kick * 7 : 0))); ps.translate(-0.5, -0.5, -0.5 - kick * (k == WeaponKind.CANNON ? 0.42 : 0.12));

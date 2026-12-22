@@ -27,9 +27,18 @@ public class TidalHeartItem extends Item {
     /** Kept in the part of a player's data that is copied to their next life. */
     public static int hearts(Player p) { return p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getInt(KEY); }
 
+    /** The same count on either side. Clients only know it from the synced health bonus. */
+    private static int known(Player p) {
+        if (!p.level().isClientSide) return hearts(p);
+        AttributeInstance a = p.getAttribute(Attributes.MAX_HEALTH);
+        AttributeModifier m = a == null ? null : a.getModifier(BONUS);
+        return m == null ? 0 : (int) Math.round(m.amount() / 2);
+    }
+
+    /** Applies the hearts a player has eaten, up to the configured most. What was eaten stays on record if that limit is lowered. */
     public static void refresh(ServerPlayer p, boolean heal) {
         AttributeInstance a = p.getAttribute(Attributes.MAX_HEALTH);
-        int n = hearts(p);
+        int n = Math.min(hearts(p), EOConfig.MAX_HEARTS.get());
         if (a == null) return;
         a.removeModifier(BONUS);
         if (n > 0) a.addPermanentModifier(new AttributeModifier(BONUS, n * 2.0, AttributeModifier.Operation.ADD_VALUE));
@@ -43,7 +52,7 @@ public class TidalHeartItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level l, Player p, InteractionHand h) {
         ItemStack s = p.getItemInHand(h);
-        if (!l.isClientSide && hearts(p) + HEARTS > EOConfig.MAX_HEARTS.get()) { p.displayClientMessage(Component.translatable("endlessocean.heart.full"), true); return InteractionResultHolder.fail(s); }
+        if (known(p) + HEARTS > EOConfig.MAX_HEARTS.get()) { if (!l.isClientSide) p.displayClientMessage(Component.translatable("endlessocean.heart.full"), true); return InteractionResultHolder.fail(s); }
         p.startUsingItem(h);
         return InteractionResultHolder.consume(s);
     }

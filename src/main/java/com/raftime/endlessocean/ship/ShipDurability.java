@@ -105,7 +105,7 @@ public final class ShipDurability {
 
     private static int stage(float dmg, float max) { return Math.min(9, (int) (dmg / max * 10)); }
 
-    private static void crack(ServerLevel level, BlockPos pos, int stage) {
+    static void crack(ServerLevel level, BlockPos pos, int stage) {
         Vec3 w = Ships.worldCenter(level, pos);
         // ids are negative so they never collide with a player's own mining animation
         int id = -2 - (Long.hashCode(pos.asLong()) & 0x3fffffff);

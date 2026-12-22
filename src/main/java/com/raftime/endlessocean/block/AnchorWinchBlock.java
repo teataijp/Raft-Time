@@ -32,6 +32,7 @@ public class AnchorWinchBlock extends HorizontalDirectionalBlock implements Enti
         // prefer the side with no floor beyond it, which is where an anchor can drop
         for (Direction d : new Direction[]{look, look.getClockWise(), look.getCounterClockWise(), look.getOpposite()})
             if (c.getLevel().getBlockState(c.getClickedPos().relative(d).below()).isAir()) return defaultBlockState().setValue(FACING, d);
+        if (!c.getLevel().isClientSide && c.getPlayer() != null) c.getPlayer().displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.place.no_edge"), true);
         return null;
     }
 
