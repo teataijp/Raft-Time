@@ -1,5 +1,7 @@
 package com.raftime.endlessocean.ship;
 
+import com.raftime.endlessocean.block.CollectionNetBlock;
+import com.raftime.endlessocean.block.RudderBlock;
 import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
@@ -43,7 +45,9 @@ public final class HullProfile {
                 BlockState s = level.getBlockState(m.set(b.minX() + x, y, b.minZ() + z));
                 if (s.isAir()) { if (p.bottom[i] != Float.MAX_VALUE) open = true; continue; }
                 p.blocks++;
-                boolean solid = s.blocksMotion();
+                boolean solid = s.blocksMotion() && !(s.getBlock() instanceof CollectionNetBlock);
+                // something thin hanging over the side (a net, a fence, a rudder) is not a hull and leaves the sea alone
+                if (solid && p.bottom[i] == Float.MAX_VALUE && !fills(s, level, m)) continue;
                 if (!solid) { if (p.bottom[i] != Float.MAX_VALUE) open = true; continue; }
                 if (p.bottom[i] == Float.MAX_VALUE) { p.bottom[i] = y; p.minY = Math.min(p.minY, y); }
                 p.top[i] = y + 1;
@@ -54,6 +58,13 @@ public final class HullProfile {
         }
         p.spill();
         return p;
+    }
+
+    private static boolean fills(BlockState s, Level level, BlockPos p) {
+        var shape = s.getCollisionShape(level, p);
+        if (shape.isEmpty()) return false;
+        var b = shape.bounds();
+        return b.maxX - b.minX > 0.8 && b.maxZ - b.minZ > 0.8 && !(s.getBlock() instanceof RudderBlock);
     }
 
     /** Priority flood from the outside edge: every column ends up at the lowest rim water must cross to reach it. */

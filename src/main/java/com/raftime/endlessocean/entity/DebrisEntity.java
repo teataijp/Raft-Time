@@ -21,6 +21,7 @@ public class DebrisEntity extends FloatingEntity {
     @Override public InteractionResult interact(Player p, InteractionHand h) { if (!level().isClientSide) give(p); return InteractionResult.sidedSuccess(level().isClientSide); }
     @Override public void playerTouch(Player p) { if (!level().isClientSide && p.isInWater()) give(p); }
 
+    @Override public void collect(Player p) { give(p); }
     public void give(Player p) {
         if (isRemoved()) return;
         ItemStack s = stack().copy();

@@ -54,10 +54,13 @@ public final class EntityRenderers2 {
     private static Vec3 hand(Entity o, float pt) {
         Vec3 p = o.getPosition(pt);
         if (!(o instanceof Player pl)) return p.add(0, o.getBbHeight() * 0.6, 0);
-        float y = pl.getViewYRot(pt) * Mth.DEG_TO_RAD; int s = pl.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
         Minecraft mc = Minecraft.getInstance();
-        if (pl == mc.player && mc.options.getCameraType().isFirstPerson()) { Vec3 l = pl.getViewVector(pt), r = new Vec3(-Mth.cos(y) * s, 0, -Mth.sin(y) * s); return pl.getEyePosition(pt).add(l.scale(0.8)).add(r.scale(0.42)).add(0, -0.33, 0); }
-        return p.add(-Mth.cos(y) * 0.36 * s - Mth.sin(y) * 0.5, 1.05, -Mth.sin(y) * 0.36 * s + Mth.cos(y) * 0.5);
+        if (pl != mc.player || !mc.options.getCameraType().isFirstPerson()) return CrewPoses.ropeHandWorld(pl, pt);
+        // the same spot on screen as the fist, whatever the field of view
+        int s = (pl.getMainArm() == HumanoidArm.RIGHT) == (pl.getMainHandItem().getItem() instanceof com.raftime.endlessocean.item.HookItem) ? 1 : -1;
+        float c = CrewPoses.reelCycle(pl, pt), wide = mc.getWindow().getWidth() / (float) mc.getWindow().getHeight();
+        double fov = mc.options.fov().get();
+        return pl.getEyePosition(pt).add(mc.gameRenderer.getMainCamera().getNearPlane().getPointOnPlane(s * (0.86f + 0.03f * Mth.cos(c)) / wide, -0.52f + 0.07f * Mth.sin(c)).scale(960 / fov));
     }
 
     public static class Hook extends EntityRenderer<HookEntity> {
@@ -67,7 +70,7 @@ public final class EntityRenderers2 {
         @Override public void render(HookEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource b, int light) {
             Entity o = e.owner(); if (o == null) return;
             Vec3 at = e.getPosition(pt), h = hand(o, pt).subtract(at);
-            ps.pushPose(); ps.mulPose(Axis.YP.rotation((float) Math.atan2(-h.x, -h.z))); ps.translate(-0.5, -0.4, -0.5); Parts.draw("hook_head", ps, b, light, OverlayTexture.NO_OVERLAY); ps.popPose();
+            ps.pushPose(); ps.mulPose(Axis.YP.rotation((float) Math.atan2(-h.x, -h.z))); ps.translate(-0.5, -0.4, -0.5); Parts.draw(e.tier() == 0 ? "hook_head" : e.tier() == 1 ? "hook_head_iron" : "hook_head_diamond", ps, b, light, OverlayTexture.NO_OVERLAY); ps.popPose();
             Parts.rope(ps, b, new Vec3(0, 0.1, 0), h, e.target() != null ? 0.12 : Math.min(1.2, h.length() * 0.05), 0.075f, light, getTextureLocation(e));
         }
     }

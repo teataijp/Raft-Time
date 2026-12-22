@@ -5,6 +5,7 @@ import com.raftime.endlessocean.Reg;
 import com.raftime.endlessocean.block.*;
 import com.raftime.endlessocean.boss.Encounter;
 import com.raftime.endlessocean.entity.*;
+import com.raftime.endlessocean.item.TidalHeartItem;
 import com.raftime.endlessocean.net.Net;
 import com.raftime.endlessocean.ocean.*;
 import com.raftime.endlessocean.ship.*;
@@ -294,7 +295,7 @@ public final class Adventure {
     public static void login(PlayerEvent.PlayerLoggedInEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || !isPresetServer(p.server)) return;
         AdventureData d = AdventureData.get(p.server);
-        Net.syncAll(p);
+        Net.syncAll(p); TidalHeartItem.refresh(p, false);
         if (!d.started) { p.teleportTo(p.server.overworld(), 0.5, STAGE.getY() + 1, 0.5, 0, 0); p.setGameMode(GameType.ADVENTURE); return; }
         boolean fresh = !d.participants.contains(p.getUUID());
         if (fresh) enlist(p, d);
@@ -314,6 +315,7 @@ public final class Adventure {
 
     @SubscribeEvent
     public static void respawn(PlayerEvent.PlayerRespawnEvent e) {
+        if (e.getEntity() instanceof ServerPlayer h) TidalHeartItem.refresh(h, true);
         if (!(e.getEntity() instanceof ServerPlayer p) || !isPresetServer(p.server) || !AdventureData.get(p.server).started) return;
         AdventureData.get(p.server).lastLocal.remove(p.getUUID());
         Encounter.freshRespawn(p);
@@ -388,6 +390,8 @@ public final class Adventure {
 
     @SubscribeEvent public static void died(LivingDeathEvent e) { if (e.getEntity().level() instanceof ServerLevel l && isPreset(l)) Encounter.onDeath(l, e.getEntity()); }
     @SubscribeEvent public static void hurt(LivingDamageEvent.Post e) { if (e.getEntity().level() instanceof ServerLevel l && isPreset(l) && Encounter.isBoss(e.getEntity()) && e.getSource().getEntity() instanceof ServerPlayer p) Encounter.noteDamage(p, e.getNewDamage()); }
+    /** Nothing mends the Leviathan during the fight. */
+    @SubscribeEvent public static void heal(LivingHealEvent e) { if (Encounter.isBoss(e.getEntity())) e.setCanceled(true); }
     @SubscribeEvent public static void hurtIn(LivingIncomingDamageEvent e) { Encounter.filterStacked(e); }
 
     /** Explosions of any kind also wear down nearby hull blocks that survived them. The core is always spared. */

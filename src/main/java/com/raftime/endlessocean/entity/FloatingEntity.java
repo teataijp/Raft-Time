@@ -2,14 +2,17 @@ package com.raftime.endlessocean.entity;
 
 import com.raftime.endlessocean.block.CollectionNetBlock;
 import com.raftime.endlessocean.ocean.Ocean;
-import com.raftime.endlessocean.ship.Ships;
+import com.raftime.endlessocean.session.AdventureData;
+import com.raftime.endlessocean.ship.*;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.*;
 
 /** Shared behaviour of things adrift: ride the waves, move with the current, and get caught in nets. */
 public abstract class FloatingEntity extends Entity {
@@ -17,14 +20,15 @@ public abstract class FloatingEntity extends Entity {
     public double driftX, driftZ;
     /** A player interacted with this object, so distance cleanup must leave it alone. */
     public boolean claimed;
-    public BlockPos netPos; private Vec3 netLocal = Vec3.ZERO;
+    public BlockPos netPos; private Vec3 netLocal = Vec3.ZERO; private int netSlot;
     /** Set for a few ticks while a hook holds this object. */
     public int hooked;
     private int lerpSteps; private double lerpX, lerpY, lerpZ;
 
     protected FloatingEntity(EntityType<?> t, Level l) { super(t, l); blocksBuilding = false; }
     protected abstract double draft();
-    protected boolean nettable() { return false; }
+    /** Slots this takes up in a net, which holds one container and up to four loose finds. */
+    protected boolean bulky() { return false; }
     public boolean isCaught() { return entityData.get(CAUGHT); }
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) { b.define(CAUGHT, false); }
     @Override public boolean isPickable() { return !isRemoved(); }
@@ -42,7 +46,12 @@ public abstract class FloatingEntity extends Entity {
         }
         if (hooked > 0) hooked--;
         if (netPos != null) { noPhysics = false; holdInNet(); return; }
-        if (hooked == 0 && level() instanceof net.minecraft.server.level.ServerLevel) { Vec3 c = clearHull(); if (isCaught()) return; if (c != null) { noPhysics = true; setDeltaMovement(c); setPos(getX() + c.x, getY() + c.y, getZ() + c.z); return; } }
+        if (hooked == 0) {
+            Vec3 c = toNet();
+            if (isCaught()) return;
+            if (c == null) c = clearHull();
+            if (c != null) { noPhysics = true; setDeltaMovement(c); setPos(getX() + c.x, getY() + c.y, getZ() + c.z); return; }
+        }
         noPhysics = false;
         Ocean o = Ocean.of(level());
         Vec3 v = getDeltaMovement();
@@ -55,8 +64,6 @@ public abstract class FloatingEntity extends Entity {
         } else v = isInWater() ? new Vec3(v.x * 0.9, 0.04, v.z * 0.9) : new Vec3(v.x * 0.9, v.y - 0.05, v.z * 0.9);
         setDeltaMovement(v);
         move(MoverType.SELF, v);
-        setDeltaMovement(getDeltaMovement());
-        if (nettable() && tickCount % 4 == 0) tryCatch();
     }
 
     /** Motion that takes this object off, round or under a vessel it touches. Null when nothing is in the way. */
@@ -68,8 +75,6 @@ public abstract class FloatingEntity extends Entity {
             for (int i = 0; i < 12; i++) { double a = i * Math.PI / 6, c = Math.cos(a), n = Math.sin(a); if (h.covers(l.x + c * reach, l.z + n * reach)) { hits++; ax -= c; az -= n; } }
             boolean inside = h.covers(l.x, l.z);
             if (hits == 0 && !inside) continue;
-            // a free net gets the first claim on anything that can be netted
-            if (nettable()) { tryCatch(s); if (isCaught()) return null; if (freeNet(l)) continue; }
             double edgeX = l.x - (h.minX + h.sizeX / 2.0), edgeZ = l.z - (h.minZ + h.sizeZ / 2.0);
             if (ax * ax + az * az < 1) { boolean x = h.sizeX / 2.0 - Math.abs(edgeX) < h.sizeZ / 2.0 - Math.abs(edgeZ); ax = x ? Math.signum(edgeX) + 0.01 : 0; az = x ? 0 : Math.signum(edgeZ) + 0.01; }
             Vec3 out = Ships.dirToWorld(s.logicalPose(), new Vec3(ax, 0, az)).multiply(1, 0, 1).normalize();
@@ -98,26 +103,54 @@ public abstract class FloatingEntity extends Entity {
         return null;
     }
 
-    private boolean freeNet(Vec3 l) {
-        for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(l).offset(-2, -1, -2), BlockPos.containing(l).offset(2, 2, 2)))
-            if (level().getBlockState(p).getBlock() instanceof CollectionNetBlock) { BlockPos q = p.immutable(); if (level().getEntitiesOfClass(FloatingEntity.class, getBoundingBox().inflate(5), e -> e != this && q.equals(e.netPos)).isEmpty()) return true; }
-        return false;
-    }
+    /** Horizontal reach within which a net gathers things in, how close counts as caught, and how far above or below it still works. */
+    private static final double GATHER = 2.6, TOUCH = 1.0, HEIGHT = 2.5;
 
-    private void tryCatch() {
-        var box = getBoundingBox().inflate(1.5);
-        for (SubLevel s : dev.ryanhcode.sable.Sable.HELPER.getAllIntersecting(level(), new dev.ryanhcode.sable.companion.math.BoundingBox3d(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ))) { tryCatch(s); if (isCaught()) return; }
-    }
-
-    private void tryCatch(SubLevel s) {
-        Vec3 l = Ships.toLocal(s.logicalPose(), position().add(0, getBbHeight() / 2, 0));
-        for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(l).offset(-1, -1, -1), BlockPos.containing(l).offset(1, 1, 1))) {
-            if (!(level().getBlockState(p).getBlock() instanceof CollectionNetBlock) || p.getCenter().distanceTo(l) > 1.35) continue;
-            boolean used = !level().getEntitiesOfClass(FloatingEntity.class, getBoundingBox().inflate(4), e -> e != this && p.equals(e.netPos)).isEmpty();
-            if (used) continue;
-            catchIn(p.immutable(), p.getCenter().add(l.subtract(p.getCenter()).normalize().scale(0.55)));
-            return;
+    /** Nets on the crew's ship come before the hull: whatever drifts near a free one is drawn in and held. */
+    private Vec3 toNet() {
+        if (ShipStructure.NETS.isEmpty() || !(level() instanceof ServerLevel l) || l.dimension() != Level.OVERWORLD) return null;
+        SubLevel s = Ships.byId(l, AdventureData.get(l.getServer()).shipId);
+        if (s == null) return null;
+        var bb = s.boundingBox();
+        if (getX() < bb.minX() - 3 || getX() > bb.maxX() + 3 || getZ() < bb.minZ() - 3 || getZ() > bb.maxZ() + 3) return null;
+        Vec3 at = Ships.toLocal(s.logicalPose(), position().add(0, getBbHeight() / 2, 0));
+        BlockPos best = null; double bd = GATHER * GATHER;
+        for (BlockPos p : ShipStructure.NETS) {
+            double dx = p.getX() + 0.5 - at.x, dz = p.getZ() + 0.5 - at.z, d = dx * dx + dz * dz;
+            if (d < bd && Math.abs(p.getY() + 0.5 - at.y) < HEIGHT && slot(l, p) >= 0) { bd = d; best = p; }
         }
+        if (best == null) return null;
+        Vec3 c = best.getCenter(), way = c.subtract(at);
+        if (bd < TOUCH * TOUCH) { catchIn(best, place(l, best, at)); return null; }
+        // carried along with the ship and drawn in, so a fast ship does not outrun its own catch
+        Vec3 ship = position().subtract(Ships.toWorld(s.lastPose(), Ships.toLocal(s.logicalPose(), position())));
+        Vec3 pull = Ships.dirToWorld(s.logicalPose(), new Vec3(way.x, 0, way.z)).multiply(1, 0, 1).normalize().scale(0.16);
+        Ocean o = Ocean.of(l);
+        double sea = o.appliesTo(l) ? o.surface(l, getX(), getZ(), 0) - draft() : getY();
+        return new Vec3(ship.x * 0.8 + pull.x, Math.max(-0.4, Math.min(0.4, (sea - getY()) * 0.35)), ship.z * 0.8 + pull.z);
+    }
+
+    /** First free slot of a net for this object, or -1. Containers use slot 0, loose finds 1 to 4. */
+    private int slot(ServerLevel l, BlockPos net) {
+        Vec3 w = Ships.worldCenter(l, net);
+        int used = 0;
+        for (FloatingEntity e : l.getEntitiesOfClass(FloatingEntity.class, new AABB(w, w).inflate(3), e -> e != this && net.equals(e.netPos))) used |= 1 << e.netSlot;
+        if (bulky()) return (used & 1) == 0 ? 0 : -1;
+        for (int i = 1; i <= 4; i++) if ((used & 1 << i) == 0) return i;
+        return -1;
+    }
+
+    /** Where in the net it hangs: containers on the open side, loose finds spread over the mesh. */
+    private Vec3 place(ServerLevel l, BlockPos net, Vec3 from) {
+        netSlot = Math.max(0, slot(l, net));
+        boolean z = l.getBlockState(net).getValue(CollectionNetBlock.FACING).getAxis() == Direction.Axis.Z;
+        Vec3 n = z ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0), side = z ? new Vec3(1, 0, 0) : new Vec3(0, 0, 1), c = net.getCenter();
+        double k = from.subtract(c).dot(n) < 0 ? -1 : 1;
+        // hang on whichever side of the mesh is open
+        if (l.getBlockState(net.relative(Direction.getNearest(n.x * k, 0, n.z * k))).blocksMotion()) k = -k;
+        if (netSlot == 0) return c.add(n.scale(k * 0.62));
+        int i = netSlot - 1;
+        return c.add(n.scale(k * 0.2)).add(side.scale(i % 2 == 0 ? -0.24 : 0.24)).add(0, i < 2 ? -0.26 : 0.2, 0);
     }
 
     public void catchIn(BlockPos at, Vec3 local) {
@@ -134,12 +167,15 @@ public abstract class FloatingEntity extends Entity {
         setPos(w.x, w.y - getBbHeight() / 2, w.z);
     }
 
+    /** Hands this find to a player, exactly once. */
+    public abstract void collect(Player p);
+
     @Override protected void addAdditionalSaveData(CompoundTag t) {
         t.putDouble("DriftX", driftX); t.putDouble("DriftZ", driftZ); t.putBoolean("Claimed", claimed);
-        if (netPos != null) { t.putLong("Net", netPos.asLong()); t.putDouble("NX", netLocal.x); t.putDouble("NY", netLocal.y); t.putDouble("NZ", netLocal.z); }
+        if (netPos != null) { t.putLong("Net", netPos.asLong()); t.putInt("NetSlot", netSlot); t.putDouble("NX", netLocal.x); t.putDouble("NY", netLocal.y); t.putDouble("NZ", netLocal.z); }
     }
     @Override protected void readAdditionalSaveData(CompoundTag t) {
         driftX = t.getDouble("DriftX"); driftZ = t.getDouble("DriftZ"); claimed = t.getBoolean("Claimed");
-        if (t.contains("Net")) { netPos = BlockPos.of(t.getLong("Net")); netLocal = new Vec3(t.getDouble("NX"), t.getDouble("NY"), t.getDouble("NZ")); entityData.set(CAUGHT, true); }
+        if (t.contains("Net")) { netPos = BlockPos.of(t.getLong("Net")); netSlot = t.getInt("NetSlot"); netLocal = new Vec3(t.getDouble("NX"), t.getDouble("NY"), t.getDouble("NZ")); entityData.set(CAUGHT, true); }
     }
 }

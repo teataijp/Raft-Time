@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.UUID;
+import java.util.*;
 
 /** What this client knows about the voyage. Values between packets are eased, never predicted. */
 public final class ClientState {
@@ -27,9 +27,15 @@ public final class ClientState {
         ship = p.ship(); core = p.core(); rudderTarget = p.rudder(); anchorTarget = p.anchor(); anchorDown = p.anchorDown(); speed = p.speed();
         if (o.active != wasActive) { wasActive = o.active; Minecraft.getInstance().levelRenderer.allChanged(); }
     }
-    public static void receive(Net.StationState p) { station = p.on() ? p.pos() : null; fire = false; }
+    /** Every crew member at a station, this player included. */
+    public static final Map<UUID, BlockPos> CREW = new HashMap<>();
+    public static void receive(Net.StationState p) {
+        if (p.on()) CREW.put(p.who(), p.pos()); else CREW.remove(p.who(), p.pos());
+        var me = Minecraft.getInstance().player;
+        if (me != null && me.getUUID().equals(p.who())) { station = p.on() ? p.pos() : null; fire = false; }
+    }
 
-    public static void reset() { ship = null; station = null; rudder = rudderOld = rudderTarget = anchor = anchorOld = anchorTarget = speed = 0; target = new WaveState(); wasActive = false; Ocean.get(true).reset(); Ships.clear(true); }
+    public static void reset() { ship = null; station = null; CREW.clear(); rudder = rudderOld = rudderTarget = anchor = anchorOld = anchorTarget = speed = 0; target = new WaveState(); wasActive = false; Ocean.get(true).reset(); Ships.clear(true); }
 
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
@@ -46,6 +52,7 @@ public final class ClientState {
             if (p.isInWater() && !p.getAbilities().flying && !p.isPassenger() && Ships.under(p) == null && o.isSeaColumn(mc.level, p.getX(), p.getZ()))
                 p.setDeltaMovement(p.getDeltaMovement().add(s.currentX / 20 * 0.12, 0, s.currentZ / 20 * 0.12));
         }
+        CrewPoses.tick(mc);
         if (station != null) {
             PacketDistributor.sendToServer(new Net.Input(mc.options.keyLeft.isDown(), mc.options.keyRight.isDown(), fire, mc.options.keyShift.isDown(), mc.player.getYRot(), mc.player.getXRot()));
             fire = false;

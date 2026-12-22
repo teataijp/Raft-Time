@@ -29,6 +29,7 @@ public final class ShipControl {
 
     private ShipControl() {}
     public static void clear() { STATIONS.clear(); releaseTicks = 1000; releaseFrom = 0; emptyDeck = 0; furled = false; }
+    public static void stations(java.util.function.BiConsumer<UUID, BlockPos> f) { STATIONS.forEach((u, s) -> f.accept(u, s.pos)); }
     public static Station station(ServerPlayer p) { return STATIONS.get(p.getUUID()); }
 
     public static ServerPlayer operator(ServerLevel level, BlockPos pos) {
@@ -91,7 +92,7 @@ public final class ShipControl {
         // rudder needs a wet blade and moving water
         boolean wet = false;
         for (BlockPos p : ShipStructure.RUDDERS) if (rudderWet(level, p)) { wet = true; break; }
-        double flow = Math.max(-1, Math.min(1, d.speed / 4.0));
+        double flow = Math.max(-1, Math.min(1, d.speed / 2.5));
         double turn = wet ? -d.rudder * flow * Math.toRadians(EOConfig.TURN_RATE.get()) : 0;
         if (Math.abs(turn) > 1e-4) d.yawRate += (turn - d.yawRate) * 0.08; else d.yawRate *= 0.945;
 

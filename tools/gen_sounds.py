@@ -22,10 +22,6 @@ x=lp(n(d),220)*(.6+.4*swell(d,3.2))+bp(n(d),350,900)*.6*swell(d,5.3,1)**2+bp(n(d
 for s in (3,9.5): at(x,lp(n(4),110)*env(4,.05,1.1)*5,s)
 save('storm',loop(x),.85)
 save('rogue_wave',(lp(n(4),140)*1.6+bp(n(4),200,900)*.5)*np.sin(np.pi*t(4)/4)**1.5)
-x=np.zeros(int(SR*11.5))
-for s in (.8,3.1,5.0,7.4,9.3):
-    q=.7+r.random()*.6; f=95+r.random()*80; u=t(q); g=np.sign(np.sin(2*np.pi*np.cumsum(f*(1+.35*np.sin(u*5)))/SR))*(r.random(len(u))>.4); at(x,bp(g,150,1300)*np.sin(np.pi*u/q)**2*(.5+r.random()*.5),s)
-save('ship_creak',loop(x+lp(n(11.5),120)*.03),.6)
 x=np.zeros(int(SR*1.5))
 for s in (0,.16,.3,.52): at(x,bp(n(.5),200,2400)*env(.5,.012,11),s)
 save('sail',x)

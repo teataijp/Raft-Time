@@ -43,9 +43,10 @@ public final class Net {
         @Override public Type<Sea> type() { return TYPE; }
     }
 
-    public record StationState(BlockPos pos, boolean on) implements CustomPacketPayload {
+    /** Who is operating what. Sent to everyone, so each crew member sees the others at work. */
+    public record StationState(UUID who, BlockPos pos, boolean on) implements CustomPacketPayload {
         public static final Type<StationState> TYPE = id("station");
-        public static final StreamCodec<ByteBuf, StationState> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, StationState::pos, ByteBufCodecs.BOOL, StationState::on, StationState::new);
+        public static final StreamCodec<ByteBuf, StationState> CODEC = StreamCodec.composite(net.minecraft.core.UUIDUtil.STREAM_CODEC, StationState::who, BlockPos.STREAM_CODEC, StationState::pos, ByteBufCodecs.BOOL, StationState::on, StationState::new);
         @Override public Type<StationState> type() { return TYPE; }
     }
 
@@ -63,7 +64,7 @@ public final class Net {
     }
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        PayloadRegistrar r = e.registrar("1");
+        PayloadRegistrar r = e.registrar("2");
         r.playToClient(Sea.TYPE, Sea.CODEC, (p, c) -> com.raftime.endlessocean.client.ClientState.receive(p));
         r.playToClient(StationState.TYPE, StationState.CODEC, (p, c) -> com.raftime.endlessocean.client.ClientState.receive(p));
         r.playToServer(Input.TYPE, Input.CODEC, Net::input);
@@ -78,7 +79,7 @@ public final class Net {
         st.left = p.left; st.right = p.right; st.fire |= p.fire; st.yaw = p.yaw; st.pitch = net.minecraft.util.Mth.clamp(p.pitch, -90, 90);
     }
 
-    public static void sendStation(ServerPlayer p, BlockPos pos, boolean on) { PacketDistributor.sendToPlayer(p, new StationState(pos, on)); }
+    public static void sendStation(ServerPlayer p, BlockPos pos, boolean on) { PacketDistributor.sendToAllPlayers(new StationState(p.getUUID(), pos, on)); }
 
     private static Sea sea(ServerLevel l, AdventureData d) {
         return new Sea(true, Ocean.of(l).state.copy(), d.started ? d.shipId : null, d.corePos, (float) d.rudder, d.anchorProgress, d.anchorDown, (float) d.speed);
@@ -91,5 +92,6 @@ public final class Net {
     public static void syncAll(ServerPlayer p) {
         ServerLevel l = p.server.overworld();
         if (Adventure.isPreset(l)) PacketDistributor.sendToPlayer(p, sea(l, AdventureData.get(p.server)));
+        ShipControl.stations((who, pos) -> PacketDistributor.sendToPlayer(p, new StationState(who, pos, true)));
     }
 }

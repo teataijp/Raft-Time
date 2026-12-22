@@ -24,7 +24,9 @@ public final class EOConfig {
     public static final ModConfigSpec.DoubleValue CANNON_DMG, HARPOON_DMG, BALLISTA_DMG;
     public static final ModConfigSpec.IntValue CANNON_RELOAD, HARPOON_RELOAD, BALLISTA_RELOAD;
     // boss
-    public static final ModConfigSpec.IntValue BREACH_MIN, BREACH_MAX; public static final ModConfigSpec.DoubleValue SHIP_HIT;
+    public static final ModConfigSpec.IntValue BREACH_MIN, BREACH_MAX, LEASH; public static final ModConfigSpec.DoubleValue SHIP_HIT;
+    // legendary finds: percent at 0 / 4000 / 10000 blocks
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends Double>> L_ISLAND_MAIN, L_ISLAND, L_WRECK_MAIN, L_WRECK; public static final ModConfigSpec.IntValue MAX_HEARTS;
     // client
     public static final ModConfigSpec.BooleanValue WAVES, REFLECTIONS; public static final ModConfigSpec.DoubleValue CAMERA_ROCK;
     public static final ModConfigSpec.DoubleValue V_OCEAN, V_WAVES, V_STORM, V_CREAK, V_SAIL, V_WEAPON, V_HOOK, V_BOSS;
@@ -36,14 +38,14 @@ public final class EOConfig {
         NIGHT_MINUTES = b.comment("Length of night in real minutes").defineInRange("nightMinutes", 4.0, 0.5, 240);
         BOAT_SPEED = b.comment("Vanilla boat speed compared with normal").defineInRange("boatSpeed", 0.25, 0.01, 1);
         b.pop().push("navigation");
-        SAIL_1 = b.comment("Ship speed in blocks per second for 1, 2, 3 and 4+ open sails").defineInRange("oneSail", 7.0, 0, 40);
-        SAIL_2 = b.defineInRange("twoSails", 9.0, 0, 40); SAIL_3 = b.defineInRange("threeSails", 10.0, 0, 40); SAIL_4 = b.defineInRange("fourSails", 11.0, 0, 40);
+        SAIL_1 = b.comment("Ship speed in blocks per second for 1, 2, 3 and 4+ open sails").defineInRange("oneSailSpeed", 2.8, 0, 40);
+        SAIL_2 = b.defineInRange("twoSailSpeed", 3.6, 0, 40); SAIL_3 = b.defineInRange("threeSailSpeed", 4.0, 0, 40); SAIL_4 = b.defineInRange("fourSailSpeed", 4.4, 0, 40);
         RUDDER_MAX = b.defineInRange("rudderDegrees", 40.0, 1, 80);
         TURN_RATE = b.comment("Turn rate in degrees per second at full rudder and speed").defineInRange("turnRate", 16.0, 1, 90);
         PADDLE_POWER = b.comment("Speed added per stroke, blocks per second").defineInRange("paddlePower", 0.75, 0, 10);
         PADDLE_MAX = b.comment("Fastest speed paddles alone can reach").defineInRange("paddleMaxSpeed", 3.6, 0, 20);
         ANCHOR_DROP = b.defineInRange("anchorDropTicks", 60, 1, 1200); ANCHOR_RAISE = b.defineInRange("anchorRaiseTicks", 100, 1, 1200);
-        IMPACT_SPEED = b.comment("Collisions slower than this never damage the ship").defineInRange("impactSpeed", 5.0, 0, 40);
+        IMPACT_SPEED = b.comment("Collisions slower than this never damage the ship").defineInRange("impactDamageSpeed", 2.4, 0, 40);
         b.pop().push("weather");
         STORM_MIN = b.comment("Active minutes between natural storms").defineInRange("stormMinMinutes", 30, 1, 600); STORM_MAX = b.defineInRange("stormMaxMinutes", 45, 1, 600);
         PEAK_MIN = b.defineInRange("peakMinSeconds", 120, 5, 3600); PEAK_MAX = b.defineInRange("peakMaxSeconds", 240, 5, 3600);
@@ -67,13 +69,18 @@ public final class EOConfig {
         b.pop().push("boss");
         BREACH_MIN = b.comment("Seconds between special surface attacks").defineInRange("breachMinSeconds", 16, 5, 600); BREACH_MAX = b.defineInRange("breachMaxSeconds", 28, 5, 600);
         SHIP_HIT = b.comment("Structural damage of one direct ship attack").defineInRange("shipHit", 60.0, 0, 5000);
+        LEASH = b.comment("The Leviathan never gets further than this from the ship during the fight, in blocks").defineInRange("leashBlocks", 50, 24, 200);
+        b.pop().push("legendary");
+        b.comment("Percent chance per chest: below 4000 blocks from the first spawn, just past 4000, and from 10000 on");
+        L_ISLAND_MAIN = curve(b, "islandMain", 5, 30, 45); L_ISLAND = curve(b, "island", 1, 6, 10); L_WRECK_MAIN = curve(b, "wreckMain", 3, 18, 28); L_WRECK = curve(b, "wreck", 0.5, 4, 7);
+        MAX_HEARTS = b.comment("Most extra hearts one player can gain from Tidal Hearts").defineInRange("maxExtraHearts", 20, 0, 500);
         b.pop();
         COMMON = b.build();
 
         ModConfigSpec.Builder c = new ModConfigSpec.Builder();
         c.push("volume");
         V_OCEAN = c.defineInRange("oceanAmbience", 1.0, 0, 1); V_WAVES = c.defineInRange("waves", 1.0, 0, 1); V_STORM = c.defineInRange("storms", 1.0, 0, 1);
-        V_CREAK = c.defineInRange("shipCreaks", 1.0, 0, 1); V_SAIL = c.defineInRange("sailingEquipment", 1.0, 0, 1); V_WEAPON = c.defineInRange("weapons", 1.0, 0, 1);
+        V_CREAK = c.defineInRange("shipDamage", 1.0, 0, 1); V_SAIL = c.defineInRange("sailingEquipment", 1.0, 0, 1); V_WEAPON = c.defineInRange("weapons", 1.0, 0, 1);
         V_HOOK = c.defineInRange("hooks", 1.0, 0, 1); V_BOSS = c.defineInRange("bossAudio", 1.0, 0, 1);
         c.pop().push("graphics");
         WAVES = c.comment("Draw the moving sea. Turning this off never changes physics").define("renderWaves", true);

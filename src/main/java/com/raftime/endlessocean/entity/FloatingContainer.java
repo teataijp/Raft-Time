@@ -28,7 +28,8 @@ public class FloatingContainer extends FloatingEntity {
     public void setKind(Kind k) { entityData.set(KIND, k.ordinal()); }
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(KIND, 0); }
     @Override protected double draft() { return 0.45; }
-    @Override protected boolean nettable() { return true; }
+    @Override protected boolean bulky() { return true; }
+    @Override public void collect(Player p) { collectInto(p); }
 
     @Override
     public InteractionResult interact(Player p, InteractionHand hand) {

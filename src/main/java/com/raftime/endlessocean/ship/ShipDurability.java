@@ -1,5 +1,6 @@
 package com.raftime.endlessocean.ship;
 
+import com.raftime.endlessocean.EOConfig;
 import com.raftime.endlessocean.Reg;
 import com.raftime.endlessocean.session.AdventureData;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -74,7 +75,7 @@ public final class ShipDurability {
 
     static void collision(ServerLevel level, SubLevel ship, Vec3 dir, double speed) {
         Vec3 at = Ships.toWorld(ship.logicalPose(), leading(ship, Ships.dirToLocal(ship.logicalPose(), dir)));
-        blast(level, ship, at, 2.2, (float) ((speed - 4) * 12), 10);
+        blast(level, ship, at, 2.2, (float) (12 + (speed - EOConfig.IMPACT_SPEED.get()) * 20), 10);
         level.playSound(null, at.x, at.y, at.z, Reg.SOUND_CRASH.get(), SoundSource.BLOCKS, 2f, 0.9f);
     }
 

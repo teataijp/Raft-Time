@@ -60,8 +60,14 @@ public final class BlockRenderers {
         public Wheel(BlockEntityRendererProvider.Context c) {}
         @Override public void render(PartBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {
             ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(ShipWheelBlock.FACING));
-            ps.translate(0.5, 1.06, 0.2); ps.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(pt, ClientState.rudderOld, ClientState.rudder) * 230)); ps.translate(-0.5, -0.5, -0.5);
+            ps.translate(0.5, 1.06, 0.2); ps.mulPose(Axis.ZP.rotationDegrees(CrewPoses.wheelTurn(pt))); ps.translate(-0.5, -0.5, -0.5);
             Parts.draw("wheel_rim", ps, b, light, ov); ps.popPose();
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.player == null || mc.getCameraEntity() != mc.player || !mc.options.getCameraType().isFirstPerson() || !be.getBlockPos().equals(CrewPoses.wheel(mc.player)) || mc.player.isInvisible()) return;
+            ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(ShipWheelBlock.FACING)); ps.translate(0.5, 0, 0.5 - CrewPoses.STAND);
+            float turn = CrewPoses.wheelTurn(pt);
+            for (int s = -1; s <= 1; s += 2) Parts.arm(mc.player, s, CrewPoses.grip(s, turn), ps, b, light);
+            ps.popPose();
         }
         @Override public AABB getRenderBoundingBox(PartBlockEntity be) { return new AABB(be.getBlockPos()).inflate(1); }
     }

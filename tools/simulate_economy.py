@@ -8,7 +8,7 @@ def ch(v,d):
         if d<=AT[i]: return v[i-1]+(v[i]-v[i-1])*(d-AT[i-1])/(AT[i]-AT[i-1])
     return v[3]
 BRIEF=dict(barrel=(.01,.1,.5,1),chest=(.05,.5,2,4),wreck=(.5,5,15,20),island=(2,15,25,30))
-P=dict(speed=8.5,          # blocks/s under sail, mostly two sails after the start
+P=dict(speed=3.4,          # blocks/s under sail, mostly two sails after the start
  setup=10*60,              # gathering and first ship before leaving the 3,000 block zone in earnest
  island_every=2915,        # blocks between islands sighted within 180 blocks (960 block spacing)
  island_visit=.7, island_time=95,   # share of sighted islands landed on, seconds per landing with the crew split up

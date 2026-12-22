@@ -51,8 +51,8 @@ public final class ClientEvents {
         bus.addListener(ClientEvents::setup); bus.addListener(ClientEvents::shaders); bus.addListener(ClientEvents::renderers); bus.addListener(ClientEvents::extensions);
         NeoForge.EVENT_BUS.addListener(OceanRenderer::render);
         NeoForge.EVENT_BUS.addListener(ClientEvents::wash); NeoForge.EVENT_BUS.addListener(ClientEvents::tick); NeoForge.EVENT_BUS.addListener(ClientEvents::move); NeoForge.EVENT_BUS.addListener(ClientEvents::click); NeoForge.EVENT_BUS.addListener(ClientEvents::camera);
-        NeoForge.EVENT_BUS.addListener(ClientEvents::sound); NeoForge.EVENT_BUS.addListener(ClientEvents::sky);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { ClientState.reset(); LOOPS.clear(); });
+        NeoForge.EVENT_BUS.addListener(ClientEvents::hands); NeoForge.EVENT_BUS.addListener(ClientEvents::sound); NeoForge.EVENT_BUS.addListener(ClientEvents::sky);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { ClientState.reset(); LOOPS.clear(); com.raftime.endlessocean.entity.HookEntity.clearCast(); });
         if (System.getProperty("endlessocean.clienttest") != null) NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::tick);
     }
 
@@ -69,7 +69,11 @@ public final class ClientEvents {
     }
 
     private static void setup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) {
-        e.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(Reg.PADDLE.get(), ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "paddling"), (s, l, p, i) -> p != null && p.isUsingItem() && p.getUseItem() == s ? 1 : 0));
+        e.enqueueWork(() -> {
+            net.minecraft.client.renderer.item.ItemProperties.register(Reg.PADDLE.get(), ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "paddling"), (s, l, p, i) -> p != null && p.isUsingItem() && p.getUseItem() == s ? 1 : 0);
+            // with the hook out, only the end of its rope is left in the hand
+            for (Item h : new Item[]{Reg.WOODEN_HOOK.get(), Reg.IRON_HOOK.get(), Reg.DIAMOND_HOOK.get()}) net.minecraft.client.renderer.item.ItemProperties.register(h, ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "cast"), (s, l, p, i) -> p != null && (p.getMainHandItem() == s || p.getOffhandItem() == s) && com.raftime.endlessocean.entity.HookEntity.castBy(p) != null ? 1 : 0);
+        });
     }
 
     private static Vec3 momentum = Vec3.ZERO;
@@ -90,9 +94,9 @@ public final class ClientEvents {
             @Override public HumanoidModel.ArmPose getArmPose(LivingEntity l, InteractionHand h, ItemStack s) { return l.isUsingItem() && l.getUsedItemHand() == h ? HumanoidModel.ArmPose.CROSSBOW_CHARGE : HumanoidModel.ArmPose.ITEM; }
             @Override public boolean applyForgeHandTransform(PoseStack ps, LocalPlayer p, HumanoidArm arm, ItemStack s, float pt, float equip, float swing) {
                 if (!p.isUsingItem() || p.getUseItem() != s) return false;
-                float t = ((p.getTicksUsingItem() + pt) % PaddleItem.STROKE) / PaddleItem.STROKE * Mth.TWO_PI; int k = arm == HumanoidArm.RIGHT ? 1 : -1;
-                // reach forward, let the blade bite, draw it back through the water, lift
-                float a = t - Mth.TWO_PI * PaddleItem.BITE / PaddleItem.STROKE, ahead = Mth.cos(a), depth = Mth.sin(a);
+                float t = p.getTicksUsingItem() + pt; int k = arm == HumanoidArm.RIGHT ? 1 : -1;
+                // dip the blade close in, push it outward through the water, lift and bring it back
+                float ahead = CrewPoses.ahead(t), depth = CrewPoses.depth(t);
                 ps.translate(k * 0.56, -0.16 - 0.14 * depth, -1.0 - 0.16 * ahead); ps.mulPose(Axis.ZP.rotationDegrees(k * 10)); ps.mulPose(Axis.XP.rotationDegrees(22 + 22 * ahead)); return true;
             }
         }, Reg.PADDLE.get());
@@ -103,6 +107,21 @@ public final class ClientEvents {
                 ps.translate(d * 0.5, -0.45 + 0.28 * k, -0.72); ps.mulPose(Axis.XP.rotationDegrees(-70 + 68 * k)); return true;
             }
         }, Reg.HAMMER.get());
+    }
+
+    /** First person hands: none over the wheel (they are drawn on it), and a bare fist on the rope while the hook is out. */
+    private static void hands(RenderHandEvent e) {
+        Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player;
+        if (p == null) return;
+        if (CrewPoses.wheel(p) != null) { e.setCanceled(true); return; }
+        if (!(e.getItemStack().getItem() instanceof com.raftime.endlessocean.item.HookItem) || com.raftime.endlessocean.entity.HookEntity.castBy(p) == null) return;
+        e.setCanceled(true);
+        if (p.isInvisible()) return;
+        HumanoidArm arm = e.getHand() == InteractionHand.MAIN_HAND ? p.getMainArm() : p.getMainArm().getOpposite();
+        float c = CrewPoses.reelCycle(p, e.getPartialTick()); PoseStack ps = e.getPoseStack();
+        ps.pushPose(); ps.translate(0, 0.045 * Mth.sin(c), 0.05 * Mth.cos(c));
+        ((com.raftime.endlessocean.mixin.HandAccess) mc.gameRenderer.itemInHandRenderer).eo$arm(ps, e.getMultiBufferSource(), e.getPackedLight(), 0, 0, arm);
+        ps.popPose();
     }
 
     // ------------------------------------------------------------ input
@@ -147,9 +166,9 @@ public final class ClientEvents {
     }
 
     private static void wake(Minecraft mc) {
-        ClientSubLevel s = ClientState.clientShip(); if (s == null || ClientState.speed < 2 || mc.isPaused()) return;
+        ClientSubLevel s = ClientState.clientShip(); if (s == null || ClientState.speed < 1 || mc.isPaused()) return;
         HullProfile h = Ships.profile(s); if (h.sizeX == 0) return; RandomSource r = mc.level.random;
-        for (int i = 0; i < Math.min(6, 1 + ClientState.speed / 2); i++) {
+        for (int i = 0; i < Math.min(6, 1 + ClientState.speed); i++) {
             Vec3 w = Ships.toWorld(s.logicalPose(), new Vec3(h.minX + r.nextInt(h.sizeX) + 0.5, ClientState.core.getY() + 0.4, h.minZ + r.nextInt(h.sizeZ) + 0.5));
             mc.level.addParticle(ParticleTypes.SPLASH, w.x + r.nextGaussian(), Ocean.get(true).surface(mc.level, w.x, w.z, 0) + 0.1, w.z + r.nextGaussian(), 0, 0.1, 0);
         }
@@ -159,7 +178,7 @@ public final class ClientEvents {
 
     private static double volume(String p) {
         if (p.startsWith("boss")) return EOConfig.V_BOSS.get(); if (p.startsWith("hook") || p.equals("reel") || p.equals("net")) return EOConfig.V_HOOK.get();
-        return switch (p) { case "ocean_ambience" -> EOConfig.V_OCEAN.get(); case "waves", "rogue_wave" -> EOConfig.V_WAVES.get(); case "storm" -> EOConfig.V_STORM.get(); case "ship_creak", "crash" -> EOConfig.V_CREAK.get();
+        return switch (p) { case "ocean_ambience" -> EOConfig.V_OCEAN.get(); case "waves", "rogue_wave" -> EOConfig.V_WAVES.get(); case "storm" -> EOConfig.V_STORM.get(); case "crash" -> EOConfig.V_CREAK.get();
             case "cannon", "harpoon", "ballista", "reload" -> EOConfig.V_WEAPON.get(); default -> EOConfig.V_SAIL.get(); };
     }
     private static void sound(PlaySoundEvent e) {
@@ -178,7 +197,6 @@ public final class ClientEvents {
         LOOPS.add(new Loop(Reg.SOUND_OCEAN.get(), () -> 0.35 * near.getAsDouble() * EOConfig.V_OCEAN.get()));
         LOOPS.add(new Loop(Reg.SOUND_WAVES.get(), () -> Mth.clamp(0.12 + o.state.waveHeight * 0.16, 0, 0.9) * near.getAsDouble() * EOConfig.V_WAVES.get()));
         LOOPS.add(new Loop(Reg.SOUND_STORM.get(), () -> o.state.storm * 0.85 * EOConfig.V_STORM.get()));
-        LOOPS.add(new Loop(Reg.SOUND_CREAK.get(), () -> mc.player != null && Ships.under(mc.player) != null ? Mth.clamp(0.08 + o.state.waveHeight * 0.1 + Math.abs(ClientState.speed) * 0.018, 0, 0.7) * EOConfig.V_CREAK.get() : 0));
         LOOPS.forEach(mc.getSoundManager()::play);
     }
 

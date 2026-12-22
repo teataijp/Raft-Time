@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.*;
 import net.minecraft.client.resources.model.*;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Matrix4f;
@@ -22,6 +23,19 @@ public final class Parts {
     public static void draw(String n, PoseStack ps, MultiBufferSource b, int light, int overlay) {
         BakedModel m = Minecraft.getInstance().getModelManager().getModel(id(n));
         Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(ps.last(), b.getBuffer(Sheets.cutoutBlockSheet()), null, m, 1, 1, 1, light, overlay, ModelData.EMPTY, null);
+    }
+    /** One of a player's own arms, from the shoulder to a spot given as right, up, ahead of their feet. Ahead is +z here. */
+    public static void arm(net.minecraft.client.player.AbstractClientPlayer p, int side, Vec3 hand, PoseStack ps, MultiBufferSource b, int light) {
+        if (!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(p) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer r)) return;
+        var m = r.getModel(); var arm = side > 0 ? m.rightArm : m.leftArm; var sleeve = side > 0 ? m.rightSleeve : m.leftSleeve;
+        Vec3 from = new Vec3(side * 0.33, 1.2, 0.02), d = hand.subtract(from);
+        ps.pushPose(); ps.translate(-from.x, from.y, from.z);
+        ps.mulPose(new org.joml.Quaternionf().rotationTo(0, 1, 0, (float) -d.x, (float) d.y, (float) d.z));
+        float k = 0.9375f; ps.scale(k, (float) Mth.clamp(d.length() / (10 / 16.0), 0.7, 1.3), k); ps.translate(side / 16f, 0, 0);
+        arm.resetPose(); arm.setPos(0, 0, 0); arm.visible = true; arm.render(ps, b.getBuffer(RenderType.entitySolid(p.getSkin().texture())), light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        sleeve.resetPose(); sleeve.setPos(0, 0, 0); sleeve.visible = p.isModelPartShown(side > 0 ? net.minecraft.world.entity.player.PlayerModelPart.RIGHT_SLEEVE : net.minecraft.world.entity.player.PlayerModelPart.LEFT_SLEEVE);
+        sleeve.render(ps, b.getBuffer(RenderType.entityTranslucent(p.getSkin().texture())), light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        arm.resetPose(); sleeve.resetPose(); ps.popPose();
     }
     /** Turns a part modelled facing south to a block's facing, about the block centre. */
     public static void face(PoseStack ps, Direction d) { ps.translate(0.5, 0, 0.5); ps.mulPose(Axis.YP.rotationDegrees(-d.toYRot())); ps.translate(-0.5, 0, -0.5); }

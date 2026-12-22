@@ -54,9 +54,16 @@ public final class Demo {
         if (t == 300) build();
         if (t == 340) { for (ServerPlayer p : s.getPlayerList().getPlayers()) ShipSpots.put(p, ship, new Vec3(d.corePos.getX() + (p == a ? 1.5 : -.5), d.corePos.getY() + 1, d.corePos.getZ() + .5)); say("both aboard"); }
         if (t == 345) for (ServerPlayer p : s.getPlayerList().getPlayers()) p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.raftime.endlessocean.Reg.PADDLE.get()));
+        if (t == 520) for (ServerPlayer p : s.getPlayerList().getPlayers()) p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(p == a ? Reg.IRON_HOOK.get() : Reg.DIAMOND_HOOK.get()));
+        if (t == 535) for (ServerPlayer p : s.getPlayerList().getPlayers()) { p.setYRot(p == a ? 90 : 0); ((com.raftime.endlessocean.item.HookItem) p.getMainHandItem().getItem()).throwHook(p, p.getMainHandItem(), .7f); say("hook out"); }
+        if (t == 680) for (ServerPlayer p : s.getPlayerList().getPlayers()) { p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY); }
+        if (t == 700) say("wheel " + ShipControl.operate(a, at(0, 1, 5)));
+        if (t == 700 && b != null) ShipSpots.put(b, ship, new Vec3(d.corePos.getX() + 2.5, d.corePos.getY() + 1, d.corePos.getZ() + 3.5));
+        if (t == 820 && b != null) { ShipControl.leave(a); say("wheel swap " + ShipControl.operate(b, at(0, 1, 5))); }
+        if (t == 940 && b != null) ShipControl.leave(b);
         if (t == 1500 && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse("benssharks:blue_shark")).create(l) instanceof Mob m) { m.moveTo(Ships.worldCenter(l, d.corePos).add(5, -5, 4)); l.addFreshEntity(m); m.setNoAi(true); say("shark " + m.getBbWidth() + " wide"); }
         if (t == 950) { for (BlockPos p : ShipStructure.SAILS) ((SailBlockEntity) l.getBlockEntity(p)).setOpen(true); say("sails open"); }
-        if (t > 700 && t < 860) d.rudder = 1;
+        if (t > 700 && t < 940) d.rudder = Math.sin((t - 700) * .05);
         if (t == 1100 && b != null) { b.setGameMode(GameType.SPECTATOR); follow = true; say("camera out"); }
         if (t == 1500) { d.speed = 0; for (BlockPos p : ShipStructure.SAILS) ((SailBlockEntity) l.getBlockEntity(p)).setOpen(false); d.anchorDown = true; view = new Vec3(9, -4, 9); say("anchor and hull from below"); }
         if (t == 1700) { d.anchorDown = false; view = new Vec3(14, 6, -14); Weather.begin(d, l.random); d.stormStart -= 1200; say("storm"); }
@@ -82,6 +89,7 @@ public final class Demo {
         for (int z : new int[]{-4, 2}) for (int i = 0; i < 5; i++) set(0, 1 + i, z, Reg.SAIL.get().defaultBlockState().setValue(SailBlock.FACING, Direction.NORTH).setValue(SailBlock.PART, i));
         set(0, 1, 5, Reg.WHEEL.get().defaultBlockState().setValue(ShipWheelBlock.FACING, Direction.NORTH)); set(0, 0, 7, Reg.RUDDER.get().defaultBlockState().setValue(RudderBlock.FACING, Direction.NORTH));
         set(-3, 1, 0, Reg.ANCHOR_WINCH.get().defaultBlockState().setValue(AnchorWinchBlock.FACING, Direction.WEST)); set(3, 1, -2, Reg.CANNON.get().defaultBlockState().setValue(WeaponBlock.FACING, Direction.EAST)); set(3, 1, 1, Reg.BALLISTA.get().defaultBlockState().setValue(WeaponBlock.FACING, Direction.EAST)); set(0, 1, -7, Reg.HARPOON_LAUNCHER.get().defaultBlockState().setValue(WeaponBlock.FACING, Direction.NORTH));
+        for (int z = -2; z <= 1; z++) set(-4, 0, z, Reg.NET.get().defaultBlockState().setValue(CollectionNetBlock.FACING, Direction.WEST));
         set(-4, 0, 3, Reg.NET.get().defaultBlockState().setValue(CollectionNetBlock.FACING, Direction.WEST)); set(2, 1, 4, Blocks.CHEST.defaultBlockState()); set(-2, 1, 4, Blocks.BARREL.defaultBlockState()); set(2, 1, 5, Blocks.CRAFTING_TABLE.defaultBlockState()); set(-2, 1, 5, Reg.ROPE_COIL.get().defaultBlockState()); set(-2, 1, -3, Blocks.LANTERN.defaultBlockState());
         if (l.getBlockEntity(at(2, 1, 4)) instanceof ChestBlockEntity c) c.setItem(0, new ItemStack(Items.GOLD_INGOT, 5));
         FloatingContainer x = new FloatingContainer(Reg.CONTAINER.get(), l); x.setKind(FloatingContainer.Kind.CHEST); FloatingSpawner.place(l, x, Ships.worldCenter(l, at(-5, 0, 3)), Vec3.ZERO); x.catchIn(at(-4, 0, 3), Vec3.atCenterOf(at(-4, 0, 3)).add(-.55, 0, 0));

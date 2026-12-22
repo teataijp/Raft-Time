@@ -17,7 +17,7 @@ import java.util.*;
 public final class ShipStructure {
     private static final LongOpenHashSet REMOVED = new LongOpenHashSet();
     private static boolean partsDirty = true;
-    public static final List<BlockPos> SAILS = new ArrayList<>(), RUDDERS = new ArrayList<>(), WINCHES = new ArrayList<>(), WEAPONS = new ArrayList<>();
+    public static final List<BlockPos> SAILS = new ArrayList<>(), RUDDERS = new ArrayList<>(), WINCHES = new ArrayList<>(), WEAPONS = new ArrayList<>(), NETS = new ArrayList<>();
     private static final int[][] LINKS = new int[18][];
 
     static {
@@ -29,7 +29,7 @@ public final class ShipStructure {
     }
 
     private ShipStructure() {}
-    public static void clear() { REMOVED.clear(); partsDirty = true; }
+    public static void clear() { REMOVED.clear(); partsDirty = true; SAILS.clear(); RUDDERS.clear(); WINCHES.clear(); WEAPONS.clear(); NETS.clear(); }
     public static void markParts() { partsDirty = true; }
 
     /** Called from the plot whenever any block of any vessel changes. */
@@ -56,12 +56,15 @@ public final class ShipStructure {
     }
 
     private static void scan(SubLevel ship) {
-        SAILS.clear(); RUDDERS.clear(); WINCHES.clear(); WEAPONS.clear();
-        for (PlotChunkHolder c : ship.getPlot().getLoadedChunks()) for (BlockEntity be : c.getChunk().getBlockEntities().values()) {
+        SAILS.clear(); RUDDERS.clear(); WINCHES.clear(); WEAPONS.clear(); NETS.clear();
+        for (PlotChunkHolder c : ship.getPlot().getLoadedChunks()) {
+            c.getChunk().findBlocks(s -> s.getBlock() instanceof CollectionNetBlock, (p, s) -> NETS.add(p.immutable()));
+            for (BlockEntity be : c.getChunk().getBlockEntities().values()) {
             if (be instanceof SailBlockEntity) SAILS.add(be.getBlockPos());
             else if (be instanceof RudderBlockEntity) RUDDERS.add(be.getBlockPos());
             else if (be instanceof AnchorWinchBlockEntity) WINCHES.add(be.getBlockPos());
             else if (be instanceof WeaponBlockEntity) WEAPONS.add(be.getBlockPos());
+            }
         }
     }
 

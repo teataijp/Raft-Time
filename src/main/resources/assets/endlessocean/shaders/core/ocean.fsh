@@ -85,7 +85,7 @@ void main() {
     if (WakeSpeed > 0.5) {
         vec2 q = vLocal - Wake.xy; float back = -dot(q, Wake.zw), across = abs(dot(q, vec2(-Wake.w, Wake.z)));
         float width = 1.4 + back * 0.22, life = 6.0 + WakeSpeed * 4.5;
-        if (back > 0.0 && back < life) { float arm = smoothstep(1.3, 0.0, abs(across - width)), core = smoothstep(width, 0.0, across) * 0.5; wake = (arm + core) * (1.0 - back / life) * smoothstep(0.3, 0.62, f2) * clamp(WakeSpeed / 5.0, 0.0, 1.0); }
+        if (back > 0.0 && back < life) { float arm = smoothstep(1.3, 0.0, abs(across - width)), core = smoothstep(width, 0.0, across) * 0.5; wake = (arm + core) * (1.0 - back / life) * smoothstep(0.3, 0.62, f2) * clamp(WakeSpeed / 2.4, 0.0, 1.0); }
     }
     float foam = clamp(crest * (0.5 + 0.6 * Storm) + touch * 0.8 + wake, 0.0, 1.0);
     col = mix(col, vec3(0.93, 0.97, 1.0) * (0.18 + 0.82 * day), foam * 0.88);

@@ -5,7 +5,7 @@ import com.raftime.endlessocean.block.*;
 import com.raftime.endlessocean.combat.*;
 import com.raftime.endlessocean.entity.*;
 import com.raftime.endlessocean.item.*;
-import com.raftime.endlessocean.session.FrameRoll;
+import com.raftime.endlessocean.session.*;
 import com.raftime.endlessocean.world.*;
 import net.minecraft.core.registries.*;
 import net.minecraft.network.chat.Component;
@@ -70,6 +70,7 @@ public final class Reg {
     public static final DeferredItem<HookItem> DIAMOND_HOOK = ITEMS.register("diamond_hook", () -> new HookItem(2, new Item.Properties().durability(1600)));
     public static final DeferredItem<PaddleItem> PADDLE = ITEMS.register("paddle", () -> new PaddleItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<RepairHammerItem> HAMMER = ITEMS.register("repair_hammer", () -> new RepairHammerItem(new Item.Properties().durability(600)));
+    public static final DeferredItem<TidalHeartItem> TIDAL_HEART = ITEMS.register("tidal_heart", () -> new TidalHeartItem(new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredItem<Item> ROPE = ITEMS.registerSimpleItem("rope");
     public static final Map<AmmoType, DeferredItem<AmmoItem>> AMMO = new EnumMap<>(AmmoType.class);
     static {
@@ -95,12 +96,13 @@ public final class Reg {
     public static final Supplier<EntityType<RiftEntity>> RIFT = entity("rift", RiftEntity::new, 3f, 3f, 32, 20);
 
     private static Supplier<SoundEvent> sound(String n) { return SOUNDS.register(n, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ID, n))); }
-    public static final Supplier<SoundEvent> SOUND_OCEAN = sound("ocean_ambience"), SOUND_WAVES = sound("waves"), SOUND_STORM = sound("storm"), SOUND_ROGUE = sound("rogue_wave"), SOUND_CREAK = sound("ship_creak"),
+    public static final Supplier<SoundEvent> SOUND_OCEAN = sound("ocean_ambience"), SOUND_WAVES = sound("waves"), SOUND_STORM = sound("storm"), SOUND_ROGUE = sound("rogue_wave"),
             SOUND_SAIL = sound("sail"), SOUND_CHAIN = sound("anchor_chain"), SOUND_PADDLE = sound("paddle"), SOUND_WHEEL = sound("wheel"), SOUND_CANNON = sound("cannon"), SOUND_HARPOON = sound("harpoon"), SOUND_BALLISTA = sound("ballista"), SOUND_RELOAD = sound("reload"),
             SOUND_CRASH = sound("crash"), SOUND_HAMMER = sound("hammer"), SOUND_HOOK_THROW = sound("hook_throw"), SOUND_HOOK_HIT = sound("hook_hit"), SOUND_REEL = sound("reel"), SOUND_NET = sound("net"),
             SOUND_ROAR = sound("boss_roar"), SOUND_WARNING = sound("boss_warning"), SOUND_BIG_SPLASH = sound("boss_splash");
 
     public static final Supplier<LootItemConditionType> FRAME_ROLL = CONDITIONS.register("frame_roll", () -> new LootItemConditionType(FrameRoll.CODEC));
+    public static final Supplier<LootItemConditionType> LEGENDARY_ROLL = CONDITIONS.register("legendary_roll", () -> new LootItemConditionType(LegendaryRoll.CODEC));
     static { GENERATORS.register("ocean", () -> OceanChunkGenerator.CODEC); BIOME_SOURCES.register("ocean", () -> OceanBiomeSource.CODEC); }
     public static final Supplier<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.endlessocean")).icon(() -> new ItemStack(WHEEL.get()))
             .displayItems((p, o) -> ITEMS.getEntries().forEach(i -> { if (i.get() != RAFT_CORE.asItem()) o.accept(i.get()); })).build());

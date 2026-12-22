@@ -20,21 +20,27 @@ import java.util.*;
 public class HookEntity extends Entity {
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(HookEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(HookEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> TIER = SynchedEntityData.defineId(HookEntity.class, EntityDataSerializers.INT);
     private static final Map<UUID, HookEntity> ACTIVE = new HashMap<>();
+    /** Client side: hooks in the air or water, by the network id of whoever threw them. */
+    private static final Map<Integer, HookEntity> CAST = new HashMap<>();
     private int tier, idle;
     private boolean landed;
 
     public HookEntity(EntityType<?> t, Level l) { super(t, l); }
     public static HookEntity of(Player p) { HookEntity h = ACTIVE.get(p.getUUID()); if (h != null && h.isRemoved()) { ACTIVE.remove(p.getUUID()); return null; } return h; }
     public static void clear() { ACTIVE.clear(); }
-    @Override protected void defineSynchedData(SynchedEntityData.Builder b) { b.define(OWNER, -1); b.define(TARGET, -1); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder b) { b.define(OWNER, -1); b.define(TARGET, -1); b.define(TIER, 0); }
+    public static HookEntity castBy(Entity e) { HookEntity h = CAST.get(e.getId()); return h == null || h.isRemoved() || h.level() != e.level() ? null : h; }
+    public static void clearCast() { CAST.clear(); }
+    public int tier() { return entityData.get(TIER); }
     public Entity owner() { return level().getEntity(entityData.get(OWNER)); }
     public Entity target() { return level().getEntity(entityData.get(TARGET)); }
     @Override public boolean shouldRenderAtSqrDistance(double d) { return d < 128 * 128; }
 
     public void launch(ServerPlayer p, float power, int tier) {
         this.tier = tier;
-        entityData.set(OWNER, p.getId());
+        entityData.set(OWNER, p.getId()); entityData.set(TIER, tier);
         setPos(p.getX(), p.getEyeY() - 0.2, p.getZ());
         setDeltaMovement(p.getLookAngle().scale(0.45 + power * (1.15 + 0.2 * tier)).add(0, 0.08, 0));
         ACTIVE.put(p.getUUID(), this);
@@ -43,7 +49,7 @@ public class HookEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) return;
+        if (level().isClientSide) { CAST.put(entityData.get(OWNER), this); return; }
         if (!(owner() instanceof ServerPlayer p) || !p.isAlive() || p.level() != level() || !(p.getMainHandItem().getItem() instanceof HookItem || p.getOffhandItem().getItem() instanceof HookItem)
                 || distanceTo(p) > 40 + 12 * tier || idle > 2400) { discard(); return; }
         idle++;
@@ -105,7 +111,7 @@ public class HookEntity extends Entity {
         t.hurtMarked = true; t.fallDistance = 0;
     }
 
-    @Override public void remove(RemovalReason r) { super.remove(r); ACTIVE.values().removeIf(h -> h == this); }
+    @Override public void remove(RemovalReason r) { super.remove(r); if (level().isClientSide) CAST.values().removeIf(h -> h == this); else ACTIVE.values().removeIf(h -> h == this); }
     @Override public boolean shouldBeSaved() { return false; }
     @Override protected void addAdditionalSaveData(CompoundTag t) {}
     @Override protected void readAdditionalSaveData(CompoundTag t) {}
