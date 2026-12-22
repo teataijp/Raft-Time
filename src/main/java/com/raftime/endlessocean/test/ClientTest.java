@@ -11,7 +11,8 @@ import java.io.File;
 /** Used only by the automated client run: logs where this player stands on the deck and saves screenshots. */
 public final class ClientTest {
     private ClientTest() {}
-    private static int t, shots, c;
+    private static int t, shots, c, hook, wheel;
+    private static void shot(Minecraft mc, String what, int n) { Screenshot.grab(new File("."), String.format("%s_%s_%03d.png", mc.getUser().getName(), what, n), mc.getMainRenderTarget(), x -> {}); }
     public static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
@@ -26,6 +27,18 @@ public final class ClientTest {
             if (c == 80 || c == 140 || c == 175 || c >= 230 && c < 300 && c % 11 == 0 || c == 340 || c == 350 || c == 400) Screenshot.grab(new File("."), String.format("%s_paddle_%03d.png", mc.getUser().getName(), c), mc.getMainRenderTarget(), x -> {});
             if (c == 419) mc.options.setCameraType(CameraType.FIRST_PERSON);
         }
+        if (com.raftime.endlessocean.entity.HookEntity.castBy(mc.player) != null && hook < 300) {
+            hook++; mc.options.keyJump.setDown(false); mc.player.setXRot(12);
+            mc.options.setCameraType(hook < 120 ? CameraType.FIRST_PERSON : hook < 200 ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
+            mc.options.keyUse.setDown(hook >= 60 && hook < 100 || hook >= 170 && hook < 190);
+            if (hook % 20 == 15) shot(mc, "hook", hook);
+        } else if (CrewPoses.wheel(mc.player) != null && wheel < 300) {
+            wheel++; mc.options.keyUse.setDown(false); mc.options.keyJump.setDown(false); mc.player.setXRot(wheel < 90 ? 20 : wheel < 160 ? 45 : 10);
+            mc.options.setCameraType(wheel < 160 ? CameraType.FIRST_PERSON : wheel < 230 ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
+            if (wheel % 20 == 15) shot(mc, "wheel", wheel);
+            if (wheel == 299) mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }
+        if (mc.player.isSpectator() && t % 60 == 0 && shots < 200) shot(mc, "view", shots);
         var s = ClientState.clientShip();
         if (t % 20 == 0) { Vec3 p = s == null ? null : Ships.toLocal(s.logicalPose(), mc.player.position()).subtract(Vec3.atLowerCornerOf(ClientState.core)); System.out.println("[CLIENTTEST] t=" + t / 20 + " fps=" + mc.getFps() + " ship=" + (s != null) + " local=" + p + " world=" + mc.player.position() + " speed=" + ClientState.speed + " ground=" + mc.player.onGround() + " screen=" + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())); }
         if (t % Integer.getInteger("endlessocean.shotEvery", 160) == 0) Screenshot.grab(new File("."), String.format("%s_%03d.png", mc.getUser().getName(), shots++), mc.getMainRenderTarget(), c -> {});

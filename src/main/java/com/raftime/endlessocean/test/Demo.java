@@ -28,7 +28,8 @@ import java.util.*;
 /** A staged voyage for real clients in the automated run: sailing, storm, islands, wrecks, the boss and the gate. */
 public final class Demo {
     private Demo() {}
-    private static int t = -1, ready; private static Vec3 view = new Vec3(-16, 7, 12); private static boolean follow; private static BlockPos fixed;
+    /** Scene time stands still this long so that slow test clients can take their pictures. */
+    private static int t = -1, ready, hold, real; private static Vec3 view = new Vec3(-16, 7, 12); private static boolean follow; private static BlockPos fixed;
     private static MinecraftServer s; private static ServerLevel l; private static AdventureData d; private static ServerSubLevel ship;
     private static BlockPos at(int x, int y, int z) { return d.corePos.offset(x, y, z); }
     private static void set(int x, int y, int z, BlockState b) { l.setBlock(at(x, y, z), b, 3); }
@@ -41,10 +42,11 @@ public final class Demo {
         int need = Integer.getInteger("endlessocean.demo.players", 2);
         if (t < 0) { if (ps.size() >= need && ++ready > 300) { t = 0; } return; }
         if (ps.isEmpty()) { if (++ready > 1200) s.halt(false); return; }
-        t++;
+        real++;
+        if (hold > 0) hold--; else t++;
         ServerPlayer a = null, b = null; for (ServerPlayer p : ps) if (p.getGameProfile().getName().equals("Crew1")) a = p; else b = p;
         if (d.started) ship = (ServerSubLevel) Ships.byId(l, d.shipId);
-        try { scene(a, b); } catch (Throwable x) { say("ERROR " + x); x.printStackTrace(); }
+        try { if (hold == 0) scene(a, b); else if (t == 700 || t == 820) d.rudder = Math.sin(real * .03); } catch (Throwable x) { say("ERROR " + x); x.printStackTrace(); }
         if (follow && b != null && ship != null) { Vec3 c = fixed != null ? Vec3.atCenterOf(fixed) : Ships.worldCenter(l, d.corePos), v = c.add(view); if (t % 10 == 0) { float yaw = (float) Math.toDegrees(Math.atan2(v.x - c.x, c.z - v.z)), pitch = (float) Math.toDegrees(Math.atan2(v.y - c.y - 2, Math.hypot(c.x - v.x, c.z - v.z))); b.teleportTo(l, v.x, v.y, v.z, yaw, pitch); } }
         if (t % 100 == 0) { StringBuilder o = new StringBuilder(); for (ServerPlayer p : ps) o.append(p.getGameProfile().getName()).append(" ").append(ship == null ? "-" : Ships.toLocal(ship.logicalPose(), p.position()).subtract(Vec3.atLowerCornerOf(d.corePos))).append(" ping ").append(p.connection.latency()).append("; "); say(String.format("tick %.1f ms ", s.getAverageTickTimeNanos() / 1e6) + o); }
     }
@@ -54,6 +56,8 @@ public final class Demo {
         if (t == 300) build();
         if (t == 340) { for (ServerPlayer p : s.getPlayerList().getPlayers()) ShipSpots.put(p, ship, new Vec3(d.corePos.getX() + (p == a ? 1.5 : -.5), d.corePos.getY() + 1, d.corePos.getZ() + .5)); say("both aboard"); }
         if (t == 345) for (ServerPlayer p : s.getPlayerList().getPlayers()) p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.raftime.endlessocean.Reg.PADDLE.get()));
+        if (t == 360) hold = 450; if (t == 545) hold = 330; if (t == 700 || t == 820) hold = 330;
+        if (t == 1000 && b != null) { ShipControl.leave(a); b.setGameMode(GameType.SPECTATOR); follow = true; view = new Vec3(-10, 2.6, 1); hold = 260; say("nets"); }
         if (t == 520) for (ServerPlayer p : s.getPlayerList().getPlayers()) p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(p == a ? Reg.IRON_HOOK.get() : Reg.DIAMOND_HOOK.get()));
         if (t == 535) for (ServerPlayer p : s.getPlayerList().getPlayers()) { p.setYRot(p == a ? 90 : 0); ((com.raftime.endlessocean.item.HookItem) p.getMainHandItem().getItem()).throwHook(p, p.getMainHandItem(), .7f); say("hook out"); }
         if (t == 680) for (ServerPlayer p : s.getPlayerList().getPlayers()) { p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY); }
@@ -64,7 +68,7 @@ public final class Demo {
         if (t == 1500 && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse("benssharks:blue_shark")).create(l) instanceof Mob m) { m.moveTo(Ships.worldCenter(l, d.corePos).add(5, -5, 4)); l.addFreshEntity(m); m.setNoAi(true); say("shark " + m.getBbWidth() + " wide"); }
         if (t == 950) { for (BlockPos p : ShipStructure.SAILS) ((SailBlockEntity) l.getBlockEntity(p)).setOpen(true); say("sails open"); }
         if (t > 700 && t < 940) d.rudder = Math.sin((t - 700) * .05);
-        if (t == 1100 && b != null) { b.setGameMode(GameType.SPECTATOR); follow = true; say("camera out"); }
+        if (t == 1100 && b != null) { b.setGameMode(GameType.SPECTATOR); follow = true; view = new Vec3(-16, 7, 12); say("camera out"); }
         if (t == 1500) { d.speed = 0; for (BlockPos p : ShipStructure.SAILS) ((SailBlockEntity) l.getBlockEntity(p)).setOpen(false); d.anchorDown = true; view = new Vec3(9, -4, 9); say("anchor and hull from below"); }
         if (t == 1700) { d.anchorDown = false; view = new Vec3(14, 6, -14); Weather.begin(d, l.random); d.stormStart -= 1200; say("storm"); }
         if (t == 2150) { var w = Ocean.of(l).state.copy(); Weather.rogue(l, d, w, 11); w.rogueX += w.rogueDirX * 120; w.rogueZ += w.rogueDirZ * 120; Ocean.of(l).state = w; view = new Vec3(-24, 12, 22); say("rogue wave"); }
