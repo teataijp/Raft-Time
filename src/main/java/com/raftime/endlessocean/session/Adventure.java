@@ -253,9 +253,11 @@ public final class Adventure {
         if (ship == null) return;
         Vec3 c = Ships.worldCenter(l, d.corePos);
         for (ServerPlayer p : l.players()) {
-            boolean adrift = p.isAlive() && !p.isSpectator() && !p.isPassenger() && p.isInWater() && Ships.under(p) == null
+            boolean adrift = p.isAlive() && !p.isSpectator() && !p.isPassenger() && !p.onGround() && Ships.under(p) == null
                     && p.position().distanceTo(c) > EOConfig.RESCUE_DISTANCE.get() && Ocean.of(l).damping(l, p.getX(), p.getZ()) > 0.4;
             if (!adrift) { STRANDED.remove(p.getUUID()); OFFERED.remove(p.getUUID()); continue; }
+            // a crest can lift a swimmer clear of the water for a moment; that pauses the count without losing it
+            if (!p.isInWater() && p.getY() > Ocean.of(l).surface(l, p.getX(), p.getZ(), 0) + 4) { STRANDED.remove(p.getUUID()); continue; }
             int t = STRANDED.merge(p.getUUID(), 1, Integer::sum);
             if (t >= EOConfig.RESCUE_SECONDS.get() * 20) {
                 OFFERED.add(p.getUUID());

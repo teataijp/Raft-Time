@@ -3,6 +3,7 @@ on:
   push: { branches: [main], paths-ignore: ['docs/**', '*.md'] }
   workflow_dispatch:
 concurrency: { group: build, cancel-in-progress: true }
+permissions: { contents: write }
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -46,4 +47,11 @@ jobs:
           printf 'online-mode=false\nlevel-type=endlessocean\\:endless_ocean\nlevel-seed=voyage\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nspawn-protection=0\n' > server.properties
           echo '-Xmx4G -Dendlessocean.selftest=true' > user_jvm_args.txt
           for n in 1 2; do timeout 900 ./run.sh nogui > prod$n.log 2>&1 || echo "prod $n exit $?"; grep -aE 'FAIL|DONE' prod$n.log | sed 's/^/PRODUCTION /'; done
-          grep -aE 'FATAL|Mixin apply.*fail|Exception' prod1.log prod2.log | sort | uniq -c | sort -rn | cut -c1-250 | head -20
+          grep -aE 'FATAL|Mixin apply.*fail|Exception' prod1.log prod2.log | sort | uniq -c | sort -rn | cut -c1-250 | head -20 || true
+      - name: Publish jar and logs to the build-output branch
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p /tmp/bo && cp build/libs/endlessocean-neoforge-1.21.1-*.jar server*.log /tmp/prod/prod*.log /tmp/bo/ 2>/dev/null || true
+          cd /tmp/bo && sha256sum *.jar > SHA256.txt; echo $GITHUB_SHA > SOURCE_COMMIT.txt
+          git init -q && git checkout -q -b build-output && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Build of $GITHUB_SHA" && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} build-output
