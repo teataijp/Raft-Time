@@ -1,4 +1,11 @@
 # Test matrix and known issues
+## Version 1.3.0
+Built from commit `54cdcec`, SHA-256 `85bbc0029fe84782b4139c6420d3f6abd26d606ac7a0d061dc2e78a221a7fda3`.
+* 114 checks on 10 new worlds and 12 checks on 68 restarts: no failures, all shutdowns clean. New checks: the Leviathan's body, head and tail boxes at twice the size, boxes following it through a leap, a respawned player on deck.
+* Two real clients on the same build: start to credits, including a death and respawn on a moving ship, and pictures of the Leviathan leaping over the ship.
+* Found and fixed while testing: a respawned player spent about a second at the world spawn before arriving on deck; a slow client could be kicked for flying while standing on the ship.
+* Not run: a fight fought by people at the new size, Sodium, a fight saved in 1.2 and continued in 1.3.
+
 ## Version 1.2.0
 Built from commit `962d5da`, SHA-256 `79d438a51aca42190c5c667bde28dc39d89cdcc25cf2709b66b7391014865b78`.
 * 110 checks on 10 new worlds and 12 checks on 68 restarts: no failures, all shutdowns clean. New checks cover nets (one container and four loose finds, on a moving ship, emptied by a click, no hole in the water), sail speed, legendary odds and enchantments, Tidal Hearts through death, the Leviathan's 50 block limit and health.
