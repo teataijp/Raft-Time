@@ -63,7 +63,6 @@ public final class SelfTest {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
         if (!built) { built = true; srv = e.getServer(); l = srv.overworld(); d = AdventureData.get(srv); srv.tickRateManager().setTickRate(200); if (d.started) afterRestart(); else script(); }
-        if (srv.getTickCount() % 1000 == 0) GenProbe.watch(l.getChunkSource().chunkMap);
         for (ServerPlayer p : srv.getPlayerList().getPlayers()) if (p.connection != null) p.connection.resetPosition();
         if (wait-- > 0) return;
         if (STEPS.isEmpty()) { finish(); return; }
@@ -77,6 +76,14 @@ public final class SelfTest {
         System.out.println("[SELFTEST] DONE " + OUT.size() + " checks, " + fails + " failed");
         try { Files.write(Path.of(System.getProperty("endlessocean.selftest.out", "selftest.txt")), OUT); } catch (java.io.IOException x) { x.printStackTrace(); }
         srv.halt(false);
+    }
+
+    /** Presses Respawn for a test player the boss killed. */
+    private static ServerPlayer revive(ServerPlayer p) {
+        if (p.isAlive()) return p;
+        var k = p.connection; ServerPlayer n = srv.getPlayerList().respawn(p, false, Entity.RemovalReason.KILLED);
+        k.player = n; n.setInvulnerable(true);
+        return n;
     }
 
     private static BlockPos deck(int x, int y, int z) { return d.corePos.offset(x, y, z); }
@@ -206,7 +213,7 @@ public final class SelfTest {
         step(120, "gate", () -> { check("gate stands about 100 blocks ahead", d.gatePos.lengthSqr() > 1 && Math.abs(d.gatePos.subtract(world(d.corePos)).multiply(1, 0, 1).length() - 100) < 15, d.gatePos + " " + d.gateWidth + "x" + d.gateHeight); check("gate at least 80 x 60", d.gateWidth >= 80 && d.gateHeight >= 60, ""); check("fast crossing is detected", Encounter.crossed(d.gatePos.add(-Math.sin(d.gateYaw) * 9, 6, -Math.cos(d.gateYaw) * 9), d.gatePos.add(Math.sin(d.gateYaw) * 9, 6, Math.cos(d.gateYaw) * 9), d.gatePos, d.gateYaw, d.gateWidth, d.gateHeight), ""); d.anchorDown = false; d.anchorProgress = 0; b.teleportTo(l, world(d.corePos).x + 90, 64, world(d.corePos).z, 0, 0); });
         for (int i = 0; i < 420; i++) step(1, "cross", () -> { if (d.phase == AdventureData.Phase.GATE) d.speed = 8; if (srv.getTickCount() % 100 == 0) System.out.println("[DBG] gate core " + world(d.corePos) + " gate " + d.gatePos + " yaw " + d.gateYaw + " heading " + ShipPhysics.shipHeading(l, d, ship) + " speed " + d.speed + " anchor " + d.anchorProgress); });
         step(60, "credits", () -> { check("crossing shows credits once", d.phase == AdventureData.Phase.COMPLETE && d.creditsShown, d.phase + " credits " + d.creditsShown); });
-        step(1, "large build", () -> { d.speed = 0; for (int x = -12; x <= 12; x++) for (int z = -30; z <= 30; z++) for (int y = 0; y <= 6; y++) if (y == 0 || y == 6 || Math.abs(x) == 12 || Math.abs(z) == 30) if (l.getBlockState(deck(x, y, z)).isAir()) l.setBlock(deck(x, y, z), st(Blocks.OAK_PLANKS), 3); });
+        step(1, "large build", () -> { System.out.println("[SELFTEST] note: after the boss A alive " + a.isAlive() + ", B alive " + b.isAlive()); a = revive(a); b = revive(b); d.speed = 0; for (int x = -12; x <= 12; x++) for (int z = -30; z <= 30; z++) for (int y = 0; y <= 6; y++) if (y == 0 || y == 6 || Math.abs(x) == 12 || Math.abs(z) == 30) if (l.getBlockState(deck(x, y, z)).isAir()) l.setBlock(deck(x, y, z), st(Blocks.OAK_PLANKS), 3); });
         step(400, "large build cost", () -> { check("large ship stays affordable", srv.getAverageTickTimeNanos() / 1e6 < 25, Ships.profile(ship).blocks + " blocks, " + f(srv.getAverageTickTimeNanos() / 1e6) + " ms per tick"); if (l.getBlockEntity(deck(3, 1, 3)) == null) { l.setBlock(deck(3, 1, 3), st(Blocks.CHEST), 3); ((ChestBlockEntity) l.getBlockEntity(deck(3, 1, 3))).setItem(4, new ItemStack(Items.DIAMOND, 21)); }
             box = new FloatingContainer(Reg.CONTAINER.get(), l); box.items.setItem(1, new ItemStack(Items.COAL, 6)); l.setBlock(deck(-13, 0, 2), st(Reg.NET.get()).setValue(CollectionNetBlock.FACING, Direction.EAST), 3); FloatingSpawner.place(l, box, world(deck(-13, 0, 2)), Vec3.ZERO); box.catchIn(deck(-13, 0, 2), Vec3.atCenterOf(deck(-13, 0, 2)).add(-.55, 0, 0)); l.setBlock(deck(-11, 1, 0), st(Reg.ANCHOR_WINCH.get()).setValue(AnchorWinchBlock.FACING, Direction.WEST), 3); d.anchorDown = true; d.damage.put(deck(5, 0, 5).asLong(), 12f); stand(a, 4, 4); });
         step(90, "save", () -> { stand(a, 4, 4); Vec3 c = world(d.corePos); try { Files.writeString(Path.of("selftest-snapshot.txt"), c.x + "," + c.y + "," + c.z + "," + ShipPhysics.shipHeading(l, d, ship) + "," + Ships.profile(ship).blocks + "," + d.activeTicks + "," + d.shipId); } catch (java.io.IOException x) { throw new RuntimeException(x); } srv.getPlayerList().remove(a); srv.getPlayerList().remove(b); });
@@ -224,9 +231,8 @@ public final class SelfTest {
         step(40, "restored", () -> { ship = (ServerSubLevel) Ships.byId(l, d.shipId); check("ship restored with the same id", ship != null && snap[6].equals(d.shipId.toString()), String.valueOf(d.shipId)); if (ship == null) return; Vec3 c = world(d.corePos), was = new Vec3(Double.parseDouble(snap[0]), Double.parseDouble(snap[1]), Double.parseDouble(snap[2])); check("ship position restored", c.subtract(was).multiply(1, 0, 1).length() < 3, f(c.distanceTo(was)) + " blocks off"); check("block count restored", Ships.profile(ship).blocks == Integer.parseInt(snap[4]), Ships.profile(ship).blocks + " vs " + snap[4]);
             check("chest restored once", l.getBlockEntity(deck(3, 1, 3)) instanceof ChestBlockEntity ch && ch.countItem(Items.DIAMOND) == 21, ""); check("block damage restored", d.damage.get(deck(5, 0, 5).asLong()) == 12f, ""); check("anchor restored", d.anchorDown && d.anchorProgress >= 1, ""); check("completed run stays complete, no second credits", d.phase == AdventureData.Phase.COMPLETE && d.creditsShown, d.phase.toString());
             var n = l.getEntitiesOfClass(FloatingContainer.class, new AABB(world(deck(-13, 0, 2)), world(deck(-13, 0, 2))).inflate(4), FloatingContainer::isCaught); check("netted container and partial contents restored", n.size() == 1 && n.get(0).items.countItem(Items.COAL) == 6, n.size() + " found");
-            System.out.println("[DBG] leaving " + local(a) + " under " + (Ships.under(a) == ship) + " remembered " + d.lastLocal.get(a.getUUID()) + " wait " + Adventure.boarding(a)); srv.getPlayerList().remove(a); l.setBlock(deck(4, 0, 4), st(Blocks.AIR), 3); l.setBlock(deck(4, 6, 4), st(Blocks.AIR), 3); d.speed = 0; });
-        step(20, "rejoin", () -> { System.out.println("[DBG] before " + d.lastLocal.get(a.getUUID())); a = mock(srv, "TesterA"); System.out.println("[DBG] login " + local(a) + " remembered " + d.lastLocal.get(a.getUUID()) + " wait " + Adventure.boarding(a)); });
-        for (int i = 0; i < 8; i++) step(0, "trace", () -> System.out.println("[DBG] " + l.getGameTime() + " " + local(a) + " remembered " + (d.lastLocal.get(a.getUUID()) != null) + " wait " + Adventure.boarding(a) + " under " + (Ships.under(a) == ship)));
-        step(12, "rejoined", () -> { Vec3 p = local(a); Vec3 last = d.lastLocal.get(a.getUUID()); check("missing standing spot falls back near the core", Math.hypot(p.x - .5, p.z - .5) < 4, p + " remembered " + (last == null ? "nothing" : last.subtract(Vec3.atLowerCornerOf(d.corePos))) + " floor " + l.getBlockState(deck(4, 0, 4)) + " waiting " + Adventure.boarding(a)); });
+            check("deck spot is remembered while aboard", a.isAlive() \&\& d.lastLocal.containsKey(a.getUUID()), "alive " + a.isAlive()); srv.getPlayerList().remove(a); l.setBlock(deck(4, 0, 4), st(Blocks.AIR), 3); l.setBlock(deck(4, 6, 4), st(Blocks.AIR), 3); d.speed = 0; });
+        step(20, "rejoin", () -> a = mock(srv, "TesterA"));
+        step(12, "rejoined", () -> { Vec3 p = local(a); check("missing standing spot falls back near the core", Math.hypot(p.x - .5, p.z - .5) < 4, p.toString()); });
     }
 }

@@ -246,8 +246,6 @@ public final class Adventure {
         if (Ships.under(p) == ship) d.lastLocal.put(p.getUUID(), Ships.toLocal(ship.logicalPose(), p.position())); else d.lastLocal.remove(p.getUUID());
     }
 
-    public static Integer boarding(ServerPlayer p) { return PENDING_BOARD.get(p.getUUID()); }
-
     private static void board(ServerLevel l, AdventureData d) {
         for (UUID id : List.copyOf(PENDING_BOARD.keySet())) {
             ServerPlayer p = l.getServer().getPlayerList().getPlayer(id);
