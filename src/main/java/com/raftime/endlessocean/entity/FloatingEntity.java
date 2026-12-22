@@ -26,6 +26,8 @@ public abstract class FloatingEntity extends Entity {
     public BlockPos netPos; private Vec3 netLocal = Vec3.ZERO; private int netSlot;
     /** Set for a few ticks while a hook holds this object. */
     public int hooked;
+    /** Ticks spent against a hull without getting clear of it. */
+    private int pinned;
     private int lerpSteps; private double lerpX, lerpY, lerpZ;
 
     protected FloatingEntity(EntityType<?> t, Level l) { super(t, l); blocksBuilding = false; }
@@ -54,7 +56,8 @@ public abstract class FloatingEntity extends Entity {
             Vec3 c = toNet();
             if (isCaught()) return;
             if (c == null) c = clearHull();
-            if (c != null) { noPhysics = true; setDeltaMovement(c); setPos(getX() + c.x, getY() + c.y, getZ() + c.z); return; }
+            if (c == null) pinned = 0;
+            else { noPhysics = true; setDeltaMovement(c); setPos(getX() + c.x, getY() + c.y, getZ() + c.z); return; }
         }
         noPhysics = false;
         Ocean o = Ocean.of(level());
@@ -100,6 +103,11 @@ public abstract class FloatingEntity extends Entity {
                 Vec3 f = flat.normalize(), side = out.subtract(f.scale(out.dot(f)));
                 if (side.length() < 0.3) { Vec3 across = new Vec3(-f.z, 0, f.x), c = position().subtract(Ships.toWorld(s.logicalPose(), new Vec3(h.minX + h.sizeX / 2.0, l.y, h.minZ + h.sizeZ / 2.0))); side = across.scale(c.dot(across) < 0 ? -1 : 1); }
                 out = side.normalize();
+            }
+            if (++pinned > 40) {
+                // caught in a hole, a corner or against the bow: straight down under the keel, and the ship passes over
+                double keel = Ships.toWorld(s.logicalPose(), new Vec3(l.x, h.minY, l.z)).y - getBbHeight() - 0.6, away = flat.length() > 0.08 ? 0 : 0.12;
+                return new Vec3(out.x * away, Math.max(-0.5, Math.min(0.2, (keel - getY()) * 0.5)), out.z * away);
             }
             float top = h.topAt(l.x, l.z), bottom = h.bottomAt(l.x, l.z);
             if (inside && l.y + getBbHeight() * 0.5 > top - 0.6) {
