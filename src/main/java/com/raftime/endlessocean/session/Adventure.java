@@ -74,6 +74,19 @@ public final class Adventure {
         STRANDED.clear(); PENDING_BOARD.clear(); OFFERED.clear(); frozenByUs = false; ticketed = false;
     }
 
+    /** The loading ticket must not outlive the session: a saved one makes Sable reload the ship while the server unloads it. */
+    @SubscribeEvent
+    public static void stopping(ServerStoppingEvent e) {
+        ServerLevel l = e.getServer().overworld();
+        if (l == null || !isPreset(l)) return;
+        AdventureData d = AdventureData.get(e.getServer());
+        if (Ships.byId(l, d.shipId) instanceof ServerSubLevel ship) {
+            SubLevelContainer.getContainer(l).removeForceLoadTicket(ship, TICKET, Unit.INSTANCE);
+            d.shipAt = Ships.worldCenter(l, d.corePos); d.setDirty();
+        }
+        ticketed = false;
+    }
+
     @SubscribeEvent public static void stopped(ServerStoppedEvent e) { resetStatics(); }
 
     /** The temporary platform players wait on before the moderator starts the run. */
@@ -205,6 +218,8 @@ public final class Adventure {
                 if (!ticketed) { SubLevelContainer.getContainer(l).addForceLoadTicket(ship, TICKET, Unit.INSTANCE); ticketed = true; }
                 ShipStructure.tick(l, d, ship);
             }
+            // after a restart the ship sleeps in the chunks where it was saved, so wake those first
+            else if (l.getGameTime() % 40 == 0 && d.shipAt.lengthSqr() > 0) l.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(BlockPos.containing(d.shipAt)), 4, BlockPos.containing(d.shipAt));
             ShipControl.tick(l, d, ship);
             Weather.tick(l, d);
             if (ship != null) FloatingSpawner.tick(l, d);

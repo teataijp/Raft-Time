@@ -53,7 +53,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          bad=0; for f in server1.log server2.log /tmp/prod/prod1.log /tmp/prod/prod2.log; do r=$(grep -a 'SELFTEST\] DONE' $f || echo 'NO RESULT, the server died'); echo "RESULT $f $r"; grep -a 'SELFTEST\] FAIL' $f || true; case "$r" in *' 0 failed') ;; *) bad=1; grep -aE 'Exception|Caused by|^\s+at ' $f | head -40;; esac; done; grep -A45 '"Server thread"' jstack.log | head -60; exit $bad
+          bad=0; for f in server1.log server2.log /tmp/prod/prod1.log /tmp/prod/prod2.log; do r=$(grep -a 'SELFTEST\] DONE' $f || echo 'NO RESULT, the server died'); echo "RESULT $f $r"; grep -a 'SELFTEST\] FAIL' $f || true; grep -aq 'All dimensions are saved' $f && echo "  clean shutdown" || { echo "  SHUTDOWN DID NOT FINISH"; bad=1; }; case "$r" in *' 0 failed') ;; *) bad=1; grep -aE 'Exception|Caused by|^\s+at ' $f | head -40;; esac; done; [ $bad = 0 ] || grep -A30 '"Server thread"' jstack.log | head -34; exit $bad
       - name: Publish jar and logs to the build-output branch
         if: always()
         shell: bash
