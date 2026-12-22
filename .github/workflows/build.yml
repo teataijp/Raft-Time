@@ -26,7 +26,8 @@ jobs:
           printf 'online-mode=false\nlevel-type=endlessocean\\:endless_ocean\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nspawn-protection=0\n' > server.properties
           cd ..
           for n in 1 2; do
-            timeout 1100 ./gradlew runServer -Dselftest=true --console=plain > server$n.log 2>&1 || echo "server $n exit $?"
+            if [ $n = 2 ]; then (sleep 100; for p in $(pgrep -f 'nogui|DevLaunch'); do jstack $p 2>/dev/null; done > jstack.log) & fi
+            timeout $((n==1?600:150)) ./gradlew runServer -Dselftest=true --console=plain > server$n.log 2>&1 || echo "server $n exit $?"
             grep -aE 'SELFTEST|DBG' server$n.log  || true
           done
           echo "==== problems"; grep -aE 'ERROR|Exception|Caused by|FATAL|Mixin apply|^\s+at com.raftime' server1.log server2.log | grep -v 'AuthlibProfile\|yggdrasil' | sort | uniq -c | sort -rn | cut -c1-330 | head -70
@@ -46,17 +47,17 @@ jobs:
           echo eula=true > eula.txt
           printf 'online-mode=false\nlevel-type=endlessocean\\:endless_ocean\nlevel-seed=voyage\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nspawn-protection=0\n' > server.properties
           echo '-Xmx4G -Dendlessocean.selftest=true' > user_jvm_args.txt
-          for n in 1 2; do timeout 900 ./run.sh nogui > prod$n.log 2>&1 || echo "prod $n exit $?"; grep -aE 'FAIL|DONE' prod$n.log | sed 's/^/PRODUCTION /'; done
+          for n in 1 2; do timeout $((n==1?600:200)) ./run.sh nogui > prod$n.log 2>&1 || echo "prod $n exit $?"; grep -aE 'FAIL|DONE' prod$n.log | sed 's/^/PRODUCTION /'; done
           grep -aE 'FATAL|Mixin apply.*fail|Exception' prod1.log prod2.log | sort | uniq -c | sort -rn | cut -c1-250 | head -20 || true
       - name: Every boot must report zero failures
         if: always()
         shell: bash
         run: |
-          bad=0; for f in server1.log server2.log /tmp/prod/prod1.log /tmp/prod/prod2.log; do r=$(grep -a 'SELFTEST\] DONE' $f || echo 'NO RESULT, the server died'); echo "RESULT $f $r"; grep -a 'SELFTEST\] FAIL' $f || true; case "$r" in *' 0 failed') ;; *) bad=1; grep -aE 'Exception|Caused by|^\s+at ' $f | head -40;; esac; done; exit $bad
+          bad=0; for f in server1.log server2.log /tmp/prod/prod1.log /tmp/prod/prod2.log; do r=$(grep -a 'SELFTEST\] DONE' $f || echo 'NO RESULT, the server died'); echo "RESULT $f $r"; grep -a 'SELFTEST\] FAIL' $f || true; case "$r" in *' 0 failed') ;; *) bad=1; grep -aE 'Exception|Caused by|^\s+at ' $f | head -40;; esac; done; grep -A45 '"Server thread"' jstack.log | head -60; exit $bad
       - name: Publish jar and logs to the build-output branch
         if: always()
         shell: bash
         run: |
-          mkdir -p /tmp/bo && cp build/libs/endlessocean-neoforge-1.21.1-*.jar server*.log /tmp/prod/prod*.log /tmp/bo/ 2>/dev/null || true
+          mkdir -p /tmp/bo && cp build/libs/endlessocean-neoforge-1.21.1-*.jar server*.log jstack.log /tmp/prod/prod*.log /tmp/bo/ 2>/dev/null || true
           cd /tmp/bo && sha256sum *.jar > SHA256.txt; echo $GITHUB_SHA > SOURCE_COMMIT.txt
           git init -q && git checkout -q -b build-output && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Build of $GITHUB_SHA" && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} build-output
