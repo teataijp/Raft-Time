@@ -330,6 +330,7 @@ public final class Adventure {
         if (!(e.getEntity() instanceof ServerPlayer p) || !isPresetServer(p.server) || !AdventureData.get(p.server).started) return;
         AdventureData.get(p.server).lastLocal.remove(p.getUUID());
         Encounter.freshRespawn(p);
+        p.connection.player = p; // vanilla does this just after the event, but until then a teleport would move the dead player
         if (ShipSpots.toShip(p, false)) { PENDING_BOARD.remove(p.getUUID()); ShipSpots.holdClient(p, Ships.byId(p.serverLevel(), AdventureData.get(p.server).shipId)); } else PENDING_BOARD.put(p.getUUID(), 0);
         Net.syncAll(p);
     }
