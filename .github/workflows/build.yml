@@ -48,6 +48,11 @@ jobs:
           echo '-Xmx4G -Dendlessocean.selftest=true' > user_jvm_args.txt
           for n in 1 2; do timeout 900 ./run.sh nogui > prod$n.log 2>&1 || echo "prod $n exit $?"; grep -aE 'FAIL|DONE' prod$n.log | sed 's/^/PRODUCTION /'; done
           grep -aE 'FATAL|Mixin apply.*fail|Exception' prod1.log prod2.log | sort | uniq -c | sort -rn | cut -c1-250 | head -20 || true
+      - name: Every boot must report zero failures
+        if: always()
+        shell: bash
+        run: |
+          bad=0; for f in server1.log server2.log /tmp/prod/prod1.log /tmp/prod/prod2.log; do r=$(grep -a 'SELFTEST\] DONE' $f || echo 'NO RESULT, the server died'); echo "RESULT $f $r"; grep -a 'SELFTEST\] FAIL' $f || true; case "$r" in *' 0 failed') ;; *) bad=1; grep -aE 'Exception|Caused by|^\s+at ' $f | head -40;; esac; done; exit $bad
       - name: Publish jar and logs to the build-output branch
         if: always()
         shell: bash

@@ -12,5 +12,5 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class HeatMapMixin {
     @Shadow @Final private ServerSubLevel subLevel;
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
-    private void eo$own(CallbackInfo ci) { if (subLevel.getUniqueId() != null && subLevel.getUniqueId().equals(AdventureData.get(subLevel.getLevel().getServer()).shipId)) ci.cancel(); }
+    private void eo$own(CallbackInfo ci) { if (subLevel.getLevel().getServer().overworld() != null && subLevel.getUniqueId() != null && subLevel.getUniqueId().equals(AdventureData.get(subLevel.getLevel().getServer()).shipId)) ci.cancel(); }
 }

@@ -42,6 +42,7 @@ public final class ShipPhysics {
 
     public static void onPhysics(ForgeSablePrePhysicsTickEvent e) {
         ServerLevel level = e.getPhysicsSystem().getLevel();
+        if (level.getServer().overworld() == null) return;
         if (level.dimension() != Level.OVERWORLD || !Ocean.of(level).active) return;
         AdventureData data = AdventureData.get(level.getServer());
         SubLevelContainer c = SubLevelContainer.getContainer((Level) level);

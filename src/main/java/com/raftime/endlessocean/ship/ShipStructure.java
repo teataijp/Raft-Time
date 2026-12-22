@@ -34,7 +34,8 @@ public final class ShipStructure {
     /** Called from the plot whenever any block of any vessel changes. */
     public static void changed(SubLevel sub, BlockPos pos, BlockState state) {
         Ships.invalidate(sub);
-        if (!(sub.getLevel() instanceof ServerLevel level)) return;
+        // Sable restores saved ships while the server is still creating its worlds; nothing has changed yet at that point
+        if (!(sub.getLevel() instanceof ServerLevel level) || level.getServer().overworld() == null) return;
         AdventureData d = AdventureData.get(level.getServer());
         if (state.isAir()) d.damage.remove(pos.asLong());
         if (sub.getUniqueId() == null || !sub.getUniqueId().equals(d.shipId)) return;
