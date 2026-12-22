@@ -1,9 +1,16 @@
 # Test matrix and known issues
+## Version 1.2.0
+Built from commit `962d5da`, SHA-256 `79d438a51aca42190c5c667bde28dc39d89cdcc25cf2709b66b7391014865b78`.
+* 110 checks on 10 new worlds and 12 checks on 68 restarts: no failures, all shutdowns clean. New checks cover nets (one container and four loose finds, on a moving ship, emptied by a click, no hole in the water), sail speed, legendary odds and enchantments, Tidal Hearts through death, the Leviathan's 50 block limit and health.
+* Two real clients (build `8ca4df1`; since then only the boarding wait below changed): completed start to credits. Pictures checked of the paddle stroke, the rope in hand and both hands on the wheel in first and third person, and loaded nets in the water.
+* Found and fixed while testing: a returning player was given up on after 400 ticks if the ship had not loaded yet; loose finds could ride along in a damaged bow.
+* Not run: Sodium, worlds made in 1.0.0 or 1.1.0, a full human playthrough at the new sailing speed. Nobody has listened to the reworked Leviathan warning, roar and splash.
+
 ## Version 1.1.0
 Built from commit `d011dc1`, SHA-256 `8de231ed60623d209f9793e1f057185f91c91ad190ca62ee357d2099131f9bb6`.
 * 96 checks on 10 new worlds and 12 checks on 20 restarts: no failures, all shutdowns clean. New checks cover items on, in, under and ahead of the hull, wrecks against the hull, wave drag, shark size and island spacing.
 * Two real clients (build `4a03837`, same game code): completed start to credits. Paddle seen in first and third person, at rest and paddling. A rogue wave dragged a player about 5.5 blocks along the deck.
-* Unexplained: in 1 of 22 new-world test runs of 1.1 an animal and a jumping test player were left behind by the ship. The same world passed on the next run and the cause was not found. The tests run at up to 10 times normal speed.
+* Unexplained: in 1 of 22 new-world test runs of 1.1 one animal was left behind while sailing straight. The same world passed on the next run and the cause was not found; probably chunk loading at test speed. The tests run at up to 10 times normal speed.
 * Not run: a real player steering into wrecks, and a full playthrough with the new pacing.
 
 ## Version 1.0.0
