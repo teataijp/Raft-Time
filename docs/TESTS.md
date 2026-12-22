@@ -1,4 +1,12 @@
 # Test matrix and known issues
+## Version 1.1.0
+Built from commit `d011dc1`, SHA-256 `8de231ed60623d209f9793e1f057185f91c91ad190ca62ee357d2099131f9bb6`.
+* 96 checks on 10 new worlds and 12 checks on 20 restarts: no failures, all shutdowns clean. New checks cover items on, in, under and ahead of the hull, wrecks against the hull, wave drag, shark size and island spacing.
+* Two real clients (build `4a03837`, same game code): completed start to credits. Paddle seen in first and third person, at rest and paddling. A rogue wave dragged a player about 5.5 blocks along the deck.
+* Unexplained: in 1 of 29 new-world test runs an animal and a jumping test player were left behind by the ship. The same world passed on the next run and the cause was not found. The tests run at up to 10 times normal speed.
+* Not run: a real player steering into wrecks, and a full playthrough with the new pacing.
+
+## Version 1.0.0
 Tested jar: built from commit `0a4f391`, SHA-256 `6f1ec388b4e4700f2ea2889f87d330176c7ab343fe0f32eb175e334f0e5730d3`.
 NeoForge 21.1.267, Sable 2.0.7, Cataclysm 3.33, Ben's Sharks 1.2.6, GeckoLib 4.9.6, Lionfish API 3.1, Curios 9.6.1.
 
