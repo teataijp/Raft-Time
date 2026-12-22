@@ -63,6 +63,7 @@ public final class SelfTest {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
         if (!built) { built = true; srv = e.getServer(); l = srv.overworld(); d = AdventureData.get(srv); srv.tickRateManager().setTickRate(200); if (d.started) afterRestart(); else script(); }
+        if (srv.getTickCount() % 1000 == 0) GenProbe.watch(l.getChunkSource().chunkMap);
         for (ServerPlayer p : srv.getPlayerList().getPlayers()) if (p.connection != null) p.connection.resetPosition();
         if (wait-- > 0) return;
         if (STEPS.isEmpty()) { finish(); return; }
@@ -197,7 +198,7 @@ public final class SelfTest {
         for (int i = 0; i < 1500; i++) step(1, "fight", () -> { stand(a, 0, 3); stand(b, 1, 3); a.setHealth(20); b.setHealth(20); if (num2 > 67 && num < 400) return; LivingEntity e = (LivingEntity) l.getEntity(d.bossId); if (e != null && e.getY() > 66) { num2 = Math.max(num2, e.getY()); e.invulnerableTime = 0; float h = e.getHealth(); boolean hit = e.hurt(l.damageSources().source(Reg.SHIP_WEAPON), 20); if (hit) num = Math.min(num, e.getHealth()); } });
         step(1, "beam", () -> { try {
             Entity e = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse("cataclysm:abyss_blast")).create(l); BlockPos t = deck(1, 0, 1); d.damage.remove(t.asLong()); l.setBlock(t, st(Reg.FOUNDATION.get()), 3); for (int i = 1; i < 12; i++) if (!l.getBlockState(t.above(i)).isAir()) l.setBlock(t.above(i), st(Blocks.AIR), 3);
-            Vec3 from = world(t).add(0, 9, 0), to = world(t).add(0, -9, 0); e.setPos(from); var m = Arrays.stream(e.getClass().getDeclaredMethods()).filter(x -> x.getName().equals("raytraceEntities")).findFirst().orElseThrow(); m.setAccessible(true); m.invoke(e, l, from, to);
+            Vec3 from = Ships.toWorld(ship.logicalPose(), Vec3.atCenterOf(t).add(0, 6, 0)), to = Ships.toWorld(ship.logicalPose(), Vec3.atCenterOf(t).add(0, -6, 0)); e.setPos(from); var m = Arrays.stream(e.getClass().getDeclaredMethods()).filter(x -> x.getName().equals("raytraceEntities")).findFirst().orElseThrow(); m.setAccessible(true); m.invoke(e, l, from, to);
             var fy = e.getClass().getDeclaredField("collidePosX"); fy.setAccessible(true); double x = ((Number) fy.get(e)).doubleValue(); check("beam ends at the hull, not in storage", Math.abs(x - world(t).x) < 3, f(x)); check("beam wears hull instead of deleting it", d.damage.get(t.asLong()) == ShipDurability.BEAM && !l.getBlockState(t).isAir(), String.valueOf(d.damage.get(t.asLong()))); l.setBlock(d.corePos, st(Blocks.AIR), 3);
         } catch (ReflectiveOperationException x) { check("beam", false, x.toString()); } });
         step(3, "breached", () -> { Encounter.breachOnly = false; check("Leviathan breaches above the surface", num2 > 67, "peak y " + f(num2)); check("breach is a vulnerable window", num < 400, "health " + f(num)); check("core survived the boss", l.getBlockState(d.corePos).is(Reg.RAFT_CORE.get()), Ships.profile(ship).blocks + " blocks left"); LivingEntity e = (LivingEntity) l.getEntity(d.bossId); if (e == null) { check("boss present", false, "gone"); return; } e.setHealth(1); e.invulnerableTime = 0; e.hurt(l.damageSources().genericKill(), 10000); check("its death ends combat", d.phase == AdventureData.Phase.DYING, d.phase.toString()); });
