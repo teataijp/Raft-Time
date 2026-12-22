@@ -243,7 +243,7 @@ public final class Adventure {
 
     private static void remember(ServerPlayer p, AdventureData d, SubLevel ship) {
         if (ship == null || !p.isAlive() || PENDING_BOARD.containsKey(p.getUUID())) return;
-        if (Ships.under(p) == ship) d.lastLocal.put(p.getUUID(), Ships.toLocal(ship.logicalPose(), p.position())); else d.lastLocal.remove(p.getUUID());
+        if (Ships.under(p) == ship || !p.isInWater() && Ships.over(p.serverLevel(), p.position()) == ship) d.lastLocal.put(p.getUUID(), Ships.toLocal(ship.logicalPose(), p.position())); else d.lastLocal.remove(p.getUUID());
     }
 
     private static void board(ServerLevel l, AdventureData d) {
