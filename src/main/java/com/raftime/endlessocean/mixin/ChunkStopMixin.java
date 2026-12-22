@@ -4,14 +4,15 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import net.minecraft.server.level.*;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.*;
 import java.util.function.BooleanSupplier;
 
 /**
- * While the server stops, chunk unloading gets unlimited time. A chunk that is still generating requeues its own unload,
- * so that loop never returns to the main thread work the chunk is waiting for and the server hangs. Giving each pass a
- * short time limit lets the two alternate; the stop loop repeats until every chunk is done, so nothing is skipped.
+ * While the server stops, a chunk that is still loading requeues its own unload without end, and the stop loop only runs
+ * chunk work when it has time left, which it then never has. The chunk waits for work that never runs and the server hangs
+ * before the last save. So during a stop each unloading pass is short, and is followed by a turn for that waiting work.
  */
 @Mixin(ChunkMap.class)
 public abstract class ChunkStopMixin {
@@ -32,7 +33,14 @@ public abstract class ChunkStopMixin {
             System.out.println(b);
             if (!updatingChunkMap.isEmpty()) com.raftime.endlessocean.test.GenProbe.dump(this);
         }
-        long end = System.nanoTime() + 50_000_000L;
+        long end = System.nanoTime() + 10_000_000L;
         return () -> System.nanoTime() < end && time.getAsBoolean();
+    }
+
+    @Inject(method = "processUnloads", at = @At("TAIL"))
+    private void eo$turn(BooleanSupplier time, CallbackInfo ci) {
+        if (level.getServer().isRunning()) return;
+        long end = System.nanoTime() + 50_000_000L;
+        while (System.nanoTime() < end && level.getChunkSource().pollTask()) {}
     }
 }
