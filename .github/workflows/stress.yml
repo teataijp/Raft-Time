@@ -19,7 +19,7 @@ jobs:
           java -jar inst.jar --installServer > inst.log 2>&1
           echo eula=true > eula.txt; echo '-Xmx4G -Dendlessocean.selftest=true' > user_jvm_args.txt
           printf 'online-mode=false\nlevel-type=endlessocean\\:endless_ocean\nlevel-seed=voyage${{ matrix.i }}\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nspawn-protection=0\n' > server.properties
-          for n in 1 2 3; do
+          for n in 1 2 3 4 5 6 7 8 9; do
             [ $n -gt 1 ] && { rm -rf world; cp -r world1 world; }
             timeout $((n==1?420:90)) ./run.sh nogui > s${{ matrix.i }}-$n.log 2>&1 || true
             pkill -9 -f nogui || true; [ $n = 1 ] && cp -r world world1

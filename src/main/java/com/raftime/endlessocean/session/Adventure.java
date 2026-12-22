@@ -220,7 +220,7 @@ public final class Adventure {
                 ShipStructure.tick(l, d, ship);
             }
             // after a restart the ship sleeps in the chunks where it was saved, so wake those first
-            else if (l.getGameTime() % 40 == 0 && d.shipAt.lengthSqr() > 0) l.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(BlockPos.containing(d.shipAt)), 4, BlockPos.containing(d.shipAt));
+            else if ((l.getGameTime() % 40 == 0 || PENDING_BOARD.containsValue(0)) && d.shipAt.lengthSqr() > 0) l.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(BlockPos.containing(d.shipAt)), 4, BlockPos.containing(d.shipAt));
             ShipControl.tick(l, d, ship);
             Weather.tick(l, d);
             if (ship != null) FloatingSpawner.tick(l, d);
@@ -251,7 +251,8 @@ public final class Adventure {
         for (UUID id : List.copyOf(PENDING_BOARD.keySet())) {
             ServerPlayer p = l.getServer().getPlayerList().getPlayer(id);
             int t = PENDING_BOARD.get(id);
-            if (p == null || t > 400) { PENDING_BOARD.remove(id); continue; }
+            // the ship can take a while to load on a slow disk, and letting go too early would leave a returning player in the sea
+            if (p == null || t > 6000) { PENDING_BOARD.remove(id); continue; }
             PENDING_BOARD.put(id, t + 1);
             if (t < 2 || !p.isAlive()) continue;
             if (ShipSpots.toShip(p, true)) { PENDING_BOARD.remove(id); ShipSpots.holdClient(p, Ships.byId(l, d.shipId)); }
