@@ -43,10 +43,10 @@ public final class Demo {
         if (t < 0) { if (ps.size() >= need && ++ready > 300) { t = 0; } return; }
         if (ps.isEmpty()) { if (++ready > 1200) s.halt(false); return; }
         real++;
-        if (hold > 0) hold--; else t++;
+        boolean still = hold > 0; if (still) hold--; else t++;
         ServerPlayer a = null, b = null; for (ServerPlayer p : ps) if (p.getGameProfile().getName().equals("Crew1")) a = p; else b = p;
         if (d.started) ship = (ServerSubLevel) Ships.byId(l, d.shipId);
-        try { if (hold == 0) scene(a, b); else if (t == 700 || t == 820) d.rudder = Math.sin(real * .03); } catch (Throwable x) { say("ERROR " + x); x.printStackTrace(); }
+        try { if (!still) scene(a, b); else if (t == 700 || t == 820) d.rudder = Math.sin(real * .03); } catch (Throwable x) { say("ERROR " + x); x.printStackTrace(); }
         if (follow && b != null && ship != null) { Vec3 c = fixed != null ? Vec3.atCenterOf(fixed) : Ships.worldCenter(l, d.corePos), v = c.add(view); if (t % 10 == 0) { float yaw = (float) Math.toDegrees(Math.atan2(v.x - c.x, c.z - v.z)), pitch = (float) Math.toDegrees(Math.atan2(v.y - c.y - 2, Math.hypot(c.x - v.x, c.z - v.z))); b.teleportTo(l, v.x, v.y, v.z, yaw, pitch); } }
         if (t % 100 == 0) { StringBuilder o = new StringBuilder(); for (ServerPlayer p : ps) o.append(p.getGameProfile().getName()).append(" ").append(ship == null ? "-" : Ships.toLocal(ship.logicalPose(), p.position()).subtract(Vec3.atLowerCornerOf(d.corePos))).append(" ping ").append(p.connection.latency()).append("; "); say(String.format("tick %.1f ms ", s.getAverageTickTimeNanos() / 1e6) + o); }
     }
