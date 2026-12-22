@@ -1,5 +1,6 @@
 package com.raftime.endlessocean.ship;
 
+import com.raftime.endlessocean.Reg;
 import com.raftime.endlessocean.block.*;
 import com.raftime.endlessocean.session.AdventureData;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -44,6 +45,8 @@ public final class ShipStructure {
     }
 
     public static void tick(ServerLevel level, AdventureData d, SubLevel ship) {
+        // whatever another mod does to it, the core is the ship's identity and always comes back
+        if (level.hasChunk(d.corePos.getX() >> 4, d.corePos.getZ() >> 4) && !level.getBlockState(d.corePos).is(Reg.RAFT_CORE.get())) level.setBlock(d.corePos, Reg.RAFT_CORE.get().defaultBlockState(), 3);
         if (!REMOVED.isEmpty()) {
             long[] gone = REMOVED.toLongArray();
             REMOVED.clear();

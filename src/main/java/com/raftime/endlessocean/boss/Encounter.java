@@ -253,13 +253,16 @@ public final class Encounter {
         return all.isEmpty() ? null : all.get(all.size() - 1);
     }
 
+    /** Set by the self test, which cannot wait for a random choice. */
+    public static boolean breachOnly;
+
     private static void plan(ServerLevel l, AdventureData d, SubLevel ship, Mob b) {
         ServerPlayer p = choose(l, b, ship);
         if (p == null) { nextMove = 60; return; }
         moveTarget = p.getUUID();
         boolean aboard = ship != null && Ships.under(p) == ship;
         int r = l.random.nextInt(100);
-        move = r < 45 || !aboard && r < 80 ? Move.BREACH : !aboard ? Move.WHIRLPOOL : r < 62 ? Move.SLAM : r < 82 ? Move.TAIL : Move.WHIRLPOOL;
+        move = breachOnly || r < 45 || !aboard && r < 80 ? Move.BREACH : !aboard ? Move.WHIRLPOOL : r < 62 ? Move.SLAM : r < 82 ? Move.TAIL : Move.WHIRLPOOL;
         moveTime = 0; b.setNoAi(true); b.noPhysics = true;
         Vec3 t = p.position();
         double a = l.random.nextDouble() * Math.PI * 2;

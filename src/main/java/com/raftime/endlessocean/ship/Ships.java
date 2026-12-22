@@ -74,6 +74,9 @@ public final class Ships {
         return s != null ? s : over(e.level(), e.position());
     }
 
+    /** True for the far-off coordinates where vessels keep their blocks. */
+    public static boolean isStorage(Level level, Vec3 p) { return containing(level, BlockPos.containing(p)) != null; }
+
     public static SubLevel over(Level level, Vec3 world) {
         BoundingBox3d box = new BoundingBox3d(world.x - 0.5, world.y - 3, world.z - 0.5, world.x + 0.5, world.y + 1, world.z + 0.5);
         for (SubLevel s : Sable.HELPER.getAllIntersecting(level, box)) {

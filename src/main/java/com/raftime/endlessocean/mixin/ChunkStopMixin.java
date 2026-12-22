@@ -30,6 +30,7 @@ public abstract class ChunkStopMixin {
             StringBuilder b = new StringBuilder("[Endless Ocean] still unloading " + level.dimension().location() + ": active " + updatingChunkMap.size() + ", unloading " + pendingUnloads.size() + ", queued " + unloadQueue.size());
             for (var map : List.of(updatingChunkMap, pendingUnloads)) map.values().stream().limit(4).forEach(h -> b.append("\n   ").append(h.getClass().getSimpleName()).append(' ').append(h.getPos()).append(" level ").append(h.getTicketLevel()).append(" status ").append(h.getPersistedStatus()).append(" generating ").append(h.getGenerationRefCount()).append(" ready ").append(h.isReadyForSaving()));
             System.out.println(b);
+            if (!updatingChunkMap.isEmpty()) com.raftime.endlessocean.test.GenProbe.dump(this);
         }
         long end = System.nanoTime() + 50_000_000L;
         return () -> System.nanoTime() < end && time.getAsBoolean();

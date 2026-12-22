@@ -18,6 +18,8 @@ import net.neoforged.neoforge.common.Tags;
 /** Structural hit points for blocks that are part of a moving vessel. */
 public final class ShipDurability {
     private ShipDurability() {}
+    /** Wear per tick from a Leviathan beam held on one block. A plank lasts half a second. */
+    public static final float BEAM = 5;
 
     public static float maxHp(BlockState s) {
         if (s.is(Reg.RAFT_CORE.get())) return Float.POSITIVE_INFINITY;
