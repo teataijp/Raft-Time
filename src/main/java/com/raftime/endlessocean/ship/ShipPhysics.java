@@ -125,6 +125,8 @@ public final class ShipPhysics {
             }
             out = out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize();
             double push = touch[1] > 0 ? 4 : 2; px += out.x * push; pz += out.z * push;
+            // keep a little way on afterwards, so it does not settle back against the hull
+            b.slipX += (out.x * 1.6 - b.slipX) * Math.min(1, dt * 2); b.slipZ += (out.z * 1.6 - b.slipZ) * Math.min(1, dt * 2);
             b.pinned += dt;
         } else b.pinned = Math.max(0, b.pinned - dt * 2);
         // still caught after a second of being pushed aside: let the hull ride over it

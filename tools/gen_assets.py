@@ -136,10 +136,10 @@ def mirror(d):
     for h in ('thirdperson','firstperson'):
         r=json.loads(json.dumps(d[h+'_righthand'])); r['rotation'][1]*=-1; r['rotation'][2]*=-1; d[h+'_lefthand']=r
     return d
-FLAT={'gui':{'rotation':[0,0,-45],'scale':[.52]*3},'ground':{'rotation':[90,0,0],'translation':[0,1,0],'scale':[.5]*3},'fixed':{'rotation':[0,180,45],'scale':[.52]*3}}
+FLAT={'gui':{'rotation':[0,0,-45],'scale':[.56]*3},'ground':{'rotation':[90,0,0],'translation':[0,1,0],'scale':[.5]*3},'fixed':{'rotation':[0,180,45],'scale':[.52]*3}}
 # carried with the blade up and forward; while paddling the same model is turned over so the blade meets the water
 DISP_PADDLE=mirror({'thirdperson_righthand':{'rotation':[50,0,0],'translation':[0,3,1],'scale':[.85]*3},'firstperson_righthand':{'rotation':[-8,22,-10],'translation':[1.5,1,-1],'scale':[.62]*3},**FLAT})
-DISP_PADDLING=mirror({'thirdperson_righthand':{'rotation':[-131,0,0],'translation':[0,2,-1],'scale':[.85]*3},'firstperson_righthand':{'rotation':[180,0,0],'translation':[0,0,0],'scale':[.72]*3},**FLAT})
+DISP_PADDLING=mirror({'thirdperson_righthand':{'rotation':[-131,0,0],'translation':[0,2,-1],'scale':[.85]*3},'firstperson_righthand':{'rotation':[180,0,0],'translation':[0,0,0],'scale':[.5]*3},**FLAT})
 DISP_BLOCK=None
 FACES=('north','east','south','west','up','down')
 def uvs(f,t,face):
@@ -168,7 +168,7 @@ for n,x in M.items():
     if n.startswith('item/'):
         k=n[5:]; d=DISP_PADDLE if k=='paddle' else DISP_PADDLING if k=='paddle_in_use' else DISP_ROD if 'harpoon' in k or 'bolt' in k else DISP_BALL if 'round' in k or 'ball' in k or k=='rope' else DISP_TOOL
     model(n,x,d)
-f=f'{A}models/item/paddle.json'; p=json.load(open(f)); p['overrides']=[{'predicate':{'endlessocean:paddling':1},'model':'endlessocean:item/paddle_in_use'}]; w(f,p)
+f=f'{A}models/item/paddle.json'; p=json.load(open(f)); p['gui_light']='front'; p['overrides']=[{'predicate':{'endlessocean:paddling':1},'model':'endlessocean:item/paddle_in_use'}]; w(f,p)
 cube=lambda t:{'parent':'minecraft:block/cube_all','textures':{'all':'endlessocean:block/'+t}}
 w(A+'models/block/foundation.json',cube('foundation')); w(A+'models/block/reinforced_foundation.json',cube('reinforced_foundation'))
 w(A+'models/block/raft_core.json',{'parent':'minecraft:block/cube','textures':{'up':'endlessocean:block/core_top','down':'endlessocean:block/core_side','north':'endlessocean:block/core_side','south':'endlessocean:block/core_side','east':'endlessocean:block/core_side','west':'endlessocean:block/core_side','particle':'endlessocean:block/core_side'}})

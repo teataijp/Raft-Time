@@ -93,7 +93,7 @@ public final class ClientEvents {
                 float t = ((p.getTicksUsingItem() + pt) % PaddleItem.STROKE) / PaddleItem.STROKE * Mth.TWO_PI; int k = arm == HumanoidArm.RIGHT ? 1 : -1;
                 // reach forward, let the blade bite, draw it back through the water, lift
                 float a = t - Mth.TWO_PI * PaddleItem.BITE / PaddleItem.STROKE, ahead = Mth.cos(a), depth = Mth.sin(a);
-                ps.translate(k * 0.42, -0.2 - 0.16 * depth, -0.74 - 0.14 * ahead); ps.mulPose(Axis.ZP.rotationDegrees(k * 12)); ps.mulPose(Axis.XP.rotationDegrees(36 + 26 * ahead)); return true;
+                ps.translate(k * 0.56, -0.16 - 0.14 * depth, -1.0 - 0.16 * ahead); ps.mulPose(Axis.ZP.rotationDegrees(k * 10)); ps.mulPose(Axis.XP.rotationDegrees(22 + 22 * ahead)); return true;
             }
         }, Reg.PADDLE.get());
         e.registerItem(new IClientItemExtensions() {
