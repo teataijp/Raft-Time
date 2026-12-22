@@ -11,7 +11,7 @@ import java.io.File;
 /** Used only by the automated client run: logs where this player stands on the deck and saves screenshots. */
 public final class ClientTest {
     private ClientTest() {}
-    private static int t, shots, c, hook, wheel;
+    private static int t, shots, c, hook, wheel, leaps;
     private static void shot(Minecraft mc, String what, int n) { Screenshot.grab(new File("."), String.format("%s_%s_%03d.png", mc.getUser().getName(), what, n), mc.getMainRenderTarget(), x -> {}); }
     public static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
@@ -40,6 +40,7 @@ public final class ClientTest {
         }
         if (mc.player.isSpectator()) mc.options.setCameraType(CameraType.FIRST_PERSON);
         if (mc.player.isSpectator() && t % 60 == 0 && shots < 200) shot(mc, "view", shots);
+        if (mc.player.isSpectator()) for (var x : mc.level.entitiesForRendering()) if (x.getY() > 61 && t % 3 == 0 && leaps < 120 && net.minecraft.world.entity.EntityType.getKey(x.getType()).getPath().equals("the_leviathan")) shot(mc, "leap", leaps++);
         var s = ClientState.clientShip();
         if (t % 20 == 0) { Vec3 p = s == null ? null : Ships.toLocal(s.logicalPose(), mc.player.position()).subtract(Vec3.atLowerCornerOf(ClientState.core)); System.out.println("[CLIENTTEST] t=" + t / 20 + " fps=" + mc.getFps() + " ship=" + (s != null) + " local=" + p + " world=" + mc.player.position() + " speed=" + ClientState.speed + " ground=" + mc.player.onGround() + " screen=" + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())); }
         if (t % Integer.getInteger("endlessocean.shotEvery", 160) == 0) Screenshot.grab(new File("."), String.format("%s_%03d.png", mc.getUser().getName(), shots++), mc.getMainRenderTarget(), c -> {});

@@ -23,6 +23,7 @@ Between 4,000 and 10,000 blocks the chance rises evenly. Derelicts use the wreck
 A find is a Tidal Heart about 30% of the time, otherwise one of Tidebreaker, Stormcaller, Gale, Broadside, Reefsplitter, Mastfeller, Diver's Crown, Hullplate, Undertow, Wavewalkers, Old Faithful or The Long Arm. Each heart adds two hearts, up to 20 (`maxExtraHearts`).
 **Nets (1.2):** one container and four loose finds each, drawn in from about 2.6 blocks.
 **Leviathan (1.2):** stays within 50 blocks of the ship (`leashBlocks`), ignores players further from the ship than that, and never heals.
+**Leviathan (1.3):** twice its normal size (`leviathanSize`): main hit box 9 by 6 blocks, with head, tail, reach and grip to match. Health, damage and the 50 block limit are unchanged. The limit is measured to the middle of its body, so its head or tail can stick out further.
 Version 1.1, by request: 5 to 7 drifting items around the ship (was 15 to 25), Eyes of Ender half as likely in every loot table (pearls and blaze powder unchanged), Blue Sharks twice their size.
 Islands: `islandSpacing` is 960, about 2,900 blocks of straight sailing between islands sighted (was about 580). Sightings fall with the square of the spacing, so a literal 5x gap (2150) would mean one island about every 14,600 blocks.
 Waves push only while the sea outside stands higher than the side it crosses. Speed builds up at 8% per tick toward 0.5 blocks per tick for rogue waves and at most 0.26 for storm swell, then fades.

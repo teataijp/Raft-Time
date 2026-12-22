@@ -78,9 +78,10 @@ public final class Demo {
         if (t == 5700) { OceanLayout y = ((OceanChunkGenerator) l.getChunkSource().getGenerator()).layout(); y.wrecksNear(0, 0, 900).stream().filter(w -> w.hull() == OceanLayout.Hull.MERCHANT && !w.deep()).min(Comparator.comparingDouble(w -> Math.hypot(w.x(), w.z()))).ifPresent(w -> { fixed = new BlockPos(w.x(), (int) y.seabed(w.x(), w.z()) + 3, w.z()); view = new Vec3(13, 5, 13); say("wreck " + w); }); }
         if (t == 6000) { view = new Vec3(10, 30, 10); say("wreck from above"); }
         if (t == 6150) { fixed = null; view = new Vec3(-20, 14, 16); ring(a); }
-        if (t == 6370) view = new Vec3(-34, 26, 34);
-        if (t > 6500 && t < 8200 && t % 5 == 0 && a != null) { a.setHealth(20); Entity x = d.bossId == null ? null : l.getEntity(d.bossId); if (t % 200 == 0) say("boss " + (x == null ? "gone" : x.position() + " hp " + ((LivingEntity) x).getHealth())); }
-        if (t == 8200) { if (l.getEntity(d.bossId) instanceof LivingEntity x) x.kill(); say("killed " + d.phase); view = new Vec3(-30, 16, 30); }
+        if (t == 6370) view = new Vec3(-30, 12, 30);
+        if (t == 6500) Encounter.breachOnly = true;
+        if (t > 6500 && t < 8200 && t % 5 == 0 && a != null) { a.setHealth(20); Entity x = d.bossId == null ? null : l.getEntity(d.bossId); if (t % 200 == 0) say("boss " + (x == null ? "gone" : x.getBbWidth() + " wide " + x.position() + " hp " + ((LivingEntity) x).getHealth())); }
+        if (t == 8200) { Encounter.breachOnly = false; if (l.getEntity(d.bossId) instanceof LivingEntity x) x.kill(); say("killed " + d.phase); view = new Vec3(-30, 16, 30); }
         if (t > 8700 && d.phase == AdventureData.Phase.GATE && d.gatePos.lengthSqr() > 1) { if (t < 8900) { double yaw = d.gateYaw; view = new Vec3(-Math.sin(yaw) * 26 + 8, 12, -Math.cos(yaw) * 26); } else d.speed = 9; if (t % 100 == 0) say("gate " + d.gatePos + " core " + Ships.worldCenter(l, d.corePos)); }
         if (t == 9500) say("end " + d.phase + " credits " + d.creditsShown);
         if (t == 9700) s.halt(false);

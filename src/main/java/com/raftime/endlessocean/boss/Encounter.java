@@ -45,6 +45,17 @@ public final class Encounter {
     private static Vec3 lastCore; private static boolean exposed;
 
     private Encounter() {}
+
+    // ------------------------------------------------------------ size
+
+    /** How much taller, and wider to each side, it is than Cataclysm's own (3 high, 4.5 wide). The attacks below were laid out for that one. */
+    private static double tall(Mob b) { return 3 * (b.getScale() - 1); }
+    private static double wide(Mob b) { return 2.25 * (b.getScale() - 1); }
+    private static void grow(Mob b) {
+        var size = b.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+        if (size != null && size.getBaseValue() != EOConfig.LEVIATHAN_SIZE.get()) { size.setBaseValue(EOConfig.LEVIATHAN_SIZE.get()); b.refreshDimensions(); }
+    }
+
     public static void clear() { move = Move.NONE; moveTime = 0; nextMove = 300; missing = 0; harpoons = 0; harpoonWindow = 0; stunLock = 0; retarget = 0; dry = 0; THREAT.clear(); FRESH.clear(); CUSTOM_HIT.clear(); lastCore = null; exposed = false; }
 
     public static boolean isBoss(Entity e) { return e != null && !e.level().isClientSide && e.getServer() != null && e.getUUID().equals(AdventureData.get(e.getServer()).bossId); }
@@ -118,7 +129,7 @@ public final class Encounter {
             double x = near.x + Math.cos(a) * r, z = near.z + Math.sin(a) * r;
             boolean ok = true;
             for (int i = 0; i < 9 && ok; i++) {
-                double sx = x + (i % 3 - 1) * 9, sz = z + (i / 3 - 1) * 9;
+                double sx = x + (i % 3 - 1) * 11, sz = z + (i / 3 - 1) * 11;
                 if (!l.hasChunk(Mth.floor(sx) >> 4, Mth.floor(sz) >> 4)) l.getChunk(Mth.floor(sx) >> 4, Mth.floor(sz) >> 4);
                 ok = o.cell(l, Mth.floor(sx / Ocean.CELL), Mth.floor(sz / Ocean.CELL)) > 0.99 && Ships.over(l, new Vec3(sx, 63, sz)) == null;
             }
@@ -154,7 +165,7 @@ public final class Encounter {
         if (!(e instanceof Mob m)) return null;
         m.moveTo(at.x, at.y, at.z, 0, 0);
         m.finalizeSpawn(l, l.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.EVENT, null);
-        m.setPersistenceRequired(); m.addTag(TAG);
+        m.setPersistenceRequired(); m.addTag(TAG); grow(m);
         d.bossId = m.getUUID(); d.setDirty(); // recorded before joining so the join check accepts it
         if (d.bossHealth > 0) m.setHealth((float) d.bossHealth);
         l.addFreshEntity(m);
@@ -194,12 +205,12 @@ public final class Encounter {
         else if (t < LAND) {
             double k = (t - ARC) / (double) (LAND - ARC);
             if (far) {
-                if (t == ARC) { rift(l, d.exitPos.add(0, 32, 0), 12, 12, false, 60); l.sendParticles(ParticleTypes.REVERSE_PORTAL, portal.x, portal.y + 30, portal.z, 200, 3, 3, 3, 0.4); }
+                if (t == ARC) { rift(l, d.exitPos.add(0, 32, 0), 18, 18, false, 60); l.sendParticles(ParticleTypes.REVERSE_PORTAL, portal.x, portal.y + 30, portal.z, 200, 3, 3, 3, 0.4); }
                 p = d.exitPos.add(0, 31 * (1 - k * k), 0);
             } else p = new Vec3(Mth.lerp(k, portal.x, d.exitPos.x), portal.y + 30 + Math.sin(k * Math.PI) * 5 - k * k * (portal.y + 30 - d.exitPos.y), Mth.lerp(k, portal.z, d.exitPos.z));
         } else {
-            place(b, d.exitPos.add(0, -4, 0)); b.noPhysics = false; b.setNoAi(false); b.setInvulnerable(false);
-            splash(l, d.exitPos, 8);
+            place(b, d.exitPos.add(0, -4 - tall(b), 0)); b.noPhysics = false; b.setNoAi(false); b.setInvulnerable(false);
+            splash(l, d.exitPos, 12);
             d.phase = Phase.COMBAT; d.phaseStart = d.activeTicks; d.setDirty(); nextMove = 260;
             return;
         }
@@ -238,6 +249,7 @@ public final class Encounter {
         }
         missing = 0;
         if (b.isDeadOrDying()) return;
+        grow(b); // one saved by an older version is still small
         // wounds stay: whatever tries to heal it, its health only ever goes down
         if (d.bossHealth > 0 && b.getHealth() > d.bossHealth) b.setHealth((float) d.bossHealth);
         d.bossHealth = b.getHealth();
@@ -251,7 +263,7 @@ public final class Encounter {
         if (--retarget <= 0) { retarget = 80 + l.random.nextInt(80); ServerPlayer p = choose(l, b, ship); if (p != null) b.setTarget(p); }
         if (harpoonWindow > 0 && --harpoonWindow == 0) harpoons = 0;
         if (stunLock > 0) stunLock--;
-        if (move == Move.NONE) { exposed = b.getHealth() > 0 && Ocean.of(l).surface(l, b.getX(), b.getZ(), 0) - b.getY() < 5; if (--nextMove <= 0) plan(l, d, ship, b); return; }
+        if (move == Move.NONE) { exposed = b.getHealth() > 0 && Ocean.of(l).surface(l, b.getX(), b.getZ(), 0) - b.getY() < 5 + tall(b); if (--nextMove <= 0) plan(l, d, ship, b); return; }
         moveTime++;
         switch (move) {
             case BREACH -> breach(l, ship, b);
@@ -277,7 +289,7 @@ public final class Encounter {
         if (r > limit + 12) {
             // left far behind by a rescue or a restart: come up again close by
             Vec3 w = nearby(l, c);
-            if (w != null) { place(b, w.add(0, -6, 0)); splash(l, w, 4); return; }
+            if (w != null) { place(b, w.add(0, -6 - tall(b), 0)); splash(l, w, 6); return; }
         }
         double away = v.dot(n);
         if (away > 0) v = v.subtract(n.scale(away * Math.min(1, (r - soft) / (limit - soft))));
@@ -292,18 +304,18 @@ public final class Encounter {
         if (++dry < 60) return;
         dry = 0;
         Vec3 w = nearby(l, c);
-        if (w != null) { splash(l, b.position(), 4); place(b, w.add(0, -6, 0)); splash(l, w, 4); }
+        if (w != null) { splash(l, b.position(), 6); place(b, w.add(0, -6 - tall(b), 0)); splash(l, w, 6); }
     }
 
     /** Dragged up by harpoons: out from under the hull first, then to the surface. */
     private static void reel(ServerLevel l, SubLevel ship, Mob b) {
         exposed = true;
-        Vec3 w = new Vec3(b.getX(), Ocean.of(l).surface(l, b.getX(), b.getZ(), 0) - 2, b.getZ());
+        Vec3 w = new Vec3(b.getX(), Ocean.of(l).surface(l, b.getX(), b.getZ(), 0) - 2 - tall(b) * 0.5, b.getZ());
         if (ship != null) {
             var bb = ship.boundingBox();
-            double x0 = b.getX() - bb.minX() + 4, x1 = bb.maxX() + 4 - b.getX(), z0 = b.getZ() - bb.minZ() + 4, z1 = bb.maxZ() + 4 - b.getZ(), k = Math.min(Math.min(x0, x1), Math.min(z0, z1));
+            double m = 4 + wide(b), x0 = b.getX() - bb.minX() + m, x1 = bb.maxX() + m - b.getX(), z0 = b.getZ() - bb.minZ() + m, z1 = bb.maxZ() + m - b.getZ(), k = Math.min(Math.min(x0, x1), Math.min(z0, z1));
             if (k > 0) {
-                double y = Math.min(b.getY(), bb.minY() - 4), go = k + 3;
+                double y = Math.min(b.getY(), bb.minY() - 4 - tall(b)), go = k + 3;
                 w = k == x0 ? new Vec3(b.getX() - go, y, b.getZ()) : k == x1 ? new Vec3(b.getX() + go, y, b.getZ()) : new Vec3(b.getX(), y, k == z0 ? b.getZ() - go : b.getZ() + go);
             }
         }
@@ -360,16 +372,16 @@ public final class Encounter {
         for (int i = 0; i < 12; i++) {
             double a = l.random.nextDouble() * Math.PI * 2;
             side = new Vec3(Math.cos(a), 0, Math.sin(a));
-            near = past(ship, t, side, move == Move.BREACH ? aboard ? 15 : 9 : move == Move.TAIL ? 5 : 13);
-            away = past(ship, t, side.scale(-1), aboard ? 17 : 10);
+            near = past(ship, t, side, wide(b), move == Move.BREACH ? aboard ? 15 : 9 : move == Move.TAIL ? 5 : 13);
+            away = past(ship, t, side.scale(-1), wide(b), aboard ? 17 : 10);
             if (deep(l, t.add(side.scale(near))) && (move != Move.BREACH || deep(l, t.subtract(side.scale(away))))) break;
         }
-        double sea = WaveModel.SEA_SURFACE;
+        double sea = WaveModel.SEA_SURFACE, low = tall(b); // deep enough that its back stays under
         switch (move) {
-            case BREACH -> { from = new Vec3(t.x, sea - 9, t.z).add(side.scale(near)); to = new Vec3(t.x, sea - 8, t.z).subtract(side.scale(away)); }
-            case SLAM -> { Vec3 c = Ships.worldCenter(l, d.corePos); from = new Vec3(c.x, sea - 13, c.z); to = from; }
-            case TAIL -> { from = new Vec3(t.x, sea - 8, t.z).add(side.scale(near + 4)); to = new Vec3(t.x, sea - 0.5, t.z).add(side.scale(near)); swing = near + 8; }
-            default -> { from = new Vec3(t.x, sea - 7, t.z).add(side.scale(near)); to = from; }
+            case BREACH -> { from = new Vec3(t.x, sea - 9 - low, t.z).add(side.scale(near)); to = new Vec3(t.x, sea - 8 - low, t.z).subtract(side.scale(away)); }
+            case SLAM -> { Vec3 c = Ships.worldCenter(l, d.corePos); from = new Vec3(c.x, sea - 13 - low, c.z); to = from; }
+            case TAIL -> { from = new Vec3(t.x, sea - 8 - low, t.z).add(side.scale(near + 4)); to = new Vec3(t.x, sea - 0.5 - low * 0.5, t.z).add(side.scale(near)); swing = near + 8; }
+            default -> { from = new Vec3(t.x, sea - 7 - low, t.z).add(side.scale(near)); to = from; }
         }
         if (ship != null) { Vec3 c = Ships.worldCenter(l, d.corePos); from = inside(from, c); to = inside(to, c); anchor = c; }
         l.playSound(null, from.x, sea, from.z, Reg.SOUND_WARNING.get(), SoundSource.HOSTILE, 4, 0.8f);
@@ -377,11 +389,12 @@ public final class Encounter {
 
     private static boolean deep(ServerLevel l, Vec3 p) { return Ocean.of(l).cell(l, Mth.floor(p.x / Ocean.CELL), Mth.floor(p.z / Ocean.CELL)) > 0.9; }
 
-    /** Distance from a point along a direction, at least min, that lies clear of the hull. */
-    private static double past(SubLevel ship, Vec3 p, Vec3 dir, double min) {
+    /** Distance from a point along a direction, at least min, that lies clear of the hull for a body this much wider than usual. */
+    private static double past(SubLevel ship, Vec3 p, Vec3 dir, double wide, double min) {
+        min += wide;
         if (ship == null) return min;
         var bb = ship.boundingBox(); double r = min;
-        for (; r < 60; r += 2) { double x = p.x + dir.x * r, z = p.z + dir.z * r; if (x < bb.minX() - 4 || x > bb.maxX() + 4 || z < bb.minZ() - 4 || z > bb.maxZ() + 4) break; }
+        for (; r < 60; r += 2) { double x = p.x + dir.x * r, z = p.z + dir.z * r; if (x < bb.minX() - 4 - wide || x > bb.maxX() + 4 + wide || z < bb.minZ() - 4 - wide || z > bb.maxZ() + 4 + wide) break; }
         return r;
     }
 
@@ -398,20 +411,20 @@ public final class Encounter {
         if (moveTime < WARN) { bubbles(l, from, 14); double k = moveTime / (double) WARN; place(b, b.position().lerp(from.add(0, -5 + 4 * k, 0), 0.14)); return; }
         double k = (moveTime - WARN) / (double) LEAP;
         exposed = true;
-        if (moveTime == WARN) splash(l, from, 5);
+        if (moveTime == WARN) splash(l, from, 9);
         if (k <= 1) {
-            Vec3 p = from.lerp(to, k).add(0, Math.sin(k * Math.PI) * 19, 0);
+            Vec3 p = from.lerp(to, k).add(0, Math.sin(k * Math.PI) * (19 + 2 * tall(b)), 0);
             place(b, p);
             bite(l, b, 4.2, 14);
             if (ship != null && moveTime % 6 == 0 && k > 0.35 && k < 0.8 && Ships.over(l, p.add(0, 2, 0)) == ship && p.y < ship.boundingBox().maxY() + 1.5) hitShip(l, ship, p.subtract(0, 0.5, 0), EOConfig.SHIP_HIT.get().floatValue(), 9);
-            if (moveTime == WARN + LEAP) { splash(l, to, 6); shove(l, to, 9, 0.5); }
+            if (moveTime == WARN + LEAP) { splash(l, to, 11); shove(l, to, 12, 0.5); }
         } else if (moveTime > WARN + LEAP + 30) finish(l, b);
     }
 
     private static void slam(ServerLevel l, AdventureData d, SubLevel ship, Mob b) {
         if (ship == null) { finish(l, b); return; }
         Vec3 c = Ships.worldCenter(l, d.corePos);
-        Vec3 low = new Vec3(c.x, from.y, c.z), high = new Vec3(c.x, Math.min(WaveModel.SEA_SURFACE, ship.boundingBox().minY()) - 3.2, c.z);
+        Vec3 low = new Vec3(c.x, from.y, c.z), high = new Vec3(c.x, Math.min(WaveModel.SEA_SURFACE, ship.boundingBox().minY()) - 3.2 - tall(b), c.z);
         if (moveTime < WARN) { bubbles(l, c.add(l.random.nextGaussian() * 3, 0, l.random.nextGaussian() * 3), 10); place(b, b.position().lerp(low, 0.14)); return; }
         double k = Math.min(1, (moveTime - WARN) / 9.0);
         exposed = true;
@@ -435,7 +448,7 @@ public final class Encounter {
         place(b, from.lerp(to, k));
         b.setYRot(b.getYRot() + 18); b.yBodyRot = b.getYRot();
         if (moveTime == WARN + 12) {
-            splash(l, to, 5);
+            splash(l, to, 8);
             Vec3 aim = moveTarget != null && l.getServer().getPlayerList().getPlayer(moveTarget) != null ? l.getServer().getPlayerList().getPlayer(moveTarget).position() : to;
             if (aim.subtract(to).horizontalDistance() > swing) aim = to; // got away in time
             Vec3 dir = aim.subtract(to).multiply(1, 0, 1).normalize();

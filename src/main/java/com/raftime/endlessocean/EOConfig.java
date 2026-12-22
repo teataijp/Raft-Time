@@ -24,7 +24,7 @@ public final class EOConfig {
     public static final ModConfigSpec.DoubleValue CANNON_DMG, HARPOON_DMG, BALLISTA_DMG;
     public static final ModConfigSpec.IntValue CANNON_RELOAD, HARPOON_RELOAD, BALLISTA_RELOAD;
     // boss
-    public static final ModConfigSpec.IntValue BREACH_MIN, BREACH_MAX, LEASH; public static final ModConfigSpec.DoubleValue SHIP_HIT;
+    public static final ModConfigSpec.IntValue BREACH_MIN, BREACH_MAX, LEASH; public static final ModConfigSpec.DoubleValue SHIP_HIT, LEVIATHAN_SIZE;
     // legendary finds: percent at 0 / 4000 / 10000 blocks
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends Double>> L_ISLAND_MAIN, L_ISLAND, L_WRECK_MAIN, L_WRECK; public static final ModConfigSpec.IntValue MAX_HEARTS;
     // client
@@ -69,6 +69,7 @@ public final class EOConfig {
         b.pop().push("boss");
         BREACH_MIN = b.comment("Seconds between special surface attacks").defineInRange("breachMinSeconds", 16, 5, 600); BREACH_MAX = b.defineInRange("breachMaxSeconds", 28, 5, 600);
         SHIP_HIT = b.comment("Structural damage of one direct ship attack").defineInRange("shipHit", 60.0, 0, 5000);
+        LEVIATHAN_SIZE = b.comment("How large the Leviathan is, as a multiple of its normal size. Applies to its hit boxes and reach too").defineInRange("leviathanSize", 2.0, 0.5, 3.0);
         LEASH = b.comment("The Leviathan never gets further than this from the ship during the fight, in blocks").defineInRange("leashBlocks", 50, 24, 200);
         b.pop().push("legendary");
         b.comment("Percent chance per chest: below 4000 blocks from the first spawn, just past 4000, and from 10000 on. Keep three numbers in each list and write them with a decimal point, such as 45.0");
