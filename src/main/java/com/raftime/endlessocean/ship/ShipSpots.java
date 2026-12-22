@@ -50,20 +50,6 @@ public final class ShipSpots {
         p.resetFallDistance();
     }
 
-    /**
-     * A player's game forgets every vessel when they respawn, but Sable goes by player id and believes they still have them.
-     * Left alone they would hang in the air beside a ship they cannot see. This makes it send them all again.
-     */
-    public static void resend(ServerPlayer p) {
-        var c = dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(p.serverLevel());
-        if (c == null) return;
-        for (SubLevel s : c.getAllSubLevels()) {
-            if (!(s instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel v) || !v.getTrackingPlayers().remove(p.getUUID())) continue;
-            var at = v.getPlot().plotPos; var o = c.getOrigin();
-            p.connection.send(new ClientboundCustomPayloadPacket(new dev.ryanhcode.sable.network.packets.tcp.ClientboundStopTrackingSubLevelPacket(net.minecraft.world.level.ChunkPos.asLong(at.x - o.x, at.z - o.y))));
-        }
-    }
-
     /** Replaces the spot Sable told the client to wait at with the one chosen here, so both sides agree. */
     public static void holdClient(ServerPlayer p, SubLevel ship) {
         Vec3 at = Ships.toLocal(ship.logicalPose(), p.position());

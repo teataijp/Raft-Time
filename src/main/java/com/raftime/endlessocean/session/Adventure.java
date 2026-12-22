@@ -319,9 +319,7 @@ public final class Adventure {
     @SubscribeEvent
     public static void respawn(PlayerEvent.PlayerRespawnEvent e) {
         if (e.getEntity() instanceof ServerPlayer h) TidalHeartItem.refresh(h, !e.isEndConquered());
-        if (!(e.getEntity() instanceof ServerPlayer p)) return;
-        ShipSpots.resend(p);
-        if (!isPresetServer(p.server) || !AdventureData.get(p.server).started) return;
+        if (!(e.getEntity() instanceof ServerPlayer p) || !isPresetServer(p.server) || !AdventureData.get(p.server).started) return;
         AdventureData.get(p.server).lastLocal.remove(p.getUUID());
         Encounter.freshRespawn(p);
         if (ShipSpots.toShip(p, false)) { PENDING_BOARD.remove(p.getUUID()); ShipSpots.holdClient(p, Ships.byId(p.serverLevel(), AdventureData.get(p.server).shipId)); } else PENDING_BOARD.put(p.getUUID(), 0);
