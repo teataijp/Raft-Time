@@ -68,6 +68,7 @@ public final class Demo {
         if (t == 1500 && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse("benssharks:blue_shark")).create(l) instanceof Mob m) { m.moveTo(Ships.worldCenter(l, d.corePos).add(5, -5, 4)); l.addFreshEntity(m); m.setNoAi(true); say("shark " + m.getBbWidth() + " wide"); }
         if (t == 950) { for (BlockPos p : ShipStructure.SAILS) ((SailBlockEntity) l.getBlockEntity(p)).setOpen(true); say("sails open"); }
         if (t > 700 && t < 940) d.rudder = Math.sin((t - 700) * .05);
+        if (t == 1040 && a != null) { say("death on deck"); a.kill(); hold = 200; }
         if (t == 1100 && b != null) { b.setGameMode(GameType.SPECTATOR); follow = true; view = new Vec3(-16, 7, 12); say("camera out"); }
         if (t == 1500) { d.speed = 0; for (BlockPos p : ShipStructure.SAILS) ((SailBlockEntity) l.getBlockEntity(p)).setOpen(false); d.anchorDown = true; view = new Vec3(9, -4, 9); say("anchor and hull from below"); }
         if (t == 1700) { d.anchorDown = false; view = new Vec3(14, 6, -14); Weather.begin(d, l.random); d.stormStart -= 1200; say("storm"); }
@@ -80,7 +81,8 @@ public final class Demo {
         if (t == 6150) { fixed = null; view = new Vec3(-20, 14, 16); ring(a); }
         if (t == 6370) view = new Vec3(-30, 12, 30);
         if (t == 6500) Encounter.breachOnly = true;
-        if (t > 6500 && t < 8200 && t % 5 == 0 && a != null) { a.setHealth(20); Entity x = d.bossId == null ? null : l.getEntity(d.bossId); if (t % 200 == 0) say("boss " + (x == null ? "gone" : x.getBbWidth() + " wide " + x.position() + " hp " + ((LivingEntity) x).getHealth())); }
+        if (t > 6300 && t < 8200 && a != null && a.isAlive()) { a.setInvulnerable(true); if (t % 5 == 0 && Ships.over(l, a.position()) != ship) { ShipSpots.put(a, ship, new Vec3(d.corePos.getX() + 1.5, d.corePos.getY() + 1, d.corePos.getZ() - 1.5)); say("put back aboard"); } }
+        if (t > 6500 && t < 8200 && t % 5 == 0 && a != null) { a.setHealth(20); Entity x = d.bossId == null ? null : l.getEntity(d.bossId); if (t % 200 == 0) say("boss " + (x == null ? "gone" : x.getBbWidth() + " wide, " + String.format("%.0f from the ship ", x.position().subtract(Ships.worldCenter(l, d.corePos)).horizontalDistance()) + x.position() + " hp " + ((LivingEntity) x).getHealth())); }
         if (t == 8200) { Encounter.breachOnly = false; if (l.getEntity(d.bossId) instanceof LivingEntity x) x.kill(); say("killed " + d.phase); view = new Vec3(-30, 16, 30); }
         if (t > 8700 && d.phase == AdventureData.Phase.GATE && d.gatePos.lengthSqr() > 1) { if (t < 8900) { double yaw = d.gateYaw; view = new Vec3(-Math.sin(yaw) * 26 + 8, 12, -Math.cos(yaw) * 26); } else d.speed = 9; if (t % 100 == 0) say("gate " + d.gatePos + " core " + Ships.worldCenter(l, d.corePos)); }
         if (t == 9500) say("end " + d.phase + " credits " + d.creditsShown);
