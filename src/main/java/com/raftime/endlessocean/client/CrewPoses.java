@@ -43,17 +43,31 @@ public final class CrewPoses {
 
     private static Vec3 spot(BlockPos w, Direction f) { return new Vec3(w.getX() + 0.5 - f.getStepX() * STAND, w.getY(), w.getZ() + 0.5 - f.getStepZ() * STAND); }
 
+    /** The way a helmsman at this wheel faces, as a yaw in the world. */
+    private static float bearing(SubLevel s, Direction f) { Vec3 dir = Ships.dirToWorld(s.logicalPose(), new Vec3(f.getStepX(), 0, f.getStepZ())); return (float) Math.toDegrees(Math.atan2(-dir.x, dir.z)); }
+
+    /** False while the player looks back over their shoulder, where their own arms would be out of sight. */
+    public static boolean looksAtWheel(Player p, BlockPos w) {
+        return Ships.containing(p.level(), w) instanceof SubLevel s && Math.abs(Mth.wrapDegrees(p.getYRot() - bearing(s, p.level().getBlockState(w).getValue(ShipWheelBlock.FACING)))) < 100;
+    }
+
+    /** Ticks spent turning the helmsman's view to the wheel on taking it. After that they look where they like. */
+    private static int turned;
+
     /** Walks the helmsman up to the wheel and keeps them there, facing it, however the ship moves. */
     public static void tick(Minecraft mc) {
         liftOld = lift; lift += (Math.min(1, Math.abs(ClientState.rudder - ClientState.rudderOld) * 60) - lift) * 0.4f;
-        if (wheel(mc.player) == null) tries = 0;
+        if (wheel(mc.player) == null) { tries = 0; turned = 0; }
         for (Player p : mc.level.players()) {
             BlockPos w = wheel(p);
             if (w == null || !(Ships.containing(mc.level, w) instanceof ClientSubLevel s)) continue;
             Direction f = mc.level.getBlockState(w).getValue(ShipWheelBlock.FACING);
-            Vec3 dir = Ships.dirToWorld(s.logicalPose(), new Vec3(f.getStepX(), 0, f.getStepZ()));
-            float yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
+            float yaw = bearing(s, f);
             p.yBodyRot = p.yBodyRotO + Mth.wrapDegrees(yaw - p.yBodyRotO);
+            if (p == mc.player && turned < 14) {
+                float off = Mth.wrapDegrees(yaw - p.getYRot());
+                if (turned == 0 && Math.abs(off) < 50 || Math.abs(off) < 2) turned = 14; else { turned++; p.setYRot(p.getYRot() + off * 0.35f); }
+            }
             if (p instanceof LocalPlayer me && !me.isPassenger()) approach(me, s, w, f);
         }
     }

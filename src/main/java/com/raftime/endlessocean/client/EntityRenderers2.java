@@ -63,6 +63,12 @@ public final class EntityRenderers2 {
         return pl.getEyePosition(pt).add(mc.gameRenderer.getMainCamera().getNearPlane().getPointOnPlane(s * (1.005f + 0.05f * Mth.cos(c)) * k / wide, (-0.68f - 0.034f * Mth.cos(c) + 0.062f * Mth.sin(c)) * k).scale(960 / fov));
     }
 
+    /** Light for a line between two places: the brighter end, so that one end under water does not blacken all of it. */
+    private static int brighter(Entity e, Vec3 other, int light) {
+        int o = net.minecraft.client.renderer.LevelRenderer.getLightColor(e.level(), net.minecraft.core.BlockPos.containing(other));
+        return net.minecraft.client.renderer.LightTexture.pack(Math.max(net.minecraft.client.renderer.LightTexture.block(light), net.minecraft.client.renderer.LightTexture.block(o)), Math.max(net.minecraft.client.renderer.LightTexture.sky(light), net.minecraft.client.renderer.LightTexture.sky(o)));
+    }
+
     public static class Hook extends EntityRenderer<HookEntity> {
         public Hook(EntityRendererProvider.Context c) { super(c); }
         @Override public ResourceLocation getTextureLocation(HookEntity e) { return Parts.tex("rope"); }
@@ -70,6 +76,7 @@ public final class EntityRenderers2 {
         @Override public void render(HookEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource b, int light) {
             Entity o = e.owner(); if (o == null) return;
             Vec3 at = e.getPosition(pt), h = hand(o, pt).subtract(at);
+            light = brighter(e, o.getEyePosition(pt), light);
             ps.pushPose(); ps.mulPose(Axis.YP.rotation((float) Math.atan2(-h.x, -h.z))); ps.translate(-0.5, -0.4, -0.5); Parts.draw(e.tier() == 0 ? "hook_head" : e.tier() == 1 ? "hook_head_iron" : "hook_head_diamond", ps, b, light, OverlayTexture.NO_OVERLAY); ps.popPose();
             Parts.rope(ps, b, new Vec3(0, 0.1, 0), h, e.target() != null ? 0.12 : Math.min(1.2, h.length() * 0.05), 0.075f, light, getTextureLocation(e));
         }
@@ -80,7 +87,7 @@ public final class EntityRenderers2 {
         @Override public ResourceLocation getTextureLocation(ShipProjectile e) { return Parts.tex("rope"); }
         @Override public boolean shouldRender(ShipProjectile e, net.minecraft.client.renderer.culling.Frustum f, double x, double y, double z) { return true; }
         @Override public void render(ShipProjectile e, float yaw, float pt, PoseStack ps, MultiBufferSource b, int light) {
-            AmmoType a = e.ammo(); ps.pushPose(); ps.mulPose(Axis.YP.rotationDegrees(e.getViewYRot(pt))); ps.mulPose(Axis.XP.rotationDegrees(-e.getViewXRot(pt)));
+            AmmoType a = e.ammo(); if (a.weapon == WeaponKind.HARPOON) light = brighter(e, Ships.worldCenter(e.level(), e.from()).add(0, 1, 0), light); ps.pushPose(); ps.mulPose(Axis.YP.rotationDegrees(e.getViewYRot(pt))); ps.mulPose(Axis.XP.rotationDegrees(-e.getViewXRot(pt)));
             if (a == AmmoType.SCATTER_SHOT) ps.scale(0.4f, 0.4f, 0.4f); ps.translate(-0.5, -0.5, -0.5);
             Parts.draw(switch (a.weapon) { case CANNON -> a == AmmoType.EXPLOSIVE_SHOT ? "shot_explosive" : a == AmmoType.INCENDIARY_SHOT ? "shot_incendiary" : "shot"; case HARPOON -> "harpoon_shaft"; case BALLISTA -> "bolt_shaft"; }, ps, b, light, OverlayTexture.NO_OVERLAY); ps.popPose();
             if (a.weapon == WeaponKind.HARPOON) Parts.rope(ps, b, Vec3.ZERO, Ships.worldCenter(e.level(), e.from()).add(0, 0.2, 0).subtract(e.getPosition(pt)), e.held() != null ? 0.1 : 0.8, a == AmmoType.REINFORCED_HARPOON ? 0.13f : 0.08f, light, a == AmmoType.REINFORCED_HARPOON ? Parts.tex("chain") : Parts.tex("rope"));

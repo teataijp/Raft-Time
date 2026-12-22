@@ -29,15 +29,16 @@ public final class ClientTest {
         }
         if (com.raftime.endlessocean.entity.HookEntity.castBy(mc.player) != null && hook < 300) {
             hook++; mc.options.keyJump.setDown(false); mc.player.setXRot(12);
-            mc.options.setCameraType(hook < 120 ? CameraType.FIRST_PERSON : hook < 200 ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
-            mc.options.keyUse.setDown(hook >= 60 && hook < 100 || hook >= 170 && hook < 190);
-            if (hook % 20 == 15) shot(mc, "hook", hook);
+            mc.options.setCameraType(hook < 50 || hook >= 170 ? CameraType.FIRST_PERSON : hook < 110 ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
+            mc.options.keyUse.setDown(hook >= 180);
+            if (hook % 20 == 15 || hook > 180 && hook % 4 == 0) shot(mc, "hook", hook);
         } else if (CrewPoses.wheel(mc.player) != null && wheel < 300) {
-            wheel++; mc.options.keyUse.setDown(false); mc.options.keyJump.setDown(false); mc.player.setXRot(wheel < 90 ? 20 : wheel < 160 ? 45 : 10);
+            wheel++; mc.options.keyUse.setDown(false); mc.options.keyJump.setDown(false); mc.player.setXRot(wheel < 90 ? 15 : wheel < 160 ? 35 : 10);
             mc.options.setCameraType(wheel < 160 ? CameraType.FIRST_PERSON : wheel < 230 ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
             if (wheel % 20 == 15) shot(mc, "wheel", wheel);
             if (wheel == 299) mc.options.setCameraType(CameraType.FIRST_PERSON);
         }
+        if (mc.player.isSpectator()) mc.options.setCameraType(CameraType.FIRST_PERSON);
         if (mc.player.isSpectator() && t % 60 == 0 && shots < 200) shot(mc, "view", shots);
         var s = ClientState.clientShip();
         if (t % 20 == 0) { Vec3 p = s == null ? null : Ships.toLocal(s.logicalPose(), mc.player.position()).subtract(Vec3.atLowerCornerOf(ClientState.core)); System.out.println("[CLIENTTEST] t=" + t / 20 + " fps=" + mc.getFps() + " ship=" + (s != null) + " local=" + p + " world=" + mc.player.position() + " speed=" + ClientState.speed + " ground=" + mc.player.onGround() + " screen=" + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())); }

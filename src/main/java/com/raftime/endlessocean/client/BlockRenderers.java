@@ -63,7 +63,7 @@ public final class BlockRenderers {
             ps.translate(0.5, 1.06, 0.2); ps.mulPose(Axis.ZP.rotationDegrees(CrewPoses.wheelTurn(pt))); ps.translate(-0.5, -0.5, -0.5);
             Parts.draw("wheel_rim", ps, b, light, ov); ps.popPose();
             var mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc.player == null || mc.getCameraEntity() != mc.player || !mc.options.getCameraType().isFirstPerson() || !be.getBlockPos().equals(CrewPoses.wheel(mc.player)) || mc.player.isInvisible() || !CrewPoses.inReach(mc.player, be.getBlockPos())) return;
+            if (mc.player == null || mc.getCameraEntity() != mc.player || !mc.options.getCameraType().isFirstPerson() || !be.getBlockPos().equals(CrewPoses.wheel(mc.player)) || mc.player.isInvisible() || !CrewPoses.inReach(mc.player, be.getBlockPos()) || !CrewPoses.looksAtWheel(mc.player, be.getBlockPos())) return;
             ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(ShipWheelBlock.FACING)); ps.translate(0.5, 0, 0.5 - CrewPoses.STAND);
             float turn = CrewPoses.wheelTurn(pt);
             for (int s = -1; s <= 1; s += 2) Parts.arm(mc.player, s, CrewPoses.grip(s, turn, pt), ps, b, light);
