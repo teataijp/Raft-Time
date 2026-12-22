@@ -243,7 +243,7 @@ public final class Adventure {
 
     private static void remember(ServerPlayer p, AdventureData d, SubLevel ship) {
         if (ship == null || !p.isAlive() || PENDING_BOARD.containsKey(p.getUUID())) return;
-        if (Ships.under(p) == ship || !p.isInWater() && Ships.over(p.serverLevel(), p.position()) == ship) d.lastLocal.put(p.getUUID(), Ships.toLocal(ship.logicalPose(), p.position())); else d.lastLocal.remove(p.getUUID());
+        if (Ships.under(p) == ship) d.lastLocal.put(p.getUUID(), Ships.toLocal(ship.logicalPose(), p.position())); else d.lastLocal.remove(p.getUUID());
     }
 
     private static void board(ServerLevel l, AdventureData d) {
@@ -253,7 +253,7 @@ public final class Adventure {
             if (p == null || t > 400) { PENDING_BOARD.remove(id); continue; }
             PENDING_BOARD.put(id, t + 1);
             if (t < 2 || !p.isAlive()) continue;
-            if (ShipSpots.toShip(p, true)) PENDING_BOARD.remove(id);
+            if (ShipSpots.toShip(p, true)) { PENDING_BOARD.remove(id); ShipSpots.holdClient(p, Ships.byId(l, d.shipId)); }
             else {
                 // the ship is stored in chunks near its last position, so go there and let it load
                 if (t == 40 && d.shipAt != Vec3.ZERO) p.teleportTo(l, d.shipAt.x, d.shipAt.y + 3, d.shipAt.z, p.getYRot(), p.getXRot());

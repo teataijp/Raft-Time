@@ -47,13 +47,16 @@ jobs:
           echo eula=true > eula.txt
           printf 'online-mode=false\nlevel-type=endlessocean\\:endless_ocean\nlevel-seed=voyage\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nspawn-protection=0\n' > server.properties
           echo '-Xmx4G -Dendlessocean.selftest=true' > user_jvm_args.txt
-          for n in 1 2; do timeout $((n==1?600:200)) ./run.sh nogui > prod$n.log 2>&1 || echo "prod $n exit $?"; grep -aE 'FAIL|DONE' prod$n.log | sed 's/^/PRODUCTION /'; done
-          grep -aE 'FATAL|Mixin apply.*fail|Exception' prod1.log prod2.log | sort | uniq -c | sort -rn | cut -c1-250 | head -20 || true
+          for n in 1 2 3 4; do
+            if [ $n -gt 1 ]; then rm -rf world; cp -r world1 world; (sleep 75; for p in $(pgrep -f nogui); do jstack $p 2>/dev/null; done > prod$n.jstack.log) & fi
+            timeout $((n==1?600:85)) ./run.sh nogui > prod$n.log 2>&1 || echo "prod $n exit $?"; pkill -9 -f nogui || true; [ $n = 1 ] && cp -r world world1
+            grep -aE 'FAIL|DONE' prod$n.log | sed 's/^/PRODUCTION /'; done
+          grep -aE 'FATAL|Mixin apply.*fail|Exception' prod?.log | sort | uniq -c | sort -rn | cut -c1-250 | head -20 || true
       - name: Every boot must report zero failures
         if: always()
         shell: bash
         run: |
-          bad=0; for f in server1.log server2.log /tmp/prod/prod1.log /tmp/prod/prod2.log; do r=$(grep -a 'SELFTEST\] DONE' $f || echo 'NO RESULT, the server died'); echo "RESULT $f $r"; grep -a 'SELFTEST\] FAIL' $f || true; grep -aq 'All dimensions are saved' $f && echo "  clean shutdown" || { echo "  SHUTDOWN DID NOT FINISH"; bad=1; }; case "$r" in *' 0 failed') ;; *) bad=1; grep -aE 'Exception|Caused by|^\s+at ' $f | head -40;; esac; done; [ $bad = 0 ] || grep -A30 '"Server thread"' jstack.log | head -34; exit $bad
+          bad=0; for f in server1.log server2.log /tmp/prod/prod1.log /tmp/prod/prod2.log /tmp/prod/prod3.log /tmp/prod/prod4.log; do r=$(grep -a 'SELFTEST\] DONE' $f || echo 'NO RESULT, the server died'); echo "RESULT $f $r"; grep -a 'SELFTEST\] FAIL' $f || true; grep -aq 'All dimensions are saved' $f && echo "  clean shutdown" || { echo "  SHUTDOWN DID NOT FINISH"; bad=1; }; case "$r" in *' 0 failed') ;; *) bad=1; grep -aE 'Exception|Caused by|^\s+at ' $f | head -40;; esac; done; [ $bad = 0 ] || grep -A30 '"Server thread"' jstack.log | head -34; exit $bad
       - name: Publish jar and logs to the build-output branch
         if: always()
         shell: bash
