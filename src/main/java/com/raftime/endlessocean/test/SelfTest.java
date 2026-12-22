@@ -226,6 +226,6 @@ public final class SelfTest {
             var n = l.getEntitiesOfClass(FloatingContainer.class, new AABB(world(deck(-13, 0, 2)), world(deck(-13, 0, 2))).inflate(4), FloatingContainer::isCaught); check("netted container and partial contents restored", n.size() == 1 && n.get(0).items.countItem(Items.COAL) == 6, n.size() + " found");
             srv.getPlayerList().remove(a); l.setBlock(deck(4, 0, 4), st(Blocks.AIR), 3); l.setBlock(deck(4, 6, 4), st(Blocks.AIR), 3); d.speed = 0; });
         step(20, "rejoin", () -> a = mock(srv, "TesterA"));
-        step(12, "rejoined", () -> { Vec3 p = local(a); check("missing standing spot falls back near the core", Math.hypot(p.x - .5, p.z - .5) < 4, p.toString()); });
+        step(12, "rejoined", () -> { Vec3 p = local(a); Vec3 last = d.lastLocal.get(a.getUUID()); check("missing standing spot falls back near the core", Math.hypot(p.x - .5, p.z - .5) < 4, p + " remembered " + (last == null ? "nothing" : last.subtract(Vec3.atLowerCornerOf(d.corePos))) + " floor " + l.getBlockState(deck(4, 0, 4)) + " waiting " + Adventure.boarding(a)); });
     }
 }
