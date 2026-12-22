@@ -4,7 +4,7 @@ Every player **and** the server need the same files in `mods`.
 | File | Version tested | Where |
 |---|---|---|
 | NeoForge | 21.1.267 (21.1.228 or newer needed) | neoforged.net |
-| endlessocean-neoforge-1.21.1-1.0.0.jar | 1.0.0 | this project |
+| endlessocean-neoforge-1.21.1-1.1.0.jar | 1.1.0 | this project |
 | Sable | 2.0.7 | modrinth.com/mod/sable |
 | L_Ender's Cataclysm | 3.33 | supplied |
 | Ben's Sharks | 1.2.6 | supplied |

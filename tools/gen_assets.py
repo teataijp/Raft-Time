@@ -116,7 +116,9 @@ M['part/bolt_shaft']=[b(7.5,7.5,-5,8.5,8.5,14,'wood_light'),b(7.1,7.1,13,8.9,8.9
 # hand tools
 def tool(head): return [b(7.2,-4,7.2,8.8,8,8.8,'wood'),b(6.6,-3,6.6,9.4,0,9.4,'rope')]+[((x0,y0+9,z0),(x1,y1+9,z1),t,r) for ((x0,y0,z0),(x1,y1,z1),t,r) in head]
 M['item/wooden_hook']=tool(hook('wood_dark')); M['item/iron_hook']=tool(hook('iron')); M['item/diamond_hook']=tool(hook('diamond'))
-M['item/paddle']=[b(7.2,2,7.2,8.8,26,8.8,'wood'),b(5.5,-12,7.4,10.5,2,8.6,'wood_light'),b(6.2,-14,7.5,9.8,-12,8.5,'wood_light'),b(6,24.5,7,10,26.5,9,'wood_dark'),b(5.4,-1,7.2,10.6,0.5,8.8,'rope')]
+# blade up: a T grip at the bottom, the hand low on the shaft, a tapered blade at the far end
+M['item/paddle']=[b(7.2,-11,7.2,8.8,17,8.8,'wood'),b(5.4,-12.5,7,10.6,-10.5,9,'wood_dark'),b(6.8,2,6.8,9.2,5,9.2,'rope'),b(6.8,14.5,6.9,9.2,16.5,9.1,'rope'),b(6.4,16.5,7.4,9.6,18.5,8.6,'wood_light'),b(5.4,18.5,7.5,10.6,28,8.5,'wood_light'),b(6.3,28,7.5,9.7,29.5,8.5,'wood_light'),b(7.6,18,7.2,8.4,27,8.8,'wood')]
+M['item/paddle_in_use']=M['item/paddle']
 M['item/repair_hammer']=[b(7.2,-4,7.2,8.8,12,8.8,'wood'),b(4,11,6,12,15,10,'iron'),b(2.8,11.5,6.4,4,14.5,9.6,'iron_dark'),b(12,12,6.8,15,14,9.2,'iron_dark'),b(6.8,-3,6.8,9.2,1,9.2,'rope')]
 M['item/rope']=[b(3,6,7,13,8,9,'rope'),b(3,4,7,5,11,9,'rope'),b(11,4,7,13,11,9,'rope'),b(3,10,7,13,12,9,'rope'),b(5,7,6.4,7,14,9.6,'rope'),b(4,2,7.2,13,4,8.8,'rope')]
 sc=[]
@@ -130,6 +132,14 @@ M['item/bolt']=M['part/bolt_shaft']; M['item/piercing_bolt']=[(a,c,'iron_dark' i
 DISP_TOOL={'thirdperson_righthand':{'rotation':[0,-90,0],'translation':[0,5,1],'scale':[.8]*3},'thirdperson_lefthand':{'rotation':[0,90,0],'translation':[0,5,1],'scale':[.8]*3},'firstperson_righthand':{'rotation':[0,-90,12],'translation':[1,4,0],'scale':[.7]*3},'firstperson_lefthand':{'rotation':[0,90,-12],'translation':[1,4,0],'scale':[.7]*3},'gui':{'rotation':[25,-35,-40],'translation':[0,-1,0],'scale':[.62]*3},'ground':{'translation':[0,2,0],'scale':[.5]*3},'fixed':{'rotation':[0,180,0],'scale':[.7]*3}}
 DISP_ROD=json.loads(json.dumps(DISP_TOOL)); DISP_ROD['gui']={'rotation':[20,55,0],'translation':[-1,0,0],'scale':[.6]*3}
 DISP_BALL=json.loads(json.dumps(DISP_TOOL)); DISP_BALL['gui']={'rotation':[25,35,0],'scale':[1.5]*3}
+def mirror(d):
+    for h in ('thirdperson','firstperson'):
+        r=json.loads(json.dumps(d[h+'_righthand'])); r['rotation'][1]*=-1; r['rotation'][2]*=-1; d[h+'_lefthand']=r
+    return d
+FLAT={'gui':{'rotation':[0,0,-45],'scale':[.52]*3},'ground':{'rotation':[90,0,0],'translation':[0,1,0],'scale':[.5]*3},'fixed':{'rotation':[0,180,45],'scale':[.52]*3}}
+# carried with the blade up and forward; while paddling the same model is turned over so the blade meets the water
+DISP_PADDLE=mirror({'thirdperson_righthand':{'rotation':[50,0,0],'translation':[0,3,1],'scale':[.85]*3},'firstperson_righthand':{'rotation':[-8,22,-10],'translation':[1.5,1,-1],'scale':[.62]*3},**FLAT})
+DISP_PADDLING=mirror({'thirdperson_righthand':{'rotation':[-131,0,0],'translation':[0,2,-1],'scale':[.85]*3},'firstperson_righthand':{'rotation':[180,0,0],'translation':[0,0,0],'scale':[.72]*3},**FLAT})
 DISP_BLOCK=None
 FACES=('north','east','south','west','up','down')
 def uvs(f,t,face):
@@ -156,8 +166,9 @@ def model(name,boxes,display=None,particle=None):
 for n,x in M.items():
     d=None
     if n.startswith('item/'):
-        k=n[5:]; d=DISP_ROD if 'harpoon' in k or 'bolt' in k else DISP_BALL if 'round' in k or 'ball' in k or k=='rope' else DISP_TOOL
+        k=n[5:]; d=DISP_PADDLE if k=='paddle' else DISP_PADDLING if k=='paddle_in_use' else DISP_ROD if 'harpoon' in k or 'bolt' in k else DISP_BALL if 'round' in k or 'ball' in k or k=='rope' else DISP_TOOL
     model(n,x,d)
+f=f'{A}models/item/paddle.json'; p=json.load(open(f)); p['overrides']=[{'predicate':{'endlessocean:paddling':1},'model':'endlessocean:item/paddle_in_use'}]; w(f,p)
 cube=lambda t:{'parent':'minecraft:block/cube_all','textures':{'all':'endlessocean:block/'+t}}
 w(A+'models/block/foundation.json',cube('foundation')); w(A+'models/block/reinforced_foundation.json',cube('reinforced_foundation'))
 w(A+'models/block/raft_core.json',{'parent':'minecraft:block/cube','textures':{'up':'endlessocean:block/core_top','down':'endlessocean:block/core_side','north':'endlessocean:block/core_side','south':'endlessocean:block/core_side','east':'endlessocean:block/core_side','west':'endlessocean:block/core_side','particle':'endlessocean:block/core_side'}})
@@ -243,7 +254,8 @@ frame=lambda s:(1,1,[it('end_portal_frame',1)],[{'condition':'endlessocean:frame
 basic=[it('oak_planks',16,3,9),it('stick',12,2,7),it('string',12,2,5),it('white_wool',9,1,4),it('oak_log',10,2,5),it('iron_nugget',8,3,9),it('iron_ingot',8,1,3),it('bread',8,1,3),it('dried_kelp',6,2,5),it('coal',7,1,4),it('leather',4,1,2),it('feather',5,1,3)]
 food=[it('bread',10,1,4),it('cooked_cod',9,1,4),it('apple',7,1,3),it('baked_potato',8,1,4),it('carrot',5,1,4),it('potato',5,1,4),it('wheat_seeds',4,1,4),it('golden_apple',1)]
 mid=[it('iron_ingot',14,2,6),it('gunpowder',9,1,4),it('chain',6,1,3),it('gold_ingot',5,1,3),it('crossbow',4),it('arrow',6,4,10),it('tnt',3,1,2),it('lantern',4,1,2),it('paper',3,1,4),it('shield',2),it('name_tag',3),it('diamond',2,1,2),it('book',3,1,3),it('lapis_lazuli',3,2,6)]
-eye=lambda e,p,z,n:[it('ender_eye',e,1,2),it('ender_pearl',p,1,3),it('blaze_powder',z,1,4),{'type':'minecraft:empty','weight':n}]
+# doubling every other weight halves the eye's share and leaves the pearl and powder odds alone
+eye=lambda e,p,z,n:[it('ender_eye',e,1,2),it('ender_pearl',2*p,1,3),it('blaze_powder',2*z,1,4),{'type':'minecraft:empty','weight':2*n+e}]
 table('floating/barrel',[(3,5,basic,None),(0,1,food,None),(1,1,eye(1,2,2,95),None),frame('barrel')]); table('floating/crate',[(2,4,basic+mid[:3],None),(1,2,food,None),(1,1,eye(1,2,2,95),None),frame('barrel')])
 table('floating/chest',[(3,5,basic,None),(1,3,mid,None),(1,1,eye(2,5,4,60),None),frame('chest')])
 table('chests/wreck',[(3,5,basic+food,None),(1,3,mid,None),(1,1,eye(4,8,6,45),None)])

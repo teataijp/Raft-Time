@@ -48,9 +48,9 @@ public final class ClientEvents {
         mod.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         bus.addListener((RegisterKeyMappingsEvent e) -> e.register(RETURN));
         bus.addListener((ModelEvent.RegisterAdditional e) -> { for (String s : Parts.ALL) e.register(Parts.id(s)); });
-        bus.addListener(ClientEvents::shaders); bus.addListener(ClientEvents::renderers); bus.addListener(ClientEvents::extensions);
+        bus.addListener(ClientEvents::setup); bus.addListener(ClientEvents::shaders); bus.addListener(ClientEvents::renderers); bus.addListener(ClientEvents::extensions);
         NeoForge.EVENT_BUS.addListener(OceanRenderer::render);
-        NeoForge.EVENT_BUS.addListener(ClientEvents::tick); NeoForge.EVENT_BUS.addListener(ClientEvents::move); NeoForge.EVENT_BUS.addListener(ClientEvents::click); NeoForge.EVENT_BUS.addListener(ClientEvents::camera);
+        NeoForge.EVENT_BUS.addListener(ClientEvents::wash); NeoForge.EVENT_BUS.addListener(ClientEvents::tick); NeoForge.EVENT_BUS.addListener(ClientEvents::move); NeoForge.EVENT_BUS.addListener(ClientEvents::click); NeoForge.EVENT_BUS.addListener(ClientEvents::camera);
         NeoForge.EVENT_BUS.addListener(ClientEvents::sound); NeoForge.EVENT_BUS.addListener(ClientEvents::sky);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { ClientState.reset(); LOOPS.clear(); });
         if (System.getProperty("endlessocean.clienttest") != null) NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::tick);
@@ -68,14 +68,32 @@ public final class ClientEvents {
         e.registerEntityRenderer(Reg.PROJECTILE.get(), EntityRenderers2.Shot::new); e.registerEntityRenderer(Reg.RIFT.get(), EntityRenderers2.Rift::new);
     }
 
+    private static void setup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) {
+        e.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(Reg.PADDLE.get(), ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "paddling"), (s, l, p, i) -> p != null && p.isUsingItem() && p.getUseItem() == s ? 1 : 0));
+    }
+
+    private static Vec3 momentum = Vec3.ZERO;
+    /** Water running over the deck drags on the player and builds up speed; it never throws them. */
+    private static void wash(net.neoforged.neoforge.event.tick.PlayerTickEvent.Pre e) {
+        if (!(e.getEntity() instanceof LocalPlayer p)) return;
+        Vec3 w = DeckWash.flow(p.level(), p);
+        momentum = DeckWash.carry(momentum, w);
+        DeckWash.localPull = momentum.horizontalDistance() > 0.06;
+        if (momentum == Vec3.ZERO || p.isPassenger() || p.getAbilities().flying || p.isSpectator()) return;
+        if (p.horizontalCollision) momentum = momentum.scale(0.6);
+        // walking friction takes 45% of a player's speed each tick on the ground and 9% in the air; this replaces just that
+        p.setDeltaMovement(p.getDeltaMovement().add(momentum.scale(p.onGround() ? 0.454 : 0.09)));
+    }
+
     private static void extensions(RegisterClientExtensionsEvent e) {
         e.registerItem(new IClientItemExtensions() {
             @Override public HumanoidModel.ArmPose getArmPose(LivingEntity l, InteractionHand h, ItemStack s) { return l.isUsingItem() && l.getUsedItemHand() == h ? HumanoidModel.ArmPose.CROSSBOW_CHARGE : HumanoidModel.ArmPose.ITEM; }
             @Override public boolean applyForgeHandTransform(PoseStack ps, LocalPlayer p, HumanoidArm arm, ItemStack s, float pt, float equip, float swing) {
                 if (!p.isUsingItem() || p.getUseItem() != s) return false;
                 float t = ((p.getTicksUsingItem() + pt) % PaddleItem.STROKE) / PaddleItem.STROKE * Mth.TWO_PI; int k = arm == HumanoidArm.RIGHT ? 1 : -1;
-                // reach forward, dip, pull back, lift
-                ps.translate(k * (0.48 + 0.08 * Mth.cos(t)), -0.42 - 0.2 * Mth.sin(t), -0.78 + 0.26 * Mth.cos(t + 2.6f)); ps.mulPose(Axis.XP.rotationDegrees(-62 + 34 * Mth.cos(t + 2.6f))); ps.mulPose(Axis.ZP.rotationDegrees(k * 14)); return true;
+                // reach forward, let the blade bite, draw it back through the water, lift
+                float a = t - Mth.TWO_PI * PaddleItem.BITE / PaddleItem.STROKE, ahead = Mth.cos(a), depth = Mth.sin(a);
+                ps.translate(k * 0.42, -0.2 - 0.16 * depth, -0.74 - 0.14 * ahead); ps.mulPose(Axis.ZP.rotationDegrees(k * 12)); ps.mulPose(Axis.XP.rotationDegrees(36 + 26 * ahead)); return true;
             }
         }, Reg.PADDLE.get());
         e.registerItem(new IClientItemExtensions() {

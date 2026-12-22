@@ -37,13 +37,13 @@ public final class FloatingSpawner {
             if (dist > 110 && !crewNear && !e.claimed && !e.isCaught() && e.hooked == 0) e.discard();
         }
         int min = EOConfig.FLOATING_MIN.get(), max = EOConfig.FLOATING_MAX.get();
-        int want = near < min ? Math.min(4, min - near) : near < max && l.random.nextInt(4) == 0 ? 1 : 0;
+        int want = near < min ? Math.min(2, min - near) : near < max && l.random.nextInt(4) == 0 ? 1 : 0;
         double yaw = ShipPhysics.shipHeading(l, d, ship);
         for (int i = 0; i < want; i++) {
             double a = d.speed > 2 ? yaw + (l.random.nextDouble() - 0.5) * 1.9 : l.random.nextDouble() * Math.PI * 2;
             double r = d.speed > 2 ? Mth.nextDouble(l.random, 38, 58) : Mth.nextDouble(l.random, 22, 48);
             Vec3 at = c.add(Math.sin(a) * r, 0, Math.cos(a) * r);
-            int n = l.random.nextInt(12) == 0 ? 4 + l.random.nextInt(3) : 1;
+            int n = l.random.nextInt(12) == 0 ? 2 + l.random.nextInt(2) : 1;
             for (int k = 0; k < n; k++) spawn(l, at.add(n == 1 ? 0 : l.random.nextGaussian() * 2.5, 0, n == 1 ? 0 : l.random.nextGaussian() * 2.5), c);
         }
     }

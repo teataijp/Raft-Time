@@ -3,7 +3,7 @@ package com.raftime.endlessocean.session;
 import com.raftime.endlessocean.EOConfig;
 import com.raftime.endlessocean.Reg;
 import com.raftime.endlessocean.ocean.*;
-import com.raftime.endlessocean.ship.Ships;
+import com.raftime.endlessocean.ship.*;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.*;
@@ -72,7 +72,7 @@ public final class Weather {
         o.state = s;
         boolean rain = s.storm > 0.2;
         if (rain != l.isRaining()) l.setWeatherParameters(rain ? 0 : 1_000_000, rain ? 1_000_000 : 0, rain, rain);
-        if (l.getGameTime() % 1 == 0) sweep(l, o);
+        sweep(l);
     }
 
     public static void rogue(ServerLevel l, AdventureData d, WaveState s, double height) {
@@ -83,45 +83,20 @@ public final class Weather {
         s.rogueHeight = height; s.rogueStart = Ocean.time(l, 0);
     }
 
-    /** Big water carries exposed players off the deck. Crouching does not help; standing behind something solid does. */
-    private static void sweep(ServerLevel l, Ocean o) {
-        WaveState s = o.state;
-        if (s.waveHeight < 2 && !s.rogueActive) return;
-        double t = Ocean.time(l, 0);
+    /** Spray and noise where water runs over a deck. The drag itself is applied by each player's own game, see DeckWash. */
+    private static void sweep(ServerLevel l) {
+        if (l.getGameTime() % 6 != 0) return;
         for (ServerPlayer p : l.players()) {
-            if (p.isSpectator() || p.getAbilities().flying || !p.isAlive() || Ships.under(p) == null) continue;
-            double rogue = WaveModel.rogueOffset(p.getX(), p.getZ(), t, s);
-            double swell = WaveModel.offset(p.getX(), p.getZ(), t, s) - rogue;
-            // how far the feet stand above the water the hull is riding on
-            double freeboard = p.getY() - o.surface(l, p.getX(), p.getZ(), 0);
-            double force = 0, dx = 0, dz = 0;
-            double front = WaveModel.rogueDistance(p.getX(), p.getZ(), t, s);
-            if (rogue > 2 && front > -4 && front < 9 && freeboard < s.rogueHeight * 0.75) { force = 0.42 * Math.min(1, rogue / 5); dx = s.rogueDirX; dz = s.rogueDirZ; }
-            else if (swell > s.waveHeight * 0.36 && freeboard < s.waveHeight * 0.45) {
-                double[] v = WaveModel.orbital(p.getX(), p.getZ(), t, s);
-                double m = Math.hypot(v[0], v[1]);
-                if (m > 0.8) { force = Mth.clamp((s.waveHeight - 2) * 0.05, 0, 0.2); dx = v[0] / m; dz = v[1] / m; }
-            }
-            if (force <= 0) continue;
-            double e = exposure(l, p, dx, dz);
-            if (e <= 0.01) continue;
-            force *= e;
-            Vec3 m = p.getDeltaMovement();
-            double along = m.x * dx + m.z * dz;
-            if (along < force * 3) {
-                // a little lift defeats the crouch edge guard
-                p.setDeltaMovement(m.x + dx * force, Math.max(m.y, 0.12), m.z + dz * force);
-                p.hurtMarked = true;
-            }
-            if (p.tickCount % 6 == 0) {
-                l.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, p.getX() - dx, p.getY() + 0.8, p.getZ() - dz, 50, 0.6, 0.6, 0.6, 0.5);
-                l.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.WEATHER, 0.8f, 0.7f);
-            }
+            Vec3 w = DeckWash.flow(l, p);
+            if (w == null || w.length() < 0.03) continue;
+            Vec3 d = w.normalize();
+            l.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, p.getX() - d.x, p.getY() + 0.4, p.getZ() - d.z, 40, 0.8, 0.3, 0.8, 0.4);
+            l.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.WEATHER, 0.7f, 0.7f);
         }
     }
 
     /** Share of the body the incoming water can reach: three rays traced upstream against real blocks. */
-    public static double exposure(ServerLevel l, ServerPlayer p, double dx, double dz) {
+    public static double exposure(net.minecraft.world.level.Level l, net.minecraft.world.entity.player.Player p, double dx, double dz) {
         int open = 0;
         for (double h : new double[]{0.25, 0.9, 1.45}) {
             Vec3 a = new Vec3(p.getX(), p.getY() + h, p.getZ());

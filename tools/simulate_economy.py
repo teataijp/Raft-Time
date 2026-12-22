@@ -10,10 +10,10 @@ def ch(v,d):
 BRIEF=dict(barrel=(.01,.1,.5,1),chest=(.05,.5,2,4),wreck=(.5,5,15,20),island=(2,15,25,30))
 P=dict(speed=8.5,          # blocks/s under sail, mostly two sails after the start
  setup=10*60,              # gathering and first ship before leaving the 3,000 block zone in earnest
- island_every=583,         # blocks between islands sighted within 180 blocks (430 block cells)
+ island_every=2915,        # blocks between islands sighted within 180 blocks (960 block spacing)
  island_visit=.7, island_time=95,   # share of sighted islands landed on, seconds per landing with the crew split up
  wreck_every=980, wreck_seen=.6, wreck_time=55, side_wreck=.35,  # hulls close to the route, share noticed, dive time, extra wreck found while stopped
- cargo_per_min=1.6, chest_share=.15, derelict_every=9*60, derelict_time=60, turn_back=1.12)
+ cargo_per_min=.48, chest_share=.15, derelict_every=9*60, derelict_time=60, turn_back=1.12)
 def run(T,r,need=12):
     t=P['setup'];d=0;f=0;isl=P['island_every']*r.random();wr=P['wreck_every']*r.random();der=t+r.expovariate(1/P['derelict_every']);n=dict(island=0,wreck=0,cargo=0)
     def roll(k):

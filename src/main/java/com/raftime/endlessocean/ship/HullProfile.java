@@ -94,6 +94,10 @@ public final class HullProfile {
         return ly >= rim[i] - 0.2 && localSurface - rim[i] < 0.9;
     }
 
+    /** Highest solid block top in this column, or NaN where there is no ship. */
+    public float topAt(double lx, double lz) { int i = index(lx, lz); return i < 0 || bottom[i] == Float.MAX_VALUE ? Float.NaN : top[i]; }
+    public float bottomAt(double lx, double lz) { int i = index(lx, lz); return i < 0 || bottom[i] == Float.MAX_VALUE ? Float.NaN : bottom[i]; }
+
     public boolean covers(double lx, double lz) {
         int i = index(lx, lz);
         return i >= 0 && bottom[i] != Float.MAX_VALUE;

@@ -350,7 +350,7 @@ public final class Adventure {
     @SubscribeEvent
     public static void joinLevel(EntityJoinLevelEvent e) {
         if (!(e.getLevel() instanceof ServerLevel l) || !isPreset(l)) return;
-        if (EntityType.getKey(e.getEntity().getType()).toString().equals("benssharks:blue_shark") && e.getEntity() instanceof PathfinderMob m) SharkHabits.apply(m);
+        if (EntityType.getKey(e.getEntity().getType()).toString().equals("benssharks:blue_shark") && e.getEntity() instanceof PathfinderMob m) { var size = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE); if (size != null) size.setBaseValue(SharkHabits.SIZE); SharkHabits.apply(m); }
         Encounter.onJoin(e, l);
     }
 

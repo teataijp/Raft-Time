@@ -12,6 +12,7 @@ import java.util.EnumSet;
 
 /** Replaces the Blue Shark's hunting with curiosity: circle a swimmer, then leave, or bite once and swim on. */
 public final class SharkHabits {
+    public static final double SIZE = 2;
     private SharkHabits() {}
 
     public static void apply(PathfinderMob m) {
@@ -46,17 +47,17 @@ public final class SharkHabits {
             Vec3 c = prey.position();
             if (state == 0) {
                 angle += dir * 0.055;
-                steer(c.add(Math.cos(angle) * 6.5, 0.2, Math.sin(angle) * 6.5), 0.16);
+                steer(c.add(Math.cos(angle) * 9, 0.2, Math.sin(angle) * 9), 0.2);
                 if (time > circle) { if (mob.getRandom().nextFloat() < 0.5f) state = 1; else leave(); }
             } else if (state == 1) {
                 steer(c.add(0, 0.6, 0), 0.42);
-                if (mob.distanceTo(prey) < 1.9) { prey.hurt(mob.damageSources().mobAttack(mob), 4f); mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND); leave(); }
+                if (mob.getBoundingBox().inflate(0.4).intersects(prey.getBoundingBox())) { prey.hurt(mob.damageSources().mobAttack(mob), 4f); mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND); leave(); }
             } else if (state == 2) {
                 mob.setDeltaMovement(mob.getDeltaMovement().scale(0.9).add(mob.getDeltaMovement().normalize().scale(0.045)));
                 if (time > circle + 100) state = 3;
             }
         }
-        private void leave() { state = 2; circle = time; Vec3 a = mob.position().subtract(prey.position()).multiply(1, 0, 1).normalize(); if (state == 2 && mob.distanceTo(prey) > 2.5) mob.setDeltaMovement(a.scale(0.35)); }
+        private void leave() { state = 2; circle = time; Vec3 a = mob.position().subtract(prey.position()).multiply(1, 0, 1).normalize(); if (state == 2 && mob.distanceTo(prey) > 4) mob.setDeltaMovement(a.scale(0.35)); }
         private void steer(Vec3 to, double speed) {
             Vec3 d = to.subtract(mob.position());
             if (d.lengthSqr() < 0.01) return;

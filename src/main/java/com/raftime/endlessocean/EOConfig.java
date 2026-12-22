@@ -54,8 +54,8 @@ public final class EOConfig {
         b.pop().push("rescue");
         RESCUE_SECONDS = b.defineInRange("strandedSeconds", 60, 1, 3600); RESCUE_DISTANCE = b.defineInRange("strandedDistance", 50.0, 1, 1000);
         b.pop().push("gathering");
-        FLOATING_MIN = b.defineInRange("floatingMin", 15, 0, 200); FLOATING_MAX = b.defineInRange("floatingMax", 25, 0, 200);
-        ISLAND_SPACING = b.comment("World generation. Change only before creating a world").defineInRange("islandCell", 430, 300, 4000);
+        FLOATING_MIN = b.comment("Drifting items kept around the ship").defineInRange("floatingItemsMin", 5, 0, 200); FLOATING_MAX = b.defineInRange("floatingItemsMax", 7, 0, 200);
+        ISLAND_SPACING = b.comment("World generation. Change only before creating a world. 960 means about 2,900 blocks of sailing between islands sighted; four times as many islands at half the value").defineInRange("islandSpacing", 960, 300, 6000);
         WRECK_SPACING = b.defineInRange("wreckCell", 170, 64, 2000);
         b.pop().push("frames");
         b.comment("Percent chance per source at 3000, 5000, 10000 and 20000 blocks from the first spawn");

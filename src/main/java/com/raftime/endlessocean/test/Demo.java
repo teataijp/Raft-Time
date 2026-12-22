@@ -53,6 +53,8 @@ public final class Demo {
         if (t == 20) say("start " + Adventure.start(s));
         if (t == 300) build();
         if (t == 340) { for (ServerPlayer p : s.getPlayerList().getPlayers()) ShipSpots.put(p, ship, new Vec3(d.corePos.getX() + (p == a ? 1.5 : -.5), d.corePos.getY() + 1, d.corePos.getZ() + .5)); say("both aboard"); }
+        if (t == 345) for (ServerPlayer p : s.getPlayerList().getPlayers()) p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.raftime.endlessocean.Reg.PADDLE.get()));
+        if (t == 1500 && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse("benssharks:blue_shark")).create(l) instanceof Mob m) { m.moveTo(Ships.worldCenter(l, d.corePos).add(5, -5, 4)); l.addFreshEntity(m); m.setNoAi(true); say("shark " + m.getBbWidth() + " wide"); }
         if (t == 400) { for (BlockPos p : ShipStructure.SAILS) ((SailBlockEntity) l.getBlockEntity(p)).setOpen(true); say("sails open"); }
         if (t > 700 && t < 860) d.rudder = 1;
         if (t == 1100 && b != null) { b.setGameMode(GameType.SPECTATOR); follow = true; say("camera out"); }
