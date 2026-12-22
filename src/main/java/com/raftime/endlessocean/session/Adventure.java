@@ -228,6 +228,7 @@ public final class Adventure {
             Encounter.tick(l, d, ship);
             if (l.getGameTime() % 200 == 0) ShipDurability.refresh(l);
             board(l, d);
+            standing(l, ship);
             rescue(l, d, ship);
             if (l.getGameTime() % 20 == 0 && ship != null) d.shipAt = Ships.worldCenter(l, d.corePos);
             if (l.getGameTime() % 20 == 0) for (ServerPlayer p : l.players()) remember(p, d, ship);
@@ -262,6 +263,13 @@ public final class Adventure {
                 p.setDeltaMovement(Vec3.ZERO); p.fallDistance = 0;
             }
         }
+    }
+
+    /** The server cannot always see a moving deck under someone's feet, and would throw them out for flying. */
+    private static void standing(ServerLevel l, SubLevel ship) {
+        if (ship == null) return;
+        var b = ship.boundingBox();
+        for (ServerPlayer p : l.players()) if (p.connection != null && (PENDING_BOARD.containsKey(p.getUUID()) || p.getX() > b.minX() - 3 && p.getX() < b.maxX() + 3 && p.getY() > b.minY() - 3 && p.getY() < b.maxY() + 3 && p.getZ() > b.minZ() - 3 && p.getZ() < b.maxZ() + 3)) p.connection.clientIsFloating = false;
     }
 
     // ---------------------------------------------------------------- rescue
