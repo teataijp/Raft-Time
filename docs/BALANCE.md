@@ -27,4 +27,25 @@ A find is a Tidal Heart about 30% of the time, otherwise one of Tidebreaker, Sto
 Version 1.1, by request: 5 to 7 drifting items around the ship (was 15 to 25), Eyes of Ender half as likely in every loot table (pearls and blaze powder unchanged), Blue Sharks twice their size.
 Islands: `islandSpacing` is 960, about 2,900 blocks of straight sailing between islands sighted (was about 580). Sightings fall with the square of the spacing, so a literal 5x gap (2150) would mean one island about every 14,600 blocks.
 Waves push only while the sea outside stands higher than the side it crosses. Speed builds up at 8% per tick toward 0.5 blocks per tick for rogue waves and at most 0.26 for storm swell, then fades.
+
+## Storms (1.4)
+| | Before | Now |
+|---|---|---|
+| Storm waves | 3 to 6 blocks | 6 to 11 |
+| Rogue waves | 8 to 12 | 14 to 20 |
+| Leviathan fight | 4.2 | 5 |
+| Deck tilt at full storm | 16 degrees | 22 |
+
+Threats, each heard first: **wave slams** (bow into the waves takes a third; reinforced foundation is immune), **gusts** (can tear open sails, furled ones are safe; crouch or take shelter), **lightning** (2.5 seconds of crackling at the highest point; a lightning rod within 24 blocks prevents all damage). `stormDamage = 0` turns all of it off. Nothing hurts the ship while nobody is aboard.
+
+Expected loss per storm from a simulation of 40 storms per row, without repairs:
+
+| Ship | Hull points lost | Blocks broken (average / most) | Sails lost |
+|---|---|---|---|
+| 3x3, one sail open, side to the waves | 90 | 0 / 0 | 0.9 |
+| 3x3, furled, bow to the waves | 119 (lightning) | 0 / 0 | 0 |
+| 7x14, two sails open, side to the waves | 546 | 1.3 / 6 | 1.0 |
+| 7x14, furled, bow to the waves, lightning rod | 188 | 0 / 0 | 0 |
+
+**Sharks (1.4):** see swimmers from 48 blocks (was 26), circle for 2 to 4 seconds, bite for 3 hearts (was 2) and return up to four times. They give up when the swimmer gets out or when badly hurt.
 Cataclysm's own rules are untouched: 400 health and at most 20 damage per hit, so a 35 HP cannonball counts for 20 against the Leviathan. Its distance limit does not apply to mounted weapons, which would otherwise do nothing beyond 57 blocks.

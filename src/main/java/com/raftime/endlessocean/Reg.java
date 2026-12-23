@@ -96,7 +96,10 @@ public final class Reg {
     public static final Supplier<EntityType<RiftEntity>> RIFT = entity("rift", RiftEntity::new, 3f, 3f, 32, 20);
 
     private static Supplier<SoundEvent> sound(String n) { return SOUNDS.register(n, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(ID, n))); }
-    public static final Supplier<SoundEvent> SOUND_OCEAN = sound("ocean_ambience"), SOUND_WAVES = sound("waves"), SOUND_STORM = sound("storm"), SOUND_ROGUE = sound("rogue_wave"),
+    public static final Supplier<SoundEvent> SOUND_SEA_CALM = sound("sea_calm"), SOUND_SEA_ROUGH = sound("sea_rough"), SOUND_SEA_STORM = sound("sea_storm"), SOUND_SEA_INSIDE = sound("sea_inside"), SOUND_SURF = sound("shore_surf"), SOUND_HULL = sound("hull_wash"), SOUND_UNDERWATER = sound("underwater"),
+            SOUND_RAIN_LIGHT = sound("rain_light"), SOUND_RAIN_HEAVY = sound("rain_heavy"), SOUND_RAIN_DECK = sound("rain_deck"), SOUND_RAIN_ROOF = sound("rain_roof"), SOUND_WIND_LOW = sound("wind_low"), SOUND_WIND_HOWL = sound("wind_howl"), SOUND_WIND_INSIDE = sound("wind_inside"),
+            SOUND_WAVE_BREAK = sound("wave_break"), SOUND_WAVE_SLAM = sound("wave_slam"), SOUND_GUST = sound("wind_gust"), SOUND_THUNDER_NEAR = sound("thunder_near"), SOUND_THUNDER_MID = sound("thunder_mid"), SOUND_THUNDER_FAR = sound("thunder_far"), SOUND_CHARGE = sound("lightning_charge"),
+            SOUND_SAIL_TEAR = sound("sail_tear"), SOUND_BOSS_CALL = sound("boss_call"), SOUND_BITE = sound("boss_bite"), SOUND_ROGUE = sound("rogue_wave"),
             SOUND_SAIL = sound("sail"), SOUND_CHAIN = sound("anchor_chain"), SOUND_PADDLE = sound("paddle"), SOUND_WHEEL = sound("wheel"), SOUND_CANNON = sound("cannon"), SOUND_HARPOON = sound("harpoon"), SOUND_BALLISTA = sound("ballista"), SOUND_RELOAD = sound("reload"),
             SOUND_CRASH = sound("crash"), SOUND_HAMMER = sound("hammer"), SOUND_HOOK_THROW = sound("hook_throw"), SOUND_HOOK_HIT = sound("hook_hit"), SOUND_REEL = sound("reel"), SOUND_NET = sound("net"),
             SOUND_ROAR = sound("boss_roar"), SOUND_WARNING = sound("boss_warning"), SOUND_BIG_SPLASH = sound("boss_splash");

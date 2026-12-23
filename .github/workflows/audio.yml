@@ -1,0 +1,39 @@
+name: audio
+on:
+  workflow_dispatch:
+  push: { branches: [main], paths: ['.github/audio-run'] }
+concurrency: { group: audio, cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 >/dev/null
+      - run: ./gradlew classes --console=plain | tail -3
+      - name: One real client, recorded
+        shell: bash
+        run: |
+          set +e
+          mkdir -p run; echo eula=true > run/eula.txt
+          printf 'online-mode=false\nlevel-type=endlessocean\\:endless_ocean\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nspawn-protection=0\nallow-flight=true\n' > run/server.properties
+          printf 'renderDistance:4\nsimulationDistance:5\nmaxFps:10\ngraphicsMode:0\nao:false\nparticles:2\nenableVsync:false\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nmipmapLevels:0\nsoundCategory_master:1.0\nsoundCategory_music:0.0\n' > run/options.txt
+          printf '[general]\ndrivers = wave\nfrequency = 44100\nchannels = stereo\nstereo-mode = speakers\n[wave]\nfile = /tmp/game.wav\n' > /tmp/alsoft.conf
+          ./gradlew runServer -Daudiodemo=true --console=plain > server.log 2>&1 &
+          for i in $(seq 1 90); do grep -q 'Done (' server.log && break; sleep 3; done
+          export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5 MESA_GLSL_VERSION_OVERRIDE=450 LP_NUM_THREADS=2 ALSOFT_CONF=/tmp/alsoft.conf ALSOFT_DRIVERS=wave ALSOFT_LOGLEVEL=2
+          xvfb-run -a -s '-screen 0 640x480x24' ./gradlew runClient -Dclienttest=true --console=plain 2>&1 | while IFS= read -r x; do printf '%(%s)T %s\n' -1 "$x"; done > client1.log &
+          for i in $(seq 1 200); do sleep 6; pgrep -f runServer >/dev/null || break; grep -qE 'BUILD (SUCCESSFUL|FAILED)' server.log && break; [ $i -eq 20 ] && ls -la /tmp/game.wav; done
+          pkill -f runClient; sleep 4; ls -la /tmp/game.wav; stat -c '%Y' /tmp/game.wav > wav_end.txt
+          grep -aE 'AUDIO' server.log | cut -c1-240 | tail -90
+      - name: Publish
+        if: always()
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p /tmp/out && cp server.log client1.log wav_end.txt /tmp/out/ 2>/dev/null; cp run/screenshots/*.png /tmp/out/ 2>/dev/null
+          ffmpeg -loglevel error -y -i /tmp/game.wav -c:a libvorbis -q:a 6 /tmp/out/game.ogg || true
+          cd /tmp/out && git init -q && git checkout -q -b audio-output && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Audio run for $GITHUB_SHA" && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} audio-output

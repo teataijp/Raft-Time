@@ -36,7 +36,7 @@ public class AdventureData extends SavedData {
     public long nextStorm = -1, stormStart = -1;
     public int stormPeak, stormTag;
     public double stormHeight = 4;
-    public boolean stormRogue, bossStorm;
+    public boolean stormRogue, bossStorm, stormCalled;
     public long rogueAt = -1;
     public double calmForce = 0;
 
@@ -77,7 +77,7 @@ public class AdventureData extends SavedData {
         t.putBoolean("anchorDown", anchorDown); t.putFloat("anchorProgress", anchorProgress);
         t.putDouble("anchorX", anchorX); t.putDouble("anchorZ", anchorZ); t.putDouble("anchorYaw", anchorYaw);
         t.putLong("nextStorm", nextStorm); t.putLong("stormStart", stormStart); t.putInt("stormPeak", stormPeak);
-        t.putDouble("stormHeight", stormHeight); t.putBoolean("stormRogue", stormRogue); t.putBoolean("bossStorm", bossStorm); t.putLong("rogueAt", rogueAt);
+        t.putDouble("stormHeight", stormHeight); t.putBoolean("stormRogue", stormRogue); t.putBoolean("bossStorm", bossStorm); t.putBoolean("stormCalled", stormCalled); t.putLong("rogueAt", rogueAt);
         ListTag people = new ListTag();
         for (UUID u : participants) people.add(NbtUtils.createUUID(u));
         t.put("participants", people);
@@ -114,7 +114,7 @@ public class AdventureData extends SavedData {
         d.anchorDown = t.getBoolean("anchorDown"); d.anchorProgress = t.getFloat("anchorProgress");
         d.anchorX = t.getDouble("anchorX"); d.anchorZ = t.getDouble("anchorZ"); d.anchorYaw = t.getDouble("anchorYaw");
         d.nextStorm = t.getLong("nextStorm"); d.stormStart = t.getLong("stormStart"); d.stormPeak = t.getInt("stormPeak");
-        d.stormHeight = t.getDouble("stormHeight"); d.stormRogue = t.getBoolean("stormRogue"); d.bossStorm = t.getBoolean("bossStorm"); d.rogueAt = t.getLong("rogueAt");
+        d.stormHeight = t.getDouble("stormHeight"); d.stormRogue = t.getBoolean("stormRogue"); d.bossStorm = t.getBoolean("bossStorm"); d.stormCalled = t.getBoolean("stormCalled"); d.rogueAt = t.getLong("rogueAt");
         for (Tag x : t.getList("participants", Tag.TAG_INT_ARRAY)) d.participants.add(NbtUtils.loadUUID(x));
         for (Tag x : t.getList("derelicts", Tag.TAG_INT_ARRAY)) d.derelicts.add(NbtUtils.loadUUID(x));
         for (Tag x : t.getList("lastLocal", Tag.TAG_COMPOUND)) { CompoundTag c = (CompoundTag) x; d.lastLocal.put(c.getUUID("id"), getVec(c, "p")); }

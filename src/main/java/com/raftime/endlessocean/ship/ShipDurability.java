@@ -58,12 +58,14 @@ public final class ShipDurability {
     }
 
     /** Area damage around a world point, limited to a number of blocks so one hit can never erase a ship. */
-    public static int blast(ServerLevel level, SubLevel sub, Vec3 world, double radius, float centre, int limit) {
+    public static int blast(ServerLevel level, SubLevel sub, Vec3 world, double radius, float centre, int limit) { return blast(level, sub, world, radius, centre, limit, s -> false); }
+    /** The same, passing over blocks that this kind of blow does not harm. */
+    public static int blast(ServerLevel level, SubLevel sub, Vec3 world, double radius, float centre, int limit, java.util.function.Predicate<BlockState> spare) {
         Vec3 l = Ships.toLocal(sub.logicalPose(), world);
         java.util.List<BlockPos> hits = new java.util.ArrayList<>();
         int r = (int) Math.ceil(radius);
         for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(l).offset(-r, -r, -r), BlockPos.containing(l).offset(r, r, r)))
-            if (p.getCenter().distanceTo(l) <= radius && !level.getBlockState(p).isAir()) hits.add(p.immutable());
+            if (p.getCenter().distanceTo(l) <= radius && !level.getBlockState(p).isAir() && !spare.test(level.getBlockState(p))) hits.add(p.immutable());
         hits.sort(java.util.Comparator.comparingDouble(p -> p.getCenter().distanceToSqr(l)));
         int broken = 0;
         for (int i = 0; i < Math.min(limit, hits.size()); i++) {

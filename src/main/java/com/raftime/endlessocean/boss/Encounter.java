@@ -42,7 +42,7 @@ public final class Encounter {
     private static Vec3 from = Vec3.ZERO, to = Vec3.ZERO, anchor = Vec3.ZERO; private static double swing; private static UUID moveTarget;
     private static final Map<UUID, Double> THREAT = new HashMap<>(); private static final Map<UUID, Integer> FRESH = new HashMap<>();
     private static final Map<UUID, Long> CUSTOM_HIT = new HashMap<>();
-    private static Vec3 lastCore; private static boolean exposed;
+    private static Vec3 lastCore; private static boolean exposed, bitten;
 
     private Encounter() {}
 
@@ -365,7 +365,7 @@ public final class Encounter {
         boolean aboard = ship != null && Ships.under(p) == ship;
         int r = l.random.nextInt(100);
         move = breachOnly || r < 45 || !aboard && r < 80 ? Move.BREACH : !aboard ? Move.WHIRLPOOL : r < 62 ? Move.SLAM : r < 82 ? Move.TAIL : Move.WHIRLPOOL;
-        moveTime = 0; b.setNoAi(true); b.noPhysics = true;
+        moveTime = 0; bitten = false; b.setNoAi(true); b.noPhysics = true;
         Vec3 t = p.position();
         // start and end clear of the hull, over deep water if any direction offers it
         Vec3 side = Vec3.ZERO; double near = 0, away = 0;
@@ -416,7 +416,7 @@ public final class Encounter {
             Vec3 p = from.lerp(to, k).add(0, Math.sin(k * Math.PI) * (19 + 2 * tall(b)), 0);
             place(b, p);
             bite(l, b, 4.2, 14);
-            if (ship != null && moveTime % 6 == 0 && k > 0.35 && k < 0.8 && Ships.over(l, p.add(0, 2, 0)) == ship && p.y < ship.boundingBox().maxY() + 1.5) hitShip(l, ship, p.subtract(0, 0.5, 0), EOConfig.SHIP_HIT.get().floatValue(), 9);
+            if (ship != null && moveTime % 6 == 0 && k > 0.35 && k < 0.8 && Ships.over(l, p.add(0, 2, 0)) == ship && p.y < ship.boundingBox().maxY() + 1.5) { if (!bitten) { bitten = true; snap(l, p); } hitShip(l, ship, p.subtract(0, 0.5, 0), EOConfig.SHIP_HIT.get().floatValue(), 9); }
             if (moveTime == WARN + LEAP) { splash(l, to, 11); shove(l, to, 12, 0.5); }
         } else if (moveTime > WARN + LEAP + 30) finish(l, b);
     }
@@ -476,19 +476,21 @@ public final class Encounter {
     }
 
     private static void bite(ServerLevel l, Mob b, double r, float dmg) {
-        for (ServerPlayer p : l.players()) if (p.isAlive() && p.getBoundingBox().getCenter().distanceTo(b.getBoundingBox().getCenter()) < r + b.getBbWidth() * 0.3) custom(l, b, p, dmg);
+        for (ServerPlayer p : l.players()) if (p.isAlive() && p.getBoundingBox().getCenter().distanceTo(b.getBoundingBox().getCenter()) < r + b.getBbWidth() * 0.3 && custom(l, b, p, dmg)) snap(l, p.position());
     }
+    private static void snap(ServerLevel l, Vec3 at) { l.playSound(null, at.x, at.y, at.z, Reg.SOUND_BITE.get(), SoundSource.HOSTILE, 3, 0.95f + l.random.nextFloat() * 0.1f); }
     private static void shove(ServerLevel l, Vec3 at, double r, double f) {
         for (ServerPlayer p : l.players()) { Vec3 v = p.position().subtract(at).multiply(1, 0, 1); if (v.length() < r && p.isAlive() && v.length() > 0.1) { p.push(v.normalize().x * f, 0.2, v.normalize().z * f); p.hurtMarked = true; } }
     }
 
     /** A hit from one of the added surface attacks. At most one per second and player, and it blocks a native hit in the same moment. */
-    private static void custom(ServerLevel l, Mob b, ServerPlayer p, float dmg) {
+    private static boolean custom(ServerLevel l, Mob b, ServerPlayer p, float dmg) {
         long now = l.getGameTime(); Long last = CUSTOM_HIT.get(p.getUUID());
-        if (last != null && now - last < 20) return;
+        if (last != null && now - last < 20) return false;
         CUSTOM_HIT.remove(p.getUUID());
-        p.hurt(l.damageSources().mobAttack(b), dmg);
+        boolean hit = p.hurt(l.damageSources().mobAttack(b), dmg);
         CUSTOM_HIT.put(p.getUUID(), now);
+        return hit;
     }
     public static void filterStacked(LivingIncomingDamageEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || !isBoss(e.getSource().getEntity())) return;

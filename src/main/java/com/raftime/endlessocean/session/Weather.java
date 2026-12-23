@@ -4,6 +4,9 @@ import com.raftime.endlessocean.EOConfig;
 import com.raftime.endlessocean.Reg;
 import com.raftime.endlessocean.ocean.*;
 import com.raftime.endlessocean.ship.*;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.*;
@@ -22,7 +25,7 @@ public final class Weather {
     public static void begin(AdventureData d, RandomSource r) {
         d.stormStart = d.activeTicks;
         d.stormPeak = Mth.nextInt(r, EOConfig.PEAK_MIN.get(), Math.max(EOConfig.PEAK_MIN.get(), EOConfig.PEAK_MAX.get())) * 20;
-        d.stormHeight = Mth.nextDouble(r, EOConfig.STORM_WAVE_MIN.get(), Math.max(EOConfig.STORM_WAVE_MIN.get(), EOConfig.STORM_WAVE_MAX.get()));
+        d.stormHeight = Mth.nextDouble(r, EOConfig.STORM_SEA_MIN.get(), Math.max(EOConfig.STORM_SEA_MIN.get(), EOConfig.STORM_SEA_MAX.get()));
         d.rogueAt = r.nextDouble() < EOConfig.ROGUE_CHANCE.get() ? d.stormStart + EOConfig.STORM_RAMP.get() * 20L + d.stormPeak / 3 + r.nextInt(Math.max(1, d.stormPeak / 3)) : -1;
         d.setDirty();
     }
@@ -31,13 +34,19 @@ public final class Weather {
 
     public static boolean naturalStorm(AdventureData d) { return d.stormStart >= 0 && !d.bossStorm; }
 
-    /** Storm strength from the schedule, 0 to 1. */
+    /** Between building up and dying down: the only time gusts and lightning come. */
+    public static boolean peak(AdventureData d) { long t = d.activeTicks - d.stormStart, ramp = EOConfig.STORM_RAMP.get() * 20L; return naturalStorm(d) && t >= ramp && t < ramp + d.stormPeak; }
+
+    /** Storm strength from the schedule, 0 to 1. Within the peak it swells and eases about every 70 seconds, each swell worse than the last. */
     public static double target(AdventureData d) {
         if (d.bossStorm) return 1;
         if (d.stormStart < 0) return 0;
         double t = d.activeTicks - d.stormStart, ramp = EOConfig.STORM_RAMP.get() * 20.0;
-        if (t < ramp) return smooth(t / ramp);
-        if (t < ramp + d.stormPeak) return 1;
+        if (t < ramp) return 0.85 * smooth(t / ramp);
+        if (t < ramp + d.stormPeak) {
+            double u = (t - ramp) / d.stormPeak; int n = Math.max(1, (int) Math.round(d.stormPeak / 1400.0));
+            return (0.85 + 0.15 * smooth(u / 0.65)) * (1 - 0.22 * (0.5 - 0.5 * Math.cos(2 * Math.PI * n * u)));
+        }
         return smooth(1 - (t - ramp - d.stormPeak) / ramp);
     }
     private static double smooth(double x) { x = Mth.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
@@ -54,33 +63,50 @@ public final class Weather {
         double want = target(d);
         s.storm += Mth.clamp(want - s.storm, -0.004, 0.004);
         double calm = Mth.lerp(0.5 + 0.5 * Math.sin(d.activeTicks / 5200.0), EOConfig.CALM_MIN.get(), EOConfig.CALM_MAX.get());
-        double height = Mth.lerp(s.storm, calm, d.bossStorm ? Mth.lerp(0.4, EOConfig.STORM_WAVE_MIN.get(), EOConfig.STORM_WAVE_MAX.get()) : d.stormHeight);
+        double height = Mth.lerp(s.storm, calm, d.bossStorm ? EOConfig.BOSS_SEA.get() : d.stormHeight);
         s.waveHeight += Mth.clamp(height - s.waveHeight, -0.02, 0.02);
         // currents turn slowly with position in time and strengthen with the weather
         double a = Math.sin(d.activeTicks / 24000.0 * 1.7) * 2.4 + d.spawnX * 0.001, c = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(d.activeTicks / 9000.0)) + 0.9 * s.storm;
         s.currentX = Math.cos(a) * c; s.currentZ = Math.sin(a) * c;
 
-        if (d.rogueAt > 0 && d.activeTicks >= d.rogueAt && naturalStorm(d) && !s.rogueActive) { d.rogueAt = -1; rogue(l, d, s, Mth.nextDouble(r, EOConfig.ROGUE_MIN.get(), EOConfig.ROGUE_MAX.get())); }
+        if (d.rogueAt > 0 && d.activeTicks >= d.rogueAt && naturalStorm(d) && !s.rogueActive) { d.rogueAt = -1; rogue(l, d, s, Mth.nextDouble(r, EOConfig.ROGUE_MIN.get(), Math.max(EOConfig.ROGUE_MIN.get(), EOConfig.ROGUE_MAX.get()))); }
         double t = Ocean.time(l, 0);
         if (s.rogueActive) {
             if (d.bossStorm || (t - s.rogueStart) * WaveModel.ROGUE_SPEED > WaveModel.ROGUE_TRAVEL || t < s.rogueStart) s.rogueActive = false;
-            else if (l.getGameTime() % 30 == 0) for (ServerPlayer p : l.players()) {
+            else for (ServerPlayer p : l.players()) {
+                // one long roar for each player, from the side the wave comes from, begun so that it breaks as the crest arrives
                 double dist = WaveModel.rogueDistance(p.getX(), p.getZ(), t, s);
-                if (dist > -30 && dist < 240) l.playSound(null, p.getX() - s.rogueDirX * Math.min(dist, 30), p.getY(), p.getZ() - s.rogueDirZ * Math.min(dist, 30), Reg.SOUND_ROGUE.get(), SoundSource.WEATHER, (float) Mth.clamp(2.4 - dist / 110, 0.35, 2.4), 0.8f);
+                if (dist < 0 || dist > WaveModel.ROGUE_SPEED * 5.5 || !HEARD.add(p.getUUID())) continue;
+                double off = Math.min(dist, 24);
+                p.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(Reg.SOUND_ROGUE.get()), SoundSource.WEATHER, p.getX() - s.rogueDirX * off, p.getY() + 3, p.getZ() - s.rogueDirZ * off, 3f, 1f, l.random.nextLong()));
             }
         }
         o.state = s;
+        announce(l, d, s);
+        StormDanger.tick(l, d);
         boolean rain = s.storm > 0.2;
         if (rain != l.isRaining()) l.setWeatherParameters(rain ? 0 : 1_000_000, rain ? 1_000_000 : 0, rain, rain);
         sweep(l);
     }
+
+    private static final java.util.Set<java.util.UUID> HEARD = new java.util.HashSet<>();
+
+    /** Tells the crew once as a storm builds and once when it has blown over. */
+    private static void announce(ServerLevel l, AdventureData d, WaveState s) {
+        if (naturalStorm(d)) {
+            if (d.stormCalled) return;
+            d.stormCalled = true;
+            if (d.activeTicks - d.stormStart < EOConfig.STORM_RAMP.get() * 20L) say(l, "endlessocean.storm.coming");
+        } else if (d.stormCalled && (d.bossStorm || s.storm < 0.1)) { d.stormCalled = false; if (!d.bossStorm) say(l, "endlessocean.storm.passed"); }
+    }
+    private static void say(ServerLevel l, String key) { for (ServerPlayer p : l.players()) p.displayClientMessage(Component.translatable(key), true); }
 
     public static void rogue(ServerLevel l, AdventureData d, WaveState s, double height) {
         Vec3 c = d.shipId != null && Ships.byId(l, d.shipId) != null ? Ships.worldCenter(l, d.corePos) : l.players().isEmpty() ? Vec3.ZERO : l.players().get(0).position();
         double a = l.random.nextDouble() * Math.PI * 2;
         s.rogueActive = true; s.rogueDirX = Math.cos(a); s.rogueDirZ = Math.sin(a);
         s.rogueX = c.x - s.rogueDirX * 260; s.rogueZ = c.z - s.rogueDirZ * 260;
-        s.rogueHeight = height; s.rogueStart = Ocean.time(l, 0);
+        s.rogueHeight = height; s.rogueStart = Ocean.time(l, 0); HEARD.clear();
     }
 
     /** Spray and noise where water runs over a deck. The drag itself is applied by each player's own game, see DeckWash. */

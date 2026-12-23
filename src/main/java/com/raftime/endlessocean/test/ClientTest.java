@@ -50,6 +50,7 @@ public final class ClientTest {
         }
         var s = ClientState.clientShip();
         if (t % 20 == 0) { Vec3 p = s == null ? null : Ships.toLocal(s.logicalPose(), mc.player.position()).subtract(Vec3.atLowerCornerOf(ClientState.core)); System.out.println("[CLIENTTEST] t=" + t / 20 + " fps=" + mc.getFps() + " ship=" + (s != null) + " local=" + p + " world=" + mc.player.position() + " speed=" + ClientState.speed + " ground=" + mc.player.onGround() + " screen=" + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())); }
+        if (t % 20 == 0) System.out.println("[CLIENTTEST] sound " + com.raftime.endlessocean.client.sound.Soundscape.report());
         if (t % Integer.getInteger("endlessocean.shotEvery", 160) == 0) Screenshot.grab(new File("."), String.format("%s_%03d.png", mc.getUser().getName(), shots++), mc.getMainRenderTarget(), c -> {});
     }
 }

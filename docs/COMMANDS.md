@@ -5,7 +5,9 @@
 | `/raft stop`, `/raft resume` | Pauses and continues the run. Nothing is lost |
 | `/raft return [players]` | Puts you or others back aboard |
 | `/raft storm`, `/raft calm` | Starts or ends a natural storm |
-| `/raft wave [height]` | Rogue wave of 2 to 20 blocks (10 if left out), only during a natural storm |
+| `/raft wave [height]` | Rogue wave of 2 to 25 blocks (16 if left out), only during a natural storm |
+| `/raft lightning` | A strike aimed at the ship, with its 2.5 second warning |
+| `/raft gust` | One gust of wind |
 | `/raft repair` | Restores all damaged ship blocks |
 | `/raft spawnwreck`, `/raft spawnship` | Sunken wreck or drifting derelict ahead of you |
 | `/raft boss` | Starts the encounter without a ring |

@@ -30,7 +30,7 @@ public abstract class EntityFluidMixin {
         Ocean o = Ocean.of(level);
         if (!o.appliesTo(level)) return false;
         double y = getY();
-        return y > 40 && y < 84 && Math.abs(getX()) < 1.5e7 && o.isSeaColumn(level, getX(), getZ());
+        return y > 40 && y < 100 && Math.abs(getX()) < 1.5e7 && o.isSeaColumn(level, getX(), getZ());
     }
 
     @Inject(method = "updateFluidHeightAndDoFluidPushing()V", at = @At("RETURN"))

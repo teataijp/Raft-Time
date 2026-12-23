@@ -63,10 +63,34 @@ public final class Net {
         @Override public Type<AcceptReturn> type() { return TYPE; }
     }
 
+    /** Lightning has hit the sea, or the ship. Clients draw the bolt and play its thunder, late by its distance. */
+    public record Strike(double x, double y, double z, boolean ship) implements CustomPacketPayload {
+        public static final Type<Strike> TYPE = id("strike");
+        public static final StreamCodec<ByteBuf, Strike> CODEC = StreamCodec.composite(ByteBufCodecs.DOUBLE, Strike::x, ByteBufCodecs.DOUBLE, Strike::y, ByteBufCodecs.DOUBLE, Strike::z, ByteBufCodecs.BOOL, Strike::ship, Strike::new);
+        @Override public Type<Strike> type() { return TYPE; }
+    }
+
+    /** A gust is on its way: it peaks about two seconds from now and is over after five. */
+    public record Gust(float strength, float dirX, float dirZ) implements CustomPacketPayload {
+        public static final Type<Gust> TYPE = id("gust");
+        public static final StreamCodec<ByteBuf, Gust> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Gust::strength, ByteBufCodecs.FLOAT, Gust::dirX, ByteBufCodecs.FLOAT, Gust::dirZ, Gust::new);
+        @Override public Type<Gust> type() { return TYPE; }
+    }
+
+    /** The same gust, for someone standing free on the ship's deck: it leans on them. Not sent for gusts that are only for show. */
+    public record Lean(float strength, float dirX, float dirZ) implements CustomPacketPayload {
+        public static final Type<Lean> TYPE = id("lean");
+        public static final StreamCodec<ByteBuf, Lean> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Lean::strength, ByteBufCodecs.FLOAT, Lean::dirX, ByteBufCodecs.FLOAT, Lean::dirZ, Lean::new);
+        @Override public Type<Lean> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent e) {
-        PayloadRegistrar r = e.registrar("2");
+        PayloadRegistrar r = e.registrar("3");
         r.playToClient(Sea.TYPE, Sea.CODEC, (p, c) -> com.raftime.endlessocean.client.ClientState.receive(p));
         r.playToClient(StationState.TYPE, StationState.CODEC, (p, c) -> com.raftime.endlessocean.client.ClientState.receive(p));
+        r.playToClient(Strike.TYPE, Strike.CODEC, (p, c) -> com.raftime.endlessocean.client.StormSky.strike(p));
+        r.playToClient(Gust.TYPE, Gust.CODEC, (p, c) -> com.raftime.endlessocean.client.StormSky.gust(p));
+        r.playToClient(Lean.TYPE, Lean.CODEC, (p, c) -> com.raftime.endlessocean.ship.DeckWash.gust(p.strength(), p.dirX(), p.dirZ(), c.player().level().getGameTime()));
         r.playToServer(Input.TYPE, Input.CODEC, Net::input);
         r.playToServer(AcceptReturn.TYPE, AcceptReturn.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer s) Adventure.acceptRescue(s); });
     }
@@ -80,6 +104,8 @@ public final class Net {
     }
 
     public static void sendStation(ServerPlayer p, BlockPos pos, boolean on) { PacketDistributor.sendToAllPlayers(new StationState(p.getUUID(), pos, on)); }
+
+    public static void sendAll(ServerLevel l, CustomPacketPayload p) { for (ServerPlayer s : l.players()) PacketDistributor.sendToPlayer(s, p); }
 
     private static Sea sea(ServerLevel l, AdventureData d) {
         return new Sea(true, Ocean.of(l).state.copy(), d.started ? d.shipId : null, d.corePos, (float) d.rudder, d.anchorProgress, d.anchorDown, (float) d.speed);

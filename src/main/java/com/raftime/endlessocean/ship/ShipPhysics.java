@@ -2,7 +2,7 @@ package com.raftime.endlessocean.ship;
 
 import com.raftime.endlessocean.EOConfig;
 import com.raftime.endlessocean.block.RaftCoreBlock;
-import com.raftime.endlessocean.ocean.Ocean;
+import com.raftime.endlessocean.ocean.*;
 import com.raftime.endlessocean.session.AdventureData;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
@@ -34,11 +34,14 @@ public final class ShipPhysics {
     private static final double GRAVITY = 11.0;
 
     /** Per-vessel values that only matter while it is loaded. */
-    private static final class Body { Vector3d commanded; double slipX, slipZ, sink, pinned; int impactCooldown; long lastTick; }
+    private static final class Body { Vector3d commanded; double slipX, slipZ, sink, pinned, vy; final Vector3d spin = new Vector3d(); int impactCooldown; long lastTick; }
     private static final Map<UUID, Body> BODIES = new HashMap<>();
 
     private ShipPhysics() {}
-    public static void clear() { BODIES.clear(); }
+    public static void clear() { BODIES.clear(); com.raftime.endlessocean.session.StormDanger.clear(); }
+
+    /** A gust leans on a vessel: a sideways slip in blocks per second that fades over a couple of seconds. */
+    public static void shove(UUID id, double x, double z) { Body b = BODIES.computeIfAbsent(id, k -> new Body()); b.slipX = clamp(b.slipX + x, 2); b.slipZ = clamp(b.slipZ + z, 2); }
 
     public static void onPhysics(ForgeSablePrePhysicsTickEvent e) {
         ServerLevel level = e.getPhysicsSystem().getLevel();
@@ -81,17 +84,18 @@ public final class ShipPhysics {
         }
 
         Ocean o = Ocean.of(level);
-        double vx, vz, turn;
+        double vx, vz, turn, ease = Math.pow(0.45, e.getTimeStep());
+        b.slipX *= ease; b.slipZ *= ease;
         if (data.anchorDown && data.anchorProgress >= 1) {
             Vec3 w = Ships.toWorld(ship.logicalPose(), ref);
             vx = clamp((data.anchorX - w.x) * 2, 4); vz = clamp((data.anchorZ - w.z) * 2, 4);
             turn = clamp(wrap(data.anchorYaw - yaw) * 2, 1);
         } else {
-            vx = Math.sin(yaw) * data.speed + o.state.currentX;
-            vz = Math.cos(yaw) * data.speed + o.state.currentZ;
+            vx = Math.sin(yaw) * data.speed + o.state.currentX + b.slipX;
+            vz = Math.cos(yaw) * data.speed + o.state.currentZ + b.slipZ;
             turn = data.yawRate;
         }
-        drive(level, ship, h, b, ref, f, yaw, vx, vz, turn, Math.toRadians(9 + 7 * o.state.storm), e.getTimeStep(), 0);
+        drive(level, ship, h, b, ref, f, yaw, vx, vz, turn, Math.toRadians(9 + (data.bossStorm ? 7 : 13) * o.state.storm), e.getTimeStep(), 0);
     }
 
     private static void stepDerelict(ServerLevel level, AdventureData data, ServerSubLevel d, ServerSubLevel ship, ForgeSablePrePhysicsTickEvent e) {
@@ -184,14 +188,24 @@ public final class ShipPhysics {
         double targetY = mean - sx * mx - sz * mz;
         double slope = Math.sqrt(sx * sx + sz * sz), limit = Math.tan(maxTilt);
         if (slope > limit) { sx *= limit / slope; sz *= limit / slope; targetY = mean - sx * mx - sz * mz; }
+        // a deep trough over shallow ground must not set the keel down on the bed
+        if (targetY < WaveModel.SEA_SURFACE - 3) targetY = Math.max(targetY, Math.min(WaveModel.SEA_SURFACE - 3, 63 - depth(level, w) + ref.y - bb.minY() + 0.6));
         Vector3d normal = new Vector3d(-sx, 1, -sz).normalize();
         Quaterniond want = new Quaterniond().rotateY(theta).mul(new Quaterniond().rotationTo(new Vector3d(0, 1, 0), normal));
         Quaterniond err = want.mul(new Quaterniond(pose.orientation()).conjugate(), new Quaterniond()).normalize();
         if (err.w < 0) err.set(-err.x, -err.y, -err.z, -err.w);
         double half = Math.acos(Math.min(1, err.w)), sinHalf = Math.sin(half);
-        Vector3d spin = sinHalf < 1e-6 ? new Vector3d() : new Vector3d(err.x, err.y, err.z).mul(2 * half / sinHalf * 4.0);
+        // No part of the deck may drop away faster than people fall (32 blocks/s2), or a steep crest throws them off.
+        // So heave and tilt both gather speed gradually, and tilt slows down in time instead of overshooting.
+        double gain = Math.max(0.5, 10 / Math.hypot(Math.max(-x0, x1), Math.max(-z0, z1))), rate = Math.min(8 * half, 0.8 * Math.sqrt(4 * gain * half));
+        Vector3d tip = sinHalf < 1e-6 ? new Vector3d() : new Vector3d(err.x, err.y, err.z).mul(rate / sinHalf);
+        tip.sub(body.spin); double step = tip.length(), most = gain * dt; if (step > most) tip.mul(most / step);
+        body.spin.add(tip); if (!Double.isFinite(body.spin.lengthSquared())) body.spin.zero();
+        Vector3d spin = new Vector3d(body.spin);
         spin.y += turn;
-        double vy = clamp((targetY - sink - w.y) * 5.0, 14);
+        double vy = Math.max(body.vy - 20 * dt, Math.min(body.vy + 45 * dt, clamp((targetY - sink - w.y) * 5.0, 14)));
+        if (!Double.isFinite(vy)) vy = 0;
+        body.vy = vy;
         Vector3d v = new Vector3d(vx, vy, vz);
         Vector3d arm = new Vector3d(pose.position()).sub(w.x, w.y, w.z);
         v.add(spin.cross(arm, new Vector3d()));

@@ -1,0 +1,422 @@
+{
+ "sea_calm": {
+  "loop": true,
+  "seconds": 24,
+  "channels": 2,
+  "level": -24,
+  "takes": 1,
+  "owner": "ocean",
+  "use": "open deck, quiet sea: slow broad swell, soft lapping, a lot of air and stillness",
+  "q": 4
+ },
+ "sea_rough": {
+  "loop": true,
+  "seconds": 24,
+  "channels": 2,
+  "level": -21,
+  "takes": 1,
+  "owner": "ocean",
+  "use": "open deck, 1.5 to 4 block waves: crests turning over left and right, deeper body",
+  "q": 4
+ },
+ "sea_storm": {
+  "loop": true,
+  "seconds": 24,
+  "channels": 2,
+  "level": -18,
+  "takes": 1,
+  "owner": "ocean",
+  "use": "open deck, 5 to 12 block waves: huge slow roar, tons of water, breaking far and near",
+  "q": 4
+ },
+ "sea_inside": {
+  "loop": true,
+  "seconds": 24,
+  "channels": 2,
+  "level": -24,
+  "takes": 1,
+  "owner": "ocean",
+  "use": "heard through wooden walls: dark low rumble, muted gurgle and slap of water on planks; nothing above 900 Hz",
+  "q": 4
+ },
+ "shore_surf": {
+  "loop": true,
+  "seconds": 24,
+  "channels": 1,
+  "level": -21,
+  "takes": 1,
+  "owner": "ocean",
+  "use": "placed at the nearest beach: waves arriving, breaking, hissing back over sand, 6 to 9 s apart and never even",
+  "q": 4
+ },
+ "hull_wash": {
+  "loop": true,
+  "seconds": 16,
+  "channels": 2,
+  "level": -23,
+  "takes": 1,
+  "owner": "ocean",
+  "use": "bow wave and wake of a wooden ship under way; volume follows speed",
+  "q": 4
+ },
+ "underwater": {
+  "loop": true,
+  "seconds": 24,
+  "channels": 2,
+  "level": -23,
+  "takes": 1,
+  "owner": "ocean",
+  "use": "head under water: dark pressure, slow movement, rare soft bubbles",
+  "q": 4
+ },
+ "wave_break": {
+  "loop": false,
+  "seconds": 3.5,
+  "channels": 1,
+  "level": -3,
+  "takes": 5,
+  "owner": "ocean",
+  "use": "a single crest breaking somewhere near the ship, placed around the player",
+  "subtitle": "Wave breaks"
+ },
+ "wave_slam": {
+  "loop": false,
+  "seconds": 3,
+  "channels": 1,
+  "level": -1,
+  "takes": 4,
+  "owner": "ocean",
+  "use": "tons of water hitting the hull side: deep thud, then crash, then spray raining down and running off the deck",
+  "subtitle": "Wave slams the hull"
+ },
+ "rogue_wave": {
+  "loop": false,
+  "seconds": 7,
+  "channels": 1,
+  "level": -1,
+  "takes": 1,
+  "owner": "ocean",
+  "use": "a wall of water approaching: rising sub roar and rushing, no tonal hum",
+  "subtitle": "Rogue wave roars"
+ },
+ "rain_light": {
+  "loop": true,
+  "seconds": 16,
+  "channels": 2,
+  "level": -27,
+  "takes": 1,
+  "owner": "storm",
+  "use": "rain falling on open sea, soft fine hiss with detail",
+  "q": 4
+ },
+ "rain_heavy": {
+  "loop": true,
+  "seconds": 20,
+  "channels": 2,
+  "level": -20,
+  "takes": 1,
+  "owner": "storm",
+  "use": "downpour on the sea: dense, wide, moving in sheets",
+  "q": 4
+ },
+ "rain_deck": {
+  "loop": true,
+  "seconds": 16,
+  "channels": 2,
+  "level": -24,
+  "takes": 1,
+  "owner": "storm",
+  "use": "close drops hitting planks and canvas around the listener: individual taps, irregular",
+  "q": 4
+ },
+ "rain_roof": {
+  "loop": true,
+  "seconds": 16,
+  "channels": 2,
+  "level": -24,
+  "takes": 1,
+  "owner": "storm",
+  "use": "inside: rain drumming on a wooden roof overhead, warm and muffled, some drips",
+  "q": 4
+ },
+ "wind_low": {
+  "loop": true,
+  "seconds": 24,
+  "channels": 2,
+  "level": -22,
+  "takes": 1,
+  "owner": "storm",
+  "use": "broad low wind over open water, breathing",
+  "q": 4
+ },
+ "wind_howl": {
+  "loop": true,
+  "seconds": 24,
+  "channels": 2,
+  "level": -24,
+  "takes": 1,
+  "owner": "storm",
+  "use": "storm wind in rigging: several unsteady airy whistles moving independently, never a steady tone",
+  "q": 4
+ },
+ "wind_inside": {
+  "loop": true,
+  "seconds": 24,
+  "channels": 2,
+  "level": -26,
+  "takes": 1,
+  "owner": "storm",
+  "use": "the same storm heard from inside a cabin: low moan and pressure",
+  "q": 4
+ },
+ "wind_gust": {
+  "loop": false,
+  "seconds": 5,
+  "channels": 1,
+  "level": -3,
+  "takes": 4,
+  "owner": "storm",
+  "use": "one gust arriving, peaking after about 2 s and passing; warns that open sails will strain",
+  "subtitle": "Gust of wind"
+ },
+ "thunder_near": {
+  "loop": false,
+  "seconds": 7,
+  "channels": 1,
+  "level": -0.5,
+  "takes": 3,
+  "owner": "storm",
+  "use": "strike within 80 blocks: tearing crack, body blow, long broken rumble",
+  "subtitle": "Thunder cracks"
+ },
+ "thunder_mid": {
+  "loop": false,
+  "seconds": 9,
+  "channels": 1,
+  "level": -2,
+  "takes": 3,
+  "owner": "storm",
+  "use": "80 to 250 blocks: soft edged clap that rolls on",
+  "subtitle": "Thunder rolls"
+ },
+ "thunder_far": {
+  "loop": false,
+  "seconds": 11,
+  "channels": 1,
+  "level": -5,
+  "takes": 4,
+  "owner": "storm",
+  "use": "beyond 250 blocks: low rolling, only below about 250 Hz",
+  "subtitle": "Distant thunder"
+ },
+ "lightning_charge": {
+  "loop": false,
+  "seconds": 2.6,
+  "channels": 1,
+  "level": -5,
+  "takes": 2,
+  "owner": "storm",
+  "use": "warning before a strike on the ship: static crackling that thickens and rises; ends just before the strike",
+  "subtitle": "Air crackles"
+ },
+ "sail": {
+  "loop": false,
+  "seconds": 1.8,
+  "channels": 1,
+  "level": -3,
+  "takes": 3,
+  "owner": "ship",
+  "use": "heavy canvas unfurling or gathering",
+  "subtitle": "Sail flaps"
+ },
+ "sail_tear": {
+  "loop": false,
+  "seconds": 1.6,
+  "channels": 1,
+  "level": -2,
+  "takes": 2,
+  "owner": "ship",
+  "use": "canvas ripping under strain",
+  "subtitle": "Sail tears"
+ },
+ "anchor_chain": {
+  "loop": false,
+  "seconds": 3.2,
+  "channels": 1,
+  "level": -4,
+  "takes": 2,
+  "owner": "ship",
+  "use": "iron chain running out through a hawse hole, links uneven",
+  "subtitle": "Anchor chain rattles"
+ },
+ "paddle": {
+  "loop": false,
+  "seconds": 1.2,
+  "channels": 1,
+  "level": -6,
+  "takes": 5,
+  "owner": "ship",
+  "use": "blade enters, pushes, drips",
+  "subtitle": "Paddle splashes"
+ },
+ "wheel": {
+  "loop": false,
+  "seconds": 0.8,
+  "channels": 1,
+  "level": -8,
+  "takes": 3,
+  "owner": "ship",
+  "use": "wooden wheel moving in its bearing: soft wooden knock and rub. NO creak or squeak",
+  "subtitle": "Ship wheel turns"
+ },
+ "cannon": {
+  "loop": false,
+  "seconds": 3.6,
+  "channels": 1,
+  "level": -0.5,
+  "takes": 3,
+  "owner": "ship",
+  "use": "black powder cannon on deck: crack, chest blow, echo rolling away over water",
+  "subtitle": "Cannon fires"
+ },
+ "harpoon": {
+  "loop": false,
+  "seconds": 1.6,
+  "channels": 1,
+  "level": -2,
+  "takes": 3,
+  "owner": "ship",
+  "use": "steel spear leaving a launcher with rope whipping after it",
+  "subtitle": "Harpoon launches"
+ },
+ "ballista": {
+  "loop": false,
+  "seconds": 1.4,
+  "channels": 1,
+  "level": -2,
+  "takes": 3,
+  "owner": "ship",
+  "use": "heavy bow: thick cord release and wooden shock",
+  "subtitle": "Ballista fires"
+ },
+ "reload": {
+  "loop": false,
+  "seconds": 1.1,
+  "channels": 1,
+  "level": -7,
+  "takes": 3,
+  "owner": "ship",
+  "use": "iron and wood mechanism seating with a firm end",
+  "subtitle": "Weapon reloads"
+ },
+ "crash": {
+  "loop": false,
+  "seconds": 2.2,
+  "channels": 1,
+  "level": -1.5,
+  "takes": 4,
+  "owner": "ship",
+  "use": "hull hit hard: timber cracking and splintering, low thump, bits falling",
+  "subtitle": "Hull cracks"
+ },
+ "hammer": {
+  "loop": false,
+  "seconds": 0.5,
+  "channels": 1,
+  "level": -6,
+  "takes": 5,
+  "owner": "ship",
+  "use": "iron hammer on a nail in oak, short woody body",
+  "subtitle": "Hammer strikes"
+ },
+ "hook_throw": {
+  "loop": false,
+  "seconds": 0.7,
+  "channels": 1,
+  "level": -7,
+  "takes": 3,
+  "owner": "ship",
+  "use": "iron hook and rope whirring away",
+  "subtitle": "Hook flies"
+ },
+ "hook_hit": {
+  "loop": false,
+  "seconds": 0.6,
+  "channels": 1,
+  "level": -5,
+  "takes": 4,
+  "owner": "ship",
+  "use": "hook biting into wood or a crate",
+  "subtitle": "Hook catches"
+ },
+ "reel": {
+  "loop": false,
+  "seconds": 0.45,
+  "channels": 1,
+  "level": -10,
+  "takes": 5,
+  "owner": "ship",
+  "use": "wet rope pulled hand over hand; plays often, so soft and unobtrusive",
+  "subtitle": "Rope reels in"
+ },
+ "net": {
+  "loop": false,
+  "seconds": 1.0,
+  "channels": 1,
+  "level": -6,
+  "takes": 3,
+  "owner": "ship",
+  "use": "wet net taking weight, water draining",
+  "subtitle": "Net catches something"
+ },
+ "boss_roar": {
+  "loop": false,
+  "seconds": 8,
+  "channels": 1,
+  "level": -0.5,
+  "takes": 3,
+  "owner": "creature",
+  "use": "the Leviathan above water, enormous: layered throat, chest and breath, long wet decay",
+  "subtitle": "Leviathan roars"
+ },
+ "boss_warning": {
+  "loop": false,
+  "seconds": 4,
+  "channels": 1,
+  "level": -3,
+  "takes": 3,
+  "owner": "creature",
+  "use": "it is about to attack from below: low swelling call through water, clearly different from the roar",
+  "subtitle": "Leviathan stirs"
+ },
+ "boss_call": {
+  "loop": false,
+  "seconds": 9,
+  "channels": 1,
+  "level": -6,
+  "takes": 4,
+  "owner": "creature",
+  "use": "far away in the deep during the fight: lonely, slow, dark; mostly under 600 Hz",
+  "subtitle": "Leviathan calls"
+ },
+ "boss_splash": {
+  "loop": false,
+  "seconds": 5,
+  "channels": 1,
+  "level": -1,
+  "takes": 3,
+  "owner": "creature",
+  "use": "a body the size of the ship leaving or entering the water",
+  "subtitle": "Leviathan breaches"
+ },
+ "boss_bite": {
+  "loop": false,
+  "seconds": 1.6,
+  "channels": 1,
+  "level": -2,
+  "takes": 3,
+  "owner": "creature",
+  "use": "jaws closing on ship or player: wet snap, bone, low thud",
+  "subtitle": "Leviathan bites"
+ }
+}

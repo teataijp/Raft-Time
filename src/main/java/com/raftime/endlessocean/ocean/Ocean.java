@@ -9,7 +9,7 @@ import net.minecraft.tags.FluidTags;
 /** Side-aware access to the live sea. One instance per side, so an integrated server and its client never share state. */
 public final class Ocean {
     private static final Ocean SERVER = new Ocean(), CLIENT = new Ocean();
-    public static final int CELL = 4, MAX_DEPTH = 7;
+    public static final int CELL = 4, MAX_DEPTH = 10;
 
     public volatile boolean active;
     public volatile WaveState state = new WaveState();
@@ -40,6 +40,7 @@ public final class Ocean {
         return (a + (b - a) * fx) * (1 - fz) + (c + (d - c) * fx) * fz;
     }
 
+    /** Open water is always at least MAX_DEPTH deep, and storm troughs reach 8.6 blocks down, so the sea never drops below its bed near a shore. */
     public double cell(Level level, int cx, int cz) {
         long key = ((long) cx << 32) ^ (cz & 0xffffffffL);
         long now = level.getGameTime();

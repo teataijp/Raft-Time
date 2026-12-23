@@ -13,7 +13,10 @@ public final class EOConfig {
     public static final ModConfigSpec.DoubleValue IMPACT_SPEED;
     // weather
     public static final ModConfigSpec.IntValue STORM_MIN, STORM_MAX, PEAK_MIN, PEAK_MAX, STORM_RAMP;
-    public static final ModConfigSpec.DoubleValue CALM_MIN, CALM_MAX, STORM_WAVE_MIN, STORM_WAVE_MAX, ROGUE_CHANCE, ROGUE_MIN, ROGUE_MAX;
+    public static final ModConfigSpec.DoubleValue CALM_MIN, CALM_MAX, STORM_SEA_MIN, STORM_SEA_MAX, BOSS_SEA, ROGUE_CHANCE, ROGUE_MIN, ROGUE_MAX;
+    // storm danger
+    public static final ModConfigSpec.DoubleValue STORM_DAMAGE, SLAM_DAMAGE, SAIL_TEAR, BOLT_HEARTS, BOLT_HULL;
+    public static final ModConfigSpec.IntValue SLAM_MIN, SLAM_MAX, GUST_MIN, GUST_MAX, BOLT_MIN, BOLT_MAX, ROD_RADIUS;
     // rescue
     public static final ModConfigSpec.IntValue RESCUE_SECONDS; public static final ModConfigSpec.DoubleValue RESCUE_DISTANCE;
     // gathering
@@ -51,8 +54,19 @@ public final class EOConfig {
         PEAK_MIN = b.defineInRange("peakMinSeconds", 120, 5, 3600); PEAK_MAX = b.defineInRange("peakMaxSeconds", 240, 5, 3600);
         STORM_RAMP = b.defineInRange("rampSeconds", 60, 1, 600);
         CALM_MIN = b.defineInRange("calmWaveMin", 0.1, 0, 5); CALM_MAX = b.defineInRange("calmWaveMax", 0.6, 0, 5);
-        STORM_WAVE_MIN = b.defineInRange("stormWaveMin", 3.0, 0, 15); STORM_WAVE_MAX = b.defineInRange("stormWaveMax", 6.0, 0, 15);
-        ROGUE_CHANCE = b.comment("Chance of one rogue wave in each natural storm, 0 to 1. rogueMin and rogueMax are its height in blocks").defineInRange("rogueChance", 0.3, 0, 1); ROGUE_MIN = b.defineInRange("rogueMin", 8.0, 1, 30); ROGUE_MAX = b.defineInRange("rogueMax", 12.0, 1, 30);
+        STORM_SEA_MIN = b.comment("Height of the waves at the worst of a natural storm, in blocks. Each storm picks a value between the two").defineInRange("stormSeaMin", 6.0, 0, 15); STORM_SEA_MAX = b.defineInRange("stormSeaMax", 11.0, 0, 15);
+        BOSS_SEA = b.comment("Height of the waves during the Leviathan fight, in blocks").defineInRange("bossSea", 5.0, 0, 8);
+        ROGUE_CHANCE = b.comment("Chance of one rogue wave in each natural storm, 0 to 1. rogueSeaMin and rogueSeaMax are its height in blocks").defineInRange("rogueChance", 0.3, 0, 1); ROGUE_MIN = b.defineInRange("rogueSeaMin", 14.0, 1, 25); ROGUE_MAX = b.defineInRange("rogueSeaMax", 20.0, 1, 25);
+        b.pop().push("stormDanger");
+        STORM_DAMAGE = b.comment("Multiplies all damage storms do to ships, sails and players. 0 turns it off and leaves the weather itself unchanged").defineInRange("stormDamage", 1.0, 0, 5);
+        SLAM_DAMAGE = b.comment("Damage in the middle of an ordinary wave slam that hits the side squarely. A rogue wave does about three times as much").defineInRange("waveSlamDamage", 20.0, 0, 200);
+        SLAM_MIN = b.comment("Shortest and longest pause between two wave slams").defineInRange("waveSlamMinSeconds", 6, 1, 120); SLAM_MAX = b.defineInRange("waveSlamMaxSeconds", 10, 1, 120);
+        GUST_MIN = b.comment("Shortest and longest time between gusts at the height of a storm").defineInRange("gustMinSeconds", 18, 6, 600); GUST_MAX = b.defineInRange("gustMaxSeconds", 40, 6, 600);
+        SAIL_TEAR = b.comment("Chance that a full gust tears a sail left open, 0 to 1").defineInRange("sailTearChance", 0.35, 0, 1);
+        BOLT_MIN = b.comment("Shortest and longest time between lightning strikes aimed at the ship at the height of a storm").defineInRange("lightningMinSeconds", 60, 10, 3600); BOLT_MAX = b.defineInRange("lightningMaxSeconds", 100, 10, 3600);
+        BOLT_HEARTS = b.comment("Hearts lost by a player standing right where lightning strikes the ship. Falls to nothing four blocks away").defineInRange("lightningHearts", 5.0, 0, 20);
+        BOLT_HULL = b.comment("Damage to the block lightning strikes on the ship").defineInRange("lightningHullDamage", 40.0, 0, 500);
+        ROD_RADIUS = b.comment("How far across the ship a lightning rod draws strikes to itself, in blocks").defineInRange("lightningRodRadius", 24, 0, 128);
         b.pop().push("rescue");
         RESCUE_SECONDS = b.defineInRange("strandedSeconds", 60, 1, 3600); RESCUE_DISTANCE = b.defineInRange("strandedDistance", 50.0, 1, 1000);
         b.pop().push("gathering");

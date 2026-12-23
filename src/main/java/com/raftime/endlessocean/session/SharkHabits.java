@@ -10,7 +10,10 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 
-/** Replaces the Blue Shark's hunting with curiosity: circle a swimmer, then leave, or bite once and swim on. */
+/**
+ * Replaces the Blue Shark's hunting. It finds swimmers from far off, circles them briefly, then charges, pulls away and comes
+ * back for more. The circling is the warning; getting aboard, or hurting it badly, is the way out. Wounded prey excites it.
+ */
 public final class SharkHabits {
     public static final double SIZE = 2;
     private SharkHabits() {}
@@ -24,41 +27,49 @@ public final class SharkHabits {
     }
 
     public static final class Investigate extends Goal {
-        private final PathfinderMob mob; private ServerPlayer prey; private int state, time, circle, rest; private double angle, dir = 1; private float healthThen;
-        public Investigate(PathfinderMob m) { mob = m; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.TARGET)); rest = 100 + m.getRandom().nextInt(300); }
+        private static final int CIRCLE = 0, CHARGE = 1, RETREAT = 2, DONE = 3;
+        private static final double SIGHT = 48;
+        private final PathfinderMob mob; private ServerPlayer prey; private int state, time, phase, bites, rest; private double angle, dir = 1; private boolean spooked;
+        public Investigate(PathfinderMob m) { mob = m; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.TARGET)); rest = 20 + m.getRandom().nextInt(60); }
         private static boolean swimming(ServerPlayer p) { return p.isAlive() && !p.isCreative() && !p.isSpectator() && p.isInWater() && Ships.under(p) == null; }
+        private static boolean bleeding(ServerPlayer p) { return p.getHealth() < p.getMaxHealth() * 0.6f; }
 
         @Override public boolean canUse() {
             if (--rest > 0 || !mob.isInWater()) return false;
-            rest = 40;
+            rest = 15;
             // the nearest swimmer, even with crewmates standing closer on deck
-            Player p = mob.level().getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), 26, e -> e instanceof ServerPlayer s && swimming(s));
-            if (!(p instanceof ServerPlayer sp) || mob.getRandom().nextInt(3) != 0) return false;
+            Player p = mob.level().getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), SIGHT, e -> e instanceof ServerPlayer s && swimming(s));
+            if (!(p instanceof ServerPlayer sp)) return false;
             prey = sp; return true;
         }
-        @Override public void start() { state = 0; time = 0; circle = 60 + mob.getRandom().nextInt(101); angle = Math.atan2(mob.getZ() - prey.getZ(), mob.getX() - prey.getX()); dir = mob.getRandom().nextBoolean() ? 1 : -1; healthThen = mob.getHealth(); }
-        @Override public boolean canContinueToUse() { return state < 3 && prey != null && time < 400; }
-        @Override public void stop() { prey = null; mob.setTarget(null); rest = 300 + mob.getRandom().nextInt(500); }
+        @Override public void start() { bites = 0; spooked = false; dir = mob.getRandom().nextBoolean() ? 1 : -1; circle(); }
+        @Override public boolean canContinueToUse() { return state != DONE && prey != null; }
+        @Override public void stop() { prey = null; mob.setTarget(null); rest = spooked ? 500 : 60 + mob.getRandom().nextInt(100); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
+
+        private void circle() { state = CIRCLE; time = 0; phase = (bleeding(prey) ? 15 : 35) + mob.getRandom().nextInt(35); angle = Math.atan2(mob.getZ() - prey.getZ(), mob.getX() - prey.getX()); }
 
         @Override public void tick() {
             time++;
-            boolean hurt = mob.getHealth() < healthThen;
-            if (state < 2 && (hurt || !swimming(prey))) { leave(); }
+            if (mob.getHealth() < mob.getMaxHealth() * 0.4f) spooked = true;
+            if (state != RETREAT && (spooked || !swimming(prey) || mob.distanceTo(prey) > SIGHT * 1.4)) { bites = 9; leave(); }
             Vec3 c = prey.position();
-            if (state == 0) {
-                angle += dir * 0.055;
-                steer(c.add(Math.cos(angle) * 9, 0.2, Math.sin(angle) * 9), 0.2);
-                if (time > circle) { if (mob.getRandom().nextFloat() < 0.5f) state = 1; else leave(); }
-            } else if (state == 1) {
-                steer(c.add(0, 0.6, 0), 0.42);
-                if (mob.getBoundingBox().inflate(0.4).intersects(prey.getBoundingBox())) { prey.hurt(mob.damageSources().mobAttack(mob), 4f); mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND); leave(); }
-            } else if (state == 2) {
+            if (state == CIRCLE) {
+                angle += dir * 0.075;
+                boolean near = mob.distanceToSqr(prey) < 14 * 14;
+                if (!near) time = Math.min(time, phase - 1); // still on its way: always circle in sight before the first charge
+                steer(c.add(Math.cos(angle) * 7, 0.2, Math.sin(angle) * 7), near ? 0.26 : 0.45);
+                if (time > phase) { state = CHARGE; time = 0; }
+            } else if (state == CHARGE) {
+                steer(c.add(0, 0.6, 0), 0.52);
+                if (mob.getBoundingBox().inflate(0.4).intersects(prey.getBoundingBox())) { prey.hurt(mob.damageSources().mobAttack(mob), 6f); mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND); bites++; leave(); }
+                else if (time > 120) leave();
+            } else if (state == RETREAT) {
                 mob.setDeltaMovement(mob.getDeltaMovement().scale(0.9).add(mob.getDeltaMovement().normalize().scale(0.045)));
-                if (time > circle + 100) state = 3;
+                if (time > (bites >= 4 ? 100 : 25)) { if (bites < 4 && swimming(prey)) circle(); else state = DONE; }
             }
         }
-        private void leave() { state = 2; circle = time; Vec3 a = mob.position().subtract(prey.position()).multiply(1, 0, 1).normalize(); if (state == 2 && mob.distanceTo(prey) > 4) mob.setDeltaMovement(a.scale(0.35)); }
+        private void leave() { state = RETREAT; time = 0; Vec3 a = mob.position().subtract(prey.position()).multiply(1, 0, 1).normalize(); if (mob.distanceTo(prey) > 4) mob.setDeltaMovement(a.scale(0.35)); }
         private void steer(Vec3 to, double speed) {
             Vec3 d = to.subtract(mob.position());
             if (d.lengthSqr() < 0.01) return;

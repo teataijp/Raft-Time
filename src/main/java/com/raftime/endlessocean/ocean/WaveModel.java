@@ -15,7 +15,7 @@ public final class WaveModel {
     private static final double[] CALM_WEIGHT = {0.10, 0.16, 0.22, 0.24, 0.17, 0.11};
     private static final double[] STORM_WEIGHT = {0.36, 0.30, 0.18, 0.10, 0.04, 0.02};
     public static final double[] KX = new double[COUNT], KZ = new double[COUNT], OMEGA = new double[COUNT];
-    public static final double ROGUE_SPEED = 15.0, ROGUE_LENGTH = 11.0, ROGUE_WIDTH = 130.0, ROGUE_TRAVEL = 560.0;
+    public static final double ROGUE_SPEED = 11.0, ROGUE_LENGTH = 11.0, ROGUE_WIDTH = 130.0, ROGUE_TRAVEL = 560.0;
 
     static {
         for (int i = 0; i < COUNT; i++) {

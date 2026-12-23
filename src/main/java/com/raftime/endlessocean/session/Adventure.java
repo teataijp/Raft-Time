@@ -67,7 +67,7 @@ public final class Adventure {
         Ocean.get(false).active = true;
         AdventureData d = AdventureData.get(e.getServer());
         if (!d.started) stage(l, true);
-        else { Ocean.get(false).state.storm = Weather.target(d); if (d.stormStart >= 0 || d.bossStorm) Ocean.get(false).state.waveHeight = d.stormHeight * Weather.target(d); }
+        else { Ocean.get(false).state.storm = Weather.target(d); if (d.stormStart >= 0 || d.bossStorm) Ocean.get(false).state.waveHeight = (d.bossStorm ? EOConfig.BOSS_SEA.get() : d.stormHeight) * Weather.target(d); }
     }
 
     private static void resetStatics() {

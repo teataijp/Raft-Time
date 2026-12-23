@@ -56,8 +56,8 @@ void main() {
     vec3 floorCol = texture(SceneColor, ruv).rgb;
     vec3 deep = mix(vec3(0.015, 0.15, 0.24), vec3(0.05, 0.14, 0.18), Storm) * (0.16 + 0.95 * day);
     vec3 shallow = vec3(0.08, 0.42, 0.45) * (0.15 + 0.85 * day);
-    vec3 absorb = exp(-thick * vec3(0.20, 0.085, 0.065) * (1.0 + Storm * 0.6));
-    vec3 body = floorCol * absorb + mix(shallow, deep, clamp(thick / 14.0, 0.0, 1.0)) * (1.0 - absorb);
+    vec3 absorb = exp(-thick * vec3(0.15, 0.063, 0.048) * (1.0 + Storm * 0.8));
+    vec3 body = floorCol * absorb + mix(shallow, deep, clamp(thick / 18.0, 0.0, 1.0)) * (1.0 - absorb);
     body += vec3(0.02, 0.16, 0.14) * day * clamp(vHeight * 0.35, 0.0, 1.0) * pow(1.0 - abs(view.y), 2.0);
 
     vec3 r = reflect(view, n); r.y = abs(r.y);

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import com.raftime.endlessocean.*;
 import com.raftime.endlessocean.block.*;
+import com.raftime.endlessocean.client.sound.*;
 import com.raftime.endlessocean.item.PaddleItem;
 import com.raftime.endlessocean.net.Net;
 import com.raftime.endlessocean.ocean.*;
@@ -18,7 +19,6 @@ import net.minecraft.client.resources.sounds.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.*;
 import net.minecraft.util.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.*;
@@ -29,7 +29,7 @@ import net.neoforged.bus.api.*;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.*;
 import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
+import net.neoforged.neoforge.client.event.sound.*;
 import net.neoforged.neoforge.client.extensions.common.*;
 import net.neoforged.neoforge.client.gui.*;
 import net.neoforged.neoforge.common.NeoForge;
@@ -37,12 +37,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.*;
-import java.util.function.DoubleSupplier;
 
 @Mod(value = EndlessOcean.ID, dist = Dist.CLIENT)
 public final class ClientEvents {
     public static final KeyMapping RETURN = new KeyMapping("key.endlessocean.return", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.endlessocean");
-    private static final Loop[] LOOPS = new Loop[3];
     private static double worldFov = 70, handFov = 70;
 
     public ClientEvents(IEventBus bus, ModContainer mod) {
@@ -50,10 +48,11 @@ public final class ClientEvents {
         bus.addListener((RegisterKeyMappingsEvent e) -> e.register(RETURN));
         bus.addListener((ModelEvent.RegisterAdditional e) -> { for (String s : Parts.ALL) e.register(Parts.id(s)); });
         bus.addListener(ClientEvents::setup); bus.addListener(ClientEvents::shaders); bus.addListener(ClientEvents::renderers); bus.addListener(ClientEvents::extensions);
-        NeoForge.EVENT_BUS.addListener(OceanRenderer::render);
+        NeoForge.EVENT_BUS.addListener(OceanRenderer::render); NeoForge.EVENT_BUS.addListener(StormSky::render); NeoForge.EVENT_BUS.addListener(StormSky::dazzle);
+        NeoForge.EVENT_BUS.addListener(Muffle::started); bus.addListener((SoundEngineLoadEvent e) -> Muffle.engineLoaded());
         NeoForge.EVENT_BUS.addListener(ClientEvents::wash); NeoForge.EVENT_BUS.addListener(ClientEvents::tick); NeoForge.EVENT_BUS.addListener(ClientEvents::move); NeoForge.EVENT_BUS.addListener(ClientEvents::click); NeoForge.EVENT_BUS.addListener(ClientEvents::camera);
         NeoForge.EVENT_BUS.addListener(ClientEvents::hands); NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ClientEvents::fov); NeoForge.EVENT_BUS.addListener(ClientEvents::sound); NeoForge.EVENT_BUS.addListener(ClientEvents::sky);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { ClientState.reset(); Arrays.fill(LOOPS, null); com.raftime.endlessocean.entity.HookEntity.clearCast(); });
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { ClientState.reset(); Soundscape.reset(); com.raftime.endlessocean.entity.HookEntity.clearCast(); });
         if (System.getProperty("endlessocean.clienttest") != null) NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::tick);
     }
 
@@ -135,9 +134,10 @@ public final class ClientEvents {
     private static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
         while (RETURN.consumeClick()) if (mc.player != null) PacketDistributor.sendToServer(new Net.AcceptReturn());
+        Soundscape.tick(mc); StormSky.tick(mc);
         if (mc.level == null) return;
         if (mc.level.getGameTime() % 20 == 0) OceanRenderer.refreshEnabled();
-        ClientState.tick(); sails(mc); ambience(mc); wake(mc);
+        ClientState.tick(); sails(mc); wake(mc);
     }
 
     private static void sails(Minecraft mc) {
@@ -169,6 +169,7 @@ public final class ClientEvents {
     private static void sky(ViewportEvent.ComputeFogColor e) {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || !Ocean.get(true).appliesTo(mc.level)) return;
         float s = (float) Ocean.get(true).state.storm * 0.3f; e.setRed(e.getRed() * (1 - s)); e.setGreen(e.getGreen() * (1 - s)); e.setBlue(e.getBlue() * (1 - s * 0.85f));
+        StormSky.fog(e);
     }
 
     private static void wake(Minecraft mc) {
@@ -182,35 +183,20 @@ public final class ClientEvents {
 
     // ------------------------------------------------------------ sound
 
-    private static double volume(String p) {
-        if (p.startsWith("boss")) return EOConfig.V_BOSS.get(); if (p.startsWith("hook") || p.equals("reel") || p.equals("net")) return EOConfig.V_HOOK.get();
-        return switch (p) { case "ocean_ambience" -> EOConfig.V_OCEAN.get(); case "waves", "rogue_wave" -> EOConfig.V_WAVES.get(); case "storm" -> EOConfig.V_STORM.get(); case "crash" -> EOConfig.V_CREAK.get();
-            case "cannon", "harpoon", "ballista", "reload" -> EOConfig.V_WEAPON.get(); default -> EOConfig.V_SAIL.get(); };
-    }
+    private static final Set<String> VANILLA_RAIN = Set.of("weather.rain", "weather.rain.above"), VANILLA_BOLT = Set.of("entity.lightning_bolt.thunder", "entity.lightning_bolt.impact");
     private static void sound(PlaySoundEvent e) {
-        if (!(e.getSound() instanceof AbstractSoundInstance a) || a instanceof Loop) return; ResourceLocation l = a.getLocation();
-        if (l.getNamespace().equals(EndlessOcean.ID)) a.volume *= (float) volume(l.getPath()); else if (l.getNamespace().equals("cataclysm") && l.getPath().contains("leviathan")) a.volume *= EOConfig.V_BOSS.get().floatValue();
-    }
-
-    private static void ambience(Minecraft mc) {
-        // counted here, because a sound the engine refused (muted, no free channel) never ticks itself
-        for (int i = 0; i < LOOPS.length; i++) if (LOOPS[i] != null && (LOOPS[i].isStopped() || ++LOOPS[i].age > 40 && !mc.getSoundManager().isActive(LOOPS[i]))) LOOPS[i] = null;
-        if (!Ocean.get(true).appliesTo(mc.level) || mc.player == null || LOOPS[0] != null && LOOPS[1] != null && LOOPS[2] != null) return;
-        WaveSounds(mc);
-    }
-    private static void WaveSounds(Minecraft mc) {
-        Ocean o = Ocean.get(true);
-        DoubleSupplier near = () -> Mth.clamp(1.1 - Math.abs(mc.player.getY() - 63) / 45, 0, 1) * (mc.player.isUnderWater() ? 0.25 : 1);
-        loop(mc, 0, new Loop(Reg.SOUND_OCEAN.get(), () -> 0.35 * near.getAsDouble() * EOConfig.V_OCEAN.get()));
-        loop(mc, 1, new Loop(Reg.SOUND_WAVES.get(), () -> Mth.clamp(0.12 + o.state.waveHeight * 0.16, 0, 0.9) * near.getAsDouble() * EOConfig.V_WAVES.get()));
-        loop(mc, 2, new Loop(Reg.SOUND_STORM.get(), () -> o.state.storm * 0.85 * EOConfig.V_STORM.get()));
-    }
-    private static void loop(Minecraft mc, int i, Loop l) { if (LOOPS[i] == null) { LOOPS[i] = l; mc.getSoundManager().play(l); } }
-
-    private static final class Loop extends AbstractTickableSoundInstance {
-        private final DoubleSupplier vol; int age;
-        Loop(SoundEvent s, DoubleSupplier v) { super(s, SoundSource.AMBIENT, SoundInstance.createUnseededRandom()); vol = v; looping = true; delay = 0; relative = true; attenuation = Attenuation.NONE; volume = 0.001f; }
-        @Override public boolean canStartSilent() { return true; }
-        @Override public void tick() { var mc = Minecraft.getInstance(); if (mc.player == null || mc.level == null || !Ocean.get(true).appliesTo(mc.level)) { stop(); return; } volume += ((float) vol.getAsDouble() - volume) * 0.05f; }
+        SoundInstance s = e.getSound();
+        // Sable wraps a sound that starts at a block of a ship, so that it travels along
+        if (!((s instanceof dev.ryanhcode.sable.sound.MovingSoundInstanceDelegate d ? d.instance : s) instanceof AbstractSoundInstance a) || a instanceof Soundscape.Loop) return;
+        ResourceLocation l = a.getLocation(); String p = l.getPath();
+        if (l.getNamespace().equals("minecraft")) {
+            // this sea has its own rain, thunder and underwater bed
+            var level = Minecraft.getInstance().level; if (level == null || !Ocean.get(true).appliesTo(level)) return;
+            if (VANILLA_RAIN.contains(p) || p.equals("ambient.underwater.loop")) e.setSound(null);
+            else if (VANILLA_BOLT.contains(p)) { e.setSound(null); if (p.endsWith("thunder")) StormSky.vanillaThunder(s.getX(), s.getY(), s.getZ()); }
+            return;
+        }
+        if (l.getNamespace().equals(EndlessOcean.ID)) a.volume *= (float) Soundscape.slider(p); else if (l.getNamespace().equals("cataclysm") && p.contains("leviathan")) a.volume *= EOConfig.V_BOSS.get().floatValue();
+        Muffle.prepare(s);
     }
 }
