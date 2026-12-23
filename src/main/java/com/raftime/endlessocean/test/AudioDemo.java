@@ -90,7 +90,7 @@ public final class AudioDemo {
     /** The nearest larger island: a spot on its beach and one as far from the sea as it offers. */
     private static void island() {
         OceanLayout y = ((OceanChunkGenerator) l.getChunkSource().getGenerator()).layout();
-        var i = y.islandsNear(0, 0, 2600).stream().min(Comparator.comparingDouble(q -> Math.hypot(q.x(), q.z()))).orElseThrow();
+        var i = y.islandsNear(0, 0, 4000).stream().filter(q -> q.radius() > 60 && !q.biome().toString().contains("VOLCAN")).min(Comparator.comparingDouble(q -> Math.hypot(q.x(), q.z()))).orElseThrow();
         int best = 0; inland = beach = null;
         for (int[] v : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
             int r = 0; while (r < 300) { r += 3; l.getChunk((i.x() + v[0] * r) >> 4, (i.z() + v[1] * r) >> 4); if (l.getHeight(Heightmap.Types.OCEAN_FLOOR, i.x() + v[0] * r, i.z() + v[1] * r) < 62) break; }

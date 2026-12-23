@@ -25,16 +25,16 @@ public final class Soundscape {
     private Soundscape() {}
     private static final List<Layer> LAYERS = new ArrayList<>();
     private static final Layer
-            CALM = new Layer("sea_calm", Reg.SOUND_SEA_CALM, SoundSource.AMBIENT, 0.06f, 0.05f), ROUGH = new Layer("sea_rough", Reg.SOUND_SEA_ROUGH, SoundSource.AMBIENT, 0.06f, 0.05f),
-            HEAVY = new Layer("sea_storm", Reg.SOUND_SEA_STORM, SoundSource.AMBIENT, 0.06f, 0.05f), INSIDE = new Layer("sea_inside", Reg.SOUND_SEA_INSIDE, SoundSource.AMBIENT, 0.10f, 0.07f),
-            SURF = new Layer("shore_surf", Reg.SOUND_SURF, SoundSource.AMBIENT, 0.05f, 0.05f), HULL = new Layer("hull_wash", Reg.SOUND_HULL, SoundSource.AMBIENT, 0.05f, 0.04f),
+            CALM = new Layer("sea_calm", Reg.SOUND_SEA_CALM, SoundSource.AMBIENT, 0.12f, 0.12f), ROUGH = new Layer("sea_rough", Reg.SOUND_SEA_ROUGH, SoundSource.AMBIENT, 0.12f, 0.12f),
+            HEAVY = new Layer("sea_storm", Reg.SOUND_SEA_STORM, SoundSource.AMBIENT, 0.12f, 0.12f), INSIDE = new Layer("sea_inside", Reg.SOUND_SEA_INSIDE, SoundSource.AMBIENT, 0.12f, 0.12f),
+            SURF = new Layer("shore_surf", Reg.SOUND_SURF, SoundSource.AMBIENT, 0.08f, 0.10f), HULL = new Layer("hull_wash", Reg.SOUND_HULL, SoundSource.AMBIENT, 0.08f, 0.12f),
             UNDER = new Layer("underwater", Reg.SOUND_UNDERWATER, SoundSource.AMBIENT, 0.25f, 0.15f),
-            RAIN_LIGHT = new Layer("rain_light", Reg.SOUND_RAIN_LIGHT, SoundSource.WEATHER, 0.06f, 0.06f), RAIN_HEAVY = new Layer("rain_heavy", Reg.SOUND_RAIN_HEAVY, SoundSource.WEATHER, 0.06f, 0.06f),
-            RAIN_DECK = new Layer("rain_deck", Reg.SOUND_RAIN_DECK, SoundSource.WEATHER, 0.12f, 0.12f), RAIN_ROOF = new Layer("rain_roof", Reg.SOUND_RAIN_ROOF, SoundSource.WEATHER, 0.12f, 0.10f),
-            WIND = new Layer("wind_low", Reg.SOUND_WIND_LOW, SoundSource.WEATHER, 0.10f, 0.05f), HOWL = new Layer("wind_howl", Reg.SOUND_WIND_HOWL, SoundSource.WEATHER, 0.10f, 0.05f),
-            DRAUGHT = new Layer("wind_inside", Reg.SOUND_WIND_INSIDE, SoundSource.WEATHER, 0.10f, 0.05f);
+            RAIN_LIGHT = new Layer("rain_light", Reg.SOUND_RAIN_LIGHT, SoundSource.WEATHER, 0.12f, 0.14f), RAIN_HEAVY = new Layer("rain_heavy", Reg.SOUND_RAIN_HEAVY, SoundSource.WEATHER, 0.12f, 0.14f),
+            RAIN_DECK = new Layer("rain_deck", Reg.SOUND_RAIN_DECK, SoundSource.WEATHER, 0.15f, 0.15f), RAIN_ROOF = new Layer("rain_roof", Reg.SOUND_RAIN_ROOF, SoundSource.WEATHER, 0.15f, 0.14f),
+            WIND = new Layer("wind_low", Reg.SOUND_WIND_LOW, SoundSource.WEATHER, 0.10f, 0.12f), HOWL = new Layer("wind_howl", Reg.SOUND_WIND_HOWL, SoundSource.WEATHER, 0.10f, 0.12f),
+            DRAUGHT = new Layer("wind_inside", Reg.SOUND_WIND_INSIDE, SoundSource.WEATHER, 0.12f, 0.12f);
 
-    private static boolean active; private static int time, nextBreak, nextCall; private static float under, wetRain = 1, surfClear = 1; private static Entity boss;
+    private static boolean active; private static int time, nextBreak, nextCall; private static float under, wetRain = 1, surfClear = 1, duck, held; private static Entity boss;
 
     /** True while the sea of this world is being played. */
     static boolean active() { return active; }
@@ -70,7 +70,11 @@ public final class Soundscape {
         under += ((Listener.wet ? 1 : 0) - under) * 0.3f; if (under < 0.003f) under = 0;
         float air = Mth.sqrt(Mth.clamp(1 - under, 0, 1)), out = Mth.sqrt(1 - Mth.clamp(e, 0, 1)) * air, in = Mth.sqrt(Mth.clamp(e, 0, 1)) * air, ground = 1 - Listener.depth;
         float shut = Mth.lerp(e, 1, 0.2f) * Mth.lerp(under, 1, 0.04f);
-        double ocean = EOConfig.V_OCEAN.get(), storms = EOConfig.V_STORM.get();
+        // headroom: a storm is louder than a calm by the sounds that rise out of it, not by a wall of noise that buries them.
+        // For a moment after something enormous the whole bed steps back, the way a film would mix it
+        held *= 0.965f; duck += (held - duck) * (held > duck ? 0.6f : 0.15f);
+        float room = (1 - 0.45f * smooth(Math.max(storm, h / 9), 0.2f, 0.75f)) * (1 - 0.5f * duck);
+        double ocean = EOConfig.V_OCEAN.get() * room, storms = EOConfig.V_STORM.get() * room;
 
         // ---- the sea. Climbing the mast takes the listener away from it much more slowly than walking inland does
         double away = Math.hypot(Listener.sea, Math.max(0, Listener.height - 8) * 0.35), carried = away / (1 + 0.35 * storm);
@@ -122,6 +126,10 @@ public final class Soundscape {
 
     // ------------------------------------------------------------ single sounds
 
+    private static final Map<String, Float> HUGE = Map.of("thunder_near", 1f, "thunder_mid", 0.8f, "boss_roar", 1f, "boss_splash", 0.8f, "boss_warning", 0.6f, "rogue_wave", 0.8f, "wave_slam", 0.7f, "cannon", 0.7f, "crash", 0.6f, "lightning_charge", 0.7f);
+    /** Something enormous was heard: the bed makes way for it and flows back over the next seconds. */
+    static void makeWay(String sound, float level) { Float f = HUGE.get(sound); if (f != null) held = Math.max(held, f * Mth.clamp(level, 0, 1)); }
+
     /** Now and then a crest turns over somewhere around the ship. */
     private static void breakers(Minecraft mc) {
         double h = Ocean.get(true).state.waveHeight;
@@ -154,7 +162,7 @@ public final class Soundscape {
     }
 
     /** Plays a sound at a place with exactly this loudness; the place only gives it its direction and its muffling. Sliders are applied on the way. */
-    public static void play(Minecraft mc, SoundEvent s, SoundSource c, Vec3 at, float volume, float pitch) { if (volume > 0.01f) mc.getSoundManager().play(new Spot(s, c, at, Math.min(1, volume), pitch)); }
+    public static void play(Minecraft mc, SoundEvent s, SoundSource c, Vec3 at, float volume, float pitch) { if (volume <= 0.01f) return; makeWay(s.getLocation().getPath(), volume); mc.getSoundManager().play(new Spot(s, c, at, Math.min(1, volume), pitch)); }
 
     private static final class Spot extends AbstractSoundInstance {
         Spot(SoundEvent s, SoundSource c, Vec3 at, float v, float p) { super(s, c, SoundInstance.createUnseededRandom()); x = at.x; y = at.y; z = at.z; volume = v; pitch = p; attenuation = Attenuation.NONE; }
@@ -220,8 +228,8 @@ public final class Soundscape {
     /** One line for logs and automated runs. A star marks layers that hold a channel right now. */
     public static String report() {
         if (!active) return "off";
-        StringBuilder b = new StringBuilder(String.format(Locale.ROOT, "enc=%.2f roof=%.2f depth=%.2f sea=%.0f shore=%.0f high=%.0f%s%s%s storm=%.2f waves=%.1f gust=%.2f |", Listener.enclosure, Listener.roof, Listener.depth, Listener.sea, Listener.shore, Listener.height,
-                Listener.wet ? " wet" : "", Listener.aboard ? " aboard" : "", boss != null ? " boss" : "", Ocean.get(true).state.storm, Ocean.get(true).state.waveHeight, StormSky.gustLevel()));
+        StringBuilder b = new StringBuilder(String.format(Locale.ROOT, "enc=%.2f roof=%.2f depth=%.2f sea=%.0f shore=%.0f high=%.0f%s%s%s storm=%.2f waves=%.1f gust=%.2f duck=%.2f |", Listener.enclosure, Listener.roof, Listener.depth, Listener.sea, Listener.shore, Listener.height,
+                Listener.wet ? " wet" : "", Listener.aboard ? " aboard" : "", boss != null ? " boss" : "", Ocean.get(true).state.storm, Ocean.get(true).state.waveHeight, StormSky.gustLevel(), duck));
         for (Layer a : LAYERS) if (a.now >= 0.005f || a.loop != null) b.append(String.format(Locale.ROOT, " %s%s=%.2f/%.2f", a.name, a.loop != null ? "*" : "", a.now, a.hf));
         return b.toString();
     }

@@ -91,7 +91,7 @@ public final class Listener {
             // a cavern too wide for the rays still knows no daylight
             if (!wet && top - ear.y > 3) { float dark = 1 - l.getBrightness(LightLayer.SKY, at) / 6f; if (dark > 0) { e = Math.max(e, 0.95f * dark); up = Math.max(up, dark); } }
         }
-        float k = fresh ? 1 : 0.15f;
+        float k = fresh ? 1 : 0.35f;
         enclosure += (e - enclosure) * k; roof += (up - roof) * k; depth += (deep - depth) * k;
         if (enclosure < 0.002f) enclosure = 0; if (roof < 0.002f) roof = 0;
     }

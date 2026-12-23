@@ -47,5 +47,5 @@ Expected loss per storm from a simulation of 40 storms per row, without repairs:
 | 7x14, two sails open, side to the waves | 546 | 1.3 / 6 | 1.0 |
 | 7x14, furled, bow to the waves, lightning rod | 188 | 0 / 0 | 0 |
 
-**Sharks (1.4):** see swimmers from 48 blocks (was 26), circle for 2 to 4 seconds, bite for 3 hearts (was 2) and return up to four times. They give up when the swimmer gets out or when badly hurt.
+**Sharks (1.4):** see swimmers from 48 blocks (was 26), circle for 2 to 4 seconds, bite for 3 hearts (was 2) and return for up to three bites. They give up when the swimmer gets out or when badly hurt.
 Cataclysm's own rules are untouched: 400 health and at most 20 damage per hit, so a 35 HP cannonball counts for 20 against the Leviathan. Its distance limit does not apply to mounted weapons, which would otherwise do nothing beyond 57 blocks.

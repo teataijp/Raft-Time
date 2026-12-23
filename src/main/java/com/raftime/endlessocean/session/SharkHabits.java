@@ -66,7 +66,7 @@ public final class SharkHabits {
                 else if (time > 120) leave();
             } else if (state == RETREAT) {
                 mob.setDeltaMovement(mob.getDeltaMovement().scale(0.9).add(mob.getDeltaMovement().normalize().scale(0.045)));
-                if (time > (bites >= 4 ? 100 : 25)) { if (bites < 4 && swimming(prey)) circle(); else state = DONE; }
+                if (time > (bites >= 3 ? 100 : 25)) { if (bites < 3 && swimming(prey)) circle(); else state = DONE; }
             }
         }
         private void leave() { state = RETREAT; time = 0; Vec3 a = mob.position().subtract(prey.position()).multiply(1, 0, 1).normalize(); if (mob.distanceTo(prey) > 4) mob.setDeltaMovement(a.scale(0.35)); }

@@ -48,6 +48,7 @@ public final class Muffle {
         if (physics) return;
         Tone t = new Tone(); measure(mc, s, t); t.sentGain = t.gain; t.sentHf = t.hf;
         TONES.put(s, t);
+        if (s.getAttenuation() != SoundInstance.Attenuation.NONE) Soundscape.makeWay(s.getLocation().getPath(), t.gain * (float) Mth.clampedMap(Listener.world(mc.level, new Vec3(s.getX(), s.getY(), s.getZ())).distanceTo(Listener.ear), 20, 80, 1, 0));
         if (LIVE.size() < 64) LIVE.add(s);
     }
 
