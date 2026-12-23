@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 >/dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 ffmpeg >/dev/null
       - run: ./gradlew classes --console=plain | tail -3
       - name: One real client, recorded
         shell: bash
@@ -28,12 +28,14 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5 MESA_GLSL_VERSION_OVERRIDE=450 LP_NUM_THREADS=2 ALSOFT_CONF=/tmp/alsoft.conf ALSOFT_DRIVERS=wave ALSOFT_LOGLEVEL=2
           xvfb-run -a -s '-screen 0 640x480x24' ./gradlew runClient -Dclienttest=true --console=plain 2>&1 | while IFS= read -r x; do printf '%(%s)T %s\n' -1 "$x"; done > client1.log &
           for i in $(seq 1 200); do sleep 6; pgrep -f runServer >/dev/null || break; grep -qE 'BUILD (SUCCESSFUL|FAILED)' server.log && break; [ $i -eq 20 ] && ls -la /tmp/game.wav; done
-          pkill -f runClient; sleep 4; ls -la /tmp/game.wav; stat -c '%Y' /tmp/game.wav > wav_end.txt
+          sync; stat -c '%Y' /tmp/game.wav > wav_end.txt; pkill -9 java; sleep 3; ls -la /tmp/game.wav; ls run/screenshots | wc -l
           grep -aE 'AUDIO' server.log | cut -c1-240 | tail -90
       - name: Publish
         if: always()
+        timeout-minutes: 8
         run: |
-          sudo apt-get install -y -qq ffmpeg >/dev/null
-          mkdir -p /tmp/out && cp server.log client1.log wav_end.txt /tmp/out/ 2>/dev/null; cp run/screenshots/*.png /tmp/out/ 2>/dev/null
-          ffmpeg -loglevel error -y -i /tmp/game.wav -c:a libvorbis -q:a 6 /tmp/out/game.ogg || true
-          cd /tmp/out && git init -q && git checkout -q -b audio-output && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Audio run for $GITHUB_SHA" && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} audio-output
+          set -x
+          push() { cd /tmp/out; [ -d .git ] || git init -q -b audio-output; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Audio run for $GITHUB_SHA"; timeout 120 git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} audio-output; cd -; }
+          mkdir -p /tmp/out; cp server.log client1.log wav_end.txt /tmp/out/ || true; cp run/screenshots/*.png /tmp/out/ 2>/dev/null || true
+          ls -la /tmp/out | head -5; push
+          timeout 200 ffmpeg -nostdin -loglevel error -y -ignore_length 1 -i /tmp/game.wav -t 900 -c:a libvorbis -q:a 6 /tmp/out/game.ogg; ls -la /tmp/out/game.ogg; push
