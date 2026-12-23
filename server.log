@@ -1,0 +1,275 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :downloadAssets
+Failed to read downloaded asset index: task ':downloadAssets' property 'assetPropertiesFile'
+Loaded 111 artifacts from /home/runner/work/Raft-Time/Raft-Time/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+
+> Task :writeServerLegacyClasspath
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[23:35:07] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --nogui]
+[23:35:07] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[23:35:07] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[23:35:07] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[23:35:07] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[23:35:07] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[23:35:07] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Endless Ocean 1.4.0 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+[23:35:09] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[23:35:09] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[23:35:09] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[23:35:09] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[23:35:09] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[23:35:09] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[23:35:09] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[23:35:09] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[23:35:09] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[23:35:12] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[23:35:23] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[23:35:23] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[23:35:23] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[23:35:23] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[23:35:23] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[23:35:23] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[23:35:23] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[23:35:23] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[23:35:26] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[23:35:26] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[23:35:26] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[23:35:27] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[23:35:28] [main/INFO] [minecraft/RecipeManager]: Loaded 1567 recipes
+[23:35:28] [main/INFO] [minecraft/AdvancementTree]: Loaded 1450 advancements
+[23:35:28] [main/INFO] [Curios API/]: Loaded 14 curio slots
+[23:35:28] [main/WARN] [minecraft/MappedRegistry]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: cataclysm:needs_black_steel_tool, cataclysm:needs_monstrosity_tool
+[23:35:29] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[23:35:29] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[23:35:29] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[23:35:29] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[23:35:29] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[23:35:29] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[23:35:29] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[23:35:29] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[23:35:29] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[23:35:29] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[23:35:29] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[23:35:29] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[23:35:29] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[23:35:29] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[23:35:29] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[23:35:29] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Raft-Time/Raft-Time/run/.sable/natives
+[2026-12-23T23:35:30.165951218Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[23:35:30] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[23:35:38] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-23T23:35:38.489484404Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[23:35:38] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[23:35:38] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-23T23:35:38.554730481Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[23:35:38] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[23:35:38] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[23:35:38] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 64 ms
+[23:35:38] [Server thread/INFO] [minecraft/DedicatedServer]: Done (8.805s)! For help, type "help"
+[23:35:38] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[23:35:38] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[23:35:38] [Server thread/WARN] [ne.ne.ne.co.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[23:36:34] [Server thread/INFO] [minecraft/PlayerList]: Crew1[/[::1]:36596] logged in with entity id 1 at (-0.5, 84.0, -5.5)
+[23:36:34] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Crew1
+[23:36:34] [Server thread/INFO] [minecraft/MinecraftServer]: Crew1 joined the game
+[23:36:35] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: UDP authentication complete with /[0:0:0:0:0:0:0:1%0]:36596, UDP routing to /[0:0:0:0:0:0:0:1%0]:40172
+[AUDIO] t=20 start null
+[AUDIO] t=100 tick 44.787726 ms at (1.17026749862048, 63.56201489819509, -0.3748726630989152) health 20.0
+[AUDIO] t=200 tick 42.061149 ms at (3.293119135224016, 63.511846224004074, -0.36389497349321054) health 20.0
+[AUDIO] t=300 scene calm_deck
+[23:37:03] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE calm_deck
+[AUDIO] t=300 tick 40.464273 ms at (6.38418212341727, 63.511614253111404, -3.359412591273503) health 20.0
+[AUDIO] t=400 tick 40.705188 ms at (8.530829185215255, 63.32844436504253, -3.2407641685742794) health 20.0
+[AUDIO] t=500 tick 31.888956 ms at (10.625265837708397, 64.90333361366746, -3.081163902046494) health 20.0
+[AUDIO] t=600 scene sailing
+[23:37:18] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE sailing
+[AUDIO] t=600 tick 22.228922 ms at (12.77961006264091, 63.49810875888236, -2.878846067764528) health 20.0
+[AUDIO] t=700 tick 17.762904 ms at (14.923400463019167, 63.43765391214083, -24.362387652530355) health 20.0
+[AUDIO] t=800 tick 18.993561 ms at (16.996942201065973, 63.38962766550448, -45.82554071086837) health 20.0
+[AUDIO] t=900 scene cabin_calm
+[23:37:33] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE cabin_calm
+[AUDIO] t=900 tick 16.00807 ms at (19.05037826642516, 63.544325411958155, -60.000984119912154) health 20.0
+[AUDIO] t=1000 tick 16.338043 ms at (21.210166299621772, 63.344317878591355, -59.66432414875059) health 20.0
+[AUDIO] t=1100 tick 9.588493 ms at (23.383932851631148, 63.44659241938942, -59.288533486290994) health 20.0
+[AUDIO] t=1200 scene cabin_open_door
+[23:37:48] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE cabin_open_door
+[AUDIO] t=1200 tick 14.535723 ms at (25.556568069166065, 63.32800710537731, -58.86713382581994) health 20.0
+[AUDIO] t=1300 tick 16.711121 ms at (27.733501795901578, 63.499721197613596, -58.443623895215104) health 20.0
+[AUDIO] t=1400 tick 11.367557 ms at (29.918716453265105, 63.476185102472755, -57.95472068478193) health 20.0
+[AUDIO] t=1500 scene underwater
+[23:38:03] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE underwater
+[AUDIO] t=1500 tick 8.212118 ms at (46.058991662275766, 56.0, -60.39853693262964) health 20.0
+[AUDIO] t=1600 tick 23.22861 ms at (48.222776577286965, 55.72148155259212, -60.54475771839365) health 20.0
+[AUDIO] t=1700 tick 17.652433 ms at (50.405567878467906, 56.0, -59.21787415772038) health 20.0
+[AUDIO] t=1800 scene beach
+[23:38:18] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE beach
+[AUDIO] t=1800 island DESERT OUTPOST radius about 75 beach BlockPos{x=-605, y=63, z=647} inland BlockPos{x=-675, y=70, z=647}
+[AUDIO] t=1800 tick 8.707103 ms at (-604.5, 63.0, 647.5) health 20.0
+[AUDIO] t=1900 tick 28.925614 ms at (-604.5, 62.0, 647.5) health 20.0
+[AUDIO] t=2000 tick 47.480719 ms at (-604.5, 62.0, 647.5) health 20.0
+[AUDIO] t=2100 scene inland
+[23:38:33] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE inland
+[AUDIO] t=2100 tick 37.274527 ms at (-674.5, 70.0, 647.5) health 20.0
+[23:38:33] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Crew1 moved too quickly! -70.0,8.0,0.0
+[AUDIO] t=2200 tick 18.694684 ms at (-674.5, 70.49520087700593, 647.5) health 20.0
+[AUDIO] t=2300 tick 23.997836 ms at (-674.5, 70.0, 647.5) health 20.0
+[AUDIO] t=2400 scene cellar
+[23:38:48] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE cellar
+[AUDIO] t=2400 tick 7.949189 ms at (-674.5, 70.0, 647.5) health 20.0
+[AUDIO] t=2500 tick 9.333251 ms at (-674.5, 70.0, 647.5) health 20.0
+[AUDIO] t=2600 tick 8.742039 ms at (-674.5, 70.0, 647.5) health 20.0
+[AUDIO] t=2700 scene cannon_near
+[23:39:03] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE cannon_near
+[AUDIO] t=2700 tick 7.176501 ms at (57.846717146655834, 63.69633076817424, -54.952653853512565) health 20.0
+[AUDIO] t=2800 tick 37.358077 ms at (59.94369520158602, 63.43396028246498, -53.91724692431721) health 20.0
+[AUDIO] t=2900 tick 13.574862 ms at (61.99485471640483, 65.04294358385125, -52.85848409818557) health 20.0
+[AUDIO] t=3000 scene cannon_far
+[23:39:18] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE cannon_far
+[AUDIO] t=3000 tick 8.509227 ms at (64.10974719628653, 63.387183902973234, -51.69605878423838) health 20.0
+[AUDIO] t=3100 tick 9.973703 ms at (66.18739057683588, 63.35948186585911, -50.53403982191333) health 20.0
+[AUDIO] t=3200 tick 9.666459 ms at (68.21996797082234, 63.335261533925376, -49.317752437044525) health 20.0
+[AUDIO] t=3300 scene cannon_from_cabin
+[23:39:33] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE cannon_from_cabin
+[AUDIO] t=3300 tick 8.160327 ms at (70.51897370128758, 63.47288480959356, -41.100682633448535) health 20.0
+[AUDIO] t=3400 tick 10.389392 ms at (72.6078363147679, 63.752220695349024, -39.78493246825219) health 20.0
+[AUDIO] t=3500 tick 7.877556 ms at (74.64500577174653, 63.51318649760367, -38.46536349407291) health 20.0
+[AUDIO] t=3600 scene sharks
+[23:39:48] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE sharks
+[AUDIO] t=3600 shark 34.4 away, in water false
+[AUDIO] t=3600 tick 7.607055 ms at (100.54097630240963, 62.0, -40.16201204518736) health 20.0
+[AUDIO] t=3640 shark 34.4 away, in water false
+[AUDIO] t=3680 shark 21.0 away, in water true
+[AUDIO] t=3700 tick 13.81851 ms at (100.82178742293037, 59.856448295387345, -39.97319889129115) health 20.0
+[AUDIO] t=3720 shark 6.1 away, in water true
+[AUDIO] t=3731 bitten for 4.0 after 131 ticks
+[AUDIO] t=3760 shark 4.0 away, in water true
+[AUDIO] t=3791 bitten for 1.0 after 191 ticks
+[AUDIO] t=3800 shark 4.0 away, in water true
+[AUDIO] t=3800 tick 10.293714 ms at (99.20836018524808, 57.38144283722071, -39.461586814872234) health 20.0
+[AUDIO] t=3823 bitten for 4.0 after 223 ticks
+[AUDIO] t=3840 shark 2.8 away, in water true
+[AUDIO] t=3851 bitten for 1.0 after 251 ticks
+[AUDIO] t=3880 shark 5.6 away, in water true
+[AUDIO] t=3899 sharks took 10.0
+[AUDIO] t=3900 scene storm_building
+[23:40:03] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE storm_building
+[AUDIO] t=3900 tick 8.154248 ms at (82.38695390776931, 63.442080033819636, -39.87258667266159) health 20.0
+[23:40:03] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Crew1 moved too quickly! -18.68025566441419,1.2565022926483422,-0.27953502677172537
+[AUDIO] t=3920 waves 0.5 storm 0.00 damaged blocks 0 ship (82.88983407362139, 62.94988122254997, -35.570990556907006)
+[AUDIO] t=3960 waves 0.6 storm 0.01 damaged blocks 0 ship (83.67473807292708, 62.917113392879266, -34.964592887906875)
+[AUDIO] t=4000 waves 0.7 storm 0.02 damaged blocks 0 ship (84.46676488669753, 62.86263955052684, -34.347148669169606)
+[AUDIO] t=4000 tick 12.833705 ms at (84.3530621151943, 63.27643164223676, -38.35740567248466) health 20.0
+[AUDIO] t=4040 waves 0.9 storm 0.03 damaged blocks 0 ship (85.27548885206534, 62.94468841884582, -33.712053863438385)
+[AUDIO] t=4080 waves 1.1 storm 0.05 damaged blocks 0 ship (86.1044230411642, 62.894401514592865, -33.04476448767242)
+[AUDIO] t=4100 tick 9.051738 ms at (86.40445838070815, 64.8888188677575, -36.71411161148597) health 20.0
+[AUDIO] t=4120 waves 1.3 storm 0.08 damaged blocks 0 ship (86.9612722630453, 63.0757912460604, -32.34671741082621)
+[AUDIO] t=4160 waves 1.6 storm 0.10 damaged blocks 0 ship (87.85248594419386, 63.09089445833409, -31.614176642334638)
+[AUDIO] t=4200 scene storm_deck
+[23:40:18] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE storm_deck
+[AUDIO] t=4200 waves 1.9 storm 0.13 damaged blocks 0 ship (88.77030814606044, 62.61134339347968, -30.84710342809535)
+[AUDIO] t=4200 tick 10.979663 ms at (88.68771649045375, 63.05099738606843, -34.90553546717178) health 20.0
+[AUDIO] t=4240 waves 2.7 storm 0.29 damaged blocks 0 ship (89.81230505135548, 62.69435175569455, -29.970451919429912)
+[AUDIO] t=4280 waves 3.5 storm 0.45 damaged blocks 0 ship (91.07492521826441, 63.25371660314566, -28.88642054132066)
+[AUDIO] t=4300 tick 9.28689 ms at (91.61045087679582, 64.03284460474775, -32.24259133219067) health 20.0
+[AUDIO] t=4320 waves 4.3 storm 0.61 damaged blocks 0 ship (92.54097745411242, 62.74514852216207, -27.599496337292145)
+[AUDIO] t=4360 waves 5.1 storm 0.77 damaged blocks 0 ship (94.20915985884587, 62.862704831445654, -26.137590139045656)
+[AUDIO] t=4400 waves 5.9 storm 0.75 damaged blocks 0 ship (95.97338255054086, 63.48810307090046, -24.569618933410197)
+[AUDIO] t=4400 tick 9.940038 ms at (95.79819953763585, 64.04175782943435, -28.852017100222394) health 20.0
+[AUDIO] t=4440 waves 6.7 storm 0.74 damaged blocks 0 ship (97.7156941658013, 63.85921716701833, -22.989434721370433)
+[AUDIO] t=4480 waves 7.5 storm 0.72 damaged blocks 0 ship (99.42991240340046, 64.03191551891754, -21.414921593646632)
+[AUDIO] t=4500 scene storm_deck2
+[23:40:33] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE storm_deck2
+[AUDIO] t=4500 tick 13.222123 ms at (100.0036589923283, 63.663102431739745, -24.902554927210364) health 20.0
+[AUDIO] t=4520 waves 7.9 storm 0.71 damaged blocks 0 ship (101.0930014837729, 61.20980570147499, -19.859574901754964)
+[AUDIO] t=4560 waves 7.8 storm 0.70 damaged blocks 5 ship (102.71903754023263, 59.72025130177443, -18.326797345181642)
+[23:40:38] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[23:40:38] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[23:40:38] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[AUDIO] t=4600 waves 7.7 storm 0.69 damaged blocks 5 ship (104.33146459958868, 63.021490993318594, -16.79004692311053)
+[AUDIO] t=4600 tick 17.295759 ms at (105.55752368318204, 64.5192974553416, -20.859088486924687) health 20.0
+[AUDIO] t=4640 waves 7.6 storm 0.68 damaged blocks 5 ship (106.10079523112351, 65.6286700113386, -15.285104625807078)
+[AUDIO] t=4650 washed off, put back
+[AUDIO] t=4680 waves 7.6 storm 0.68 damaged blocks 5 ship (107.78945581265782, 65.92243785515447, -13.748258351337197)
+[AUDIO] t=4700 tick 15.604997 ms at (109.07357786054591, 64.88955033015422, -16.93320803247311) health 20.0
+[AUDIO] t=4720 waves 7.6 storm 0.67 damaged blocks 5 ship (109.38777619154462, 62.76594408186681, -12.182784330053188)
+[AUDIO] t=4760 waves 7.6 storm 0.67 damaged blocks 5 ship (110.93310893380468, 58.72923925782315, -10.629036658881908)
+[AUDIO] t=4800 scene storm_cabin
+[23:40:48] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE storm_cabin
+[AUDIO] t=4800 waves 7.6 storm 0.68 damaged blocks 7 ship (112.46728590376794, 60.80767601476578, -9.063076319950104)
+[AUDIO] t=4800 tick 19.81198 ms at (112.55392896098573, 61.589058671336325, -6.104942103312557) health 20.0
+[AUDIO] t=4840 waves 7.7 storm 0.68 damaged blocks 7 ship (114.02455321354398, 64.91968657257839, -7.459006595010982)
+[AUDIO] t=4880 waves 7.8 storm 0.69 damaged blocks 7 ship (115.59286121276888, 65.89780170033484, -5.82103428160705)
+[AUDIO] t=4900 tick 9.457471 ms at (115.9922671453335, 66.63551235841358, -1.8797612980146026) health 20.0
+[AUDIO] t=4920 waves 7.9 storm 0.70 damaged blocks 7 ship (117.16193927252166, 64.22579250833948, -4.160483159559954)
+[AUDIO] t=4960 waves 8.0 storm 0.72 damaged blocks 7 ship (118.70885070266462, 60.6704267435292, -2.4968751871772072)
+[AUDIO] t=5000 waves 8.2 storm 0.73 damaged blocks 12 ship (120.25481952501478, 60.69509598229711, -0.8180635757019115)
+[AUDIO] t=5000 tick 12.66638 ms at (120.1560481031092, 61.525946553033826, 2.463994502151319) health 20.0
+[AUDIO] t=5040 waves 8.3 storm 0.75 damaged blocks 12 ship (121.8292573536534, 63.7641340679603, 0.9064934979527075)
+[AUDIO] t=5080 waves 8.5 storm 0.76 damaged blocks 12 ship (123.42764279614758, 63.72890779534218, 2.6881975977650274)
+[AUDIO] t=5100 scene storm_lightning
+[23:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE storm_lightning
+[AUDIO] t=5100 tick 10.580771 ms at (124.75007897304882, 63.31696692534338, -0.4096435477806848) health 20.0
+[AUDIO] t=5120 waves 8.7 storm 0.78 damaged blocks 12 ship (125.02176719157991, 62.91846367214772, 4.480967967731003)
+[23:41:05] [Server thread/INFO] [minecraft/MinecraftServer]: Lightning is gathering over the ship.
+[AUDIO] t=5160 waves 8.9 storm 0.80 damaged blocks 21 ship (126.61936723575364, 62.55489956702198, 6.303979311107992)
+[AUDIO] t=5200 waves 9.1 storm 0.82 damaged blocks 25 ship (128.2358178765742, 63.30906998957844, 8.174890054469895)
+[AUDIO] t=5200 tick 16.919565 ms at (131.3348873488376, 63.60759345605274, 4.739454921340343) health 20.0
+[AUDIO] t=5240 waves 9.2 storm 0.83 damaged blocks 25 ship (129.8761304846659, 65.22330376379348, 10.094534468339422)
+[23:41:11] [Server thread/INFO] [minecraft/MinecraftServer]: Lightning is gathering over the ship.
+[AUDIO] t=5280 waves 9.4 storm 0.85 damaged blocks 25 ship (131.78850544223835, 62.86349265960327, 12.118289647183719)
+[AUDIO] t=5300 tick 10.484255 ms at (135.21323808472792, 63.82054729090617, 9.361803468373653) health 20.0
+[AUDIO] t=5320 waves 9.5 storm 0.86 damaged blocks 21 ship (133.4619105268955, 59.35909280263637, 14.081074093708333)
+[AUDIO] t=5360 washed off, put back
+[AUDIO] t=5360 waves 9.7 storm 0.88 damaged blocks 21 ship (135.09175574283498, 60.43510755811539, 16.05768655889917)
+[AUDIO] t=5400 scene boss_sounds
+[23:41:18] [Server thread/INFO] [minecraft/MinecraftServer]: SCENE boss_sounds
+[AUDIO] t=5400 tick 28.944433 ms at (141.39841281654316, 64.1163699739552, 15.471756086552116) health 20.0
+[AUDIO] t=5500 tick 25.277733 ms at (144.8507210746771, 64.7215928012345, 20.19363515103956) health 20.0
+[AUDIO] t=5580 washed off, put back
+[AUDIO] t=5600 tick 11.0684 ms at (147.03259573199273, 62.069679472649185, 24.992838998121144) health 20.0
+[AUDIO] t=5700 tick 12.898545 ms at (150.53289337939782, 66.69718093352054, 29.895483907545028) health 20.0
+[23:41:34] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[23:41:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[23:41:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[23:41:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[23:41:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[23:41:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[23:41:36] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[23:41:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[23:41:36] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[23:41:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[23:41:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[23:41:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[23:41:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798068903139.json
+
+BUILD SUCCESSFUL in 6m 35s
+7 actionable tasks: 4 executed, 3 up-to-date
