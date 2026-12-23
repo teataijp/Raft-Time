@@ -1,0 +1,259 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :downloadAssets
+Failed to read downloaded asset index: task ':downloadAssets' property 'assetPropertiesFile'
+Loaded 111 artifacts from /home/runner/work/Raft-Time/Raft-Time/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+
+> Task :writeServerLegacyClasspath
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[23:34:36] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --nogui]
+[23:34:36] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[23:34:36] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[23:34:37] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[23:34:37] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[23:34:37] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[23:34:37] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Endless Ocean 1.4.0 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+[23:34:38] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[23:34:38] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[23:34:38] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[23:34:38] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[23:34:38] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[23:34:38] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[23:34:38] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[23:34:38] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[23:34:38] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[23:34:41] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[23:34:50] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[23:34:50] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[23:34:50] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[23:34:50] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[23:34:50] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[23:34:51] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[23:34:51] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[23:34:51] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[23:34:53] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[23:34:53] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[23:34:53] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[23:34:54] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[23:34:55] [main/INFO] [minecraft/RecipeManager]: Loaded 1567 recipes
+[23:34:55] [main/INFO] [minecraft/AdvancementTree]: Loaded 1450 advancements
+[23:34:55] [main/INFO] [Curios API/]: Loaded 14 curio slots
+[23:34:55] [main/WARN] [minecraft/MappedRegistry]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: cataclysm:needs_black_steel_tool, cataclysm:needs_monstrosity_tool
+[23:34:56] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[23:34:56] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[23:34:56] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[23:34:56] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[23:34:56] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[23:34:56] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[23:34:56] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[23:34:56] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[23:34:56] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[23:34:56] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[23:34:56] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[23:34:56] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[23:34:56] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[23:34:56] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[23:34:56] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[23:34:56] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Raft-Time/Raft-Time/run/.sable/natives
+[2026-12-23T23:34:56.828096395Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[23:34:56] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[23:35:02] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-23T23:35:02.320402417Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[23:35:02] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[23:35:02] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-23T23:35:02.376519353Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[23:35:02] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[23:35:02] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[23:35:02] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 50 ms
+[23:35:02] [Server thread/INFO] [minecraft/DedicatedServer]: Done (5.849s)! For help, type "help"
+[23:35:02] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[23:35:02] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[23:35:02] [Server thread/WARN] [ne.ne.ne.co.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[23:35:03] [Server thread/INFO] [minecraft/PlayerList]: TesterA[embedded] logged in with entity id 1 at (-1.5, 81.0, 5.5)
+[23:35:03] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player TesterA
+[23:35:03] [Server thread/INFO] [minecraft/MinecraftServer]: TesterA joined the game
+[23:35:03] [Server thread/INFO] [minecraft/PlayerList]: TesterB[embedded] logged in with entity id 2 at (6.5, 84.0, -4.5)
+[23:35:03] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player TesterB
+[23:35:03] [Server thread/INFO] [minecraft/MinecraftServer]: TesterB joined the game
+[SELFTEST] PASS start succeeds :: null
+[SELFTEST] PASS raft is a moving structure :: id 0b2979a4-de65-4634-8c34-9211e10469f7
+[SELFTEST] PASS inventories, armour and offhand cleared :: 
+[SELFTEST] PASS eight foundations around the core :: 8 foundations
+[SELFTEST] PASS staging removed :: 
+[SELFTEST] PASS repeat start refused without clearing :: 
+[SELFTEST] PASS starter debris in reach :: 
+[23:35:04] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1104ms or 220 ticks behind
+[SELFTEST] PASS raft rides the surface :: core 63.01 sea 62.95
+[SELFTEST] PASS player places a chest on the deck :: CONSUME
+[SELFTEST] PASS clicking an upper mast part opens the sail :: 
+[SELFTEST] PASS one sail reaches 2.8 blocks/s :: 2.80
+[SELFTEST] PASS ship crossed chunk borders :: 80.92 blocks
+[SELFTEST] PASS animal kept its place on the moving deck :: slid 0.01, 0 ticks in unloaded chunks
+[SELFTEST] PASS chest contents intact while moving :: 
+[SELFTEST] PASS wheel accepts an operator :: 
+[SELFTEST] PASS second operator refused :: 
+[SELFTEST] PASS rudder turns the ship right :: -77.19 deg, rudder 1.00
+[SELFTEST] PASS animal kept its place while turning :: slid 0.01, 0 ticks in unloaded chunks
+[SELFTEST] PASS four jumps during a turn land where they began :: slid 0.02 at 2.80 blocks/s
+[SELFTEST] PASS wheel is part way back after 2.5 s :: 0.47
+[SELFTEST] PASS wheel centred after 5 s :: 0.00
+[SELFTEST] PASS anchor set after 3 s :: 1.00
+[SELFTEST] PASS furnace smelts aboard :: 
+[SELFTEST] PASS hopper feeds a barrel aboard :: 
+[SELFTEST] PASS redstone drives a piston aboard :: 
+[SELFTEST] PASS anchor holds against an open sail :: moved 0.00
+[SELFTEST] PASS port stroke moves forward and turns right :: speed 0.75 turn -0.16
+[SELFTEST] PASS matching starboard stroke cancels the turn :: 0.00
+[SELFTEST] PASS a paddle out of reach does nothing :: 
+[SELFTEST] PASS larger half without the core is dropped :: 90.0 -> 40 blocks
+[SELFTEST] PASS severed chest drops its contents exactly once :: 13 emeralds
+[SELFTEST] PASS ship id unchanged by the split :: 
+[SELFTEST] PASS plank damage is tracked :: 
+[SELFTEST] PASS hammer repairs and spends one plank :: hp 45.00
+[SELFTEST] PASS plank breaks at zero :: 
+[SELFTEST] PASS core cannot be damaged :: 
+[SELFTEST] PASS core survives an explosion :: 
+[SELFTEST] PASS isolated core still offers a spawn :: (2.04810325E7, 129.0, 2.04810325E7)
+[SELFTEST] PASS blocked core spawns above the obstruction :: (2.04810325E7, 131.0, 2.04810325E7)
+[SELFTEST] PASS lone core still floats :: 62.93
+[SELFTEST] PASS hooked cargo is delivered once, overflow dropped :: copper 9 bread 4 removed true
+[SELFTEST] PASS net holds a container without emptying it :: caught true
+[SELFTEST] PASS a net also holds four loose finds :: 4 of 5 held, 0 others; [(6.698318108916283, 0.47500648315235594, 2.259706851094961), (6.698318108916283, 0.015006483152376404, 2.259706851094961), (6.698318108916283, 0.47500648315235594, 2.7397068478167057), (7.034065153449774, 0.19023248650461255, 2.88371903821826), (6.698318108916283, 0.015006483152376404, 2.7397068478167057)]
+[SELFTEST] PASS clicking a net empties it into the player :: 8 string, 6 coal
+[SELFTEST] PASS a net does not push the sea aside :: 
+[23:35:32] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 17591ms or 3518 ticks behind
+[SELFTEST] PASS a net on the bow of a moving ship catches what it meets :: at (0.26300951838493347, 0.015021231969683413, -6.700702901929617)
+[SELFTEST] PASS two Tidal Hearts add four hearts :: 20.00 to 28.00
+[SELFTEST] PASS hearts are not counted twice :: 
+[23:35:35] [Server thread/INFO] [minecraft/MinecraftServer]: TesterA was killed
+[SELFTEST] PASS a respawn puts the player aboard :: (0.5011143013834953, 1.0799911024140272, 0.5004264563322067) over true alive true
+[SELFTEST] PASS extra hearts survive death :: 28.00 of 28.00
+[SELFTEST] PASS legendary odds rise at 4,000 blocks :: 
+[SELFTEST] PASS legendary finds are rare near home and common far out :: 21 near, 168 far in 400 chests, 62 hearts, 12 kinds [Broadside, Diver's Crown, Gale, Hullplate, Mastfeller, Old Faithful, Reefsplitter, Stormcaller, The Long Arm, Tidebreaker, Undertow, Wavewalkers]
+[SELFTEST] PASS gunner takes the cannon :: 
+[SELFTEST] PASS cannon hits for 35 per shot :: health 100.0 -> 30.0
+[SELFTEST] PASS two shots spent two cannonballs :: left 0
+[SELFTEST] PASS leaving mid-cycle keeps exactly one round :: 1 rounds
+[SELFTEST] PASS open deck is fully exposed :: 1.00
+[SELFTEST] PASS a full wall shelters :: 0.00
+[SELFTEST] PASS a low wall helps partly :: 0.67
+[SELFTEST] PASS a wave taller than the side drags an exposed player :: speed 0.12 over 10 ticks
+[SELFTEST] PASS nothing pushes before the wave crosses the side :: 0 early ticks
+[SELFTEST] PASS the drag builds up instead of launching :: largest step 0.02
+[SELFTEST] PASS a cabin protects its occupant :: push 0.00
+[SELFTEST] PASS test waves are limited to natural storms :: 
+[SELFTEST] PASS a rogue wave slams the hull within limits :: 14 damaged
+[SELFTEST] PASS a storm builds, swells and eases :: 0.68 to 1.00
+[SELFTEST] PASS lightning gathers once :: 
+[SELFTEST] PASS lightning marks the highest point :: 4 damaged
+[SELFTEST] PASS a roof shelters from lightning :: 20.00
+[SELFTEST] PASS a lightning rod prevents all damage :: 0 damaged
+[SELFTEST] PASS a gust tears an open sail without destroying it :: hp 30.00
+[SELFTEST] PASS a furled sail is safe in a gust :: 
+[SELFTEST] PASS slow contact does no damage :: 0 damaged
+[SELFTEST] PASS shore stops the ship :: 6.52 blocks forward
+[SELFTEST] PASS fast contact damages the bow :: 1 damaged, 9.0 broken
+[SELFTEST] PASS sealed hull keeps breathable air :: in water false
+[SELFTEST] PASS open water is water :: 
+[23:35:47] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 4930ms or 986 ticks behind
+[SELFTEST] PASS no rescue before 60 seconds :: 1100 ticks
+[SELFTEST] PASS rescue offered after 60 seconds returns aboard :: accepted true after 0
+[SELFTEST] PASS blue shark circles instead of hunting :: 0 target goals
+[SELFTEST] PASS sharks are twice their normal size :: 1.40x0.98 to 2.80x1.96
+[SELFTEST] PASS frame odds flat to 3,000 :: 
+[SELFTEST] PASS frame odds interpolate :: 7.75
+[SELFTEST] PASS island spacing along straight routes :: 2990.65 blocks per island sighted within 180
+[SELFTEST] PASS derelict spawns as its own structure :: 
+[SELFTEST] PASS derelict stays afloat :: 64.54
+[SELFTEST] PASS a wreck against the hull is pushed clear :: 0.00 columns within a block, then 0, overlapping 0
+[23:36:03] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[23:36:04] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[23:36:04] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[SELFTEST] PASS items on, in and under the hull drift clear :: 4.00 touching, then 0
+[SELFTEST] PASS a moving ship leaves drifting items behind :: 0 still ahead or aboard, 2 in a net; [(6.6956562995910645, 0.015045604654545741, 2.2612843699753284) caught, (6.6956562995910645, 0.015045604654545741, 2.741284366697073) caught, (-3.3263466879725456, 0.5753222109513558, 61.286484468728304), (-6.440431907773018, 0.42337979650503144, 59.320863392204046), (-6.402932479977608, 0.42271809249984926, 59.27809560671449)]
+[SELFTEST] PASS cataclysm:the_leviathan exists :: The_Leviathan_Entity['The Leviathan'/3019, l='ServerLevel[world]', x=0.00, y=0.00, z=0.00]
+[SELFTEST] PASS benssharks:blue_shark exists :: 
+[SELFTEST] PASS an unrelated Leviathan death cannot win :: NONE
+[SELFTEST] PASS eleven eyes do nothing :: 
+[SELFTEST] PASS twelfth eye on a moving deck starts the encounter :: EMERGING exit (-54.47874289641594, 62.0, -30.75626392700914)
+[SELFTEST] PASS exactly twelve eyes used :: 
+[SELFTEST] PASS no End portal was created :: 
+[SELFTEST] PASS a second summon is refused :: 
+[23:36:10] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 12184ms or 2436 ticks behind
+[SELFTEST] PASS Leviathan rises from the ring :: 96.02
+[SELFTEST] PASS combat begins in the sea :: COMBAT y 54.97
+[SELFTEST] PASS the Leviathan is twice its normal size :: 9.00 by 6.00
+[SELFTEST] PASS its head and tail boxes grew too :: [5.60x5.60 at 6.28, 3.00x4.80 at 6.20, 2.60x4.80 at 9.19]
+[SELFTEST] PASS original health kept :: 400.00
+[SELFTEST] PASS storm forced, no rogue waves :: 
+[SELFTEST] PASS the Leviathan cannot heal :: 350.00
+[SELFTEST] PASS the fight starts beside the ship :: 15.70
+[SELFTEST] PASS dragged far away, it returns to the ship :: 19.09
+[23:36:48] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 27334ms or 5466 ticks behind
+[SELFTEST] PASS beam ends at the hull, not in storage :: 36.54
+[SELFTEST] PASS beam wears hull instead of deleting it :: 5.0
+[SELFTEST] PASS it stays within 50 blocks of the ship :: furthest 40.35
+[SELFTEST] PASS its health never rises :: 
+[SELFTEST] PASS head and tail boxes follow the leap :: furthest 18.49
+[SELFTEST] PASS Leviathan breaches above the surface :: peak y 67.49
+[SELFTEST] PASS breach is a vulnerable window :: health 331.60
+[SELFTEST] PASS core survived the boss :: 215 blocks left
+[SELFTEST] PASS its death ends combat :: DYING
+[23:37:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[23:37:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[23:37:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[SELFTEST] PASS victory saved before the gate :: GATE
+[SELFTEST] PASS gate stands about 100 blocks ahead :: (-34.56696484373136, 56.89, 135.38617091466278) 80.0x60.0
+[SELFTEST] PASS gate at least 80 x 60 :: 
+[SELFTEST] PASS fast crossing is detected :: 
+[23:37:05] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 6722ms or 1344 ticks behind
+[SELFTEST] PASS crossing shows credits once :: COMPLETE credits true
+[SELFTEST] note: after the boss A alive true, B alive true
+[SELFTEST] PASS large ship stays affordable :: 3155 blocks, 5.40 ms per tick
+[SELFTEST] PASS nothing advances with nobody online :: 11268 ticks
+[SELFTEST] DONE 122 checks, 0 failed
+[23:37:10] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[23:37:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[23:37:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[23:37:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[23:37:11] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[23:37:12] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[23:37:12] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[23:37:12] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[23:37:12] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[23:37:12] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[23:37:12] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[23:37:12] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[23:37:12] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798068873425.json
+
+BUILD SUCCESSFUL in 2m 40s
+7 actionable tasks: 4 executed, 3 up-to-date
