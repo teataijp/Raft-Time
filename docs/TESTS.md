@@ -1,4 +1,12 @@
 # Test matrix and known issues
+## Version 1.4.0
+Built from commit `7a01a88`, SHA-256 `c5e8cdca995de757c90f46d41ac8e2342a2b21305c3362d52b6b6ac7c4cf3dd9`.
+* This build: 122 checks on 2 new worlds and 12 checks on 4 restarts, no failures, clean shutdowns. The build before the final mix and shark tuning (`ceeefc6`): 122 checks on 8 new worlds and 12 checks on 64 restarts, no failures. New checks: storm curve, rogue wave damage, lightning, lightning rod, shelter, gusts on open and furled sails.
+* Two real clients (`ceeefc6`): start to credits.
+* The sound output of a real client was recorded through 18 scenes and measured. Average level in dB: beach -25, middle of a desert island -43, cellar there -51; calm deck -27, shut cabin -30 with the highs gone, open door in between; storm deck -19 to -22, storm cabin -25. No clipping.
+* Found and fixed while testing: the storm bed buried thunder and the Leviathan; muffling took about 8 seconds to follow a player indoors, now about 3.
+* Not run: listening by a person, Sound Physics Remastered, Sodium, a full natural storm played by people, a world from 1.3 continued in 1.4. Falling overboard in a storm happens on an open deck (3 times in 75 seconds in the recording).
+
 ## Version 1.3.0
 Built from commit `54cdcec`, SHA-256 `85bbc0029fe84782b4139c6420d3f6abd26d606ac7a0d061dc2e78a221a7fda3`.
 * 114 checks on 10 new worlds and 12 checks on 68 restarts: no failures, all shutdowns clean. New checks: the Leviathan's body, head and tail boxes at twice the size, boxes following it through a leap, a respawned player on deck.
