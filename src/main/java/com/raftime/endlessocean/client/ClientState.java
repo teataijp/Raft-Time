@@ -14,18 +14,37 @@ import java.util.*;
 /** What this client knows about the voyage. Values between packets are eased, never predicted. */
 public final class ClientState {
     private ClientState() {}
-    public static UUID ship; public static BlockPos core = BlockPos.ZERO;
-    public static float rudder, rudderOld, rudderTarget, anchor, anchorOld, anchorTarget, speed; public static boolean anchorDown;
+    /** One ship in sight, eased between packets. */
+    public static final class Seen {
+        public Net.Ship is; public float rudder, rudderOld, anchor, anchorOld, speed;
+        void step() { rudderOld = rudder; rudder += net.minecraft.util.Mth.clamp((is.rudder() - rudder) * 0.35f, -0.048f, 0.048f); anchorOld = anchor; anchor += (is.anchor() - anchor) * 0.35f; speed += (is.speed() - speed) * 0.2f; }
+        public ClientSubLevel sub() { var l = Minecraft.getInstance().level; return l != null && Ships.byId(l, is.id()) instanceof ClientSubLevel c ? c : null; }
+        public net.minecraft.core.Direction facing() { return net.minecraft.core.Direction.from3DDataValue(is.facing()); }
+    }
+    public static final Map<UUID, Seen> FLEET = new HashMap<>();
+    /** The ship a structure or a block belongs to, or null. */
+    public static Seen of(SubLevel s) { return s == null ? null : FLEET.get(s.getUniqueId()); }
+    public static Seen at(BlockPos p) { var l = Minecraft.getInstance().level; return l == null ? null : of(Ships.containing(l, p)); }
+    /** The ship this player stands on. */
+    public static Seen mine() { var p = Minecraft.getInstance().player; return p == null ? null : of(Ships.under(p)); }
     public static BlockPos station; public static boolean fire;
     private static WaveState target = new WaveState(); private static boolean wasActive;
 
     public static void receive(Net.Sea p) {
-        Ocean o = Ocean.get(true);
+        Ocean o = Ocean.client();
         boolean first = !o.active;
         o.active = p.active(); target = p.s();
         if (first) { o.state = target.copy(); }
-        ship = p.ship(); core = p.core(); rudderTarget = p.rudder(); anchorTarget = p.anchor(); anchorDown = p.anchorDown(); speed = p.speed();
         if (o.active != wasActive) { wasActive = o.active; Minecraft.getInstance().levelRenderer.allChanged(); }
+    }
+    public static void receive(Net.InSight p) {
+        Set<UUID> now = new HashSet<>();
+        for (Net.Ship s : p.ships()) {
+            now.add(s.id()); Seen o = FLEET.get(s.id());
+            if (o == null) { o = new Seen(); o.rudder = o.rudderOld = s.rudder(); o.anchor = o.anchorOld = s.anchor(); o.speed = s.speed(); FLEET.put(s.id(), o); }
+            o.is = s; Ships.leaks(s.id(), s.holes(), s.flood());
+        }
+        FLEET.keySet().retainAll(now);
     }
     /** Every crew member at a station, this player included. */
     public static final Map<UUID, BlockPos> CREW = new HashMap<>();
@@ -35,13 +54,13 @@ public final class ClientState {
         if (me != null && me.getUUID().equals(p.who())) { station = p.on() ? p.pos() : null; fire = false; }
     }
 
-    public static void reset() { ship = null; core = BlockPos.ZERO; station = null; fire = false; anchorDown = false; CREW.clear(); rudder = rudderOld = rudderTarget = anchor = anchorOld = anchorTarget = speed = 0; target = new WaveState(); wasActive = false; Ocean.get(true).reset(); Ships.clear(true); }
+    public static void reset() { FLEET.clear(); station = null; fire = false; CREW.clear(); target = new WaveState(); wasActive = false; Ocean.client().reset(); Ships.clear(true); }
 
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.isPaused()) return;
-        rudderOld = rudder; rudder += net.minecraft.util.Mth.clamp((rudderTarget - rudder) * 0.35f, -0.048f, 0.048f); anchorOld = anchor; anchor += (anchorTarget - anchor) * 0.35f;
-        Ocean o = Ocean.get(true);
+        FLEET.values().forEach(Seen::step);
+        Ocean o = Ocean.client();
         if (o.active) {
             WaveState s = target.copy(), c = o.state;
             s.waveHeight = c.waveHeight + (target.waveHeight - c.waveHeight) * 0.25; s.storm = c.storm + (target.storm - c.storm) * 0.25;
@@ -57,11 +76,5 @@ public final class ClientState {
             PacketDistributor.sendToServer(new Net.Input(mc.options.keyLeft.isDown(), mc.options.keyRight.isDown(), fire, mc.options.keyShift.isDown(), mc.player.getYRot(), mc.player.getXRot()));
             fire = false;
         }
-    }
-
-    public static ClientSubLevel clientShip() {
-        Minecraft mc = Minecraft.getInstance();
-        SubLevel s = mc.level == null ? null : Ships.byId(mc.level, ship);
-        return s instanceof ClientSubLevel c ? c : null;
     }
 }

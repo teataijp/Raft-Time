@@ -1,6 +1,6 @@
 package com.raftime.endlessocean.block;
 
-import com.raftime.endlessocean.Reg;
+import com.raftime.endlessocean.*;
 import com.raftime.endlessocean.combat.*;
 import com.raftime.endlessocean.entity.ShipProjectile;
 import com.raftime.endlessocean.item.AmmoItem;
@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** A mounted weapon. The loaded round lives here, so leaving, dying or disconnecting can never spend ammunition twice. */
-public class WeaponBlockEntity extends SyncedBlockEntity {
+public class WeaponBlockEntity extends SyncedBlockEntity implements net.minecraft.world.Clearable {
     public ItemStack loaded = ItemStack.EMPTY;
     public int reload;
     /** Aim in the space of the vessel the weapon stands on. */
@@ -32,6 +32,33 @@ public class WeaponBlockEntity extends SyncedBlockEntity {
 
     public WeaponBlockEntity(BlockPos p, BlockState s) { super(Reg.WEAPON_BE.get(), p, s); yaw = s.hasProperty(WeaponBlock.FACING) ? s.getValue(WeaponBlock.FACING).toYRot() : 0; }
     public WeaponKind kind() { return ((WeaponBlock) getBlockState().getBlock()).kind; }
+
+    /** Sable moves blocks by copying them and clearing the original, which would otherwise drop its round a second time. */
+    @Override public void clearContent() { loaded = ItemStack.EMPTY; }
+
+    // ---- served by crew that are no players
+    private long readyAt;
+    public boolean ready(long now) { return !loaded.isEmpty() && now >= readyAt; }
+    /** Seats one round out of the stack. It can be fired once the usual reload time has passed. */
+    public boolean seat(ServerLevel sl, ItemStack from) {
+        if (!loaded.isEmpty() || !(from.getItem() instanceof AmmoItem a) || a.type.weapon != kind()) return false;
+        loaded = from.split(1); readyAt = sl.getGameTime() + kind().reload(); sync();
+        Vec3 w = Ships.worldCenter(sl, worldPosition); sl.playSound(null, w.x, w.y, w.z, Reg.SOUND_RELOAD.get(), SoundSource.BLOCKS, 0.8f, 1f); return true;
+    }
+    /** Fires at a point of the world if it is loaded, ready and inside the weapon's arc. The gunner is whoever the hit counts for. */
+    public boolean fireAt(ServerLevel sl, net.minecraft.world.entity.LivingEntity gunner, Vec3 target) {
+        if (!ready(sl.getGameTime()) || ShipControl.operator(sl, worldPosition) != null) return false;
+        Vec3 aim = lead(sl, target); float pitch = (float) -Math.toDegrees(Math.asin(net.minecraft.util.Mth.clamp(aim.y, -1, 1))); if (pitch < -kind().up || pitch > -kind().down) return false;
+        SubLevel sub = Ships.containing(sl, worldPosition); Vec3 local = sub == null ? aim : Ships.dirToLocal(sub.logicalPose(), aim);
+        yaw = (float) Math.toDegrees(Math.atan2(-local.x, local.z)); this.pitch = (float) -Math.toDegrees(Math.asin(net.minecraft.util.Mth.clamp(local.y, -1, 1)));
+        fire(sl, gunner, aim); return true;
+    }
+    /** Direction that drops a round on the target, gravity counted. */
+    public Vec3 lead(ServerLevel sl, Vec3 target) {
+        WeaponKind k = kind(); Vec3 d = target.subtract(Ships.worldCenter(sl, worldPosition).add(0, 0.55, 0)); double flat = d.horizontalDistance(), up = 0;
+        for (int i = 0; i < 3; i++) { double t = Math.sqrt(flat * flat + (d.y + up) * (d.y + up)) / k.speed; up = k.gravity * t * t / 2; }
+        return new Vec3(d.x, d.y + up, d.z).normalize();
+    }
 
     @Override public void sync() { sentYaw = yaw; sentPitch = pitch; sinceSync = 0; super.sync(); }
 
@@ -72,7 +99,7 @@ public class WeaponBlockEntity extends SyncedBlockEntity {
         return -1;
     }
 
-    private void fire(ServerLevel sl, ServerPlayer op, Vec3 aim) {
+    private void fire(ServerLevel sl, net.minecraft.world.entity.LivingEntity op, Vec3 aim) {
         if (!(loaded.getItem() instanceof AmmoItem ammo)) { loaded = ItemStack.EMPTY; return; }
         WeaponKind k = kind();
         loaded = ItemStack.EMPTY; firedAt = sl.getGameTime(); reload = 0;
@@ -86,13 +113,14 @@ public class WeaponBlockEntity extends SyncedBlockEntity {
             s.launch(op, ammo.type, muzzle, d.scale(k.speed).add(carry), worldPosition);
             sl.addFreshEntity(s);
         }
+        Vessel ship = Fleet.of(sub); if (ship != null) ShipPhysics.impulse(ship, base, aim.scale(-k.recoil * EOConfig.RECOIL.get()));
         if (k == WeaponKind.CANNON) {
             sl.sendParticles(ParticleTypes.LARGE_SMOKE, muzzle.x, muzzle.y, muzzle.z, 24, 0.3, 0.3, 0.3, 0.05);
             sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, muzzle.x, muzzle.y, muzzle.z, 8, 0.4, 0.2, 0.4, 0.02);
             sl.sendParticles(ParticleTypes.FLASH, muzzle.x, muzzle.y, muzzle.z, 1, 0, 0, 0, 0);
         }
         sl.playSound(null, muzzle.x, muzzle.y, muzzle.z, (k == WeaponKind.CANNON ? Reg.SOUND_CANNON : k == WeaponKind.HARPOON ? Reg.SOUND_HARPOON : Reg.SOUND_BALLISTA).get(), SoundSource.BLOCKS, k == WeaponKind.CANNON ? 4f : 1.6f, 0.95f + sl.random.nextFloat() * 0.1f);
-        com.raftime.endlessocean.boss.Encounter.noteWeaponUse(op);
+        if (op instanceof ServerPlayer sp) com.raftime.endlessocean.boss.Encounter.noteWeaponUse(sp);
         sync();
     }
 
