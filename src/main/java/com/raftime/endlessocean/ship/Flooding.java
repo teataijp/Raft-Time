@@ -39,10 +39,11 @@ public final class Flooding {
         double inside = Float.isNaN(p.flood) ? -1e9 : p.flood;
         if (cap > 0 && v.kind != Vessel.Kind.DERELICT) {
             for (long h : v.holes) {
-                BlockPos b = BlockPos.of(h); Vec3 w = Ships.toWorld(s.logicalPose(), Vec3.atBottomCenterOf(b)); double head = Ocean.of(l).surfaceNear(l, w.x, w.y, w.z) - w.y - 0.3;
+                BlockPos b = BlockPos.of(h); Vec3 w = Ships.toWorld(s.logicalPose(), Vec3.atBottomCenterOf(b)); double head = Ocean.of(l).surfaceNear(l, w.x, w.y, w.z) - w.y - 0.15;
                 if (head <= 0) continue;
                 open++; hx += b.getX() + 0.5 - com.x(); hz += b.getZ() + 0.5 - com.z();
-                in += EOConfig.FLOOD_RATE.get() * Math.sqrt(Math.max(0, head - Math.max(0, inside - b.getY())));
+                // the sea keeps working its way in: planks alone would float for ever, and a holed ship is meant to go down
+                in += EOConfig.FLOOD_RATE.get() * Math.sqrt(head);
                 if (l.getGameTime() % 10 == 0 && inside < b.getY() + 1) l.sendParticles(ParticleTypes.SPLASH, w.x, w.y + 0.5, w.z, 10, 0.3, 0.2, 0.3, 0.2);
             }
             // a hull pressed down past its rim fills over the side; one wave passing over does not count

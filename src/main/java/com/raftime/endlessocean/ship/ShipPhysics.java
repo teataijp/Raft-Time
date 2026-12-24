@@ -24,7 +24,9 @@ public final class ShipPhysics {
 
     public static void onPhysics(ForgeSablePrePhysicsTickEvent e) {
         ServerLevel level = e.getPhysicsSystem().getLevel(); if (!Fleet.ready(level)) return;
+        long began = System.nanoTime();
         for (Vessel v : Fleet.of(level).all()) { ServerSubLevel s = v.sub(level); if (s != null) step(level, v, s, e.getPhysicsSystem().getPhysicsHandle(s), e.getTimeStep()); }
+        Fleet.spent(System.nanoTime() - began);
     }
     public static void afterPhysics(ForgeSablePostPhysicsTickEvent e) {
         ServerLevel level = e.getPhysicsSystem().getLevel(); if (!Fleet.ready(level)) return;

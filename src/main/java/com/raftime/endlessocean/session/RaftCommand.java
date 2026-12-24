@@ -77,6 +77,6 @@ public final class RaftCommand {
     private static int debug(CommandContext<CommandSourceStack> c, ServerLevel l, SeaData d) {
         WaveState s = Ocean.of(l).state; Vec3 w = Weather.wind(l);
         return ok(c, String.format("sea waves %.2f storm %.2f current (%.2f, %.2f) wind (%.2f, %.2f) next storm in %d s", s.waveHeight, s.storm, s.currentX, s.currentZ, w.x, w.z, d.stormStart >= 0 ? 0 : (d.nextStorm - d.activeTicks) / 20)
-            + String.format("\n%d ships, %d loaded, Leviathan %s", Fleet.of(l).all().size(), Fleet.of(l).loaded(l).size(), d.phase) + String.format("\nserver tick %.2f ms", l.getServer().getAverageTickTimeNanos() / 1e6));
+            + String.format("\n%d ships, %d loaded, Leviathan %s", Fleet.of(l).all().size(), Fleet.of(l).loaded(l).size(), d.phase) + String.format("\nserver tick %.2f ms, of it ships %.2f ms", l.getServer().getAverageTickTimeNanos() / 1e6, Fleet.cost));
     }
 }

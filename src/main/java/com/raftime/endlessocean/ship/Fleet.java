@@ -61,6 +61,7 @@ public final class Fleet extends SavedData {
 
     public void tick(ServerLevel l) {
         if (ships.isEmpty()) return;
+        long began = System.nanoTime();
         for (Vessel v : ships.values()) v.crew.clear();
         for (ServerPlayer p : l.players()) if (p.isAlive() && !p.isSpectator()) { Vessel v = get(idOf(Ships.under(p))); if (v != null) v.crew.add(p); }
         for (Vessel v : List.copyOf(ships.values())) {
@@ -76,8 +77,12 @@ public final class Fleet extends SavedData {
             if (l.getGameTime() % 200 == 0) ShipDurability.refresh(l, v);
             if (l.getGameTime() % 1200 == 0) v.grudges.values().removeIf(t -> t < l.getGameTime());
         }
-        setDirty();
+        setDirty(); spent(System.nanoTime() - began);
     }
+    /** Milliseconds per tick that ships cost by themselves, averaged over a few seconds. Sable's own share is not in it. */
+    public static double cost; private static long sum; private static int ticks;
+    static void spent(long nanos) { sum += nanos; }
+    public static void tally() { if (++ticks >= 40) { cost = sum / 1e6 / ticks; sum = 0; ticks = 0; } }
     private static UUID idOf(SubLevel s) { return s == null ? null : s.getUniqueId(); }
 
     /** A ship under people's feet must not be put away because one end of it reaches into a chunk nobody sees. */

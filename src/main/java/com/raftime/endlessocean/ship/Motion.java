@@ -98,6 +98,8 @@ public final class Motion {
         if (thrust <= 0) drag += 0.06 * Math.abs(u); // nothing pulls: the last way comes off her in good time
         double du = thrust / total - Math.signum(u) * Math.min(drag * wet, Math.abs(u) * 0.3 / dt), beam = Math.max(3, h.beam);
         double dv = -Math.signum(v) * Math.min((v * v + Math.abs(v)) * 1.1 / Math.pow(beam / 5, 0.35) * wet, Math.abs(v) * 0.5 / dt);
+        // furled and riding to her anchor, a ship loses her way in a few seconds instead of circling
+        if (cable && thrust <= 0) { double ease = 0.4 * Math.min(1, grip / (total * 4)); du -= u * ease; dv -= v * ease; }
         ax += fx * du + cx * dv; az += fz * du + cz * dv;
         // wind on the sails heels her: side is a force to starboard, high up
         ax += cx * side * 0.15 / total; az += cz * side * 0.15 / total; tx += cz * side * sideHeight; tz -= cx * side * sideHeight;

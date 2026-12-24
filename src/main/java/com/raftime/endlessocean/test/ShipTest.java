@@ -41,7 +41,7 @@ public final class ShipTest {
     private ShipTest() {}
     private static int checks, failed, wait = 40; private static boolean built;
     private static final ArrayDeque<Object[]> STEPS = new ArrayDeque<>();
-    private static MinecraftServer srv; private static ServerLevel l; private static int names;
+    private static MinecraftServer srv; private static ServerLevel l, hell; private static int names;
     private static final Map<Vessel, ServerPlayer> HELM = new LinkedHashMap<>(); private static final List<ServerPlayer> IDLE = new ArrayList<>();
     private static Vec3 sea, p1; private static Vessel raft, small, mid, big, giant, grand, bark, other; private static double n1, n2, n3; private static Mob mob; private static int bad; private static FloatingEntity find;
 
@@ -138,7 +138,7 @@ public final class ShipTest {
         step(120, "still", () -> { for (Vessel v : List.of(small, mid, big, giant)) { check("a hull of " + (int) v.size() + " lies level and quiet", Math.toDegrees(v.motion.tilt) < 6 && knots(v) < 1, "tilt " + f(Math.toDegrees(v.motion.tilt)) + " speed " + f(knots(v)) + " hold " + f(v.hold()) + " ride " + f(ride(v))); sails(v, true); } n3 = srv.getAverageTickTimeNanos() / 1e6; });
         step(900, "speeds", () -> {
             for (Vessel v : List.of(small, mid, big, giant)) { double want = Motion.cruise(v.size(), v.sailPower()); check("speed of " + (int) v.size() + " ship blocks under sail " + v.sailPower(), Math.abs(v.speed() - want) < want * .07 + .1, f(v.speed()) + " against " + f(want)); }
-            System.out.println("[XTEST] note four ships sailing: " + f(srv.getAverageTickTimeNanos() / 1e6) + " ms a tick, before " + f(n3)); check("they keep their course", Math.abs(ShipPhysics.wrap(mid.yaw)) < .2, f(Math.toDegrees(mid.yaw)) + " degrees");
+            System.out.println("[XTEST] note four ships sailing: " + f(srv.getAverageTickTimeNanos() / 1e6) + " ms a tick, " + f(Fleet.cost) + " of it ours, before " + f(n3)); check("they keep their course", Math.abs(ShipPhysics.wrap(mid.yaw)) < .2, f(Math.toDegrees(mid.yaw)) + " degrees");
             set(mid, 0, 1, 2, Reg.WHEEL.get().defaultBlockState()); set(mid, -2, 1, 0, winch()); set(giant, -5, 6, 0, winch()); set(small, -1, 1, 0, winch());
         });
         step(5, "helm", () -> { check("a wheel takes a helmsman", ShipControl.operate(HELM.get(mid), on(mid, 0, 1, 2)), ""); n1 = mid.yaw; });
@@ -213,9 +213,16 @@ public final class ShipTest {
         step(1, "grand", () -> { giant.motion.vx = giant.motion.vz = 0; grand = hull(giant.at.add(-60, 0, 0), 48, 17, 8, 2500); });
         step(5, "masts", () -> { for (int z : new int[]{-18, -6, 6, 18}) mast(grand, Reg.GRAND_SAIL.get(), 0, z); });
         step(150, "set", () -> { check("her masts stand twenty high", l.getBlockState(on(grand, 0, 20, 6)).is(Reg.GRAND_SAIL.get()) && grand.sails.size() == 4, grand.sails.size() + " sails"); sails(grand, true); });
-        step(1000, "sailed", () -> { double want = Motion.cruise(grand.size(), grand.sailPower()); check("speed of the grand ship of " + (int) grand.size() + " blocks", Math.abs(grand.speed() - want) < want * .08, f(grand.speed()) + " against " + f(want)); System.out.println("[XTEST] note grand ship: " + f(srv.getAverageTickTimeNanos() / 1e6) + " ms a tick"); remove(grand); });
+        step(1000, "sailed", () -> { double want = Motion.cruise(grand.size(), grand.sailPower()); check("speed of the grand ship of " + (int) grand.size() + " blocks", Math.abs(grand.speed() - want) < want * .08, f(grand.speed()) + " against " + f(want)); System.out.println("[XTEST] note grand ship: " + f(srv.getAverageTickTimeNanos() / 1e6) + " ms a tick, " + f(Fleet.cost) + " of it ours"); remove(grand); });
         step(20, "derelict", () -> { for (int i = 0; i < 12 && bark == null; i++) bark = Derelicts.spawn(l, giant.at.add(Math.cos(i) * 60, 0, Math.sin(i) * 60), l.random); check("a derelict is spawned", bark != null, ""); });
         step(300, "drifts", () -> { if (bark == null) return; check("it stays afloat, harmless and without an owner", sub(bark) != null && !bark.sinking && bark.at.y > 55 && !Diplomacy.hostile(l, bark, giant), bark.at + ""); remove(bark); });
+        // ---- the same code on the lava sea of the Nether
+        step(1, "nether", () -> { hell = srv.getLevel(net.minecraft.world.level.Level.NETHER); ServerPlayer p = IDLE.get(0); p.setInvulnerable(true); p.setNoGravity(true); p.teleportTo(hell, 8, 100, 8, 0, 0); hell.getChunkSource().move(p); });
+        step(300, "lava", () -> {
+            BlockPos b = null; for (int x = -90; x < 106 && b == null; x += 3) for (int z = -90; z < 106 && b == null; z += 3) if (hell.hasChunk(x >> 4, z >> 4)) b = Shipyard.berth(hell, new Vec3(x, 31.5, z)); check("there is a berth on lava", b != null, b + ""); if (b == null) return;
+            other = Shipyard.launch(hell, b, Direction.NORTH, IDLE.get(0)); check("a raft core on lava launches an obsidian raft", other != null && other.sub(hell) != null && hell.getBlockState(other.core.north()).is(Blocks.OBSIDIAN), "at " + b); });
+        step(120, "floats on lava", () -> { if (other == null || other.sub(hell) == null) { check("it floats on the lava", false, "gone"); return; } double y = Ships.worldCenter(hell, other.core).y; check("it floats on the lava", Math.abs(y - Ocean.rest(hell)) < 1 && !other.sinking, "core at " + f(y)); Fleet.of(hell).close(hell, other); });
+
         step(1, "save", () -> {
             check("the fleet knows its owners", Fleet.of(l).ownedBy(giant.owner).size() == 1, ""); ServerPlayer h = HELM.get(giant); BlockPos p = on(giant, 1, 0, 9); ShipDurability.damage(l, p, 30, ShipDurability.Cause.PLAYER); h.getInventory().clearContent(); h.getInventory().add(new ItemStack(Items.OAK_PLANKS, 2)); check("the hammer still repairs", RepairHammerItem.strike(l, h, p, new ItemStack(Reg.HAMMER.get())), "");
             ShipDurability.damage(l, on(giant, 2, 0, 9), 20, ShipDurability.Cause.PLAYER); Fleet.rename(l, giant, "Second Wind"); l.destroyBlock(on(giant, 1, 0, 11), false); ShipControl.toggleAnchor(l, giant, on(giant, -5, 6, 0)); chest(giant, 1, 1, 0).setItem(3, new ItemStack(Items.DIAMOND, 21));

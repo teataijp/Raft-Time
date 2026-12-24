@@ -53,7 +53,7 @@ public final class Voyage {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
         MinecraftServer server = e.getServer(); if (server.tickRateManager().isFrozen()) return;
-        ShipControl.check(server);
+        ShipControl.check(server); Fleet.tally();
         for (ServerLevel l : server.getAllLevels()) {
             Fleet f = Fleet.of(l); f.tick(l); Net.syncShips(l, f);
             if (l.players().isEmpty() || f.all().isEmpty()) continue;
