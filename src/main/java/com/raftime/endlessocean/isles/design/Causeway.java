@@ -30,13 +30,13 @@ public final class Causeway implements Blueprint {
         I.clothe(); I.flood();
 
         // broken stepping towers: height climbs to the shrine
-        Tower[] tops = new Tower[nt]; TempleKit.Frame G = I.new Frame(0, 0, 0, 0); boolean[] masonry = Mat.set(W, W2, W3);
+        Tower[] tops = new Tower[nt]; TempleKit.Frame[] top = new TempleKit.Frame[nt]; TempleKit.Frame G = I.new Frame(0, 0, 0, 0); boolean[] masonry = Mat.set(W, W2, W3);
         for (int k = 0; k < nt; k++) {
             double x = pos[k][0], z = pos[k][1], t = k / (double) (nt - 1); int T0 = (int) (5 + (Hm - 4) * Math.pow(t, .9) + r.uniform(-2.5, 2.5)); double R = r.uniform(3.6, 5.2); int B0 = I.at(x, z); boolean mid = k > 0 && k < nt - 1; int kind = mid ? r.integers(3) : 0, B = Math.min(B0, T0 - 3), T = rock[k] ? Math.max(T0, B + 4) : T0;
             TempleKit.Frame F = I.new Frame(x, z, 0, r.integers(4)); double lnx = r.uniform(-.09, .09) * (mid ? 1 : 0), lnz = r.uniform(-.09, .09) * (mid ? 1 : 0);
             TempleKit.F3 f = (u, y, v) -> { double a = Math.atan2(v, u); return Math.max(hypot(u - lnx * (y - B), v - lnz * (y - B)) * (kind == 1 ? Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) : 1) - (R + 2.0 * Math.min(Math.exp(-(y - Math.min(B, 0) - 1) / 3.), 1.4) + (Math.abs(y - T + 1) < 1 ? .9 : 0)), y - T); };
             F.sdf(f, W, -14, 14, -S + 1, T, -14, 14); F.sdf((u, y, v) -> Math.max(f.at(u, y, v) - .4, Math.abs(mod(y - T, 8) - 4) - .9), k % 2 == 1 ? W3 : W2, -14, 14, Math.max(B, 1), T - 2, -14, 14);
-            double ox = lnx * (T - B), oz = lnz * (T - B); Tower o = tops[k] = new Tower(F.q == 0 ? x + ox : F.X(ox, oz), F.q == 0 ? z + oz : F.Z(ox, oz), T, R); TempleKit.Frame E = I.new Frame(o.x, o.z, T, r.integers(4));
+            double ox = lnx * (T - B), oz = lnz * (T - B); Tower o = tops[k] = new Tower(F.q == 0 ? x + ox : F.X(ox, oz), F.q == 0 ? z + oz : F.Z(ox, oz), T, R); TempleKit.Frame E = I.new Frame(o.x, o.z, T, r.integers(4)); top[k] = E;
             if (r.random() < .62 || k == 0) { // arched gate stump left on top: something to hook
                 int hh = r.integers(6, 10); E.box(-3, 0, 0, -2, hh, 1, W); E.box(2, 0, 0, 3, r.random() < .6 ? hh : hh - 3, 1, W); E.box(-4, hh + 1, 0, r.random() < .6 ? 3 : -1, hh + 2, 1, W2); E.put(-4, hh + 3, 0, VERDIGRIS); E.horn(-3, hh + 2, .5, -1, 0, 4, 4, .9, VERDIGRIS); E.put(-2, hh, 1, SEA_LANTERN); }
             else { E.box(0, 0, 0, 0, 7, 0, VERDIGRIS); E.tube(.6, COPPER, new double[]{0, 7, 0}, new double[]{3, 8.6, 0}, new double[]{4.4, 7, 0}, new double[]{3.6, 5.2, 0}); E.put(1, 7, 0, GOLD); }
@@ -48,6 +48,14 @@ public final class Causeway implements Blueprint {
             Tower a = tops[k], b = tops[k + 1]; double D = hypot(b.x - a.x, b.z - a.z), e0 = (b.x - a.x) / D, e1 = (b.z - a.z) / D; boolean whole = r.random() < .30 && arch < 3; if (whole) arch++; int T0 = a.T, T1 = b.T, tm = Math.min(T0, T1), kk = k;
             Sdf fa = (x, y, z) -> { double w = Math.abs(-(x - a.x) * e1 + (z - a.z) * e0) - 1.9; if (w >= 0) return w; double u = ((x - a.x) * e0 + (z - a.z) * e1) / D, yt = T0 + (T1 - T0) * u, ys = tm - 1 - .36 * D + (.36 * D + (yt - tm)) * Math.sqrt(clip(1 - (2 * u - 1) * (2 * u - 1), 0, 1)) - 1.6, br = Math.min(Math.abs(u - .5) * D - (.5 * D - a.R - 3.2 - 1.6 * Math.sin(y * 1.1 + kk)), 9); return Math.max(Math.max(w, Math.max(y - yt, ys - y)), Math.max(whole ? -1 : -br, Math.abs(u - .5) - .5)); };
             I.built(() -> I.sdf(fa, W, Math.min(a.x, b.x) - 4, Math.max(a.x, b.x) + 4, tm - .4 * D - 3, Math.max(T0, T1) + 1, Math.min(a.z, b.z) - 4, Math.max(a.z, b.z) + 4)); if (whole) G.put(a.x + e0 * D * .5 - e1 * 2 - G.x, (T0 + T1) / 2, a.z + e1 * D * .5 + e0 * 2 - G.z, SEA_LANTERN);
+        }
+        // a walkable deck over the broken spans, rising a step at a time, and broken piers in the wider gaps: every leap can be made without a hook, faster with one
+        for (int k = 0; k < nt; k++) {
+            Tower a = tops[k]; boolean last = k == nt - 1; double tox = last ? bx : tops[k + 1].x, toz = last ? bz : tops[k + 1].z, D = hypot(tox - a.x, toz - a.z), e0 = (tox - a.x) / D, e1 = (toz - a.z) / D, R1 = last ? 13 : tops[k + 1].R, len = D - a.R - R1; int T0 = a.T, T1 = last ? (int) Hm : tops[k + 1].T;
+            Rise at = t -> T0 + (int) Math.rint((T1 - T0) * clip((t - a.R + .5) / (len + 1), 0, 1)); double want = k % 2 == 0 ? 2.6 : 3.4, g0 = a.R + len / 2 - want / 2, g1 = g0 + want, side = 2.2; int n = 0;
+            if (len > 9) { n = 1; g0 = a.R + 2.2 + (k % 2); g1 = D - R1 - 2.2; double free = g1 - g0; n = Math.max(1, (int) Math.round((free - want) / (want + side))); }
+            double h0 = g0, h1 = g1; I.built(() -> { for (double t = a.R - 1.5; t < D - R1 + 1.5; t += .4) { if (t > h0 && t < h1) continue; int y = at.at(t); for (double w = -1.4; w <= 1.4; w += .4) { double x = a.x + e0 * t - e1 * w, z = a.z + e1 * t + e0 * w; I.box(x, y - 2, z, x, y - 1, z, W, false, false); I.box(x, y, z, x, y + 3, z, AIR); } } });
+            double clr = g1 - g0; for (int i = 1; i <= n; i++) { double t = g0 + clr * i / (n + 1), x = a.x + e0 * t, z = a.z + e1 * t; int y = at.at(t); I.built(() -> { I.box(x - 1, 1 - S, z - 1, x, y - 1, z, W2); I.box(x - 1, y - 1, z - 1, x, y - 1, z, W3); I.box(x - 2, y, z - 2, x + 1, y + 3, z + 1, AIR); }); }
         }
         // stair up from the landing isle
         Tower f0 = tops[0]; double D0 = hypot(f0.x - ax, f0.z - az), u0 = (f0.x - ax) / D0, u1 = (f0.z - az) / D0;
@@ -63,10 +71,14 @@ public final class Causeway implements Blueprint {
         double[] sp = I.seg(new double[][]{{ax, az}, {f0.x, f0.z}}).d(); I.plant(.04, I.field((x, z, i) -> sp[i] > 4 && hypot(x - bx, z - bz) > 19 && hypot(x - ax, z - az) > 11 && !near[i] ? 1 : 0), 60); I.reefs(k(1), .05);
         int[] di = null; double best = -9; for (int[] g : new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}) { double w = -(g[0] * c + g[1] * s); if (w > best) { best = w; di = g; } } int k2 = 30; for (int t = 6; t < 60; t++) if (I.at(ax + di[0] * t, az + di[1] * t) < 1) { k2 = t; break; }
         I.dock(ax + di[0] * (k2 - 2), az + di[1] * (k2 - 2), di[0], di[1], 14, 3); I.raft(ax + di[0] * (k2 + 6) + di[1] * 7, az + di[1] * (k2 + 6) + di[0] * 7);
-        Tower mid = tops[nt / 2], last = tops[nt - 1]; double[] gr = P(c, s, L * .8 + Rm * .35 + ap, l1); I.label(ax, az, "Landing isle"); I.label(f0.x, f0.z, "First hook tower"); I.label(mid.x, mid.z, "Broken spans: grapple or jump"); I.label(last.x, last.z, "Last leap"); I.label(bx, bz, "Gate shrine", (int) Hm + 20); I.label(lo[0], lo[1], "Back ledge, way down"); I.label(gr[0], gr[1], "SECRET: sea-arch grotto under it", 2); I.chest(gr[0], 1, gr[1], "secret");
+        Tower mid = tops[nt / 2], last = tops[nt - 1]; double[] gr = P(c, s, L * .8 + Rm * .35 + ap, l1); I.label(ax, az, "Landing isle"); I.label(f0.x, f0.z, "First hook tower"); I.label(mid.x, mid.z, "Broken spans: grapple or jump"); I.label(last.x, last.z, "Last leap"); I.label(bx, bz, "Gate shrine", (int) Hm + 20); I.label(lo[0], lo[1], "Back ledge, way down"); I.label(gr[0], gr[1], "SECRET: sea-arch grotto under it", 2); I.built(() -> { I.cyl(gr[0], -9, -1, gr[1], 2.6, W2); I.cyl(gr[0], 0, 3, gr[1], 2.2, AIR); for (double t = 0; t < 16; t += .5) for (double w = -1.5; w <= 1.5; w += .5) { double x = gr[0] - c * t - s * w, z = gr[1] - s * t + c * w; I.box(x, -2, z, x, -1, z, WATER); I.box(x, 0, z, x, 2, z, AIR); if (t < 2.5) I.box(x, -2, z, x, -1, z, W2); } }); I.chest(gr[0], 0, gr[1], "secret"); I.block(gr[0] + 1, 0, gr[1], "minecraft:dark_oak_sign[rotation=8]", LEAVES); I.hook("sign:causeway.secret", gr[0] + 1, 0, gr[1], 0);
+        for (int k = 0; k < nt; k++) { TempleKit.Frame E = top[k]; E.air(-1, 0, -2, 1, 2, -1); E.box(-1, -1, -2, 1, -1, -1, W); E.bulb("tower" + k, 0, -1, -1); I.protect(E.x - 7, -S + 1, E.z - 7, E.x + 7, E.y + 14, E.z + 7); } top[0].sign(1, 0, -2, 0, -1, "causeway.trial"); F.hook("reward", 0, 5, -5, 0); F.hook("shrine", 0, 3, 0, 12); I.protect(bx - 16, Hm - 8, bz - 16, bx + 16, Hm + 40, bz + 16);
+        double[] sf = {ax + u0 * 6 - u1 * 3, az + u1 * 6 + u0 * 3}; I.sign(sf[0], sf[1], F, "causeway.landing"); I.begin(ax, az, 10); I.site(ax, az, 11); I.mustSail("open sea to the pier", ax + di[0] * (k2 + 6) + di[1] * 7, az + di[1] * (k2 + 6) + di[0] * 7, 9);
+        for (int k = 0; k < nt; k++) top[k].reach("tower " + (k + 1), 0, 0, -1, 1, 4); F.reach("shrine", 0, 4, -3, 2, 4); I.reach("grotto", gr[0], 0, gr[1], 2, 4); I.note = nt + " towers";
         I.look(F.a + PI / 2 - Math.signum(wrap(dr + PI - F.a - PI / 2)) * .45, 0, 18); I.light = "sunset"; I.pitch = 27; I.zoom = 1.36;
-        I.drop(); return I;
+        I.finish(); return I;
     }
+    private interface Rise { int at(double t); }
     private static double[] P(double c, double s, double t, double o) { return new double[]{c * t - s * o, s * t + c * o}; }
     private static double line(double bend, boolean two, double t) { return bend * (two ? .75 * Math.sin(2 * PI * t) : Math.sin(PI * t)); }
 }

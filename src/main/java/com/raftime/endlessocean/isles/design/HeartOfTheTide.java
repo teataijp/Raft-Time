@@ -29,7 +29,7 @@ public final class HeartOfTheTide implements Blueprint {
         F.cyl(0, 2, 2, 0, Rt + 1, W); int N = r.choice(8, 12, 16), dr = r.integers(9, 13), Ri = Rt - 3, fl = 2; double ruin = r.uniform(.25, .75);
         F.cyl(0, -9, fl + 1, 0, Ri - 1, AIR); for (int k = 0; k < 5; k++) F.ring(0, -9, -7 + k * 2, 0, Ri - 1, k % 2 == 1 ? W2 : W3, 5.5 - k * 1.1); F.cyl(0, -10, -9, 0, Ri, W3);
         for (int k = 0; k < 16; k++) { double a = k / 16. * 2 * PI; F.put((Ri - 6.5) * Math.cos(a), -8, (Ri - 6.5) * Math.sin(a), SEA_LANTERN); F.put((Ri - 2) * Math.cos(a), -1, (Ri - 2) * Math.sin(a), SEA_LANTERN); }
-        I.built(() -> I.solid((c, y, m) -> m == 0 && y < S - 2 && I.disc(c, F.x, F.z, Ri - 1), WATER));
+        I.built(() -> I.solid((c, y, m) -> m == 0 && y < S - 3 && I.disc(c, F.x, F.z, Ri - 1), WATER));
         F.cyl(0, -9, 1, 0, 2.2, W2); F.cyl(0, 2, 3, 0, 3.9, W); F.cyl(0, 4, 4, 0, 2.4, GOLD);
         for (int[] a : new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}) { int c = a[0], s = a[1]; F.box(c * 3 + s, 2, s * 3 + c, c * Ri - s, 2, s * Ri - c, W); F.put(c * 2, 5, s * 2, GOLD); F.put(c * 2, 6, s * 2, GOLD); }
         F.ball(0, 7, 0, 1.6, CORAL_RED, 1.9); F.put(0, 9, 0, SEA_LANTERN);
@@ -61,10 +61,22 @@ public final class HeartOfTheTide implements Blueprint {
         I.built(() -> { for (int c = 0; c < I.n2; c++) { double u = F.U(I.X[c], I.Z[c]), v = F.V(I.X[c], I.Z[c]); if (Math.abs(u) < 1.6 && v < -Rt + 2 && v > -HV - 2) for (int e = 0; e < 7; e++) I.raw(c, a0 + e, e < 1 ? WATER : AIR); } });
         int top = Math.max(F.at(0, -hv - 5), a0 + 4); I.built(() -> { for (int c = 0; c < I.n2; c++) { double u = F.U(I.X[c], I.Z[c]), v = F.V(I.X[c], I.Z[c]); if (v < -HV - 2 && v > -HV - 18 && Math.abs(u + 1.5 * Math.sin(v / 4)) < 2) { int y = I.at(I.X[c], I.Z[c]); if (y > a0 + 3) I.put(I.X[c], y - 1, I.Z[c], WATER); } } });
         for (int u = -1; u < 2; u++) { for (int y = a0 + 1; y < top; y++) F.put(u, y, -hv - 1, WATER); F.air(u, a0 + 1, -hv, u, top + 2, -hv); }
-        for (int u = -1; u < 2; u++) { F.box(u, -2, -Ri + 1, u, a0 - 1, -Ri + 1, WATER); F.box(u, a0 - 1, -Rt - 1, u, a0 - 1, -Ri + 1, WATER); }
+        F.box(-2, a0 - 2, -Rt - 1, 2, a0 - 1, -Ri + 2, W); F.box(-2, a0, -Rt - 1, 2, a0, -Ri + 2, W); F.box(-1, a0, -Rt - 1, 1, a0, -Ri + 2, WATER); F.air(-1, a0 + 1, -Rt - 1, 1, a0 + 4, -Ri + 3); F.box(-1, -3, -Ri + 3, 1, a0, -Ri + 3, WATER); // the spout under the dome
         for (int s = -1; s <= 1; s += 2) { double a = op + PI + s * r.uniform(.5, .75), R = Rb + 22; I.cascade(hx + Math.cos(a) * R, hz + Math.sin(a) * R, a + PI, 32, r.integers(2, 5), 2); }
         double Rg = Rt + 1.5; F.sdf((u, y, v) -> Math.max(Math.abs(hypot(u, v) - Rg) - 1.6, Math.abs(y + 5.5) - 2), null, -Rt - 5, Rt + 5, -9, -3, -Rt - 5, Rt + 5); // low-tide gallery
-        F.box(-Rg, -7, -1, -Ri + 2, -5, 1, AIR); F.box(Ri - 2, -7, -1, Rg, -5, 1, AIR); F.chest(0, -7, -Rg, "secret"); for (int k = 0; k < 12; k++) F.put(Rg * Math.cos(k * PI / 6 + .2), -3, Rg * Math.sin(k * PI / 6 + .2), SEA_LANTERN);
+        // the gallery and the well are one water: it drains only at low tide
+        F.box(-Rg, -7, -1, -Ri + 7, -5, 1, AIR); F.box(Ri - 7, -7, -1, Rg, -5, 1, AIR); I.built(() -> { for (int c = 0; c < I.n2; c++) if (I.disc(c, F.x, F.z, Rg + 2)) for (int y = S - 8; y < S - 3; y++) if (I.get(c, y) == 0) I.set(c, y, WATER); });
+        F.chest(0, -7, -Rg, "secret"); F.sign(2, -7, -Rg, 0, 1, "heart.secret"); for (int k = 0; k < 12; k++) F.put(Rg * Math.cos(k * PI / 6 + .2), -4, Rg * Math.sin(k * PI / 6 + .2), SEA_LANTERN); for (int k = 0; k < 3; k++) { double a = -.6 + 1.1 * k; F.guard(Rg * Math.cos(a), -7, Rg * Math.sin(a), "drowned"); }
+        // a stair along the wall of the well, from the rim to the floor
+        double rs = Ri - 3, da = 2. / rs; for (int i = 0; i < 10; i++) { int k = i; double a = .3 + (i + .5) * da; F.sdf((u, y, v) -> { double g = hypot(u, v); return Math.max(Math.max(g - Ri + 1, rs - 1.4 - g), Math.abs(wrap(Math.atan2(v, u) - a)) - da * .55); }, null, -Rt, Rt, 1 - k, 5 - k, -Rt, Rt); }
+        I.built(() -> { for (int c = 0; c < I.n2; c++) if (I.disc(c, F.x, F.z, Ri - 1)) for (int y = S - 9; y < S - 3; y++) if (I.get(c, y) == 0) I.set(c, y, WATER); });
+        for (int i = 0; i < 10; i++) { int k = i; double a = .3 + (i + .5) * da; F.sdf((u, y, v) -> { double g = hypot(u, v); return Math.max(Math.max(g - Ri + 1, rs - 1.4 - g), Math.abs(wrap(Math.atan2(v, u) - a)) - da * .55); }, k % 2 == 0 ? W : W2, -Rt, Rt, -9, 1 - k, -Rt, Rt); }
+        // three seals: at the foot of the pedestal, on the wall at half height, on a post only high water reaches
+        F.bulb("seal", 2, -7, 0); double m0 = (Ri - 2.6) * Math.cos(3.9), m1 = (Ri - 2.6) * Math.sin(3.9), p0 = (Ri - 6.5) * Math.cos(5.5), p1 = (Ri - 6.5) * Math.sin(5.5); F.bulb("seal", rint(m0), -3, rint(m1)); F.box(rint(p0), -8, rint(p1), rint(p0), 1, rint(p1), W3); F.bulb("seal", rint(p0), 2, rint(p1)); F.put(rint(p0), 3, rint(p1), GOLD);
+        // petals of verdigris closed over the Heart; they open when all three seals are lit
+        F.sdf((u, y, v) -> { double q0 = hypot(u, v), g = Math.sqrt(q0 * q0 + (y - 6.4) * (y - 6.4) * .62), e = Math.abs(mod(Math.atan2(v, u), PI / 2) - PI / 4); return y < 5 ? 1 : Math.max(Math.max(g - 3.5, 2.6 - g), Math.max(e - .5, y - 10)); }, VERDIGRIS, -4, 4, 5, 10, -4, 4);
+        F.hook("tide", 0, -8, 0, Ri - 1); F.hook("gallery", 0, -8, 0, Rg + 2); F.span("fall", -1, a0 - 1, -Ri + 3, 1, a0 - 1, -Ri + 3); F.hook("bud", 0, 5, 0, 4.4); F.hook("reward", 0, 5, 0, 0);
+        F.sign(3, 1, Rt + 13, 0, 1, "heart.gate"); F.sign(3, 4, 1, 1, 0, "heart.trial"); I.protect(F.x - Rt - 9, -20, F.z - Rt - 9, F.x + Rt + 9, yt + 14, F.z + Rt + 9);
         // a lamp-lit path from the meadow round the bay to the head of the aqueduct
         I.tideline((x, z, c) -> hypot(x - F.x, z - F.z) < Rt + 20, TL + 1, W); I.age((x, z, c) -> hypot(x - F.x, z - F.z) < Rt + 20, .05 + .07 * ruin, new Mat[]{MOSS, VINE, MOSS}, 0, 9, W, W2);
         double[][] pth = new double[9][]; double[] ab = linspace(ma, ang + PI, 9); for (int i = 0; i < 9; i++) { double a = ab[i], R = Rb + 17 + 2 * Math.sin(3 * a); pth[i] = new double[]{hx + Math.cos(a) * R, hz + Math.sin(a) * R}; } I.path(pth, 4, PATH);
@@ -72,7 +84,8 @@ public final class HeartOfTheTide implements Blueprint {
         I.plant(.022, keep, 60); I.reefs((x, z, c) -> hypot(x - F.x, z - F.z) > Rt + 9 ? 1 : 0, .07); TempleKit.Frame G = I.new Frame(0, 0, 0, 0); for (int i = 1; i < 6; i += 2) G.lamp(pth[i][0] + 3, pth[i][1], -1, 0, 4);
         I.label(mx, mz, "Meadow landing"); I.label(pth[5][0], pth[5][1], "Lamp path"); F.label(0, -Rb - 10, "Spring and aqueduct"); F.label(0, Rt + 12, "Moon gate, by raft"); F.label(0, 0, "Tidal Heart", y0); F.label(side > 0 ? -Rt - 1 : Rt + 1, -3, "SECRET: low-tide gallery", 1);
         double[] ra = F.P(0, Rt + 24); I.raft(ra[0], ra[1]); I.look(op, 24 * side, Double.NaN);
-        I.drop(); return I;
+        I.begin(mx, mz, 10); I.site(mx, mz, 11); I.mustSail("open sea to the moon gate", ra[0], ra[1], 8); F.reach("pedestal", 0, 5, 3, 2, 0); F.reach("low seal", 3, -7, 0, 2, 0); F.reach("middle seal", m0 * .9, -4, m1 * .9, 2, 0); F.reach("high seal", p0, -4, p1, 2.5, 0); F.reach("gallery", 0, -7, -Rg, 2.5, 0); I.reach("aqueduct head", pth[7][0], I.at(pth[7][0], pth[7][1]), pth[7][1], 4, 0);
+        I.finish(); return I;
     }
     private static TempleKit.F3 dome(int y0, double kd, double Rd, double Hd, int ribs, double t, double e, int only) {
         return (u, y, v) -> { double q = hypot(u, v); if (q < 3.4 || y < y0) return 1; double w = (y - y0) / kd, R = Math.sqrt(q * q + w * w), s = Math.max(R - Rd - e, Rd - t - R); if (s >= 0) return s;

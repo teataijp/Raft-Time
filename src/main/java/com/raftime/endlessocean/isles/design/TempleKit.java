@@ -103,6 +103,31 @@ class TempleKit extends Volume {
         blocks.keySet().removeIf(q -> v[q] == 0 && !keep.get(q).contains("air"));
     }
 
+    // ---------------------------------------------------------------- playable: what must hold before the island is accepted
+    private record Goal(String name, double x, double y, double z, double r, int gap) {}
+    private final List<Goal> goals = new ArrayList<>(); private double[] from;
+    /** Where the way in begins: a landing, kept clear. */
+    void begin(double x, double z, double r) {
+        int[] f = floor(); double b = 1e9; int best = cell(x, z); double[] rel = relief(f, 3); for (int c = 0; c < n2; c++) { double e = hypot(X[c] - x, Z[c] - z); if (e < b && e < 24 && rel[c] <= 1 && f[c] >= sea && f[c] < sea + 9 && tag[c * ny + f[c]] == AUTO) { b = e; best = c; } }
+        landing(X[best], Z[best], r); from = new double[]{X[best], f[best] + 1 - sea, Z[best]};
+    }
+    /** A spot players must be able to reach from the landing on foot, swimming, diving, climbing and with jumps over at most gap blocks. */
+    void reach(String name, double x, double y, double z, double r, int gap) { goals.add(new Goal(name, x, y, z, r, gap)); }
+    final List<String> unreached = new ArrayList<>(); String note = "";
+    /** Last step of every temple: falls that hold still, coral that does not die in the air, nothing floating, every route walked. An unreachable goal makes the engine draw the island again. */
+    void finish() {
+        drop(); settle(); coral(); byte[] k = null; Map<Integer, BitSet> seen = new HashMap<>();
+        for (Goal g : goals) { if (k == null) k = Route.look(this); byte[] K = k; BitSet b = seen.computeIfAbsent(g.gap, n -> Route.from(this, K, from[0], (int) from[1], from[2], n, 3)); if (!Route.hits(this, b, g.x, g.y, g.z, g.r)) { unreached.add(g.name); needs.add(new Need(false, from[0], from[2], 1e6, Double.NaN, 1e6, 0, g.name)); } }
+    }
+    /** Built water and lava with more of itself above and open air beside or below it is a fall: placed as one, so it does not spread when touched. */
+    private void settle() {
+        for (int c = 0; c < n2; c++) for (int y = 1; y < ny - 1; y++) { int i = c * ny + y, m = v[i]; if (tag[i] != BUILT || m != WATER.id && m != LAVA.id || v[i + 1] != m || blocks.containsKey(i)) continue; boolean open = v[i - 1] == 0; for (int d = 0; d < 4 && !open; d++) { int n = side(c, d); open = n >= 0 && Mat.kind(v[n * ny + y]) == 0; } if (open) blocks.put(i, m == WATER.id ? "minecraft:water[level=8]" : "minecraft:lava[level=8]"); }
+    }
+    private int side(int c, int d) { int x = c % nx + (d == 0 ? 1 : d == 1 ? -1 : 0), z = c / nx + (d == 2 ? 1 : d == 3 ? -1 : 0); return x < 0 || z < 0 || x >= nx || z >= nz ? -1 : z * nx + x; }
+    private void coral() {
+        for (int c = 0; c < n2; c++) for (int y = 1; y < ny - 1; y++) { int i = c * ny + y; String t = v[i] == CORAL_PINK.id ? "pink" : v[i] == CORAL_BLUE.id ? "blue" : v[i] == CORAL_YELLOW.id ? "yellow" : v[i] == CORAL_RED.id ? "red" : null; if (t == null) continue; boolean wet = v[i + 1] == WATER.id || v[i - 1] == WATER.id; for (int d = 0; d < 4 && !wet; d++) { int n = side(c, d); wet = n >= 0 && v[n * ny + y] == WATER.id; } if (!wet) blocks.put(i, "minecraft:" + t + "_concrete"); }
+    }
+
     // ---------------------------------------------------------------- a building's own axes: u right, v forward, turned by quarter turns
     interface F3 { double at(double u, double y, double v); }
     final class Frame {
@@ -155,9 +180,17 @@ class TempleKit extends Volume {
             for (int g = -1; g <= 1; g += 2) horn(u + (r + 2) * Math.cos(.95) * g, c + (r + 2) * Math.sin(.95), v, g, 0, r * .7, r * .75, 1.4, trim);
         }
         /** A short text on a waxed sign; the words belong to Lore under this key. */
-        void sign(double u, double Y, double v, double du, double dv, String key) { int rot = switch (dir(du, dv)) { case "south" -> 0; case "west" -> 4; case "north" -> 8; default -> 12; }; block(u, Y, v, "minecraft:dark_oak_sign[rotation=" + rot + "]", LEAVES); hook("sign:" + key, u, Y, v, 0); }
+        void sign(double u, double Y, double v, double du, double dv, String key) { int rot = switch (dir(du, dv)) { case "south" -> 0; case "west" -> 4; case "north" -> 8; default -> 12; }; boolean wet = TempleKit.this.get(cell(X(u, v), Z(u, v)), (int) Y + y + sea) == WATER.id; block(u, Y, v, "minecraft:dark_oak_sign[rotation=" + rot + ",waterlogged=" + wet + "]", LEAVES); hook("sign:" + key, u, Y, v, 0); }
+        void reach(String name, double u, double Y, double v, double r, int gap) { TempleKit.this.reach(name, X(u, v), Y + y, Z(u, v), r, gap); }
+        /** A ladder from y0 up to y1 against the wall that lies behind it; (du, dv) points away from the wall. */
+        void ladder(double u, double y0, double y1, double v, double du, double dv) { for (double e = y0; e <= y1; e++) block(u, e, v, "minecraft:ladder[facing=" + dir(du, dv) + "]", VINE); }
+        void protect(double u0, double y0, double v0, double u1, double y1, double v1) { TempleKit.this.protect(X(u0, v0), y0 + y, Z(u0, v0), X(u1, v1), y1 + y, Z(u1, v1)); }
+        /** Two opposite corners of a box the trial changes, as hooks name.a and name.b. */
+        void span(String n, double u0, double y0, double v0, double u1, double y1, double v1) { hook(n + ".a", u0, y0, v0, 0); hook(n + ".b", u1, y1, v1, 0); }
         /** A copper bulb the trial lights. */
         void bulb(String n, double u, double Y, double v) { block(u, Y, v, "minecraft:waxed_oxidized_copper_bulb[lit=false,powered=false]", VERDIGRIS); hook(n, u, Y, v, 0); }
     }
+    /** A sign on the ground at a place in the open. */
+    void sign(double x, double z, Frame f, String key) { f.sign(f.U(x, z), at(x, z) - f.y, f.V(x, z), 0, 1, key); }
     private static final String[] CREST = {"....G....", "...G.G...", "....V....", "..VVVVV..", "....V....", "....V....", "V...V...V", "VV..V..VV", "VVV.V.VVV", ".VVVVVVV.", "...VVV..."};
 }
