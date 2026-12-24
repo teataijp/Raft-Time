@@ -301,6 +301,15 @@ TIPS=dict(rudderDegrees='How far the rudder swings to either side, in degrees',a
 for k,v in CONF.items(): assert 'endlessocean.configuration.'+k in L,k; L['endlessocean.configuration.'+k]=v
 for k,v in TIPS.items(): assert 'endlessocean.configuration.'+k in L,k; L['endlessocean.configuration.'+k+'.tooltip']=v
 L['endlessocean.configuration.title']='Endless Ocean'
+# crews and ghost ships
+L.update({'endlessocean.crew.hint':'Right-click %s with an empty hand to sign it on (%s of %s berths taken)','endlessocean.crew.on':'%s joins the crew (%s of %s)','endlessocean.crew.off':'%s leaves the crew (%s of %s)','endlessocean.crew.full':'All %s berths are taken. A larger ship has room for more',
+ 'endlessocean.crew.marked':'Marked: %s. The crew will jump across when she is close','endlessocean.crew.marked_only':'Marked: %s','endlessocean.crew.recalled':'The crew is called back','endlessocean.crew.no_ship':'None of your ships is close enough','endlessocean.crew.not_that':'That ship cannot be marked','endlessocean.crew.no_pvp':'This server does not allow fights between players',
+ 'endlessocean.crew.peace':'%s is marked, but the PvP style set in Echo Warrior keeps Echoes from fighting other people','endlessocean.crew.brief':'%s is marked. With the PvP style set in Echo Warrior, Echoes only strike back once she has attacked you',
+ 'endlessocean.crew.back':'The crew returns','endlessocean.crew.apart':'The ships are too far apart. The crew returns','endlessocean.crew.clear':'Her deck is clear. The crew returns',
+ 'endlessocean.ghost.sighted':'A ghost ship has found you: the %s','endlessocean.ghost.boarders':'Ghosts are coming over the rail!','endlessocean.ghost.beaten':'The %s has lost her crew. She will go down in %s seconds','endlessocean.ghost.sailor':'Ghost sailor',
+ 'death.attack.endlessocean.ghost_blade':'%1$s was cut down by a ghost crew','death.attack.endlessocean.ghost_blade.player':'%1$s was cut down by a ghost crew'})
+_crew=open('src/main/java/com/raftime/endlessocean/crew/CrewConfig.java').read()
+for k in __import__('re').findall(r'(?:defineInRange|push|define)\("(\w+)"',_crew): L.setdefault('endlessocean.configuration.'+k,__import__('re').sub('([A-Z])',lambda m:' '+m[1].lower(),k).capitalize())
 # the endless loops (sea, waves, storm) stay out of the subtitles, or they would never leave the screen
 SND=json.load(open('tools/sounds/manifest.json'))
 for k,v in SND.items():
@@ -383,11 +392,16 @@ table('chests/wreck_main',[(2,4,basic+food,None),(2,4,mid,None),(1,1,war,None),(
 rich=[it('diamond',6,1,3),it('iron_ingot',10,3,8),it('gold_ingot',7,2,5),it('gunpowder',7,2,5),it('obsidian',4,2,6),it('experience_bottle',5,2,6),it('diamond_pickaxe',2),it('bow',4,ench=True),it('iron_leggings',3,ench=True),it('iron_boots',3,ench=True),it('golden_apple',3),it('blaze_rod',3,1,2),it('brewing_stand',2),it('enchanting_table',1)]
 table('chests/island',[(3,5,basic+food,None),(1,2,mid,None),(1,1,eye(4,8,7,45),None)]); table('chests/island_main',[(2,4,mid,None),(2,3,rich,None),(1,2,war,None),(1,2,eye(12,12,9,12),None)])
 
+# ghost ships carry what a fight at sea uses up, and pay for the trouble; nothing from the legendary table
+table('chests/ghost',[(3,5,basic+food,None),(2,3,mid,None),(1,1,eye(6,9,7,40),None)]); table('chests/ghost_powder',[(4,6,war,None),(1,2,mid,None)])
+table('chests/ghost_captain',[(2,4,rich,None),(2,3,mid,None),(1,2,war,None),(1,1,[it('soul_lantern',8,1,3),it('echo_shard',4,1,2),it('name_tag',4),it('experience_bottle',8,4,10),it('emerald',8,2,7),it('totem_of_undying',1)],None),(1,1,eye(12,10,8,12),None)])
+
 # ---------------------------------------------------------------- tags, damage, world
 w(R+'data/minecraft/tags/block/mineable/axe.json',{'values':[E+x for x in('foundation','reinforced_foundation','sail','medium_sail','large_sail','grand_sail','ship_wheel','rudder','ballista')]}); w(R+'data/minecraft/tags/block/mineable/pickaxe.json',{'values':[E+x for x in('anchor','cannon','harpoon_launcher')]})
 for t in ('wither_immune','dragon_immune','features_cannot_replace'): w(f'{R}data/minecraft/tags/block/{t}.json',{'values':[E+'raft_core']})
 w(R+'data/minecraft/tags/item/durability_enchantable.json' if False else R+'data/minecraft/tags/item/enchantable/durability.json',{'values':[E+x for x in('wooden_hook','iron_hook','diamond_hook','repair_hammer')]})
 w(D+'damage_type/ship_weapon.json',{'message_id':'endlessocean.ship_weapon','exhaustion':0.1,'scaling':'never'})
+w(D+'damage_type/ghost_blade.json',{'message_id':'endlessocean.ghost_blade','exhaustion':0.1,'scaling':'never'})
 # ---- weights for Sable: the speed table counts a plank (0.5) as one ship block
 def weigh(n,ids,mass): w(f'{D}physics_block_properties/{n}.json',{'selector':ids,'priority':1200,'properties':{'sable:mass':mass}})
 for n,m in dict(raft_core=1,foundation=.5,reinforced_foundation=.8,sail=.3,medium_sail=.6,large_sail=1,grand_sail=1.5,ship_wheel=.5,rudder=.5,anchor=2,collection_net=.1,rope_coil=.2,cannon=3,harpoon_launcher=1.5,ballista=1).items(): weigh(n,E+n,float(m))
