@@ -154,7 +154,11 @@ def spiral_arms(seed=1,n=360):
     fp=pt(1,.14,-7);h=shelf(I,h,*fp,21,r.uniform(15,18),4.);hs_=.60 if k==2 else .70;hb=pt(0,hs_,-7);chn=[(lambda t,R:(R*np.cos(t),R*np.sin(t)))(arms[0][0]+arms[0][1]*q,ra*np.exp(b*arms[0][1]*q-b*np.pi/k*.92)) for q in np.linspace(hs_-.02,1.3,12)];dc,_=seg(A,B,chn);h=np.where(dc<8.5,np.minimum(h,-4.5),h);h=np.where(dc>9,pad(I,h,*hb,12,3.2,6),h);tip=pt(0,.93,-1);a_=arms[0][0];cur=[Fr.w(R*np.cos(a_+np.log(R/ra)/b),R*np.sin(a_+np.log(R/ra)/b)) for R in(30,22,15,9,5)];h,tl,td=trail(I,h,[tip,pt(0,(hs_+.93)/2,-3),hb,pt(0,.28,-2),pt(0,.08,-1)]+cur[:1],3,3,grade=.8);h,tl2,td2=trail(I,h,cur,3,1.2,grade=1.15,cut=2.5)
     build(I,h,p['rock'],amp=3.0,trails=(td,td2),dip=.06,notch=3.)
     # secret: a water cave at the root of the last arm that runs under the peak
-    j=k-1;ex=pt(j,.06,-12);c0=(ex[0]*.42,ex[1]*.42);w1=pt(j,.16,-30);I.tube([(w1[0],1.2,w1[1]),(ex[0],1.5,ex[1]),(c0[0],3,c0[1])],[4,4.5,6],None);I.ball(c0[0],3,c0[1],11,None,8);tidy(I)
+    best=(999,0,0)
+    for a_ in np.linspace(0,6.28,72):
+        c_,n_=np.cos(a_),np.sin(a_);R_=next((q for q in range(24,110) if h[cell(I,c_*q,n_*q)]<-1.5 and h[cell(I,c_*(q+5),n_*(q+5))]<-1.5),999)
+        if R_<best[0]:best=(R_,c_,n_)
+    R_,c_,n_=best;c0=(c_*13,n_*13);w1=(c_*(R_+4),n_*(R_+4));q_=(R_+13)/2;I.tube([(w1[0],1.2,w1[1]),(c_*q_-n_*4,1.5,n_*q_+c_*4),(c0[0],3,c0[1])],[4,3.6,6],None);I.ball(c0[0],3,c0[1],11,None,8);tidy(I)
     dress(I,two(I,*p['g']),trails=(td,td2),ledge=p['led'],snow=p['snow']);I.flood();I.ball(c0[0],0,c0[1],5,'gravel',1.6);chest(I,*(c0[0],2,c0[1]));[I.put(c0[0]+np.cos(a)*8,5+int(2*np.sin(3*a)),c0[1]+np.sin(a)*8,'amethyst') for a in np.arange(0,6.2,.5)]
     # harbour: three huts, a pier, moored rafts; lighthouse on the tip; ring at the summit
     clear(I,*hb,13);io=np.array(Fr.w(0,0))-np.array(hb);io=io/np.hypot(*io);e=pier(I,*(np.array(hb)),*io,13,4);sidev=np.array([-io[1],io[0]])
@@ -339,7 +343,7 @@ def inland_sea(seed=1,n=520):
     sec=((an+np.pi)/(2*np.pi)*4+.9*fbm(X/70,Z/70,seed+13,3)+r.uniform(0,4))%4;sec=sec.astype(int);T=np.zeros(X.shape,np.uint8)
     for i,(gs,_,_) in enumerate(p['sec']):T=np.where(sec==i,two(I,*gs,size=26,s=i),T)
     T=np.where(Iq<1.1,two(I,*p['ig'],size=10),T).astype(np.uint8);dress(I,T,R=R,trails=(td,t2),snow=30 if p['rock']=='slate' else 58,expo=ex,beach='sand' if p['rock']!='slate' else 'gravel',ledge='moss');lay_water(I,R);I.flood()
-    I.ball(sc[0],-1,sc[1],4,'gravel',2.4);chest(I,sc[0],2,sc[1])
+    I.ball(sc[0],-3,sc[1],4.5,'gravel',4.4);chest(I,sc[0],1,sc[1])
     clear(I,*vp,24);clear(I,*c0,13);clear(I,*ctr,11);br='quartz' if p['rock']=='chalk' else 'brick_deep' if p['rock']=='slate' else 'brick'
     for i,(a,b) in enumerate(gp):
         c=Fr.w(a,b);bz=max(((I.at(c[0]+x,c[1]+z),c[0]+x,c[1]+z) for x in range(-12,13,2) for z in range(-12,13,2)));tower(I,bz[1],bz[2],4.2,20,br,'lantern',0 if i else .16);clear(I,bz[1],bz[2],9);gp[i]=bz[1:]
@@ -426,6 +430,6 @@ if __name__=='__main__':
         for i,sd in enumerate(HERO[name]):
             t=time.time();I=fn(sd)
             if i==0:H.append(titled(I.shot(1000,660,ss=2,**I.view),name,size(I)));Pl.append(plan(I,700,title=name))
-            else:S.append(titled(I.shot(600,396,ss=2,**I.view).resize((600,400)),name,f'seed {sd}: {size(I)}'))
+            else:S.append(titled(I.shot(600,444,ss=2,**{**I.view,'zoom':I.view['zoom']*.93}).crop((0,0,600,400)),name,f'seed {sd}: {size(I)}'))
             print(name,sd,'%.0fs'%(time.time()-t),flush=True)
     grid(H,3,'large_hero.png');grid(Pl,3,'large_plans.png');grid(S,4,'large_seeds.png')
