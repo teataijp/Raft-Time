@@ -77,7 +77,7 @@ public final class Isles {
     public static boolean stands(Atlas a, Structure s, StructureStart start) {
         if (kind(a, s) != Kind.LAND) return true;
         BoundingBox b = start.getBoundingBox(); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; double g = a.ground(cx, cz); if (a.temple() != null && a.isle(cx, cz) == a.temple()) return false;
-        if (a.sea.allSurface() && g < a.sea.level()) return false;
+        if (a.sea.allSurface()) { Isle i = a.isle(cx, cz); if (i == null || g < a.sea.level() || i.type.group != 7 && Math.max(b.getXSpan(), b.getZSpan()) > i.radius * 1.05) return false; }
         if (!a.sea.allSurface()) if (b.maxY() < g - 4 || b.minY() > Math.max(g, a.sea.level()) + 24) return true;
         int dry = 0; for (int i = 0; i < 7; i++) for (int k = 0; k < 7; k++) if (a.ground(b.minX() + (b.maxX() - b.minX()) * i / 6, b.minZ() + (b.maxZ() - b.minZ()) * k / 6) > a.sea.level() - .5) dry++;
         return dry >= (a.sea.allSurface() ? 15 : 39); // a fortress is wider than most islands, and its piers may stand in the lava
@@ -105,7 +105,7 @@ public final class Isles {
             }
             return out;
         });
-        if (a.sea.allSurface()) return com.raftime.endlessocean.nether.NetherIsles.rank(all.stream().map(Pick::entry).toList(), all.stream().map(Pick::weight).toList(), site, r);
+        if (a.sea.allSurface()) return com.raftime.endlessocean.nether.NetherIsles.rank(a, all.stream().map(Pick::entry).toList(), all.stream().map(Pick::weight).toList(), site, r);
         record Scored(StructureSet.StructureSelectionEntry e, double s) {}
         return all.stream().map(p -> new Scored(p.entry, Math.pow(r.nextDouble(), 1 / (p.weight * Math.pow(p.spacing / 40.0, site.room() >= 40 ? 1.5 : site.room() >= 24 ? .3 : -.8))))).sorted(Comparator.comparingDouble((Scored q) -> -q.s)).limit(14).map(Scored::e).toList();
     }

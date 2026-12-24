@@ -144,6 +144,7 @@ public class NetherKit extends Volume {
     // ---------------------------------------------------------------- what the game places
     /** Fire that is real fire, light that is real light. Call last. */
     public void finish() {
+        own = true; zone();
         for (int c = nx + 1; c < n2 - nx - 1; c++) for (int y = 2; y < ny - 1; y++) if (is(c, y, SOUL_FIRE)) {
             int below = get(c, y - 1), hard = 0; for (int d : new int[]{1, -1, nx, -nx}) { int k = Mat.kind(get(c + d, y)); if (k == 1 || k == 3) hard++; }
             if (Mat.kind(below) == 1 && hard < 3 && get(c, y + 1) != SOUL_FIRE.id) { block(c, y - 1, "minecraft:soul_soil", SOUL_SAND); blocks.put(c * ny + y, "minecraft:soul_fire"); tag[c * ny + y] = BUILT; }
@@ -151,8 +152,14 @@ public class NetherKit extends Volume {
             else block(c, y, (y & 3) == 0 ? "minecraft:sea_lantern" : "minecraft:light_blue_stained_glass", PORTAL);
         }
     }
-    /** Which biome climate rules around a point: the Nether's own scale, temperature then humidity. */
-    public void climate(double x, double z, double t, double h, double r) { hook("climate " + t + " " + h, x, 0, z, r); }
+    /** A living zone around a point, on the Nether's own scale of temperature and humidity. The nearest one rules. */
+    public void climate(double x, double z, double t, double h) { zones.add(new double[]{x, z, t, h}); }
+    private final List<double[]> zones = new ArrayList<>();
+    private void zone() {
+        if (zones.isEmpty()) return; int step = 6, w = nx / step + 1; byte[] t = new byte[w * w], h = new byte[w * w], r = new byte[w * w];
+        for (int i = 0; i < t.length; i++) { double x = (i % w - w / 2. + .5) * step, z = (i / w - w / 2. + .5) * step, a = 14 * fbm(x / 26, z / 26, seed + 71, 2), b = 14 * fbm(x / 26, z / 26, seed + 72, 2), best = 1e9; for (double[] q : zones) { double d = hypot(x + a - q[0], z + b - q[1]); if (d < best) { best = d; t[i] = (byte) Math.rint(q[2] * 100); h[i] = (byte) Math.rint(q[3] * 100); } } }
+        climate = new Climate(step, w, w, t, h, r);
+    }
     public static final double[] WASTES = {0, 0}, SOUL = {0, -.5}, RED = {.4, 0}, BLUE = {0, .5}, DELTA = {-.5, 0};
     public void climate(double[] t) { temp = t[0]; humid = t[1]; }
 
