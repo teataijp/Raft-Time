@@ -100,7 +100,7 @@ public abstract class Trial {
 
     // ------------------------------------------------------------ water that comes and goes
     /** A round basin whose water stands at `level` (world height of the highest wet layer) and moves one layer at a time between the heights of a timetable. */
-    final class Tide {
+    class Tide {
         final BlockPos c; final double r, r2; final int split, every; final int[][] plan; int level; private long next; private int step;
         /** r2: a wider ring that belongs to the basin up to and including height split. plan: {level, ticks held}. */
         Tide(BlockPos c, double r, double r2, int split, int start, int every, int[]... plan) { this.c = c; this.r = r; this.r2 = r2; this.split = split; this.every = every; this.plan = plan; level = s.contains("tide") ? s.getInt("tide") : start; step = s.getInt("step") % plan.length; }
