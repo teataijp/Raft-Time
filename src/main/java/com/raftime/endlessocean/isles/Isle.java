@@ -8,7 +8,9 @@ import static com.raftime.endlessocean.isles.Noise.*;
 public final class Isle {
     public final IsleType type; public final int x, z; public final double radius; final long seed;
     /** Climate targets the pack's biomes are chosen by. On huge islands they drift from place to place. */
-    final double temp, humid; final int side; final boolean mushroom;
+    final double temp, humid; final int side; final boolean mushroom; private final Mood mood;
+    /** What kind of country an island is, for biomes that ask for more than warmth and rain: swamps, windswept hills, high meadows. */
+    enum Mood { CALM, WINDSWEPT, SWAMP, HIGHLAND }
     private final Shapes.Height shape; private final double cos, sin, sx, warp, fold, lean, lx, lz; private final boolean bite; private final double bx, bz, br;
     private volatile List<Site> sites;
 
@@ -28,6 +30,8 @@ public final class Isle {
         int t = r.nextInt(5), h = r.nextInt(5); side = r.nextBoolean() ? 1 : -1;
         switch (type) { case GLACIER_SHARDS -> t = 0; case MANGROVE_MAZE -> { t = 3 + r.nextInt(2); h = 3 + r.nextInt(2); } case CORAL_ATOLL -> t = 2 + r.nextInt(3); case TERRACES -> { if (r.nextFloat() < .4f) { t = 4; h = r.nextInt(2); } } default -> {} }
         if (start) { t = 2; h = 3; }
+        double q = (mix(seed, 5, 9) >>> 11) * 0x1.0p-53; mood = start || type == IsleType.MANGROVE_MAZE || type == IsleType.CORAL_ATOLL ? Mood.CALM : mood(q);
+        if (mood == Mood.SWAMP && type.group < 3) t = 1 + (int) (mix(seed, 6, 9) >>> 63);
         temp = T[t] + Shapes.u(r, -.05, .05); humid = H[h] + Shapes.u(r, -.05, .05); mushroom = !start && type.group < 2 && r.nextFloat() < .06f;
         shape = type.maker.make(radius, r, seed);
     }
@@ -47,6 +51,8 @@ public final class Isle {
 
     double temp(double wx, double wz) { return type.group < 3 ? temp : clamp(temp + 1.1 * fbm(wx / 260, wz / 260, seed + 11, 2), -1, 1); }
     double humid(double wx, double wz) { return type.group < 3 ? humid : clamp(humid + 1.2 * fbm(wx / 210, wz / 210, seed + 12, 2), -1, 1); }
+    private static Mood mood(double q) { return q < .14 ? Mood.WINDSWEPT : q < .28 ? Mood.SWAMP : q < .46 ? Mood.HIGHLAND : Mood.CALM; }
+    Mood mood(double wx, double wz) { return type.group < 3 ? mood : mood(clamp(.5 + 1.1 * fbm(wx / 280, wz / 280, seed + 15, 2), 0, .999)); }
     int side(double wx, double wz) { return type.group < 3 ? side : fbm(wx / 240, wz / 240, seed + 13, 2) > 0 ? 1 : -1; }
 
     /** Flat places, widest first, far enough apart that two structures do not meet. */

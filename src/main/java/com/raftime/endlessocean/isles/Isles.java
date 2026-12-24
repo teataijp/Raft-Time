@@ -10,6 +10,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -53,24 +54,26 @@ public final class Isles {
 
     // ------------------------------------------------------------ structures
 
-    private enum Kind { LAND, SEA, FREE }
+    /** LAND needs dry ground, SHORE a beach, SEA and FREE are left to the game; DIG lies under dry ground and is offered to islands too. */
+    private enum Kind { LAND, SHORE, DIG, SEA, FREE }
     private static final Map<Structure, Kind> KINDS = Collections.synchronizedMap(new IdentityHashMap<>());
 
     private static Kind kind(Structure s) {
         return KINDS.computeIfAbsent(s, k -> {
-            int wet = 0, all = 0; for (Holder<Biome> b : s.biomes()) { all++; if (b.is(BiomeTags.IS_OCEAN) || b.is(BiomeTags.IS_BEACH) || b.is(BiomeTags.IS_RIVER)) wet++; }
+            int wet = 0, sand = 0, all = 0; for (Holder<Biome> b : s.biomes()) { all++; if (b.is(BiomeTags.IS_OCEAN) || b.is(BiomeTags.IS_RIVER)) wet++; else if (b.is(BiomeTags.IS_BEACH)) sand++; }
+            if (s.type() == StructureType.STRONGHOLD || s.step() == GenerationStep.Decoration.STRONGHOLDS) return Kind.FREE;
             if (all > 0 && wet * 2 > all) return Kind.SEA;
-            return switch (s.step()) { case UNDERGROUND_STRUCTURES, STRONGHOLDS, UNDERGROUND_DECORATION, UNDERGROUND_ORES -> Kind.FREE; default -> Kind.LAND; };
+            return switch (s.step()) { case UNDERGROUND_STRUCTURES -> wet == 0 && sand == 0 ? Kind.DIG : Kind.FREE; case UNDERGROUND_DECORATION, UNDERGROUND_ORES -> Kind.FREE; default -> sand * 2 > all ? Kind.SHORE : Kind.LAND; };
         });
     }
 
     /** Whether a structure the game just laid out has ground to stand on. Land buildings need four fifths of their footprint on an island. */
     public static boolean stands(Atlas a, Structure s, StructureStart start) {
-        if (kind(s) != Kind.LAND) return true;
+        Kind kind = kind(s); if (kind != Kind.LAND && kind != Kind.SHORE) return true;
         BoundingBox b = start.getBoundingBox(); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; double g = a.ground(cx, cz);
         if (b.maxY() < g - 4 || b.minY() > Math.max(g, Atlas.SEA) + 24) return true;
         int dry = 0; for (int i = 0; i < 7; i++) for (int k = 0; k < 7; k++) if (a.ground(b.minX() + (b.maxX() - b.minX()) * i / 6, b.minZ() + (b.maxZ() - b.minZ()) * k / 6) > Atlas.SEA - .5) dry++;
-        return dry >= 39;
+        return dry >= (kind == Kind.SHORE ? 24 : 39);
     }
 
     /** The flat place in this chunk that is kept for a building, if any. */
@@ -83,24 +86,24 @@ public final class Isles {
     private record Pick(StructureSet.StructureSelectionEntry entry, double weight, int spacing) {}
     private static final Map<ResourceKey<Biome>, List<Pick>> PICKS = new ConcurrentHashMap<>();
 
-    /** Buildings that suit a biome in a random order, rarer and larger kinds first in line on roomier ground. */
+    /** Buildings that suit a biome in a random order. Those made for few biomes, such as villages and temples, come before the many that stand anywhere. */
     public static List<StructureSet.StructureSelectionEntry> candidates(List<Holder<StructureSet>> sets, Holder<Biome> biome, Isle.Site site, RandomSource r) {
         ResourceKey<Biome> key = biome.unwrapKey().orElse(null); if (key == null) return List.of();
         List<Pick> all = PICKS.computeIfAbsent(key, k -> {
             List<Pick> out = new ArrayList<>();
             for (Holder<StructureSet> h : sets) {
                 int spacing = h.value().placement() instanceof RandomSpreadStructurePlacement p ? p.spacing() : h.value().placement() instanceof ConcentricRingsStructurePlacement ? 0 : 32; if (spacing < 24) continue;
-                List<StructureSet.StructureSelectionEntry> fit = h.value().structures().stream().filter(e -> e.structure().value().biomes().contains(biome) && kind(e.structure().value()) == Kind.LAND).toList();
-                double sum = fit.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum(); for (var e : fit) out.add(new Pick(e, e.weight() / Math.max(1, sum), spacing));
+                List<StructureSet.StructureSelectionEntry> fit = h.value().structures().stream().filter(e -> e.structure().value().biomes().contains(biome) && land(e.structure().value())).toList();
+                double sum = fit.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum(); for (var e : fit) out.add(new Pick(e, e.weight() / Math.max(1, sum) * Math.sqrt(Math.max(1, 60.0 / Math.max(1, e.structure().value().biomes().size()))) * (e.structure().is(StructureTags.VILLAGE) ? 2.5 : 1), spacing));
             }
             return out;
         });
         record Scored(StructureSet.StructureSelectionEntry e, double s) {}
-        return all.stream().map(p -> new Scored(p.entry, Math.pow(r.nextDouble(), 1 / (p.weight * Math.pow(p.spacing / 40.0, site.room() >= 40 ? 1.5 : site.room() >= 24 ? .3 : -.8))))).sorted(Comparator.comparingDouble((Scored q) -> -q.s)).limit(14).map(Scored::e).toList();
+        return all.stream().map(p -> new Scored(p.entry, Math.pow(r.nextDouble(), 1 / (p.weight * Math.pow(p.spacing / 40.0, site.room() >= 40 ? .5 : site.room() >= 24 ? 0 : -.4))))).sorted(Comparator.comparingDouble((Scored q) -> -q.s)).limit(18).map(Scored::e).toList();
     }
 
-    /** Whether a structure is a building that wants dry ground. */
-    public static boolean land(Structure s) { return kind(s) == Kind.LAND; }
+    /** Whether a structure is offered to the flat places of islands. */
+    public static boolean land(Structure s) { Kind k = kind(s); return k == Kind.LAND || k == Kind.SHORE || k == Kind.DIG; }
 
     /** The nearest wanted building on an island site, or null. Only lays structures out, never terrain. */
     public static Pair<BlockPos, Holder<Structure>> locate(ServerLevel l, HolderSet<Structure> wanted, BlockPos from, boolean unknownOnly) {

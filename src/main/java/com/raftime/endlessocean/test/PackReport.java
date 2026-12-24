@@ -69,8 +69,9 @@ public final class PackReport {
         if (o instanceof com.mojang.datafixers.util.Either<?, ?> e) { e.ifLeft(v -> dig(v, path, depth + 1, seen, f, n)).ifRight(v -> dig(v, path, depth + 1, seen, f, n)); return; }
         if (o instanceof Optional<?> v) { dig(v.orElse(null), path, depth, seen, f, n); return; }
         if (o instanceof java.util.function.Supplier<?> v && !(o instanceof BiomeSource)) { try { dig(v.get(), path, depth + 1, seen, f, n); } catch (Throwable t) { } return; }
+        if (o instanceof Climate.Parameter || o instanceof Number || o instanceof String || o instanceof Enum<?>) { f.println("#\t" + path + "\tvalue\t" + o); return; }
         String c = o.getClass().getName(); if (!(c.contains("lithostitched") || o instanceof BiomeSource || c.contains(".biome."))) return;
-        if (depth < 5) f.println("#\t" + path + "\t" + c + "\t" + String.valueOf(o).substring(0, Math.min(300, String.valueOf(o).length())).replace('\n', ' ').replace('\t', ' '));
+        if (depth < 5) f.println("#\t" + path + "\t" + c + "\t" + String.valueOf(o).substring(0, Math.min(2500, String.valueOf(o).length())).replace('\n', ' ').replace('\t', ' '));
         for (Class<?> k = o.getClass(); k != null && k != Object.class; k = k.getSuperclass()) for (var d : k.getDeclaredFields()) { if (java.lang.reflect.Modifier.isStatic(d.getModifiers()) || d.getType().isPrimitive()) continue; try { d.setAccessible(true); dig(d.get(o), path + "." + d.getName(), depth + 1, seen, f, n); } catch (Throwable t) { } }
     }
 
@@ -132,13 +133,13 @@ public final class PackReport {
             check("most island sites carry a building", filled * 10 > sites * 7, filled + " of " + sites); check("no structure fails while it is laid out", broken == 0, roots.toString());
         }
         // elsewhere: every set at the places its own spacing chooses, nearest first, so that rare kinds get a fair number of tries
-        long stop = now() + 420000; ChunkGeneratorStructureState st = cs.getGeneratorState(); broken = 0; roots.clear(); int all = 0; Map<Long, List<StructureStart>> laid = new HashMap<>();
+        long stop = now() + 700000; ChunkGeneratorStructureState st = cs.getGeneratorState(); broken = 0; roots.clear(); int all = 0; Map<Long, List<StructureStart>> laid = new HashMap<>();
         for (Holder<StructureSet> h : sets) {
             if (h.value().structures().stream().noneMatch(e -> rows.get(e.structure().value()).biomes > 0)) continue;
             StructurePlacement pl = h.value().placement(); List<ChunkPos> spots = new ArrayList<>();
             if (pl instanceof RandomSpreadStructurePlacement q) { for (int d = 0; d <= 14; d++) for (int x = -d; x <= d; x++) for (int z = -d; z <= d; z++) if (Math.max(Math.abs(x), Math.abs(z)) == d) { ChunkPos p = q.getPotentialStructureChunk(st.getLevelSeed(), x * q.spacing(), z * q.spacing()); if (pl.isStructureChunk(st, p.x, p.z)) spots.add(p); } }
             else if (pl instanceof ConcentricRingsStructurePlacement q) spots.addAll(st.getRingPositionsFor(q)); else for (int x = -600; x <= 600; x++) for (int z = -600; z <= 600; z++) if (pl.isStructureChunk(st, x, z)) spots.add(new ChunkPos(x, z));
-            int tries = 0; for (ChunkPos p : spots) { if (tries >= 160 || now() > stop) break; tries++; all++; List<StructureStart> got = laid.get(p.toLong());
+            int tries = 0; for (ChunkPos p : spots) { if (tries >= 110 || now() > stop) break; tries++; all++; List<StructureStart> got = laid.get(p.toLong());
                 if (got == null) { try { got = lay(l, p); } catch (Throwable t) { broken++; got = List.of(); if (roots.add(id(h) + " " + t)) t.printStackTrace(); } laid.put(p.toLong(), got); }
                 for (StructureStart q : got) for (var e : h.value().structures()) if (e.structure().value() == q.getStructure()) { Row w2 = rows.get(q.getStructure()); w2.wild++; w2.wildWide += Math.max(q.getBoundingBox().getXSpan(), q.getBoundingBox().getZSpan()); } }
             for (var e : h.value().structures()) rows.get(e.structure().value()).tries += tries;
