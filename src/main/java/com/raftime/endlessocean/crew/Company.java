@@ -41,7 +41,7 @@ final class Company {
         if (free.isEmpty() || v.sinking) return; Deck d = Crews.deck(l, v); Set<BlockPos> taken = new HashSet<>();
 
         // ---- strangers aboard come first
-        List<LivingEntity> foes = Crew.aboard(l, v, e -> Rules.foe(l, v, free.get(0).mob, e));
+        List<LivingEntity> foes = Crew.aboard(l, v, e -> Rules.foe(l, v, free.get(0).mob, e) && Sailor.onDeck(l, v, e));
         if (!foes.isEmpty()) { for (Sailor s : free) fight(s, foes); return; }
 
         // ---- then holes, as long as there is something to close them with
@@ -93,7 +93,7 @@ final class Company {
         double gap = Crew.gap(l, v, t); int jump = CrewConfig.JUMP.get();
         if (gap > jump + 5) { if (!over.isEmpty()) { tell(l, v, "endlessocean.crew.apart"); for (Sailor s : over) home(l, v, s); } return; }
         List<Sailor> all = hands.values().stream().filter(Sailor::here).toList(); if (all.isEmpty()) return;
-        List<LivingEntity> foes = Crew.aboard(l, t, e -> Rules.foe(l, v, all.get(0).mob, e));
+        List<LivingEntity> foes = Crew.aboard(l, t, e -> Rules.foe(l, v, all.get(0).mob, e) && Sailor.onDeck(l, t, e));
         if (foes.isEmpty()) {
             // a head that ducks out of sight for a moment is not the end of a fight
             if (++calm > 4 && !over.isEmpty()) { tell(l, v, "endlessocean.crew.clear"); boarding = false; for (Sailor s : over) home(l, v, s); } else for (Sailor s : over) rest(l, s, Crews.deck(l, t), new HashSet<>()); return;

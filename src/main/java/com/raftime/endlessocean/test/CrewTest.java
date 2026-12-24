@@ -37,7 +37,7 @@ public final class CrewTest {
     private CrewTest() {}
     private static int checks, failed, wait = 40; private static boolean built, real;
     private static final ArrayDeque<Object[]> STEPS = new ArrayDeque<>(); private static MinecraftServer srv; private static ServerLevel l;
-    private static final Map<Vessel, ServerPlayer> HELM = new LinkedHashMap<>(); private static Vec3 sea, p1; private static Vessel a, b, g; private static ServerPlayer alice, bob, carol;
+    private static final Map<Vessel, ServerPlayer> HELM = new LinkedHashMap<>(); private static Vec3 sea, p1; private static Vessel a, b, g; private static ServerPlayer alice, bob, carol; private static Mob swimmer;
     private static final List<Mob> crew = new ArrayList<>(), other = new ArrayList<>(); private static int n1, n2, shots, over; private static double d1, theirs; private static int early = -1; private static long first = -1; private static final Set<Integer> SEEN = new HashSet<>();
 
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
@@ -114,8 +114,9 @@ public final class CrewTest {
 
         // ---- repairs
         step(5, "damage", () -> { ShipDurability.damage(l, on(a, 1, 0, -2), 30, ShipDurability.Cause.PLAYER); l.destroyBlock(on(a, -1, 0, -2), false); });
-        step(300, "nothing", () -> { check("without materials nothing is mended", a.worn(on(a, 1, 0, -2)) > 29 && a.holes.size() == 1, a.worn(on(a, 1, 0, -2)) + " worn, " + a.holes.size() + " holes"); chest(a).setItem(0, new ItemStack(Items.OAK_PLANKS, 12)); });
-        step(400, "mended", () -> { check("with planks in the chest the hole is closed and the worn block mended", a.holes.isEmpty() && a.worn(on(a, 1, 0, -2)) == 0, a.holes.size() + " holes, " + a.worn(on(a, 1, 0, -2)) + " worn"); check("and the planks are used up for it", has(a, Items.OAK_PLANKS) < 12 && has(a, Items.OAK_PLANKS) >= 8, has(a, Items.OAK_PLANKS) + " of 12 left"); });
+        step(300, "nothing", () -> { check("without materials nothing is mended", a.worn(on(a, 1, 0, -2)) > 29 && a.holes.size() == 1, a.worn(on(a, 1, 0, -2)) + " worn, " + a.holes.size() + " holes"); chest(a).setItem(0, new ItemStack(Items.OAK_PLANKS, 12)); Mob z = EntityType.DROWNED.create(l); z.setNoAi(true); z.setNoGravity(true); Vec3 w = Crew.world(l, on(a, 0, -1, 0)); z.moveTo(w.x, w.y - 1.2, w.z); l.addFreshEntity(z); swimmer = z; });
+        during(400, () -> { Vec3 w = Crew.world(l, on(a, 0, -1, 0)); swimmer.setPos(w.x, w.y - 1.2, w.z); });
+        step(1, "mended", () -> { note("a drowned swam under the keel meanwhile, jobs " + crew.stream().map(Crews::duty).toList()); swimmer.discard(); check("with planks in the chest the hole is closed and the worn block mended", a.holes.isEmpty() && a.worn(on(a, 1, 0, -2)) == 0, a.holes.size() + " holes, " + a.worn(on(a, 1, 0, -2)) + " worn"); check("and the planks are used up for it", has(a, Items.OAK_PLANKS) < 12 && has(a, Items.OAK_PLANKS) >= 8, has(a, Items.OAK_PLANKS) + " of 12 left"); });
 
         // ---- footing
         step(1, "sail", () -> { sails(a, true); over = 0; ShipControl.operate(alice, on(a, 0, 1, 3)); });

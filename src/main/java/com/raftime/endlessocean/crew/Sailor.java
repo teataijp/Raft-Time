@@ -138,10 +138,11 @@ final class Sailor {
     /** Called twice a second: whoever is no longer on deck is brought back, at once out of the sea and after a second otherwise. */
     void footing(ServerLevel l) {
         if (leaping() || !here()) return; Vessel v = Fleet.of(l).get(on); if (v == null || v.sinking || !v.loaded(l)) { if (on.equals(home)) return; on = home; v = Fleet.of(l).get(on); if (v == null || v.sinking || !v.loaded(l)) return; off = 9; }
-        ServerSubLevel s = v.sub(l); Vec3 p = Ships.toLocal(s.logicalPose(), mob.position()); HullProfile h = Ships.profile(s);
-        boolean aboard = Ships.under(mob) == s && h.covers(p.x, p.z) && p.y > h.bottomAt(p.x, p.z) + 0.4; if (aboard && !mob.isInWater()) { off = 0; return; }
+        boolean aboard = onDeck(l, v, mob); if (aboard && !mob.isInWater()) { off = 0; return; }
         if (++off < (mob.isInWater() && !aboard ? 1 : 3)) return; off = 0; fetch(l, v);
     }
+    /** On the ship and not under its keel: what swims below a hull is close to it, but not aboard. */
+    static boolean onDeck(ServerLevel l, Vessel v, Entity e) { ServerSubLevel s = v.sub(l); if (s == null || Ships.under(e) != s) return false; Vec3 p = Ships.toLocal(s.logicalPose(), e.position()); HullProfile h = Ships.profile(s); return h.covers(p.x, p.z) && p.y > h.bottomAt(p.x, p.z) + 0.4; }
     void fetch(ServerLevel l, Vessel v) {
         List<BlockPos> main = Crews.deck(l, v).main; Vec3 c = Ships.toLocal(v.sub(l).logicalPose(), mob.position()); BlockPos best = null; double bd = 1e18;
         for (BlockPos p : main) { double d = p.getBottomCenter().distanceToSqr(c); if (d < bd) { bd = d; best = p; } }

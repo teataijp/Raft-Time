@@ -162,5 +162,7 @@ public final class Ghosts {
     /** The session ends: ships that are still fighting go, those already going down may finish. */
     static void clearAway(ServerLevel l) {
         for (Vessel v : List.copyOf(Fleet.of(l).all())) if (v.kind == Vessel.Kind.GHOST) { ServerSubLevel s = v.sub(l); Ghost g = AFLOAT.get(v.id); if (!v.sinking) scuttle(l, v); else if (s != null && g != null) { if (g.held) SubLevelContainer.getContainer(l).removeForceLoadTicket(s, TICKET, Unit.INSTANCE); end(l, g); } }
+        // Sable takes emptied structures out at its next tick, which will not come any more, and fails to save them until then
+        var c = SubLevelContainer.getContainer(l); if (c != null) for (var s : List.copyOf(c.getAllSubLevels())) if (s.isRemoved()) c.removeSubLevel(s, dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);
     }
 }
