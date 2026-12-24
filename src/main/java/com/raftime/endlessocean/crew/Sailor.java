@@ -90,8 +90,8 @@ final class Sailor {
         Vessel t = prey == null ? null : Fleet.of(l).get(prey.id); if (t == null || !t.loaded(l) || !w.ready(l.getGameTime()) || !Rules.mayFire(l, v, t, c.boards(t.id))) { tell = 0; return; }
         if (ghost) { announce(l, v, t, w, c); return; }
         if (mob.tickCount % 5 != 0) return; Vec3 at = lead(l, v, t, w); if (!clear(l, v, spot, at)) return;
-        // Echo Warrior keeps its Echoes from ever hurting a ghost, which has no owner, so those shots are nobody's
-        if (Crew.fire(l, spot, t.kind == Vessel.Kind.GHOST && Echoes.real(mob) ? null : mob, at)) Echoes.swing(mob);
+        // Echo Warrior keeps its Echoes from ever hurting a ghost, which has no owner, so those shots are the captain's
+        if (Crew.fire(l, spot, t.kind == Vessel.Kind.GHOST && Echoes.real(mob) ? Rules.captain(l, v) : mob, at)) Echoes.swing(mob);
     }
 
     /** Two seconds of warning: a fuse that hisses and glows, then rings on the water where the ball will come down. The aim is fixed when they appear. */

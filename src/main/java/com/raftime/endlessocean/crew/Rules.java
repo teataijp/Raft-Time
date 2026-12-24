@@ -67,14 +67,18 @@ public final class Rules {
         return false;
     }
 
+    /** Who answers for what the crew does to ghosts: the owner if aboard, or one of their team. */
+    static ServerPlayer captain(ServerLevel l, Vessel v) { ServerPlayer any = null; if (v != null) for (ServerPlayer p : v.crew) if (p.getUUID().equals(v.owner)) return p; else if (Diplomacy.owns(v, p.getUUID())) any = p; return any; }
+
     /** One blow with the hand weapon. */
     static boolean strike(ServerLevel l, Mob me, LivingEntity e) {
         boolean ghostly = Crews.ghostly(me) || Crews.ghostly(e), people = e instanceof Player || Echoes.real(e);
         if (!ghostly && Echoes.real(me) && people && !me.canAttack(e) && !Echoes.quarrel(l, me, e)) return false;
         Echoes.swing(me); float n = me.getAttribute(Attributes.ATTACK_DAMAGE) != null ? (float) me.getAttributeValue(Attributes.ATTACK_DAMAGE) : 3; if (Crews.ghostly(me)) n *= CrewConfig.GHOST_DAMAGE.get().floatValue();
-        // the mod knows no Echoes that are nobody's; a fight with a ghost is no quarrel between players, so it is not put to its PvP rules
-        boolean nameless = ghostly && Echoes.real(me) && people;
-        DamageSource s = nameless ? new DamageSource(l.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BLADE)) : l.damageSources().mobAttack(me);
+        // the mod knows no hostile Echoes: a fight with a ghost is no quarrel between players, so it is not put to its PvP rules. Such an Echo of
+        // nobody's also shrugs off every blow that has no author, so what our Echoes do to it is done in the name of somebody aboard
+        boolean nameless = ghostly && Echoes.real(me) && people; Sailor h = Crews.sailor(me); LivingEntity by = !nameless || Crews.ghostly(me) || h == null ? null : captain(l, Fleet.of(l).get(h.home)); if (nameless && Crews.ghostly(e) && by == null) return false;
+        DamageSource s = nameless ? new DamageSource(l.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BLADE), null, by) : l.damageSources().mobAttack(me);
         boolean hit = e.hurt(s, n); if (hit && nameless) e.knockback(0.35, me.getX() - e.getX(), me.getZ() - e.getZ()); return hit;
     }
 }

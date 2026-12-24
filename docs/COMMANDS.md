@@ -13,6 +13,9 @@
 | `/ship repair` * | Mends all damaged blocks and pumps the hold dry. Missing blocks stay missing |
 | `/ship give <player>` * | Changes the owner |
 | `/ship board` * | Puts you on deck |
+| `/ship crew` | Who is signed on, and what each of them is doing |
+| `/ship recall` | Calls the crew back to the ship |
+| `/ship ghost <0 to 2>` * | A ghost ship of that size comes for your ship |
 | `/ship derelict` * | A drifting derelict ahead of you |
 | `/raft storm`, `/raft calm` * | Starts or ends a natural storm |
 | `/raft wave [height]` * | Rogue wave of 2 to 25 blocks (16 if left out), only during a natural storm |
@@ -33,3 +36,10 @@
 Hook: hold to charge, release to throw, hold to reel, release to pause, sneak and right-click to retract. Paddle: hold right-click beside the water. Wheel and weapons: right-click to take, A/D or mouse to aim, left-click to fire, Shift to leave. B accepts the return offer after 60 seconds adrift, more than 50 blocks from the ship.
 Collection net: finds drifting within about 2.6 blocks are drawn in. Each net holds one barrel, crate or chest and four loose finds. Right-click the net to take everything.
 Tidal Heart: hold right-click to use it. It adds two hearts that survive death, up to 20 extra hearts per player.
+
+# Crews and ghost ships
+* **Signing on (needs the Echo Warrior mod):** right-click your Echo aboard your ship with an empty hand. Do it again to let it go. Room grows with the ship: 2 on a bare raft, 6 at about 180 blocks, 12 at 700.
+* **Work:** the crew closes holes, serves the guns and mends damage by itself, with planks, iron and rounds from the ship's chests. Without materials it does nothing. Whoever goes overboard comes back.
+* **Boarding:** point at an enemy ship and press the pick block key (middle mouse). Your team sees a mark over her. Within 7 blocks the crew jumps across and fights. It returns when her deck is clear, when the ships part, or when you point at her again.
+* **Fights between players** need PvP on the server and depend on "PvP style" in Echo Warrior: *Cooperation* means crews never fight people; *Brief retaliation* (the mod's default) means they fire back and defend, but do not fight other Echoes; *Conflict* allows full boarding. Ships of one team never harm each other.
+* **Ghost ships** come only to a crewed ship of at least 12 blocks, far from the start island and not in the first 45 minutes. Guns hiss and glow for two seconds before they fire, and pale rings show where the ball lands. Without their crew they sink. Settings are in `endlessocean-crews.toml`.
