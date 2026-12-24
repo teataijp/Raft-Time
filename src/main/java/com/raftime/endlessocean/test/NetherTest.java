@@ -38,7 +38,8 @@ public final class NetherTest {
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
-        srv = e.getServer(); if (!built) { built = true; l = srv.overworld(); hell = srv.getLevel(Level.NETHER); plan(); } if (wait-- > 0) return;
+        srv = e.getServer(); if (!built) { built = true; l = srv.overworld(); hell = srv.getLevel(Level.NETHER); plan(); srv.tickRateManager().setTickRate(60); }
+        if (hero != null && hero.connection != null) { hero.connection.resetPosition(); hero.setDeltaMovement(Vec3.ZERO); hero.setAirSupply(300); l.getChunkSource().move(hero); } if (wait-- > 0) return;
         Object[] s = STEPS.poll(); if (s == null) { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.halt(false); wait = 1 << 30; return; }
         long t = System.nanoTime(); try { ((Runnable) s[2]).run(); } catch (Throwable x) { x.printStackTrace(); check((String) s[1], false, x.toString()); } wait = (int) s[0]; if (!s[1].equals("watch")) System.out.printf("[XTEST] -- %s took %d ms%n", s[1], (System.nanoTime() - t) / 1000000);
     }
