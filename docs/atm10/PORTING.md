@@ -3,7 +3,7 @@ Package `com.raftime.endlessocean.isles`: `build/` is the kit (engine lead owns 
 
 **The random numbers are numpy's own.** `Rng` gives the same draws as `np.random.default_rng(seed)`, and all noise is the same. Make the same draws in the same order and the Java island is block for block the approved one. The tool counts the blocks that differ; aim for (nearly) 0.
 
-    python3 tools/isles/preview.py CrescentBay 1 small.crescent_bay     # Java beside Python, /tmp/isles/CrescentBay_1.png, and the difference
+    python3 tools/isles/preview.py CrescentBay 1 small.crescent_bay     # Java beside Python, /tmp/isles/WORKTREE/CrescentBay_1.png, and the difference
     python3 tools/isles/preview.py CrescentBay 1 game yaw=40 zoom=1.5   # Java only, without the plants the pack grows itself
 
 Read `design/CrescentBay.java` beside `crescent_bay` in small.py first: it is a complete example (0 blocks differ).
@@ -29,3 +29,10 @@ Read `design/CrescentBay.java` beside `crescent_bay` in small.py first: it is a 
 Keep a build under about 3 seconds and use no static mutable state: designs run on background threads.
 
 `LargeKit` holds all of large_tools.py: `new Frame()`, `seabed grow drainage trail pad shelf calm outline`, `new River().run/lake`, `build(h, "grey", new Rock().amp(3).lean(lx, lz).trails(d))`, `beds rebed tidy unlean two`, `dress(top, new Dress().ledge(..).river(R))`, `layWater`, `stand woods clear boulders`, `bridgeDeck ropebridge tower hut cairn henge litChest pier shore reef`, and `view(...)` last (it also removes loose bits, as in Python). `I._f`, `I._sl` are `I.f`, `I.sl`; `I.loose(on, corners, least, wet)` replaces `nd.label` clean-ups on the whole volume. `design/HangingIsles.java` is the example (1 block differs, the added chest). `frozen=true` in `layWater` gives the ice falls of the pictures; use false so falls are water.
+
+## Into the world
+1. Add the island to `IsleType`: `VOLCANO(320, 1, 2, new Volcano())` = grid width, group (0 small, 1 medium, 2 clusters, 3 huge, 4 the common temple, 5 rare temples, 6 Nether, 7 huge Nether, 8 placed by name), number of building sites to look for when the design declares none, design. It replaces the old height-map entry of that name.
+2. Test it: `isles minecraft:normal 1100 -Dt.isletest=true -Dt.isletest.types=VOLCANO,THE_MAW` in ci/tests.txt. The nearest island of each type is generated whole and compared with its design block by block, chests and routes are checked on the real blocks, and `dump/VOLCANO.vol` comes back for `preview.py --file dump/VOLCANO.vol out.png`. Look at the picture.
+3. Biomes: `I.temp`, `I.humid`; `I.relief` (-1 marsh, 0 plain, 0.4 wooded hills, 0.7 plateau such as meadow and cherry grove, 1 peaks) and `I.variant` (1 = the rarer sister biome) when the palette needs a certain one; `I.climate(step, temp, humid, relief, land)` for zones on huge islands. `I.own = true` places natural materials too.
+4. At run time: `Isles.near(level, pos, reach)` lists islands without building any; `isle.placesNow()` gives everything the design declared in world coordinates, or null until the island is built; `isle.places(kind)` waits for it. `isle.id()` never changes.
+Changing a design later does not change islands already drawn in a world: each is kept in the save under `endlessocean/isles`.

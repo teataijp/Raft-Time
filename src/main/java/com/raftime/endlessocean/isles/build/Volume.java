@@ -28,6 +28,12 @@ public class Volume {
     public final Map<Integer, String> blocks = new LinkedHashMap<>();
     /** Palette name for people, and the climate the pack's biomes are chosen by: -1 frozen .. 1 desert hot, -1 dry .. 1 soaked. NaN = any. */
     public String pal = ""; public double temp = Double.NaN, humid = Double.NaN;
+    /** Zones of a huge island, or null when temp and humid count everywhere. */
+    public Climate climate;
+    /** Lie of the land for the biome choice when there is no zone map: -1 marsh, -0.5 river flat, 0 plain, 0.4 wooded hills, 0.7 plateau (meadow, cherry grove), 1 peaks. NaN = by height. */
+    public double relief = Double.NaN;
+    /** Which of two sister biomes: 1 the rarer variant (sunflower plains, cherry grove, bamboo), -1 the common one, 0 either. */
+    public int variant;
     /** True: natural materials are placed too, not left to the biome (Nether islands). */
     public boolean own;
     /** Camera of the approved picture, for the previewer. */
@@ -49,6 +55,13 @@ public class Volume {
     /** Everything written inside is only for the preview; the pack grows its own. */
     public void wild(Runnable f) { as(WILD, f); }
     public void as(int m, Runnable f) { int o = mode; mode = m; try { f.run(); } finally { mode = o; } }
+
+    /** Draws the zone map from three fields (each -1..1), one sample per step blocks, and sets temp and humid to the average over the land in it. */
+    public void climate(int step, Cell t, Cell q, Cell relief, Test land) {
+        int w = (nx + step - 1) / step, h = (nz + step - 1) / step, n = 0; byte[][] b = new byte[3][w * h]; Cell[] f = {t, q, relief}; double[] sum = new double[2];
+        for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) { double x = (i + .5 - w / 2.) * step, z = (j + .5 - h / 2.) * step; int c = cell(x, z); boolean on = land.at(x, z, c); if (on) n++; for (int k = 0; k < 3; k++) { double a = clip(f[k].at(x, z, c), -1, 1); b[k][j * w + i] = (byte) Math.rint(a * 100); if (on && k < 2) sum[k] += a; } }
+        climate = new Climate(step, w, h, b[0], b[1], b[2]); if (n > 0) { temp = sum[0] / n; humid = sum[1] / n; }
+    }
 
     // ---------------------------------------------------------------- fields
     public double[] field(Cell f) { double[] a = new double[n2]; for (int c = 0; c < n2; c++) a[c] = f.at(X[c], Z[c], c); return a; }

@@ -11,9 +11,9 @@ import static com.raftime.endlessocean.isles.build.Grid.*;
 public final class Baked {
     /** What to do with a block. From PLACE on: this material, where it can be seen. From BUILT on: this material, and nobody may touch it. */
     public static final int AIR = 0, FLUID = 1, ROCK = 2, GUARDED = 3, DRY = 4, ROOM = 5, PLACE = 16, BUILT = 128;
-    private static final int VERSION = 1, SHELL = 7, SKIN = 4, RING = 40;
+    private static final int VERSION = 2, SHELL = 7, SKIN = 4, RING = 40;
 
-    public final int nx, nz, ny, sea; public final String pal; public final double temp, humid; public final List<Anchor> anchors; public final Map<Integer, String> blocks;
+    public final int nx, nz, ny, sea; public final String pal; public final double temp, humid, relief; public final int variant; /** Zones of a huge island, or null. */ public final Climate climate; public final List<Anchor> anchors; public final Map<Integer, String> blocks;
     private final int[] at, segAt; private final char[] runs, segs; private final double[][] boxes;
     /** Per column: 1 sandy ground, 2 something built here, 4 outer ring of plain seabed. */
     private final byte[] flags; private final double[][] clearings;
@@ -30,6 +30,7 @@ public final class Baked {
         for (int c = 0; c < n2; c++) for (int y = 0; y < ny; y++) { int i = c * ny + y; if (tag[i] == Volume.BUILT || tag[i] != Volume.WILD && Mat.of(m[i]).use == 'B') { busy[c] = true; break; } }
         // a few quiet patches of thick ground where the pack's caves may open to the sky
         double[] near = v.edt((x, z, c) -> !busy[c]); boolean[] open = v.mask((x, z, c) -> near[c] > 9 && fbm(x / 26, z / 26, v.seed + 771, 3) > .22); for (Anchor k : v.anchors) for (int c = 0; c < n2; c++) if (open[c] && hypot(v.X[c] - k.x(), v.Z[c] - k.z()) < 10 + k.r()) open[c] = false;
+        boolean[] shore = new boolean[n2]; for (Anchor k : v.anchors) if (k.kind().equals(Anchor.LANDING) || k.kind().equals(Anchor.SPAWN)) for (int c = 0; c < n2; c++) if (hypot(v.X[c] - k.x(), v.Z[c] - k.z()) < k.r()) shore[c] = true; // landing sand is ours: a biome border may cross it
         int[] code = new int[ny];
         for (int c = 0; c < n2; c++) {
             int top = 0, k = c * ny; for (int y = ny - 1; y > 0; y--) if (terrain(m[k + y], tag[k + y])) { top = y; break; } int mat = m[k + top];
@@ -43,22 +44,22 @@ public final class Baked {
                 else if (w == 0) o = t == Volume.BUILT ? ROOM : y < sea || !sky ? DRY : AIR;
                 else if (p == v.fluid && t != Volume.BUILT) o = FLUID;
                 else if (t == Volume.BUILT || p.use == 'B' || p.kind == 2) o = BUILT + w;
-                else if ((p.use == 'C' || v.own) && d > 0 && d <= SKIN) o = PLACE + w;
+                else if ((p.use == 'C' || v.own || shore[c] && p == Mat.SAND) && d > 0 && d <= SKIN) o = PLACE + w;
                 else o = cave || d == 0 ? ROCK : GUARDED;
                 code[y] = o; if (hard(m[i], tag[i])) sky = false;
             }
             for (int y = 0; y < ny; y++) { int s = y; while (y + 1 < ny && code[y + 1] == code[s]) y++; if (code[s] == AIR && y == ny - 1) break; if (nr == runs.length) runs = Arrays.copyOf(runs, nr * 3 / 2); runs[nr++] = (char) (y << 8 | code[s]); } // a run is kept as its last level and its code
             for (int y = 0; y < ny; y++) if (y == 0 || terrain(m[k + y], tag[k + y])) { int s = y; while (y + 1 < ny && terrain(m[k + y + 1], tag[k + y + 1])) y++; if (ns == segs.length) segs = Arrays.copyOf(segs, ns * 3 / 2); segs[ns++] = (char) (s << 8 | y); }
         }
-        at[n2] = nr; segAt[n2] = ns; return new Baked(v.nx, v.nz, ny, sea, v.pal, v.temp, v.humid, List.copyOf(v.anchors), Map.copyOf(v.blocks), at, Arrays.copyOf(runs, nr), segAt, Arrays.copyOf(segs, ns), v.boxes.toArray(double[][]::new), flags);
+        at[n2] = nr; segAt[n2] = ns; return new Baked(v.nx, v.nz, ny, sea, v.pal, v.temp, v.humid, v.relief, v.variant, v.climate, List.copyOf(v.anchors), Map.copyOf(v.blocks), at, Arrays.copyOf(runs, nr), segAt, Arrays.copyOf(segs, ns), v.boxes.toArray(double[][]::new), flags);
     }
     private static boolean hard(byte m, byte t) { int k = Mat.KIND[m]; return (k == 1 || k == 3) && t != Volume.WILD; }
     /** Ground the game's own generator makes; whatever is built is set into it afterwards. */
     private static boolean terrain(byte m, byte t) { int k = Mat.KIND[m]; return (k == 1 || k == 3) && t == Volume.AUTO && Mat.of(m).use != 'B' && m != Mat.LAVA.id; }
     private static double edge(int c, int nx, int nz) { return Math.max(0, hypot(Math.max(0, Math.abs(c % nx - nx / 2. + .5) - (nx / 2. - RING)), Math.max(0, Math.abs(c / nx - nz / 2. + .5) - (nz / 2. - RING))) - RING / 3.); }
 
-    private Baked(int nx, int nz, int ny, int sea, String pal, double temp, double humid, List<Anchor> anchors, Map<Integer, String> blocks, int[] at, char[] runs, int[] segAt, char[] segs, double[][] boxes, byte[] flags) {
-        this.nx = nx; this.nz = nz; this.ny = ny; this.sea = sea; this.pal = pal; this.temp = temp; this.humid = humid; this.anchors = anchors; this.blocks = blocks; this.at = at; this.runs = runs; this.segAt = segAt; this.segs = segs; this.boxes = boxes; this.flags = flags;
+    private Baked(int nx, int nz, int ny, int sea, String pal, double temp, double humid, double relief, int variant, Climate climate, List<Anchor> anchors, Map<Integer, String> blocks, int[] at, char[] runs, int[] segAt, char[] segs, double[][] boxes, byte[] flags) {
+        this.nx = nx; this.nz = nz; this.ny = ny; this.sea = sea; this.pal = pal; this.temp = temp; this.humid = humid; this.relief = relief; this.variant = variant; this.climate = climate; this.anchors = anchors; this.blocks = blocks; this.at = at; this.runs = runs; this.segAt = segAt; this.segs = segs; this.boxes = boxes; this.flags = flags;
         clearings = anchors.stream().filter(a -> a.r() > 0 && (a.kind().equals(Anchor.LANDING) || a.kind().equals(Anchor.SPAWN))).map(a -> new double[]{a.x(), a.z(), a.r()}).toArray(double[][]::new);
     }
 
@@ -90,14 +91,17 @@ public final class Baked {
         if (k == AIR || k == DRY || k == FLUID) for (int d = 1; d < 3 && y - d >= 0; d++) { int u = code(c, y - d); if (u >= BUILT && (Mat.kind(u - BUILT) & 1) == 1) return true; }
         if (clearings.length + boxes.length == 0) return false; double x = c % nx - nx / 2. + .5, z = c / nx - nz / 2. + .5;
         if (y >= sea - 1 && y >= top(c)) for (double[] q : clearings) if (hypot(x - q[0], z - q[1]) < q[2]) return true;
-        for (double[] q : boxes) if (x >= q[0] && x <= q[3] && z >= q[2] && z <= q[5] && y - sea >= q[1] && y - sea <= q[4]) return true; return false;
+        return boxed(x, y - sea, z);
     }
+    private boolean boxed(double x, int y, double z) { for (double[] q : boxes) if (x >= q[0] && x <= q[3] && z >= q[2] && z <= q[5] && y >= q[1] && y <= q[4]) return true; return false; }
+    /** Rock no cave may open. */
+    public boolean guarded(int c, int y) { if (y < 0 || y >= ny) return false; int k = code(c, y); return k == GUARDED || k >= PLACE || k == ROCK && boxes.length > 0 && boxed(c % nx - nx / 2. + .5, y - sea, c / nx - nz / 2. + .5); }
     public Anchor first(String kind) { for (Anchor a : anchors) if (a.kind().equals(kind)) return a; return null; }
     public int weight() { return 2 * (runs.length + segs.length) + 9 * flags.length + 1000; }
 
     // ---------------------------------------------------------------- on disk
     public void write(DataOutput o) throws IOException {
-        o.writeInt(VERSION); for (int i : new int[]{nx, nz, ny, sea}) o.writeInt(i); o.writeUTF(pal); o.writeDouble(temp); o.writeDouble(humid); o.writeInt(anchors.size()); for (Anchor a : anchors) { o.writeUTF(a.kind()); o.writeDouble(a.x()); o.writeInt(a.y()); o.writeDouble(a.z()); o.writeUTF(a.arg()); o.writeDouble(a.r()); }
+        o.writeInt(VERSION); for (int i : new int[]{nx, nz, ny, sea}) o.writeInt(i); o.writeUTF(pal); o.writeDouble(temp); o.writeDouble(humid); o.writeDouble(relief); o.writeInt(variant); o.writeInt(climate == null ? 0 : climate.step()); if (climate != null) { o.writeInt(climate.w()); o.writeInt(climate.h()); o.write(climate.temp()); o.write(climate.humid()); o.write(climate.relief()); } o.writeInt(anchors.size()); for (Anchor a : anchors) { o.writeUTF(a.kind()); o.writeDouble(a.x()); o.writeInt(a.y()); o.writeDouble(a.z()); o.writeUTF(a.arg()); o.writeDouble(a.r()); }
         o.writeInt(blocks.size()); for (var e : blocks.entrySet()) { o.writeInt(e.getKey()); o.writeUTF(e.getValue()); } o.writeInt(boxes.length); for (double[] b : boxes) for (double d : b) o.writeDouble(d); o.write(flags); lens(o, at); chars(o, runs); lens(o, segAt); chars(o, segs);
     }
     private static void lens(DataOutput o, int[] a) throws IOException { byte[] b = new byte[a.length - 1]; for (int i = 0; i < b.length; i++) b[i] = (byte) (a[i + 1] - a[i]); o.write(b); }
@@ -105,8 +109,8 @@ public final class Baked {
     private static int[] lens(DataInput in, int n) throws IOException { int[] a = new int[n + 1]; byte[] b = new byte[n]; in.readFully(b); for (int i = 0; i < n; i++) a[i + 1] = a[i] + (b[i] & 255); return a; }
     private static char[] chars(DataInput in, int want) throws IOException { int n = in.readInt(); if (n != want) throw new IOException("damaged"); byte[] b = new byte[n * 2]; in.readFully(b); char[] a = new char[n]; for (int i = 0; i < n; i++) a[i] = (char) ((b[i] & 255) << 8 | b[i + n] & 255); return a; }
     public static Baked read(DataInput in) throws IOException {
-        if (in.readInt() != VERSION) throw new IOException("other version"); int nx = in.readInt(), nz = in.readInt(), ny = in.readInt(), sea = in.readInt(); if (nx < 1 || nz < 1 || nx > 2000 || nz > 2000) throw new IOException("damaged"); String pal = in.readUTF(); double t = in.readDouble(), h = in.readDouble(); List<Anchor> an = new ArrayList<>(); for (int n = in.readInt(); n > 0; n--) an.add(new Anchor(in.readUTF(), in.readDouble(), in.readInt(), in.readDouble(), in.readUTF(), in.readDouble()));
+        if (in.readInt() != VERSION) throw new IOException("other version"); int nx = in.readInt(), nz = in.readInt(), ny = in.readInt(), sea = in.readInt(); if (nx < 1 || nz < 1 || nx > 2000 || nz > 2000) throw new IOException("damaged"); String pal = in.readUTF(); double t = in.readDouble(), h = in.readDouble(), rl = in.readDouble(); int va = in.readInt(), st = in.readInt(); Climate cl = null; if (st > 0) { int w = in.readInt(), e = in.readInt(); if (w < 1 || e < 1 || (long) w * e > 4000000) throw new IOException("damaged"); byte[][] f = new byte[3][w * e]; for (byte[] q : f) in.readFully(q); cl = new Climate(st, w, e, f[0], f[1], f[2]); } List<Anchor> an = new ArrayList<>(); for (int n = in.readInt(); n > 0; n--) an.add(new Anchor(in.readUTF(), in.readDouble(), in.readInt(), in.readDouble(), in.readUTF(), in.readDouble()));
         Map<Integer, String> bl = new HashMap<>(); for (int n = in.readInt(); n > 0; n--) { int k = in.readInt(); bl.put(k, in.readUTF()); } double[][] bx = new double[in.readInt()][6]; for (double[] b : bx) for (int i = 0; i < 6; i++) b[i] = in.readDouble(); byte[] f = new byte[nx * nz]; in.readFully(f);
-        int[] at = lens(in, nx * nz); char[] r = chars(in, at[nx * nz]); int[] sa = lens(in, nx * nz); char[] s = chars(in, sa[nx * nz]); return new Baked(nx, nz, ny, sea, pal, t, h, List.copyOf(an), Map.copyOf(bl), at, r, sa, s, bx, f);
+        int[] at = lens(in, nx * nz); char[] r = chars(in, at[nx * nz]); int[] sa = lens(in, nx * nz); char[] s = chars(in, sa[nx * nz]); return new Baked(nx, nz, ny, sea, pal, t, h, rl, va, cl, List.copyOf(an), Map.copyOf(bl), at, r, sa, s, bx, f);
     }
 }
