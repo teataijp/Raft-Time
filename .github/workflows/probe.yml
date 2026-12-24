@@ -1,0 +1,29 @@
+name: probe
+on: { push: { branches: [atm10], paths: ['.github/probe-run'] } }
+permissions: { contents: write }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 ci/fetch_pack.py /tmp/pack/mods 2>&1 | tee /tmp/probe.txt || true
+          { echo "== CF tests"
+          for u in https://edge.forgecdn.net/files/9022/977/ATM10AERO-0.7.1.zip https://mediafilez.forgecdn.net/files/9022/977/ATM10AERO-0.7.1.zip https://www.curseforge.com/api/v1/mods/1644918/files/9022977/download "https://www.curseforge.com/api/v1/mods/1644918/files?pageIndex=0&pageSize=20" https://api.curse.tools/v1/cf/mods/1644918/files; do echo "$u"; curl -sL -A 'Mozilla/5.0' -o /tmp/t -w '%{http_code} %{size_download} %{url_effective}\n' --max-time 200 "$u"; head -c 300 /tmp/t | strings | head -3; done; nproc; free -g; df -h /; } >> /tmp/probe.txt 2>&1
+          du -sh /tmp/pack/mods >> /tmp/probe.txt; ls /tmp/pack/mods | wc -l >> /tmp/probe.txt
+          mkdir -p /tmp/o; cp /tmp/probe.txt /tmp/o/; cd /tmp/o
+          for j in regions-unexplored lithostitched moonlight YungsBetterStrongholds MoogsVoyager Structory t_and_t DungeonsArise dungeons_arise; do f=$(ls /tmp/pack/mods | grep -i "^$j" | head -1); [ -n "$f" ] && { echo "### $f"; unzip -l "/tmp/pack/mods/$f" | awk '{print $4}' | grep -E 'worldgen|mixins.json|lithostitched' | grep -v 'template_pool\|configured_feature\|placed_feature' | head -400; }; done > worldgen.txt
+          python3 - <<'P'
+          import zipfile,glob,json,os,re
+          o={}
+          for f in glob.glob('/tmp/pack/mods/*.jar'):
+              try: z=zipfile.ZipFile(f)
+              except Exception: continue
+              for n in z.namelist():
+                  if n.endswith('.json') and re.search(r'data/[^/]+/(worldgen/(structure_set|structure|noise_settings|density_function|world_preset|multi_noise_biome_source_parameter_list)|dimension|lithostitched|neoforge/biome_modifier)/|data/[^/]+/tags/worldgen/(biome|structure)/',n) and not re.search('has_feature',n):
+                      try: o.setdefault(os.path.basename(f),{})[n]=json.loads(z.read(n).decode('utf-8-sig'))
+                      except Exception as e: pass
+          json.dump(o,open('/tmp/o/worldgen.json','w'))
+          P
+          git init -q -b atm10-probe; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm probe; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} atm10-probe
