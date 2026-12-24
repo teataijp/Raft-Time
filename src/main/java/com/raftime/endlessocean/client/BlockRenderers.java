@@ -40,6 +40,7 @@ public final class BlockRenderers {
     /** Cloth and yards. Tall masts carry several sails one above the other, the lowest the widest, and set them one after another from the top. */
     public static class Sail implements BlockEntityRenderer<SailBlockEntity> {
         public Sail(BlockEntityRendererProvider.Context c) {}
+        private static final String[] EMBLEM = {"sail", "sail_medium", "sail_large", "sail_grand"};
         /** Per sail: height of its yard, how far it drops, half its width at the head and at the foot. */
         private static final float[][][] RIG = {{{4.72f, 3.73f, 2.07f, 2.35f}}, {{8.7f, 3.0f, 2.3f, 2.9f}, {5.6f, 4.1f, 3.1f, 3.5f}}, {{13.7f, 3.2f, 2.8f, 3.7f}, {10.3f, 4.1f, 4.0f, 4.9f}, {6.0f, 4.4f, 5.1f, 5.6f}}, {{19.7f, 3.3f, 3.2f, 4.3f}, {16.2f, 4.0f, 4.7f, 5.9f}, {12.0f, 4.8f, 6.3f, 7.4f}, {7.0f, 5.2f, 7.7f, 8.4f}}};
         @Override public AABB getRenderBoundingBox(SailBlockEntity be) { SailBlock.Size z = be.size(); float[][] r = RIG[z.ordinal()]; float w = r[r.length - 1][3] + 1.5f; return new AABB(be.getBlockPos()).inflate(w, 0, w).expandTowards(0, z.height + 1, 0); }
@@ -52,7 +53,7 @@ public final class BlockRenderers {
             for (int k = 0; k < rig.length; k++) {
                 float[] q = rig[k]; float open = Mth.clamp(set * (1 + 0.35f * (rig.length - 1)) - 0.35f * k, 0, 1); open = open * open * (3 - 2 * open);
                 if (!small) { ps.pushPose(); ps.translate(0, q[0], mast - 0.02); ps.scale(q[2] * 2 + 0.7f, 1, 1); ps.translate(-0.5, -0.5, -0.5); Parts.draw("sail_yard", ps, b, light, ov); ps.popPose(); }
-                cloth(ps, b.getBuffer(RenderType.entityCutoutNoCull(Parts.tex(k == rig.length - 1 ? "sail" : "sail_plain"))), light, q, open, mast, time + k * 0.7f, 0.35f + 0.55f * open + storm * 0.35f);
+                cloth(ps, b.getBuffer(RenderType.entityCutoutNoCull(Parts.tex(k < rig.length - 1 ? "sail_plain" : EMBLEM[z.ordinal()]))), light, q, open, mast, time + k * 0.7f, 0.35f + 0.55f * open + storm * 0.35f);
             }
             ps.popPose();
         }

@@ -71,12 +71,14 @@ T['foundation']=tex('foundation',(156,112,66),lash); T['reinforced_foundation']=
 def sail(i,r):
     n=i.shape[0]; grain(i,r,3)
     for x in range(0,n,16): i[:,x,:3]-=26; i[:,x+1,:3]+=8
-    i[:3,:,:3]-=30; i[-3:,:,:3]-=30; yy,xx=np.mgrid[0:n,0:n]; c=np.hypot(xx-n/2,yy-n*.52)
+    i[:3,:,:3]-=30; i[-3:,:,:3]-=30; yy,xx=np.mgrid[0:n,0:n]; xx=(xx-n/2)*getattr(sail,'wide',1)+n/2; c=np.hypot(xx-n/2,yy-n*.52)
     if not getattr(sail,'mark',True): i[...,:3]+=r.normal(0,4,(n//8,n//8,1)).repeat(8,0).repeat(8,1); return
     s=(c<n*.2)&(c>n*.165); i[s,:3]=(150,44,38)                                   # an anchor in a ring, our own mark
     a=(abs(xx-n/2)<n*.012)&(abs(yy-n*.52)<n*.12)|(abs(yy-n*.45)<n*.012)&(abs(xx-n/2)<n*.055)|((abs(np.hypot(xx-n/2,yy-n*.56)-n*.08)<n*.013)&(yy>n*.58)); i[a,:3]=(150,44,38)
     i[...,:3]+=r.normal(0,4,(n//8,n//8,1)).repeat(8,0).repeat(8,1)
-tex('sail',(228,217,190),sail,128,'entity'); sail.mark=False; tex('sail_plain',(222,211,184),sail,128,'entity'); tex('rope',(194,162,108),rope,16,'entity'); tex('chain',(0,0,0),chain,16,'entity')
+tex('sail',(228,217,190),sail,128,'entity'); 
+for _n,_r in (('medium',6.6/4.1),('large',10.7/4.4),('grand',16.1/5.2)): sail.wide=_r; tex('sail_'+_n,(228,217,190),sail,128,'entity')   # the emblem stays round on wider cloth
+sail.mark=False; tex('sail_plain',(222,211,184),sail,128,'entity'); tex('rope',(194,162,108),rope,16,'entity'); tex('chain',(0,0,0),chain,16,'entity')
 
 # ---------------------------------------------------------------- models: boxes of (from, to, texture[, rotation])
 M={}

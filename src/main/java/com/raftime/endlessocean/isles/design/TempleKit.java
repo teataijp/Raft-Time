@@ -30,7 +30,7 @@ class TempleKit extends Volume {
     private static Map.Entry<String, Pal> p(String k, String n, Mat top, String tr, String shore, Mat beach, double t, double h, Mat... rock) { return Map.entry(k, new Pal(n, top, tr.split(" "), shore, beach, rock, t, h)); }
 
     final long s; final Pal p;
-    TempleKit(int n, int ny, long seed, int sea, String pal) { super(n, ny, seed, sea); s = seed; p = PALS.get(pal); this.pal = p.name; temp = p.temp; humid = p.humid; zoom = 1.3; }
+    TempleKit(int n, int ny, long seed, int sea, String pal) { super(n, ny, seed, sea); s = seed; p = PALS.get(pal); this.pal = p.name; temp = p.temp; humid = p.humid; if (pal.equals("cherry")) { humid = -.3; relief = .7; variant = 1; } if (pal.equals("mangrove")) relief = -1; zoom = 1.3; }
 
     // ---------------------------------------------------------------- terrain helpers
     static double wrap(double a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
