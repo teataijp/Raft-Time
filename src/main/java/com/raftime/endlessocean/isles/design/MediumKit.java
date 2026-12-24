@@ -1,0 +1,138 @@
+package com.raftime.endlessocean.isles.design;
+
+import com.raftime.endlessocean.isles.build.*;
+import java.util.*;
+import static com.raftime.endlessocean.isles.build.Grid.*;
+import static com.raftime.endlessocean.isles.build.Mat.*;
+
+/** The shared helpers of medium.py: turned axes, graded trails, stepped streams, tilted beds, spaced trees, talus, vines and crystals. */
+public class MediumKit extends Volume {
+    /** Rock that skin() may cover. */
+    static final Mat[] CORR = {STONE, ANDESITE, TUFF, DEEPSLATE, BASALT, BLACKSTONE};
+    private static final boolean[] SOIL = Mat.set(GRASS, GRASS_LUSH, GRASS_DRY, GRASS_COLD, GRASS_CHERRY, GRASS_DARK, PODZOL, MOSS, SNOW, MYCELIUM, DIRT, RED_SAND, SAND);
+    private static final int[] DX = {1, -1, 0, 0}, DZ = {0, 0, 1, -1}; private static final String[] BACK = {"west", "east", "north", "south"};
+    /** Draws for everything the Python designs did not have, so that their own sequence stays as it was. */
+    public final Rng extra;
+
+    public MediumKit(int nx, int nz, int ny, long seed, int sea) { super(nx, nz, ny, seed, sea, WATER, SAND); extra = new Rng(seed * 77 + 5); }
+    public MediumKit(int n, int ny, long seed, int sea) { this(n, n, ny, seed, sea); }
+    /** Boxes that would leave the grid are skipped, as in the original. */
+    @Override public void box(double x0, double y0, double z0, double x1, double y1, double z1, Mat m, boolean hollow, boolean over) { if (Math.max(Math.abs(x0), Math.abs(x1)) < nx / 2. - 1 && Math.max(Math.abs(z0), Math.abs(z1)) < nz / 2. - 1) super.box(x0, y0, z0, x1, y1, z1, m, hollow, over); }
+
+    // ---------------------------------------------------------------- axes and fields
+    /** Coordinates along and across a direction. */
+    double[] along(double a) { double c = Math.cos(a), s = Math.sin(a); return field((x, z, i) -> x * c + z * s); }
+    double[] across(double a) { double c = Math.cos(a), s = Math.sin(a); return field((x, z, i) -> -x * s + z * c); }
+    static double[] wor(double a, double u, double w) { double c = Math.cos(a), s = Math.sin(a); return new double[]{u * c - w * s, u * s + w * c}; }
+    static double[] pol(double t, double r) { return new double[]{Math.cos(t) * r, Math.sin(t) * r}; }
+    /** An angle brought into -pi..pi. */
+    static double turn(double a) { return mod(a + Math.PI, TAU) - Math.PI; }
+    double[] warp(double k, double amp, int s) { return noiseOf(X, k, amp, s); }
+    double[] warpZ(double k, double amp, int s) { return noiseOf(Z, k, amp, s + 50); }
+    private double[] noiseOf(double[] base, double k, double amp, int s) { return field((x, z, c) -> base[c] + amp * fbm(x / k, z / k, seed * 7 + s)); }
+    /** Noise round a circle: lumps in an outline, f = how many. */
+    double ang(double th, double f, int s, int o) { return fbm(Math.cos(th) * f + 9.3, Math.sin(th) * f + 4.1, seed * 13 + s, o); }
+    double ang(double th, double f, int s) { return ang(th, f, s, 3); }
+    double samp(double[] h, double x, double z) { return h[cell(x, z)]; }
+    double samp(double[] h, double[] p) { return h[cell(p[0], p[1])]; }
+    static double mean(double[] a) { return sum(a) / a.length; }
+
+    static double[][] dense(double[][] p, double step) {
+        int k = p.length, m = p[0].length; double[] d = new double[k]; for (int i = 1; i < k; i++) d[i] = d[i - 1] + hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+        int n = Math.max(2, (int) (d[k - 1] / step)); double[] t = linspace(0, d[k - 1], n + 1); double[][] o = new double[n + 1][m]; for (int j = 0; j < m; j++) { double[] y = new double[k]; for (int i = 0; i < k; i++) y[i] = p[i][j]; for (int i = 0; i <= n; i++) o[i][j] = interp(t[i], d, y); } return o;
+    }
+    /** Smooth curve past the points. */
+    static double[][] curve(double[][] p, double step) {
+        int m = p[0].length; for (int e = 0; e < 3; e++) { int k = p.length; double[][] q = new double[2 * k][m]; q[0] = p[0]; q[2 * k - 1] = p[k - 1]; for (int i = 0; i + 1 < k; i++) for (int j = 0; j < m; j++) { q[2 * i + 1][j] = p[i][j] * .75 + p[i + 1][j] * .25; q[2 * i + 2][j] = p[i][j] * .25 + p[i + 1][j] * .75; } p = q; }
+        return dense(p, step);
+    }
+    static double[][] curve(double[][] p) { return curve(p, 3); }
+
+    // ---------------------------------------------------------------- trails and streams
+    /** Cuts and fills a graded route into h, never steeper than a player can walk. hs = heights along it, or null to follow the ground. Returns the cells on the route. */
+    boolean[] trail(double[] h, double[][] pts, double w, double soft, double[] hs, double smooth) {
+        double[][] p = curve(pts); int n = p.length; double[] q = new double[n], st = new double[n], g = new double[n]; for (int i = 0; i < n; i++) { q[i] = hs == null ? samp(h, p[i]) : Grid.along(i / (double) (n - 1), hs); if (i > 0) st[i] = st[i - 1] + hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); }
+        if (hs == null) q = gauss1(q, smooth, true); for (int i = 0; i < n; i++) { g[i] = 1e9; for (int j = 0; j < n; j++) g[i] = Math.min(g[i], q[j] + .8 * Math.abs(st[i] - st[j])); }
+        Line l = seg(p); edit(h, (v, x, z, c) -> { double k = 1 - sm(w / 2, w / 2 + soft, l.d()[c]); return v * (1 - k) + Grid.along(l.t()[c], g) * k; }); return mask((x, z, c) -> l.d()[c] < w / 2 + .3);
+    }
+    /** A stream: its cells and the level of its surface (first air above it). */
+    record Chan(boolean[] k, double[] L) { double top() { double m = -1e9; for (int c = 0; c < L.length; c++) if (k[c]) m = Math.max(m, L[c]); return m; } double low() { double m = 1e9; for (int c = 0; c < L.length; c++) if (k[c]) m = Math.min(m, L[c]); return m; } }
+    /** Cuts a channel that only ever goes down into h. end = lowest level, NaN = none. */
+    Chan river(double[] h, double[][] pts, double w, double w2, double soft, double end) {
+        double[][] p = curve(pts); double[] q = new double[p.length]; for (int i = 0; i < q.length; i++) q[i] = samp(h, p[i]); q = falling(gauss1(q, 1.5, true)); for (int i = 0; i < q.length; i++) { q[i] -= 1; if (end == end) q[i] = Math.max(q[i], end); }
+        double[] lv = q, L = new double[n2]; Line l = seg(p); boolean[] m = new boolean[n2];
+        edit(h, (v, x, z, c) -> {
+            double d = l.d()[c], t = l.t()[c], e = L[c] = Math.rint(Grid.along(t, lv)), W = (w + (w2 - w) * t) / 2, k = 1 - sm(W + 1, W + 1 + soft, d), g = d < W + 1.6 ? Math.max(v * (1 - k) + e * k, e) : Math.min(v, e + (d - W) * 1.6 + 1);
+            g = v < e - 1 && v > 0 ? Math.max(v, e - (d - W) * 1.5) : v <= 0 ? v : g; m[c] = d < W && v > -1.2; return m[c] ? e - 1 : g; });
+        return new Chan(m, L);
+    }
+    /** Fills a channel; where it steps down the face becomes a fall. */
+    void pour(Chan ch, Mat m) {
+        double[] Lm = field((x, z, c) -> ch.k[c] ? ch.L[c] : 999), lo = minimum(Lm, 3); boolean w = m == WATER;
+        for (int c = 0; c < n2; c++) if (ch.k[c]) { int b = (int) (Math.min(lo[c], ch.L[c] - 1) + sea); for (int y = Math.max(1, b); y < Math.min(ny, (int) (ch.L[c] + sea)); y++) set(c, y, m); }
+        if (w) for (int c = 0; c < n2; c++) if (ch.k[c]) { int y = (int) (Math.min(lo[c], ch.L[c] - 1) + sea) - 1; if (y > 1 && Mat.kind(get(c, y) & 255) == 1) set(c, y, CLAY); }
+    }
+
+    // ---------------------------------------------------------------- rock
+    /** Drops floating crumbs. */
+    void tidy(int least) { loose(kinds(1, 3), false, least, false); }
+    /** Tilted beds: material, thickness, material, thickness ... */
+    void dips(Object[] mats, double a, double dip, double wob) {
+        Mat[] T = beds(mats); double cs = Math.cos(a), sn = Math.sin(a); for (int c = 0; c < n2; c++) { double q = (X[c] * cs + Z[c] * sn) * dip + fbm(X[c] / 50, Z[c] / 50, seed + 3) * wob; for (int y = 0; y < ny; y++) if (is(c, y, STONE)) set(c, y, T[mod((int) Math.floor(y + q), T.length)]); }
+    }
+    static Mat[] beds(Object[] m) { List<Mat> t = new ArrayList<>(); for (int i = 0; i < m.length; i += 2) for (int k = 0; k < (Integer) m[i + 1]; k++) t.add((Mat) m[i]); return t.toArray(Mat[]::new); }
+    /** The rock types of a list of beds, and the common ones, for skin(). */
+    static Mat[] on(Object[] m) { List<Mat> t = new ArrayList<>(List.of(CORR)); for (int i = 0; i < m.length; i += 2) t.add((Mat) m[i]); return t.toArray(Mat[]::new); }
+    /** First three beds, for boulders. */
+    static Mat[] first(Object[] m, int n) { Mat[] o = new Mat[n]; for (int i = 0; i < n; i++) o[i] = (Mat) m[2 * i]; return o; }
+
+    /** Grows a mask by whole steps sideways, never diagonally. */
+    boolean[] grow(boolean[] m, int times) {
+        boolean[] a = m.clone(); for (int e = 0; e < times; e++) { boolean[] b = a.clone(); for (int c = 0; c < n2; c++) if (a[c]) { int x = c % nx, z = c / nx; if (x > 0) b[c - 1] = true; if (x < nx - 1) b[c + 1] = true; if (z > 0) b[c - nx] = true; if (z < nz - 1) b[c + nx] = true; } a = b; } return a;
+    }
+
+    // ---------------------------------------------------------------- plants and dressing
+    /** Trees with spacing, never on cliffs or in water. Preview only. Opt: where, lo, hi, flat = steepest step, gap, size. */
+    record Trees(Cell where, int gap, int lo, double hi, double s0, double s1, int steep) {
+        static Trees of(Cell w) { return new Trees(w, 4, 2, 999, .85, 1.2, 2); }
+        Trees gap(int g, int l) { return new Trees(where, g, l, hi, s0, s1, steep); } Trees hi(double h) { return new Trees(where, gap, lo, h, s0, s1, steep); } Trees size(double a, double b) { return new Trees(where, gap, lo, hi, a, b, steep); } Trees steep(int s) { return new Trees(where, gap, lo, hi, s0, s1, s); }
+    }
+    void plant(String[] ks, double density, Trees o) {
+        int[] f = floor(); double[] rel = relief(f, 3), wet = maximum(field((x, z, c) -> is(c, Math.min(f[c] + 1, ny - 1), fluid) ? 1 : 0), 3); List<Integer> C = new ArrayList<>();
+        for (int c = 0; c < n2; c++) { int hh = f[c] - sea + 1; if (r.random() < density * o.where.at(X[c], Z[c], c) && hh >= o.lo && hh <= o.hi && rel[c] <= o.steep && wet[c] == 0 && SOIL[get(c, f[c])]) C.add(c); }
+        r.shuffle(C); int g = o.gap, w = nx / g + 2, d = nz / g + 2, most = g > 3 ? 1 : 3; boolean[] occ = new boolean[w * d];
+        wild(() -> { for (int c : C) { int a = c / nx / g + 1, b = c % nx / g + 1, n = 0; for (int i = a - 1; i <= Math.min(d - 1, a + 1); i++) for (int j = b - 1; j <= Math.min(w - 1, b + 1); j++) if (occ[i * w + j]) n++; if (n > most || occ[a * w + b]) continue; occ[a * w + b] = true; String s = ks[r.integers(ks.length)]; tree(X[c], Z[c], s, r.uniform(o.s0, o.s1)); } });
+    }
+    void plant(String k, double density, Trees o) { plant(new String[]{k}, density, o); }
+    /** Fallen boulders at the feet of cliffs higher than cl. */
+    void talus(double density, Mat[] m, double s0, double s1, Cell where, int cl, int lo) {
+        int[] f = floor(); double[] F = real(f), hi = maximum(F, 13), n = maximum(F, 3); List<Integer> C = new ArrayList<>(); for (int c = 0; c < n2; c++) if (r.random() < density * where.at(X[c], Z[c], c) && hi[c] - F[c] > cl && n[c] - F[c] < 4 && f[c] - sea + 1 >= lo) C.add(c);
+        for (int c : C) { double q = r.uniform(s0, s1) * r.uniform(.6, 1); Mat a = m[r.integers(m.length)]; ball(X[c], f[c] - sea + 1 + q * .2, Z[c], q, a, q * r.uniform(.6, .9)); }
+    }
+    void talus(double density, Mat[] m, Cell where) { talus(density, m, 1.2, 3.2, where, 11, -3); }
+    /** Hangs vines down cliff edges, some with a lantern at the end. */
+    void vines(double density, int l0, int l1, double lamp, Cell where) {
+        int[] f = floor();
+        for (int d = 0; d < 4; d++) {
+            List<Integer> C = new ArrayList<>(); int s = DZ[d] * nx + DX[d]; for (int c = 0; c < n2; c++) { boolean k = r.random() < density * where.at(X[c], Z[c], c); int x = c % nx, z = c / nx; if (k && x >= 2 && z >= 2 && x < nx - 2 && z < nz - 2 && f[c] - f[c + s] > 7 && f[c] - sea > 4) C.add(c); }
+            for (int c : C) { int L = r.integers(l0, l1), q = 0, y = 0; for (; q < L; q++) { y = f[c] - q; if (y <= f[c + s] + 1 || y <= sea + 1 || get(c + s, y) != 0) break; block(c + s, y, "minecraft:vine[" + BACK[d] + "=true]", VINE); } if (q == L && r.random() < lamp) block(c + s, y, "minecraft:shroomlight", LANTERN); }
+        }
+    }
+    void coral(double d, Cell where) { scatter(new Mat[]{CORAL_PINK, CORAL_YELLOW, CORAL_BLUE, KELP, KELP}, d, Opt.o().where(where).sea().height(1, 4)); }
+    /** A chest with a lantern beside it. */
+    void loot(double x, int y, double z, String tier) { chest(x, y, z, tier); built(() -> put(x + 1, y, z, LANTERN)); }
+
+    /** Six-sided prism with a pointed end, growing from p along d; its faces take turns through the materials. */
+    void crystal(double px, double py, double pz, double dx, double dy, double dz, double L, double R, Mat[] mats) {
+        double l = Math.sqrt(dx * dx + dy * dy + dz * dz), a = dx / l, b = dy / l, c = dz / l, ex = b * .2 - c, ey = c * .3 - a * .2, ez = a - b * .3; l = Math.sqrt(ex * ex + ey * ey + ez * ez); ex /= l; ey /= l; ez /= l; double gx = b * ez - c * ey, gy = c * ex - a * ez, gz = a * ey - b * ex;
+        double q = R + 2; int i0 = Math.max(0, (int) (Math.min(pz, pz + c * L) - q + nz / 2.)), i1 = Math.min(nz, (int) (Math.max(pz, pz + c * L) + q + nz / 2.) + 1), j0 = Math.max(0, (int) (Math.min(px, px + a * L) - q + nx / 2.)), j1 = Math.min(nx, (int) (Math.max(px, px + a * L) + q + nx / 2.) + 1), k0 = Math.max(1, (int) (Math.min(py, py + b * L) - q + sea)), k1 = Math.min(ny, (int) (Math.max(py, py + b * L) + q + sea) + 1);
+        for (int i = i0; i < i1; i++) for (int j = j0; j < j1; j++) for (int k = k0; k < k1; k++) {
+            double x = j - nx / 2. + .5 - px, y = k - sea + .5 - py, z = i - nz / 2. + .5 - pz, t = x * a + y * b + z * c; if (t <= -1 || t >= L) continue; double A = x * ex + y * ey + z * ez, B = x * gx + y * gy + z * gz, rad = Math.min(R, (L - t) / 1.5); if (rad <= 0 || A * A + B * B > 1.4 * rad * rad) continue;
+            double an = Math.atan2(B, A) + Math.PI; if (hypot(A, B) * Math.cos(mod(an, TAU / 6) - TAU / 12) < rad) set(i * nx + j, k, mats[mod((int) Math.floor(an / TAU * 6), 6) % mats.length]); }
+    }
+
+    // ---------------------------------------------------------------- picture
+    /** Camera from direction t (radians), turned by off degrees; the zoom of the Python picture. */
+    void cam(double t, double off, double pitch, String light, double zoom, double atY) { yaw = Math.toDegrees(t) - 90 + off; this.pitch = pitch; this.light = light; this.zoom = zoom * (nx + nz) * .61 / (1.29 * Math.max(nx, nz)); this.atY = atY; }
+    void label(double[] p, String t) { label(p[0], p[1], t); }
+}
