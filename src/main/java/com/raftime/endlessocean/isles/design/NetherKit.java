@@ -60,6 +60,8 @@ public class NetherKit extends Volume {
     }
     /** (x, z, y) points without their height. */
     public static double[][] xy(double[][] p) { double[][] o = new double[p.length][]; for (int i = 0; i < o.length; i++) o[i] = new double[]{p[i][0], p[i][1]}; return o; }
+    /** Grows a mask n times by its four neighbours (scipy's binary_dilation). */
+    public boolean[] spread(boolean[] m, int n) { for (int q = 0; q < n; q++) { boolean[] o = m.clone(); for (int c = 0; c < n2; c++) if (m[c]) { int x = c % nx, z = c / nx; if (x > 0) o[c - 1] = true; if (x < nx1) o[c + 1] = true; if (z > 0) o[c - nx] = true; if (z < nz1) o[c + nx] = true; } m = o; } return m; }
     /** Every k-th point. */
     public static double[][] every(double[][] p, int k) { double[][] o = new double[(p.length + k - 1) / k][]; for (int i = 0; i < o.length; i++) o[i] = p[i * k]; return o; }
 
@@ -105,6 +107,17 @@ public class NetherKit extends Volume {
     public void glow(double p, int hi) { glow(MAGMA, p, null, 0, hi); }
     /** Surface flow that also covers the steps it falls over. */
     public void lavaRun(Test k) { int[] f = floor(); double[] sl = relief(f, 3); top(k, LAVA, (x, z, c) -> clip(sl[c] + 2, 2, 40), 0); }
+
+    /** Turns the finished island by quarter turns: (x, z) becomes (z, -x) each time. Exact block states must be set after this. */
+    public void turn(int k) {
+        for (; k > 0; k--) {
+            for (byte[] a : new byte[][]{v, tag}) { byte[] o = a.clone(); for (int i = 0; i < nz; i++) for (int j = 0; j < nx; j++) System.arraycopy(o, (j * nx + nx1 - i) * ny, a, (i * nx + j) * ny, ny); }
+            anchors.replaceAll(q -> new Anchor(q.kind(), q.z(), q.y(), -q.x(), q.arg(), q.r())); needs.replaceAll(q -> new Need(q.sail(), q.az(), -q.ax(), q.bz(), q.by(), -q.bx(), q.r(), q.name())); boxes.replaceAll(b -> new double[]{b[2], b[1], -b[3], b[5], b[4], -b[0]});
+            face -= Math.PI / 2; turned++;
+        }
+        yaw = Math.toDegrees(Math.atan2(-Math.cos(face), Math.sin(face)));
+    }
+    public int turned;
 
     // ---------------------------------------------------------------- landmarks
     /** Giant fungus: buttressed bending trunk, broad cap with gills, hanging strands and lamps. */
