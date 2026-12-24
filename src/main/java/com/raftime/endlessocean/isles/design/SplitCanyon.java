@@ -37,7 +37,7 @@ public final class SplitCanyon implements Blueprint {
             double bd = hypot(x - bp[0], z - bp[1]) * (1 + .25 * Math.cos(2 * Math.atan2(z - bp[1], x - bp[0]) + seed)); return Math.min(v, (bd - 24 + 15 * fbm(x / 20, z / 20, 4) + 5 * fbm(x / 7, z / 7, 5)) * .6); });
         // building ground on the low half
         double fu = r.uniform(-.25, .25) * Cr; double[] ft = W.at(fu, -r.uniform(50, 56)), fq = I.field((x, z, c) -> hypot(x - ft[0] + 4 * fbm(x / 13, z / 13, 3), z - ft[1])); double fh = I.samp(h, ft); I.edit(h, (v, x, z, c) -> { double k = 1 - sm(19, 30, fq[c]); return v * (1 - k) + fh * k; });
-        // tributary gorge on the low side: a pocket beach and the way up
+        I.coast(h, 1, W.at(Cr, 0), W.at(-Cr, 0)); // tributary gorge on the low side: a pocket beach and the way up
         double gu = fu + r.choice(-1, 1) * r.uniform(34, 44); I.edit(h, (v, x, z, c) -> w[c] < 0 ? Math.min(v, Math.max(1.2 + Math.max(-w[c] - 19, 0) * .62 + Math.max(0, Math.abs(u[c] - gu - 4 * Math.sin(w[c] / 9)) - 6) * 2.3, 1.2)) : v);
         double[][] pr = {W.at(gu, -18), W.at(gu, -36), W.at(gu * .6 + fu * .4, -58), ft}; boolean[] tr = I.trail(h, pr, 3.4, 2, null, 4);
         // stream on the high side falling into the strait
@@ -58,7 +58,7 @@ public final class SplitCanyon implements Blueprint {
         double cu = (bu[0] + bu[1]) / 2 + r.uniform(-5, 5); double[] c0 = W.at(cu, 10), c1 = W.at(cu + 4, 27), c2 = W.at(cu + 9, 43), e = W.at(cu + 11, 51); I.tube(new double[][]{{c0[0], 1, c0[1]}, {c1[0], 1, c1[1]}, {c2[0], 2, c2[1]}}, 11, null); I.ball(c2[0], 2, c2[1], 15, null, 12); I.cyl(e[0], -9, 0, e[1], 8, STONE, 6);
         int nc = r.integers(4, 7); for (int j = 0; j < nc; j++) { double t = r.uniform(-.7, .7) * Cr; int k = r.choice(-1, 1); double y = r.random() < .5 ? r.uniform(3, 10) : r.uniform(16, 26); double[] f0 = W.at(t, k * 12), f1 = W.at(t + 3, k * 23), f2 = W.at(t + 9, k * 31); I.tube(new double[][]{{f0[0], y, f0[1]}, {f1[0], y, f1[1]}, {f2[0], y - 1, f2[1]}}, new double[]{r.uniform(3, 4.6), 2.8, 2.2}, null); }
         I.dips(p.rock, a + r.uniform(-.6, .6), r.uniform(.10, .24) * r.choice(-1, 1), 4); I.tidy(400); byte[] T = new byte[I.n2]; for (int c = 0; c < I.n2; c++) { double x = I.X[c], z = I.Z[c]; T[c] = (taiga && h[c] > 40 + 6 * fbm(x / 12, z / 12, 3) ? SNOW : fbm(x / 13, z / 13, seed + 9) > .36 ? p.g2 : p.g).id; }
-        I.skin(T, Opt.o().on(on(p.rock)).slope(2.2).bed(taiga ? GRAVEL : SAND)); I.path(curve(pr), 2.6, savanna ? TERRACOTTA_WHITE : PATH); I.pour(ch, WATER); I.flood(); int Le = (int) ch.low();
+        I.skin(T, Opt.o().on(on(p.rock)).slope(2.2).bed(taiga ? GRAVEL : SAND)); I.shore(p.g, SAND, GRAVEL); I.path(curve(pr), 2.6, savanna ? TERRACOTTA_WHITE : PATH); I.pour(ch, WATER); I.flood(); int Le = (int) ch.low();
         for (double s : arange(-3, 12, .5)) for (double g : arange(-1.7, 1.8, .5)) { double[] c = W.at(ru + g, K - 3 + s); I.put(c[0], Le - 1, c[1], WATER, false); } for (double g : arange(-2, 2.1, .5)) for (int s = -3; s >= -4; s--) { double[] c = W.at(ru + g, K + s); for (int y = 0; y < Le; y++) I.put(c[0], y, c[1], WATER, false); }
         boolean[] no = I.grow(I.mask((x, z, c) -> tr[c] || ch.k()[c]), 2), cl = I.mask((x, z, c) -> !no[c] && fq[c] > 17 && dw[c] > 19); I.plant(p.t, p.dens, Trees.of((x, z, c) -> cl[c] ? sm(-.35, .35, fbm(x / 22, z / 22, seed + 12)) * (q[c] > .85 ? .5 : 1) : 0).gap(4, 3)); I.plant("bush", .02, Trees.of((x, z, c) -> cl[c] ? 1 : 0).gap(3, 3));
         int lean = 0; for (int i = 0; i < 60; i++) {
@@ -67,6 +67,12 @@ public final class SplitCanyon implements Blueprint {
         I.vines(savanna ? .02 : .05, 3, 12, 0, (x, z, c) -> dw[c] < 28 ? 1 : 0); I.talus(.02, first(p.rock, 3), (x, z, c) -> dw[c] > 25 ? 1 : 0); I.coral(taiga ? 0 : .03, (x, z, c) -> q[c] > 1 ? 1 : 0);
         I.loot(e[0], 1, e[1], "secret"); I.put(e[0] - 3, 1, e[1] + 1, SHROOMLIGHT); I.put(e[0] + 2, 1, e[1] - 3, SHROOMLIGHT); double[] ra = W.at(Cr * .62, 0); I.raft(ra[0], ra[1]); I.cam(a, sd * r.uniform(3, 9), 36, "day", 1.27, 14);
         I.label(W.at(gu, -20), "Landing: pocket beach"); I.label(ft, "Building meadow"); I.label(W.at(bu[0], 0), "Rock bridge"); I.label(W.at(bu[nb - 1], 0), "Far bridge"); I.label(W.at(ru, 20), "Hanging falls"); I.label(W.at(cu, 46), "Secret: boat grotto"); I.label(W.at(Cr * .2, 60), "High half");
+        // a sure way over every whole bridge and on up to the high half
+        Mat tread = B(p.rock); double R = K + 7; for (int j = 0; j < nb; j++) { if (j == broken) continue; List<double[]> l = new ArrayList<>(); double tA = Math.min(I.samp(h, W.at(bu[j], 18)), h[I.cell(W.at(bu[j], -18)[0], W.at(bu[j], -18)[1])] + 5), last = 0; for (double k = -R - 8; k < R + 70; k++) { double[] o = W.at(bu[j] + 4 * Math.sin(k / 11 + j), k); double y = I.at(o[0], o[1]); if (k > -R + 1) y = clip(y, last - .7, last + .7); last = y; l.add(new double[]{o[0], o[1], y}); if (k > R && Math.abs(I.at(o[0], o[1]) - y) < 1) break; } I.tread(l.toArray(double[][]::new), 3, tread, 4); }
+        I.arrive(I.beach(W.at(gu, -20)[0], W.at(gu, -20)[1]), 5); double[] hi = W.at(Cr * .2, 60); I.cache("main", hi, 45, BRICK_MOSSY, first(p.rock, 2)[1]); I.cache("side", W.at(fu + (gu > fu ? -40 : 40), -62), 40, first(p.rock, 2)[1], GRAVEL); I.cache("side", W.at(-Cr * .55, 45), 45, first(p.rock, 2)[1], GRAVEL);
+        I.route("pocket beach to the meadow", ft, 6); I.route("over a bridge to the high half", hi, 25); I.secret(e[0], 1, e[1]); I.route("boat grotto", e[0], 1, e[1], 3); I.mustSail("through the strait", W.at(-Cr * .5, 0)[0], W.at(-Cr * .5, 0)[1], 10); I.mustSail("middle of the strait", W.at(Cr * .1, 0)[0], W.at(Cr * .1, 0)[1], 12); I.mustSail("boat grotto by raft", c1[0], c1[1], 8);
+        for (int j = 0; j < nb; j++) I.keep(W.at(bu[j], 0), R + 3, 0, 80); I.keep(c2, 17, -12, 16); I.hook("mist", W.at(ru, K - 3)[0], 0, W.at(ru, K - 3)[1], 6); I.plot(ft); I.plots(2);
         return I;
     }
+    private static Mat B(Object[] rock) { return (Mat) rock[2]; }
 }

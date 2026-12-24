@@ -49,10 +49,13 @@ public class MediumKit extends Volume {
     static double[][] curve(double[][] p) { return curve(p, 3); }
 
     // ---------------------------------------------------------------- trails and streams
+    /** The last trail as (x, z, height) points, for tread(). */
+    double[][] way;
     /** Cuts and fills a graded route into h, never steeper than a player can walk. hs = heights along it, or null to follow the ground. Returns the cells on the route. */
     boolean[] trail(double[] h, double[][] pts, double w, double soft, double[] hs, double smooth) {
         double[][] p = curve(pts); int n = p.length; double[] q = new double[n], st = new double[n], g = new double[n]; for (int i = 0; i < n; i++) { q[i] = hs == null ? samp(h, p[i]) : Grid.along(i / (double) (n - 1), hs); if (i > 0) st[i] = st[i - 1] + hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); }
         if (hs == null) q = gauss1(q, smooth, true); for (int i = 0; i < n; i++) { g[i] = 1e9; for (int j = 0; j < n; j++) g[i] = Math.min(g[i], q[j] + .8 * Math.abs(st[i] - st[j])); }
+        way = new double[n][]; for (int i = 0; i < n; i++) way[i] = new double[]{p[i][0], p[i][1], g[i]};
         Line l = seg(p); edit(h, (v, x, z, c) -> { double k = 1 - sm(w / 2, w / 2 + soft, l.d()[c]); return v * (1 - k) + Grid.along(l.t()[c], g) * k; }); return mask((x, z, c) -> l.d()[c] < w / 2 + .3);
     }
     /** A stream: its cells and the level of its surface (first air above it). */
@@ -119,8 +122,8 @@ public class MediumKit extends Volume {
         }
     }
     void coral(double d, Cell where) { scatter(new Mat[]{CORAL_PINK, CORAL_YELLOW, CORAL_BLUE, KELP, KELP}, d, Opt.o().where(where).sea().height(1, 4)); }
-    /** A chest with a lantern beside it. */
-    void loot(double x, int y, double z, String tier) { chest(x, y, z, tier); built(() -> put(x + 1, y, z, LANTERN)); }
+    /** A chest with a lantern beside it, both on solid ground. */
+    void loot(double x, int y, double z, String tier) { for (int i = 0; i < 2; i++) for (int k = 1; k < 3; k++) { int t = Mat.kind(get(cell(x + i, z), y + sea - k) & 255); if (t != 1 && t != 3) put(x + i, y - k, z, ANDESITE); } drop(cell(x, z), y + sea + 1); chest(x, y, z, tier); built(() -> put(x + 1, y, z, LANTERN)); }
 
     /** Six-sided prism with a pointed end, growing from p along d; its faces take turns through the materials. */
     void crystal(double px, double py, double pz, double dx, double dy, double dz, double L, double R, Mat[] mats) {
@@ -130,6 +133,78 @@ public class MediumKit extends Volume {
             double x = j - nx / 2. + .5 - px, y = k - sea + .5 - py, z = i - nz / 2. + .5 - pz, t = x * a + y * b + z * c; if (t <= -1 || t >= L) continue; double A = x * ex + y * ey + z * ez, B = x * gx + y * gy + z * gz, rad = Math.min(R, (L - t) / 1.5); if (rad <= 0 || A * A + B * B > 1.4 * rad * rad) continue;
             double an = Math.atan2(B, A) + Math.PI; if (hypot(A, B) * Math.cos(mod(an, TAU / 6) - TAU / 12) < rad) set(i * nx + j, k, mats[mod((int) Math.floor(an / TAU * 6), 6) % mats.length]); }
     }
+
+    // ---------------------------------------------------------------- what the game needs: coasts, sure footing, caches, sites
+    /** Rocky points and small coves along the shore instead of one even ring of sand. Call before streams and trails; the places named in keep stay as they are. */
+    void coast(double[] h, double strength, double[]... keep) {
+        double[] d = sdist(mask((x, z, c) -> h[c] > .5));
+        edit(h, (v, x, z, c) -> {
+            if (d[c] < -8 || d[c] > 17) return v; double n = bays(x, z), k = strength; for (double[] p : keep) k *= sm(10, 24, hypot(x - p[0], z - p[1])); double b = sm(.06, .30, n) * k, e = sm(.08, .34, -n) * k, t = d[c] + 1.6 * fbm(x / 6, z / 6, seed + 932, 2);
+            if (b > .05 && t > -5 * b) v = Math.max(v, (1.6 + 6.5 * b) * sm(12, 5, t) * (.8 + .35 * fbm(x / 5, z / 5, seed + 934, 2))); if (e > .05) v = Math.min(v, v + (Math.min(v, .3 + (t - 8 * e) * .42) - v) * sm(.05, .3, e)); return v; });
+    }
+    /** The noise coast() and shore() share: above 0 rocky, below 0 sandy. */
+    double bays(double x, double z) { return fbm(x / 23, z / 23, seed + 931, 3); }
+    /** Breaks up the sand after skin(): turf and shingle down to the water in places, dunes further up in others. */
+    void shore(Mat turf, Mat sand, Mat shingle) {
+        int[] f = floor(); double[] rel = relief(f, 3); for (int c = 0; c < n2; c++) { int hh = f[c] - sea + 1; if (hh < 0 || hh > 4) continue; double n = bays(X[c], Z[c]), k = fbm(X[c] / 9, Z[c] / 9, seed + 933, 3); boolean s = is(c, f[c], sand); if (s && k > .16) set(c, f[c], shingle); else if (s && hh >= 1 && n + .5 * k > .04) set(c, f[c], turf); else if (hh > 2 && rel[c] < 3 && n + .4 * k < -.06 && is(c, f[c], turf)) set(c, f[c], sand); }
+    }
+    /** Makes a route surely walkable in the finished rock: solid tread, head room above it. pts = (x, z, height of the feet) with no step steeper than about 1 in 1. */
+    void tread(double[][] pts, double w, Mat m, int head) {
+        double[][] p = dense(pts, .5); double[] best = full(n2, 1e9); int[] y = new int[n2]; int R = (int) (w / 2) + 1;
+        for (double[] q : p) { int i = (int) Math.floor(q[1] + nz / 2.), j = (int) Math.floor(q[0] + nx / 2.); for (int a = Math.max(1, i - R); a <= Math.min(nz - 2, i + R); a++) for (int b = Math.max(1, j - R); b <= Math.min(nx - 2, j + R); b++) { int c = a * nx + b; double d = hypot(X[c] - q[0], Z[c] - q[1]); if (d < best[c]) { best[c] = d; y[c] = clip((int) Math.rint(q[2]) + sea, 3, ny - head - 1); } } }
+        for (int c = 0; c < n2; c++) if (best[c] < w / 2) {
+            for (int k = y[c]; k < y[c] + head; k++) { int t = Mat.kind(get(c, k) & 255); if (t != 0 && t != 2) drop(c, k); }
+            for (int k = y[c] - 1; k > y[c] - 4; k--) { int t = Mat.kind(get(c, k) & 255); if (t == 2 && k < sea) break; if (t != 1 && t != 3 || tag[c * ny + k] == WILD) { blocks.remove(c * ny + k); set(c, k, m); } } }
+    }
+    /** Takes steps steeper than 0.8 out of a route; the end keeps its height, what comes before gives way. */
+    static double[][] ease(double[][] p) { double[][] q = dense(p, 1); for (int i = q.length - 2; i >= 0; i--) { double d = .8 * hypot(q[i][0] - q[i + 1][0], q[i][1] - q[i + 1][1]); q[i][2] = clip(q[i][2], q[i + 1][2] - d, q[i + 1][2] + d); } return q; }
+    /** Takes a block away, back to water below the sea. */
+    void drop(int c, int y) { blocks.remove(c * ny + y); set(c, y, y < sea ? fluid : AIR); }
+    /** An exact state for a block that is already there; its material stays for the preview. */
+    void state(int c, int y, String s) { blocks.put(c * ny + y, s); }
+
+    /** floor() without the trees of the preview. */
+    int[] earth() { int[] f = floor(); for (int c = 0; c < n2; c++) while (f[c] > 0 && (tag[c * ny + f[c]] == WILD || (Mat.kind(get(c, f[c]) & 255) & 1) == 0)) f[c]--; return f; }
+    /** Nearest shore to a point a raft can come in to: low open ground that one can sail to within ten blocks of. */
+    double[] beach(double x, double z) {
+        int[] f = earth(); boolean[] sail = Check.sail(this, 7, 9); double[] far = edt((a, b, c) -> !sail[c]), rel = relief(f, 3); double best = 1e9; double[] o = {x, z}; for (int c = 0; c < n2; c++) { int hh = f[c] - sea + 1; if (hh < 1 || hh > 3 || far[c] > 10 || rel[c] > 2 || tag[c * ny + f[c]] == WILD || get(c, f[c] + 1) != 0) continue; double d = hypot(X[c] - x, Z[c] - z); if (d < best) { best = d; o = new double[]{X[c], Z[c]}; } } return o;
+    }
+    /** Lowest standing room at a point, looking up from a height above the sea: the floor of a cave. */
+    int under(double x, double z, int y) { int c = cell(x, z); y += sea; while (y > 1) { int t = Mat.kind(get(c, y - 1) & 255); if (t == 1 || t == 3 || t == 2) break; y--; } return y - sea; }
+    double[] land; private BitSet walked;
+    /** Declares the landing and works out everything a player can walk to from it. Call when the island is finished. */
+    void arrive(double[] p, double r) { land = p; landing(p[0], p[1], r); mustSail("open sea to the landing", p[0], p[1], 13); walked = Check.walk(this, p[0], p[1], 5); }
+    /** Digs or lays a short way from the nearest reachable ground to a place that must not be cut off. */
+    void link(double x, double y, double z, double min, Mat m) {
+        double best = 1e9; double[] o = null; for (int c = 0; c < n2; c++) { double d = hypot(X[c] - x, Z[c] - z); if (d < min || d >= best) continue; int t = (int) (.72 * d); for (int k = Math.max(sea, (int) y + sea - t); k <= Math.min(ny - 5, (int) y + sea + t); k++) if (walked.get(c * ny + k)) { best = d; o = new double[]{X[c], Z[c], k - sea}; break; } }
+        if (o != null) tread(new double[][]{o, {x, z, y}}, 2.4, m, 3);
+    }
+    /** Route to a chest or room at (x, y, z); reached means within r blocks of it. */
+    void route(String name, double x, double y, double z, double r) { mustWalk(name, land[0], land[1], x, y, z, r); }
+    void route(String name, double[] p, double r) { mustWalk(name, land[0], land[1], p[0], p[1], r); }
+    /** Sets a chest among broken posts on the nearest level, dry ground to a point that can be walked to. Quietly does nothing when there is none within r. */
+    boolean cache(String tier, double[] p, double r, Mat post, Mat pad) {
+        int[] f = earth(); double[] rel = relief(f, 3); int at = -1; double best = r;
+        for (int c = 0; c < n2; c++) { double d = hypot(X[c] - p[0], Z[c] - p[1]); int y = f[c] + 1, x = c % nx, z = c / nx; if (d >= best || y <= sea || x < 3 || z < 3 || x >= nx - 3 || z >= nz - 3 || rel[c] > 1 || !walked.get(c * ny + y) || tag[c * ny + f[c]] == WILD || is(c, f[c], PATH)) continue; boolean ok = true; for (Anchor a : anchors) if (a.kind().equals(Anchor.CHEST) && hypot(a.x() - X[c], a.z() - Z[c]) < 18 || a.kind().equals(Anchor.LANDING) && hypot(a.x() - X[c], a.z() - Z[c]) < a.r() + 2) { ok = false; break; } if (ok) { best = d; at = c; } }
+        if (at < 0) return false; int y0 = f[at] + 1; int[] tall = {3, 1, 2, 0}; int turn = extra.integers(4);
+        for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) { int c = at + dz * nx + dx; if (Math.abs(dx) + Math.abs(dz) == 4) { int e = tall[((dz > 0 ? 2 : 0) + (dx > 0 ? 1 : 0) + turn) % 4], g = floor(c); if (Math.abs(g + 1 - y0) <= 2) for (int k = 0; k < e; k++) { int y = g + 1 + k; built(() -> set(c, y, post)); } } else if (Math.abs(dx) < 2 && Math.abs(dz) < 2) { int g = f[c]; if (g >= sea && Math.abs(g + 1 - y0) <= 1) { built(() -> set(c, g, pad)); for (int k = g + 1; k < g + 4; k++) if (get(c, k) != 0) drop(c, k); } } }
+        double x = X[at], z = Z[at]; chest(x, y0 - sea, z, tier); built(() -> put(x + 1, floor(cell(x + 1, z)) + 1 - sea, z, LANTERN)); route(tier + " cache", x, y0 - sea, z, 2.5); return true;
+    }
+
+    /** Offers a level place to the pack's buildings, with its true room; nothing is offered below 9 blocks. */
+    void plot(double[] p) { int[] f = earth(); int r = room(f, cell(p[0], p[1])); if (r >= 9) site(p[0], p[1], r); }
+    /** Looks for up to k more of them away from protected boxes and each other. */
+    void plots(int k) { plots(k, 6, 11); if (anchors.stream().noneMatch(a -> a.kind().equals(Anchor.SITE))) plots(1, 3, 8); }
+    private void plots(int k, int step, int least) {
+        int[] f = earth(); List<int[]> l = new ArrayList<>(); for (int z = 12; z < nz - 12; z += step) for (int x = 12; x < nx - 12; x += step) { int c = z * nx + x, h = f[c] - sea + 1; if (h < 3 || h > 75 || barred(X[c], Z[c], h, 10)) continue; int r = room(f, c); if (r >= least) l.add(new int[]{c, r}); }
+        l.sort((a, b) -> a[1] != b[1] ? b[1] - a[1] : a[0] - b[0]); for (int[] q : l) { if (k == 0) return; boolean ok = true; for (Anchor a : anchors) { double d = hypot(a.x() - X[q[0]], a.z() - Z[q[0]]); if (a.kind().equals(Anchor.SITE) && d < 20 + a.r() + q[1] || a.kind().equals(Anchor.CHEST) && d < 12 || a.kind().equals(Anchor.LANDING) && d < 16) { ok = false; break; } } if (ok) { site(X[q[0]], Z[q[0]], q[1]); k--; } }
+    }
+    private boolean barred(double x, double z, double y, double m) { for (double[] b : boxes) if (x > b[0] - m && x < b[3] + m && z > b[2] - m && z < b[5] + m && y > b[1] - 6 && y < b[4] + 6) return true; return false; }
+    private int room(int[] f, int c) { int g = f[c]; for (int q = 3; q <= 30; q += 3) for (int a = 0; a < 16; a++) { double x = X[c] + q * Math.cos(a * TAU / 16), z = Z[c] + q * Math.sin(a * TAU / 16); if (!inside(x, z)) return q - 3; int e = f[cell(x, z)]; int i = cell(x, z) * ny + e; if (tag[i] == WILD) continue; if (e < sea || Math.abs(e - g) > 2 + q * .1) return q - 3; } return 30; }
+    /** Protects everything within r of a point, from y0 to y1. */
+    void keep(double[] p, double r, double y0, double y1) { protect(p[0] - r, y0, p[1] - r, p[0] + r, y1, p[1] + r); }
+    /** A burnt or drowned trunk without leaves. */
+    void snag(double x, double z, Mat m) { int y = at(x, z), t = extra.integers(3, 8); if (y < 1) return; double a = extra.uniform(0, TAU); for (int i = -1; i < t; i++) put(x + Math.cos(a) * i * .25, y + i, z + Math.sin(a) * i * .25, m); double b = extra.uniform(0, TAU); for (int i = 1; i < 3; i++) put(x + Math.cos(a) * t * .18 + Math.cos(b) * i, y + t * .6 + i * .5, z + Math.sin(a) * t * .18 + Math.sin(b) * i, m); }
 
     // ---------------------------------------------------------------- picture
     /** Camera from direction t (radians), turned by off degrees; the zoom of the Python picture. */
