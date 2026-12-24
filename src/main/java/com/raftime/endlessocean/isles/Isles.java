@@ -1,7 +1,9 @@
 package com.raftime.endlessocean.isles;
 
 import com.google.gson.*;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
@@ -10,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.*;
@@ -95,5 +98,24 @@ public final class Isles {
         });
         record Scored(StructureSet.StructureSelectionEntry e, double s) {}
         return all.stream().map(p -> new Scored(p.entry, Math.pow(r.nextDouble(), 1 / (p.weight * Math.pow(p.spacing / 40.0, site.room() >= 40 ? 1.5 : site.room() >= 24 ? .3 : -.8))))).sorted(Comparator.comparingDouble((Scored q) -> -q.s)).limit(14).map(Scored::e).toList();
+    }
+
+    /** Whether a structure is a building that wants dry ground. */
+    public static boolean land(Structure s) { return kind(s) == Kind.LAND; }
+
+    /** The nearest wanted building on an island site when it is closer than what the game found by itself. Only lays structures out, never terrain. */
+    public static Pair<BlockPos, Holder<Structure>> locate(ServerLevel l, HolderSet<Structure> wanted, BlockPos from, boolean unknownOnly, Pair<BlockPos, Holder<Structure>> found) {
+        Atlas a = of(l); List<Holder<Structure>> want = a == null ? List.of() : wanted.stream().filter(h -> land(h.value())).toList(); if (want.isEmpty()) return found;
+        double best = found == null ? 5000 : Math.min(5000, Math.hypot(found.getFirst().getX() - from.getX(), found.getFirst().getZ() - from.getZ())); long end = System.nanoTime() + 8_000_000_000L;
+        List<Isle> isles = new ArrayList<>(a.near(from.getX(), from.getZ(), (int) best + 700)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius));
+        ChunkGeneratorStructureState st = l.getChunkSource().getGeneratorState(); var biomes = l.getChunkSource().getGenerator().getBiomeSource();
+        for (Isle i : isles) { if (Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius > best || System.nanoTime() > end) break; if (i == a.start()) continue;
+            for (Isle.Site s : i.sites(a)) { double d = Math.hypot(s.x() - from.getX(), s.z() - from.getZ()); if (d >= best) continue;
+                Holder<Biome> b = biomes.getNoiseBiome(s.x() >> 2, (int) a.ground(s.x(), s.z()) >> 2, s.z() >> 2, st.randomState().sampler()); if (want.stream().noneMatch(h -> h.value().biomes().contains(b))) continue;
+                var c = l.getChunk(s.x() >> 4, s.z() >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS);
+                for (Holder<Structure> h : want) { StructureStart q = c.getStartForStructure(h.value()); if (q == null || !q.isValid() || unknownOnly && !q.canBeReferenced()) continue; best = d; found = Pair.of(new BlockPos(s.x(), 0, s.z()), h); break; }
+            } }
+        if (unknownOnly && found != null) { var c = l.getChunk(found.getFirst().getX() >> 4, found.getFirst().getZ() >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS); StructureStart q = c.getStartForStructure(found.getSecond().value()); if (q != null && q.canBeReferenced() && site(a, c.getPos()) != null) l.structureManager().addReference(q); }
+        return found;
     }
 }

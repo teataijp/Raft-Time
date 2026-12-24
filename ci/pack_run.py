@@ -1,0 +1,84 @@
+"""Runs the pack server for the tests.
+
+pack_run.py boot DIR LOG SECONDS [stop]   one boot; with 'stop' the server is asked to stop once it is up. Mods that turn out to be client only are set aside and the boot is tried again.
+pack_run.py mixins DIR OUT                which of the pack's mixins touch the classes ours touch
+"""
+import glob, json, os, re, shutil, subprocess, sys, threading, time, zipfile
+
+def once(d, log, secs, stop):
+    t0 = time.time(); p = subprocess.Popen(['./run.sh', 'nogui'], cwd=d, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+    st = {'up': None}; end = t0 + secs
+    def dump():
+        for q in subprocess.run(['pgrep', '-f', 'java.*nogui'], capture_output=True, text=True).stdout.split():
+            with open(log + '.jstack', 'ab') as f: subprocess.run(['jstack', q], stdout=f, stderr=subprocess.DEVNULL)
+    def watch():
+        while p.poll() is None:
+            if time.time() > end - 25 and not st.get('d'): st['d'] = 1; dump()
+            if time.time() > end: print('TIMEOUT', log, flush=True); os.killpg(p.pid, 9); return
+            time.sleep(3)
+    threading.Thread(target=watch, daemon=True).start()
+    with open(log, 'wb') as f:
+        for l in p.stdout:
+            f.write(l); f.flush()
+            if st['up'] is None and b'Done (' in l:
+                st['up'] = time.time() - t0; print(f'up after {st["up"]:.0f} s', flush=True)
+                if stop: p.stdin.write(b'stop\n'); p.stdin.flush()
+            if re.search(rb'TEST\] (FAIL|DONE)', l): print(l.decode('utf8', 'replace').strip()[-400:], flush=True)
+    p.wait(); print(os.path.basename(log), 'exit', p.returncode, f'after {time.time() - t0:.0f} s', flush=True); return st['up'] is not None
+
+def culprit(d, log):
+    """Jars to set aside: those that the loader blames for touching the client's classes."""
+    t = open(log, errors='replace').read()
+    for c in sorted(glob.glob(d + '/crash-reports/*.txt'), key=os.path.getmtime)[-1:]: t += open(c, errors='replace').read()
+    bad = set()
+    if re.search(r'invalid dist DEDICATED_SERVER|net/minecraft/client|net\.minecraft\.client|org/lwjgl', t):
+        bad |= set(re.findall(r'\(([a-z0-9_]+)\) (?:has failed to load|encountered an error)', t)) | set(re.findall(r'Mod(?: ID)?: ([a-z0-9_]+)', t)) | set(re.findall(r'modid (\w+) encountered', t))
+    return {m for m in bad if m not in ('minecraft', 'neoforge', 'endlessocean')}
+
+def boot(d, log, secs, stop):
+    for n in range(8):
+        if once(d, log, secs, stop): return 0
+        if not stop: return 1
+        shutil.copy(log, f'{log}.try{n}'); bad = culprit(d, log); hit = []
+        for j in glob.glob(d + '/mods/*.jar'):
+            try: ids = re.findall(r'modId\s*=\s*"([^"]+)"', zipfile.ZipFile(j).read('META-INF/neoforge.mods.toml').decode('utf8', 'replace').split('[[dependencies')[0])
+            except Exception: continue
+            if set(ids) & bad: hit.append(j)
+        print('did not come up; blamed', sorted(bad), 'set aside', [os.path.basename(h) for h in hit], flush=True)
+        if not hit: return 1
+        os.makedirs(d + '/aside', exist_ok=True); [shutil.move(h, d + '/aside/') for h in hit]
+    return 1
+
+def mixins(d, out):
+    """Mixin targets are plain names in a class file, so a search of the bytes is enough to find who else touches our targets."""
+    ours, cfg = {}, None; me = glob.glob(d + '/mods/endlessocean*.jar')[0]; z = zipfile.ZipFile(me)
+    for n in z.namelist():
+        if '/mixin/' in n and n.endswith('.class'):
+            b = z.read(n); ours[os.path.basename(n)[:-6]] = b
+    names = ['net/minecraft/world/level/chunk/ChunkGenerator', 'net/minecraft/server/level/ChunkMap', 'net/minecraft/world/level/levelgen/RandomState', 'net/minecraft/world/level/levelgen/NoiseBasedChunkGenerator', 'net/minecraft/world/level/levelgen/NoiseGeneratorSettings', 'net/minecraft/world/level/levelgen/NoiseRouterData', 'net/minecraft/world/level/levelgen/NoiseChunk', 'net/minecraft/world/level/biome/MultiNoiseBiomeSource', 'net/minecraft/world/level/biome/BiomeSource', 'net/minecraft/world/level/biome/Climate', 'net/minecraft/world/level/levelgen/structure/StructureStart', 'net/minecraft/world/level/levelgen/structure/Structure', 'net/minecraft/world/level/levelgen/structure/StructureCheck', 'net/minecraft/world/level/levelgen/Beardifier', 'net/minecraft/world/level/levelgen/Aquifer', 'net/minecraft/world/entity/vehicle/Boat', 'net/minecraft/world/entity/Entity', 'net/minecraft/world/entity/LivingEntity', 'net/minecraft/server/level/ServerChunkCache', 'net/minecraft/server/level/ServerLevel']
+    rows = []
+    for j in sorted(glob.glob(d + '/mods/*.jar')):
+        jars = [(os.path.basename(j), zipfile.ZipFile(j))]
+        for n in jars[0][1].namelist():
+            if n.startswith('META-INF/jarjar/') and n.endswith('.jar'):
+                import io; jars.append((os.path.basename(j) + '!' + os.path.basename(n), zipfile.ZipFile(io.BytesIO(jars[0][1].read(n)))))
+        for nm, z in jars:
+            for c in [n for n in z.namelist() if n.endswith('mixins.json')]:
+                try: m = json.loads(re.sub(r'(?m)^\s*//.*$', '', z.read(c).decode('utf-8-sig')))
+                except Exception: continue
+                for q in (m.get('mixins') or []) + (m.get('server') or []):
+                    p = m.get('package', '').replace('.', '/') + '/' + q.replace('.', '/') + '.class'
+                    try: b = z.read(p)
+                    except KeyError: continue
+                    i = b.find(b'Lorg/spongepowered/asm/mixin/Mixin;')
+                    for t in names:
+                        # the annotation's target is stored as its own constant, a descriptor or a dotted name
+                        k = [b'\x01' + len(s).to_bytes(2, 'big') + s for s in (b'L' + t.encode() + b';', t.replace('/', '.').encode())]
+                        if any(s in b for s in k) and (t.rsplit('/', 1)[1].lower() in q.lower() or any(s in b[i:i + 400] for s in k)): rows.append((t.rsplit('/', 1)[1], nm, q, m.get('priority', '')))
+    with open(out, 'w') as f:
+        for r in sorted(set(rows)): f.write('\t'.join(map(str, r)) + '\n')
+    print('mixins that share a target with ours or with world generation:', len(set(rows)))
+
+a = sys.argv
+if a[1] == 'boot': sys.exit(boot(a[2], a[3], int(a[4]), 'stop' in a[5:]))
+elif a[1] == 'mixins': mixins(a[2], a[3])

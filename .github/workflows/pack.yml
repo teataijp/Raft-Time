@@ -1,0 +1,54 @@
+name: pack
+# The whole of ATM10A with our jar, on a new world and on a world that was there before. Runs when .github/pack-run changes.
+# Only logs and our own reports leave the machine; no file of the pack is ever published.
+on: { push: { branches: ['atm10', 'atm10-*'], paths: ['.github/pack-run'] } }
+concurrency: { group: "pack-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env: { S: /tmp/srv, O: /tmp/o }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Room and swap
+        run: |
+          mkdir -p $O; sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/boost /usr/local/share/powershell & wait
+          sudo swapoff -a; sudo rm -f /swapfile /mnt/swapfile; sudo fallocate -l 12G /swapeo; sudo chmod 600 /swapeo; sudo mkswap /swapeo >/dev/null; sudo swapon /swapeo; { nproc; free -m; df -h /; } | tee $O/machine.txt
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compile
+        shell: bash
+        run: set -o pipefail; ./gradlew build --console=plain 2>&1 | tee $O/compile.log | tail -5; ./gradlew --stop >/dev/null
+      - uses: actions/cache@v4
+        with: { path: /tmp/pack, key: atm10a-9366703-v1 }
+      - name: The pack's server side
+        shell: bash
+        run: |
+          set -o pipefail; python3 ci/fetch_pack.py /tmp/pack $S 2>&1 | tee $O/fetch.txt | tail -60
+          r=$(curl -sL -A raft-time-ci https://api.modrinth.com/v2/version/Uq7Y2azw | jq -r '.files[0]|.url+" "+.hashes.sha1'); curl -sL -o $S/mods/benssharks.jar "${r% *}"; echo "${r#* }  $S/mods/benssharks.jar" | sha1sum -c
+          cd $S; curl -sL -o /tmp/inst.jar https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.250/neoforge-21.1.250-installer.jar; java -jar /tmp/inst.jar --installServer > $O/install.log 2>&1; tail -1 $O/install.log
+          echo eula=true > eula.txt; printf 'online-mode=false\nlevel-type=minecraft\\:normal\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=6\nsimulation-distance=5\nspawn-protection=0\nsync-chunk-writes=false\n' > server.properties
+          df -h / | tail -1 | tee -a $O/machine.txt
+      - name: Runs
+        shell: bash
+        run: |
+          . .github/pack-run; R="python3 $PWD/ci/pack_run.py"; J=$(ls $PWD/build/libs/endlessocean-atm10a-*.jar | head -1); cd $S; mkdir -p packreport
+          args() { printf -- '-Xms1500m -Xmx%s -XX:+UseG1GC -XX:MaxMetaspaceSize=1500m -Djava.awt.headless=true %s\n' "${HEAP:-5000m}" "$*" > user_jvm_args.txt; }
+          # 1: the pack alone makes a world. 2: our jar joins and must leave that world alone, which also measures the unmodified pack. 3: a new world, the ocean. 4: the ocean again.
+          if [ "$BASE" = 1 ]; then
+            args; $R boot $S $O/1-pack-alone.log 1500 stop; (cd world 2>/dev/null && find . -name '*.mca' | xargs -r md5sum | sort -k2) > $O/regions-before.txt
+            cp $J mods/; args -Dendlessocean.packreport=true $EXTRA; $R boot $S $O/2-existing-world.log 2400 || true; ls world | tee $O/existing-world-files.txt; rm -rf world
+          else cp $J mods/; fi
+          $R mixins $S $O/mixins.tsv || true
+          args -Dendlessocean.packreport=true $EXTRA; $R boot $S $O/3-ocean.log ${OCEANSECS:-2700} || true
+          if [ "$AGAIN" = 1 ]; then args -Dendlessocean.packreport=true -Dendlessocean.packreport.again=true $EXTRA; $R boot $S $O/4-ocean-again.log 1200 || true; fi
+          ls mods | sort > $O/mods-used.txt; ls aside 2>/dev/null > $O/mods-set-aside.txt; cp packreport/* $O/ 2>/dev/null || true; cp crash-reports/*.txt $O/ 2>/dev/null || true; free -m >> $O/machine.txt
+          for f in $O/[1-4]-*.log; do grep -aiE 'endlessocean|raftime|\[Isles\]' $f | grep -vE 'TEST\]|PACKREPORT' | cut -c1-400 | awk '!s[$0]++' > $f.ours; grep -aE '/(ERROR|WARN)\]' $f | sed -E 's/^\[[^]]*\] *//' | cut -c1-260 | sort | uniq -c | sort -rn | head -300 > $f.problems; done
+      - name: Publish logs and reports
+        if: always()
+        shell: bash
+        run: |
+          cd $O; for f in *.log *.jstack *.try*; do [ -f "$f" ] && { tail -c 5000000 "$f" > t; mv t "$f"; }; done; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-pack-${GITHUB_REF_NAME}"
+          git init -q -b "$B"; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Pack run of $GITHUB_SHA"; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} "$B"
