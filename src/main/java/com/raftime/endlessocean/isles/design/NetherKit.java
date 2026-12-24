@@ -80,6 +80,13 @@ public class NetherKit extends Volume {
                 for (double p = -w / 2; p <= w / 2; p += .5) for (double q = -w / 2; q <= w / 2; q += .5) if (p * p + q * q <= w * w / 4 && inside(x + p, z + q) && y > 3 && y < ny - 5) { int c = cell(x + p, z + q); set(c, y - 1, m); for (int d = 2; d < 2 + foot; d++) if (y - d > 0 && Mat.kind(get(c, y - d)) != 1) set(c, y - d, under); for (int d = 0; d < 4; d++) if (get(c, y + d) != 0) set(c, y + d, AIR); } } }
     }
 
+    /** Lays a trail whose height runs evenly between two levels along the points. */
+    public void ramp(double[][] xz, double y0, double y1, double w, Mat m, Mat under, int foot) {
+        double[] d = new double[xz.length]; for (int i = 1; i < d.length; i++) d[i] = d[i - 1] + hypot(xz[i][0] - xz[i - 1][0], xz[i][1] - xz[i - 1][1]); double[][] p = new double[d.length][]; for (int i = 0; i < d.length; i++) p[i] = new double[]{xz[i][0], xz[i][1], y0 + (y1 - y0) * d[i] / d[d.length - 1]}; trail(p, w, m, under, foot);
+    }
+    /** A chest on the floor at or below a height. Returns where it stands. */
+    public int chestOn(double x, double y, double z, String tier) { int c = cell(x, z), k = (int) y + sea; while (k > 2 && Mat.kind(get(c, k - 1)) != 1 && Mat.kind(get(c, k - 1)) != 3) k--; if (k - sea < 1) { set(c, sea, BLACKSTONE); k = sea + 1; } chest(x, k - sea, z, tier); return k - sea; }
+
     // ---------------------------------------------------------------- rock
     /** Solid ground from a height field, with real overhangs and ledges where it is steep. */
     public void land(double[] h, Mat m, double amp, double sx, double sy, double sz) {

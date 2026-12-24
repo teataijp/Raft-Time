@@ -91,6 +91,9 @@ public final class Temple {
 
     @SubscribeEvent public static void broken(BlockEvent.BreakEvent e) { if (e.getLevel() instanceof Level l && guards(l, e.getPos())) { e.setCanceled(true); if (e.getPlayer() instanceof ServerPlayer p) say(p, "endlessocean.temple.sealed", "The temple cannot be harmed while its guardian lives"); } }
     @SubscribeEvent public static void struck(PlayerInteractEvent.LeftClickBlock e) { if (e.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START && e.getEntity() instanceof ServerPlayer p && guards(p.level(), e.getPos())) say(p, "endlessocean.temple.sealed", "The temple cannot be harmed while its guardian lives"); }
+    /** What cannot be broken gives nothing either, or blasts and drills would copy its blocks. */
+    @SubscribeEvent public static void blast(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate e) { if (sealed && e.getLevel() == world) e.getAffectedBlocks().removeIf(p -> guards(e.getLevel(), p)); }
+    @SubscribeEvent public static void yields(net.neoforged.neoforge.event.level.BlockDropsEvent e) { if (guards(e.getLevel(), e.getPos())) e.setCanceled(true); }
     /** Pearls, chorus fruit and the like. */
     @SubscribeEvent public static void jumped(EntityTeleportEvent e) { if (sealed && e.getEntity().level() == world && !free(e.getEntity()) && learn() && inHall(e.getTarget())) { e.setCanceled(true); if (e.getEntity() instanceof ServerPlayer p) say(p, "endlessocean.temple.kept_out", "Something in the temple throws you back"); } }
     @SubscribeEvent public static void spoils(LivingExperienceDropEvent e) { if (Encounter.isBoss(e.getEntity())) e.setCanceled(true); }

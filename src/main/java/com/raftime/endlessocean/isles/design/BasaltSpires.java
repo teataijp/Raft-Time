@@ -42,11 +42,12 @@ public final class BasaltSpires implements Blueprint {
         }
         // heart of the fan: ember chamber, hidden behind the front row
         double[] he = I.xz(fu0 + 3, w0), ex = I.xz(fu0 + 22, w0 + 4), hq = I.xz(fu0, w0 - 3); double hx = he[0], hz = he[1]; I.ball(hx, 7, hz, 6, null, 5); I.sdf((X, Y, Z) -> hypot(X - hx, Z - hz) - 5.4 + (Y > 2 ? 9 : 0), MAGMA, hx - 6, hx + 6, 0, 2, hz - 6, hz + 6); I.tube(new double[][]{{hx, 5, hz}, {ex[0], 6, ex[1]}}, 2.1, null);
-        I.chest(hq[0], 2, hq[1], "secret"); I.secret(hx, 2, hz);
+        I.chestOn(hq[0], 4, hq[1], "secret"); I.secret(hx, 2, hz);
         int[] f = I.floor(); for (int k = 0; k < I.n2; k++) if (V.e()[k] < .9 && f[k] >= S && f[k] - S + 1 < 7 && fbm(I.X[k] / 12, I.Z[k] / 12, seed + 31, 2) > .35) I.set(k, f[k], MAGMA);
         Bank b = banks.get(0); for (Bank q : banks) if (q.H > b.H) b = q; double[] g = I.xz(b.u + b.R * .62, b.w); I.waterfall(g[0], g[1], b.H * .6, c, s, 3, null, 0);
         double[] l = I.xz(fu + 30, fw), fl = I.xz(fu, fw); I.pier(I.xz(fu + 15, fw), I.face, 22);
         I.label(l, "Landing", 2); I.label(fl, "Organ floor (building shelf)"); I.label(x0, z0, "The Fan", 70); I.label(hx, hz, "Secret: ember heart", 5); Bank y = p.get(p.size() - 2), z = p.get(p.size() - 1); I.label(I.xz((y.u + z.u) / 2, (y.w + z.w) / 2), "Cooled-rock bridge"); I.label(g, "Lava spill", 20);
+        I.ramp(new double[][]{I.xz(fu + 23, fw), I.xz(fu + 11, fw)}, 2, 8, 4, A.bridge(), A.b, 3);
         // the climb: a ledge winding up the bank nearest the floor to its bridge, over it, and into a niche at the far end
         int near = 0; for (int i = 1; i < spans.size(); i++) if (Math.abs(p.get(i).w + p.get(i + 1).w - 2 * fw) < Math.abs(p.get(near).w + p.get(near + 1).w - 2 * fw)) near = i; double[][] sp0 = spans.get(near); boolean flip = hypot(p.get(near).u - fu, p.get(near).w - fw) > hypot(p.get(near + 1).u - fu, p.get(near + 1).w - fw); Bank st = p.get(near + (flip ? 1 : 0)); double[][] br = new double[12][]; for (int i = 0; i < 12; i++) { double[] q = sp0[flip ? 11 - i : i]; br[i] = new double[]{q[0], q[2], q[1] + 2.2}; }
         double[] ctr = I.xz(st.u, st.w), f3 = I.xz(fu, fw); double yb = br[3][2], g0 = Math.atan2(f3[1] - ctr[1], f3[0] - ctr[0]), g1 = Math.atan2(br[3][1] - ctr[1], br[3][0] - ctr[0]), dg = mod(g1 - g0, TAU); if (dg < Math.PI) dg -= TAU; List<double[]> way = new ArrayList<>(); way.add(new double[]{f3[0], f3[1], 8});
