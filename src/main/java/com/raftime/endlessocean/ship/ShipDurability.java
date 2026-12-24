@@ -36,9 +36,12 @@ public final class ShipDurability {
         return 25;
     }
 
-    /** Where a blow comes from. Only other players may harm a ship that has nobody aboard. */
+    /** Where a blow comes from. Unless one of its own people is aboard, only other players may harm a ship: a stranger on deck does not lay it open to storms and ghosts. */
     public enum Cause { PLAYER, CREATURE, WEATHER, IMPACT }
-    public static boolean mayHarm(Vessel v, Cause c) { return v == null || c == Cause.PLAYER || !v.crew.isEmpty() || v.kind == Vessel.Kind.GHOST && c != Cause.WEATHER; }
+    public static boolean mayHarm(Vessel v, Cause c) {
+        if (v == null || c == Cause.PLAYER || v.kind == Vessel.Kind.GHOST && c != Cause.WEATHER) return true;
+        return v.kind == Vessel.Kind.CREWED && v.owner != null ? v.crew.stream().anyMatch(p -> Diplomacy.owns(v, p.getUUID())) : !v.crew.isEmpty();
+    }
 
     public static float hp(ServerLevel level, BlockPos pos) { Vessel v = Fleet.at(level, pos); return maxHp(level.getBlockState(pos)) - (v == null ? 0 : v.worn(pos)); }
 

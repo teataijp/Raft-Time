@@ -77,8 +77,9 @@ public final class Flooding {
     private static void sink(ServerLevel l, Vessel v, ServerSubLevel s) {
         v.motion.soak = 1; v.water = Math.max(v.water, v.hull.hold); v.sinkTicks++;
         if (v.sinkTicks % 4 == 0) { var b = s.boundingBox(); l.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, v.at.x, b.maxY(), v.at.z, 12, (b.maxX() - b.minX()) / 4, 0.5, (b.maxZ() - b.minZ()) / 4, 0.1); }
-        v.awash = Math.abs(v.motion.vy) < 0.25 ? v.awash + 1 : 0; if (v.sinkTicks == 1) v.awash = 0;
+        // measured on the hull itself: against the ground the wanted speed never quite comes to rest
+        if (v.sinkTicks == 1 || Math.abs(v.at.y - v.lastY) > 0.25) { v.lastY = v.at.y; v.still = 0; } else v.still++;
         // lying still on the bottom for two seconds, or after four minutes wherever it hangs
-        if (v.sinkTicks > 60 && v.awash > 40 || v.sinkTicks > 4800) Shipyard.settle(l, v, s);
+        if (v.sinkTicks > 60 && v.still > 40 || v.sinkTicks > 4800) Shipyard.settle(l, v, s);
     }
 }
