@@ -39,10 +39,11 @@ public final class Flooding {
         double inside = Float.isNaN(p.flood) ? -1e9 : p.flood;
         if (cap > 0 && v.kind != Vessel.Kind.DERELICT) {
             for (long h : v.holes) {
-                BlockPos b = BlockPos.of(h); Vec3 w = Ships.toWorld(s.logicalPose(), Vec3.atBottomCenterOf(b)); double head = Ocean.of(l).surfaceNear(l, w.x, w.y, w.z) - w.y - 0.3;
+                BlockPos b = BlockPos.of(h); Vec3 w = Ships.toWorld(s.logicalPose(), Vec3.atBottomCenterOf(b)); double head = Ocean.of(l).surfaceNear(l, w.x, w.y, w.z) - w.y - 0.15;
                 if (head <= 0) continue;
                 open++; hx += b.getX() + 0.5 - com.x(); hz += b.getZ() + 0.5 - com.z();
-                in += EOConfig.FLOOD_RATE.get() * Math.sqrt(Math.max(0, head - Math.max(0, inside - b.getY())));
+                // the sea keeps working its way in: planks alone would float for ever, and a holed ship is meant to go down
+                in += EOConfig.FLOOD_RATE.get() * Math.sqrt(head);
                 if (l.getGameTime() % 10 == 0 && inside < b.getY() + 1) l.sendParticles(ParticleTypes.SPLASH, w.x, w.y + 0.5, w.z, 10, 0.3, 0.2, 0.3, 0.2);
             }
             // a hull pressed down past its rim fills over the side; one wave passing over does not count
@@ -76,8 +77,9 @@ public final class Flooding {
     private static void sink(ServerLevel l, Vessel v, ServerSubLevel s) {
         v.motion.soak = 1; v.water = Math.max(v.water, v.hull.hold); v.sinkTicks++;
         if (v.sinkTicks % 4 == 0) { var b = s.boundingBox(); l.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, v.at.x, b.maxY(), v.at.z, 12, (b.maxX() - b.minX()) / 4, 0.5, (b.maxZ() - b.minZ()) / 4, 0.1); }
-        v.awash = Math.abs(v.motion.vy) < 0.25 ? v.awash + 1 : 0; if (v.sinkTicks == 1) v.awash = 0;
+        // measured on the hull itself: against the ground the wanted speed never quite comes to rest
+        if (v.sinkTicks == 1 || Math.abs(v.at.y - v.lastY) > 0.25) { v.lastY = v.at.y; v.still = 0; } else v.still++;
         // lying still on the bottom for two seconds, or after four minutes wherever it hangs
-        if (v.sinkTicks > 60 && v.awash > 40 || v.sinkTicks > 4800) Shipyard.settle(l, v, s);
+        if (v.sinkTicks > 60 && v.still > 40 || v.sinkTicks > 4800) Shipyard.settle(l, v, s);
     }
 }

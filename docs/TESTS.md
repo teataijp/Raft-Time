@@ -1,4 +1,9 @@
 # Test matrix and known issues
+## Version 2.x, ships
+`ci/tests.txt` starts a server in the ocean world, runs `test/ShipTest`, and starts it again on the same world. Covered: launching on sea, lake and lava, speeds of ships from 20 to 2,742 blocks against the table, rudder, anchors (halt, swing, drag, release), lean, guns and recoil, crew work, nets, ramming, storm waves, holes, patching, sinking, the wreck and its cargo, ownership, derelicts, and everything saved.
+Not covered: anything a client draws or plays, movement of real players on deck, FTB Teams, storm damage, rescue and coming back aboard after a ship has moved, the Leviathan.
+The sections below describe the 1.x adventure and its old tests.
+
 ## Version 1.4.0
 Built from commit `7a01a88`, SHA-256 `c5e8cdca995de757c90f46d41ac8e2342a2b21305c3362d52b6b6ac7c4cf3dd9`.
 * This build: 122 checks on 2 new worlds and 12 checks on 4 restarts, no failures, clean shutdowns. The build before the final mix and shark tuning (`ceeefc6`): 122 checks on 8 new worlds and 12 checks on 64 restarts, no failures. New checks: storm curve, rogue wave damage, lightning, lightning rod, shelter, gusts on open and furled sails.
