@@ -1,0 +1,38 @@
+package com.raftime.endlessocean.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.raftime.endlessocean.isles.*;
+import net.minecraft.core.*;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.biome.*;
+import net.minecraft.world.level.chunk.*;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.*;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Keeps buildings out of the water, and gives every island's flat ground something of the pack's to find. */
+@Mixin(ChunkGenerator.class)
+public abstract class IsleStructureMixin {
+    @Shadow @Final protected BiomeSource biomeSource;
+    @Shadow private boolean tryGenerateStructure(StructureSet.StructureSelectionEntry e, StructureManager m, RegistryAccess a, RandomState r, StructureTemplateManager t, long seed, ChunkAccess c, ChunkPos p, SectionPos s) { throw new AssertionError(); }
+
+    @ModifyExpressionValue(method = "tryGenerateStructure", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/structure/Structure;generate(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/level/biome/BiomeSource;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateManager;JLnet/minecraft/world/level/ChunkPos;ILnet/minecraft/world/level/LevelHeightAccessor;Ljava/util/function/Predicate;)Lnet/minecraft/world/level/levelgen/structure/StructureStart;"))
+    private StructureStart eo$needsGround(StructureStart s, @Local(argsOnly = true) RandomState r, @Local(argsOnly = true) StructureSet.StructureSelectionEntry e) {
+        Atlas a = Isles.of(r); return a == null || !s.isValid() || Isles.stands(a, e.structure().value(), s) ? s : StructureStart.INVALID_START;
+    }
+
+    @Inject(method = "createStructures", at = @At("TAIL"))
+    private void eo$settleIslands(RegistryAccess reg, ChunkGeneratorStructureState state, StructureManager m, ChunkAccess c, StructureTemplateManager t, CallbackInfo ci) {
+        Atlas a = Isles.of(state.randomState()); if (a == null) return;
+        ChunkPos p = c.getPos(); Isle.Site site = Isles.site(a, p); if (site == null) return;
+        SectionPos sp = SectionPos.bottomOf(c); for (StructureStart s : m.startsForStructure(p, x -> true)) if (s.isValid() && s.getBoundingBox().maxY() > a.ground(site.x(), site.z()) - 4) return;
+        RandomSource r = RandomSource.create(state.getLevelSeed() ^ p.toLong() * 0x9E3779B97F4A7C15L);
+        Holder<Biome> b = biomeSource.getNoiseBiome(QuartPos.fromBlock(site.x()), QuartPos.fromBlock((int) a.ground(site.x(), site.z())), QuartPos.fromBlock(site.z()), state.randomState().sampler());
+        for (StructureSet.StructureSelectionEntry e : Isles.candidates(state.possibleStructureSets(), b, site, r)) if (tryGenerateStructure(e, m, reg, state.randomState(), t, state.getLevelSeed(), c, p, sp)) return;
+    }
+}

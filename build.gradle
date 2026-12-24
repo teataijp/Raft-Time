@@ -4,7 +4,7 @@ plugins {
 }
 version = mod_version
 group = 'com.raftime'
-base { archivesName = "${mod_id}-neoforge-1.21.1" }
+base { archivesName = "endlessocean-atm10a-1.21.1" }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
@@ -26,7 +26,7 @@ neoForge {
         client { client(); if (System.getProperty('clienttest') != null) { systemProperty('endlessocean.clienttest', 'true'); jvmArgument('-Xmx1700m'); programArguments.addAll('--username', 'Crew1', '--quickPlayMultiplayer', 'localhost:25565', '--width', '320', '--height', '200') } }
         // extra dev clients for multiplayer checks: ./gradlew runClient2
         client2 { client(); gameDirectory = file('run/client2'); programArguments.addAll('--username', 'Crew2'); if (System.getProperty('clienttest') != null) { systemProperty('endlessocean.clienttest', 'true'); jvmArgument('-Xmx1700m'); programArguments.addAll('--quickPlayMultiplayer', 'localhost:25565', '--width', '1280', '--height', '720') } }
-        server { server(); systemProperty("endlessocean.selftest", System.getProperty("selftest", "false")); systemProperty("endlessocean.demo", System.getProperty("demo", "false")); systemProperty("endlessocean.audiodemo", System.getProperty("audiodemo", "false")); programArgument '--nogui' }
+        server { server(); systemProperty("endlessocean.selftest", System.getProperty("selftest", "false")); systemProperty("endlessocean.demo", System.getProperty("demo", "false")); systemProperty("endlessocean.audiodemo", System.getProperty("audiodemo", "false")); System.properties.each { k, v -> if (k.toString().startsWith('t.')) systemProperty('endlessocean.' + k.toString().substring(2), v.toString()) }; programArgument '--nogui' }
     }
     mods { "${mod_id}" { sourceSet sourceSets.main } }
 }
