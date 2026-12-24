@@ -26,6 +26,11 @@ public abstract class IsleStructureMixin {
         Atlas a = Isles.of(r); return a == null || !s.isValid() || Isles.stands(a, e.structure().value(), s) ? s : StructureStart.INVALID_START;
     }
 
+    @Inject(method = "createStructures", at = @At("HEAD"))
+    private void eo$draw(RegistryAccess reg, ChunkGeneratorStructureState state, StructureManager m, ChunkAccess c, StructureTemplateManager t, CallbackInfo ci) {
+        Atlas a = Isles.of(state.randomState()); if (a != null) { ChunkPos p = c.getPos(); a.prepare(p.getMinBlockX() - 16, p.getMinBlockZ() - 16, p.getMaxBlockX() + 16, p.getMaxBlockZ() + 16); }
+    }
+
     @Inject(method = "createStructures", at = @At("TAIL"))
     private void eo$settleIslands(RegistryAccess reg, ChunkGeneratorStructureState state, StructureManager m, ChunkAccess c, StructureTemplateManager t, CallbackInfo ci) {
         Atlas a = Isles.of(state.randomState()); if (a == null) return;
@@ -34,6 +39,6 @@ public abstract class IsleStructureMixin {
         for (StructureStart s : c.getAllStarts().values()) if (s.isValid() && s.getBoundingBox().maxY() > a.ground(site.x(), site.z()) - 4) return;
         RandomSource r = RandomSource.create(state.getLevelSeed() ^ p.toLong() * 0x9E3779B97F4A7C15L);
         Holder<Biome> b = biomeSource.getNoiseBiome(QuartPos.fromBlock(site.x()), QuartPos.fromBlock((int) a.ground(site.x(), site.z())), QuartPos.fromBlock(site.z()), state.randomState().sampler());
-        for (StructureSet.StructureSelectionEntry e : Isles.candidates(state.possibleStructureSets(), b, site, r)) if (tryGenerateStructure(e, m, reg, state.randomState(), t, state.getLevelSeed(), c, p, sp)) return;
+        for (StructureSet.StructureSelectionEntry e : Isles.candidates(a, state.possibleStructureSets(), b, site, r)) if (tryGenerateStructure(e, m, reg, state.randomState(), t, state.getLevelSeed(), c, p, sp)) return;
     }
 }
