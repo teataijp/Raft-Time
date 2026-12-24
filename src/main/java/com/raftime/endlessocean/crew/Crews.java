@@ -99,9 +99,12 @@ public final class Crews {
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void tick(ServerTickEvent.Post e) {
-        if (e.getServer().tickRateManager().isFrozen()) return;
+        if (e.getServer().tickRateManager().isFrozen()) return; long t = System.nanoTime();
         for (ServerLevel l : e.getServer().getAllLevels()) { if (l.players().isEmpty()) continue; Fleet f = Fleet.of(l); if (!f.all().isEmpty()) tick(l, f); Ghosts.tick(l, f); }
+        cost += System.nanoTime() - t;
     }
+    /** Time spent in here since somebody last set it to 0, in nanoseconds. */
+    public static long cost;
     private static void tick(ServerLevel l, Fleet f) {
         long now = l.getGameTime();
         for (Vessel v : List.copyOf(f.all())) {
