@@ -8,7 +8,7 @@ import static com.raftime.endlessocean.isles.design.NetherKit.*;
 
 /**
  * The End Temple: a closed black bud of seven or nine leaning monoliths over the End portal, inside a ring sea. Port of nether.py end_temple.
- * Drawn with its stair to the north, then turned as a whole. Hooks for the encounter: "gate" (middle of the doors), "hall", "portal", "ring_sea".
+ * Drawn with its stair to the north, then turned as a whole. Hooks for the encounter: "turn" (quarter turns in r), "gate", "hall", "portal", "quay".
  */
 public final class EndTemple implements Blueprint {
     private record P(String n, Mat a, Mat b, Mat c, Mat glow, Mat trim) {}
@@ -59,15 +59,30 @@ public final class EndTemple implements Blueprint {
         double a = Math.PI + r.choice(-1, 1) * r.uniform(.5, 1.1); double[][] q = {{66, -7}, {48, -5}, {32, 4}, {18, 15}, {6, 19}}, px = new double[5][]; for (int i = 0; i < 5; i++) px[i] = new double[]{Math.sin(a) * q[i][0], q[i][1], -Math.cos(a) * q[i][0]};
         I.built(() -> { I.tube(px, new double[]{3.4, 2.6, 2.6, 2.6, 5.5}, null); I.sdf((x, y, z) -> Math.max(hypot(x - px[4][0], z - px[4][2]) - 4.5, Math.abs(y - 14.5) - .6), A.glow, -12, 12, 13, 16, -12, 12); }); I.chest(px[4][0] + 3, 15, px[4][2], "secret"); I.secret(px[4][0], 15, px[4][2]);
         I.flood(); I.label(0, -112, "Gap in the reef", 0); I.label(0, -88, "Quay", 2); I.label(0, -62, "Monumental stair, three flights", 22); I.label(0, -41, "Sealed gate", 60); I.label(0, 0, "End portal hall", 120); I.label(px[0][0], px[0][2], "Secret: drowned postern", 0);
-        I.turn(seed > 1 ? r.integers(0, 4) : 0); return I;
+        I.hook("gate", .5, FLOOR + 1, GATE_Z + .5, 9); I.hook("hall", .5, FLOOR + 1, .5, 30); I.hook("portal", .5, FLOOR + 7, .5, 2); I.hook("quay", .5, 2, -87.5, 8); I.landing(.5, -87.5, 10); I.protect(-66, -34, -96, 66, 137, 66);
+        I.mustWalk("quay to the gate", .5, -87.5, .5, FLOOR + 1, -46.5, 4); I.mustSail("through the reef to the quay", .5, -98, 8);
+        int k = seed > 1 ? r.integers(0, 4) : 0; I.turn(k); I.hook("turn", 0, 0, 0, k); light(I); frames(I, k); return I;
     }
+    /** The blocks of the doors with their locks, in the unturned drawing: across from the middle, up from the floor, along the way in. The game clears them when the guardian is dead. */
+    public static boolean door(double x, double up, double z) { return z > GATE_Z - 3 && z < GATE_Z + 3 && up > 0 && up < 36 && arch(x, up, 0) < 0; }
+    /** Light that is light: the seams glow green, violet or pale. */
+    private static void light(NetherKit I) { for (int c = 0; c < I.n2; c++) for (int y = 1; y < I.ny; y++) { int m = I.get(c, y); if (m == PORTAL.id) I.block(c, y, "minecraft:verdant_froglight", PORTAL); else if (m == AMETHYST.id) I.block(c, y, "minecraft:pearlescent_froglight", AMETHYST); } }
+    /** Twelve empty frames that look at the middle, the way the game wants a working portal, over a dark well. */
+    private static void frames(NetherKit I, int k) {
+        String[] face = {"south", "west", "north", "east"}; int y = FLOOR + 7; // side 0 = north of the middle
+        for (int s = 0; s < 4; s++) for (int b = -1; b < 2; b++) I.block(s == 1 ? 2.5 + mx(k) : s == 3 ? -1.5 + mx(k) : b + .5 + mx(k), y, s == 0 ? -1.5 + mz(k) : s == 2 ? 2.5 + mz(k) : b + .5 + mz(k), "minecraft:end_portal_frame[eye=false,facing=" + face[s] + "]", VERDIGRIS);
+        I.built(() -> { for (int a = -1; a < 2; a++) for (int b = -1; b < 2; b++) { I.block(a + .5 + mx(k), y - 1, b + .5 + mz(k), "minecraft:crying_obsidian", OBSIDIAN); I.set(I.cell(a + .5 + mx(k), b + .5 + mz(k)), y + SEA, AIR); } });
+    }
+    /** The grid is even, so its middle cell moves by one when the island is turned. */
+    private static double mx(int k) { return k == 2 || k == 3 ? -1 : 0; }
+    private static double mz(int k) { return k == 1 || k == 2 ? -1 : 0; }
 
-    private static final double[] SU = {41, 50, 54, 66, 70, 84}, SY = {FLOOR, 21, 21, 11, 11, 2};
+    private static final double[] SU = {43, 55, 58, 69, 72, 84}, SY = {FLOOR, 21, 21, 11, 11, 2};
     private static int wide(int u) { return (int) Math.rint(interp(u, new double[]{41, 84}, new double[]{8, 13})); }
     private static void stair(NetherKit I, P A) {
         Mat mas = BRICK_DEEP, dk = BRICK_BLACK;
         for (int u = 38; u < 92; u++) {
-            int y = (int) Math.rint(interp(u, SU, SY)), w = wide(u); boolean land = u >= 84 || u >= 66 && u <= 70 || u >= 50 && u <= 54 || u <= 41;
+            int y = (int) Math.rint(interp(u, SU, SY)), w = wide(u); boolean land = u >= 84 || u >= 69 && u <= 72 || u >= 55 && u <= 58 || u <= 43;
             I.box(-w - 3, y + 1, -u, w + 3, y + 34, -u, AIR); I.box(-w - 3, -16, -u, w + 3, y - 1, -u, mas); I.box(-w, y, -u, w, y, -u, land ? BRICK : u % 2 != 0 ? ANDESITE : BRICK); I.box(-1, y, -u, 1, y, -u, A.trim);
             for (int s = -1; s < 2; s += 2) { I.box(s * (w + 1), y - 2, -u, s * (w + 3), y + (u < 84 ? 3 : 1), -u, dk); I.box(s * (w + 1), y + (u < 84 ? 4 : 2), -u, s * (w + 3), y + (u < 84 ? 4 : 2), -u, mas); }
         }
@@ -96,8 +111,11 @@ public final class EndTemple implements Blueprint {
         I.sdf((x, y, z) -> Math.max(Math.abs(hypot(x, z) - 8.5) - 1.6, Math.abs(y - F - 46) - 1.6), A.trim, -12, 12, F + 43, F + 49, -12, 12); I.sdf((x, y, z) -> Math.max(Math.abs(hypot(x, z) - 6.5) - .6, Math.abs(y - F - 45) - 1), A.glow, -9, 9, F + 42, F + 48, -9, 9);
         // rock lid with a glowing lens: no way in from above
         I.sdf((x, y, z) -> { if (Math.abs(y - F - 50.5) >= 1.6) return 1; B.ask(x, y, z); return B.q < B.rc - B.th * .5 + 3 ? -1 : 1; }, A.a, -50, 50, F + 48, F + 53, -50, 50, false); I.sdf((x, y, z) -> hypot(x, z) - 5.5, A.glow, -7, 7, F + 48, F + 48, -7, 7);
-        for (int i = 0; i < 5; i++) { double w = 11 - i * 1.6; I.sdf((x, y, z) -> Math.max(Math.max(Math.abs(x), Math.abs(z)), (Math.abs(x) + Math.abs(z)) * .72) - w, i % 2 != 0 ? mas : BRICK, -12, 12, F + 1 + i, F + 1 + i, -12, 12); }
+        for (int i = 0; i < 5; i++) { double w = 16.5 - i * 2.6; I.sdf((x, y, z) -> Math.max(Math.max(Math.abs(x), Math.abs(z)), (Math.abs(x) + Math.abs(z)) * .72) - w, i % 2 != 0 ? mas : BRICK, -18, 18, F + 1 + i, F + 1 + i, -18, 18); }
         int yp = F + 6; I.box(-3, yp - 1, -3, 3, yp - 1, 3, mas); I.box(-2, yp, -2, 2, yp, 2, END_STONE); I.box(-1, yp, -1, 1, yp, 1, PORTAL); for (int a = -2; a < 3; a += 4) for (int b = -1; b < 2; b++) { I.put(a, yp + 1, b, VERDIGRIS); I.put(b, yp + 1, a, VERDIGRIS); }
-        for (int sx = -1; sx < 2; sx += 2) for (int sz = -1; sz < 2; sz += 2) I.tube(new double[][]{{sx * 7, F + 3, sz * 7}, {sx * 7.4, F + 13, sz * 7.4}, {sx * 5.2, F + 19, sz * 5.2}}, new double[]{1.5, 1.1, .5}, A.trim);
+        for (int sx = -1; sx < 2; sx += 2) for (int sz = -1; sz < 2; sz += 2) { // four great horns lean over the portal and hold a ring of light above it, so it rules the hall
+            I.tube(new double[][]{{sx * 9.5, F + 2, sz * 9.5}, {sx * 11.5, F + 13, sz * 11.5}, {sx * 9.5, F + 23, sz * 9.5}, {sx * 5, F + 30, sz * 5}}, new double[]{2.7, 2.1, 1.4, .6}, A.trim); I.ball(sx * 4.6 + .5, F + 30.5, sz * 4.6 + .5, 1.3, A.glow); I.ball(sx * 9.5, F + 6, sz * 9.5, 3.1, BRICK_BLACK, 2.2); }
+        I.sdf((x, y, z) -> Math.hypot(hypot(x - .5, z - .5) - 6.6, y - F - 25) - 1.25, BRICK_DEEP, -10, 11, F + 22, F + 28, -10, 11); I.sdf((x, y, z) -> Math.hypot(hypot(x - .5, z - .5) - 6.1, y - F - 24.4) - .9, A.glow, -10, 11, F + 22, F + 28, -10, 11);
+        for (int a = -10; a < 11; a += 20) for (int b = -10; b < 11; b += 20) { I.box(a, F + 4, b * .2, a, F + 5, b * .2, A.glow); I.box(b * .2, F + 4, a, b * .2, F + 5, a, A.glow); }
     }
 }
