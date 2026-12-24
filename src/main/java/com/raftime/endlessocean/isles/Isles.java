@@ -12,7 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.*;
@@ -103,19 +102,23 @@ public final class Isles {
     /** Whether a structure is a building that wants dry ground. */
     public static boolean land(Structure s) { return kind(s) == Kind.LAND; }
 
-    /** The nearest wanted building on an island site when it is closer than what the game found by itself. Only lays structures out, never terrain. */
-    public static Pair<BlockPos, Holder<Structure>> locate(ServerLevel l, HolderSet<Structure> wanted, BlockPos from, boolean unknownOnly, Pair<BlockPos, Holder<Structure>> found) {
-        Atlas a = of(l); List<Holder<Structure>> want = a == null ? List.of() : wanted.stream().filter(h -> land(h.value())).toList(); if (want.isEmpty()) return found;
-        double best = found == null ? 5000 : Math.min(5000, Math.hypot(found.getFirst().getX() - from.getX(), found.getFirst().getZ() - from.getZ())); long end = System.nanoTime() + 8_000_000_000L;
-        List<Isle> isles = new ArrayList<>(a.near(from.getX(), from.getZ(), (int) best + 700)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius));
-        ChunkGeneratorStructureState st = l.getChunkSource().getGeneratorState(); var biomes = l.getChunkSource().getGenerator().getBiomeSource();
-        for (Isle i : isles) { if (Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius > best || System.nanoTime() > end) break; if (i == a.start()) continue;
-            for (Isle.Site s : i.sites(a)) { double d = Math.hypot(s.x() - from.getX(), s.z() - from.getZ()); if (d >= best) continue;
-                Holder<Biome> b = biomes.getNoiseBiome(s.x() >> 2, (int) a.ground(s.x(), s.z()) >> 2, s.z() >> 2, st.randomState().sampler()); if (want.stream().noneMatch(h -> h.value().biomes().contains(b))) continue;
-                var c = l.getChunk(s.x() >> 4, s.z() >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS);
-                for (Holder<Structure> h : want) { StructureStart q = c.getStartForStructure(h.value()); if (q == null || !q.isValid() || unknownOnly && !q.canBeReferenced()) continue; best = d; found = Pair.of(new BlockPos(s.x(), 0, s.z()), h); break; }
-            } }
-        if (unknownOnly && found != null) { var c = l.getChunk(found.getFirst().getX() >> 4, found.getFirst().getZ() >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS); StructureStart q = c.getStartForStructure(found.getSecond().value()); if (q != null && q.canBeReferenced() && site(a, c.getPos()) != null) l.structureManager().addReference(q); }
+    /** The nearest wanted building on an island site, or null. Only lays structures out, never terrain. */
+    public static Pair<BlockPos, Holder<Structure>> locate(ServerLevel l, HolderSet<Structure> wanted, BlockPos from, boolean unknownOnly) {
+        Atlas a = of(l); List<Holder<Structure>> want = a == null ? List.of() : wanted.stream().filter(h -> land(h.value())).toList(); if (want.isEmpty()) return null;
+        double best = 5000; long end = System.nanoTime() + 6_000_000_000L; Pair<BlockPos, Holder<Structure>> found = null;
+        List<Isle> isles = new ArrayList<>(a.near(from.getX(), from.getZ(), 5700)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius));
+        var biomes = l.getChunkSource().getGenerator().getBiomeSource(); var sampler = l.getChunkSource().randomState().sampler();
+        for (Isle i : isles) {
+            if (Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius > best || System.nanoTime() > end) break; if (i == a.start()) continue;
+            for (Isle.Site s : i.sites(a)) {
+                double d = Math.hypot(s.x() - from.getX(), s.z() - from.getZ()); if (d >= best) continue;
+                Holder<Biome> b = biomes.getNoiseBiome(s.x() >> 2, (int) a.ground(s.x(), s.z()) >> 2, s.z() >> 2, sampler); if (want.stream().noneMatch(h -> h.value().biomes().contains(b))) continue;
+                for (Holder<Structure> h : want) { StructureStart q = start(l, s.x(), s.z(), h.value()); if (q == null || unknownOnly && !q.canBeReferenced()) continue; best = d; found = Pair.of(new BlockPos(s.x(), 0, s.z()), h); break; }
+            }
+        }
         return found;
     }
+    private static StructureStart start(ServerLevel l, int x, int z, Structure s) { StructureStart q = l.getChunk(x >> 4, z >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getStartForStructure(s); return q != null && q.isValid() ? q : null; }
+    /** Remembers that a map already points here, as the game does for the buildings it finds itself. */
+    public static void markFound(ServerLevel l, Pair<BlockPos, Holder<Structure>> f) { StructureStart q = start(l, f.getFirst().getX(), f.getFirst().getZ(), f.getSecond().value()); if (q != null && q.canBeReferenced()) l.structureManager().addReference(q); }
 }

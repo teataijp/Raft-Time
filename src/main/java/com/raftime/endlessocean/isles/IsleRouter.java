@@ -33,8 +33,8 @@ public final class IsleRouter {
                 }
                 case COARSE -> { return Noise.clamp((atlas.crest(x, z) + 3 - y) * .156, -64, 64); }
                 case FIRST -> { return Noise.clamp((atlas.ground(x, z) - y) * .156, -64, 64); }
-                // 0 at the surface and 1.1 forty blocks below the old bedrock line, so the deepest caves can be deep dark under any seabed
-                case DEPTH -> { double g = atlas.ground(x, z), d = g - y; return d < 0 ? d / 128 : Math.min(1.2, 1.1 * d / Math.max(40, g + 34)); }
+                // 0 at the surface and 1.1 at y -27, the height at which ancient cities ask for deep dark, so they can lie under any seabed
+                case DEPTH -> { double g = atlas.ground(x, z), d = g - y; return d < 0 ? d / 128 : Math.min(1.2, 1.1 * d / Math.max(30, g + 27)); }
                 default -> { return climate(c, x, y, z); }
             }
         }

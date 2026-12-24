@@ -30,7 +30,7 @@ public final class PackReport {
     private static int checks, failed;
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[PACKTEST] " + (ok ? "ok   " : "FAIL ") + n + (d.isEmpty() ? "" : ": " + d)); }
     private static void say(String s) { System.out.println("[PACKREPORT] " + s); }
-    private static final Path OUT = Path.of("packreport");
+    private static final Path OUT = Path.of("dump", "packreport");
     private static PrintWriter file(String n) throws Exception { Files.createDirectories(OUT); return new PrintWriter(Files.newBufferedWriter(OUT.resolve(n))); }
     private static String id(Holder<?> h) { return h.unwrapKey().map(k -> k.location().toString()).orElse("?"); }
     private static long now() { return System.nanoTime() / 1000000; }
@@ -53,14 +53,25 @@ public final class PackReport {
     private interface Part { void run() throws Exception; }
     private static void step(String n, Part p) { long t = now(); try { p.run(); } catch (Throwable x) { x.printStackTrace(); check(n + " finished", false, x.toString()); } Runtime r = Runtime.getRuntime(); say(n + " took " + (now() - t) + " ms, heap " + (r.totalMemory() - r.freeMemory() >> 20) + " MB"); }
 
-    /** The climate rules of every biome, so that gaps can be explained. */
-    @SuppressWarnings("unchecked")
+    /** The climate rules of every biome, so that gaps can be explained. Mods wrap the game's biome source, so the tables are looked for inside whatever is there. */
     private static void points(ChunkGenerator gen) throws Exception {
-        if (!(gen.getBiomeSource() instanceof MultiNoiseBiomeSource m)) { say("the biome source is not multi noise"); return; }
-        var get = MultiNoiseBiomeSource.class.getDeclaredMethod("parameters"); get.setAccessible(true);
-        try (PrintWriter f = file("points.tsv")) {
-            for (Pair<Climate.ParameterPoint, Holder<Biome>> p : ((Climate.ParameterList<Holder<Biome>>) get.invoke(m)).values()) { Climate.ParameterPoint q = p.getFirst(); StringBuilder b = new StringBuilder(id(p.getSecond())); for (Climate.Parameter c : List.of(q.temperature(), q.humidity(), q.continentalness(), q.erosion(), q.depth(), q.weirdness())) b.append('\t').append(c.min()).append('\t').append(c.max()); f.println(b.append('\t').append(q.offset())); }
+        try (PrintWriter f = file("points.tsv")) { Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>()); int[] n = new int[1]; dig(gen.getBiomeSource(), "source", 0, seen, f, n); say("climate tables found: " + n[0]); }
+    }
+    private static void dig(Object o, String path, int depth, Set<Object> seen, PrintWriter f, int[] n) {
+        if (o == null || depth > 9 || !seen.add(o)) return;
+        if (o instanceof Climate.ParameterList<?> pl) {
+            n[0]++; for (var p : pl.values()) { Climate.ParameterPoint q = p.getFirst(); StringBuilder b = new StringBuilder(path).append('\t').append(p.getSecond() instanceof Holder<?> h ? id(h) : String.valueOf(p.getSecond())); for (Climate.Parameter c : List.of(q.temperature(), q.humidity(), q.continentalness(), q.erosion(), q.depth(), q.weirdness())) b.append('\t').append(c.min()).append('\t').append(c.max()); f.println(b.append('\t').append(q.offset())); }
+            return;
         }
+        if (o instanceof Map<?, ?> m) { m.forEach((k, v) -> { dig(k, path + "/key", depth + 1, seen, f, n); dig(v, path + "/" + (k instanceof Holder<?> h ? id(h) : k.toString().length() < 90 ? k : "?"), depth + 1, seen, f, n); }); return; }
+        if (o instanceof Iterable<?> i && !(o instanceof Path)) { int k = 0; for (Object v : i) dig(v, path + "[" + k++ + "]", depth + 1, seen, f, n); return; }
+        if (o instanceof Holder<?> h) { String k = h.unwrapKey().map(x -> x.toString()).orElse(""); if (!k.contains("worldgen/biome ")) try { dig(h.value(), path + "<" + k + ">", depth + 1, seen, f, n); } catch (Exception x) { } return; }
+        if (o instanceof com.mojang.datafixers.util.Either<?, ?> e) { e.ifLeft(v -> dig(v, path, depth + 1, seen, f, n)).ifRight(v -> dig(v, path, depth + 1, seen, f, n)); return; }
+        if (o instanceof Optional<?> v) { dig(v.orElse(null), path, depth, seen, f, n); return; }
+        if (o instanceof java.util.function.Supplier<?> v && !(o instanceof BiomeSource)) { try { dig(v.get(), path, depth + 1, seen, f, n); } catch (Throwable t) { } return; }
+        String c = o.getClass().getName(); if (!(c.contains("lithostitched") || o instanceof BiomeSource || c.contains(".biome."))) return;
+        if (depth < 5) f.println("#\t" + path + "\t" + c + "\t" + String.valueOf(o).substring(0, Math.min(300, String.valueOf(o).length())).replace('\n', ' ').replace('\t', ' '));
+        for (Class<?> k = o.getClass(); k != null && k != Object.class; k = k.getSuperclass()) for (var d : k.getDeclaredFields()) { if (java.lang.reflect.Modifier.isStatic(d.getModifiers()) || d.getType().isPrimitive()) continue; try { d.setAccessible(true); dig(d.get(o), path + "." + d.getName(), depth + 1, seen, f, n); } catch (Throwable t) { } }
     }
 
     // ------------------------------------------------------------ biomes
@@ -87,13 +98,13 @@ public final class PackReport {
 
     // ------------------------------------------------------------ structures
 
-    private static final class Row { String set, place; int spacing, biomes, reach, fit, offered, onSite, wild; boolean land; Structure s; Holder<Structure> h; }
+    private static final class Row { String set, place; int spacing, biomes, reach, fit, offered, onSite, wild, tries, wide, wildWide, room; boolean land; Structure s; Holder<Structure> h; }
 
     /** Lays structures out in empty chunks, through the game's own method and so through every mod's changes to it. No terrain is made. */
-    private static List<Structure> lay(ServerLevel l, ChunkPos p) {
+    private static List<StructureStart> lay(ServerLevel l, ChunkPos p) {
         ServerChunkCache cs = l.getChunkSource(); ProtoChunk c = new ProtoChunk(p, UpgradeData.EMPTY, l, l.registryAccess().registryOrThrow(Registries.BIOME), null);
         cs.getGenerator().createStructures(l.registryAccess(), cs.getGeneratorState(), l.structureManager(), c, l.getServer().getStructureManager());
-        List<Structure> out = new ArrayList<>(); for (var e : c.getAllStarts().entrySet()) if (e.getValue().isValid()) out.add(e.getKey()); return out;
+        return c.getAllStarts().values().stream().filter(StructureStart::isValid).toList();
     }
 
     private static final Map<Structure, BlockPos> SEEN = new IdentityHashMap<>();
@@ -112,7 +123,7 @@ public final class PackReport {
                     int g = (int) a.ground(s.x(), s.z()); Holder<Biome> b = bs.getNoiseBiome(s.x() >> 2, g >> 2, s.z() >> 2, sm); ChunkPos p = new ChunkPos(s.x() >> 4, s.z() >> 4); sites++;
                     for (Row r : rows.values()) if (r.s.biomes().contains(b)) r.fit++;
                     for (var e : Isles.candidates(sets, b, s, RandomSource.create(s.x() * 31L + s.z()))) { Row r = rows.get(e.structure().value()); if (r != null) r.offered++; }
-                    boolean any = false; try { for (Structure t : lay(l, p)) { Row r = rows.get(t); if (r != null) { r.onSite++; any |= r.land; SEEN.putIfAbsent(t, new BlockPos(s.x(), g, s.z())); } } } catch (Throwable t) { broken++; if (roots.add(t.toString())) t.printStackTrace(); }
+                    boolean any = false; try { for (StructureStart q : lay(l, p)) { Structure t = q.getStructure(); Row r = rows.get(t); if (r != null) { r.onSite++; any |= r.land; r.wide += Math.max(q.getBoundingBox().getXSpan(), q.getBoundingBox().getZSpan()); r.room += s.room(); SEEN.putIfAbsent(t, new BlockPos(s.x(), g, s.z())); } } } catch (Throwable t) { broken++; if (roots.add(t.toString())) t.printStackTrace(); }
                     int[] v = perBiome.computeIfAbsent(id(b), k -> new int[2]); v[0]++; if (any) { v[1]++; filled++; }
                 }
             }
@@ -120,14 +131,23 @@ public final class PackReport {
             try (PrintWriter f = file("ocean-sites.tsv")) { f.println("biome\tsites\tbuilt"); perBiome.forEach((k, v) -> f.println(k + "\t" + v[0] + "\t" + v[1])); }
             check("most island sites carry a building", filled * 10 > sites * 7, filled + " of " + sites); check("no structure fails while it is laid out", broken == 0, roots.toString());
         }
-        RandomSource r = RandomSource.create(11); long stop = now() + 240000; int wild = 0; broken = 0; roots.clear();
-        while (now() < stop && wild < 120000) { ChunkPos p = new ChunkPos(r.nextInt(1600) - 800, r.nextInt(1600) - 800); if (a != null && Isles.site(a, p) != null) continue; wild++;
-            try { for (Structure t : lay(l, p)) { Row q = rows.get(t); if (q != null) q.wild++; } } catch (Throwable t) { broken++; if (roots.add(t.toString())) t.printStackTrace(); } }
-        say("laid out " + wild + " chosen chunks elsewhere, " + broken + " failed " + roots);
+        // elsewhere: every set at the places its own spacing chooses, nearest first, so that rare kinds get a fair number of tries
+        long stop = now() + 420000; ChunkGeneratorStructureState st = cs.getGeneratorState(); broken = 0; roots.clear(); int all = 0; Map<Long, List<StructureStart>> laid = new HashMap<>();
+        for (Holder<StructureSet> h : sets) {
+            if (h.value().structures().stream().noneMatch(e -> rows.get(e.structure().value()).biomes > 0)) continue;
+            StructurePlacement pl = h.value().placement(); List<ChunkPos> spots = new ArrayList<>();
+            if (pl instanceof RandomSpreadStructurePlacement q) { for (int d = 0; d <= 14; d++) for (int x = -d; x <= d; x++) for (int z = -d; z <= d; z++) if (Math.max(Math.abs(x), Math.abs(z)) == d) { ChunkPos p = q.getPotentialStructureChunk(st.getLevelSeed(), x * q.spacing(), z * q.spacing()); if (pl.isStructureChunk(st, p.x, p.z)) spots.add(p); } }
+            else if (pl instanceof ConcentricRingsStructurePlacement q) spots.addAll(st.getRingPositionsFor(q)); else for (int x = -600; x <= 600; x++) for (int z = -600; z <= 600; z++) if (pl.isStructureChunk(st, x, z)) spots.add(new ChunkPos(x, z));
+            int tries = 0; for (ChunkPos p : spots) { if (tries >= 160 || now() > stop) break; tries++; all++; List<StructureStart> got = laid.get(p.toLong());
+                if (got == null) { try { got = lay(l, p); } catch (Throwable t) { broken++; got = List.of(); if (roots.add(id(h) + " " + t)) t.printStackTrace(); } laid.put(p.toLong(), got); }
+                for (StructureStart q : got) for (var e : h.value().structures()) if (e.structure().value() == q.getStructure()) { Row w2 = rows.get(q.getStructure()); w2.wild++; w2.wildWide += Math.max(q.getBoundingBox().getXSpan(), q.getBoundingBox().getZSpan()); } }
+            for (var e : h.value().structures()) rows.get(e.structure().value()).tries += tries;
+        }
+        say("laid out " + all + " places chosen by spacing, " + broken + " failed " + roots);
         int never = 0; List<String> gone = new ArrayList<>();
-        try (PrintWriter f = file(w + "-structures.tsv")) { f.println("structure\tset\tplacement\tspacing\tbiomes\tland\tstep\tsitesFit\toffered\tonSites\telsewhere\tper100kChunks");
+        try (PrintWriter f = file(w + "-structures.tsv")) { f.println("structure\tset\tplacement\tspacing\tbiomes\tland\tstep\tsitesFit\toffered\tonSites\telsewhere\ttries\twidth\troomUsed");
             for (Row q : rows.values().stream().sorted(Comparator.comparing(x -> id(x.h))).toList()) { if (q.biomes == 0) continue; if (q.onSite + q.wild == 0) { never++; gone.add(id(q.h)); }
-                f.println(id(q.h) + "\t" + q.set + "\t" + q.place + "\t" + q.spacing + "\t" + q.biomes + "\t" + q.land + "\t" + q.s.step() + "\t" + q.fit + "\t" + q.offered + "\t" + q.onSite + "\t" + q.wild + "\t" + q.wild * 100000L / Math.max(1, wild)); } }
+                f.println(id(q.h) + "\t" + q.set + "\t" + q.place + "\t" + q.spacing + "\t" + q.biomes + "\t" + q.land + "\t" + q.s.step() + "\t" + q.fit + "\t" + q.offered + "\t" + q.onSite + "\t" + q.wild + "\t" + q.tries + "\t" + (q.wide + q.wildWide) / Math.max(1, q.onSite + q.wild) + "\t" + q.room / Math.max(1, q.onSite)); } }
         long home = rows.values().stream().filter(x -> x.biomes > 0).count(); say(w + ": " + (home - never) + " of " + home + " overworld structures seen; never " + gone);
     }
 
@@ -169,6 +189,7 @@ public final class PackReport {
         for (var e : SEEN.entrySet()) { if (tried >= 12) break; if (!Isles.land(e.getKey())) continue; BlockPos at = e.getValue(); if (Math.hypot(at.getX(), at.getZ()) > 9000) continue; tried++; long t = now();
             Pair<BlockPos, Holder<Structure>> got = l.getChunkSource().getGenerator().findNearestMapStructure(l, HolderSet.direct(reg.wrapAsHolder(e.getKey())), at.offset(300, 0, 200), 100, false); t = now() - t; worst = Math.max(worst, t);
             if (got != null && Math.hypot(got.getFirst().getX() - at.getX(), got.getFirst().getZ() - at.getZ()) < 800) right++; else wrong.append(' ').append(reg.getKey(e.getKey())).append(" at ").append(at.toShortString()).append(" got ").append(got == null ? "nothing" : got.getFirst().toShortString()); }
+        long t0 = now(); var none = l.getChunkSource().getGenerator().findNearestMapStructure(l, HolderSet.direct(reg.wrapAsHolder(reg.get(ResourceLocation.withDefaultNamespace("ancient_city")))), BlockPos.ZERO, 100, false); say("/locate ancient_city: " + (none == null ? "nothing" : none.getFirst().toShortString()) + " in " + (now() - t0) + " ms");
         check("/locate finds buildings on islands", tried > 0 && right == tried, right + " of " + tried + ", slowest " + worst + " ms" + wrong);
     }
 }
