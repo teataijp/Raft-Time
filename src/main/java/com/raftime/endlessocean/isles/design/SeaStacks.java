@@ -27,7 +27,7 @@ public final class SeaStacks implements Blueprint {
         }
         // wave-cut platform and seabed
         double[] h = I.field((x, z, c) -> { double d = hypot((U[c] - au) / 1.7, W[c] - aw) - 7; for (Stack q : st) d = Math.min(d, hypot(U[c] - q.a, W[c] - q.b) - q.R); d += 4 * fbm(U[c] / 11, W[c] / 11, sd, 3); return -1.4 - 1.9 * sm(0, 5, d) - 3 * sm(4, 10, d) - 11 * sm(9, 24, d) + 1.2 * fbm(U[c] / 7, W[c] / 7, sd + 2, 2); });
-        I.shelf(h, .82, 1); I.ground(h); double[] band = new double[ny]; Rng g = new Rng(seed + 5); for (int y = 0; y < ny; ) { int t = g.integers(3, 8); double v = g.choice(-1.6, -.7, 0, .5, 1.3); for (int e = y; e < Math.min(ny, y + t); e++) band[e] = v; y += t; } for (int y = S - 3; y < S + 5; y++) band[y] = 0;
+        I.shelf(h, .80, .96); I.ground(h); double[] band = new double[ny]; Rng g = new Rng(seed + 5); for (int y = 0; y < ny; ) { int t = g.integers(3, 8); double v = g.choice(-1.6, -.7, 0, .5, 1.3); for (int e = y; e < Math.min(ny, y + t); e++) band[e] = v; y += t; } for (int y = S - 3; y < S + 5; y++) band[y] = 0;
         for (int i = 0; i < st.size(); i++) { double ex = r.uniform(1, 1.22), rot = r.uniform(0, 3.1); body(I, st.get(i), ex, rot, .16, i, band, sd); }
         // the arch: a thin fin of the old headland with its heart punched out, long axis across the view
         double aa = Math.toRadians(I.ang) + r.uniform(-.2, .2); Stack arch = new Stack(au, aw, 8.5, aH); body(I, arch, 2.05, aa, .10, 40, band, sd); double ax = arch.x, az = arch.z, ca = Math.cos(aa), sa = Math.sin(aa), hw = r.uniform(8.5, 10.5), hh = aH * r.uniform(.56, .64), sh = r.uniform(-2, 2);
@@ -43,9 +43,17 @@ public final class SeaStacks implements Blueprint {
         }
         for (int[] q : cut) if (q[1] + 5 < ny) for (int y = 0; y < 5; y++) I.set(q[0], q[1] + y, AIR);
         for (int[] q : lay) { for (int y = q[1] - 3; y < q[1]; y++) if (I.get(q[0], y) == 0) I.set(q[0], y, STONE); I.set(q[0], q[1] - 1, GRAVEL); }
+        // the same way once more as one clean line, half a turn at a time, so that no step is higher than a block
+        List<double[]> way = new ArrayList<>(); for (double[] s : steps) { double th = toward + sp * (s[0] + .2), cx = A.cx(s[1]), cz = A.cz(s[1]), dx = Math.cos(th), dz = Math.sin(th), e = s[2] - 1.4; way.add(new double[]{cx + dx * e, s[1], cz + dz * e}); if (s[0] == last && f0[I.cell(cx + dx * e, cz + dz * e)] - S + 1 <= s[1]) break; }
+        int half = (int) (Math.PI / (.5 / R)); for (int i = 0; i < way.size() - 1; i += half) Small.climb(I, way.subList(i, Math.min(way.size(), i + half + 1)).toArray(new double[0][]), 1.9, 5, 4, GRAVEL, STONE);
         // rock falls at the feet, and the lee landing: a shingle spit reaching the stair foot
         List<Stack> feet = new ArrayList<>(st); feet.add(new Stack(au, aw, 15, 20)); for (Stack s : feet) for (int i = 0; i < (int) (s.R * .8); i++) { double q = r.uniform(0, TAU), e = s.R * r.uniform(.95, 1.35) + 1; double[] o = I.w(s.a + e * Math.cos(q), s.b + e * Math.sin(q)); I.rock(o[0], r.uniform(-2.5, .3), o[1], r.uniform(1.2, 3.1), STONE); }
         I.sdf((x, y, z) -> Math.max(Math.abs((x - ax) * ca + (z - az) * sa - sh) - hw * .72 - .12 * y, Math.abs(-(x - ax) * sa + (z - az) * ca) - 15), null, ax - 30, ax + 30, -4, 3, az - 30, az + 30);
+        I.sdf((x, y, z) -> Math.max(Math.abs((x - ax) * ca + (z - az) * sa - sh) - 6.5 + .7 * vn(x / 3 + y / 4, z / 3, sd + 77), Math.abs(-(x - ax) * sa + (z - az) * ca) - 26), null, ax - 30, ax + 30, -4, 9, az - 30, az + 30); // keel and mast room for a raft
+        for (int c = 0; c < I.n2; c++) { // a dredged lane on both sides of it, and no foot of a stack running into the edge of the grid
+            double u = Math.abs((I.X[c] - ax) * ca + (I.Z[c] - az) * sa - sh), v = Math.abs(-(I.X[c] - ax) * sa + (I.Z[c] - az) * ca), over = Math.max(Math.abs(I.X[c]), Math.abs(I.Z[c])) - (n / 2 - 5); int t = I.floor(c);
+            if (u < 7.3 + 1.2 * fbm(I.X[c] / 5, I.Z[c] / 5, sd + 78, 2) && v < 52 && t < S + 5) for (int y = S - 4; y <= t; y++) I.set(c, y, AIR); if (over > 0) for (int y = (int) (S - 4 - over * 2); y < ny; y++) I.set(c, y, AIR);
+        }
         I.strata(p.b, 3, 5);
         for (int c = 0; c < I.n2; c++) { double d = hypot((U[c] - a) / 1.4, W[c] - (b + R + 5)) + 2.2 * fbm(U[c] / 6, W[c] / 6, sd + 20, 2); if (d >= 21) continue; int t = (int) clip(3.4 - d * .42, -9, 2) + S; for (int y = 0; y < t; y++) if (I.get(c, y) == 0) I.set(c, y, STONE); if (I.get(c, t) == 0 && I.is(c, t - 1, STONE)) I.set(c, t - 1, GRAVEL); }
         Mat[] on = Arrays.copyOf(p.b, p.b.length + 1); on[p.b.length] = STONE; int[] f1 = I.floor(); I.skin(p.gr, Opt.o().depth(2).where((x, z, c) -> f1[c] - S + 1 > 7 ? 1 : 0).on(on).beach(null).slope(1.5).bed(null)); I.skin(GRAVEL, Opt.o().under(GRAVEL).depth(2).where((x, z, c) -> f1[c] < S ? 1 : 0).on(on).beach(null).slope(1.6).bed(GRAVEL));
@@ -59,20 +67,29 @@ public final class SeaStacks implements Blueprint {
         // rope bridge between the two tallest tops
         double xa = A.cx(A.H), za = A.cz(A.H), xb = B.cx(B.H), zb = B.cz(B.H), L = hypot(xb - xa, zb - za), dx = (xb - xa) / L, dz = (zb - za) / L, ea = L * .35, eb = L * .3;
         for (double e : arange(3, L, .5)) if (I.at(xa + dx * e, za + dz * e) < A.H - 9) { ea = e; break; } for (double e : arange(3, L, .5)) if (I.at(xb - dx * e, zb - dz * e) < B.H - 7) { eb = e; break; }
-        double px = xa + dx * (ea - 1.5), pz = za + dz * (ea - 1.5), qx = xb - dx * (eb - 1.5), qz = zb - dz * (eb - 1.5); int ya = I.at(px, pz), yb = I.at(qx, qz), N = (int) (hypot(qx - px, qz - pz) * 2) + 1; double sag = 1.5 + .07 * N;
+        double px = xa + dx * (ea - 1.5), pz = za + dz * (ea - 1.5), qx = xb - dx * (eb - 1.5), qz = zb - dz * (eb - 1.5); int ya = I.at(px, pz), yb = I.at(qx, qz), N = (int) (hypot(qx - px, qz - pz) * 2) + 1; double gap = N / 2.; if (Math.abs(yb - ya) > .8 * gap) { if (ya > yb) ya = yb + (int) (.8 * gap); else yb = ya + (int) (.8 * gap); } double sag = clip((.95 * gap - Math.abs(yb - ya)) / 4, 0, 1.5 + .07 * N);
+        // a worn way from each summit down to its end of the bridge
+        int hi = summit(I, xa, za, A.R * .55), far = summit(I, xb, zb, B.R * .55); lead(I, hi, px - dx, ya, pz - dz); lead(I, far, qx + dx, yb, qz + dz);
         for (int i = 0; i <= N; i++) {
             double t = i / (double) N, x = px + (qx - px) * t, z = pz + (qz - pz) * t; int y = (int) Math.rint(ya - 1 + (yb - ya) * t - sag * 4 * t * (1 - t)); for (double o = -1; o < 1.1; o += .5) I.put(x - dz * o, y, z + dx * o, i / 2 % 5 != 0 ? PLANKS : PLANKS_DARK);
             for (double o = -1.7; o < 2; o += 3.4) { if (i % 2 == 0) I.put(x - dz * o, y + 2, z + dx * o, LOG, false); if (i % 8 == 0) I.put(x - dz * o, y + 1, z + dx * o, LOG, false); }
         }
         for (double[] q : new double[][]{{px, ya, pz}, {qx, yb, qz}}) for (int o = -2; o < 3; o += 4) { for (int e = -1; e < 4; e++) I.put(q[0] - dz * o, q[1] + e, q[2] + dx * o, LOG_DARK); I.put(q[0] - dz * o, q[1] + 4, q[2] + dx * o, LANTERN); }
-        I.plant(p.tr, .05, Opt.o().size(.7, 1).lo(12).flat(3).gap(3).on(p.gr)); I.scatter(p.fl, .07, Opt.o().lo(12).on(p.gr)); I.scatter(KELP, .05, Opt.o().sea().height(2, 6));
+        I.plant(p.tr, .05, Opt.o().size(.7, 1).lo(12).flat(3).gap(3).on(p.gr)); I.scatter(p.fl, .07, Opt.o().lo(12).on(p.gr)); I.scatter(KELP, .05, Opt.o().sea().height(2, 6)); Small.trim(I);
         // ivy hanging from the grassy brows
+        // rewards: the high look-out, the far end of the bridge, the crystal cave
+        Small.chest(I, hi, "main"); Small.chest(I, far, "side"); I.chest(md[0], 0, md[1], "secret"); I.secret(md[0], 0, md[1]);
         int[] f3 = I.floor(), tp = I.surf(f3); double[] re = I.relief(f3, 3), rn3 = r.random(I.n2); int[][] D = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
         for (int c = 0; c < I.n2; c++) if (re[c] > 6 && tp[c] == p.gr.id && rn3[c] < .3) for (int[] d : D) { int i = c / n + d[0], j = c % n + d[1]; if (i < 0 || j < 0 || i >= n || j >= n) continue; int e = i * n + j; if (f3[e] < f3[c] - 5) { for (int y = f3[c] - r.integers(2, 8); y <= f3[c]; y++) if (I.get(e, y) == 0) I.set(e, y, VINE); break; } }
         double[] ra = I.w(a + 2, b + R + 22); I.raft(ra[0], ra[1]);
         I.lab(a, b + R + 7, "Landing: shingle in the lee"); I.lab(a - side * R, b + 3, "Ledge stair winds up", 20); I.lab(a, b, "High lookout"); I.lab((A.a + B.a) / 2 + side * 4, (A.b + B.b) / 2, "Rope bridge", (int) B.H); I.lab(au, aw, "Sea arch: sail through");
+        double[] ld = I.w(a, b + R + 5); I.landing(ld[0], ld[1], 7); I.label(md[0], md[1], "Secret: crystal sea cave", 2); double[] ar = I.w(au, aw); I.protect(Math.min(px, qx) - 3, Math.min(ya, yb) - sag - 3, Math.min(pz, qz) - 3, Math.max(px, qx) + 3, Math.max(ya, yb) + 6, Math.max(pz, qz) + 3);
+        I.mustWalk("stair to the look-out", ld[0], ld[1], I.X[hi], I.Z[hi], 3); I.mustWalk("over the bridge", ld[0], ld[1], I.X[far], I.Z[far], 3); I.mustWalk("sea cave", ld[0], ld[1], md[0], 0, md[1], 3); I.mustSail("lee landing", ra[0], ra[1], 8); I.mustSail("under the arch", ar[0], ar[1], 6);
         I.yaw = I.ang + side * r.uniform(4, 14); I.pitch = 24; I.light = p.light; I.zoom = .88; double[] at = I.w(side * 6, 0); I.atX = at[0]; I.atY = Hm * .47; I.atZ = at[1]; return I;
     }
+    private static void lead(SmallKit I, int c, double x, int y, double z) { int t = I.floor(c) + 1 - I.sea; double L = hypot(I.X[c] - x, I.Z[c] - z), d = Math.max(L, Math.abs(t - y) * 1.15), k = L / Math.max(d, .1); if (L < 1) return; Small.climb(I, new double[][]{{I.X[c], y + (t - y) * k, I.Z[c]}, {x, y, z}}, 1.3, 4, 3, PATH, STONE); }
+    /** Highest level spot near a point: chest ground on top of a stack. */
+    private static int summit(SmallKit I, double x, double z, double r) { int[] f = I.floor(); double[] re = I.relief(f, 3); return Small.best(I, (X, Z, c) -> hypot(X - x, Z - z) < r, (X, Z, c) -> re[c] * 3 + hypot(X - x, Z - z)); }
     private static double rise(double t, double H, double turns) { return 2 + (H - 3) * t / (turns * TAU); }
     /** One remnant: rounded buttresses split by sharp gullies, hard and soft beds, a wave notch at the foot. */
     private static void body(SmallKit I, Stack q, double ex, double rot, double tap, int k, double[] band, long sd) {

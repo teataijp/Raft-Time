@@ -46,7 +46,7 @@ public final class Tidelands implements Blueprint {
         I.edit(h, (v, x, z, c) -> {
             double w = bow[c], b = db[c], pr = (w < 0 ? Math.pow(sm(-27, 0, w), 1.15) : 1 - sm(0, 10, w)) * Math.pow(clip(1 - b / 23 * (b / 23), 0, 1), 1.3), e = (b - 12) / 9, sec = .42 * (w < -9 ? sm(-24, -9, w) : 1 - sm(-9, -2, w)) * clip(1 - e * e, 0, 1);
             return pr > .02 || sec > .02 ? Math.max(v, 2 + H * Math.max(pr, sec)) : v; });
-        I.shelf(h, .86, 1.02); I.ground(h); I.strata(p.rk, 2, 3); double[] gn = I.field((x, z, c) -> fbm(U[c] / 7, W[c] / 7, sd + 6, 3)); byte[] top = new byte[I.n2];
+        Small.taper(I, h, .60); I.shelf(h, .90, 1.03); I.ground(h); I.strata(p.rk, 2, 3); double[] gn = I.field((x, z, c) -> fbm(U[c] / 7, W[c] / 7, sd + 6, 3)); byte[] top = new byte[I.n2];
         for (int c = 0; c < I.n2; c++) { double w = bow[c], b = Math.abs(db[c]); top[c] = h[c] > 5 && gn[c] + (w > -4 ? .05 * (3 - w) : 0) - (w > 1 ? .35 : 0) - (b > 9 ? .025 * b : 0) > -.05 ? p.gr.id : h[c] < 1.6 ? p.wet.id : p.sand.id; }
         Mat[] on = Arrays.copyOf(p.rk, 4); on[3] = STONE; I.skin(top, Opt.o().under(p.sand).depth(4).on(on).beach(null).slope(9).bed(p.sand)); int[] f = I.floor(); I.patch(p.mud, (x, z, c) -> f[c] < S - 1 && f[c] > S - 6 && fbm(U[c] / 9, W[c] / 9, sd + 8, 3) > .24);
         // storm-side skerries: dark rock teeth at the seaward end
@@ -63,12 +63,19 @@ public final class Tidelands implements Blueprint {
         for (double t : arange(-L + 2, L - .5, 4.6)) { double b = Math.sqrt(Math.max(0, 1 - t / L * (t / L))); for (int sg = -1; sg < 2; sg += 2) { double hi = 1.12 + r.uniform(-.25, .12); double[][] q = new double[9][]; for (int k = 0; k < 9; k++) { double e = 2.25 * hi * k / 8; q[k] = G.at(t, sg * 6.2 * b * Math.sin(e) + LEAN * 4.8 * (1 - Math.cos(e)), .6 + 4.9 * (1 - Math.cos(e)) * (.5 + .5 * b)); } I.tube(q, .6, LOG_DARK); } }
         I.tube(new double[][]{G.at(-L, 0, 1), G.at(-L - 3, 1, 5), G.at(-L - 4, 1.6, 9)}, .8, LOG_DARK); I.tube(new double[][]{G.at(-3, 0, 1), G.at(-6, 5, 17)}, .8, LOG); I.tube(new double[][]{G.at(-8.6, 1.6, 11), G.at(-2, 7, 12.4)}, .5, LOG_DARK);
         for (double k : arange(0, .7, .06)) for (int y = 0; y < (int) (2 + 5 * (1 - k) + 1.5 * Math.sin(k * 17)); y++) G.put(-8.4 + 6.2 * k, 1.8 + 5 * k, 11 - y, WOOL_WHITE, false);
-        double[] sc = G.at(-L + 4, 1, 2); I.chest(sc[0], 2, sc[2], "secret");
+        double[] sc = G.at(-L + 4, 1, 2); I.built(() -> { I.put(sc[0], 1, sc[2], PLANKS_DARK); I.put(sc[0], 3, sc[2], AIR); }); I.chest(sc[0], 2, sc[2], "secret"); I.secret(sc[0], 2, sc[2]);
+        // the look-out: a driftwood post with a lantern on the crest, a chest at its foot; another chest far out on the bars
+        int[] fl = I.floor(); double fu = su0, fw = sw0; int crest = Small.best(I, (x, z, c) -> hypot(U[c] - du, W[c] - dw) < 22, (x, z, c) -> -fl[c]); Small.chest(I, crest, "main"); double px = I.X[crest] + 2, pz = I.Z[crest]; Small.post(I, px, pz, 5, LOG_PALE);
+        boolean[] calm = Small.calm(I, 2, 4); int bar = Small.best(I, (x, z, c) -> calm[c] && hypot(U[c], W[c]) < 66, (x, z, c) -> -Math.min(hypot(U[c] - fu, W[c] - fw), hypot(U[c] - du, W[c] - dw))); if (bar >= 0) { Small.chest(I, bar, "side"); I.label(I.X[bar], I.Z[bar], "Half buried chest"); }
+        double[] room = Small.flat(I, I.mask((x, z, c) -> hypot(U[c] - fu, W[c] - fw) > 20 && fl[c] < S + 6 && Mat.kind(I.get(c, fl[c])) == 1), 10, 20);
         // driftwood and beach grass
-        for (int i = 0; i < 26; i++) { double a = r.uniform(-60, 60), b = r.uniform(-42, 42); double[] o = I.w(a, b); int y = I.at(o[0], o[1]); if (y >= 1 && y <= 4 && hypot(a - su0, b - sw0) > 12) { double q = r.uniform(0, TAU), l = r.uniform(2, 4.5); I.tube(new double[][]{{o[0], y + .5, o[1]}, {o[0] + l * Math.cos(q), y + .9, o[1] + l * Math.sin(q)}}, .5, r.random() < .6 ? LOG_PALE : LOG); } }
-        I.scatter(p.gr == GRASS_DRY ? WHEAT : LEAVES_PALE, .16, Opt.o().lo(5).on(p.gr)); I.scatter(KELP, .22, Opt.o().where((x, z, c) -> fbm(U[c] / 10, W[c] / 10, sd + 30, 2) > .45 ? 1 : 0).sea().height(1, 3)); I.scatter(WHEAT, .05, Opt.o().where((x, z, c) -> gn[c] > .2 ? 1 : 0).lo(2).hi(5));
+        for (int i = 0; i < 26; i++) { double a = r.uniform(-60, 60), b = r.uniform(-42, 42); double[] o = I.w(a, b); int y = I.at(o[0], o[1]); if (y >= 1 && y <= 4 && hypot(a - su0, b - sw0) > 12 && (bar < 0 || hypot(o[0] - I.X[bar], o[1] - I.Z[bar]) > 7)) { double q = r.uniform(0, TAU), l = r.uniform(2, 4.5); I.tube(new double[][]{{o[0], y + .5, o[1]}, {o[0] + l * Math.cos(q), y + .9, o[1] + l * Math.sin(q)}}, .5, r.random() < .6 ? LOG_PALE : LOG); } }
+        I.scatter(p.gr == GRASS_DRY ? WHEAT : LEAVES_PALE, .16, Opt.o().lo(5).on(p.gr)); I.scatter(KELP, .22, Opt.o().where((x, z, c) -> fbm(U[c] / 10, W[c] / 10, sd + 30, 2) > .45 ? 1 : 0).sea().height(1, 3)); Small.trim(I); I.scatter(WHEAT, .05, Opt.o().where((x, z, c) -> gn[c] > .2 ? 1 : 0).lo(2).hi(5));
         double[] deep = I.maximum(Volume.real(I.floor()), 9); int m = argmin(I.field((x, z, c) -> Math.abs(hypot(U[c] - su0, W[c] - sw0) - 27) + (deep[c] - S + 1 > -2 ? 999 : 0) + Math.max(hypot(U[c], W[c]) - 60, 0) * 4 - W[c] * .25)); double mx = I.X[m], mz = I.Z[m]; I.raft(mx, mz);
         I.label(mx, mz, "Landing: sail the deep channel"); I.lab(su0, sw0, "Stranded wreck", 8); I.lab(du, dw, "Dune lookout"); I.lab(su * 64, 0, "Skerries on the storm side"); I.lab(du - 24, dw + 8, "Flat bar, dry at every tide");
+        I.label(sc[0], sc[2], "Secret: chest under the stern", 2);
+        boolean[] dry = Small.calm(I, 1, 3); int beach = Small.best(I, (x, z, c) -> dry[c], (x, z, c) -> hypot(x - mx, z - mz)); double lx = I.X[beach], lz = I.Z[beach]; I.landing(lx, lz, 6); if (room != null) I.site(room[0], room[1], (int) room[2]); double[] sh = I.w(su0, sw0); I.protect(sh[0] - 19, -3, sh[1] - 19, sh[0] + 19, 20, sh[1] + 19);
+        I.mustSail("open sea to the wreck", mx, mz, 6); I.mustWalk("beach to the dune", lx, lz, I.X[crest], I.Z[crest], 3); I.mustWalk("beach to the wreck", lx, lz, sc[0], 2, sc[2], 5);
         I.yaw = I.ang + r.uniform(-14, 14); I.pitch = 27; I.light = p.light; I.zoom = 1.42; I.atX = I.w(0, 2)[0]; I.atY = 3; I.atZ = I.w(0, 2)[1]; return I;
     }
     /** Ship axes: t along the keel, s to the side. */
