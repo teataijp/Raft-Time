@@ -1,7 +1,7 @@
 package com.raftime.endlessocean.block;
 
 import com.mojang.serialization.MapCodec;
-import com.raftime.endlessocean.session.Adventure;
+import com.raftime.endlessocean.ship.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
@@ -27,9 +27,17 @@ public class RaftCoreBlock extends HorizontalDirectionalBlock implements EntityB
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState s, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.is(Items.NAME_TAG) && stack.has(DataComponents.CUSTOM_NAME)) {
-            if (level instanceof ServerLevel sl && Adventure.nameShip(sl, pos, stack.getHoverName().getString()) && !player.hasInfiniteMaterials()) stack.shrink(1);
+            if (level instanceof ServerLevel sl && ShipControl.allowed(sl, pos, player) && Fleet.at(sl, pos) instanceof Vessel v && Fleet.rename(sl, v, stack.getHoverName().getString()) && !player.hasInfiniteMaterials()) stack.shrink(1);
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         return super.useItemOn(stack, s, level, pos, player, hand, hit);
+    }
+
+    /** Crouch and click with an empty hand to take a bare raft back out of the water. */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState s, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
+        if (player instanceof net.minecraft.server.level.ServerPlayer p && Fleet.at(p.serverLevel(), pos) instanceof Vessel v && ShipControl.allowed(p.serverLevel(), pos, p) && !Shipyard.packUp(p.serverLevel(), v, p)) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.core.too_big"), true);
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

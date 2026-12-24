@@ -2,8 +2,8 @@ package com.raftime.endlessocean;
 
 import com.raftime.endlessocean.net.Net;
 import com.raftime.endlessocean.session.*;
-import com.raftime.endlessocean.ship.ShipPhysics;
-import com.raftime.endlessocean.test.SelfTest;
+import com.raftime.endlessocean.ship.*;
+import com.raftime.endlessocean.test.ShipTest;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -15,16 +15,15 @@ public final class EndlessOcean {
     public static final String ID = "endlessocean";
     public EndlessOcean(IEventBus bus, ModContainer mod) {
         Reg.init(bus);
-        Adventure.init();
+        Fleet.init();
         bus.addListener(Net::register);
         mod.registerConfig(ModConfig.Type.COMMON, EOConfig.COMMON);
         mod.registerConfig(ModConfig.Type.CLIENT, EOConfig.CLIENT);
-        NeoForge.EVENT_BUS.register(Adventure.class);
+        NeoForge.EVENT_BUS.register(Voyage.class);
         NeoForge.EVENT_BUS.register(RaftCommand.class);
-        NeoForge.EVENT_BUS.addListener(ShipPhysics::onPhysics);
-        if (Boolean.getBoolean("endlessocean.audiodemo")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.AudioDemo.class);
-        if (Boolean.getBoolean("endlessocean.demo")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.Demo.class);
+        NeoForge.EVENT_BUS.addListener(ShipPhysics::onPhysics); NeoForge.EVENT_BUS.addListener(ShipPhysics::afterPhysics);
+        NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.IsleEvents.class);
         if (Boolean.getBoolean("endlessocean.isletest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.IsleTest.class);
-        if (Boolean.getBoolean("endlessocean.selftest")) NeoForge.EVENT_BUS.register(SelfTest.class);
+        if (Boolean.getBoolean("endlessocean.shiptest")) NeoForge.EVENT_BUS.register(ShipTest.class);
     }
 }

@@ -30,6 +30,12 @@ public class Volume {
     public String pal = ""; public double temp = Double.NaN, humid = Double.NaN;
     /** Zones of a huge island, or null when temp and humid count everywhere. */
     public Climate climate;
+    /** Lie of the land for the biome choice when there is no zone map: -1 marsh, -0.5 river flat, 0 plain, 0.4 wooded hills, 0.7 plateau (meadow, cherry grove), 1 peaks. NaN = by height. */
+    public double relief = Double.NaN;
+    /** Which of two sister biomes: 1 the rarer variant (sunflower plains, cherry grove, bamboo), -1 the common one, 0 either. */
+    public int variant;
+    /** True: natural materials are placed too, not left to the biome (Nether islands). */
+    public boolean own;
     /** Camera of the approved picture, for the previewer. */
     public double yaw, pitch = 28, zoom = 1, atX, atY = Double.NaN, atZ; public String light = "day";
 

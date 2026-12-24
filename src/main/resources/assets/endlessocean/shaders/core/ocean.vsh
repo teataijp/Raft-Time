@@ -4,7 +4,7 @@ in vec3 Position;
 uniform mat4 ModelViewMat, ProjMat;
 uniform vec3 Origin;
 uniform vec4 Wave0, Wave1, Wave2, Wave3, Wave4, Wave5, Rogue;
-uniform float RogueSide;
+uniform float RogueSide, Boost;
 uniform vec3 ShoreMap;
 uniform sampler2D Shore;
 out vec3 vPos; out vec3 vView; out vec3 vNormal; out float vHeight; out float vDamp; out vec2 vLocal;
@@ -29,7 +29,9 @@ void main() {
         g += Rogue.yz * Rogue.w * side * (-2.0 * d * a + 2.0 * (d - 1.9) * b) / 11.0;
     }
     vec2 uv = (p - ShoreMap.xy) * ShoreMap.z;
-    float damp = (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) ? texture(Shore, uv).r : 1.0;
+    // red: how freely the swell runs; green: a storm that stands in one place and raises it
+    vec2 sh = (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) ? texture(Shore, uv).rg : vec2(1.0, 0.0);
+    float damp = sh.r * (1.0 + sh.g * (Boost - 1.0));
     vDamp = damp; vHeight = h * damp; vNormal = normalize(vec3(-g.x * damp, 1.0, -g.y * damp)); vLocal = p;
     vec3 pos = Origin + vec3(p.x, h * damp, p.y);
     vPos = pos;

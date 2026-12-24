@@ -27,27 +27,36 @@ public final class Isles {
     public static final Logger LOG = LogUtils.getLogger();
     private static final int FORMAT = 1;
     private static final Map<RandomState, Atlas> BY_STATE = Collections.synchronizedMap(new WeakHashMap<>());
-    private static volatile Atlas overworld;
     private Isles() {}
 
     public static Atlas of(RandomState s) { return BY_STATE.get(s); }
     /** The chart of a level, or null when the level is not one of our oceans. */
-    public static Atlas of(Level l) { return l instanceof ServerLevel s && l.dimension() == Level.OVERWORLD ? BY_STATE.get(s.getChunkSource().randomState()) : null; }
+    public static Atlas of(Level l) { return l instanceof ServerLevel s ? BY_STATE.get(s.getChunkSource().randomState()) : null; }
 
-    /** Called while the overworld is being set up. New worlds become an ocean and remember it; worlds that already exist are never touched. */
-    public static RandomState create(ServerLevel level, NoiseGeneratorSettings settings, net.minecraft.core.HolderGetter<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noises, long seed) {
+    /** Whether this save is one of our oceans, whichever dimension asks first. New worlds become one and remember it; worlds that already exist are never touched. */
+    public static synchronized boolean ocean(ServerLevel level) {
         Path file = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean_islands.json");
-        boolean fresh = !level.getServer().getWorldData().overworldData().isInitialized();
         try {
             if (Files.exists(file)) {
                 int f = JsonParser.parseString(Files.readString(file)).getAsJsonObject().get("format").getAsInt();
-                if (f != FORMAT) LOG.warn("[Isles] this ocean was charted by another version (format {}, now {}): new chunks may not meet old ones", f, FORMAT);
-            } else if (fresh) { JsonObject o = new JsonObject(); o.addProperty("format", FORMAT); o.addProperty("cell", Atlas.CELL); o.addProperty("huge", Atlas.HUGE); Files.createDirectories(file.getParent()); Files.writeString(file, o.toString()); }
-            else { LOG.warn("[Isles] this world already existed without islands, so its terrain is left alone. Create a new world for the ocean."); return null; }
-        } catch (Exception e) { LOG.error("[Isles] could not read or write {}", file, e); return null; }
-        Atlas a = new Atlas(seed); RandomState s = RandomState.create(IsleRouter.reshape(settings, a, level.registryAccess().lookupOrThrow(Registries.DENSITY_FUNCTION), noises), noises, seed);
-        BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); LOG.info("[Isles] the overworld is an ocean of islands"); return s;
+                if (f != FORMAT) LOG.warn("[Isles] this ocean was charted by another version (format {}, now {}): new chunks may not meet old ones", f, FORMAT); return true;
+            }
+            if (level.getServer().getWorldData().overworldData().isInitialized()) { LOG.warn("[Isles] this world already existed without islands, so its terrain is left alone. Create a new world for the ocean."); return false; }
+            JsonObject o = new JsonObject(); o.addProperty("format", FORMAT); o.addProperty("cell", Sea.OVERWORLD.cell()); o.addProperty("huge", Sea.OVERWORLD.huge()); Files.createDirectories(file.getParent()); Files.writeString(file, o.toString()); return true;
+        } catch (Exception e) { LOG.error("[Isles] could not read or write {}", file, e); return false; }
     }
+    /** Makes a chart known, so the rest of the game finds it by the dimension's random state. */
+    public static void register(RandomState s, Atlas a, ServerLevel level) {
+        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
+    }
+    /** Called while the overworld is being set up; null leaves the world as it is. */
+    public static RandomState create(ServerLevel level, NoiseGeneratorSettings settings, net.minecraft.core.HolderGetter<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noises, long seed) {
+        if (!ocean(level)) return null; Atlas a = new Atlas(seed); RandomState s = RandomState.create(IsleRouter.reshape(settings, a, level.registryAccess().lookupOrThrow(Registries.DENSITY_FUNCTION), noises), noises, seed);
+        register(s, a, level); LOG.info("[Isles] the overworld is an ocean of islands"); return s;
+    }
+
+    /** Islands around a place, nearest first. Cheap; none is built for it (see Isle.placesNow). */
+    public static List<Isle> near(ServerLevel l, net.minecraft.core.BlockPos p, int reach) { Atlas a = of(l); if (a == null) return List.of(); List<Isle> n = a.near(p.getX(), p.getZ(), reach); n.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - p.getX(), i.z - p.getZ()))); return n; }
 
     // ------------------------------------------------------------ structures
 
@@ -62,19 +71,21 @@ public final class Isles {
         });
     }
 
+    private static Kind kind(Atlas a, Structure s) { Kind k = kind(s); return k == Kind.FREE && a.sea.allSurface() ? Kind.LAND : k; }
+
     /** Whether a structure the game just laid out has ground to stand on. Land buildings need four fifths of their footprint on an island. */
     public static boolean stands(Atlas a, Structure s, StructureStart start) {
-        if (kind(s) != Kind.LAND) return true;
+        if (kind(a, s) != Kind.LAND) return true;
         BoundingBox b = start.getBoundingBox(); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; double g = a.ground(cx, cz);
-        if (b.maxY() < g - 4 || b.minY() > Math.max(g, Atlas.SEA) + 24) return true;
-        int dry = 0; for (int i = 0; i < 7; i++) for (int k = 0; k < 7; k++) if (a.ground(b.minX() + (b.maxX() - b.minX()) * i / 6, b.minZ() + (b.maxZ() - b.minZ()) * k / 6) > Atlas.SEA - .5) dry++;
+        if (b.maxY() < g - 4 || b.minY() > Math.max(g, a.sea.level()) + 24) return true;
+        int dry = 0; for (int i = 0; i < 7; i++) for (int k = 0; k < 7; k++) if (a.ground(b.minX() + (b.maxX() - b.minX()) * i / 6, b.minZ() + (b.maxZ() - b.minZ()) * k / 6) > a.sea.level() - .5) dry++;
         return dry >= 39;
     }
 
     /** The flat place in this chunk that is kept for a building, if any. */
     public static Isle.Site site(Atlas a, ChunkPos p) {
         int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ();
-        for (Isle i : a.near(x, z, 900)) if (i != a.start() && i.far(x, z) < 1.2) for (Isle.Site s : i.sites(a)) if (s.x() >> 4 == p.x && s.z() >> 4 == p.z) return s;
+        for (Isle i : a.near(x, z, 1000)) if (i != a.start() && (i.drawn() ? i.covers(x, z) : i.far(x, z) < 1.2)) for (Isle.Site s : i.sites(a)) if (s.x() >> 4 == p.x && s.z() >> 4 == p.z) return s;
         return null;
     }
 
@@ -82,13 +93,13 @@ public final class Isles {
     private static final Map<ResourceKey<Biome>, List<Pick>> PICKS = new ConcurrentHashMap<>();
 
     /** Buildings that suit a biome in a random order, rarer and larger kinds first in line on roomier ground. */
-    public static List<StructureSet.StructureSelectionEntry> candidates(List<Holder<StructureSet>> sets, Holder<Biome> biome, Isle.Site site, RandomSource r) {
+    public static List<StructureSet.StructureSelectionEntry> candidates(Atlas a, List<Holder<StructureSet>> sets, Holder<Biome> biome, Isle.Site site, RandomSource r) {
         ResourceKey<Biome> key = biome.unwrapKey().orElse(null); if (key == null) return List.of();
         List<Pick> all = PICKS.computeIfAbsent(key, k -> {
             List<Pick> out = new ArrayList<>();
             for (Holder<StructureSet> h : sets) {
                 int spacing = h.value().placement() instanceof RandomSpreadStructurePlacement p ? p.spacing() : h.value().placement() instanceof ConcentricRingsStructurePlacement ? 0 : 32; if (spacing < 24) continue;
-                List<StructureSet.StructureSelectionEntry> fit = h.value().structures().stream().filter(e -> e.structure().value().biomes().contains(biome) && kind(e.structure().value()) == Kind.LAND).toList();
+                List<StructureSet.StructureSelectionEntry> fit = h.value().structures().stream().filter(e -> e.structure().value().biomes().contains(biome) && kind(a, e.structure().value()) == Kind.LAND).toList();
                 double sum = fit.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum(); for (var e : fit) out.add(new Pick(e, e.weight() / Math.max(1, sum), spacing));
             }
             return out;

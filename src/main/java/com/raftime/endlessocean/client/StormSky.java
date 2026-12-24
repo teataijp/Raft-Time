@@ -37,7 +37,7 @@ public final class StormSky {
     private static Vec3 struck; private static int since, farIn = 200;
     private static float gust, gustPower; private static int gustAge = 1000;
 
-    private static boolean here(Minecraft mc) { return mc.level != null && mc.player != null && Ocean.get(true).appliesTo(mc.level); }
+    private static boolean here(Minecraft mc) { return mc.level != null && mc.player != null && Ocean.client().appliesTo(mc.level); }
 
     // ------------------------------------------------------------ packets
 
@@ -95,7 +95,7 @@ public final class StormSky {
 
     /** Weather beyond the horizon: seldom and faint while the storm gathers, all around once it is here. */
     private static void far(Minecraft mc) {
-        float s = (float) Ocean.get(true).state.storm; RandomSource r = mc.level.random;
+        float s = (float) Ocean.client().state.storm; RandomSource r = mc.level.random;
         if (s < 0.25f) { farIn = Math.max(farIn, 40 + r.nextInt(100)); return; }
         if (--farIn > 0) return;
         float k = (s - 0.25f) / 0.75f; farIn = (int) (Mth.lerp(k, 600, 130) * (0.45 + 1.1 * r.nextDouble()));

@@ -1,12 +1,9 @@
 package com.raftime.endlessocean;
 
-import com.mojang.serialization.MapCodec;
 import com.raftime.endlessocean.block.*;
 import com.raftime.endlessocean.combat.*;
 import com.raftime.endlessocean.entity.*;
 import com.raftime.endlessocean.item.*;
-import com.raftime.endlessocean.session.*;
-import com.raftime.endlessocean.world.*;
 import net.minecraft.core.registries.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.*;
@@ -14,13 +11,10 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.item.*;
-import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.material.*;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.*;
 
@@ -36,9 +30,6 @@ public final class Reg {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, ID);
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, ID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
-    public static final DeferredRegister<LootItemConditionType> CONDITIONS = DeferredRegister.create(Registries.LOOT_CONDITION_TYPE, ID);
-    public static final DeferredRegister<MapCodec<? extends ChunkGenerator>> GENERATORS = DeferredRegister.create(Registries.CHUNK_GENERATOR, ID);
-    public static final DeferredRegister<MapCodec<? extends BiomeSource>> BIOME_SOURCES = DeferredRegister.create(Registries.BIOME_SOURCE, ID);
     public static final ResourceKey<DamageType> SHIP_WEAPON = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(ID, "ship_weapon"));
 
     private static BlockBehaviour.Properties wood(float h) { return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(h, 3).sound(SoundType.WOOD).ignitedByLava(); }
@@ -46,10 +37,12 @@ public final class Reg {
 
     private static <T extends Block> DeferredBlock<T> block(String n, Supplier<T> s) { DeferredBlock<T> b = BLOCKS.register(n, s); ITEMS.registerSimpleBlockItem(b); return b; }
 
-    public static final DeferredBlock<RaftCoreBlock> RAFT_CORE = block("raft_core", () -> new RaftCoreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1, 3_600_000).sound(SoundType.WOOD).pushReaction(PushReaction.BLOCK).noLootTable()));
+    public static final DeferredBlock<RaftCoreBlock> RAFT_CORE = BLOCKS.register("raft_core", () -> new RaftCoreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1, 3_600_000).sound(SoundType.WOOD).pushReaction(PushReaction.BLOCK).noLootTable()));
+    static { ITEMS.register("raft_core", () -> new RaftCoreItem(RAFT_CORE.get(), new Item.Properties().stacksTo(16))); }
     public static final DeferredBlock<Block> FOUNDATION = block("foundation", () -> new Block(wood(2)));
     public static final DeferredBlock<Block> REINFORCED_FOUNDATION = block("reinforced_foundation", () -> new Block(wood(4)));
-    public static final DeferredBlock<SailBlock> SAIL = block("sail", () -> new SailBlock(wood(1.5f).noOcclusion().pushReaction(PushReaction.BLOCK)));
+    private static DeferredBlock<SailBlock> sail(String n, SailBlock.Size z) { return block(n, () -> new SailBlock(wood(1.5f + z.ordinal() * 0.5f).noOcclusion().pushReaction(PushReaction.BLOCK), z)); }
+    public static final DeferredBlock<SailBlock> SAIL = sail("sail", SailBlock.Size.SMALL), MEDIUM_SAIL = sail("medium_sail", SailBlock.Size.MEDIUM), LARGE_SAIL = sail("large_sail", SailBlock.Size.LARGE), GRAND_SAIL = sail("grand_sail", SailBlock.Size.GRAND);
     public static final DeferredBlock<ShipWheelBlock> WHEEL = block("ship_wheel", () -> new ShipWheelBlock(wood(1.5f).noOcclusion()));
     public static final DeferredBlock<RudderBlock> RUDDER = block("rudder", () -> new RudderBlock(wood(2).noOcclusion()));
     public static final DeferredBlock<AnchorWinchBlock> ANCHOR_WINCH = block("anchor", () -> new AnchorWinchBlock(metal(2.5f)));
@@ -80,7 +73,7 @@ public final class Reg {
 
     @SuppressWarnings("DataFlowIssue") private static <T extends net.minecraft.world.level.block.entity.BlockEntity> Supplier<BlockEntityType<T>> be(String n, BlockEntityType.BlockEntitySupplier<T> f, Supplier<Block[]> b) { return BES.register(n, () -> BlockEntityType.Builder.of(f, b.get()).build(null)); }
     public static final Supplier<BlockEntityType<RaftCoreBlockEntity>> CORE_BE = be("raft_core", RaftCoreBlockEntity::new, () -> new Block[]{RAFT_CORE.get()});
-    public static final Supplier<BlockEntityType<SailBlockEntity>> SAIL_BE = be("sail", SailBlockEntity::new, () -> new Block[]{SAIL.get()});
+    public static final Supplier<BlockEntityType<SailBlockEntity>> SAIL_BE = be("sail", SailBlockEntity::new, () -> new Block[]{SAIL.get(), MEDIUM_SAIL.get(), LARGE_SAIL.get(), GRAND_SAIL.get()});
     public static final Supplier<BlockEntityType<PartBlockEntity>> WHEEL_BE = be("ship_wheel", PartBlockEntity::new, () -> new Block[]{WHEEL.get()});
     public static final Supplier<BlockEntityType<RudderBlockEntity>> RUDDER_BE = be("rudder", RudderBlockEntity::new, () -> new Block[]{RUDDER.get()});
     public static final Supplier<BlockEntityType<AnchorWinchBlockEntity>> WINCH_BE = be("anchor", AnchorWinchBlockEntity::new, () -> new Block[]{ANCHOR_WINCH.get()});
@@ -104,11 +97,8 @@ public final class Reg {
             SOUND_CRASH = sound("crash"), SOUND_HAMMER = sound("hammer"), SOUND_HOOK_THROW = sound("hook_throw"), SOUND_HOOK_HIT = sound("hook_hit"), SOUND_REEL = sound("reel"), SOUND_NET = sound("net"),
             SOUND_ROAR = sound("boss_roar"), SOUND_WARNING = sound("boss_warning"), SOUND_BIG_SPLASH = sound("boss_splash");
 
-    public static final Supplier<LootItemConditionType> FRAME_ROLL = CONDITIONS.register("frame_roll", () -> new LootItemConditionType(FrameRoll.CODEC));
-    public static final Supplier<LootItemConditionType> LEGENDARY_ROLL = CONDITIONS.register("legendary_roll", () -> new LootItemConditionType(LegendaryRoll.CODEC));
-    static { GENERATORS.register("ocean", () -> OceanChunkGenerator.CODEC); BIOME_SOURCES.register("ocean", () -> OceanBiomeSource.CODEC); }
     public static final Supplier<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.endlessocean")).icon(() -> new ItemStack(WHEEL.get()))
-            .displayItems((p, o) -> ITEMS.getEntries().forEach(i -> { if (i.get() != RAFT_CORE.asItem()) o.accept(i.get()); })).build());
+            .displayItems((p, o) -> ITEMS.getEntries().forEach(i -> o.accept(i.get()))).build());
 
-    static void init(IEventBus b) { for (DeferredRegister<?> r : List.of(BLOCKS, ITEMS, BES, ENTITIES, SOUNDS, TABS, CONDITIONS, GENERATORS, BIOME_SOURCES)) r.register(b); }
+    static void init(IEventBus b) { for (DeferredRegister<?> r : List.of(BLOCKS, ITEMS, BES, ENTITIES, SOUNDS, TABS)) r.register(b); }
 }
