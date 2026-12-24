@@ -28,6 +28,7 @@ public final class BroadsideBastion implements Blueprint {
         TempleKit.F3 wall = (u, y, v) -> star.at(u, v) - clip(wh * .7 - y, -9, wh * .7 + 3) * .22 - .3; F.sdf((u, y, v) -> Math.max(wall.at(u, y, v), y - wh), W, -T - 9, T + 9, -py - 8, wh + 5, -T - 9, T + 9); F.sdf((u, y, v) -> Math.max(wall.at(u, y, v), y + 1.), W2, -T - 9, T + 9, -py - 8, wh + 5, -T - 9, T + 9);
         F.sdf((u, y, v) -> Math.max(Math.abs(y - wh + 2.5) - .6, Math.abs(star.at(u, v) - .4) - 1.), W2, -T - 9, T + 9, -py - 8, wh + 5, -T - 9, T + 9); F.sdf((u, y, v) -> { double g = star.at(u, v); return Math.max(Math.max(g, -g - 1.9), Math.max(wh - y, y - wh - (mod(u + v, 5) < 2.6 ? 2.2 : 1.0))); }, W, -T - 9, T + 9, -py - 8, wh + 5, -T - 9, T + 9);
         F.sdf((u, y, v) -> Math.max(star.at(u, v) + th, -y), null, -T, T, 0, wh + 6, -T, T); F.sdf((u, y, v) -> Math.max(star.at(u, v) + th, Math.abs(y + .5) - .6), cold ? GRAVEL : PATH, -T, T, -1, 0, -T, T); F.sdf((u, y, v) -> Math.max(Math.max(star.at(u, v) + th, Math.abs(y + .5) - .6), Math.abs(hypot(u, v) - R * .62) - 1.2), W2, -T, T, -1, 0, -T, T);
+        F.sdf((u, y, v) -> { double g = star.at(u, v); return Math.max(Math.max(g + 1.9, -g - th), Math.abs(y - wh + .5) - .5); }, W2, -T, T, wh - 1, wh, -T, T); // a darker walk behind the parapet keeps the star clear from the sea
         for (int k = 0; k < npt; k++) {
             // bastion: raised gun deck, ramp from the court, turret at the tip, guns on both faces
             double a = a0 + k * 2 * PI / npt, ca = Math.cos(a), sa = Math.sin(a); F.sdf((u, y, v) -> Math.max(Math.max(star.at(u, v) + 1.8, T * .60 - (u * ca + v * sa)), Math.max(y - wh + 2, -y)), W2, -T, T, 0, wh, -T, T);
@@ -84,11 +85,17 @@ public final class BroadsideBastion implements Blueprint {
         double gx = O.X(mu, mv), gz = O.Z(mu, mv); double[][] rp = {{gx, gz}, O.P(sd * 30, hv0 - 8), O.P(sd * 22, hv0 - 5)}; I.path(rp, 4, PATH); double[] rd = I.seg(rp).d();
         I.plant(.035, I.field((x, z, c) -> star.at(F.U(x, z), F.V(x, z)) > 7 && hypot(x - gx, z - gz) > 13 && rd[c] > 4 && !(Math.abs(U[c]) < hw + 6 && V[c] > hv0 - 22) ? 1 : 0), 60); I.reefs((x, z, c) -> Math.abs(U[c]) > 30 ? 1 : 0, .05); I.new Frame(0, 0, 0, 0).lamp(rp[1][0] + 3, rp[1][1], 1, 0, 4); I.raft(O.X(0, hv0 + La + 4), O.Z(0, hv0 + La + 4));
         // powder store under the keep, and a sally port below the weather wall
-        F.air(-6, -7, kv - 6, 6, -3, kv + 6); F.box(-7, -8, kv - 7, 7, -8, kv + 7, W2); F.box(3, -7, kv - 4, 5, -6, kv + 4, PLANKS); F.chest(-5, -7, kv, "secret"); F.put(0, -4, kv - 5, LANTERN); F.box(5, -7, kv + 5, 5, 0, kv + 5, VERDIGRIS);
+        F.air(-6, -7, kv - 6, 6, -3, kv + 6); F.box(-7, -8, kv - 7, 7, -8, kv + 7, W2); F.box(3, -7, kv - 4, 5, -6, kv + 4, PLANKS); F.chest(-5, -7, kv, "secret"); F.put(0, -4, kv - 5, LANTERN); F.box(5, -7, kv + 5, 5, 0, kv + 5, VERDIGRIS); F.ladder(4, -7, 0, kv + 5, -1, 0); F.block(4, 1, kv + 5, "minecraft:dark_oak_trapdoor[facing=" + F.dir(-1, 0) + ",half=bottom,open=false]", VINE);
+        // a ladder through every floor of the keep up to the beacon
+        double rt = Rk * (1 - .22 * (tiers - 1)) - 2; int Lv = (int) rt; F.box(0, 1, kv - Lv - 1, 0, y, kv - Lv - 1, W3); F.air(0, y + 1, kv - Lv, 0, y + 3, kv - Lv); F.ladder(0, 1, y, kv - Lv, 0, 1);
         int kx = 100; for (int t = (int) R; t < 110; t++) if (F.at(0, -t) + py < 2) { kx = t; break; } F.tube(1.7, null, new double[]{0, -5, kv - 5}, new double[]{0, -6, -R}, new double[]{0, 2 - py, -kx - 1}); F.put(2, -7, kv - 6, LANTERN);
         F.label(0, kv, "Keep: Tidebreaker", y); F.label(T * Math.cos(a0), T * Math.sin(a0), "Gun bastion", wh); O.label(0, hv0 + La - 14, "Harbour chain"); I.label(gx, gz, "Quiet cove landing"); O.label(0, hv0 - 5, "Quay and sea gate"); F.label(0, -kx, "SECRET: sally port"); if (breach) I.label(cx, cz, "Breach in the wall");
         I.look(F.a + PI / 2, -27 * sd, 10); I.pitch = 33; I.zoom = 1.32;
-        I.drop(); return I;
+        F.sign(3, -7, kv - 5, 0, 1, "bastion.secret"); F.sign(5, 0, rc + 6, 0, 1, "bastion.trial"); I.sign(gx + 3, gz, F, "bastion.landing"); F.hook("court", 0, 0, 0, R); F.hook("keep", 0, 1, kv, Rk); F.hook("reward", 0, 2, kv + 2, 0); F.guard(0, 1, kv + 4, "captain");
+        for (int k = 0; k < 8; k++) { double a = .4 + k * PI / 4, u = R * .52 * Math.cos(a), v = R * .52 * Math.sin(a); F.guard(u, Math.max(0, F.at(u, v)), v, k % 3 == 2 ? "archer" : "soldier"); } double q0 = a0 + 2 * PI / npt; for (int k = 0; k < npt; k += 2) { double a = a0 + k * 2 * PI / npt, u = T * .72 * Math.cos(a), v = T * .72 * Math.sin(a); F.guard(u, F.at(u, v), v, "archer"); }
+        I.protect(F.x - T - 6, 1, F.z - T - 6, F.x + T + 6, F.y + y + 16, F.z + T + 6); I.begin(gx, gz, 10); I.site(gx, gz, 11); I.mustSail("open sea to the harbour mouth", O.X(0, hv0 + La + 4), O.Z(0, hv0 + La + 4), 9);
+        F.reach("court", 0, 0, R * .45, 4, 0); F.reach("keep", 0, 1, kv + 5, 2.5, 0); F.reach("beacon", 0, y + 1, kv - 3, 2.5, 0); F.reach("gun bastion", T * .7 * Math.cos(q0), wh - 1, T * .7 * Math.sin(q0), 3, 0); F.reach("powder store", -4, -7, kv, 2, 0); F.reach("sally port", 0, -5, kv - 8, 2, 0);
+        I.finish(); return I;
     }
     private interface Star2 { double at(double u, double v); }
 }

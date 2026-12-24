@@ -57,9 +57,15 @@ public final class ReefVault implements Blueprint {
         double a = Math.atan2(mz - F.z, mx - F.x), D = hypot(mx - F.x, mz - F.z); List<double[]> hop = new ArrayList<>(); for (double t : arange(R * .8, D - 14, 5.5)) { double x = F.x + Math.cos(a) * t + 2 * Math.sin(t), z = F.z + Math.sin(a) * t + 2 * Math.cos(t); I.built(() -> I.cyl(x, -12, 0, z, 2.2, W2)); hop.add(new double[]{x, z}); }
         I.new Frame(0, 0, 0, 0).lamp(mx, mz, 1, 0, 5); I.raft(O.X(sd * 8, R0 - 14), O.Z(sd * 8, R0 - 14));
         O.label(sd * .12 * -R0, R0, "Pass, sail in"); I.label(mx, mz, "Wooded isle landing"); if (!hop.isEmpty()) I.label(hop.get(hop.size() / 2)[0], hop.get(hop.size() / 2)[1], "Stepping stones"); F.label(0, vm + nt * 2, "Fishing terraces"); F.label(0, zc, "Strongroom under the pearl", 8); F.label(0, hv, "Hinge");
-        double sx = F.X(-sd * (rv + 5), zc), sz = F.Z(-sd * (rv + 5), zc); I.built(() -> I.box(sx - 1, -9, sz - 1, sx + 1, -6, sz + 1, AIR)); I.chest(sx, -9, sz, "secret"); F.label(-sd * (R * .75), zc - 3, "SECRET: brine closet, mine in", 3);
+        double sx = F.X(-sd * (rv + 5), zc), sz = F.Z(-sd * (rv + 5), zc); I.built(() -> I.box(sx - 1, -9, sz - 1, sx + 1, -6, sz + 1, AIR)); I.chest(sx, -9, sz, "secret"); F.sign(-sd * (rv + 5) + 1, -9, zc + 1, 0, -1, "reef.secret"); F.label(-sd * (R * .75), zc - 3, "SECRET: brine closet, mine in", 3);
+        // the lid: a hatch over the head of the stair that opens at low water, a lock beside it, a latch inside, a bridge from the stair to the pearl
+        F.ring(0, 2, 2, zc, rv + 2.7, W2, 1.3); double ha = .66, hx = (rv - 1) * Math.cos(ha), hz = zc + (rv - 1) * Math.sin(ha); F.sdf((u, y, v) -> Math.max(Math.max(hypot(u - hx, v - hz) - 2.9, hypot(u, v - zc) - rv + .1), 2 - y), null, -rv - 2, rv + 2, 3, 6, zc - rv - 2, zc + rv + 2); F.hook("hatch", hx, 3, hz, 2.9); F.hook("well", 0, -12, zc, rv);
+        F.bulb("lock", 0, 4, zc + rv + .8); F.bulb("latch", (rv + .5) * Math.cos(-.35), 1, zc + (rv + .5) * Math.sin(-.35)); F.box(-rv + 1, -6, zc - 1, -4, -6, zc + 1, W); F.put(-3, -6, zc, GOLD); F.air(-rv + 1.6, -5, zc - 1, -4, -3, zc + 1); F.chest(-3, -5, zc, "temple:reef_vault");
+        for (int k = 0, n = 0; k < 40 && n < 4; k++) { double g = 1.1 + k * 2.4, u = (R + 8 + k % 5) * Math.cos(g), v = (R + 8 + k % 5) * Math.sin(g); if (F.at(u, v) < -5 && Math.abs(u) > 9) { F.guard(u, -4, v, "guardian"); n++; } }
+        F.sign(2, 4, zc + rv + .8, 0, 1, "reef.trial"); I.sign(mx + 3, mz, F, "reef.landing"); F.hook("fishing", 0, 0, vm + 4, R + 14); I.protect(F.x - R - 6, -18, F.z - R - 6, F.x + R + 6, 60, F.z + R + 6);
+        I.begin(mx, mz, 9); I.mustSail("the pass", O.X(sd * 8, R0 - 14), O.Z(sd * 8, R0 - 14), 10); F.reach("lock", 0, 4, zc + rv + 1.5, 2, 0); F.reach("strongroom chest", -4, -5, zc, 1.5, 0); F.reach("latch", (rv - 1) * Math.cos(-.35), 0, zc + (rv - 1) * Math.sin(-.35), 1.6, 0); F.reach("terraces", 0, 2, vm + 2, 4, 0);
         I.look(op, -30 * sd, 5); I.pitch = 29; I.zoom = 1.32;
-        I.drop(); return I;
+        I.finish(); return I;
     }
     /** One shell of the clam: distance, position from hinge (0) to lip (1), angle across the fan. */
     private record Valve(boolean top, double R, double hv, double opn, double sp, double bl, int Nr) {

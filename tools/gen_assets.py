@@ -373,6 +373,25 @@ LEG=[('diamond_sword','tidebreaker','Tidebreaker',9,dict(sharpness=6,looting=4,s
  ('fishing_rod','old_faithful','Old Faithful',5,dict(luck_of_the_sea=4,lure=4,unbreaking=4,mending=1)),
  (E+'diamond_hook','long_arm','The Long Arm',5,dict(unbreaking=4,mending=1))]
 lang=json.load(open(A+'lang/en_us.json')); lang.update({'endlessocean.legend.'+k:v for _,k,v,_,_ in LEG}); w(A+'lang/en_us.json',lang)
+# ---- temples: what they say. Inscriptions are the Tidewrights' own words, four lines of a sign, about 15 letters each
+SIGNS={'heart.gate':['Who comes by sea','comes home.','','The Tidewrights'],'heart.trial':['Three seals:','low water, half,','high water.','Touch them all.'],'heart.secret':['We kept count of','every tide here.','The last one','kept count of us.'],
+ 'spire.landing':['The sky owes us','a light. We built','a hand to','take it.'],'spire.trial':['Ring the hoops,','lowest first.','Leave iron','at the door.'],
+ 'foundry.landing':['Nine hulls we','launched. The','tenth was for','all of us.'],'foundry.trial':['Open the sluice','on the slope.','Light each block','while iron rises.'],'foundry.secret':['She floated for','one evening.','We drank to her','anyway.'],
+ 'well.landing':['We dug for sweet','water. The sea','was there','before us.'],'well.trial':['Breathe in the','three bells.','Leave a lamp','in each.'],'well.secret':['Shut the door.','The blue eye','is always','looking in.'],
+ 'causeway.landing':['They walked to','the shrine dry','shod. Then the','sea leaned in.'],'causeway.trial':['Tower to tower,','none passed by.','A hook holds','on copper.'],'causeway.secret':['All who fell','were washed up','here. We left','them bread.'],
+ 'reef.landing':['The shell shuts','on greedy hands.','Wait, or','bait a hook.'],'reef.trial':['Low water lifts','the hatch. Fish','brings the key.','Stone gives, too.'],'reef.secret':['Salt for the','long table.','No table now.','Salt remains.'],
+ 'bastion.landing':['Every gun here','points outward.','That was the','mistake.'],'bastion.trial':['The guard still','stands its watch.','Its captain has','the last word.'],'bastion.secret':['Out by the sally','port, if the','walls fall. Tell','the others.']}
+SAY={'heart.wait_low':'This seal wakes at low water','heart.wait_middle':'This seal wakes when the tide is half way','heart.wait_high':'This seal wakes at high water','heart.won':'The seals burn, and the petals open over the Tidal Heart.',
+ 'spire.lower_first':'It stays silent. A lower hoop has not been rung','spire.rung':'Hoop %s of %s rings','spire.won':'The spire sings. The storm has struck its altar open.',
+ 'foundry.cold':'The hammers are cold. Open the sluice above the hall','foundry.hot':'Lava runs into the forge. The hammers wake','foundry.struck':'Hammer %s of %s is lit','foundry.won':'The hammers rest. What they made last lies by the great anvil.',
+ 'well.won':'Three lamps burn below. The altar in the drowned hall opens.','causeway.tower':'Tower %s of %s','causeway.in_order':'The lamp of an earlier tower is still dark','causeway.won':'Every tower burns. The gate shrine gives up what it kept.',
+ 'reef.low':'The water falls. The hatch over the strongroom drops open','reef.high':'The water returns and lifts the hatch shut','reef.locked':'A brine-crusted lock. Its key went into the lagoon','reef.key':'Brine Key','reef.caught':'Something heavy was on the line','reef.won':'The lock turns. The strongroom stays open.',
+ 'bastion.alarm':'A horn sounds. The garrison is up','bastion.captain':'The captain of the bastion comes out of the keep','bastion.won':'The captain has fallen, and the arms chest stands open in the keep.','captain':'Captain of the Bastion'}
+for k,v in SIGNS.items():
+    assert len(v)==4 and max(map(len,v))<=17,(k,v)
+    lang.update({f'endlessocean.sign.{k}.{i+1}':x for i,x in enumerate(v)})
+lang.update({'endlessocean.temple.'+k:v for k,v in SAY.items()}); w(A+'lang/en_us.json',lang)
+w(D+'tags/block/hook_holds.json',{'values':['minecraft:'+x for x in('waxed_oxidized_copper','waxed_exposed_copper','waxed_oxidized_copper_bulb')]})
 legendary=[leg(i,k,wt,**e) for i,k,_,wt,e in LEG]+[it(E+'tidal_heart',36)]
 # custom finds come only from chests on islands, so nothing here refers to this table: the island chests do
 table('chests/legendary',[(1,1,legendary,None)])
