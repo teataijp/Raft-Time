@@ -50,7 +50,7 @@ public final class IsleRouter {
                 return h < 3.2 && gentle && sandy ? -.15 : Noise.clamp(.08 + h * .008, .08, .8);
             }
             if (i == null || h < 0.3 && i.far(x, z) > 1.05 || (part == Part.EROSION || part == Part.RIDGES) && (h < .3 || g - y > 22)) return base.compute(c);
-            double rel = part == Part.EROSION || part == Part.RIDGES ? i.relief(x, z) : 0;
+            double rel = part != Part.EROSION && part != Part.RIDGES || h < 3.2 && sandy ? Double.NaN : i.relief(x, z); // a beach stays a beach whatever lies behind it
             return switch (part) {
                 case TEMPERATURE -> i.temp(x, z);
                 case HUMIDITY -> i.humid(x, z);
