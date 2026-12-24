@@ -124,11 +124,12 @@ public class LargeKit extends Volume {
     public void build(double[] h, String rock, Rock o) {
         Rng q = new Rng(seed + 5); bands(rock, q); double[] g = gau(h, o.smooth), gx = gradX(g), gz = gradZ(g), s = field((x, z, c) -> hypot(gx[c], gz[c]) + 1e-6), sx = maximum(s, 5);
         double[] A = field((x, z, c) -> { double a = o.amp * sm(o.s0, o.s1, sx[c]); for (double[] d : o.trails) a *= sm(3, 7, d[c]); if (o.river != null && o.river.W != null) a *= sm(2, 6, o.river.D[c]); return a; }); tilt(q.uniform(0, 6.28), o.dip); float[] H = Terrain.f(h);
+        double am = 0; for (double v : A) am = Math.max(am, v); int k = 2 * (int) Math.ceil(2.35 * am + o.notch * Math.min(am / 3, 1)) + 5; double[] lo = minimum(h, k), hi = maximum(h, k); // no undercut reaches further, so only levels between these need the noise
         for (int z = 0; z < nz; z++) for (int x = 0; x < nx; x++) {
-            int c = z * nx + x; float a = (float) A[c], lx = o.lx == null ? 0 : (float) o.lx[c], lz = o.lz == null ? 0 : (float) o.lz[c], ux = (float) (-gx[c] / s[c]), uz = (float) (-gz[c] / s[c]), b = (float) bed[c]; boolean plain = a < .25f && Math.abs(lx) + Math.abs(lz) < 1e-4f;
+            int c = z * nx + x; float a = (float) A[c], lx = o.lx == null ? 0 : (float) o.lx[c], lz = o.lz == null ? 0 : (float) o.lz[c], ux = (float) (-gx[c] / s[c]), uz = (float) (-gz[c] / s[c]), b = (float) bed[c]; boolean plain = a < .25f && Math.abs(lx) + Math.abs(lz) < 1e-4f, straight = Math.abs(lx) + Math.abs(lz) < 1e-4f; float l0 = (float) lo[c] - .01f, h0 = (float) hi[c] + .01f;
             for (int y = 0; y < ny; y++) {
-                float ya = y - sea + .5f; int bi = Math.floorMod((int) Math.floor(y + b), 256); boolean on = y == 0 || plain && H[c] >= ya;
-                if (y > 0 && !plain) { float e = a * (soft[bi] + .75f * (vn3(x / 5f, y / 15f, z / 5f, (int) seed) * 2 - 1) + .35f); e += (float) o.notch * Math.min(a / 3, 1) * Math.max(0, 1 - Math.abs(ya - 1.5f) / 3.5f); float yy = Math.max(ya, 0); on = smp(H, x + ux * e - lx * yy, z + uz * e - lz * yy) >= ya; }
+                float ya = y - sea + .5f; int bi = Math.floorMod((int) Math.floor(y + b), 256); boolean on = y == 0 || (plain ? H[c] >= ya : straight && ya <= l0);
+                if (y > 0 && !plain && !(straight && (ya <= l0 || ya > h0))) { float e = a * (soft[bi] + .75f * (vn3(x / 5f, y / 15f, z / 5f, (int) seed) * 2 - 1) + .35f); e += (float) o.notch * Math.min(a / 3, 1) * Math.max(0, 1 - Math.abs(ya - 1.5f) / 3.5f); float yy = Math.max(ya, 0); on = smp(H, x + ux * e - lx * yy, z + uz * e - lz * yy) >= ya; }
                 if (on) set(c, y, band[bi]);
             }
         }
