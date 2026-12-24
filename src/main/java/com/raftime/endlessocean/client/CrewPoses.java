@@ -56,7 +56,7 @@ public final class CrewPoses {
 
     /** Walks the helmsman up to the wheel and keeps them there, facing it, however the ship moves. */
     public static void tick(Minecraft mc) {
-        liftOld = lift; lift += (Math.min(1, Math.abs(ClientState.rudder - ClientState.rudderOld) * 60) - lift) * 0.4f;
+        liftOld = lift; lift += (Math.min(1, turning() * 60) - lift) * 0.4f;
         if (wheel(mc.player) == null) { tries = 0; turned = 0; }
         for (Player p : mc.level.players()) {
             BlockPos w = wheel(p);
@@ -95,7 +95,8 @@ public final class CrewPoses {
     private static boolean open(Player p, BlockPos b) { return p.level().getBlockState(b).getCollisionShape(p.level(), b).isEmpty(); }
 
     /** How far the wheel has turned, in degrees clockwise as the helmsman sees it. */
-    public static float wheelTurn(float pt) { return Mth.lerp(pt, ClientState.rudderOld, ClientState.rudder) * 230; }
+    public static float wheelTurn(BlockPos wheel, float pt) { ClientState.Seen s = ClientState.at(wheel); return s == null ? 0 : Mth.lerp(pt, s.rudderOld, s.rudder) * 230; }
+    private static float turning() { ClientState.Seen s = ClientState.mine(); return s == null ? 0 : Math.abs(s.rudder - s.rudderOld); }
 
     /**
      * Where a hand holds the rim, from the helmsman's feet: right, up, ahead. Each hand rides along with the rim, then
@@ -138,7 +139,7 @@ public final class CrewPoses {
             // the body stays square to the wheel, so the head only turns as far as a neck does
             m.head.yRot = Mth.clamp(Mth.wrapDegrees(m.head.yRot * Mth.RAD_TO_DEG), -80, 80) * Mth.DEG_TO_RAD; m.hat.copyFrom(m.head);
             if (!inReach(p, w)) return;
-            float turn = wheelTurn(pt);
+            float turn = wheelTurn(w, pt);
             aim(m.rightArm, 1, grip(1, turn, pt)); aim(m.leftArm, -1, grip(-1, turn, pt));
             return;
         }

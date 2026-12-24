@@ -5,7 +5,6 @@ import com.raftime.endlessocean.Reg;
 import com.raftime.endlessocean.entity.*;
 import com.raftime.endlessocean.ocean.Ocean;
 import com.raftime.endlessocean.ship.*;
-import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -22,12 +21,15 @@ import java.util.List;
 public final class FloatingSpawner {
     private FloatingSpawner() {}
 
-    public static void tick(ServerLevel l, AdventureData d) {
+    /** Around every ship with people aboard. Ships close together share what drifts there. */
+    public static void tick(ServerLevel l) {
         if (l.getGameTime() % 20 != 0) return;
-        SubLevel ship = Ships.byId(l, d.shipId);
-        if (ship == null) return;
-        Vec3 c = Ships.worldCenter(l, d.corePos);
-        List<FloatingEntity> all = l.getEntitiesOfClass(FloatingEntity.class, new AABB(c, c).inflate(190, 60, 190));
+        List<Vec3> done = new java.util.ArrayList<>();
+        for (Vessel v : Fleet.of(l).all()) if (!v.crew.isEmpty() && !v.sinking && done.stream().noneMatch(c -> c.distanceTo(v.at) < 90)) { done.add(v.at); around(l, v); }
+    }
+
+    private static void around(ServerLevel l, Vessel v) {
+        Vec3 c = v.at; List<FloatingEntity> all = l.getEntitiesOfClass(FloatingEntity.class, new AABB(c, c).inflate(190, 60, 190));
         int near = 0;
         for (FloatingEntity e : all) {
             double dist = e.position().distanceTo(c);
@@ -40,10 +42,9 @@ public final class FloatingSpawner {
         }
         int min = EOConfig.FLOATING_MIN.get(), max = EOConfig.FLOATING_MAX.get();
         int want = near < min ? Math.min(2, min - near) : near < max && l.random.nextInt(4) == 0 ? 1 : 0;
-        double yaw = ShipPhysics.shipHeading(l, d, ship);
         for (int i = 0; i < want; i++) {
-            double a = d.speed > 2 ? yaw + (l.random.nextDouble() - 0.5) * 1.9 : l.random.nextDouble() * Math.PI * 2;
-            double r = d.speed > 2 ? Mth.nextDouble(l.random, 38, 58) : Mth.nextDouble(l.random, 22, 48);
+            boolean way = v.speed() > 2; double a = way ? v.yaw + (l.random.nextDouble() - 0.5) * 1.9 : l.random.nextDouble() * Math.PI * 2;
+            double r = way ? Mth.nextDouble(l.random, 38, 58) : Mth.nextDouble(l.random, 22, 48);
             Vec3 at = c.add(Math.sin(a) * r, 0, Math.cos(a) * r);
             int n = l.random.nextInt(12) == 0 ? 2 + l.random.nextInt(2) : 1;
             for (int k = 0; k < n; k++) spawn(l, at.add(n == 1 ? 0 : l.random.nextGaussian() * 2.5, 0, n == 1 ? 0 : l.random.nextGaussian() * 2.5), c);
@@ -79,22 +80,12 @@ public final class FloatingSpawner {
         return new ItemStack(Items.WHITE_WOOL, 1 + r.nextInt(2));
     }
 
-    /** Fills a container from its loot table. The frame roll inside happens here, once, at the original position. */
+    /** Fills a container from its loot table. */
     public static FloatingContainer container(ServerLevel l, FloatingContainer.Kind k, Vec3 at) {
         FloatingContainer c = new FloatingContainer(Reg.CONTAINER.get(), l);
         c.setKind(k);
         LootTable t = l.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("endlessocean", "floating/" + k.name().toLowerCase())));
         t.fill(c.items, new LootParams.Builder(l).withParameter(LootContextParams.ORIGIN, at).create(LootContextParamSets.CHEST), l.random.nextLong());
         return c;
-    }
-
-    /** Enough wood and string within arm's reach for four hooks and four paddles, plus a table. */
-    public static void starter(ServerLevel l, Vec3 c) {
-        ItemStack[] s = {new ItemStack(Items.OAK_PLANKS, 12), new ItemStack(Items.STICK, 8), new ItemStack(Items.STRING, 5), new ItemStack(Items.OAK_LOG, 3),
-                new ItemStack(Items.OAK_PLANKS, 8), new ItemStack(Items.STRING, 5), new ItemStack(Items.STICK, 8), new ItemStack(Items.OAK_LOG, 3)};
-        for (int i = 0; i < s.length; i++) {
-            double a = Math.PI * 2 * i / s.length + 0.3;
-            place(l, debris(l, s[i]), c.add(Math.sin(a) * 3.1, 0, Math.cos(a) * 3.1), Vec3.ZERO);
-        }
     }
 }

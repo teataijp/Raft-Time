@@ -35,7 +35,7 @@ public class ShipProjectile extends Entity {
     public Entity held() { return level().getEntity(entityData.get(HELD)); }
     @Override public boolean shouldRenderAtSqrDistance(double d) { return d < 200 * 200; }
 
-    public void launch(ServerPlayer who, AmmoType a, Vec3 pos, Vec3 v, BlockPos from) {
+    public void launch(LivingEntity who, AmmoType a, Vec3 pos, Vec3 v, BlockPos from) {
         ownerId = who == null ? null : who.getUUID(); entityData.set(TYPE, a.ordinal()); entityData.set(FROM, from.immutable());
         setPos(pos); setDeltaMovement(v); aim(v);
         yRotO = getYRot(); xRotO = getXRot();
@@ -46,7 +46,10 @@ public class ShipProjectile extends Entity {
         setXRot((float) Math.toDegrees(Math.atan2(v.y, v.horizontalDistance())));
     }
 
-    private ServerPlayer owner() { return ownerId == null || level().getServer() == null ? null : level().getServer().getPlayerList().getPlayer(ownerId); }
+    private LivingEntity owner() { return ownerId != null && level() instanceof ServerLevel l && l.getEntity(ownerId) instanceof LivingEntity e ? e : null; }
+    /** The ship this was fired from, or null for a weapon on land. */
+    private Vessel source() { return level() instanceof ServerLevel l ? Fleet.at(l, from()) : null; }
+    private ShipDurability.Cause cause() { Vessel v = source(); return v != null && v.kind == Vessel.Kind.GHOST ? ShipDurability.Cause.CREATURE : ShipDurability.Cause.PLAYER; }
 
     @Override
     public void tick() {
@@ -65,13 +68,13 @@ public class ShipProjectile extends Entity {
         if (block.getType() == HitResult.Type.BLOCK && tickCount <= 2 && Ships.worldCenter(sl, block.getBlockPos()).distanceTo(Ships.worldCenter(sl, from())) < 1.8) block = null;
         Vec3 stop = block == null || block.getType() == HitResult.Type.MISS ? b : block.getLocation();
         if (block != null && block.getType() != HitResult.Type.MISS) stop = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(sl, stop);
-        ServerPlayer own = owner();
+        LivingEntity own = owner();
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(sl, this, a, stop, new AABB(a, stop).inflate(1.0),
                 e -> e.isPickable() && e.isAlive() && !(e instanceof ShipProjectile) && !(e == own && tickCount < 5) && !pierced.contains(e.getId()) && !pierced.contains(root(e).getId()), 0.35f);
         if (hit != null) { setPos(hit.getLocation()); if (strike(sl, hit.getEntity(), own)) return; }
         else if (block != null && block.getType() == HitResult.Type.BLOCK) { setPos(stop); land(sl, block.getBlockPos(), own); return; }
         Ocean o = Ocean.of(sl);
-        if (o.appliesTo(sl) && o.isSeaColumn(sl, b.x, b.z)) {
+        if (o.isSeaColumn(sl, b.x, b.z)) {
             double s = o.surface(sl, b.x, b.z, 0);
             if (a.y > s && b.y <= s) splash(sl, new Vec3(b.x, s, b.z));
             if (b.y < s) v = v.scale(k == WeaponKind.CANNON ? 0.8 : 0.93);
@@ -93,14 +96,14 @@ public class ShipProjectile extends Entity {
     private static Entity root(Entity e) { return e instanceof net.neoforged.neoforge.entity.PartEntity<?> p ? p.getParent() : e; }
 
     /** Returns true when the projectile is spent. */
-    private boolean strike(ServerLevel sl, Entity e, ServerPlayer own) {
+    private boolean strike(ServerLevel sl, Entity e, LivingEntity own) {
         Entity root = root(e);
         pierced.add(e.getId()); pierced.add(root.getId());
         // Cataclysm voids damage by distance to the attacker; ship guns outrange that rule, so the boss sees the shot alone
         DamageSource src = sl.damageSources().source(Reg.SHIP_WEAPON, this, Encounter.isBoss(root) ? null : own);
         if (ammo() == AmmoType.SCATTER_SHOT) root.invulnerableTime = 0;
         boolean hurt = e.hurt(src, ammo().weapon.damage() * ammo().scale);
-        if (hurt && Encounter.isBoss(root)) Encounter.noteDamage(own, ammo().weapon.damage() * ammo().scale);
+        if (hurt && Encounter.isBoss(root) && own instanceof ServerPlayer gunner) Encounter.noteDamage(gunner, ammo().weapon.damage() * ammo().scale);
         if (ammo() == AmmoType.INCENDIARY_SHOT) root.igniteForSeconds(8);
         if (explosive()) { boom(sl, own, root); discard(); return true; }
         if (ammo().weapon == WeaponKind.HARPOON) {
@@ -127,19 +130,19 @@ public class ShipProjectile extends Entity {
         else if (t.getBbWidth() < 3) { t.setDeltaMovement(t.getDeltaMovement().scale(0.5).add(pull.scale(0.6)).add(0, 0.04, 0)); t.hurtMarked = true; t.fallDistance = 0; }
     }
 
-    private void land(ServerLevel sl, BlockPos pos, ServerPlayer own) {
+    private void land(ServerLevel sl, BlockPos pos, LivingEntity own) {
         SubLevel sub = Ships.containing(sl, pos);
         float dmg = ammo().weapon.damage() * ammo().scale;
         if (explosive()) boom(sl, own, null);
-        else if (sub != null) ShipDurability.damage(sl, pos, dmg * 2);
-        if (ammo() == AmmoType.INCENDIARY_SHOT) for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 1, 1)))
+        else if (sub != null) { Diplomacy.wrong(sl, Fleet.of(sub), source()); ShipDurability.damage(sl, pos, dmg * 2, cause()); }
+        if (ammo() == AmmoType.INCENDIARY_SHOT && ShipDurability.mayHarm(Fleet.of(sub), cause())) for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 1, 1)))
             if (sl.getBlockState(p).isAir() && BaseFireBlock.canBePlacedAt(sl, p, net.minecraft.core.Direction.UP)) sl.setBlock(p, BaseFireBlock.getState(sl, p), 11);
         sl.sendParticles(ParticleTypes.CRIT, getX(), getY(), getZ(), 12, 0.2, 0.2, 0.2, 0.2);
         sl.playSound(null, getX(), getY(), getZ(), Reg.SOUND_CRASH.get(), SoundSource.BLOCKS, 0.8f, 1.3f);
         discard();
     }
 
-    private void boom(ServerLevel sl, ServerPlayer own, Entity direct) {
+    private void boom(ServerLevel sl, LivingEntity own, Entity direct) {
         double r = 3.5; float dmg = ammo().weapon.damage() * 0.7f;
         DamageSource src = sl.damageSources().source(Reg.SHIP_WEAPON, this, own);
         for (Entity e : sl.getEntities(this, getBoundingBox().inflate(r), x -> x != direct && x.isAlive())) {
@@ -147,7 +150,7 @@ public class ShipProjectile extends Entity {
             if (d < r) e.hurt(src, (float) (dmg * (1 - d / r)));
         }
         SubLevel sub = Ships.over(sl, position());
-        if (sub != null) ShipDurability.blast(sl, sub, position(), 2.6, dmg * 3, 14);
+        if (sub != null) { Diplomacy.wrong(sl, Fleet.of(sub), source()); ShipDurability.blast(sl, sub, position(), 2.6, dmg * 3, 14, cause()); }
         else if (!Ocean.of(sl).isSeaColumn(sl, getX(), getZ())) sl.explode(this, src, null, position(), 2f, false, Level.ExplosionInteraction.TNT);
         sl.sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 4, 0.8, 0.8, 0.8, 0);
         sl.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 2.5f, 1.1f);

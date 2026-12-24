@@ -43,7 +43,7 @@ public final class Baked {
                 else if (t == Volume.WILD) o = y < sea ? FLUID : AIR;
                 else if (w == 0) o = t == Volume.BUILT ? ROOM : y < sea || !sky ? DRY : AIR;
                 else if (p == v.fluid && t != Volume.BUILT) o = FLUID;
-                else if (t == Volume.BUILT || p.use == 'B' || p.kind == 2) o = BUILT + w;
+                else if (t == Volume.BUILT || p.use == 'B' || p.kind == 2 || p == Mat.LAVA) o = BUILT + w;
                 else if ((p.use == 'C' || v.own || shore[c] && p == Mat.SAND) && d > 0 && d <= SKIN) o = PLACE + w;
                 else o = cave || d == 0 ? ROCK : GUARDED;
                 code[y] = o; if (hard(m[i], tag[i])) sky = false;
@@ -97,7 +97,7 @@ public final class Baked {
     /** Rock no cave may open. */
     public boolean guarded(int c, int y) { if (y < 0 || y >= ny) return false; int k = code(c, y); return k == GUARDED || k >= PLACE || k == ROCK && boxes.length > 0 && boxed(c % nx - nx / 2. + .5, y - sea, c / nx - nz / 2. + .5); }
     public Anchor first(String kind) { for (Anchor a : anchors) if (a.kind().equals(kind)) return a; return null; }
-    public int weight() { return 2 * (runs.length + segs.length) + 9 * flags.length + 1000; }
+    public int weight() { return 2 * (runs.length + segs.length) + 9 * flags.length + 64 * blocks.size() + 1000; }
 
     // ---------------------------------------------------------------- on disk
     public void write(DataOutput o) throws IOException {

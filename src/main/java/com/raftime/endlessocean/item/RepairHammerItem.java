@@ -1,7 +1,6 @@
 package com.raftime.endlessocean.item;
 
 import com.raftime.endlessocean.Reg;
-import com.raftime.endlessocean.session.AdventureData;
 import com.raftime.endlessocean.ship.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -41,7 +40,7 @@ public class RepairHammerItem extends Item {
         BlockState st = level.getBlockState(pos);
         float max = ShipDurability.maxHp(st);
         if (Float.isInfinite(max)) { p.displayClientMessage(Component.translatable("endlessocean.hammer.core"), true); return; }
-        float hp = ShipDurability.hp(AdventureData.get(p.server), pos, st);
+        float hp = ShipDurability.hp(p.serverLevel(), pos);
         // the readout would otherwise cover the reason why nothing is being repaired
         if (hp < max && p.isUsingItem() && p.getUseItem() == s && !p.hasInfiniteMaterials() && supply(p, st) < 0) { p.displayClientMessage(Component.translatable("endlessocean.hammer.no_material"), true); return; }
         p.displayClientMessage(st.getBlock().getName().append(": " + Math.round(hp) + " / " + Math.round(max) + " HP").withStyle(hp >= max ? ChatFormatting.GREEN : hp > max / 2 ? ChatFormatting.YELLOW : ChatFormatting.RED), true);
@@ -58,7 +57,7 @@ public class RepairHammerItem extends Item {
     /** One hammer blow. Costs one matching item per blow and restores a quarter of the block, at least 25 HP. */
     public static boolean strike(ServerLevel level, ServerPlayer p, BlockPos pos, ItemStack hammer) {
         BlockState st = level.getBlockState(pos);
-        if (Ships.containing(level, pos) == null || AdventureData.get(p.server).damage.getOrDefault(pos.asLong(), 0f) <= 0) return false;
+        Vessel v = Fleet.at(level, pos); if (v == null || v.worn(pos) <= 0) return false;
         if (!p.hasInfiniteMaterials()) {
             int slot = supply(p, st);
             if (slot < 0) { p.displayClientMessage(Component.translatable("endlessocean.hammer.no_material"), true); return false; }
@@ -79,7 +78,8 @@ public class RepairHammerItem extends Item {
         return -1;
     }
 
-    private static Predicate<ItemStack> material(BlockState s) {
+    /** What mends a block: planks for wood, iron for metal, stone for stone, or simply another of the same. */
+    public static Predicate<ItemStack> material(BlockState s) {
         Item self = s.getBlock().asItem();
         if (s.is(Reg.FOUNDATION.get()) || s.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE) && s.getBlock().asItem() instanceof BlockItem && !s.is(net.minecraft.tags.BlockTags.LOGS)) return i -> i.is(ItemTags.PLANKS) || !i.isEmpty() && i.is(self);
         if (s.getBlock() instanceof com.raftime.endlessocean.block.WeaponBlock || s.is(Reg.REINFORCED_FOUNDATION.get()) || s.is(Reg.ANCHOR_WINCH.get()) || s.getSoundType() == net.minecraft.world.level.block.SoundType.METAL)
