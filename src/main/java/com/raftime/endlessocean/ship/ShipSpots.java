@@ -1,6 +1,5 @@
 package com.raftime.endlessocean.ship;
 
-import com.raftime.endlessocean.session.AdventureData;
 import dev.ryanhcode.sable.mixinterface.player_freezing.PlayerFreezeExtension;
 import dev.ryanhcode.sable.network.packets.tcp.ClientboundFreezePlayerPacket;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -22,16 +21,14 @@ public final class ShipSpots {
     }
 
     /** Local feet position nearest the core. Falls back to the first gap above the core, which always exists. */
-    public static Vec3 safeLocal(ServerLevel l, AdventureData d, int skip) {
-        BlockPos c = d.corePos;
-        BlockPos best = null; double bd = 1e9; int seen = 0;
+    public static Vec3 safeLocal(ServerLevel l, BlockPos c) {
+        BlockPos best = null; double bd = 1e9;
         for (int r = 0; r <= 12 && (best == null || r <= 3); r++) for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
             if (Math.max(Math.abs(x), Math.abs(z)) != r) continue;
             for (int y = -4; y <= 8; y++) {
                 BlockPos p = c.offset(x, y, z);
                 if (!standable(l, p)) continue;
-                double s = x * x + z * z + Math.abs(y - 1) * 3 + (seen < skip ? 0 : 0);
-                if (skip > 0 && r <= 3) { skip--; if (best == null) { best = p; bd = s + 1000; } continue; }
+                double s = x * x + z * z + Math.abs(y - 1) * 3;
                 if (s < bd) { bd = s; best = p; }
             }
         }
@@ -46,7 +43,7 @@ public final class ShipSpots {
         // Sable puts a returning player back at their logout spot on their next tick, which may no longer have a floor
         ((PlayerFreezeExtension) p).sable$freezeTo(null, null);
         p.setDeltaMovement(Vec3.ZERO); p.fallDistance = 0;
-        p.teleportTo(p.server.overworld(), w.x, w.y + 0.08, w.z, p.getYRot(), p.getXRot());
+        p.teleportTo((ServerLevel) ship.getLevel(), w.x, w.y + 0.08, w.z, p.getYRot(), p.getXRot());
         p.resetFallDistance();
     }
 
@@ -56,14 +53,12 @@ public final class ShipSpots {
         p.connection.send(new ClientboundCustomPayloadPacket(new ClientboundFreezePlayerPacket(ship.getUniqueId(), new Vector3d(at.x, at.y, at.z))));
     }
 
-    public static boolean toShip(ServerPlayer p, boolean preferLast) {
-        ServerLevel l = p.server.overworld();
-        AdventureData d = AdventureData.get(p.server);
-        SubLevel ship = Ships.byId(l, d.shipId);
-        if (ship == null) return false;
-        Vec3 last = d.lastLocal.get(p.getUUID());
+    /** Puts a player aboard, where they last stood if asked and still possible. False while the ship is not loaded or no longer afloat. */
+    public static boolean toShip(ServerPlayer p, ServerLevel l, Vessel v, boolean preferLast) {
+        SubLevel ship = v == null || v.sinking ? null : v.sub(l); if (ship == null) return false;
+        Vec3 last = v.lastLocal.get(p.getUUID());
         boolean ok = preferLast && last != null && standable(l, BlockPos.containing(last.x, last.y + 0.2, last.z));
-        put(p, ship, ok ? last : safeLocal(l, d, 0));
+        put(p, ship, ok ? last : safeLocal(l, v.heart(ship)));
         return true;
     }
 }

@@ -101,7 +101,7 @@ public final class Listener {
 
     // ------------------------------------------------------------ sea
 
-    private static boolean water(Level l, double x, double z) { return Ocean.get(true).isSeaColumn(l, x, z); }
+    private static boolean water(Level l, double x, double z) { return Ocean.client().isSeaColumn(l, x, z); }
     private static boolean known(Level l, double x, double z) { return l.hasChunk(Mth.floor(x) >> 4, Mth.floor(z) >> 4); }
     /** Ponds are no sea and single rocks are no coast: at least half of the neighbourhood has to agree. */
     private static boolean broad(Level l, double x, double z, boolean sea) {

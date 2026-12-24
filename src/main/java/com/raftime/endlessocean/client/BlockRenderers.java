@@ -12,9 +12,10 @@ import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.blockentity.*;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.*;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import net.minecraft.world.phys.*;
 import org.joml.Matrix4f;
 
@@ -36,23 +37,32 @@ public final class BlockRenderers {
         }
     }
 
+    /** Cloth and yards. Tall masts carry several sails one above the other, the lowest the widest, and set them one after another from the top. */
     public static class Sail implements BlockEntityRenderer<SailBlockEntity> {
         public Sail(BlockEntityRendererProvider.Context c) {}
-        @Override public AABB getRenderBoundingBox(SailBlockEntity be) { return new AABB(be.getBlockPos()).inflate(4, 0, 4).expandTowards(0, 6, 0); }
-        @Override public int getViewDistance() { return 192; }
+        /** Per sail: height of its yard, how far it drops, half its width at the head and at the foot. */
+        private static final float[][][] RIG = {{{4.72f, 3.73f, 2.07f, 2.35f}}, {{8.7f, 3.0f, 2.3f, 2.9f}, {5.6f, 4.1f, 3.1f, 3.5f}}, {{13.7f, 3.2f, 2.8f, 3.7f}, {10.3f, 4.1f, 4.0f, 4.9f}, {6.0f, 4.4f, 5.1f, 5.6f}}, {{19.7f, 3.3f, 3.2f, 4.3f}, {16.2f, 4.0f, 4.7f, 5.9f}, {12.0f, 4.8f, 6.3f, 7.4f}, {7.0f, 5.2f, 7.7f, 8.4f}}};
+        @Override public AABB getRenderBoundingBox(SailBlockEntity be) { SailBlock.Size z = be.size(); float[][] r = RIG[z.ordinal()]; float w = r[r.length - 1][3] + 1.5f; return new AABB(be.getBlockPos()).inflate(w, 0, w).expandTowards(0, z.height + 1, 0); }
+        @Override public int getViewDistance() { return 256; }
         @Override public void render(SailBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {
-            float open = Mth.lerp(pt, be.shownOld, Math.max(0, be.shown)); open = open * open * (3 - 2 * open);
+            SailBlock.Size z = be.size(); float set = Mth.lerp(pt, be.shownOld, Math.max(0, be.shown)); float[][] rig = RIG[z.ordinal()]; boolean small = z == SailBlock.Size.SMALL;
             light = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos().above(3));
             ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(SailBlock.FACING)); ps.translate(0.5, 0, 0.5);
-            VertexConsumer v = b.getBuffer(RenderType.entityCutoutNoCull(Parts.tex("sail"))); Matrix4f m = ps.last().pose();
-            float time = (be.getLevel().getGameTime() % 24000 + pt) / 20f, top = 4.72f, drop = 0.28f + 3.45f * open, half = 2.35f; int nx = 10, ny = 8;
-            float wind = 0.35f + 0.55f * open + (float) Ocean.get(true).state.storm * 0.35f;
-            for (int x = 0; x < nx; x++) for (int y = 0; y < ny; y++) for (int k = 0; k < 4; k++) {
-                float u = (x + (k == 1 || k == 2 ? 1 : 0)) / (float) nx, w = (y + (k >= 2 ? 1 : 0)) / (float) ny;
-                float belly = (float) (Math.sin(u * Math.PI) * Math.sin(Math.min(1, w * 1.08) * Math.PI)) * wind * open + Mth.sin(time * 4 + u * 5 + w * 7) * 0.035f * open + (1 - open) * 0.16f * Mth.sin(w * Mth.PI);
-                v.addVertex(m, (u * 2 - 1) * half * (0.88f + 0.12f * w), top - drop * w, 0.24f + belly).setColor(-1).setUv(u, w * (0.15f + 0.85f * open)).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(ps.last(), 0, 0.3f, 1);
+            float time = (be.getLevel().getGameTime() % 24000 + pt) / 20f, storm = (float) Ocean.client().state.storm, mast = small ? 0.24f : 0.16f + 0.0625f * (z.ordinal() + 3);
+            for (int k = 0; k < rig.length; k++) {
+                float[] q = rig[k]; float open = Mth.clamp(set * (1 + 0.35f * (rig.length - 1)) - 0.35f * k, 0, 1); open = open * open * (3 - 2 * open);
+                if (!small) { ps.pushPose(); ps.translate(0, q[0], mast - 0.02); ps.scale(q[2] * 2 + 0.7f, 1, 1); ps.translate(-0.5, -0.5, -0.5); Parts.draw("sail_yard", ps, b, light, ov); ps.popPose(); }
+                cloth(ps, b.getBuffer(RenderType.entityCutoutNoCull(Parts.tex(k == rig.length - 1 ? "sail" : "sail_plain"))), light, q, open, mast, time + k * 0.7f, 0.35f + 0.55f * open + storm * 0.35f);
             }
             ps.popPose();
+        }
+        private static void cloth(PoseStack ps, VertexConsumer v, int light, float[] q, float open, float mast, float time, float wind) {
+            Matrix4f m = ps.last().pose(); float top = q[0], drop = 0.28f + (q[1] - 0.28f) * open, big = q[3] / 2.35f; int nx = 10, ny = 8;
+            for (int x = 0; x < nx; x++) for (int y = 0; y < ny; y++) for (int k = 0; k < 4; k++) {
+                float u = (x + (k == 1 || k == 2 ? 1 : 0)) / (float) nx, w = (y + (k >= 2 ? 1 : 0)) / (float) ny;
+                float belly = (float) (Math.sin(u * Math.PI) * Math.sin(Math.min(1, w * 1.08) * Math.PI)) * wind * open * Math.min(2.2f, big) + Mth.sin(time * 4 / Math.max(1, big * 0.7f) + u * 5 + w * 7) * 0.035f * big * open + (1 - open) * 0.16f * Mth.sin(w * Mth.PI);
+                v.addVertex(m, (u * 2 - 1) * Mth.lerp(w, q[2], q[3]), top - drop * w, mast + belly).setColor(-1).setUv(u, w * (0.15f + 0.85f * open)).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(ps.last(), 0, 0.3f, 1);
+            }
         }
     }
 
@@ -60,12 +70,12 @@ public final class BlockRenderers {
         public Wheel(BlockEntityRendererProvider.Context c) {}
         @Override public void render(PartBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {
             ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(ShipWheelBlock.FACING));
-            ps.translate(0.5, 1.06, 0.2); ps.mulPose(Axis.ZP.rotationDegrees(CrewPoses.wheelTurn(pt))); ps.translate(-0.5, -0.5, -0.5);
+            ps.translate(0.5, 1.06, 0.2); ps.mulPose(Axis.ZP.rotationDegrees(CrewPoses.wheelTurn(be.getBlockPos(), pt))); ps.translate(-0.5, -0.5, -0.5);
             Parts.draw("wheel_rim", ps, b, light, ov); ps.popPose();
             var mc = net.minecraft.client.Minecraft.getInstance();
             if (mc.player == null || mc.getCameraEntity() != mc.player || !mc.options.getCameraType().isFirstPerson() || !be.getBlockPos().equals(CrewPoses.wheel(mc.player)) || mc.player.isInvisible() || !CrewPoses.inReach(mc.player, be.getBlockPos()) || !CrewPoses.looksAtWheel(mc.player, be.getBlockPos())) return;
             ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(ShipWheelBlock.FACING)); ps.translate(0.5, 0, 0.5 - CrewPoses.STAND);
-            float turn = CrewPoses.wheelTurn(pt);
+            float turn = CrewPoses.wheelTurn(be.getBlockPos(), pt);
             for (int s = -1; s <= 1; s += 2) Parts.arm(mc.player, s, CrewPoses.grip(s, turn, pt), ps, b, light);
             ps.popPose();
         }
@@ -77,7 +87,7 @@ public final class BlockRenderers {
         @Override public void render(RudderBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {
             ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(RudderBlock.FACING));
             // the hinge is at the hull side, z = 14/16
-            ps.translate(0.5, 0, 0.875); ps.mulPose(Axis.YP.rotationDegrees(-Mth.lerp(pt, ClientState.rudderOld, ClientState.rudder) * EOConfig.RUDDER_MAX.get().floatValue())); ps.translate(-0.5, 0, -0.875);
+            ps.translate(0.5, 0, 0.875); ps.mulPose(Axis.YP.rotationDegrees(-CrewPoses.wheelTurn(be.getBlockPos(), pt) / 230 * EOConfig.RUDDER_MAX.get().floatValue())); ps.translate(-0.5, 0, -0.875);
             Parts.draw("rudder_blade", ps, b, light, ov); ps.popPose();
         }
         @Override public AABB getRenderBoundingBox(RudderBlockEntity be) { return new AABB(be.getBlockPos()).inflate(1.5); }
@@ -85,19 +95,26 @@ public final class BlockRenderers {
 
     public static class Winch implements BlockEntityRenderer<AnchorWinchBlockEntity> {
         public Winch(BlockEntityRendererProvider.Context c) {}
-        @Override public AABB getRenderBoundingBox(AnchorWinchBlockEntity be) { return new AABB(be.getBlockPos()).inflate(3, 48, 3); }
+        @Override public AABB getRenderBoundingBox(AnchorWinchBlockEntity be) { return new AABB(be.getBlockPos()).inflate(24, 72, 24); }
         @Override public void render(AnchorWinchBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {
-            float a = Mth.lerp(pt, ClientState.anchorOld, ClientState.anchor);
-            var level = be.getLevel(); Vec3 w = Ships.worldCenter(level, be.getBlockPos());
-            // visible chain length follows the real seabed, while deployment time never does
-            double depth = 2; BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-            if (a > 0.01) for (int y = Math.min(63, Mth.floor(w.y)); y > w.y - 46; y--) { p.set(Mth.floor(w.x), y, Mth.floor(w.z)); if (!level.getBlockState(p).isAir() && !level.getBlockState(p).getFluidState().is(FluidTags.WATER)) break; depth = w.y - y; }
-            ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(AnchorWinchBlock.FACING));
-            ps.pushPose(); ps.translate(0.5, 0.5, 0.45); ps.mulPose(Axis.XP.rotationDegrees(a * (float) depth * 160)); ps.translate(-0.5, -0.5, -0.45); Parts.draw("anchor_drum", ps, b, light, ov); ps.popPose();
-            double drop = a * (depth + 0.3);
-            Parts.rope(ps, b, new Vec3(0.5, 0.8, 0.5), new Vec3(0.5, 0.85, 1.22), 0, 0.16f, light, Parts.tex("chain")); Parts.rope(ps, b, new Vec3(0.5, 0.85, 1.22), new Vec3(0.5, 0.35 - drop, 1.22), 0, 0.16f, light, Parts.tex("chain"));
-            ps.translate(0, -0.65 - drop, 0.72); Parts.draw("anchor_iron", ps, b, light, ov); ps.popPose();
+            ClientState.Seen seen = ClientState.at(be.getBlockPos()); float a = seen == null ? 0 : Mth.lerp(pt, seen.anchorOld, seen.anchor);
+            Level level = be.getLevel(); Direction f = be.getBlockState().getValue(AnchorWinchBlock.FACING); ps.pushPose(); Parts.face(ps, f);
+            ps.pushPose(); ps.translate(0.5, 0.5, 0.45); ps.mulPose(Axis.XP.rotationDegrees(a * 900)); ps.translate(-0.5, -0.5, -0.45); Parts.draw("anchor_drum", ps, b, light, ov); ps.popPose();
+            Vec3 lip = new Vec3(0.5, 0.85, 1.22); Parts.rope(ps, b, new Vec3(0.5, 0.8, 0.5), lip, 0, 0.16f, light, Parts.tex("chain"));
+            ClientSubLevel s = seen == null || a < 0.01 ? null : seen.sub();
+            if (s == null) { Parts.rope(ps, b, lip, new Vec3(0.5, 0.35, 1.22), 0, 0.16f, light, Parts.tex("chain")); ps.translate(0, -0.65, 0.72); Parts.draw("anchor_iron", ps, b, light, ov); ps.popPose(); return; }
+            // the iron flies out to where the server says it lies, sinks to the real seabed there, and the chain follows it
+            var pose = s.renderPose(pt); BlockPos p = be.getBlockPos(); Vec3 w = Ships.toWorld(pose, p.getCenter());
+            double floor = Ocean.rest(level) - 2; BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos(); int ix = Mth.floor(seen.is.ironX()), iz = Mth.floor(seen.is.ironZ());
+            for (int y = Mth.floor(Math.min(w.y, Ocean.rest(level))); y > level.getMinBuildHeight() && y > w.y - 70 && !level.getBlockState(q.set(ix, y, iz)).blocksMotion(); y--) floor = y;
+            boolean down = seen.is.down(); double out = down ? Math.min(1, a * 2.2) : a, sink = down ? Mth.clamp((a - 0.35) / 0.65, 0, 1) : a;
+            Vec3 at = new Vec3(Mth.lerp(out, w.x, seen.is.ironX()), Mth.lerp(sink * sink, w.y + Math.sin(out * Math.PI) * (down ? 1.5 : 0), floor + 0.3), Mth.lerp(out, w.z, seen.is.ironZ()));
+            Vec3 h = turnBack(Ships.toLocal(pose, at).subtract(p.getX(), p.getY(), p.getZ()), f);
+            Parts.rope(ps, b, lip, h.add(0, 0.9, 0), seen.is.holding() ? 0.2 : h.distanceTo(lip) * 0.12, 0.16f, light, Parts.tex("chain"));
+            ps.translate(h.x - 0.5, h.y, h.z - 0.5); Parts.draw("anchor_iron", ps, b, light, ov); ps.popPose();
         }
+        /** Undoes what Parts.face does, for a point given in the block's own unturned space. */
+        private static Vec3 turnBack(Vec3 v, Direction f) { double a = Math.toRadians(f.toYRot()), x = v.x - 0.5, z = v.z - 0.5; return new Vec3(x * Math.cos(a) + z * Math.sin(a) + 0.5, v.y, -x * Math.sin(a) + z * Math.cos(a) + 0.5); }
     }
 
     public static class Weapon implements BlockEntityRenderer<WeaponBlockEntity> {

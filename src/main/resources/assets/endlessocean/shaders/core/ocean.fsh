@@ -1,10 +1,10 @@
 #version 150
 in vec3 vPos; in vec3 vView; in vec3 vNormal; in float vHeight; in float vDamp; in vec2 vLocal;
-uniform sampler2D SceneColor, SceneDepth, Hull;
-uniform mat4 ModelViewMat, ProjMat, ShipInv;
+uniform sampler2D SceneColor, SceneDepth, Hull0, Hull1, Hull2, Hull3;
+uniform mat4 ModelViewMat, ProjMat, ShipInv0, ShipInv1, ShipInv2, ShipInv3;
 uniform vec2 ScreenSize, OriginMod, Options;
-uniform vec4 HullMap, Wake, SunDir, FogColor;
-uniform float HullY, WakeSpeed, Storm, Seconds, FogStart, FogEnd;
+uniform vec4 HullMap0, HullMap1, HullMap2, HullMap3, Wake0, Wake1, Wake2, Wake3, SunDir, FogColor;
+uniform float WakeSpeed0, WakeSpeed1, WakeSpeed2, WakeSpeed3, Storm, Seconds, FogStart, FogEnd;
 uniform vec3 Sky, Horizon;
 out vec4 fragColor;
 
@@ -15,17 +15,27 @@ float fbm(vec2 p) { return noise(p) * 0.55 + noise(p * 2.1 + 7.3) * 0.3 + noise(
 float depthAt(vec2 uv) { float z = texture(SceneDepth, uv).r * 2.0 - 1.0; return ProjMat[3][2] / (z + ProjMat[2][2]); }
 vec3 skyAt(vec3 d) { float k = pow(clamp(1.0 - d.y, 0.0, 1.0), 3.0); return mix(Sky, Horizon, k); }
 
+// keep the sea out of a hull: compare this point with the spill level of the ship column it falls in
+bool inside(vec4 map, mat4 inv, sampler2D hull) {
+    if (map.z <= 0.0) return false;
+    vec3 l = (inv * vec4(vPos, 1.0)).xyz;
+    vec2 c = (floor(l.xz) - map.xy + 0.5) / map.zw;
+    if (c.x <= 0.0 || c.y <= 0.0 || c.x >= 1.0 || c.y >= 1.0) return false;
+    vec4 t = texture(hull, c) * 255.0;
+    float y = l.y + 64.0;
+    return t.r > 0.5 && y > t.r - 1.0 && (y < t.g - 0.02 || y < t.b - 1.0);
+}
+float trail(vec4 at, float speed, float f2) {
+    if (speed <= 0.5) return 0.0;
+    vec2 q = vLocal - at.xy; float back = -dot(q, at.zw), across = abs(dot(q, vec2(-at.w, at.z)));
+    float width = 1.4 + back * 0.22, life = 6.0 + speed * 4.5;
+    if (back <= 0.0 || back >= life) return 0.0;
+    float arm = smoothstep(1.3, 0.0, abs(across - width)), core = smoothstep(width, 0.0, across) * 0.5;
+    return (arm + core) * (1.0 - back / life) * smoothstep(0.3, 0.62, f2) * clamp(speed / 2.4, 0.0, 1.0);
+}
+
 void main() {
-    // keep the sea out of the hull: compare this point with the spill level of the ship column it falls in
-    if (HullMap.z > 0.0) {
-        vec3 l = (ShipInv * vec4(vPos, 1.0)).xyz;
-        vec2 c = (floor(l.xz) - HullMap.xy + 0.5) / HullMap.zw;
-        if (c.x > 0.0 && c.y > 0.0 && c.x < 1.0 && c.y < 1.0) {
-            vec4 t = texture(Hull, c) * 255.0;
-            float y = l.y - HullY + 64.0;
-            if (t.r > 0.5 && y > t.r - 1.0 && (y < t.g - 0.02 || y < t.b - 1.0)) discard;
-        }
-    }
+    if (inside(HullMap0, ShipInv0, Hull0) || inside(HullMap1, ShipInv1, Hull1) || inside(HullMap2, ShipInv2, Hull2) || inside(HullMap3, ShipInv3, Hull3)) discard;
     vec2 w = vLocal + OriginMod;
     float dist = length(vPos);
     float ripple = 1.0 / (1.0 + dist * 0.03);
@@ -81,12 +91,7 @@ void main() {
     float f1 = fbm(w * 0.55 + vec2(Seconds * 0.12, 0.0)), f2 = fbm(w * 1.9 - vec2(0.0, Seconds * 0.2));
     float crest = smoothstep(0.35, 1.0, vHeight * (0.22 + 0.25 * (1.0 - Storm)) + (1.0 - vNormal.y) * 2.2) * smoothstep(0.42 - 0.12 * Storm, 0.7 - 0.1 * Storm, f1);
     float touch = (1.0 - smoothstep(0.0, 0.75, thick)) * smoothstep(0.25, 0.6, f2);
-    float wake = 0.0;
-    if (WakeSpeed > 0.5) {
-        vec2 q = vLocal - Wake.xy; float back = -dot(q, Wake.zw), across = abs(dot(q, vec2(-Wake.w, Wake.z)));
-        float width = 1.4 + back * 0.22, life = 6.0 + WakeSpeed * 4.5;
-        if (back > 0.0 && back < life) { float arm = smoothstep(1.3, 0.0, abs(across - width)), core = smoothstep(width, 0.0, across) * 0.5; wake = (arm + core) * (1.0 - back / life) * smoothstep(0.3, 0.62, f2) * clamp(WakeSpeed / 2.4, 0.0, 1.0); }
-    }
+    float wake = trail(Wake0, WakeSpeed0, f2) + trail(Wake1, WakeSpeed1, f2) + trail(Wake2, WakeSpeed2, f2) + trail(Wake3, WakeSpeed3, f2);
     float foam = clamp(crest * (0.5 + 0.6 * Storm) + touch * 0.8 + wake, 0.0, 1.0);
     col = mix(col, vec3(0.93, 0.97, 1.0) * (0.18 + 0.82 * day), foam * 0.88);
 

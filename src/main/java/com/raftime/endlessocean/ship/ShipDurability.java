@@ -2,7 +2,6 @@ package com.raftime.endlessocean.ship;
 
 import com.raftime.endlessocean.EOConfig;
 import com.raftime.endlessocean.Reg;
-import com.raftime.endlessocean.session.AdventureData;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -37,30 +36,35 @@ public final class ShipDurability {
         return 25;
     }
 
-    public static float hp(AdventureData d, BlockPos pos, BlockState s) { return maxHp(s) - d.damage.getOrDefault(pos.asLong(), 0f); }
+    /** Where a blow comes from. Only other players may harm a ship that has nobody aboard. */
+    public enum Cause { PLAYER, CREATURE, WEATHER, IMPACT }
+    public static boolean mayHarm(Vessel v, Cause c) { return v == null || c == Cause.PLAYER || !v.crew.isEmpty() || v.kind == Vessel.Kind.GHOST && c != Cause.WEATHER; }
+
+    public static float hp(ServerLevel level, BlockPos pos) { Vessel v = Fleet.at(level, pos); return maxHp(level.getBlockState(pos)) - (v == null ? 0 : v.worn(pos)); }
 
     /** Applies damage at a block inside a vessel. Returns true when the block broke. */
-    public static boolean damage(ServerLevel level, BlockPos pos, float amount) {
+    public static boolean damage(ServerLevel level, BlockPos pos, float amount, Cause cause) {
         BlockState s = level.getBlockState(pos);
-        if (s.isAir() || amount <= 0 || Float.isInfinite(maxHp(s)) || Ships.containing(level, pos) == null) return false;
-        AdventureData d = AdventureData.get(level.getServer());
-        float total = d.damage.getOrDefault(pos.asLong(), 0f) + amount;
-        d.setDirty();
+        if (s.isAir() || amount <= 0 || Float.isInfinite(maxHp(s))) return false;
+        Vessel v = Fleet.at(level, pos); if (v == null || v.sinking || !mayHarm(v, cause)) return false;
+        float total = v.worn(pos) + amount;
+        Fleet.of(level).setDirty();
         if (total >= maxHp(s)) {
-            d.damage.remove(pos.asLong());
+            v.damage.remove(pos.asLong());
             crack(level, pos, -1);
+            if (s.blocksMotion()) v.lost += Motion.BLOCK;
             level.destroyBlock(pos, true);
             return true;
         }
-        d.damage.put(pos.asLong(), total);
+        v.damage.put(pos.asLong(), total);
         crack(level, pos, stage(total, maxHp(s)));
         return false;
     }
 
     /** Area damage around a world point, limited to a number of blocks so one hit can never erase a ship. */
-    public static int blast(ServerLevel level, SubLevel sub, Vec3 world, double radius, float centre, int limit) { return blast(level, sub, world, radius, centre, limit, s -> false); }
+    public static int blast(ServerLevel level, SubLevel sub, Vec3 world, double radius, float centre, int limit, Cause cause) { return blast(level, sub, world, radius, centre, limit, cause, s -> false); }
     /** The same, passing over blocks that this kind of blow does not harm. */
-    public static int blast(ServerLevel level, SubLevel sub, Vec3 world, double radius, float centre, int limit, java.util.function.Predicate<BlockState> spare) {
+    public static int blast(ServerLevel level, SubLevel sub, Vec3 world, double radius, float centre, int limit, Cause cause, java.util.function.Predicate<BlockState> spare) {
         Vec3 l = Ships.toLocal(sub.logicalPose(), world);
         java.util.List<BlockPos> hits = new java.util.ArrayList<>();
         int r = (int) Math.ceil(radius);
@@ -70,14 +74,20 @@ public final class ShipDurability {
         int broken = 0;
         for (int i = 0; i < Math.min(limit, hits.size()); i++) {
             double k = 1 - hits.get(i).getCenter().distanceTo(l) / (radius + 0.5);
-            if (damage(level, hits.get(i), (float) (centre * Math.max(0.15, k)))) broken++;
+            if (damage(level, hits.get(i), (float) (centre * Math.max(0.15, k)), cause)) broken++;
         }
         return broken;
     }
 
-    static void collision(ServerLevel level, SubLevel ship, Vec3 dir, double speed) {
+    /** A hull ran into something. The blow is momentum: what a galleon hardly feels stoves a raft in. */
+    static void collision(ServerLevel level, Vessel v, SubLevel ship, Vec3 dir, double speed, double blow) {
         Vec3 at = Ships.toWorld(ship.logicalPose(), leading(ship, Ships.dirToLocal(ship.logicalPose(), dir)));
-        blast(level, ship, at, 2.2, (float) (12 + (speed - EOConfig.IMPACT_SPEED.get()) * 20), 10);
+        Vessel other = null; var b = ship.boundingBox();
+        for (Vessel o : Fleet.of(level).near(level, v.at, 160)) { SubLevel s = o == v ? null : o.sub(level); if (s == null) continue; var c = s.boundingBox(); if (c.minX() < b.maxX() + 1 && c.maxX() > b.minX() - 1 && c.minZ() < b.maxZ() + 1 && c.maxZ() > b.minZ() - 1) { other = o; break; } }
+        Cause cause = other != null && other.kind == Vessel.Kind.CREWED && !other.crew.isEmpty() ? Cause.PLAYER : other != null && other.kind == Vessel.Kind.GHOST ? Cause.CREATURE : Cause.IMPACT;
+        if (cause == Cause.PLAYER) Diplomacy.wrong(level, v, other);
+        double radius = Math.min(4.5, 2 + Math.sqrt(blow) / 25);
+        blast(level, ship, at, radius, (float) ((8 + 6 * Math.sqrt(blow)) * EOConfig.RAM_DAMAGE.get()), (int) Math.min(40, 5 + blow / 60), cause);
         level.playSound(null, at.x, at.y, at.z, Reg.SOUND_CRASH.get(), SoundSource.BLOCKS, 2f, 0.9f);
     }
 
@@ -95,13 +105,12 @@ public final class ShipDurability {
     }
 
     public static boolean repair(ServerLevel level, BlockPos pos, float amount) {
-        AdventureData d = AdventureData.get(level.getServer());
-        float cur = d.damage.getOrDefault(pos.asLong(), 0f);
+        Vessel v = Fleet.at(level, pos); float cur = v == null ? 0 : v.worn(pos);
         if (cur <= 0) return false;
         cur -= amount;
-        if (cur <= 0) { d.damage.remove(pos.asLong()); crack(level, pos, -1); }
-        else { d.damage.put(pos.asLong(), cur); crack(level, pos, stage(cur, maxHp(level.getBlockState(pos)))); }
-        d.setDirty();
+        if (cur <= 0) { v.damage.remove(pos.asLong()); crack(level, pos, -1); }
+        else { v.damage.put(pos.asLong(), cur); crack(level, pos, stage(cur, maxHp(level.getBlockState(pos)))); }
+        Fleet.of(level).setDirty();
         return true;
     }
 
@@ -115,13 +124,12 @@ public final class ShipDurability {
     }
 
     /** Clients drop crack overlays after 20 seconds, so they are refreshed for as long as the damage remains. */
-    public static void refresh(ServerLevel level) {
-        AdventureData d = AdventureData.get(level.getServer());
-        for (long k : d.damage.keySet().toLongArray()) {
+    static void refresh(ServerLevel level, Vessel v) {
+        for (long k : v.damage.keySet().toLongArray()) {
             BlockPos pos = BlockPos.of(k);
             if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) continue;
             BlockState s = level.getBlockState(pos);
-            if (s.isAir()) d.damage.remove(k); else crack(level, pos, stage(d.damage.get(k), maxHp(s)));
+            if (s.isAir()) v.damage.remove(k); else crack(level, pos, stage(v.damage.get(k), maxHp(s)));
         }
     }
 }
