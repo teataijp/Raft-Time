@@ -81,7 +81,10 @@ public final class Fleet extends SavedData {
     }
     /** Milliseconds per tick that ships cost by themselves, averaged over a few seconds. Sable's own share is not in it. */
     public static double cost; private static long sum; private static int ticks;
-    static void spent(long nanos) { sum += nanos; }
+    static void spent(long nanos) { sum += nanos; since += nanos; }
+    private static long since;
+    /** Milliseconds since the last call, for measurements. */
+    public static double spentSoFar() { double ms = since / 1e6; since = 0; return ms; }
     public static void tally() { if (++ticks >= 40) { cost = sum / 1e6 / ticks; sum = 0; ticks = 0; } }
     private static UUID idOf(SubLevel s) { return s == null ? null : s.getUniqueId(); }
 
