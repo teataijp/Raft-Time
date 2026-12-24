@@ -28,13 +28,16 @@ public final class OceanRenderer {
     private OceanRenderer() {}
     public static ShaderInstance shader;
     private static VertexBuffer mesh; private static RenderTarget copy;
-    private static DynamicTexture shore, hull; private static final int SHORE = 96;
-    private static int shoreX = Integer.MIN_VALUE, shoreZ; private static long shoreAt; private static HullProfile hullOf; private static float hullBase;
+    private static DynamicTexture shore; private static final int HULLS = 4; private static final int SHORE = 96;
+    private static int shoreX = Integer.MIN_VALUE, shoreZ; private static long shoreAt; 
+    /** A ship's shape as a picture for the shader, kept while the ship is in sight and unchanged. */
+    private record Mask(HullProfile of, float base, DynamicTexture picture) {}
+    private static final java.util.Map<java.util.UUID, Mask> MASKS = new java.util.HashMap<>(); private static DynamicTexture none;
     private static volatile boolean enabled = true;
 
     /** Called from chunk building threads. */
     public static boolean replaces(int x, int y, int z, FluidState f) {
-        return y == WaveModel.WATER_BLOCK_Y && enabled && Ocean.get(true).active && Math.abs(x) < 15_000_000 && Math.abs(z) < 15_000_000 && f.is(FluidTags.WATER);
+        return y == WaveModel.WATER_BLOCK_Y && enabled && Ocean.client().active && Math.abs(x) < 15_000_000 && Math.abs(z) < 15_000_000 && f.is(FluidTags.WATER);
     }
 
     public static void refreshEnabled() { boolean e = EOConfig.WAVES.get(); if (e != enabled) { enabled = e; if (Minecraft.getInstance().level != null) Minecraft.getInstance().levelRenderer.allChanged(); } }
@@ -51,7 +54,7 @@ public final class OceanRenderer {
 
     public static void render(RenderLevelStageEvent e) {
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS) return;
-        Minecraft mc = Minecraft.getInstance(); ClientLevel l = mc.level; Ocean o = Ocean.get(true);
+        Minecraft mc = Minecraft.getInstance(); ClientLevel l = mc.level; Ocean o = Ocean.client();
         if (l == null || shader == null || !enabled || !o.appliesTo(l)) return;
         Vec3 cam = e.getCamera().getPosition();
         if (cam.y > 700) return;
@@ -82,9 +85,8 @@ public final class OceanRenderer {
         Vec3 sky = l.getSkyColor(cam, pt); float[] fog = RenderSystem.getShaderFogColor();
         set("Sky", (float) sky.x, (float) sky.y, (float) sky.z); set("Horizon", fog[0], fog[1], fog[2]);
         set("Storm", (float) s.storm); set("Seconds", (float) (t % 3600)); set("Options", EOConfig.REFLECTIONS.get() ? 1 : 0, 0);
-        ship(pt, cam, ox, oz);
+        ships(pt, cam, ox, oz); set("Boost", (float) o.boost());
         shader.setSampler("SceneColor", copy.getColorTextureId()); shader.setSampler("SceneDepth", copy.getDepthTextureId()); shader.setSampler("Shore", shore);
-        if (hull != null) shader.setSampler("Hull", hull);
 
         RenderSystem.enableDepthTest(); RenderSystem.depthMask(true); RenderSystem.disableBlend(); RenderSystem.disableCull();
         // fog is restored by the caller for whatever is drawn next
@@ -92,32 +94,36 @@ public final class OceanRenderer {
         RenderSystem.enableCull();
     }
 
-    private static void ship(float pt, Vec3 cam, double ox, double oz) {
-        ClientSubLevel sub = ClientState.clientShip();
-        if (sub == null) { set("HullMap", 0, 0, 0, 0); set("WakeSpeed", 0); return; }
-        HullProfile h = Ships.profile(sub);
-        if (h.sizeX == 0) { set("HullMap", 0, 0, 0, 0); set("WakeSpeed", 0); return; }
-        if (h != hullOf) {
-            hullOf = h; hullBase = ClientState.core.getY();
-            if (hull != null) hull.close();
-            NativeImage img = new NativeImage(h.sizeX, h.sizeZ, true);
+    /** The nearest ships get their hulls cut out of the sea and a wake; those beyond the fourth are far enough off not to miss it. */
+    private static void ships(float pt, Vec3 cam, double ox, double oz) {
+        java.util.List<ClientState.Seen> all = new java.util.ArrayList<>(); for (ClientState.Seen q : ClientState.FLEET.values()) if (q.sub() != null && Ships.profile(q.sub()).sizeX > 0) all.add(q);
+        all.sort(java.util.Comparator.comparingDouble(q -> { var p = q.sub().logicalPose().position(); return Mth.square(p.x - cam.x) + Mth.square(p.z - cam.z); }));
+        if (none == null) none = new DynamicTexture(new NativeImage(1, 1, true));
+        for (int n = 0; n < HULLS; n++) { if (n < all.size()) ship(n, all.get(n), pt, cam, ox, oz); else { set("HullMap" + n, 0, 0, 0, 0); set("Wake" + n, 0, 0, 0, 0); set("WakeSpeed" + n, 0); shader.setSampler("Hull" + n, none); } }
+        MASKS.entrySet().removeIf(e -> { if (ClientState.FLEET.containsKey(e.getKey())) return false; e.getValue().picture.close(); return true; });
+    }
+
+    private static void ship(int n, ClientState.Seen q, float pt, Vec3 cam, double ox, double oz) {
+        ClientSubLevel sub = q.sub(); HullProfile h = Ships.profile(sub); Mask k = MASKS.get(q.is.id());
+        if (k == null || k.of != h) {
+            if (k != null) k.picture.close();
+            float base = q.is.core().getY(); NativeImage img = new NativeImage(h.sizeX, h.sizeZ, true);
             for (int x = 0; x < h.sizeX; x++) for (int z = 0; z < h.sizeZ; z++) {
                 int i = x * h.sizeZ + z, r = 0, g = 0, b = 0;
-                if (h.bottom[i] != Float.MAX_VALUE) { r = code(h.bottom[i]) + 1; g = code(h.rim[i]); b = code(h.top[i]); }
+                if (h.bottom[i] != Float.MAX_VALUE) { r = code(h.bottom[i], base) + 1; g = code(h.rim[i], base); b = code(h.top[i], base); }
                 img.setPixelRGBA(x, z, 0xff000000 | b << 16 | g << 8 | r);
             }
-            hull = new DynamicTexture(img); hull.setFilter(false, false);
+            DynamicTexture t = new DynamicTexture(img); t.setFilter(false, false); k = new Mask(h, base, t); MASKS.put(q.is.id(), k);
         }
+        shader.setSampler("Hull" + n, k.picture);
         Pose3dc p = sub.renderPose(pt); Vector3dc rp = p.rotationPoint();
         // plot coordinates are tens of millions of blocks out, so everything is shifted next to the hull before floats are used
-        Matrix4d m = new Matrix4d().translate(p.position().x() - cam.x, p.position().y() - cam.y, p.position().z() - cam.z).rotate(new Quaterniond(p.orientation())).translate(-(rp.x() - h.minX), -(rp.y() - hullBase), -(rp.z() - h.minZ)).invert();
-        shader.safeGetUniform("ShipInv").set(new Matrix4f(m));
-        set("HullMap", 0, 0, h.sizeX, h.sizeZ); set("HullY", 0);
-        double yaw = ShipPhysics.heading(p, sub.getLevel().getBlockState(ClientState.core).hasProperty(com.raftime.endlessocean.block.RaftCoreBlock.FACING) ? sub.getLevel().getBlockState(ClientState.core).getValue(com.raftime.endlessocean.block.RaftCoreBlock.FACING) : net.minecraft.core.Direction.SOUTH);
-        Vec3 mid = Ships.toWorld(p, new Vec3(h.minX + h.sizeX / 2.0, ClientState.core.getY(), h.minZ + h.sizeZ / 2.0));
-        set("Wake", (float) (mid.x - ox), (float) (mid.z - oz), (float) Math.sin(yaw), (float) Math.cos(yaw)); set("WakeSpeed", Math.max(0, ClientState.speed));
+        Matrix4d m = new Matrix4d().translate(p.position().x() - cam.x, p.position().y() - cam.y, p.position().z() - cam.z).rotate(new Quaterniond(p.orientation())).translate(-(rp.x() - h.minX), -(rp.y() - k.base), -(rp.z() - h.minZ)).invert();
+        shader.safeGetUniform("ShipInv" + n).set(new Matrix4f(m)); set("HullMap" + n, 0, 0, h.sizeX, h.sizeZ);
+        double yaw = ShipPhysics.heading(p, q.facing()); Vec3 mid = Ships.toWorld(p, new Vec3(h.minX + h.sizeX / 2.0, k.base, h.minZ + h.sizeZ / 2.0));
+        set("Wake" + n, (float) (mid.x - ox), (float) (mid.z - oz), (float) Math.sin(yaw), (float) Math.cos(yaw)); set("WakeSpeed" + n, Math.max(0, q.speed));
     }
-    private static int code(float y) { return Mth.clamp(Math.round(y - hullBase + 64), 0, 254); }
+    private static int code(float y, float base) { return Mth.clamp(Math.round(y - base + 64), 0, 254); }
 
     private static void updateShore(ClientLevel l, Ocean o, double ox, double oz) {
         int cx = Mth.floor(ox / Ocean.CELL) - SHORE / 2, cz = Mth.floor(oz / Ocean.CELL) - SHORE / 2;
@@ -125,7 +131,7 @@ public final class OceanRenderer {
         if (Math.abs(cx - shoreX) < 8 && Math.abs(cz - shoreZ) < 8 && l.getGameTime() - shoreAt < 40 && l.getGameTime() >= shoreAt) return;
         shoreX = cx; shoreZ = cz; shoreAt = l.getGameTime();
         NativeImage img = shore.getPixels();
-        for (int x = 0; x < SHORE; x++) for (int z = 0; z < SHORE; z++) { int v = (int) (o.cell(l, cx + x, cz + z) * 255); img.setPixelRGBA(x, z, 0xff000000 | v << 16 | v << 8 | v); }
+        for (int x = 0; x < SHORE; x++) for (int z = 0; z < SHORE; z++) { int v = (int) (o.cell(l, cx + x, cz + z) * 255), g = (int) (o.stormCell(l, cx + x, cz + z) * 255); img.setPixelRGBA(x, z, 0xff000000 | g << 8 | v); }
         shore.upload(); shore.setFilter(true, false);
     }
 

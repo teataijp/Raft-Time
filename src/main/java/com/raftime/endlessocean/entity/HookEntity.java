@@ -67,7 +67,7 @@ public class HookEntity extends Entity {
         }
         Vec3 v = getDeltaMovement();
         Ocean o = Ocean.of(level());
-        double surf = o.appliesTo(level()) && o.isSeaColumn(level(), getX(), getZ()) ? o.surface(level(), getX(), getZ(), 0) : -1000;
+        double surf = o.isSeaColumn(level(), getX(), getZ()) ? o.surface(level(), getX(), getZ(), 0) : -1000;
         if (getY() <= surf) { landed = true; v = new Vec3(v.x * 0.6, (surf - 0.05 - getY()) * 0.4, v.z * 0.6); }
         else v = v.scale(0.985).add(0, -0.045, 0);
         HitResult hit = level().clip(new ClipContext(position(), position().add(v), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));

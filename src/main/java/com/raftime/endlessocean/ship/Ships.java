@@ -7,6 +7,7 @@ import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.SubLevel;
+import it.unimi.dsi.fastutil.longs.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -29,15 +30,27 @@ public final class Ships {
         // blocks that arrive with a loading chunk may never be reported as changes, but they do move the bounds
         BoundingBox3ic b = sub.getPlot().getBoundingBox();
         boolean none = b == null || b.maxX() < b.minX();
-        if (p == null || (none ? p != HullProfile.EMPTY : p.minX != b.minX() || p.minZ != b.minZ() || p.sizeX != b.maxX() - b.minX() + 1 || p.sizeZ != b.maxZ() - b.minZ() + 1)) { p = HullProfile.build(sub); map.put(sub.getUniqueId(), p); }
+        if (p == null || (none ? p != HullProfile.EMPTY : p.minX != b.minX() || p.minZ != b.minZ() || p.sizeX != b.maxX() - b.minX() + 1 || p.sizeZ != b.maxZ() - b.minZ() + 1)) { p = HullProfile.build(sub, plugs(sub)); if (sub.getLevel().isClientSide) p.flood = FLOOD.getOrDefault(sub.getUniqueId(), Float.NaN); map.put(sub.getUniqueId(), p); }
         return p;
+    }
+
+    // what the server told this client about leaks; the server itself asks the fleet
+    private static final Map<UUID, LongOpenHashSet> HOLES = new ConcurrentHashMap<>(); private static final Map<UUID, Float> FLOOD = new ConcurrentHashMap<>();
+    private static LongSet plugs(SubLevel sub) {
+        if (sub.getLevel().isClientSide) { LongOpenHashSet h = HOLES.get(sub.getUniqueId()); return h == null ? LongSets.EMPTY_SET : h; }
+        Vessel v = Fleet.of(sub); return v == null ? LongSets.EMPTY_SET : v.holes;
+    }
+    /** Client only: holes and the height of the water in the hold, as last reported. */
+    public static void leaks(UUID id, long[] holes, float flood) {
+        LongOpenHashSet h = new LongOpenHashSet(holes), old = HOLES.put(id, h); if (!h.equals(old)) CLIENT.remove(id);
+        FLOOD.put(id, flood); HullProfile p = CLIENT.get(id); if (p != null) p.flood = flood;
     }
 
     public static void invalidate(SubLevel sub) {
         if (sub.getUniqueId() != null) (sub.getLevel().isClientSide ? CLIENT : SERVER).remove(sub.getUniqueId());
     }
 
-    public static void clear(boolean client) { (client ? CLIENT : SERVER).clear(); }
+    public static void clear(boolean client) { (client ? CLIENT : SERVER).clear(); if (client) { HOLES.clear(); FLOOD.clear(); } }
 
     public static SubLevel byId(Level level, UUID id) {
         if (id == null) return null;
@@ -103,5 +116,12 @@ public final class Ships {
         double surface = Ocean.of(level).surface(level, world.x, world.z, partial);
         // the deck is close to level, so the vertical gap carries over to local space
         return profile(s).isDry(l.x, l.y + 0.05, l.z, l.y + (surface - world.y));
+    }
+
+    /** World height of the water in the hold this point is in, or NaN where there is none. */
+    public static double holdWater(Level level, Vec3 world) {
+        SubLevel s = over(level, world); if (s == null) return Double.NaN;
+        HullProfile p = profile(s); if (Float.isNaN(p.flood)) return Double.NaN;
+        Vec3 l = toLocal(s.logicalPose(), world); return p.inHold(l.x, l.y, l.z) && p.flood > l.y - 2 ? world.y + p.flood - l.y : Double.NaN;
     }
 }

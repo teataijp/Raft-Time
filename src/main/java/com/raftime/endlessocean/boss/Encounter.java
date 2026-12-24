@@ -5,7 +5,7 @@ import com.raftime.endlessocean.Reg;
 import com.raftime.endlessocean.entity.*;
 import com.raftime.endlessocean.ocean.*;
 import com.raftime.endlessocean.session.*;
-import com.raftime.endlessocean.session.AdventureData.Phase;
+import com.raftime.endlessocean.session.SeaData.Phase;
 import com.raftime.endlessocean.ship.*;
 import com.raftime.endlessocean.block.WeaponBlock;
 import com.raftime.endlessocean.block.ShipWheelBlock;
@@ -13,7 +13,6 @@ import dev.ryanhcode.sable.sublevel.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
@@ -24,14 +23,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.pattern.BlockPattern;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import java.util.*;
 
-/** The finale: ring, emergence, fight, death, gate and credits. Progress is stored in AdventureData after every step. */
+/** The fight with the Leviathan: emergence, attacks, death. Progress is stored in SeaData after every step. Whoever guards a place with it calls begin. */
 public final class Encounter {
     public static final ResourceLocation LEVIATHAN = ResourceLocation.fromNamespaceAndPath("cataclysm", "the_leviathan");
     public static final String TAG = "eo_encounter";
@@ -42,7 +40,7 @@ public final class Encounter {
     private static Vec3 from = Vec3.ZERO, to = Vec3.ZERO, anchor = Vec3.ZERO; private static double swing; private static UUID moveTarget;
     private static final Map<UUID, Double> THREAT = new HashMap<>(); private static final Map<UUID, Integer> FRESH = new HashMap<>();
     private static final Map<UUID, Long> CUSTOM_HIT = new HashMap<>();
-    private static Vec3 lastCore; private static boolean exposed, bitten;
+    private static boolean exposed, bitten;
 
     private Encounter() {}
 
@@ -56,64 +54,38 @@ public final class Encounter {
         if (size != null && size.getBaseValue() != EOConfig.LEVIATHAN_SIZE.get()) { size.setBaseValue(EOConfig.LEVIATHAN_SIZE.get()); b.refreshDimensions(); }
     }
 
-    public static void clear() { move = Move.NONE; moveTime = 0; nextMove = 300; missing = 0; harpoons = 0; harpoonWindow = 0; stunLock = 0; retarget = 0; dry = 0; THREAT.clear(); FRESH.clear(); CUSTOM_HIT.clear(); lastCore = null; exposed = false; }
+    public static void clear() { move = Move.NONE; moveTime = 0; nextMove = 300; missing = 0; harpoons = 0; harpoonWindow = 0; stunLock = 0; retarget = 0; dry = 0; THREAT.clear(); FRESH.clear(); CUSTOM_HIT.clear(); exposed = false; }
 
-    public static boolean isBoss(Entity e) { return e != null && !e.level().isClientSide && e.getServer() != null && e.getUUID().equals(AdventureData.get(e.getServer()).bossId); }
+    public static boolean isBoss(Entity e) { return e != null && !e.level().isClientSide && e.getServer() != null && e.getUUID().equals(SeaData.get(e.getServer()).bossId); }
     /** While true, Cataclysm's out-of-water immunity check is answered with "in water". */
     public static boolean isExposed(Entity e) { return exposed && isBoss(e); }
     public static void noteDamage(ServerPlayer p, float a) { if (p != null) THREAT.merge(p.getUUID(), (double) a, Double::sum); }
     public static void noteWeaponUse(ServerPlayer p) { THREAT.merge(p.getUUID(), 6.0, Double::sum); }
     public static void freshRespawn(ServerPlayer p) { FRESH.put(p.getUUID(), 200); THREAT.remove(p.getUUID()); }
 
-    // ------------------------------------------------------------ ring
+    // ------------------------------------------------------------ start
 
-    public static void insertEye(ServerLevel l, BlockPos pos, Player who, ItemStack eye) {
-        AdventureData d = AdventureData.get(l.getServer());
-        BlockState s = l.getBlockState(pos);
-        if (!s.is(Blocks.END_PORTAL_FRAME) || s.getValue(EndPortalFrameBlock.HAS_EYE)) return;
-        l.setBlock(pos, s.setValue(EndPortalFrameBlock.HAS_EYE, true), 2);
-        BlockPattern.BlockPatternMatch ring = EndPortalFrameBlock.getOrCreatePortalShape().find(l, pos);
-        if (ring != null) {
-            BlockPos centre = ringCentre(l, pos);
-            boolean ok = d.started && d.phase == Phase.NONE && begin(l, d, Ships.worldCenter(l, centre), centre);
-            if (!ok) {
-                // no safe encounter, so the eye goes back to the player's hand
-                l.setBlock(pos, s, 2);
-                who.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.ring.refused"), true);
-                return;
-            }
-        }
-        eye.consume(1, who);
-        l.playSound(null, BlockPos.containing(Ships.worldCenter(l, pos)), SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.BLOCKS, 1, 1);
-    }
-
-    /** Centre block of the 3x3 opening inside a complete ring that contains this frame. */
-    public static BlockPos ringCentre(ServerLevel l, BlockPos frame) {
-        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
-            BlockPos c = frame.offset(x, 0, z);
-            int n = 0;
-            for (int i = -1; i <= 1; i++) for (BlockPos p : new BlockPos[]{c.offset(i, 0, -2), c.offset(i, 0, 2), c.offset(-2, 0, i), c.offset(2, 0, i)}) if (l.getBlockState(p).is(Blocks.END_PORTAL_FRAME)) n++;
-            if (n == 12) return c;
-        }
-        return frame;
-    }
-
-    /** Claims the one encounter of this run. Everything is validated first, so a refusal changes nothing. */
-    public static boolean begin(ServerLevel l, AdventureData d, Vec3 portal, BlockPos ring) {
-        if (d.phase != Phase.NONE || d.victorySaved) return false;
-        if (!BuiltInRegistries.ENTITY_TYPE.containsKey(LEVIATHAN)) return false;
-        // surface near the crew, so the fight starts inside its own arena
-        SubLevel crew = Ships.byId(l, d.shipId);
-        Vec3 exit = crew == null ? null : nearby(l, Ships.worldCenter(l, d.corePos));
+    /** Wakes the Leviathan at a point near the sea. The ship closest by becomes the middle of its arena. False without deep water or while one is about. */
+    public static boolean begin(ServerLevel l, SeaData d, Vec3 portal) {
+        if (d.phase != Phase.NONE || !BuiltInRegistries.ENTITY_TYPE.containsKey(LEVIATHAN) || !Ocean.of(l).appliesTo(l)) return false;
+        ServerSubLevel crew = pick(l, d, portal);
+        Vec3 exit = crew == null ? null : nearby(l, core(l, crew));
         if (exit == null) exit = deepWater(l, portal, 26, 150);
         if (exit == null) return false;
-        d.encounterId = UUID.randomUUID(); d.phase = Phase.EMERGING; d.phaseStart = d.activeTicks;
-        d.portalPos = portal; d.ringCenter = ring.immutable(); d.exitPos = exit; d.bossId = null; d.bossStorm = true; d.stormStart = -1; d.rogueAt = -1;
+        d.phase = Phase.EMERGING; d.phaseStart = d.activeTicks; d.portalPos = portal; d.exitPos = exit; d.bossId = null; d.bossHealth = -1; d.bossStorm = true; d.stormStart = -1; d.rogueAt = -1;
         d.setDirty(); clear();
-        for (ServerPlayer p : l.players()) l.playSound(null, p.blockPosition(), Reg.SOUND_ROAR.get(), SoundSource.HOSTILE, 5f, 0.6f);
-        rift(l, portal.add(0, ring.equals(BlockPos.ZERO) ? 1 : 0.1, 0), 3, 3, false, LAND);
+        for (ServerPlayer p : l.players()) if (p.distanceToSqr(portal) < 400 * 400) l.playSound(null, p.blockPosition(), Reg.SOUND_ROAR.get(), SoundSource.HOSTILE, 5f, 0.6f);
+        rift(l, portal.add(0, 1, 0), 3, 3, false, LAND);
         return true;
     }
+
+    /** The ship it fights: the one it began with while that is afloat, otherwise the nearest with people aboard. */
+    private static ServerSubLevel pick(ServerLevel l, SeaData d, Vec3 from) {
+        Vessel v = Fleet.of(l).get(d.arena); if (v != null && !v.sinking && v.at.distanceTo(from) < 300 && v.sub(l) != null) return v.sub(l);
+        for (Vessel o : Fleet.of(l).near(l, from, 200)) if (!o.sinking && !o.crew.isEmpty()) { d.arena = o.id; d.setDirty(); return o.sub(l); }
+        return null;
+    }
+    private static Vec3 core(ServerLevel l, SubLevel ship) { Vessel v = Fleet.of(ship); return v == null ? new Vec3(ship.logicalPose().position().x, ship.logicalPose().position().y, ship.logicalPose().position().z) : Ships.worldCenter(l, v.heart(ship)); }
 
     private static RiftEntity rift(ServerLevel l, Vec3 at, float w, float h, boolean up, int life) {
         RiftEntity r = new RiftEntity(Reg.RIFT.get(), l);
@@ -143,7 +115,9 @@ public final class Encounter {
 
     // ------------------------------------------------------------ driving
 
-    public static void tick(ServerLevel l, AdventureData d, ServerSubLevel ship) {
+    public static void tick(ServerLevel l, SeaData d) {
+        if (d.phase == Phase.NONE) return;
+        Mob now = boss(l, d); ServerSubLevel ship = pick(l, d, now != null ? now.position() : d.exitPos);
         FRESH.replaceAll((k, v) -> v - 1); FRESH.values().removeIf(v -> v <= 0);
         long t = d.activeTicks - d.phaseStart;
         switch (d.phase) {
@@ -154,13 +128,11 @@ public final class Encounter {
                 Entity b = d.bossId == null ? null : l.getEntity(d.bossId);
                 if (t > 40 && (b == null || b.isRemoved()) || t > 240) { if (b != null) b.discard(); victory(l, d); }
             }
-            case GATE -> gate(l, d, ship, (int) t);
-            case COMPLETE -> { if (!d.creditsShown && t > 45) credits(l, d); }
             default -> {}
         }
     }
 
-    private static Mob spawnBoss(ServerLevel l, AdventureData d, Vec3 at) {
+    private static Mob spawnBoss(ServerLevel l, SeaData d, Vec3 at) {
         Entity e = BuiltInRegistries.ENTITY_TYPE.get(LEVIATHAN).create(l);
         if (!(e instanceof Mob m)) return null;
         m.moveTo(at.x, at.y, at.z, 0, 0);
@@ -172,18 +144,12 @@ public final class Encounter {
         return m;
     }
 
-    private static Mob boss(ServerLevel l, AdventureData d) { return d.bossId != null && l.getEntity(d.bossId) instanceof Mob m && !m.isRemoved() ? m : null; }
+    private static Mob boss(ServerLevel l, SeaData d) { return d.bossId != null && l.getEntity(d.bossId) instanceof Mob m && !m.isRemoved() ? m : null; }
 
-    private static void emerge(ServerLevel l, AdventureData d, ServerSubLevel ship, int t) {
-        Vec3 portal = d.ringCenter.equals(BlockPos.ZERO) ? d.portalPos : Ships.worldCenter(l, d.ringCenter);
-        // a ring on a vessel that is not loaded reports its storage position, millions of blocks away
-        if (portal.distanceTo(d.portalPos) > 1000 || !l.isPositionEntityTicking(BlockPos.containing(portal))) {
-            if (ship == null) { d.phaseStart++; return; } // just restarted: wait for the ship
-            d.ringCenter = BlockPos.ZERO; d.portalPos = portal = Ships.worldCenter(l, d.corePos); d.setDirty();
-        }
+    private static void emerge(ServerLevel l, SeaData d, ServerSubLevel ship, int t) {
+        Vec3 portal = d.portalPos;
+        if (!l.isPositionEntityTicking(BlockPos.containing(portal))) { d.phaseStart++; return; } // just restarted: wait for the place
         if (t % 2 == 0) l.sendParticles(ParticleTypes.PORTAL, portal.x, portal.y + 1, portal.z, 20, 1.2, 1, 1.2, 0.6);
-        // follow a ring that is sailing along on deck
-        if (!d.ringCenter.equals(BlockPos.ZERO)) for (RiftEntity r : l.getEntitiesOfClass(RiftEntity.class, new AABB(portal, portal).inflate(12), x -> !x.upright())) { r.setPos(portal.x, portal.y + 0.1, portal.z); r.hasImpulse = true; }
         if (t < ASCEND) return;
         Mob b = boss(l, d);
         if (b == null && d.bossId == null) b = spawnBoss(l, d, portal);
@@ -195,8 +161,8 @@ public final class Encounter {
         b.setNoAi(true); b.setInvulnerable(true); b.noPhysics = true; b.fallDistance = 0;
         if (t == ARC && ship != null) {
             // the ship has sailed on since the ring closed, so come down beside where it will be
-            double yaw = ShipPhysics.shipHeading(l, d, ship), run = d.speed * (LAND - ARC) / 20.0;
-            Vec3 e = nearby(l, Ships.worldCenter(l, d.corePos).add(Math.sin(yaw) * run, 0, Math.cos(yaw) * run));
+            Vessel v = Fleet.of(ship); double yaw = v.yaw, run = v.speed() * (LAND - ARC) / 20.0;
+            Vec3 e = nearby(l, core(l, ship).add(Math.sin(yaw) * run, 0, Math.cos(yaw) * run));
             if (e != null) { d.exitPos = e; d.setDirty(); }
         }
         boolean far = portal.distanceTo(d.exitPos) > 70;
@@ -234,13 +200,13 @@ public final class Encounter {
 
     // ------------------------------------------------------------ combat
 
-    private static void combat(ServerLevel l, AdventureData d, ServerSubLevel ship) {
+    private static void combat(ServerLevel l, SeaData d, ServerSubLevel ship) {
         Mob b = boss(l, d);
         if (b == null) {
             // unloaded or lost: bring it back near the crew with the health it had. The old copy is refused if it ever loads.
             if (++missing > 100) {
                 missing = 0;
-                Vec3 at = ship != null ? Ships.worldCenter(l, d.corePos) : l.players().isEmpty() ? null : l.players().get(0).position();
+                Vec3 at = ship != null ? core(l, ship) : l.players().isEmpty() ? null : l.players().get(0).position();
                 Vec3 w = at == null ? null : nearby(l, at);
                 if (w == null && at != null) w = deepWater(l, at, reach(), 120);
                 if (w != null) { spawnBoss(l, d, w.add(0, -5, 0)); move = Move.NONE; }
@@ -254,7 +220,7 @@ public final class Encounter {
         if (d.bossHealth > 0 && b.getHealth() > d.bossHealth) b.setHealth((float) d.bossHealth);
         d.bossHealth = b.getHealth();
         THREAT.replaceAll((k, v) -> v * 0.997);
-        Vec3 c = ship != null ? Ships.worldCenter(l, d.corePos) : b.position();
+        Vec3 c = ship != null ? core(l, ship) : b.position();
         if (b.isInvulnerable()) b.setInvulnerable(false); // saved with it when the server stopped during the emergence
         if (move == Move.NONE) {
             if (b.isNoAi()) { b.setNoAi(false); b.noPhysics = false; }
@@ -340,7 +306,7 @@ public final class Encounter {
         for (ServerPlayer p : l.players()) {
             if (!p.isAlive() || p.isCreative() || p.isSpectator() || p.distanceTo(b) > 120) continue;
             // someone far from the ship cannot draw it away from the rest of the crew
-            if (ship != null && p.position().distanceTo(Ships.worldCenter(l, AdventureData.get(l.getServer()).corePos)) > reach()) continue;
+            if (ship != null && p.position().distanceTo(core(l, ship)) > reach()) continue;
             double v = 12 + THREAT.getOrDefault(p.getUUID(), 0.0) + Math.max(0, 40 - p.distanceTo(b)) * 0.4;
             if (p.isInWater() && Ships.under(p) == null) v += 18;
             ShipControl.Station s = ShipControl.station(p);
@@ -357,7 +323,7 @@ public final class Encounter {
     /** Set by the self test, which cannot wait for a random choice. */
     public static boolean breachOnly;
 
-    private static void plan(ServerLevel l, AdventureData d, SubLevel ship, Mob b) {
+    private static void plan(ServerLevel l, SeaData d, SubLevel ship, Mob b) {
         ServerPlayer p = choose(l, b, ship);
         if (p == null) { nextMove = 60; return; }
         if (b.isVehicle()) { nextMove = 20; return; } // it is holding someone: let that attack end first
@@ -379,11 +345,11 @@ public final class Encounter {
         double sea = WaveModel.SEA_SURFACE, low = tall(b); // deep enough that its back stays under
         switch (move) {
             case BREACH -> { from = new Vec3(t.x, sea - 9 - low, t.z).add(side.scale(near)); to = new Vec3(t.x, sea - 8 - low, t.z).subtract(side.scale(away)); }
-            case SLAM -> { Vec3 c = Ships.worldCenter(l, d.corePos); from = new Vec3(c.x, sea - 13 - low, c.z); to = from; }
+            case SLAM -> { Vec3 c = core(l, ship); from = new Vec3(c.x, sea - 13 - low, c.z); to = from; }
             case TAIL -> { from = new Vec3(t.x, sea - 8 - low, t.z).add(side.scale(near + 4)); to = new Vec3(t.x, sea - 0.5 - low * 0.5, t.z).add(side.scale(near)); swing = near + 8; }
             default -> { from = new Vec3(t.x, sea - 7 - low, t.z).add(side.scale(near)); to = from; }
         }
-        if (ship != null) { Vec3 c = Ships.worldCenter(l, d.corePos); from = inside(from, c); to = inside(to, c); anchor = c; }
+        if (ship != null) { Vec3 c = core(l, ship); from = inside(from, c); to = inside(to, c); anchor = c; }
         l.playSound(null, from.x, sea, from.z, Reg.SOUND_WARNING.get(), SoundSource.HOSTILE, 4, 0.8f);
     }
 
@@ -421,9 +387,9 @@ public final class Encounter {
         } else if (moveTime > WARN + LEAP + 30) finish(l, b);
     }
 
-    private static void slam(ServerLevel l, AdventureData d, SubLevel ship, Mob b) {
+    private static void slam(ServerLevel l, SeaData d, SubLevel ship, Mob b) {
         if (ship == null) { finish(l, b); return; }
-        Vec3 c = Ships.worldCenter(l, d.corePos);
+        Vec3 c = core(l, ship);
         Vec3 low = new Vec3(c.x, from.y, c.z), high = new Vec3(c.x, Math.min(WaveModel.SEA_SURFACE, ship.boundingBox().minY()) - 3.2 - tall(b), c.z);
         if (moveTime < WARN) { bubbles(l, c.add(l.random.nextGaussian() * 3, 0, l.random.nextGaussian() * 3), 10); place(b, b.position().lerp(low, 0.14)); return; }
         double k = Math.min(1, (moveTime - WARN) / 9.0);
@@ -432,16 +398,16 @@ public final class Encounter {
         place(b, low.lerp(high, k).subtract(0, 3 * Mth.clamp((moveTime - WARN - 25) / 15.0, 0, 1), 0));
         if (moveTime == WARN + 9) {
             hitShip(l, ship, new Vec3(c.x, ship.boundingBox().minY() + 0.5, c.z).add(l.random.nextGaussian() * 1.5, 0, l.random.nextGaussian() * 1.5), EOConfig.SHIP_HIT.get().floatValue(), 10);
-            d.yawRate += (l.random.nextBoolean() ? 1 : -1) * 0.5; d.speed *= 0.4;
+            Vessel v = Fleet.of(ship); if (v != null) { ShipPhysics.shove(v, -v.motion.vx * 0.6, -v.motion.vz * 0.6, (l.random.nextBoolean() ? 1 : -1) * 0.5); }
             for (ServerPlayer p : l.players()) if (Ships.under(p) == ship) { p.push(0, 0.55, 0); p.hurtMarked = true; }
             l.playSound(null, c.x, c.y, c.z, Reg.SOUND_CRASH.get(), SoundSource.HOSTILE, 4, 0.6f);
         }
         if (moveTime > WARN + 45) finish(l, b);
     }
 
-    private static void tail(ServerLevel l, AdventureData d, SubLevel ship, Mob b) {
+    private static void tail(ServerLevel l, SeaData d, SubLevel ship, Mob b) {
         // keeps pace with the ship, so the bubbles mark where the blow really falls
-        if (ship != null) { Vec3 c = Ships.worldCenter(l, d.corePos), run = c.subtract(anchor).multiply(1, 0, 1); from = from.add(run); to = to.add(run); anchor = c; }
+        if (ship != null) { Vec3 c = core(l, ship), run = c.subtract(anchor).multiply(1, 0, 1); from = from.add(run); to = to.add(run); anchor = c; }
         if (moveTime < WARN) { bubbles(l, to, 12); place(b, b.position().lerp(from, 0.14)); return; }
         double k = Math.min(1, (moveTime - WARN) / 10.0);
         exposed = true;
@@ -458,7 +424,7 @@ public final class Encounter {
         if (moveTime > WARN + 50) finish(l, b);
     }
 
-    private static void whirl(ServerLevel l, AdventureData d, SubLevel ship, Mob b) {
+    private static void whirl(ServerLevel l, SeaData d, SubLevel ship, Mob b) {
         Vec3 c = from;
         place(b, b.position().lerp(c.add(Math.cos(moveTime * 0.12) * 5, -3, Math.sin(moveTime * 0.12) * 5), 0.2));
         exposed = moveTime > 60;
@@ -499,14 +465,14 @@ public final class Encounter {
     }
 
     private static void hitShip(ServerLevel l, SubLevel ship, Vec3 at, float dmg, int limit) {
-        ShipDurability.blast(l, ship, at, 2.4, dmg, limit);
+        ShipDurability.blast(l, ship, at, 2.4, dmg, limit, ShipDurability.Cause.CREATURE);
         l.playSound(null, at.x, at.y, at.z, Reg.SOUND_CRASH.get(), SoundSource.HOSTILE, 3, 0.75f);
         l.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Blocks.OAK_PLANKS.defaultBlockState()), at.x, at.y + 0.5, at.z, 60, 1.2, 0.6, 1.2, 0.2);
     }
 
     /** Three harpoons within eight seconds drag it to the surface briefly, then it cannot be held again for a while. */
     public static void harpooned(ServerLevel l, Entity e, boolean reinforced) {
-        if (stunLock > 0 || !(e instanceof Mob b) || AdventureData.get(l.getServer()).phase != Phase.COMBAT) return;
+        if (stunLock > 0 || !(e instanceof Mob b) || SeaData.get(l.getServer()).phase != Phase.COMBAT) return;
         harpoons += reinforced ? 2 : 1; harpoonWindow = 160;
         if (harpoons < 3) return;
         harpoons = 0; stunLock = 500; move = Move.REELING; moveTime = 0; b.setNoAi(true); b.noPhysics = true;
@@ -516,25 +482,16 @@ public final class Encounter {
     // ------------------------------------------------------------ victory
 
     public static void onDeath(ServerLevel l, LivingEntity e) {
-        AdventureData d = AdventureData.get(l.getServer());
+        SeaData d = SeaData.get(l.getServer());
         if (!e.getUUID().equals(d.bossId) || d.phase != Phase.COMBAT && d.phase != Phase.EMERGING) return;
         move = Move.NONE; exposed = false;
         if (e instanceof Mob m) { m.setNoAi(false); m.noPhysics = false; }
         d.phase = Phase.DYING; d.phaseStart = d.activeTicks; d.setDirty();
     }
 
-    private static void victory(ServerLevel l, AdventureData d) {
-        d.victorySaved = true; d.bossStorm = false; d.stormStart = -1; d.rogueAt = -1; d.bossHealth = -1;
-        d.phase = Phase.GATE; d.phaseStart = d.activeTicks; d.gatePos = Vec3.ZERO; lastCore = null;
-        Weather.schedule(d, l.random); d.setDirty();
-        clearHazards(l);
-        l.getServer().saveEverything(true, false, false);
-        SubLevel ship = Ships.byId(l, d.shipId);
-        if (ship != null) {
-            Vec3 c = Ships.worldCenter(l, d.corePos);
-            ItemStack[] kit = {new ItemStack(Items.OAK_PLANKS, 6), new ItemStack(Items.STICK, 4), new ItemStack(Items.OAK_PLANKS, 6), new ItemStack(Items.STICK, 4), new ItemStack(Reg.PADDLE.get())};
-            for (int i = 0; i < kit.length; i++) { double a = i * 1.257, r = (ship.boundingBox().maxX() - ship.boundingBox().minX()) / 2 + 2.5; FloatingSpawner.place(l, FloatingSpawner.debris(l, kit[i]), c.add(Math.cos(a) * r, 0, Math.sin(a) * r), Vec3.ZERO); }
-        }
+    private static void victory(ServerLevel l, SeaData d) {
+        d.bossStorm = false; d.stormStart = -1; d.rogueAt = -1; d.bossHealth = -1; d.phase = Phase.NONE; d.phaseStart = d.activeTicks; d.arena = d.bossId = null; d.beaten++;
+        Weather.schedule(d, l.random); d.setDirty(); clearHazards(l);
     }
 
     /** What its attacks leave behind. Its portals would go on swallowing swimmers for minutes. */
@@ -545,84 +502,11 @@ public final class Encounter {
         gone.forEach(Entity::discard);
     }
 
-    public static boolean forceVictory(ServerLevel l, AdventureData d) {
-        if (d.victorySaved) return false;
+    /** For operators: ends the fight at once. */
+    public static boolean dismiss(ServerLevel l, SeaData d) {
+        if (d.phase == Phase.NONE) return false;
         Mob b = boss(l, d); if (b != null) b.discard();
-        if (d.encounterId == null) d.encounterId = UUID.randomUUID();
-        victory(l, d);
-        return true;
-    }
-
-    // ------------------------------------------------------------ gate
-
-    private static void gate(ServerLevel l, AdventureData d, ServerSubLevel ship, int t) {
-        if (ship == null || t < 60) return;
-        Vec3 core = Ships.worldCenter(l, d.corePos);
-        if (d.gatePos == Vec3.ZERO || d.gatePos.lengthSqr() < 1) {
-            if (t % 20 != 0) return;
-            var bb = ship.boundingBox();
-            d.gateWidth = (float) Math.max(80, Math.hypot(bb.maxX() - bb.minX(), bb.maxZ() - bb.minZ()) + 30);
-            d.gateHeight = (float) Math.max(60, bb.maxY() - bb.minY() + 30);
-            double yaw = ShipPhysics.shipHeading(l, d, ship);
-            // straight ahead first, then swing either way until the approach is clear water
-            for (int i = 0; i < 24; i++) {
-                double a = yaw + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * Math.toRadians(15);
-                if (clear(l, core, a, d.gateWidth)) { openGate(l, d, core, a); return; }
-            }
-            return; // boxed in by land: keep trying as the ship moves
-        }
-        if (t % 40 == 0 && l.getEntitiesOfClass(RiftEntity.class, new AABB(d.gatePos, d.gatePos).inflate(8), RiftEntity::upright).isEmpty() && l.isPositionEntityTicking(BlockPos.containing(d.gatePos)) && l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(BlockPos.containing(d.gatePos)))) spawnGate(l, d);
-        // left far behind: form a new one ahead rather than force a long row back
-        if (core.distanceTo(d.gatePos) > 320) { removeGate(l, d); d.gatePos = Vec3.ZERO; lastCore = null; d.setDirty(); return; }
-        if (lastCore != null && crossed(lastCore, core, d.gatePos, d.gateYaw, d.gateWidth, d.gateHeight)) {
-            d.phase = Phase.COMPLETE; d.phaseStart = d.activeTicks; d.setDirty();
-            for (ServerPlayer p : l.getServer().getPlayerList().getPlayers()) { p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80, 0, false, false)); p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, false, false)); }
-            l.playSound(null, core.x, core.y, core.z, SoundEvents.END_PORTAL_SPAWN, SoundSource.AMBIENT, 3, 1);
-        }
-        lastCore = core;
-    }
-
-    private static boolean clear(ServerLevel l, Vec3 c, double yaw, float width) {
-        Ocean o = Ocean.of(l);
-        double fx = Math.sin(yaw), fz = Math.cos(yaw);
-        for (int f = 12; f <= 130; f += 12) for (int s = -1; s <= 1; s++) {
-            double off = s * Math.min(width / 2 - 4, 14 + f * 0.25), x = c.x + fx * f + fz * off, z = c.z + fz * f - fx * off;
-            l.getChunk(Mth.floor(x) >> 4, Mth.floor(z) >> 4);
-            if (o.cell(l, Mth.floor(x / Ocean.CELL), Mth.floor(z / Ocean.CELL)) < 0.7) return false;
-            SubLevel there = Ships.over(l, new Vec3(x, 63, z));
-            if (there != null && !there.getUniqueId().equals(AdventureData.get(l.getServer()).shipId)) return false;
-        }
-        return true;
-    }
-
-    private static void openGate(ServerLevel l, AdventureData d, Vec3 c, double yaw) {
-        d.gatePos = new Vec3(c.x + Math.sin(yaw) * 100, WaveModel.SEA_SURFACE - 6, c.z + Math.cos(yaw) * 100);
-        d.gateYaw = (float) yaw; lastCore = c; d.setDirty();
-        spawnGate(l, d);
-        for (ServerPlayer p : l.players()) l.playSound(null, p.blockPosition(), SoundEvents.END_PORTAL_SPAWN, SoundSource.AMBIENT, 2, 0.6f);
-        splash(l, d.gatePos, 30);
-    }
-    private static void spawnGate(ServerLevel l, AdventureData d) {
-        RiftEntity r = new RiftEntity(Reg.RIFT.get(), l);
-        r.setup(d.gateWidth, d.gateHeight, true, -1);
-        r.moveTo(d.gatePos.x, d.gatePos.y, d.gatePos.z, (float) Math.toDegrees(d.gateYaw), 0);
-        r.addTag(TAG); l.addFreshEntity(r);
-    }
-    private static void removeGate(ServerLevel l, AdventureData d) { for (RiftEntity r : l.getEntitiesOfClass(RiftEntity.class, new AABB(d.gatePos, d.gatePos).inflate(8))) r.discard(); }
-
-    /** Swept test, so a fast ship cannot skip across the plane between two ticks. */
-    public static boolean crossed(Vec3 a, Vec3 b, Vec3 gate, double yaw, double w, double h) {
-        double nx = Math.sin(yaw), nz = Math.cos(yaw);
-        double da = (a.x - gate.x) * nx + (a.z - gate.z) * nz, db = (b.x - gate.x) * nx + (b.z - gate.z) * nz;
-        if (da == db || da > 0 == db > 0) return false;
-        Vec3 p = a.lerp(b, da / (da - db)).subtract(gate);
-        return Math.abs(p.x * nz - p.z * nx) <= w / 2 && p.y >= -8 && p.y <= h;
-    }
-
-    /** The End credits, for everyone online, exactly once per run. The world stays as it is. */
-    private static void credits(ServerLevel l, AdventureData d) {
-        d.creditsShown = true; d.setDirty();
-        for (ServerPlayer p : l.getServer().getPlayerList().getPlayers()) p.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.WIN_GAME, 1f));
+        int n = d.beaten; victory(l, d); d.beaten = n; return true;
     }
 
     // ------------------------------------------------------------ integrity
@@ -630,8 +514,7 @@ public final class Encounter {
     /** Refuses stale copies of the boss and leftovers of finished phases when old chunks load again. */
     public static void onJoin(EntityJoinLevelEvent e, ServerLevel l) {
         if (!e.loadedFromDisk() || !e.getEntity().getTags().contains(TAG)) return;
-        AdventureData d = AdventureData.get(l.getServer());
-        if (e.getEntity() instanceof RiftEntity r) { if (r.upright() ? d.phase != Phase.GATE && d.phase != Phase.COMPLETE : d.phase != Phase.EMERGING) e.setCanceled(true); }
-        else if (!e.getEntity().getUUID().equals(d.bossId) || d.victorySaved) e.setCanceled(true);
+        SeaData d = SeaData.get(l.getServer());
+        if (e.getEntity() instanceof RiftEntity ? d.phase != Phase.EMERGING : d.phase == Phase.NONE || !e.getEntity().getUUID().equals(d.bossId)) e.setCanceled(true);
     }
 }

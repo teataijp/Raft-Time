@@ -48,7 +48,7 @@ public final class ClientEvents {
         bus.addListener((RegisterKeyMappingsEvent e) -> e.register(RETURN));
         bus.addListener((ModelEvent.RegisterAdditional e) -> { for (String s : Parts.ALL) e.register(Parts.id(s)); });
         bus.addListener(ClientEvents::setup); bus.addListener(ClientEvents::shaders); bus.addListener(ClientEvents::renderers); bus.addListener(ClientEvents::extensions);
-        NeoForge.EVENT_BUS.addListener(OceanRenderer::render); NeoForge.EVENT_BUS.addListener(StormSky::render); NeoForge.EVENT_BUS.addListener(StormSky::dazzle);
+        NeoForge.EVENT_BUS.addListener(OceanRenderer::render); NeoForge.EVENT_BUS.addListener(HoldRenderer::render); NeoForge.EVENT_BUS.addListener(StormSky::render); NeoForge.EVENT_BUS.addListener(StormSky::dazzle);
         NeoForge.EVENT_BUS.addListener(Muffle::started); bus.addListener((SoundEngineLoadEvent e) -> Muffle.engineLoaded());
         NeoForge.EVENT_BUS.addListener(ClientEvents::wash); NeoForge.EVENT_BUS.addListener(ClientEvents::tick); NeoForge.EVENT_BUS.addListener(ClientEvents::move); NeoForge.EVENT_BUS.addListener(ClientEvents::click); NeoForge.EVENT_BUS.addListener(ClientEvents::camera);
         NeoForge.EVENT_BUS.addListener(ClientEvents::hands); NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ClientEvents::fov); NeoForge.EVENT_BUS.addListener(ClientEvents::sound); NeoForge.EVENT_BUS.addListener(ClientEvents::sky);
@@ -137,13 +137,8 @@ public final class ClientEvents {
         Soundscape.tick(mc); StormSky.tick(mc);
         if (mc.level == null) return;
         if (mc.level.getGameTime() % 20 == 0) OceanRenderer.refreshEnabled();
-        ClientState.tick(); sails(mc); wake(mc);
+        ClientState.tick(); wake(mc);
     }
-
-    private static void sails(Minecraft mc) {
-        for (var c : allPlots(mc)) for (var h : c.getPlot().getLoadedChunks()) for (var be : h.getChunk().getBlockEntities().values()) if (be instanceof SailBlockEntity s) s.clientTick();
-    }
-    private static List<? extends SubLevel> allPlots(Minecraft mc) { var c = dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer((net.minecraft.world.level.Level) mc.level); return c == null ? List.of() : c.getAllSubLevels(); }
 
     private static void move(MovementInputUpdateEvent e) {
         if (ClientState.station == null) return;
@@ -167,17 +162,20 @@ public final class ClientEvents {
     }
     /** The storm darkens the horizon as it builds. */
     private static void sky(ViewportEvent.ComputeFogColor e) {
-        Minecraft mc = Minecraft.getInstance(); if (mc.level == null || !Ocean.get(true).appliesTo(mc.level)) return;
-        float s = (float) Ocean.get(true).state.storm * 0.3f; e.setRed(e.getRed() * (1 - s)); e.setGreen(e.getGreen() * (1 - s)); e.setBlue(e.getBlue() * (1 - s * 0.85f));
+        Minecraft mc = Minecraft.getInstance(); if (mc.level == null || !Ocean.client().appliesTo(mc.level)) return;
+        float s = (float) Ocean.client().state.storm * 0.3f; e.setRed(e.getRed() * (1 - s)); e.setGreen(e.getGreen() * (1 - s)); e.setBlue(e.getBlue() * (1 - s * 0.85f));
         StormSky.fog(e);
     }
 
     private static void wake(Minecraft mc) {
-        ClientSubLevel s = ClientState.clientShip(); if (s == null || ClientState.speed < 1 || mc.isPaused()) return;
-        HullProfile h = Ships.profile(s); if (h.sizeX == 0) return; RandomSource r = mc.level.random;
-        for (int i = 0; i < Math.min(6, 1 + ClientState.speed); i++) {
-            Vec3 w = Ships.toWorld(s.logicalPose(), new Vec3(h.minX + r.nextInt(h.sizeX) + 0.5, ClientState.core.getY() + 0.4, h.minZ + r.nextInt(h.sizeZ) + 0.5));
-            mc.level.addParticle(ParticleTypes.SPLASH, w.x + r.nextGaussian(), Ocean.get(true).surface(mc.level, w.x, w.z, 0) + 0.1, w.z + r.nextGaussian(), 0, 0.1, 0);
+        if (mc.isPaused() || mc.player == null) return; RandomSource r = mc.level.random;
+        for (ClientState.Seen q : ClientState.FLEET.values()) {
+            ClientSubLevel s = q.speed < 1 ? null : q.sub(); if (s == null || s.logicalPose().position().distanceSquared(mc.player.getX(), mc.player.getY(), mc.player.getZ()) > 90 * 90) continue;
+            HullProfile h = Ships.profile(s); if (h.sizeX == 0) continue;
+            for (int i = 0; i < Math.min(6, 1 + q.speed); i++) {
+                Vec3 w = Ships.toWorld(s.logicalPose(), new Vec3(h.minX + r.nextInt(h.sizeX) + 0.5, h.minY + 1.4, h.minZ + r.nextInt(h.sizeZ) + 0.5));
+                mc.level.addParticle(ParticleTypes.SPLASH, w.x + r.nextGaussian(), Ocean.client().surfaceNear(mc.level, w.x, w.y, w.z) + 0.1, w.z + r.nextGaussian(), 0, 0.1, 0);
+            }
         }
     }
 
@@ -191,7 +189,7 @@ public final class ClientEvents {
         ResourceLocation l = a.getLocation(); String p = l.getPath();
         if (l.getNamespace().equals("minecraft")) {
             // this sea has its own rain, thunder and underwater bed
-            var level = Minecraft.getInstance().level; if (level == null || !Ocean.get(true).appliesTo(level)) return;
+            var level = Minecraft.getInstance().level; if (level == null || !Ocean.client().appliesTo(level)) return;
             if (VANILLA_RAIN.contains(p) || p.equals("ambient.underwater.loop")) e.setSound(null);
             else if (VANILLA_BOLT.contains(p)) { e.setSound(null); if (p.endsWith("thunder")) StormSky.vanillaThunder(s.getX(), s.getY(), s.getZ()); }
             return;
