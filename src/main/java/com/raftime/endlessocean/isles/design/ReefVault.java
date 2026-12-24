@@ -63,7 +63,7 @@ public final class ReefVault implements Blueprint {
         F.bulb("lock", 0, 4, zc + rv + .8); F.bulb("latch", (rv + .5) * Math.cos(-.35), 1, zc + (rv + .5) * Math.sin(-.35)); F.box(-rv + 1, -6, zc - 1, -4, -6, zc + 1, W); F.put(-3, -6, zc, GOLD); F.air(-rv + 1.6, -5, zc - 1, -4, -3, zc + 1); F.chest(-3, -5, zc, "temple:reef_vault");
         for (int k = 0, n = 0; k < 40 && n < 4; k++) { double g = 1.1 + k * 2.4, u = (R + 8 + k % 5) * Math.cos(g), v = (R + 8 + k % 5) * Math.sin(g); if (F.at(u, v) < -5 && Math.abs(u) > 9) { F.guard(u, -4, v, "guardian"); n++; } }
         F.sign(2, 4, zc + rv + .8, 0, 1, "reef.trial"); I.sign(mx + 3, mz, F, "reef.landing"); F.hook("fishing", 0, 0, vm + 4, R + 14); I.protect(F.x - R - 6, -18, F.z - R - 6, F.x + R + 6, 60, F.z + R + 6);
-        I.begin(mx, mz, 9); I.mustSail("the pass", O.X(sd * 8, R0 - 14), O.Z(sd * 8, R0 - 14), 10); F.reach("lock", 0, 4, zc + rv + 1.5, 2, 0); F.reach("strongroom chest", -4, -5, zc, 1.5, 0); F.reach("latch", (rv - 1) * Math.cos(-.35), 0, zc + (rv - 1) * Math.sin(-.35), 1.6, 0); F.reach("terraces", 0, 2, vm + 2, 4, 0);
+        O.protect(-22, -19, 30, 22, 1, 103); I.begin(mx, mz, 9); I.mustSail("the pass", O.X(sd * 8, R0 - 14), O.Z(sd * 8, R0 - 14), 10); F.reach("lock", 0, 4, zc + rv + 1.5, 2, 0); F.reach("strongroom chest", -4, -5, zc, 1.5, 0); F.reach("latch", (rv - 1) * Math.cos(-.35), 0, zc + (rv - 1) * Math.sin(-.35), 1.6, 0); F.reach("terraces", 0, 2, vm + 2, 4, 0);
         I.look(op, -30 * sd, 5); I.pitch = 29; I.zoom = 1.32;
         I.finish(); return I;
     }

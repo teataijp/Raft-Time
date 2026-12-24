@@ -19,6 +19,18 @@
 | `/raft lightning`, `/raft gust` * | A strike aimed at the ship, with its warning; one gust of wind |
 | `/raft boss`, `/raft boss end` * | Starts or ends the Leviathan fight |
 | `/raft debug` * | Sea, wind, schedule, number of ships, tick time and the ships' share of it |
+| `/temple find <name>`, `/temple go <name>` * | Where the nearest temple of that kind lies; takes you to its landing |
+| `/temple state`, `/temple win`, `/temple reset` * | How far the temple you stand at has been played; ends its trial; forgets it |
+
+# Temples
+Every temple's trial is shared by everyone there and saved with the world. The chest appears when it is done; with Lootr each player gets their own loot from it.
+* **Heart of the Tide:** touch three seals, one each at low, middle and high water. The tide in the well turns by itself in about three minutes.
+* **Stormspire:** ring the bells on the copper hoops from the lowest up. A ring of sparks on the ground warns two seconds before lightning strikes there. Iron, gold, chain and netherite armour draws it and makes it worse. Indoors is safe.
+* **Drowned Foundry:** open the sluice on the slope above the hall, then light the lamp in every hammer's block while the iron is up. It rattles before it falls.
+* **Diver's Well:** swim down and visit three copper bells full of air.
+* **Causeway:** stand on every tower in turn. All leaps can be jumped; a thrown hook also holds on the old copper and pulls you to it.
+* **Reef Vault:** the hatch opens at low water. A Brine Key fished from the terraces opens it for good, and digging in works too. A lamp inside lets you out.
+* **Broadside Bastion:** entering the court wakes the garrison. When two or fewer are left the captain comes out, and the chest opens when the captain falls.
 
 # Ships
 * **Launch:** use a raft core on open water, or on the shore beside it. It needs a patch three blocks wide. The bow points where you look. Build outward with foundations or any other blocks. Crouch and click the core with an empty hand to take a bare raft of nine blocks out again.

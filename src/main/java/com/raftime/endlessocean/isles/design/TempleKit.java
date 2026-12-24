@@ -20,7 +20,7 @@ class TempleKit extends Volume {
         p("cherry", "cherry grove", GRASS_CHERRY, "cherry cherry birch", "bush", SAND, 0, -.1, CALCITE, STONE, CALCITE, ANDESITE, CALCITE),
         p("autumn", "autumn wood", GRASS, "autumn gold autumn", "bush", GRAVEL, 0, .2, ANDESITE, STONE, TUFF, STONE),
         p("savanna", "savanna", GRASS_DRY, "acacia", "palm", SAND, .36, -.6, TERRACOTTA, TERRACOTTA_ORANGE, SANDSTONE, TERRACOTTA, TERRACOTTA_WHITE),
-        p("cold", "snowy pines", SNOW, "pine", "bush", GRAVEL, -.72, .1, STONE, ANDESITE, STONE, DEEPSLATE),
+        p("cold", "snowy pines", SNOW, "pine", "bush", GRAVEL, -.4, .1, STONE, ANDESITE, STONE, DEEPSLATE),
         p("taiga", "taiga", GRASS_COLD, "pine pine birch", "bush", GRAVEL, -.3, .3, ANDESITE, STONE, TUFF, DEEPSLATE),
         p("storm", "storm heath", GRASS_DARK, "pine dead", "bush", GRAVEL, -.3, .1, BASALT, BASALT, DEEPSLATE, BASALT, TUFF),
         p("ash", "ash waste", GRAVEL, "dead", "bush", GRAVEL, -.2, -.5, BASALT, BLACKSTONE, DEEPSLATE, BASALT),
@@ -180,7 +180,7 @@ class TempleKit extends Volume {
             for (int g = -1; g <= 1; g += 2) horn(u + (r + 2) * Math.cos(.95) * g, c + (r + 2) * Math.sin(.95), v, g, 0, r * .7, r * .75, 1.4, trim);
         }
         /** A short text on a waxed sign; the words belong to Lore under this key. */
-        void sign(double u, double Y, double v, double du, double dv, String key) { int rot = switch (dir(du, dv)) { case "south" -> 0; case "west" -> 4; case "north" -> 8; default -> 12; }; boolean wet = TempleKit.this.get(cell(X(u, v), Z(u, v)), (int) Y + y + sea) == WATER.id; block(u, Y, v, "minecraft:dark_oak_sign[rotation=" + rot + ",waterlogged=" + wet + "]", LEAVES); hook("sign:" + key, u, Y, v, 0); }
+        void sign(double u, double Y, double v, double du, double dv, String key) { int rot = switch (dir(du, dv)) { case "south" -> 0; case "west" -> 4; case "north" -> 8; default -> 12; }; if (Mat.kind(TempleKit.this.get(cell(X(u, v), Z(u, v)), (int) Y + y + sea - 1)) % 2 == 0) put(u, Y - 1, v, PRISMARINE_DARK); boolean wet = TempleKit.this.get(cell(X(u, v), Z(u, v)), (int) Y + y + sea) == WATER.id; block(u, Y, v, "minecraft:dark_oak_sign[rotation=" + rot + ",waterlogged=" + wet + "]", LEAVES); hook("sign:" + key, u, Y, v, 0); }
         void reach(String name, double u, double Y, double v, double r, int gap) { TempleKit.this.reach(name, X(u, v), Y + y, Z(u, v), r, gap); }
         /** A ladder from y0 up to y1 against the wall that lies behind it; (du, dv) points away from the wall. */
         void ladder(double u, double y0, double y1, double v, double du, double dv) { for (double e = y0; e <= y1; e++) block(u, e, v, "minecraft:ladder[facing=" + dir(du, dv) + "]", VINE); }
