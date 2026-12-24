@@ -4,7 +4,7 @@
   preview.py --file island.vol out.png            a volume file (also the ones the server test dumps)
 Options after them: yaw=30 pitch=25 zoom=1.2 light=sunset at=x,y,z  game (hide what the game will not get from us)
 STUDIO (default /home/claude/studio) holds kit.py and vox.so."""
-import os,sys,subprocess,struct,importlib,numpy as np
+import os,sys,subprocess,struct,importlib,gzip,numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(os.path.dirname(HERE));sys.path.insert(0,os.environ.get('STUDIO','/home/claude/studio'))
 from kit import *;from kit import _L
 LT=dict(day=((.62,.66,.30),)+Isle.LIGHT['day'][1:],sunset=((.80,.38,.24),)+Isle.LIGHT['sunset'][1:],storm=((.55,.75,.30),)+Isle.LIGHT['storm'][1:],night=((.50,.72,.32),)+Isle.LIGHT['night'][1:],nether=Isle.LIGHT['nether'],cold=((.66,.50,.50),(1.10,1.02,.98),(.50,.60,.78),(.04,.15,.27),(.16,.46,.54),4.2));LT['morning']=LT['day']
@@ -15,7 +15,7 @@ def shot(v,sea,W=1000,H=660,yaw=0,pitch=28,light='day',zoom=1.,at=(0,None,0),ss=
     _L.render(nx,ny,nz,sea,P(v),P(PAL),P(KIND),P(out),W*ss,H*ss,fl(y),fl(p),fl(at[0]+nx/2),fl(cy),fl(at[2]+nz/2),fl(f),P(sw),P(k[0]),P(k[1]),P(k[2]),P(k[3]),fl(cl),1 if light in('night','storm','nether') else 0)
     return Image.fromarray(out[:,::-1]).resize((W,H),Image.BOX)
 def load(fn):
-    b=open(fn,'rb').read();n=struct.unpack('>i',b[:4])[0];L=b[4:4+n].decode().split('\n');h=L[0].split();nx,nz,ny,sea=map(int,h[:4]);s=nx*nz*ny;v=np.frombuffer(b,np.uint8,s,4+n).reshape(nz,nx,ny);t=np.frombuffer(b,np.uint8,s,4+n+s).reshape(nz,nx,ny) if len(b)>=4+n+2*s else None
+    b=open(fn,'rb').read();b=gzip.decompress(b) if b[:2]==b'\x1f\x8b' else b;n=struct.unpack('>i',b[:4])[0];L=b[4:4+n].decode().split('\n');h=L[0].split();nx,nz,ny,sea=map(int,h[:4]);s=nx*nz*ny;v=np.frombuffer(b,np.uint8,s,4+n).reshape(nz,nx,ny);t=np.frombuffer(b,np.uint8,s,4+n+s).reshape(nz,nx,ny) if len(b)>=4+n+2*s else None
     y=float(h[8]);return v,t,sea,dict(yaw=float(h[4]),pitch=float(h[5]),zoom=float(h[6]),at=(float(h[7]),None if y!=y else y,float(h[9])),light=h[10]),L
 def opts(a,view):
     for o in a:

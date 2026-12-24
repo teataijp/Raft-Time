@@ -1,0 +1,52 @@
+package com.raftime.endlessocean.isles;
+
+import com.raftime.endlessocean.isles.build.*;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.zip.*;
+
+/**
+ * Builds drawn islands once and keeps them small: in memory while they are used, on disk for good, so an island never changes under chunks that already exist.
+ * Whoever needs an island that nobody has begun builds it on the spot; everyone else waits for that one. Building uses no game code and no lock of the
+ * game, so no thread waiting here can be waited for in turn.
+ */
+final class IsleStore {
+    private static final long BUDGET = 96L << 20; private static final int TRIES = 6;
+    private static final Semaphore ANY = new Semaphore(2), BIG = new Semaphore(1);
+    private static final ExecutorService AHEAD = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "Endless Ocean islands"); t.setDaemon(true); t.setPriority(Thread.MIN_PRIORITY); return t; });
+    volatile Path dir; private final LinkedHashMap<Isle, Integer> kept = new LinkedHashMap<>(16, .75f, true); private long weight;
+
+    void ahead(Isle i) { if (i.wanted.compareAndSet(false, true)) AHEAD.execute(() -> { try { i.baked(); } catch (Throwable t) { Isles.LOG.error("[Isles] could not prepare {}", i, t); } }); }
+
+    Baked get(Isle i) {
+        FutureTask<Baked> t; synchronized (i) { if (i.baked != null) return i.baked; if (i.task == null) i.task = new FutureTask<>(() -> load(i)); t = i.task; }
+        t.run(); Baked b; boolean cut = false; // run() does nothing when another thread has it
+        try { for (; ; ) try { b = t.get(); break; } catch (InterruptedException e) { cut = true; } catch (ExecutionException e) { throw new IllegalStateException("island " + i, e.getCause()); } } finally { if (cut) Thread.currentThread().interrupt(); }
+        synchronized (i) { if (i.task == t) { i.learn(b); i.baked = b; i.task = null; } } touch(i, b); return b;
+    }
+    void touch(Isle i, Baked b) {
+        List<Isle> out = null; synchronized (kept) { if (kept.put(i, b.weight()) == null) weight += b.weight(); if (weight > BUDGET) for (var it = kept.entrySet().iterator(); weight > BUDGET && kept.size() > 4 && it.hasNext(); ) { var e = it.next(); if (e.getKey() == i) break; weight -= e.getValue(); it.remove(); if (out == null) out = new ArrayList<>(); out.add(e.getKey()); } }
+        if (out != null) for (Isle o : out) synchronized (o) { o.baked = null; o.wanted.set(false); }
+    }
+
+    private Baked load(Isle i) {
+        Path f = dir == null ? null : dir.resolve(i.id() + ".isle");
+        if (f != null && Files.exists(f)) try (DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(f))))) { return Baked.read(in); } catch (IOException e) { Isles.LOG.warn("[Isles] {} is unreadable ({}), the island is drawn again", f, e.toString()); }
+        Baked b = build(i);
+        if (f != null) try { Files.createDirectories(dir); Path t = Files.createTempFile(dir, i.id(), ".part"); try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(t))))) { b.write(o); } Files.move(t, f, StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { Isles.LOG.warn("[Isles] could not keep {}: {}", f, e.toString()); }
+        return b;
+    }
+    private static Baked build(Isle i) {
+        boolean big = i.type.size > 420; Semaphore s = big ? BIG : ANY; s.acquireUninterruptibly();
+        try {
+            long t = System.nanoTime(); Volume v = null; List<String> bad = List.of(); int n = 0;
+            for (; n < TRIES; n++) { long seed = i.drawing(n); v = null; v = i.type.design.build(seed); bad = Check.problems(v); if (bad.isEmpty()) break; Isles.LOG.info("[Isles] {} seed {} drawn again, blocked: {}", i.type, seed, bad); }
+            if (!bad.isEmpty()) Isles.LOG.warn("[Isles] {} keeps a blocked route after {} tries: {}", i, TRIES, bad);
+            Baked b = Baked.of(v); Isles.LOG.info("[Isles] drew {} ({}) in {} ms, {} KB", i, v.pal, (System.nanoTime() - t) / 1000000, b.weight() / 1024); return b;
+        } catch (RuntimeException | OutOfMemoryError e) { // a design that fails must not take the world with it: a low green island stands in
+            Isles.LOG.error("[Isles] {} could not be drawn", i, e); Volume v = new Volume(120, 60, 1, 24); v.ground(v.field((x, z, c) -> 7 - .22 * Math.sqrt(x * x + z * z))); v.flood(); return Baked.of(v);
+        } finally { s.release(); }
+    }
+}

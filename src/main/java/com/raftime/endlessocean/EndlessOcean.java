@@ -22,6 +22,7 @@ public final class EndlessOcean {
         NeoForge.EVENT_BUS.register(Adventure.class);
         NeoForge.EVENT_BUS.register(RaftCommand.class);
         NeoForge.EVENT_BUS.addListener(ShipPhysics::onPhysics);
+        NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.IsleEvents.class);
         if (Boolean.getBoolean("endlessocean.audiodemo")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.AudioDemo.class);
         if (Boolean.getBoolean("endlessocean.demo")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.Demo.class);
         if (Boolean.getBoolean("endlessocean.isletest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.IsleTest.class);
