@@ -1,0 +1,15 @@
+# Island design brief (read fully)
+Minecraft 1.21.1 ocean world for the modpack All the Mods 10 Aeronautics. Players sail self-built rafts between islands. The owner asked for "professional designers to plot out different islands to a AAA studio degree". You are one of five island designers. Your work is judged from the pictures and the short notes, then ported to Java world generation.
+
+**Bar.** Each island reads at a glance from a ship (one strong silhouette, one landmark), then rewards getting closer: a clear landing, a route that climbs or descends past 2-3 smaller beats, a payoff, and one hidden thing. Geology must make sense (undercut cliffs on the weather side, talus, strata, beaches in the lee, streams that reach the sea, trees thinning with height). Compose light and dark, big-medium-small, leave quiet areas. Natural terrain must not look like noise with a mask, a perfect circle, or a stamped ring. No flat untextured planes, no lone floating blocks, no trees standing in cliffs or water.
+**Generative.** Every design is a Python function `name(seed)` returning a kit `Isle`. The seed must change layout, proportions, heights, counts, orientation and biome palette (offer 2-4 palettes), not only the noise. Two seeds must look like siblings, not copies. No hand-placed coordinates that ignore the seed.
+**Mechanically useful.** Leave believable flat ground (about 25+ blocks across) on medium and larger islands for the pack's own structures. A 7x5 raft must be able to land. Solid rock below: the game adds its own caves, ores, trees and structures.
+**Tools.** `/home/claude/studio/kit.py` (read it all, it is short), worked example `ref.py`. Do not edit kit.py, vox.c or other designers' files: put extra helpers in your own module. Work and save only in /home/claude/studio. 2 CPU cores are shared by five designers: keep grids at the sizes given, at most ny 170, vectorise, never loop over all voxels in Python, avoid noise3 on grids above 300 wide more than once.
+**Process.** For each island: build, render, LOOK at the picture with Read, criticise it honestly as an art director, fix. At least two passes each. Check both seeds. Pick camera yaw/pitch/light per island that sells it (pitch 22-34 looks best; light day, sunset, storm, night, nether). Trees are about 6-12 blocks tall and a person is 2, so judge scale.
+**Originality.** Original designs only; nothing copied from a known game, film or artwork.
+**Deliver** (exact names; PREFIX is given to you):
+1. `PREFIX.py` with the functions and a `main` that writes the pictures.
+2. `PREFIX_hero.png`: grid(), one titled() shot of 1000x660 per island (title = island name, sub = palette and size), 3 columns.
+3. `PREFIX_plans.png`: plan() of 700 wide for each island with 4-7 labels (landing, route beats, payoff, secret), 3 columns.
+4. `PREFIX_seeds.png`: for each island two extra seeds with different palettes, 600x400 each, 4 columns.
+5. Your final message: per island 2-3 plain sentences (what players see, do and find) plus what varies, and an honest list of weak spots. No code in the message. Keep it under 700 words.
