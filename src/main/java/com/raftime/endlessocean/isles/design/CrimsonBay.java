@@ -31,7 +31,7 @@ public final class CrimsonBay implements Blueprint {
         I.forest(A.top == WARPED ? "warped" : "crimson", .03, Opt.o().where((x, z, c) -> sm(-.1, .4, fbm(x / 24, z / 24, seed + 15, 2)) * tr[c]).lo(3).size(.7, 1.3)); I.scatter(new Mat[]{A.cap, A.spot}, .05, Opt.o().where(tr).lo(2).slope(1.3).on(A.top));
         // secret: a hollow through the ridge behind the trunk, opening on the weather cliff
         double[] B = p(I, Rc, ft, 1.55); double bx = B[0], bz = B[1], sx = fx + (bx - fx) * .6, sz = fz + (bz - fz) * .6; I.tube(new double[][]{{fx + (bx - fx) * .16, 10, fz + (bz - fz) * .16}, {sx, 12, sz}, {bx, 13, bz}}, new double[]{2.4, 5.5, 3}, null); I.chestOn(sx, 9, sz, "secret"); I.secret(sx, 7, sz);
-        I.pier(p(I, Rc, a0, .72), Math.atan2(-L[1], -L[0]), 15);
+        I.pier(p(I, Rc, a0, .60), Math.atan2(-L[1], -L[0]), 15);
         double[] la0 = p(I, Rc, a0, .62), lk = p(I, Rc, 1.85, 1.12); I.label(la0, "Obsidian landing", 2); I.label(p(I, Rc, -2.0, .84), "Shore path"); I.label(fx, fz, "Great fungus court", 60); I.label(lk, "Ridge lookout"); I.label(sx, sz, "Secret: root hollow"); I.label(I.xz(14, 0), "Sheltered bay", 0);
         double[] st = way[0], lo = way[6], bay = I.xz(14, 0); int ly = I.at(lo[0], lo[1]); I.chest(lo[0], ly, lo[1], "main"); I.landing(st[0], st[1], 9); I.climate(A.top == WARPED ? BLUE : RED);
         I.mustWalk("landing to the fungus court", st[0], st[1], fx, fz, 14); I.mustWalk("landing to the ridge lookout", st[0], st[1], lo[0], ly, lo[1], 4); I.mustWalk("landing to the root hollow", st[0], st[1], sx, 7, sz, 4); I.mustSail("into the bay", bay[0], bay[1], 8); I.finish();

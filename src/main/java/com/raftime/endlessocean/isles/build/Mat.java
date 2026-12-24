@@ -34,7 +34,8 @@ public enum Mat {
     WOOL_RED(0xA42824,1,'B',"red_wool"), WOOL_BLUE(0x363CA0,1,'B',"blue_wool"), CHEST(0xB07628,1,'B',"chest"), NETHERRACK(0x723232,1,'C',"netherrack"), 
     CRIMSON(0x941C20,1,'C',"crimson_nylium"), WARPED(0x1A7A70,1,'C',"warped_nylium"), CRIMSON_CAP(0x820608,4,'B',"nether_wart_block"), 
     WARPED_CAP(0x168886,4,'B',"warped_wart_block"), SHROOMLIGHT(0xFA9C4E,3,'B',"shroomlight"), CRIMSON_STEM(0x642C44,1,'B',"crimson_stem"), 
-    WARPED_STEM(0x346C6A,1,'B',"warped_stem"), SOUL_SAND(0x544034,1,'C',"soul_sand"), END_STONE(0xDEE0A8,1,'C',"end_stone");
+    WARPED_STEM(0x346C6A,1,'B',"warped_stem"), SOUL_SAND(0x544034,1,'C',"soul_sand"), END_STONE(0xDEE0A8,1,'C',"end_stone"),
+    /* not in the Python kit; add new ones at the end only, at most 112 in all */ HONEYCOMB(0xE5941D,1,'B',"honeycomb_block"), GLASS_BLUE(0x9CC8EC,1,'B',"light_blue_stained_glass");
 
     public final int rgb, kind; public final char use; public final byte id; public final String block;
     Mat(int rgb, int kind, char use, String block) { this.rgb = rgb; this.kind = kind; this.use = use; this.block = block; id = (byte) ordinal(); }

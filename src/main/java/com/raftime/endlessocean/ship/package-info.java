@@ -26,9 +26,9 @@
  * rudder and way on to turn. {@code vessel.speed()} is the way through the water.
  *
  * <h2>Friend and foe</h2>
- * {@link com.raftime.endlessocean.ship.Diplomacy}: {@code owns} (the owner and their FTB team), {@code friendly},
+ * {@link com.raftime.endlessocean.ship.Diplomacy}: {@code owns} (the owner and their FTB team, or vanilla team without that mod), {@code friendly},
  * {@code hostile} (ghosts against all; players' ships that fired on or rammed each other within ten minutes),
- * {@code wrong} (records an attack), {@code mayAttack}. ShipDurability enforces the rule about ships with nobody aboard:
+ * {@code wrong} (records an attack), {@code mayAttack}. ShipDurability enforces the rule about ships with none of their own people aboard:
  * only Cause.PLAYER harms them. Shots carry the ship they came from, so shots of crew count for its owner.
  *
  * <h2>Physics</h2>

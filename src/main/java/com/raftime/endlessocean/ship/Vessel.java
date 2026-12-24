@@ -48,7 +48,7 @@ public final class Vessel {
     boolean partsDirty = true; final LongOpenHashSet removed = new LongOpenHashSet(); boolean hullChanged = true;
     /** Living players aboard, refreshed every tick. */
     public final List<ServerPlayer> crew = new ArrayList<>(); public int emptyTicks; boolean furled, ticketed;
-    double releaseFrom; int releaseTicks = 1000; double power, awash;
+    double releaseFrom; int releaseTicks = 1000; double power, awash, lastY; int still;
     public final com.raftime.endlessocean.session.StormDanger.Exposure storm = new com.raftime.endlessocean.session.StormDanger.Exposure();
 
     public Vessel(UUID id, Kind kind, BlockPos core) { this.id = id; this.kind = kind; this.core = core == null ? null : core.immutable(); }
