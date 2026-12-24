@@ -10,7 +10,7 @@ import static com.raftime.endlessocean.isles.design.NetherKit.*;
 public final class StilledWave implements Blueprint {
     private record P(String n, Mat a, Mat b, Mat c, Mat ember, Mat top, Mat foam) {}
     private static final P[] PAL = {new P("Obsidian and ember", OBSIDIAN, BLACKSTONE, BASALT, MAGMA, CRIMSON, TUFF), new P("Red slag", BRICK_RED, NETHERRACK, TERRACOTTA_BROWN, MAGMA, CRIMSON, TERRACOTTA_WHITE), new P("Soul glass", DEEPSLATE, OBSIDIAN, BASALT, SOUL_FIRE, WARPED, CALCITE)};
-    private static final double SCALE = 1;
+    private static final double SCALE = .88;
 
     @Override public Volume build(long seed) {
         final int n = 230; NetherKit I = new NetherKit(n, 130, seed, 16); Rng r = I.r; P A = PAL[mod((int) seed - 1, 3)]; I.pal = A.n; final int hand = I.hand = r.choice(-1, 1), S = I.sea, ny = I.ny; double face = I.face; double[] U = I.U, W = I.edit(I.W, (v, x, z, c) -> v * hand);
@@ -34,6 +34,8 @@ public final class StilledWave implements Blueprint {
                 if (m != null) I.set(c, y, m);
             }
         }
+        // the inland cut: the back of the wave shows the skins it froze in, one behind the other, with embers between
+        for (int c = 0; c < I.n2; c++) if (W[c] > we - 14 && u[c] < 4 && h[c] > 6) { double e = 1.2 * fbm(I.X[c] / 9, I.Z[c] / 9, sd + 40, 3); for (int y = S + 2; y < h[c] + S + 3 && y < ny; y++) if (I.is(c, y, A.b)) { double d = (h[c] + S - y) * .62 + 2.4 * e + 1.1 * fbm(W[c] / 5, y / 6., sd + 41, 2), k = Math.sin(d); if (k > .35) I.set(c, y, A.c); else if (k > .22 && fbm(u[c] / 8, y / 8., sd + 42, 2) > .1) I.set(c, y, A.ember); else if (k < -.75) I.set(c, y, A.a); } }
         I.clean();
         // ember seams that still glow in the glass, strongest inside the curl
         for (int c = 0; c < I.n2; c++) if (u[c] > -14) { int x = c % n, z = c / n; for (int y = S + 3; y < ny; y++) { int m = I.get(c, y); if (m != A.a.id && m != A.b.id || !(I.get(c, y - 1) == 0 || x > 0 && I.get(c - 1, y) == 0 || x < n - 1 && I.get(c + 1, y) == 0 || z > 0 && I.get(c - n, y) == 0 || z < n - 1 && I.get(c + n, y) == 0)) continue;
@@ -50,6 +52,10 @@ public final class StilledWave implements Blueprint {
         for (int i = 0; i < 9; i++) { double w = pk + (i - 4) * 13; double[] o = I.xz(8 - bow * w * w + r.uniform(-3, 3), hand * w); int y = (int) I.samp(h, o[0], o[1]); if (y > 1) { I.put(o[0], y, o[1], BLACKSTONE); I.put(o[0], y + 1, o[1], A.ember == SOUL_FIRE ? SOUL_FIRE : SHROOMLIGHT); } }
         double b3 = bow * (pk - 22) * (pk - 22); double[] hh = I.xz(-9 - b3, hand * (pk - 22)), en = I.xz(6 - b3, hand * (pk - 22)); I.tube(new double[][]{{en[0], 5, en[1]}, {hh[0], 6, hh[1]}}, new double[]{2.2, 6}, null); I.chest(hh[0], 2, hh[1], "secret"); I.secret(hh[0], 2, hh[1]);
         I.pier(I.xz(34 - b2, hand * pk), face, 18); I.label(I.xz(38 - b2, hand * pk), "Landing under the curl", 2); I.label(I.xz(10, hand * pk), "The breaking crest", Hm * .8); I.label(I.xz(-14, hand * (we + 16)), "Round the broken end"); I.label(ry, "Back shelf (building ground)"); I.label(I.xz(-14 - b2, hand * pk), "Crest walk", Hm * .9); I.label(hh, "Secret: ember pocket", 5);
+        // the crest walk: to and fro up the ripples of the back
+        double[][] zz = {{-62, pk * .3 + 6}, {-60, -16}, {-54, -36}, {-46, -20}, {-41, 6}, {-36, pk - 6}, {-30, 8}, {-26, -16}, {-20, 2}, {-15, pk - 10}, {-8, pk - 4}}, bp = new double[zz.length][]; for (int i = 0; i < zz.length; i++) bp[i] = I.xz(zz[i][0] - bow * zz[i][1] * zz[i][1] * 1.1 + 8, hand * zz[i][1]); bp[0] = ry;
+        double[] pe = bp[bp.length - 1]; double[][] up = I.climb(h, bp, 8, Math.min(I.at(pe), TOP - 6), .55); I.trail(up, 3.2, GRAVEL, A.b, 2); int ty = I.at(pe); I.chest(pe[0], ty, pe[1], "main");
+        double[] st = way[1]; I.landing(way[0][0], way[0][1], 9); I.site(ry[0], ry[1], 18); I.climate(A.top == WARPED ? BLUE : WASTES); I.mustWalk("landing to the back shelf", st[0], st[1], ry[0], ry[1], 8); I.mustWalk("landing to the crest", st[0], st[1], pe[0], ty, pe[1], 4); I.mustWalk("landing to the ember pocket", st[0], st[1], hh[0], 2, hh[1], 5); I.mustSail("under the curl", way[0][0], way[0][1], 14); I.finish();
         return I;
     }
 }

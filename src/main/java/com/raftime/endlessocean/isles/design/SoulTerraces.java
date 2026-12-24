@@ -12,9 +12,9 @@ public final class SoulTerraces implements Blueprint {
     private static final P[] PAL = {new P("Soul sand and basalt", SOUL_SAND, MUD, BASALT, DEEPSLATE, null), new P("Ashen", MUD, GRAVEL, TUFF, ANDESITE, null), new P("Warped fringe", SOUL_SAND, MUD, BLACKSTONE, BASALT, WARPED)};
 
     /** A leaning, broken, many-sided pillar with rubble at its foot. */
-    private static void pillar(NetherKit I, P A, double x, double z, double H, double R, double a, double ln) {
-        Rng r = I.r; int y = I.at(x, z); double dx = Math.cos(a) * ln, dz = Math.sin(a) * ln, tl = r.uniform(-1.3, 1.3), t2 = r.uniform(-1.3, 1.3); int S = r.integers(5, 8); double pz = r.uniform(0, 6), M = R * 2 + Math.abs(ln) * H + 4, half = Math.PI / S, cs = Math.cos(half); long s = I.seed + 9;
-        I.sdf((X, Y, Z) -> { double v = Y - y, p = X - x - dx * v, q = Z - z - dz * v, rad = hypot(p, q) * Math.cos(mod(Math.atan2(q, p) + pz, TAU / S) - half) / cs * 1.06, lid = v - H - tl * p - t2 * q, w = rad - R * (1 + .22 * sm(4, -2, v)) - 1.1 * sm(3, -3, v); return lid >= 0 || w > 1 ? 1 : w + .9 * fbm(X / 4 + Y / 5, Z / 4 - Y / 6, s, 2); }, A.c, x - M, x + M, y - 8, y + H + R * 2, z - M, z + M);
+    private static void pillar(NetherKit I, P A, double x, double z, double H, double R, double a, double lean) {
+        Rng r = I.r; int y = I.at(x, z); double ln = Math.max(lean, .13), dx = Math.cos(a) * ln, dz = Math.sin(a) * ln, tl = r.uniform(-1.3, 1.3), t2 = r.uniform(-1.3, 1.3); int S = r.integers(5, 8); double pz = r.uniform(0, 6), M = R * 2 + Math.abs(ln) * H + 4, half = Math.PI / S, cs = Math.cos(half); long s = I.seed + 9;
+        I.sdf((X, Y, Z) -> { double v = Y - y, p = X - x - dx * v, q = Z - z - dz * v, rad = hypot(p, q) * Math.cos(mod(Math.atan2(q, p) + pz, TAU / S) - half) / cs * 1.06, lid = v - H - 1.5 * tl * p - 1.5 * t2 * q + 3 * Math.abs(fbm(X / 3, Z / 3, s + 3, 2)), w = rad - R * (1 - .30 * clip(v / H, 0, 1) + .22 * sm(4, -2, v)) - 1.1 * sm(3, -3, v); return lid >= 0 || w > 1 ? 1 : w + .9 * fbm(X / 4 + Y / 5, Z / 4 - Y / 6, s, 2); }, A.c, x - M, x + M, y - 8, y + H + R * 2, z - M, z + M);
         for (int i = 0, k = r.integers(1, 4); i < k; i++) { double g = r.uniform(0, TAU), q = r.uniform(1, 2), e = R + r.uniform(1, 4), xx = x + Math.cos(g) * e, zz = z + Math.sin(g) * e; I.ball(xx, Math.max(I.at(xx, zz), -2) + q * .2, zz, q, A.d, q, false); }
     }
 
@@ -40,6 +40,8 @@ public final class SoulTerraces implements Blueprint {
         // secret: a crypt below the court, entered from the cliff at the back
         double[] s0 = I.xz(pu - 26, hand * pw), s1 = I.xz(pu - 72, hand * pw); I.tube(new double[][]{{hx, cap - 13, hz}, {(hx + s0[0]) / 2, cap - 15, (hz + s0[1]) / 2}, {s0[0], cap - 17, s0[1]}}, new double[]{5, 3, 2.5}, null); I.tube(new double[][]{{s0[0], cap - 17, s0[1]}, {s1[0], cap - 18, s1[1]}}, 2.5, null); I.chest(hx + 3, (int) (cap - 17), hz, "secret"); I.secret(hx + 3, (int) (cap - 17), hz);
         I.pier(I.xz(86, hand * -22), face, 13); I.label(I.xz(84, hand * -22), "Landing between the pillars", 2); I.label(I.xz(30, hand * -20), "Wading pillars"); I.label(I.xz(20, hand * 34), "Wide steps (building ground)"); I.label(I.xz(-30, hand * -22), "Turning stair"); I.label(hx, hz, "Payoff: sunken fire court"); I.label(s0, "Secret: crypt below the court", cap - 10);
+        int cy = I.at(hx - 8, hz); I.chest(hx - 8, cy, hz, "main"); I.landing(way[0][0], way[0][1], 9); double[] w1 = I.xz(20, hand * 34); I.site(w1[0], w1[1], 20); I.climate(A.top == WARPED ? new double[]{0, -.2} : SOUL);
+        I.mustWalk("landing to the fire court", way[0][0], way[0][1], hx - 8, cy, hz, 4); I.mustWalk("landing to the crypt", way[0][0], way[0][1], hx + 3, (int) (cap - 17), hz, 4); I.mustSail("open lava to the quay", way[0][0], way[0][1], 26); I.finish();
         return I;
     }
 }

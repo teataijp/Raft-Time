@@ -15,7 +15,7 @@ public class NetherKit extends Volume {
     private final int nx1, nz1;
 
     public NetherKit(int n, int ny, long seed, int sea) { this(n, ny, seed, sea, LAVA, NETHERRACK); face = r.uniform(0, TAU); axes(); }
-    protected NetherKit(int n, int ny, long seed, int sea, Mat fluid, Mat bed) { super(n, n, ny, seed, sea, fluid, bed); nx1 = nx - 1; nz1 = nz - 1; light = "nether"; }
+    protected NetherKit(int n, int ny, long seed, int sea, Mat fluid, Mat bed) { super(n, n, fluid == LAVA ? Math.min(ny, sea + TOP) : ny, seed, sea, fluid, bed); nx1 = nx - 1; nz1 = nz - 1; light = "nether"; }
     protected final void axes() { double a = Math.cos(face), b = Math.sin(face); U = field((x, z, c) -> x * a + z * b); W = field((x, z, c) -> -x * b + z * a); yaw = Math.toDegrees(Math.atan2(-Math.cos(face), Math.sin(face))); }
 
     // ---------------------------------------------------------------- axes
@@ -46,6 +46,8 @@ public class NetherKit extends Volume {
         double[][] p = spline(pts, 6); double[] ys = new double[p.length]; for (int i = 0; i < ys.length; i++) ys[i] = p[i][2]; Near n = new Near();
         return edit(h, (v, x, z, c) -> { Grid.seg(x, z, p, n); double k = sm(w / 2 + soft, w / 2, n.d); return k == 0 ? v : v * (1 - k) + along(n.t, ys) * k; });
     }
+    /** The same for points that are close together already, such as those of climb(). */
+    public double[] road1(double[] h, double[][] p, double w, double soft) { double[] ys = new double[p.length]; for (int i = 0; i < ys.length; i++) ys[i] = p[i][2]; Near n = new Near(); return edit(h, (v, x, z, c) -> { Grid.seg(x, z, p, n); double k = sm(w / 2 + soft, w / 2, n.d); return k == 0 ? v : v * (1 - k) + along(n.t, ys) * k; }); }
     public double[] flat(double[] h, double x, double z, double R, double y, double soft) {
         return edit(h, (v, a, b, c) -> { double d = hypot(a - x, b - z) + R * .22 * fbm(a / 15, b / 15, seed + 41, 3), k = sm(R + soft, R, d); return k == 0 ? v : v * (1 - k) + (y + .5 * fbm(a / 14, b / 14, seed + 42, 2)) * k; });
     }
@@ -64,6 +66,19 @@ public class NetherKit extends Volume {
     public boolean[] spread(boolean[] m, int n) { for (int q = 0; q < n; q++) { boolean[] o = m.clone(); for (int c = 0; c < n2; c++) if (m[c]) { int x = c % nx, z = c / nx; if (x > 0) o[c - 1] = true; if (x < nx1) o[c + 1] = true; if (z > 0) o[c - nx] = true; if (z < nz1) o[c + nx] = true; } m = o; } return m; }
     /** Every k-th point. */
     public static double[][] every(double[][] p, int k) { double[][] o = new double[(p.length + k - 1) / k][]; for (int i = 0; i < o.length; i++) o[i] = p[i * k]; return o; }
+
+    /** Heights for a climb along (x, z) points: follows the ground, never downhill, and never steeper than grade blocks per block. Returns (x, z, y) every few blocks. */
+    public double[][] climb(double[] h, double[][] pts, double y0, double y1, double grade) {
+        double[][] p = spline(pts, 8); int n = p.length; double[] g = soft(h, 2), y = new double[n], at = new double[n]; for (int i = 1; i < n; i++) at[i] = at[i - 1] + hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+        for (int i = 0; i < n; i++) y[i] = clip(samp(g, p[i][0], p[i][1]), y0, y1); y[0] = y0; rising(y); y[n - 1] = y1; for (int i = 1; i < n; i++) y[i] = Math.min(y[i], y[i - 1] + grade * (at[i] - at[i - 1])); for (int i = n - 2; i >= 0; i--) y[i] = Math.max(y[i], y1 - grade * (at[n - 1] - at[i]));
+        double[][] o = new double[n][]; for (int i = 0; i < n; i++) o[i] = new double[]{p[i][0], p[i][1], y[i]}; return o;
+    }
+    /** A way cut into or built onto the rock along (x, z, y) points, one block up at a time: surface at y, head room above, a footing below. Returns the points it ran along. */
+    public void trail(double[][] pts, double w, Mat m, Mat under, int foot) {
+        for (int i = 0; i + 1 < pts.length; i++) { double[] a = pts[i], b = pts[i + 1]; int k = Math.max(1, (int) Math.ceil(hypot(b[0] - a[0], b[1] - a[1]) * 2.5));
+            for (int e = 0; e < k; e++) { double t = e / (double) k, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; int y = (int) Math.rint(a[2] + (b[2] - a[2]) * t) + sea;
+                for (double p = -w / 2; p <= w / 2; p += .5) for (double q = -w / 2; q <= w / 2; q += .5) if (p * p + q * q <= w * w / 4 && inside(x + p, z + q) && y > 3 && y < ny - 5) { int c = cell(x + p, z + q); set(c, y - 1, m); for (int d = 2; d < 2 + foot; d++) if (y - d > 0 && Mat.kind(get(c, y - d)) != 1) set(c, y - d, under); for (int d = 0; d < 4; d++) if (get(c, y + d) != 0) set(c, y + d, AIR); } } }
+    }
 
     // ---------------------------------------------------------------- rock
     /** Solid ground from a height field, with real overhangs and ledges where it is steep. */
@@ -119,6 +134,21 @@ public class NetherKit extends Volume {
     }
     public int turned;
 
+    // ---------------------------------------------------------------- what the game places
+    /** Fire that is real fire, light that is real light. Call last. */
+    public void finish() {
+        for (int c = nx + 1; c < n2 - nx - 1; c++) for (int y = 2; y < ny - 1; y++) if (is(c, y, SOUL_FIRE)) {
+            int below = get(c, y - 1), hard = 0; for (int d : new int[]{1, -1, nx, -nx}) { int k = Mat.kind(get(c + d, y)); if (k == 1 || k == 3) hard++; }
+            if (Mat.kind(below) == 1 && hard < 3 && get(c, y + 1) != SOUL_FIRE.id) { block(c, y - 1, "minecraft:soul_soil", SOUL_SAND); blocks.put(c * ny + y, "minecraft:soul_fire"); tag[c * ny + y] = BUILT; }
+            else if (get(c, y + 1) == 0 && Mat.kind(below) == 1) { block(c, y, "minecraft:soul_soil", SOUL_SAND); if ((hash(c, y, seed) < .4)) { block(c, y + 1, "minecraft:soul_fire", SOUL_FIRE); y++; } }
+            else block(c, y, (y & 3) == 0 ? "minecraft:sea_lantern" : "minecraft:light_blue_stained_glass", PORTAL);
+        }
+    }
+    /** Which biome climate rules around a point: the Nether's own scale, temperature then humidity. */
+    public void climate(double x, double z, double t, double h, double r) { hook("climate " + t + " " + h, x, 0, z, r); }
+    public static final double[] WASTES = {0, 0}, SOUL = {0, -.5}, RED = {.4, 0}, BLUE = {0, .5}, DELTA = {-.5, 0};
+    public void climate(double[] t) { temp = t[0]; humid = t[1]; }
+
     // ---------------------------------------------------------------- landmarks
     /** Giant fungus: buttressed bending trunk, broad cap with gills, hanging strands and lamps. */
     public void fungus(double x, double z, double H, double R, Mat stem, Mat cap, Mat spot, double lx, double lz, int roots, double dome, int strands) {
@@ -128,7 +158,7 @@ public class NetherKit extends Volume {
         for (int k = 0; k < roots; k++) { double a = k / (double) roots * TAU + r.uniform(-.3, .3), l = tr * r.uniform(2.6, 4.4), ex = x + Math.cos(a) * l, ez = z + Math.sin(a) * l; tube(new double[][]{{x, y0 + tr * 2.6, z}, {x + Math.cos(a) * l * .5, y0 + tr * .8, z + Math.sin(a) * l * .5}, {ex, at(ex, ez) - 1.5, ez}}, new double[]{tr * .6, tr * .5, tr * .3}, stem); }
         double cx = P[8][0], cz = P[8][2], cy = y0 + H, Hc = R * dome, tx = lx / (H + 1) * .25, tz = lz / (H + 1) * .25; double[] ph = r.uniform(0, TAU, 3); int G = Math.max(10, (int) (R * 1.1));
         java.util.function.DoubleUnaryOperator ra = a -> R * (1 + .09 * Math.sin(3 * a + ph[0]) + .05 * Math.sin(5 * a + ph[1]) + .03 * Math.sin(9 * a + ph[2])); double M = R * 1.25;
-        sdf((p, y, w) -> { double dx = p - cx, dz = w - cz, a = Math.atan2(dz, dx), q = hypot(dx, dz) / ra.applyAsDouble(a); if (q >= 1) return 1; double e = y - cy + tx * dx + tz * dz, u = Math.sqrt(1 - q * q), hi = Hc * Math.pow(u, .8) - 1; if (e >= hi) return 1;
+        sdf((p, y, w) -> { double dx = p - cx, dz = w - cz, a = Math.atan2(dz, dx), q = hypot(dx, dz) / ra.applyAsDouble(a); if (q >= 1) return 1; double e = y - cy + tx * dx + tz * dz, u = Math.sqrt(1 - q * q), hi = Hc * Math.pow(u, .8) - 1 + (1 - q * q) * (1.9 * fbm(p / 5, w / 5, seed + 61, 2) + 1.1 * Math.sin(a * G * .5 + 5 * q) * q) + .9 * (hash((long) Math.floor(p), (long) Math.floor(w), seed + 62) - .5); if (e >= hi) return 1; // lumps, ribs and ragged edges: a smooth dome of blocks shows contour lines
             return e > Hc * .5 * (1 - Math.pow(q, 2.2)) - 2.2 - Hc * .22 * Math.pow(q, 5) - (Math.sin(a * G) > .2 && q > .2 ? 1.2 : 0) ? -1 : 1; }, cap, cx - M, cx + M, cy - Hc, cy + Hc * 1.6, cz - M, cz + M, false);
         int i0 = Math.max(0, (int) (cz - M + nz / 2.)), i1 = Math.min(nz, (int) (cz + M + nz / 2.)), j0 = Math.max(0, (int) (cx - M + nx / 2.)), j1 = Math.min(nx, (int) (cx + M + nx / 2.)); long s = seed + (int) x + 7; double fs = Math.max(3, R * .16); byte[] col = new byte[ny];
         for (int i = i0; i < i1; i++) for (int j = j0; j < j1; j++) { int o = (i * nx + j) * ny; System.arraycopy(v, o, col, 0, ny); boolean pt = false, asked = false;

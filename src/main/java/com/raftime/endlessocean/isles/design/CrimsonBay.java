@@ -33,9 +33,11 @@ public final class CrimsonBay implements Blueprint {
         double[] B = p(I, Rc, ft, 1.55); double bx = B[0], bz = B[1], sx = fx + (bx - fx) * .6, sz = fz + (bz - fz) * .6; I.tube(new double[][]{{fx + (bx - fx) * .16, 10, fz + (bz - fz) * .16}, {sx, 12, sz}, {bx, 13, bz}}, new double[]{2.4, 5.5, 3}, null); I.chest(sx, 7, sz, "secret"); I.secret(sx, 7, sz);
         I.pier(p(I, Rc, a0, .72), Math.atan2(-L[1], -L[0]), 15);
         double[] la0 = p(I, Rc, a0, .62), lk = p(I, Rc, 1.85, 1.12); I.label(la0, "Obsidian landing", 2); I.label(p(I, Rc, -2.0, .84), "Shore path"); I.label(fx, fz, "Great fungus court", 60); I.label(lk, "Ridge lookout"); I.label(sx, sz, "Secret: root hollow"); I.label(I.xz(14, 0), "Sheltered bay", 0);
+        double[] st = way[0], lo = way[6], bay = I.xz(14, 0); int ly = I.at(lo[0], lo[1]); I.chest(lo[0], ly, lo[1], "main"); I.landing(st[0], st[1], 9); I.climate(A.top == WARPED ? BLUE : RED);
+        I.mustWalk("landing to the fungus court", st[0], st[1], fx, fz, 14); I.mustWalk("landing to the ridge lookout", st[0], st[1], lo[0], ly, lo[1], 4); I.mustWalk("landing to the root hollow", st[0], st[1], sx, 7, sz, 4); I.mustSail("into the bay", bay[0], bay[1], 8); I.finish();
         return I;
     }
-    private static final double CUT = 0;
+    private static final double CUT = 9;
     /** A point on the crescent: angle from the mouth, distance as a share of its radius. */
     private static double[] p(NetherKit I, double Rc, double a, double q) { return I.xz(Rc * q * Math.cos(a) - 4, I.hand * Rc * q * Math.sin(a)); }
 }

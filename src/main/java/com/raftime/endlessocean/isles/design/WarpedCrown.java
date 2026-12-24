@@ -10,7 +10,7 @@ import static com.raftime.endlessocean.isles.design.NetherKit.*;
 public final class WarpedCrown implements Blueprint {
     private record P(String n, Mat rock, boolean mixed) {}
     private static final P[] PAL = {new P("Warped", NETHERRACK, false), new P("Verdigris and black", BLACKSTONE, false), new P("Mixed bloom", NETHERRACK, true)};
-    private static final double SCALE = 1;
+    private static final double SCALE = .8;
 
     @Override public Volume build(long seed) {
         final int n = 250; NetherKit I = new NetherKit(n, 130, seed, 16); Rng r = I.r; P A = PAL[mod((int) seed - 1, 3)]; I.pal = A.n; double face = I.face; int S = I.sea;
@@ -35,7 +35,9 @@ public final class WarpedCrown implements Blueprint {
         double[] n1 = I.noise(15, seed + 12, 3); boolean[] mix = I.mask((x, z, c) -> A.mixed && fbm(x / 38, z / 38, seed + 13, 2) > .05);
         I.skin(I.lay(I.lay(I.lay(I.ids(WARPED), CRIMSON, (x, z, c) -> mix[c]), NETHERRACK, (x, z, c) -> n1[c] > .42), SOUL_SAND, (x, z, c) -> n1[c] < -.5), I.skinned().slope(1.9)); I.flood(); I.glow(.08, 5);
         // the spring
-        for (int c = 0; c < I.n2; c++) if (pq[c] < 1) { for (int y = 1; y < I.ny; y++) I.set(c, y, y < S + 3 ? NETHERRACK : AIR); I.set(c, S + 3, Math.sin(pq[c] * 13 + 3 * fbm(I.X[c] / 9, I.Z[c] / 9, seed + 20, 2)) > .72 ? SEA_LANTERN : pq[c] > .86 ? PORTAL : SOUL_FIRE); }
+        for (int c = 0; c < I.n2; c++) if (pq[c] < 1) { for (int y = 1; y < I.ny; y++) I.set(c, y, y < S + 3 ? NETHERRACK : AIR);
+            // real water over a glowing floor: laid with the island it does not boil away
+            boolean lamp = Math.sin(pq[c] * 13 + 3 * fbm(I.X[c] / 9, I.Z[c] / 9, seed + 20, 2)) > .1; int bed = S + (pq[c] > .8 ? 2 : pq[c] > .5 ? 1 : 0); I.block(c, bed, lamp ? "minecraft:sea_lantern" : "minecraft:prismarine", lamp ? SEA_LANTERN : PRISMARINE); for (int y = bed + 1; y <= S + 3; y++) I.block(c, y, "minecraft:water", WATER); }
         I.top((x, z, c) -> pq[c] >= 1 && pq[c] < 1.13, PRISMARINE_DARK);
         // a thread of the same light falling from the tallest slab
         double a = tops[k][0], R = tops[k][1], H = tops[k][2], ca = Math.cos(a), sa = Math.sin(a), q = R * .62; while (I.at(ca * q, sa * q) < H * .45 && q < R * 1.5) q++; int yt = I.at(ca * q, sa * q); double gx = ca * (q - 1), gz = sa * (q - 1); I.waterfall(gx, gz, yt, -ca, -sa, 3, SOUL_FIRE, 2);
@@ -46,6 +48,11 @@ public final class WarpedCrown implements Blueprint {
         double[][] way = {I.xz(33, 0), I.xz(26, 6), {Math.cos(face + 1) * 28, Math.sin(face + 1) * 28}, {Math.cos(face + 1.9) * 34, Math.sin(face + 1.9) * 34}}; I.path(spline(way, 6), 3, SOUL_SAND); I.pier(I.xz(29, 0), face, 13);
         int j = k == 0 ? 1 : 0; for (int i = 0; i < ns; i++) if (i != k && hs[i] < hs[j]) j = i; double e = ang[(k + 1) % ns], sx = Math.cos(e) * R0 * .8, sz = Math.sin(e) * R0 * .8; I.tube(new double[][]{{sx * .93, 8, sz * .93}, {sx * 1.2, 9, sz * 1.2}}, 3.4, null); I.chest(sx * 1.16, 6, sz * 1.16, "secret"); I.secret(sx * 1.16, 6, sz * 1.16);
         I.label(I.xz(40, 0), "Ship gap and landing", 2); I.label(0, 0, "The still spring", 4); I.label(ca * R, sa * R, "Tallest slab, light-fall", (int) (H * .9)); I.label(Math.cos(ang[j]) * R0, Math.sin(ang[j]) * R0, "Low slab: climbable top"); I.label(sx * 1.1, sz * 1.1, "Secret: cave in the slab");
+        // steps cut to and fro across the inner face of the low slab, up to its top
+        double[] J = tops[j]; double jl = J[3], wide = wd[j] * J[1] * .5 * .45, H1 = J[2] * .80; List<double[]> st = new ArrayList<>(); double cj = Math.cos(J[0]), sj = Math.sin(J[0]), len = H1 / .62; int legs = Math.max(1, (int) Math.ceil(len / (2 * wide)));
+        for (int i = 0; i <= legs * 8; i++) { double leg = i / 8., y = 6 + (H1 - 6) * i / (legs * 8.), tr = Math.abs(mod(leg, 2) - 1) * 2 - 1, p = J[1] + jl * y * (1 + .004 * y) - 12.5 * (1 - .3 * y / J[2]) + 1; st.add(new double[]{cj * p - sj * tr * wide, sj * p + cj * tr * wide, y}); } double tp = J[1] + jl * H1 * (1 + .004 * H1); st.add(new double[]{cj * tp, sj * tp, H1});
+        I.trail(st.toArray(double[][]::new), 3, BLACKSTONE, A.rock, 2); double[] tc = st.get(st.size() - 1); int ty = (int) Math.rint(tc[2]); I.chest(tc[0], ty, tc[1], "main"); double[] s0 = I.xz(30, 2);
+        I.landing(s0[0], s0[1], 9); double[] si = {Math.cos(face + 2.6) * 34, Math.sin(face + 2.6) * 34}; I.site(si[0], si[1], 12); I.climate(BLUE); I.mustWalk("quay to the spring", s0[0], s0[1], 0, 4, 0, 24); I.mustWalk("quay to the low slab's top", s0[0], s0[1], tc[0], ty, tc[1], 4); I.mustWalk("quay to the cave in the slab", s0[0], s0[1], sx * 1.1, 6, sz * 1.1, 4); double[] g0 = I.xz(48, 0); I.mustSail("through the gap", g0[0], g0[1], 9); I.finish();
         return I;
     }
 }

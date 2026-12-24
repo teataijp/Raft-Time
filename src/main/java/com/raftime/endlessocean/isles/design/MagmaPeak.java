@@ -10,7 +10,7 @@ import static com.raftime.endlessocean.isles.design.NetherKit.*;
 public final class MagmaPeak implements Blueprint {
     private record P(String n, Mat a, Mat b, Mat c, Mat top) {}
     private static final P[] PAL = {new P("Black slag", BLACKSTONE, BASALT, DEEPSLATE, CRIMSON), new P("Red cinder", NETHERRACK, TERRACOTTA_BROWN, BRICK_RED, CRIMSON), new P("Pale ash", TUFF, BASALT, GRAVEL, WARPED)};
-    private static final double SCALE = 1;
+    private static final double SCALE = .74;
 
     @Override public Volume build(long seed) {
         final int n = 260; NetherKit I = new NetherKit(n, 155, seed, 14); Rng r = I.r; P A = PAL[mod((int) seed - 1, 3)]; I.pal = A.n; final int hand = I.hand = r.choice(-1, 1), S = I.sea; double face = I.face, act = face + hand * r.uniform(1.9, 2.3);
@@ -25,8 +25,8 @@ public final class MagmaPeak implements Blueprint {
         double aa = face - hand * .75, px = Math.cos(aa) * 66 + x0 * .3, pz = Math.sin(aa) * 66 + z0 * .3, p2 = r.uniform(20, 27); I.edit(h, (v, x, z, c) -> { double d = hypot(x - px, z - pz) + 2 * fbm(x / 9, z / 9, seed + 10, 2); return Math.max(v, d < 5 ? p2 - 6 + d * .6 : p2 - (d - 5)); });
         double[] sh = I.xz(62, hand * 20), hb = I.xz(86, hand * 24); double sx = sh[0], sz = sh[1]; I.flat(h, sx, sz, 20, 6, 12);
         // the climb: once round the quiet side, never downhill
-        double[][] G = {{.55, 60}, {.95, 46}, {.35, 41}, {-.35, 37}, {-.55, 28}, {.25, 23.5}, {.85, 21}, {1.2, cr + 3.5}}, way = new double[10][]; way[0] = p3(hb, 2.5); way[1] = p3(sh, 6); double[] g3 = I.soft(h, 3); double top = Math.max(I.samp(g3, hb[0], hb[1]), I.samp(g3, sx, sz));
-        for (int i = 0; i < 8; i++) { double a = face + hand * G[i][0]; double[] o = {x0 + Math.cos(a) * G[i][1], z0 + Math.sin(a) * G[i][1]}; top = Math.max(top, I.samp(g3, o[0], o[1])); way[i + 2] = p3(o, i == 7 ? rim - 1 : top); } I.road(h, way, 3.4, 4);
+        double[][] G = {{.5, 60}, {.62, 53}, {.1, 50}, {-.45, 46}, {-.95, 40}, {-1.0, 35}, {-.5, 32}, {.1, 30}, {.62, 27}, {.62, 23}, {.1, 21}, {-.5, 19.5}, {-.9, cr + 3.5}}, g2 = new double[G.length + 2][]; g2[0] = hb; g2[1] = sh;
+        for (int i = 0; i < G.length; i++) { double a = face + hand * G[i][0]; g2[i + 2] = new double[]{x0 + Math.cos(a) * G[i][1], z0 + Math.sin(a) * G[i][1]}; } double[][] way = I.climb(h, g2, 3, rim - 1, .5); I.road1(h, way, 3.6, 3.5);
         // lava courses from the breach
         int ns = r.integers(2, 5); double[][][] runs = new double[ns][][]; boolean[] mk = new boolean[I.n2]; double[] lev = new double[I.n2];
         for (int i = 0; i < ns; i++) { double o = (i - (ns - 1) / 2.) * r.uniform(.42, .6), a = act + o * .35; int id = i; runs[i] = I.trace(h, x0 + Math.cos(a) * (cr - 3), z0 + Math.sin(a) * (cr - 3), act + o * 1.15, 60, 3, 1.1, .35); Volume.Line l = I.seg(runs[i]);
@@ -38,12 +38,14 @@ public final class MagmaPeak implements Blueprint {
         I.lavaRun((x, z, c) -> mk[c] && hh[c] > 0); int[] f1 = I.floor(); for (int c = 0; c < I.n2; c++) if (R[c] < cr && f1[c] - S < lake) for (int y = (int) lake - 8; y <= (int) lake; y++) if (I.get(c, S + y) == 0) I.set(c, S + y, LAVA);
         I.flood(); boolean[] ed = I.spread(mk, 2); for (int c = 0; c < I.n2; c++) ed[c] &= !mk[c]; double[] r1 = r.random(I.n2); I.top((x, z, c) -> ed[c] && r1[c] < .55, MAGMA); double[] r2 = r.random(I.n2); I.top((x, z, c) -> ed[c] && r2[c] < .3, OBSIDIAN);
         I.glow(MAGMA, .10, (x, z, c) -> da[c] < 1.4 ? 1 : 0, 0, 14); I.glow(MAGMA, .06, (x, z, c) -> R[c] < cr + 6 ? 1 : 0, (int) rim - 14, (int) rim + 8); I.top((x, z, c) -> da[c] < 1.1 && hh[c] > 8 && ridge(x / 20, z / 20, seed + 30, 2) > .93, MAGMA);
-        double[][] pts = xy(way); I.path(spline(pts, 6), 3, SOUL_SAND); double[] pd = I.seg(pts).d(); I.forest(A.top == WARPED ? "warped" : "crimson", .022, Opt.o().where((x, z, c) -> quiet[c] && pd[c] > 3 && hypot(x - sx, z - sz) > 17 ? sm(-.1, .3, n1[c]) : 0).on(A.top).size(.7, 1.2));
+        double[][] pts = xy(way); I.trail(way, 3.2, GRAVEL, A.b, 2); double[] pd = I.seg(pts).d(); I.forest(A.top == WARPED ? "warped" : "crimson", .022, Opt.o().where((x, z, c) -> quiet[c] && pd[c] > 3 && hypot(x - sx, z - sz) > 17 ? sm(-.1, .3, n1[c]) : 0).on(A.top).size(.7, 1.2));
         for (int i = 0; i < 26; i++) { double a = act + r.uniform(-1.2, 1.2) * (i < 16 ? 1 : 2.4), e = r.uniform(.45, .9) * 85, x = x0 + Math.cos(a) * e, z = z0 + Math.sin(a) * e; int y = I.at(x, z); if (y > 3) { double s = r.uniform(1, 2.6); I.ball(x, y + s * .3, z, s, i % 3 != 0 ? A.b : OBSIDIAN, s, false); } }
         // lava tube: a drained vein from the quiet slope into the crater wall
         double ta = face - hand * .12, ox = x0 + Math.cos(ta) * 50, oz = z0 + Math.sin(ta) * 50, cx = x0 + Math.cos(ta + .2) * 18, cz = z0 + Math.sin(ta + .2) * 18; int y0 = I.at(ox, oz); I.tube(new double[][]{{ox, y0 + 1, oz}, {x0 + Math.cos(ta) * 30, y0 + 3, z0 + Math.sin(ta) * 30}, {cx, y0 + 6, cz}}, new double[]{2.6, 3.4, 5}, null); I.chest(cx, y0 + 2, cz, "secret"); I.secret(cx, y0 + 2, cz);
         double[] la = I.xz(84, hand * 24); I.pier(I.xz(88, hand * 24), face, 14); I.label(la, "Quiet harbour", 2); I.label(sx, sz, "Ash flat (building shelf)"); I.label(x0 + Math.cos(face - hand * .35) * 37, z0 + Math.sin(face - hand * .35) * 37, "Switchback climb"); I.label(x0, z0, "Crater lake", (int) (rim - 10)); I.label(ox, oz, "Secret: drained lava tube"); double[][] mr = runs[ns / 2]; I.label(mr[mr.length - 4], "Lava falls push ships off", 12); I.label(px, pz, "Parasite cone");
         for (double[][] p : runs) { double[] e = p[p.length - 1]; I.hook("falls", e[0], 0, e[1], 14); }
+        double[] tp = way[way.length - 1]; int ty = I.at(tp[0], tp[1]); I.chest(tp[0], ty, tp[1], "main"); I.landing(la[0], la[1], 9); I.site(sx, sz, 20); I.climate(A.top == WARPED ? BLUE : DELTA);
+        I.mustWalk("harbour to the ash flat", hb[0], hb[1], sx, sz, 10); I.mustWalk("harbour to the crater rim", hb[0], hb[1], tp[0], ty, tp[1], 4); I.mustWalk("harbour to the lava tube", hb[0], hb[1], cx, y0 + 2, cz, 4); I.mustSail("open lava to the harbour", la[0], la[1], 16); I.finish();
         return I;
     }
 }
