@@ -30,6 +30,7 @@ public final class Baked {
         for (int c = 0; c < n2; c++) for (int y = 0; y < ny; y++) { int i = c * ny + y; if (tag[i] == Volume.BUILT || tag[i] != Volume.WILD && Mat.of(m[i]).use == 'B') { busy[c] = true; break; } }
         // a few quiet patches of thick ground where the pack's caves may open to the sky
         double[] near = v.edt((x, z, c) -> !busy[c]); boolean[] open = v.mask((x, z, c) -> near[c] > 9 && fbm(x / 26, z / 26, v.seed + 771, 3) > .22); for (Anchor k : v.anchors) for (int c = 0; c < n2; c++) if (open[c] && hypot(v.X[c] - k.x(), v.Z[c] - k.z()) < 10 + k.r()) open[c] = false;
+        boolean[] shore = new boolean[n2]; for (Anchor k : v.anchors) if (k.kind().equals(Anchor.LANDING) || k.kind().equals(Anchor.SPAWN)) for (int c = 0; c < n2; c++) if (hypot(v.X[c] - k.x(), v.Z[c] - k.z()) < k.r()) shore[c] = true; // landing sand is ours: a biome border may cross it
         int[] code = new int[ny];
         for (int c = 0; c < n2; c++) {
             int top = 0, k = c * ny; for (int y = ny - 1; y > 0; y--) if (terrain(m[k + y], tag[k + y])) { top = y; break; } int mat = m[k + top];
@@ -43,7 +44,7 @@ public final class Baked {
                 else if (w == 0) o = t == Volume.BUILT ? ROOM : y < sea || !sky ? DRY : AIR;
                 else if (p == v.fluid && t != Volume.BUILT) o = FLUID;
                 else if (t == Volume.BUILT || p.use == 'B' || p.kind == 2) o = BUILT + w;
-                else if ((p.use == 'C' || v.own) && d > 0 && d <= SKIN) o = PLACE + w;
+                else if ((p.use == 'C' || v.own || shore[c] && p == Mat.SAND) && d > 0 && d <= SKIN) o = PLACE + w;
                 else o = cave || d == 0 ? ROCK : GUARDED;
                 code[y] = o; if (hard(m[i], tag[i])) sky = false;
             }
