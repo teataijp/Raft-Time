@@ -42,7 +42,7 @@ public final class Soundscape {
     public static void tick(Minecraft mc) {
         if (mc.level == null || mc.player == null) { reset(); return; }
         if (mc.isPaused()) return;
-        if (!Ocean.get(true).appliesTo(mc.level)) {
+        if (!Ocean.client().appliesTo(mc.level)) {
             if (active) { active = false; boss = null; Listener.forget(); Muffle.forget(); StormSky.clear(); }
             for (Layer a : LAYERS) { a.want = 0; a.now *= 0.6f; a.step(mc); }
             return;
@@ -65,7 +65,7 @@ public final class Soundscape {
     // ------------------------------------------------------------ mix
 
     private static void mix(Minecraft mc) {
-        Ocean o = Ocean.get(true); WaveState s = o.state; Vec3 ear = Listener.ear;
+        Ocean o = Ocean.client(); WaveState s = o.state; Vec3 ear = Listener.ear;
         float storm = (float) s.storm, h = (float) s.waveHeight, e = Listener.enclosure;
         under += ((Listener.wet ? 1 : 0) - under) * 0.3f; if (under < 0.003f) under = 0;
         float air = Mth.sqrt(Mth.clamp(1 - under, 0, 1)), out = Mth.sqrt(1 - Mth.clamp(e, 0, 1)) * air, in = Mth.sqrt(Mth.clamp(e, 0, 1)) * air, ground = 1 - Listener.depth;
@@ -94,7 +94,7 @@ public final class Soundscape {
         SURF.to(Listener.shore >= Listener.FAR ? 0 : fall(Listener.shore / (1 + 0.35 * storm)) * Mth.lerp(smooth(h, 0.2f, 4), 0.7f, 1) * Mth.lerp(surfClear, 0.7f, 1) * out * ocean, shut * surfClear * Muffle.air(Listener.shore));
 
         // ---- the ship's own water
-        float speed = Listener.aboard && ClientState.ship != null && Ships.under(mc.player) == ClientState.clientShip() ? Mth.clamp(Math.abs(ClientState.speed) / 4.4f, 0, 1.4f) : 0;
+        ClientState.Seen own = Listener.aboard ? ClientState.mine() : null; float speed = own == null ? 0 : Mth.clamp(Math.abs(own.speed) / 6f, 0, 1.4f);
         HULL.pitch = 0.94f + 0.1f * Math.min(1, speed);
         HULL.to(speed < 0.06f ? 0 : Math.min(1, (float) Math.pow(speed, 0.8)) * 0.85f * air * (1 - 0.45f * e) * ocean, Mth.lerp(e, 1, 0.25f) * Mth.lerp(under, 1, 0.04f));
 
@@ -132,12 +132,12 @@ public final class Soundscape {
 
     /** Now and then a crest turns over somewhere around the ship. */
     private static void breakers(Minecraft mc) {
-        double h = Ocean.get(true).state.waveHeight;
+        double h = Ocean.client().state.waveHeight;
         if (h < 1.6 || Listener.sea > 25 || Listener.wet || Listener.enclosure > 0.95f) { nextBreak = Math.max(nextBreak, 20); return; }
         if (--nextBreak > 0) return;
         RandomSource r = mc.level.random; double mean = Mth.clampedMap(h, 1.6, 9, 170, 45);
         nextBreak = (int) Mth.clamp(-Math.log(1 - r.nextDouble()) * mean, 14, mean * 3);
-        Ocean o = Ocean.get(true); Vec3 best = null;
+        Ocean o = Ocean.client(); Vec3 best = null;
         for (int i = 0; i < 7; i++) {
             double a = r.nextDouble() * Math.PI * 2, d = 12 + r.nextDouble() * 34, x = Listener.ear.x + Math.cos(a) * d, z = Listener.ear.z + Math.sin(a) * d;
             if (!o.isSeaColumn(mc.level, x, z)) continue;
@@ -229,7 +229,7 @@ public final class Soundscape {
     public static String report() {
         if (!active) return "off";
         StringBuilder b = new StringBuilder(String.format(Locale.ROOT, "enc=%.2f roof=%.2f depth=%.2f sea=%.0f shore=%.0f high=%.0f%s%s%s storm=%.2f waves=%.1f gust=%.2f duck=%.2f |", Listener.enclosure, Listener.roof, Listener.depth, Listener.sea, Listener.shore, Listener.height,
-                Listener.wet ? " wet" : "", Listener.aboard ? " aboard" : "", boss != null ? " boss" : "", Ocean.get(true).state.storm, Ocean.get(true).state.waveHeight, StormSky.gustLevel(), duck));
+                Listener.wet ? " wet" : "", Listener.aboard ? " aboard" : "", boss != null ? " boss" : "", Ocean.client().state.storm, Ocean.client().state.waveHeight, StormSky.gustLevel(), duck));
         for (Layer a : LAYERS) if (a.now >= 0.005f || a.loop != null) b.append(String.format(Locale.ROOT, " %s%s=%.2f/%.2f", a.name, a.loop != null ? "*" : "", a.now, a.hf));
         return b.toString();
     }

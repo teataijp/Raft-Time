@@ -38,7 +38,7 @@ public class WeaponBlock extends HorizontalDirectionalBlock implements EntityBlo
 
     @Override
     protected InteractionResult useWithoutItem(BlockState s, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (player instanceof ServerPlayer sp && !ShipControl.operate(sp, pos)) sp.displayClientMessage(Component.translatable("endlessocean.station.busy"), true);
+        if (player instanceof ServerPlayer sp && ShipControl.allowed(sp.serverLevel(), pos, sp) && !ShipControl.operate(sp, pos)) sp.displayClientMessage(Component.translatable("endlessocean.station.busy"), true);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 

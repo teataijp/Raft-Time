@@ -4,6 +4,7 @@ import com.raftime.endlessocean.block.CollectionNetBlock;
 import com.raftime.endlessocean.block.RudderBlock;
 import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
 import dev.ryanhcode.sable.sublevel.SubLevel;
+import it.unimi.dsi.fastutil.longs.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -20,15 +21,20 @@ public final class HullProfile {
     public final int minX, minZ, sizeX, sizeZ;
     /** Lowest block bottom, highest block top and spill level in local coordinates. */
     public final float[] bottom, top, rim;
+    /** Top of the solid blocks that rise unbroken from the underside. Between this and the rim lies the hold. */
+    public final float[] floor;
+    /** Room in the hold, in blocks, and how high water stands in it right now (NaN when dry). */
+    public double hold; public float flood = Float.NaN;
     public int blocks;
     public double minY = Double.MAX_VALUE;
 
     private HullProfile(int minX, int minZ, int sizeX, int sizeZ) {
         this.minX = minX; this.minZ = minZ; this.sizeX = sizeX; this.sizeZ = sizeZ;
-        bottom = new float[sizeX * sizeZ]; top = new float[sizeX * sizeZ]; rim = new float[sizeX * sizeZ];
+        bottom = new float[sizeX * sizeZ]; top = new float[sizeX * sizeZ]; rim = new float[sizeX * sizeZ]; floor = new float[sizeX * sizeZ];
     }
 
-    public static HullProfile build(SubLevel sub) {
+    /** plugs are holes that count as closed: the shape of the hold as it was built, whatever has been shot out of it. */
+    public static HullProfile build(SubLevel sub, LongSet plugs) {
         BoundingBox3ic b = sub.getPlot().getBoundingBox();
         if (b == null || b.maxX() < b.minX()) return EMPTY;
         int sx = b.maxX() - b.minX() + 1, sz = b.maxZ() - b.minZ() + 1;
@@ -43,6 +49,7 @@ public final class HullProfile {
             boolean open = false;
             for (int y = b.minY(); y <= b.maxY(); y++) {
                 BlockState s = level.getBlockState(m.set(b.minX() + x, y, b.minZ() + z));
+                if (!plugs.isEmpty() && plugs.contains(m.asLong())) { if (p.bottom[i] == Float.MAX_VALUE) { p.bottom[i] = y; p.minY = Math.min(p.minY, y); } p.top[i] = y + 1; if (!open) wall = y + 1; continue; }
                 if (s.isAir()) { if (p.bottom[i] != Float.MAX_VALUE) open = true; continue; }
                 p.blocks++;
                 boolean solid = s.blocksMotion() && !(s.getBlock() instanceof CollectionNetBlock);
@@ -54,9 +61,10 @@ public final class HullProfile {
                 // the wall that keeps water out is the unbroken stack that starts at the hull bottom
                 if (!open) wall = y + 1;
             }
-            p.rim[i] = wall;
+            p.rim[i] = p.floor[i] = wall;
         }
         p.spill();
+        for (int i = 0; i < p.rim.length; i++) if (p.bottom[i] != Float.MAX_VALUE) p.hold += p.rim[i] - p.floor[i];
         return p;
     }
 
@@ -98,6 +106,7 @@ public final class HullProfile {
     public boolean isDry(double lx, double ly, double lz, double localSurface) {
         int i = index(lx, lz);
         if (i < 0 || bottom[i] == Float.MAX_VALUE || ly < bottom[i]) return false;
+        if (ly < flood && rim[i] > floor[i] && ly < rim[i]) return false; // NaN compares false: a dry hold
         if (localSurface <= rim[i]) return true;
         // under a roof: a sheltered cabin stays dry unless the sea stands over the whole column
         if (ly < top[i] - 1 && localSurface < top[i]) return true;
@@ -113,4 +122,18 @@ public final class HullProfile {
         int i = index(lx, lz);
         return i >= 0 && bottom[i] != Float.MAX_VALUE;
     }
+
+    /** Height in the ship's own blocks to which this much water fills the hold. */
+    public float levelFor(double volume) {
+        if (hold <= 0 || volume <= 0.01) return Float.NaN;
+        double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+        for (int i = 0; i < rim.length; i++) if (bottom[i] != Float.MAX_VALUE && rim[i] > floor[i]) { lo = Math.min(lo, floor[i]); hi = Math.max(hi, rim[i]); }
+        for (int n = 0; n < 18; n++) { double mid = (lo + hi) / 2; if (below(mid) < volume) lo = mid; else hi = mid; }
+        return (float) hi;
+    }
+    /** Room in the hold below a height. */
+    public double below(double y) { double v = 0; for (int i = 0; i < rim.length; i++) if (bottom[i] != Float.MAX_VALUE) v += Math.max(0, Math.min(y, rim[i]) - floor[i]); return v; }
+
+    /** True between the floor and the rim of a column that has a hold. */
+    public boolean inHold(double lx, double ly, double lz) { int i = index(lx, lz); return i >= 0 && bottom[i] != Float.MAX_VALUE && rim[i] > floor[i] && ly > floor[i] - 0.1 && ly < rim[i]; }
 }

@@ -2,7 +2,6 @@ package com.raftime.endlessocean.entity;
 
 import com.raftime.endlessocean.block.CollectionNetBlock;
 import com.raftime.endlessocean.ocean.Ocean;
-import com.raftime.endlessocean.session.AdventureData;
 import com.raftime.endlessocean.ship.*;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.*;
@@ -62,7 +61,7 @@ public abstract class FloatingEntity extends Entity {
         noPhysics = false;
         Ocean o = Ocean.of(level());
         Vec3 v = getDeltaMovement();
-        boolean sea = o.appliesTo(level()) && o.isSeaColumn(level(), getX(), getZ());
+        boolean sea = o.isSeaColumn(level(), getX(), getZ()) && Math.abs(getY() - Ocean.rest(level())) < 40;
         if (sea) {
             double target = o.surface(level(), getX(), getZ(), 0) - draft();
             double vy = getY() > target + 1.5 ? v.y - 0.05 : Math.max(-0.5, Math.min(0.5, (target - getY()) * 0.35));
@@ -119,7 +118,7 @@ public abstract class FloatingEntity extends Entity {
                 double under = Ships.toWorld(s.logicalPose(), new Vec3(l.x, bottom, l.z)).y - getBbHeight() - 0.4;
                 return new Vec3(out.x * 0.12, Math.max(-0.5, Math.min(0.2, (under - getY()) * 0.5)), out.z * 0.12);
             }
-            double sea = Ocean.of(level()).appliesTo(level()) ? Ocean.of(level()).surface(level(), getX(), getZ(), 0) - draft() : getY();
+            double sea = Ocean.of(level()).isSeaColumn(level(), getX(), getZ()) ? Ocean.of(level()).surface(level(), getX(), getZ(), 0) - draft() : getY();
             double carry = flat.length() > 0.08 ? 0.35 : 1;
             return new Vec3(ship.x * carry + out.x * 0.14, Math.max(-0.4, Math.min(0.3, (sea - getY()) * 0.35)), ship.z * carry + out.z * 0.14);
         }
@@ -129,17 +128,21 @@ public abstract class FloatingEntity extends Entity {
     /** Horizontal reach within which a net gathers things in, how close counts as caught, and how far above or below it still works. */
     private static final double GATHER = 2.6, TOUCH = 1.0, HEIGHT = 2.5;
 
-    /** Nets on the crew's ship come before the hull: whatever drifts near a free one is drawn in and held. */
+    /** Nets come before the hull: whatever drifts near a free one, on any ship, is drawn in and held. */
     private Vec3 toNet() {
-        if (ShipStructure.NETS.isEmpty() || !(level() instanceof ServerLevel l) || l.dimension() != Level.OVERWORLD) return null;
-        SubLevel s = Ships.byId(l, AdventureData.get(l.getServer()).shipId);
-        if (s == null) return null;
-        var bb = s.boundingBox();
-        if (getX() < bb.minX() - 3 || getX() > bb.maxX() + 3 || getZ() < bb.minZ() - 3 || getZ() > bb.maxZ() + 3) return null;
+        if (!(level() instanceof ServerLevel l)) return null;
+        for (Vessel v : Fleet.of(l).all()) {
+            if (v.nets.isEmpty() || v.at.distanceToSqr(position()) > 160 * 160) continue; SubLevel s = v.sub(l); if (s == null) continue;
+            var bb = s.boundingBox(); if (getX() < bb.minX() - 3 || getX() > bb.maxX() + 3 || getZ() < bb.minZ() - 3 || getZ() > bb.maxZ() + 3) continue;
+            Vec3 pull = toNet(l, v, s); if (pull != null || isCaught()) return pull;
+        }
+        return null;
+    }
+    private Vec3 toNet(ServerLevel l, Vessel v, SubLevel s) {
         Vec3 at = Ships.toLocal(s.logicalPose(), position().add(0, getBbHeight() / 2, 0));
         var h = Ships.profile(s);
         BlockPos best = null; double bd = GATHER * GATHER;
-        for (BlockPos p : ShipStructure.NETS) {
+        for (BlockPos p : v.nets) {
             double dx = p.getX() + 0.5 - at.x, dz = p.getZ() + 0.5 - at.z, d = dx * dx + dz * dz;
             if (d < bd && Math.abs(p.getY() + 0.5 - at.y) < HEIGHT
                     // the list is refreshed at the end of the tick, so a net broken just now may still be in it

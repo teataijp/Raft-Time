@@ -1,0 +1,246 @@
+package com.raftime.endlessocean.test;
+
+import com.mojang.authlib.GameProfile;
+import com.raftime.endlessocean.*;
+import com.raftime.endlessocean.block.*;
+import com.raftime.endlessocean.combat.AmmoType;
+import com.raftime.endlessocean.entity.*;
+import com.raftime.endlessocean.isles.*;
+import com.raftime.endlessocean.item.RepairHammerItem;
+import com.raftime.endlessocean.ocean.*;
+import com.raftime.endlessocean.session.*;
+import com.raftime.endlessocean.ship.*;
+import com.raftime.endlessocean.world.Derelicts;
+import dev.ryanhcode.sable.sublevel.*;
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.core.*;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.*;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.*;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
+
+import java.util.*;
+
+/**
+ * Checks of the fleet on a real server in the ocean world, enabled with -Dendlessocean.shiptest=true. A second start on the
+ * same world checks what was saved. Players are server-side mocks: rules are tested, client prediction and looks are not.
+ */
+public final class ShipTest {
+    private ShipTest() {}
+    private static int checks, failed, wait = 40; private static boolean built;
+    private static final ArrayDeque<Object[]> STEPS = new ArrayDeque<>();
+    private static MinecraftServer srv; private static ServerLevel l, hell; private static int names;
+    private static final Map<Vessel, ServerPlayer> HELM = new LinkedHashMap<>(); private static final List<ServerPlayer> IDLE = new ArrayList<>();
+    private static Vec3 sea, p1; private static Vessel raft, small, mid, big, giant, grand, bark, other; private static double n1, n2, n3; private static Mob mob; private static int bad; private static FloatingEntity find;
+
+    private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
+    private static void step(int after, String n, Runnable r) { STEPS.add(new Object[]{after, n, r}); }
+    private static void during(int ticks, Runnable r) { for (int i = 0; i < ticks; i++) step(0, "during", r); }
+    private static String f(double v) { return String.format(Locale.ROOT, "%.2f", v); }
+
+    public static ServerPlayer mock(MinecraftServer s, String name) {
+        CommonListenerCookie c = CommonListenerCookie.createInitial(new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name), false);
+        ServerPlayer p = new ServerPlayer(s, s.overworld(), c.gameProfile(), c.clientInformation());
+        Connection k = new Connection(PacketFlow.SERVERBOUND); new EmbeddedChannel(k); NetworkRegistry.configureMockConnection(k);
+        s.getPlayerList().placeNewPlayer(k, p, c); p.setInvulnerable(true); return p;
+    }
+
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post e) {
+        if (!built) {
+            built = true; srv = e.getServer(); l = srv.overworld(); srv.tickRateManager().setTickRate(100);
+            try { if (Fleet.of(l).all().isEmpty()) script(); else reload(); } catch (Throwable t) { t.printStackTrace(); check("script", false, t.toString()); }
+        }
+        for (ServerPlayer p : srv.getPlayerList().getPlayers()) if (p.connection != null) p.connection.resetPosition();
+        // helmsmen stand on their ships and take the loaded world with them
+        HELM.forEach((v, p) -> { ServerSubLevel s = v.sub(l); if (s != null && v.core != null) { ShipSpots.put(p, s, spot(v)); l.getChunkSource().move(p); } });
+        if (wait-- > 0) return;
+        if (STEPS.isEmpty()) { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); wait = Integer.MAX_VALUE; srv.halt(false); return; }
+        Object[] s = STEPS.poll();
+        try { ((Runnable) s[2]).run(); } catch (Throwable t) { check((String) s[1], false, "threw " + t); t.printStackTrace(); }
+        wait = STEPS.isEmpty() ? 1 : (int) STEPS.peek()[0];
+    }
+
+    // ---------------------------------------------------------------- building
+
+    private static Vec3 spot(Vessel v) { return new Vec3(v.core.getX() + 0.5, v.core.getY() + 1, v.core.getZ() + 0.5); }
+    private static BlockPos on(Vessel v, int x, int y, int z) { return v.core.offset(x, y, z); }
+    private static void set(Vessel v, int x, int y, int z, BlockState s) { l.setBlock(on(v, x, y, z), s, 3); }
+    private static ServerSubLevel sub(Vessel v) { return v.sub(l); }
+    private static int blocks(Vessel v) { return sub(v) == null ? 0 : Ships.profile(sub(v)).blocks; }
+    private static double knots(Vessel v) { return Math.hypot(v.motion.vx, v.motion.vz); }
+    private static ChestBlockEntity chest(Vessel v, int x, int y, int z) { set(v, x, y, z, Blocks.CHEST.defaultBlockState()); return (ChestBlockEntity) l.getBlockEntity(on(v, x, y, z)); }
+    private static BlockState winch() { return Reg.ANCHOR_WINCH.get().defaultBlockState().setValue(AnchorWinchBlock.FACING, Direction.WEST); }
+
+    /** A hull with the core in the middle of its floor, bow to the south: floor, walls, then ballast above the floor until the count is right. */
+    private static Vessel hull(Vec3 at, int len, int wide, int walls, int count) {
+        ServerPlayer owner = mock(srv, "Helm" + names++); BlockPos c = BlockPos.containing(at.x, 180, at.z); LinkedHashSet<BlockPos> all = new LinkedHashSet<>(); int hx = wide / 2, z0 = -(len / 2), z1 = z0 + len - 1;
+        for (int z = z0; z <= z1; z++) for (int x = -hx; x <= hx; x++) all.add(c.offset(x, 0, z));
+        for (int y = 1; y <= walls; y++) for (int z = z0; z <= z1; z++) for (int x = -hx; x <= hx; x++) if (z == z0 || z == z1 || x == -hx || x == hx) all.add(c.offset(x, y, z));
+        // mirrored so the hull stays even, and clear of the middle line where masts and people stand
+        for (int y = 1; y < walls; y++) for (int z = 0; z < z1; z++) for (int x = 2; x < hx; x++) for (int q = 0; q < 4; q++) if (all.size() < count) all.add(c.offset((q & 2) == 0 ? x : -x, y, (q & 1) == 0 ? z : -z));
+        for (BlockPos p : all) l.setBlock(p, p.equals(c) ? Reg.RAFT_CORE.get().defaultBlockState().setValue(RaftCoreBlock.FACING, Direction.SOUTH) : Blocks.OAK_PLANKS.defaultBlockState(), 2 | 16);
+        Vessel v = Shipyard.assemble(l, all, c, Vessel.Kind.CREWED); if (v == null) throw new IllegalStateException("not assembled");
+        v.owner = owner.getUUID(); v.ownerName = owner.getGameProfile().getName(); Shipyard.afloat(l, v, new Vec3(at.x, 63, at.z));
+        set(v, 0, 0, z0 - 1, Reg.RUDDER.get().defaultBlockState().setValue(RudderBlock.FACING, Direction.SOUTH));
+        HELM.put(v, owner); return v;
+    }
+    private static void mast(Vessel v, SailBlock b, int x, int z) { for (int i = 0; i < b.size.height; i++) set(v, x, 1 + i, z, b.defaultBlockState().setValue(SailBlock.FACING, Direction.SOUTH).setValue(SailBlock.PART, i)); }
+    private static void sails(Vessel v, boolean open) { for (BlockPos p : List.copyOf(v.sails)) if (l.getBlockEntity(p) instanceof SailBlockEntity s) s.setOpen(open); }
+    private static void remove(Vessel v) { ServerPlayer p = HELM.remove(v); if (p != null) IDLE.add(p); ServerSubLevel s = v.sub(l); Fleet.of(l).close(l, v); if (s != null) s.getPlot().destroyAllBlocks(); }
+    /** Lean toward the ship's east side, in degrees. */
+    private static double lean(Vessel v) { return -Math.toDegrees(Math.asin(Ships.dirToWorld(sub(v).logicalPose(), new Vec3(1, 0, 0)).y)); }
+    private static double ride(Vessel v) { return Crew.world(l, v.core).y - Ocean.of(l).surface(l, v.at.x, v.at.z, 0); }
+
+    // ---------------------------------------------------------------- the first start
+
+    private static void script() {
+        step(0, "world", () -> {
+            Atlas a = Isles.of(l); check("this world is an ocean and its waves run", a != null && Ocean.of(l).active, ""); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0);
+            search: for (int r = 700; r < 8000; r += 100) for (int k = 0; k < 24; k++) {
+                int x = (int) (Math.cos(k * .2618) * r), z = (int) (Math.sin(k * .2618) * r); if (Ocean.chart(l, x, z + 200, 700).length > 0) continue;
+                boolean deep = true; for (int q = -100; q <= 500 && deep; q += 20) for (int w = -160; w <= 160 && deep; w += 40) deep = a.ground(x + w, z + q) < 50;
+                if (deep) { sea = new Vec3(x, 63, z); break search; }
+            }
+            check("open water found", sea != null, sea + ""); Isle home = a.start(); double calm = 0;
+            for (int i = 0; i < 40; i++) calm = Math.max(calm, Ocean.of(l).damping(l, home.x + Math.cos(i * 7.3) * home.radius * .5, home.z + Math.sin(i * 7.3) * home.radius * .5));
+            double out = Ocean.of(l).damping(l, sea.x, sea.z); check("waves are held back around an island and free at sea", calm < .3 && out > .95, f(calm) + " there, " + f(out) + " here");
+            for (String n : List.of("raft_core", "medium_sail", "large_sail", "grand_sail")) check("recipe " + n, srv.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("endlessocean", n)).isPresent(), "");
+        });
+        step(1, "arrive", () -> { ServerPlayer p = mock(srv, "Founder"); IDLE.add(p); p.teleportTo(l, sea.x, 66, sea.z, 0, 0); l.getChunkSource().move(p); });
+        step(200, "launch", () -> {
+            ServerPlayer p = IDLE.remove(0); p.setPos(sea.x, 63.5, sea.z); p.setXRot(70); p.setYRot(0); ItemStack core = new ItemStack(Reg.RAFT_CORE.get(), 2); p.setItemInHand(InteractionHand.MAIN_HAND, core);
+            var r = core.use(l, p, InteractionHand.MAIN_HAND); raft = Fleet.of(l).ownedBy(p.getUUID()).stream().findFirst().orElse(null);
+            check("a raft core used on water launches a raft", raft != null && core.getCount() == 1, r.getResult() + ""); HELM.put(raft, p); check("its nine blocks move as one structure", blocks(raft) == 9, blocks(raft) + " blocks, mass " + sub(raft).getMassTracker().getMass());
+        });
+        step(100, "afloat", () -> {
+            check("the raft rides the surface", Math.abs(ride(raft)) < .6, "core " + f(ride(raft)) + " from the surface"); check("its owner counts as aboard", raft.crew.size() == 1, raft.crew.size() + "");
+            ServerPlayer p = HELM.get(raft); Direction port = raft.facing.getCounterClockWise(); Vec3 left = Ships.dirToWorld(sub(raft).logicalPose(), new Vec3(port.getStepX(), 0, port.getStepZ()));
+            p.setPos(Ships.toWorld(sub(raft).logicalPose(), spot(raft).add(port.getStepX() * 1.1, 0, port.getStepZ() * 1.1))); p.setYRot((float) Math.toDegrees(Math.atan2(-left.x, left.z))); n1 = raft.motion.wy; n2 = raft.motion.vx * Math.sin(raft.yaw) + raft.motion.vz * Math.cos(raft.yaw); boolean ok = ShipControl.stroke(l, p);
+            check("a stroke on the port side moves the raft on and its bow to starboard", ok && raft.motion.wy < n1 && raft.motion.vx * Math.sin(raft.yaw) + raft.motion.vz * Math.cos(raft.yaw) > n2 + .3, "stroke " + ok + " spin " + f(raft.motion.wy));
+        });
+
+        // ---- several ships at once, against the speed table
+        step(1, "fleet", () -> { remove(raft); small = hull(sea.add(-60, 0, 0), 5, 3, 0, 15); mid = hull(sea.add(-25, 0, 0), 10, 5, 0, 50); big = hull(sea.add(15, 0, 0), 14, 7, 3, 180); giant = hull(sea.add(70, 0, 0), 26, 11, 5, 700); });
+        step(5, "rig", () -> { mast(small, Reg.SAIL.get(), 0, 1); for (int z : new int[]{-3, 3}) for (int x : new int[]{-1, 1}) mast(mid, Reg.SAIL.get(), x, z); for (int z : new int[]{-3, 3}) mast(big, Reg.MEDIUM_SAIL.get(), 0, z); for (int z : new int[]{-6, 6}) mast(giant, Reg.LARGE_SAIL.get(), 0, z); });
+        step(120, "still", () -> { for (Vessel v : List.of(small, mid, big, giant)) { check("a hull of " + (int) v.size() + " lies level and quiet", Math.toDegrees(v.motion.tilt) < 6 && knots(v) < 1, "tilt " + f(Math.toDegrees(v.motion.tilt)) + " speed " + f(knots(v)) + " hold " + f(v.hold()) + " ride " + f(ride(v))); sails(v, true); } n3 = srv.getAverageTickTimeNanos() / 1e6; });
+        step(900, "speeds", () -> {
+            for (Vessel v : List.of(small, mid, big, giant)) { double want = Motion.cruise(v.size(), v.sailPower()); check("speed of " + (int) v.size() + " ship blocks under sail " + v.sailPower(), Math.abs(v.speed() - want) < want * .07 + .1, f(v.speed()) + " against " + f(want)); }
+            System.out.println("[XTEST] note four ships sailing: " + f(srv.getAverageTickTimeNanos() / 1e6) + " ms a tick, " + f(Fleet.cost) + " of it ours, before " + f(n3)); check("they keep their course", Math.abs(ShipPhysics.wrap(mid.yaw)) < .2, f(Math.toDegrees(mid.yaw)) + " degrees");
+            set(mid, 0, 1, 2, Reg.WHEEL.get().defaultBlockState()); set(mid, -2, 1, 0, winch()); set(giant, -5, 6, 0, winch()); set(small, -1, 1, 0, winch());
+        });
+        step(5, "helm", () -> { check("a wheel takes a helmsman", ShipControl.operate(HELM.get(mid), on(mid, 0, 1, 2)), ""); n1 = mid.yaw; });
+        during(60, () -> { var s = ShipControl.station(HELM.get(mid)); if (s != null) s.right = true; });
+        step(1, "turned", () -> check("the rudder turns the ship to starboard", ShipPhysics.wrap(mid.yaw - n1) < -.2, f(Math.toDegrees(ShipPhysics.wrap(mid.yaw - n1))) + " degrees at rudder " + f(mid.rudder)));
+
+        // ---- anchors
+        step(1, "let go", () -> { ShipControl.toggleAnchor(l, mid, on(mid, -2, 1, 0)); Vec3 star = new Vec3(-Math.cos(mid.yaw), 0, Math.sin(mid.yaw)), to = new Vec3(mid.ironX - mid.at.x, 0, mid.ironZ - mid.at.z); check("the anchor flies to the side the wheel is turned to", to.dot(star) > 2, f(to.dot(star)) + " blocks to starboard"); ShipControl.leave(HELM.get(mid)); ShipControl.toggleAnchor(l, giant, on(giant, -5, 6, 0)); });
+        step(35, "holding", () -> { check("both anchors hold", mid.holding && giant.holding, ""); p1 = new Vec3(giant.ironX, 0, giant.ironZ); n1 = mid.yaw; n2 = n3 = 0; });
+        during(200, () -> { n3 += Math.abs(ShipPhysics.wrap(mid.yaw - n1)); n1 = mid.yaw; n2 = Math.max(n2, Math.hypot(mid.at.x - mid.ironX, mid.at.z - mid.ironZ)); });
+        step(1, "swung", () -> { check("a fast light ship swings round its anchor", Math.toDegrees(n3) > 70 && n2 < 26, f(Math.toDegrees(n3)) + " degrees in 10 s, never further than " + f(n2)); double slid = Math.hypot(giant.ironX - p1.x, giant.ironZ - p1.z); check("a heavy ship drags its anchor along", slid > 4, f(slid) + " blocks"); n1 = mid.motion.wy; ShipControl.toggleAnchor(l, mid, mid.winch); ShipControl.toggleAnchor(l, giant, giant.winch); sails(small, false); });
+        step(6, "raised", () -> check("raising it mid-swing sets the ship free at once, still turning", !mid.holding && Math.abs(mid.motion.wy) > .02, "spin " + f(Math.toDegrees(n1)) + " then " + f(Math.toDegrees(mid.motion.wy))));
+        step(100, "slow", () -> { p1 = small.at; ShipControl.toggleAnchor(l, small, on(small, -1, 1, 0)); });
+        step(260, "halted", () -> { double d = small.at.subtract(p1).horizontalDistance(); check("a slow ship comes to rest at its anchor", knots(small) < .5 && d < 22, f(knots(small)) + " blocks/s after " + f(d) + " blocks"); p1 = small.at; });
+        step(200, "held", () -> check("and stays there", small.at.subtract(p1).horizontalDistance() < 6, f(small.at.subtract(p1).horizontalDistance()) + " blocks in 10 s"));
+
+        // ---- lean
+        step(1, "load", () -> { sails(big, false); sails(giant, false); sails(mid, false); n1 = lean(big); for (int z = -5; z <= 4; z++) set(big, 2, 1, z, Blocks.STONE.defaultBlockState()); });
+        step(200, "leans", () -> { double n = lean(big); check("a load on one side makes her lean that way", n - n1 > 2 && n < 30, f(n1) + " to " + f(n) + " degrees toward the load"); for (int z = -5; z <= 4; z++) set(big, 2, 1, z, Blocks.AIR.defaultBlockState()); });
+
+        // ---- crew work, guns, recoil, war
+        step(1, "gun", () -> {
+            set(small, 1, 1, 0, Reg.CANNON.get().defaultBlockState()); ChestBlockEntity c = chest(small, 0, 1, -2); c.setItem(4, new ItemStack(Reg.AMMO.get(AmmoType.IRON_SHOT).get(), 3)); c.setItem(5, new ItemStack(Items.OAK_PLANKS, 9));
+            other = hull(small.at.add(26, 0, 0), 7, 5, 2, 60); ServerPlayer p = HELM.remove(other); IDLE.add(p); p.teleportTo(l, small.at.x, 90, small.at.z, 0, 0); p.setNoGravity(true);
+            mob = EntityType.IRON_GOLEM.create(l); mob.setNoAi(true); mob.moveTo(Crew.world(l, small.core).add(0, 1, 0)); l.addFreshEntity(mob);
+        });
+        step(60, "crew", () -> {
+            BlockPos g = on(small, 1, 1, 0); check("crew finds the weapon and it is free", Crew.freeWeapons(l, small).size() == 1, Crew.weapons(l, small) + ""); check("crew claims it", Crew.claim(l, g, mob) && ShipControl.taken(l, g), ""); check("crew loads it out of a chest", Crew.load(l, small, g) && Crew.count(l, small, s -> s.is(Reg.AMMO.get(AmmoType.IRON_SHOT).get())) == 2, "");
+            check("not ready before its reload time", !Crew.fire(l, g, mob, Crew.aimAt(l, other)), ""); check("strangers are not at war", !Diplomacy.hostile(l, small, other), ""); check("deck has room", Crew.deck(l, small, small.at, 20).size() > 3, Crew.deck(l, small, small.at, 20).size() + "");
+        });
+        step(105, "fire", () -> { BlockPos g = on(small, 1, 1, 0); Vec3 t = Crew.aimAt(l, other); n1 = small.motion.vx; n2 = blocks(other); boolean ok = Crew.covers(l, g, t) && Crew.fire(l, g, mob, t); check("crew fires at a ship", ok, "range " + f(t.distanceTo(Crew.world(l, g)))); check("the gun kicks the light ship back", small.motion.vx < n1 - .3, f(n1) + " to " + f(small.motion.vx)); });
+        step(40, "hit", () -> {
+            check("the shot harms a ship nobody is aboard, as only players' may", !other.damage.isEmpty() || blocks(other) < n2, other.damage.size() + " damaged, " + blocks(other) + " of " + (int) n2 + " blocks left"); check("which starts a war", Diplomacy.hostile(l, small, other) && Crew.enemies(l, small, 80).contains(other), "");
+            BlockPos p = on(other, 0, 0, 1), w = on(small, 0, 0, 1); n1 = other.worn(p); ShipDurability.damage(l, p, 5, ShipDurability.Cause.WEATHER); ShipDurability.damage(l, p, 5, ShipDurability.Cause.CREATURE); check("weather and creatures leave a ship without people alone", other.worn(p) == n1, "");
+            check("crew goes over to the other ship", Crew.transfer(l, mob, other) && Ships.over(l, mob.position()) == sub(other), mob.position() + ""); mob.discard();
+            ShipDurability.damage(l, w, 40, ShipDurability.Cause.PLAYER); check("damage is kept with the ship it belongs to", Math.abs(small.worn(w) - 40) < .01 && other.worn(w) == 0, ""); check("crew mends it with planks from the chest", Crew.damaged(l, small).size() == 1 && Crew.repair(l, small, w) && small.worn(w) < 20 && Crew.count(l, small, s -> s.is(Items.OAK_PLANKS)) == 8, f(small.worn(w)));
+            set(small, 2, 0, 1, Reg.NET.get().defaultBlockState().setValue(CollectionNetBlock.FACING, Direction.EAST));
+        });
+        step(3, "drift", () -> { find = FloatingSpawner.debris(l, new ItemStack(Items.STRING, 2)); FloatingSpawner.place(l, find, Crew.world(l, on(small, 4, 0, 1)), Vec3.ZERO); });
+        step(60, "caught", () -> { check("a net on any ship catches what drifts by", find.isCaught(), find.position() + " net " + Crew.world(l, on(small, 2, 0, 1))); find.discard(); });
+
+        // ---- ramming
+        step(1, "aim", () -> { remove(small); remove(other); Vec3 at = big.at; small = hull(at.add(Math.sin(big.yaw) * 45, 0, Math.cos(big.yaw) * 45), 5, 3, 0, 15); n2 = blocks(big); n1 = 0; p1 = small.at; sails(big, true); });
+        during(400, () -> { if (small.damage.isEmpty() && blocks(small) >= 16) n1 = big.speed(); });
+        step(1, "rammed", () -> { check("a ship under sail stoves in a raft", small.sinking || !small.damage.isEmpty() || blocks(small) < 16, small.damage.size() + " damaged, " + blocks(small) + " of 16 blocks left"); check("and hardly loses way herself", big.speed() > n1 * .6 && blocks(big) > n2 - 3, f(n1) + " to " + f(big.speed())); check("the raft was pushed along", small.at.subtract(p1).horizontalDistance() > 1, f(small.at.subtract(p1).horizontalDistance())); });
+
+        // ---- storm
+        step(1, "storm", () -> { remove(small); sails(mid, true); mob = EntityType.COW.create(l); mob.goalSelector.removeAllGoals(g -> true); mob.moveTo(Crew.world(l, on(big, 0, 1, 1))); l.addFreshEntity(mob); EOConfig.STORM_DAMAGE.set(0.0); SeaData d = SeaData.get(srv); Weather.begin(d, l.random); d.stormHeight = 8; d.rogueAt = -1; d.stormStart = d.activeTicks - EOConfig.STORM_RAMP.get() * 20L; WaveState w = Ocean.of(l).state.copy(); w.storm = .8; w.waveHeight = 7; Ocean.of(l).state = w; });
+        step(60, "settled", () -> { p1 = Ships.toLocal(sub(big).logicalPose(), mob.position()); n1 = n2 = n3 = 0; bad = 0; });
+        during(400, () -> { n1 = Math.max(n1, Math.toDegrees(big.motion.tilt)); n2 = Math.max(n2, Math.toDegrees(mid.motion.tilt)); n3 = Math.max(n3, Math.abs(ride(mid))); if (!mob.onGround()) bad++; });
+        step(1, "weathered", () -> {
+            check("ships follow storm waves without standing on end", n1 < 32 && n2 < 36 && n3 < 4, "tilt " + f(n1) + " and " + f(n2) + ", off the surface " + f(n3)); double slid = Ships.toLocal(sub(big).logicalPose(), mob.position()).distanceTo(p1); check("a cow keeps its feet on the deck", slid < 4 && mob.isAlive() && bad < 60, "moved " + f(slid) + ", in the air for " + bad + " of 400 ticks");
+            mob.discard(); SeaData d = SeaData.get(srv); Weather.end(d, l.random); d.nextStorm = Long.MAX_VALUE / 2; WaveState w = Ocean.of(l).state.copy(); w.storm = 0; w.waveHeight = .4; Ocean.of(l).state = w; EOConfig.STORM_DAMAGE.set(1.0); sails(big, false); sails(mid, false);
+        });
+
+        // ---- flooding, patching, sinking, the wreck
+        step(200, "hole", () -> { chest(big, 1, 1, 0).setItem(7, new ItemStack(Items.EMERALD, 13)); check("a sound hull keeps the sea out", big.holes.isEmpty() && big.water < .01 && big.hold() > 50, "hold " + f(big.hold()) + " water " + f(big.water)); n1 = big.at.y; l.destroyBlock(on(big, -2, 0, 4), false); });
+        step(300, "leaks", () -> {
+            check("a hole in the floor is found and lets water in", big.holes.size() == 1 && Crew.holes(big).contains(on(big, -2, 0, 4)) && big.water > 2, big.holes.size() + " holes, " + f(big.water) + " blocks of water"); HullProfile h = Ships.profile(sub(big)); check("water stands in the hold", h.flood > on(big, 0, 1, 0).getY() - .1, h.flood + "");
+            n2 = big.water; ((ChestBlockEntity) l.getBlockEntity(on(big, 1, 1, 0))).setItem(8, new ItemStack(Items.OAK_PLANKS, 4)); check("crew patches it from the chest", Crew.patch(l, big, on(big, -2, 0, 4)), "");
+        });
+        step(100, "patched", () -> { check("patched, she is pumped dry", big.holes.isEmpty() && big.water < n2, f(n2) + " to " + f(big.water)); n1 = Ships.toWorld(sub(big).logicalPose(), spot(big)).y; for (int[] h : new int[][]{{-2, -4}, {2, -4}, {-2, 4}, {2, 4}, {0, 5}, {0, -5}}) l.destroyBlock(on(big, h[0], 0, h[1]), false); });
+        step(300, "settles", () -> { double y = Ships.toWorld(sub(big).logicalPose(), spot(big)).y; check("water aboard presses her down", y < n1 - .1 || big.sinking, f(n1) + " to " + f(y) + " with " + f(big.water) + " blocks"); });
+        step(2200, "sinks", () -> check("left alone with six holes she founders", big.sinking || Fleet.of(l).get(big.id) == null, "water " + f(big.water) + " of " + f(big.hold())));
+        step(2000, "wreck", () -> {
+            check("her record is closed", Fleet.of(l).get(big.id) == null && sub(big) == null, "at " + big.at); BlockPos w = Shipyard.LAST_WRECK; int planks = 0, em = 0, under = 0;
+            if (w != null) for (BlockPos p : BlockPos.betweenClosed(w.offset(-14, -9, -14), w.offset(14, 9, 14))) { if (l.getBlockState(p).is(Blocks.OAK_PLANKS)) { planks++; if (p.getY() < 55) under++; } if (l.getBlockEntity(p) instanceof ChestBlockEntity c) em += c.countItem(Items.EMERALD); }
+            check("she lies on the seabed as ordinary blocks", planks > 110 && under > 100, planks + " planks at " + w); check("with her cargo", em == 13, em + " emeralds"); HELM.remove(big);
+        });
+
+        // ---- a grand ship, a derelict, and what the restart will look at
+        step(1, "grand", () -> { giant.motion.vx = giant.motion.vz = 0; grand = hull(giant.at.add(-60, 0, 0), 48, 17, 8, 2500); });
+        step(5, "masts", () -> { for (int z : new int[]{-18, -6, 6, 18}) mast(grand, Reg.GRAND_SAIL.get(), 0, z); });
+        step(150, "set", () -> { check("her masts stand twenty high", l.getBlockState(on(grand, 0, 20, 6)).is(Reg.GRAND_SAIL.get()) && grand.sails.size() == 4, grand.sails.size() + " sails"); sails(grand, true); });
+        step(1000, "sailed", () -> { double want = Motion.cruise(grand.size(), grand.sailPower()); check("speed of the grand ship of " + (int) grand.size() + " blocks", Math.abs(grand.speed() - want) < want * .08, f(grand.speed()) + " against " + f(want)); System.out.println("[XTEST] note grand ship: " + f(srv.getAverageTickTimeNanos() / 1e6) + " ms a tick, " + f(Fleet.cost) + " of it ours"); remove(grand); });
+        step(20, "derelict", () -> { for (int i = 0; i < 12 && bark == null; i++) bark = Derelicts.spawn(l, giant.at.add(Math.cos(i) * 60, 0, Math.sin(i) * 60), l.random); check("a derelict is spawned", bark != null, ""); });
+        step(300, "drifts", () -> { if (bark == null) return; check("it stays afloat, harmless and without an owner", sub(bark) != null && !bark.sinking && bark.at.y > 55 && !Diplomacy.hostile(l, bark, giant), bark.at + ""); remove(bark); });
+        // ---- the same code on the lava sea of the Nether
+        step(1, "nether", () -> { hell = srv.getLevel(net.minecraft.world.level.Level.NETHER); ServerPlayer p = IDLE.get(0); p.setInvulnerable(true); p.setNoGravity(true); p.teleportTo(hell, 8, 100, 8, 0, 0); hell.getChunkSource().move(p); });
+        step(300, "lava", () -> {
+            BlockPos b = null; for (int x = -90; x < 106 && b == null; x += 3) for (int z = -90; z < 106 && b == null; z += 3) if (hell.hasChunk(x >> 4, z >> 4)) b = Shipyard.berth(hell, new Vec3(x, 31.5, z)); check("there is a berth on lava", b != null, b + ""); if (b == null) return;
+            other = Shipyard.launch(hell, b, Direction.NORTH, IDLE.get(0)); check("a raft core on lava launches an obsidian raft", other != null && other.sub(hell) != null && hell.getBlockState(other.core.north()).is(Blocks.OBSIDIAN), "at " + b); });
+        step(120, "floats on lava", () -> { if (other == null || other.sub(hell) == null) { check("it floats on the lava", false, "gone"); return; } double y = Ships.worldCenter(hell, other.core).y; check("it floats on the lava", Math.abs(y - Ocean.rest(hell)) < 1 && !other.sinking, "core at " + f(y)); Fleet.of(hell).close(hell, other); });
+
+        step(1, "save", () -> {
+            check("the fleet knows its owners", Fleet.of(l).ownedBy(giant.owner).size() == 1, ""); ServerPlayer h = HELM.get(giant); BlockPos p = on(giant, 1, 0, 9); ShipDurability.damage(l, p, 30, ShipDurability.Cause.PLAYER); h.getInventory().clearContent(); h.getInventory().add(new ItemStack(Items.OAK_PLANKS, 2)); check("the hammer still repairs", RepairHammerItem.strike(l, h, p, new ItemStack(Reg.HAMMER.get())), "");
+            ShipDurability.damage(l, on(giant, 2, 0, 9), 20, ShipDurability.Cause.PLAYER); Fleet.rename(l, giant, "Second Wind"); l.destroyBlock(on(giant, 1, 0, 11), false); ShipControl.toggleAnchor(l, giant, on(giant, -5, 6, 0)); chest(giant, 1, 1, 0).setItem(3, new ItemStack(Items.DIAMOND, 21));
+        });
+        step(100, "last", () -> { check("one ship is ready for the restart", Fleet.of(l).get(giant.id) == giant && giant.holes.size() == 1 && giant.holding, giant.holes.size() + " holes, anchor " + giant.holding); for (Vessel v : List.copyOf(Fleet.of(l).all())) if (v != giant) remove(v); });
+        step(60, "end", () -> {});
+    }
+
+    // ---------------------------------------------------------------- after a restart
+
+    private static void reload() {
+        Vessel v = Fleet.of(l).all().iterator().next(); EOConfig.WIND_SHIFT.set(0.0);
+        check("the ship is on record after a restart", v.name.equals("Second Wind") && v.owner != null && v.core != null, v.name + " of " + v.ownerName + " at " + v.at); check("with her anchor, damage and hole", v.anchorDown && v.holding && !v.damage.isEmpty() && v.holes.size() == 1 && v.water > 0, v.damage.size() + " damaged, " + v.holes.size() + " holes, water " + f(v.water)); p1 = v.at;
+        step(5, "back", () -> { ServerPlayer p = mock(srv, v.ownerName); IDLE.add(p); if (p.position().distanceTo(v.at) > 60) p.teleportTo(l, v.at.x, v.at.y + 8, v.at.z, 0, 0); l.getChunkSource().move(p); });
+        step(400, "loaded", () -> {
+            check("she loads again", sub(v) != null, ""); if (sub(v) == null) return; check("close to where she lay", v.at.subtract(p1).horizontalDistance() < 20, f(v.at.subtract(p1).horizontalDistance())); check("afloat", !v.sinking && Math.abs(v.at.y - 63) < 8, v.at.y + "");
+            check("her cargo is intact", l.getBlockEntity(on(v, 1, 1, 0)) instanceof ChestBlockEntity c && c.countItem(Items.DIAMOND) == 21, ""); check("the owner is aboard again", v.crew.size() == 1, IDLE.get(0).position() + " ship " + v.at);
+        });
+        step(20, "gone", () -> {});
+    }
+}

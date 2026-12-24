@@ -48,8 +48,8 @@ public final class ClientTest {
             mc.player.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z))); mc.player.setXRot((float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()))); mc.player.yRotO = mc.player.getYRot(); mc.player.xRotO = mc.player.getXRot();
             if (t % 3 == 0 && leaps < 160) { System.out.println("[CLIENTTEST] leap " + leaps + " at " + x.position() + " box " + x.getBbWidth() + "x" + x.getBbHeight() + " from " + to.length()); shot(mc, "leap", leaps++); }
         }
-        var s = ClientState.clientShip();
-        if (t % 20 == 0) { Vec3 p = s == null ? null : Ships.toLocal(s.logicalPose(), mc.player.position()).subtract(Vec3.atLowerCornerOf(ClientState.core)); System.out.println("[CLIENTTEST] t=" + t / 20 + " fps=" + mc.getFps() + " ship=" + (s != null) + " local=" + p + " world=" + mc.player.position() + " speed=" + ClientState.speed + " ground=" + mc.player.onGround() + " screen=" + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())); }
+        ClientState.Seen own = ClientState.mine(); var s = own == null ? null : own.sub();
+        if (t % 20 == 0) { Vec3 p = s == null ? null : Ships.toLocal(s.logicalPose(), mc.player.position()).subtract(Vec3.atLowerCornerOf(own.is.core())); System.out.println("[CLIENTTEST] t=" + t / 20 + " fps=" + mc.getFps() + " ship=" + (s != null) + " local=" + p + " world=" + mc.player.position() + " speed=" + (own == null ? 0 : own.speed) + " ground=" + mc.player.onGround() + " screen=" + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())); }
         if (t % 20 == 0) System.out.println("[CLIENTTEST] sound " + com.raftime.endlessocean.client.sound.Soundscape.report());
         if (t % Integer.getInteger("endlessocean.shotEvery", 160) == 0) Screenshot.grab(new File("."), String.format("%s_%03d.png", mc.getUser().getName(), shots++), mc.getMainRenderTarget(), c -> {});
     }
