@@ -107,7 +107,7 @@ public final class Atlas {
     /** Its density where rock of a drawn island must stay whole (arches, thin walls, shores), far below zero elsewhere. */
     public double shield(int x, int y, int z) { return guarded(x, y, z) ? solid(x, y, z) : -64; }
     /** Rock no cave may open. */
-    public boolean guarded(int x, int y, int z) { Tile t = tile(x, z); int c = t.col(x, z); if (c < 0) return false; int k = y - level + t.b.sea; if (k < 0 || k >= t.b.ny) return false; int q = t.b.code(c, k); return q == Baked.GUARDED || q >= Baked.PLACE; }
+    public boolean guarded(int x, int y, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c >= 0 && t.b.guarded(c, y - level + t.b.sea); }
     /** Blocks the pack's trees, lakes, ores and buildings must leave alone. */
     public boolean kept(int x, int y, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c >= 0 && t.b.kept(c, Math.max(0, y - level + t.b.sea)) && y >= level - t.b.sea; }
 
@@ -117,9 +117,8 @@ public final class Atlas {
     record Drawn(Isle isle, Baked b, int col) {}
     Drawn drawn(int x, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c < 0 ? null : new Drawn(t.own, t.b, c); }
 
-    /** An island drawn here that is not built yet, or null. Lets far-away biome searches guess instead of building every island on their way. */
-    Isle unbuilt(int x, int z) {
-        Tile t = last.get(); int tx = x >> 6, tz = z >> 6; if (t != null && t.tx == tx && t.tz == tz || tiles.containsKey(key(tx, tz))) return null;
-        for (Isle i : near(x, z, 760)) if (i.drawn() && i.peek() == null && Math.abs(i.x - x) <= i.type.size / 2 + 66 && Math.abs(i.z - z) <= i.type.size / 2 + 66) return i; return null;
-    }
+    /** Whether the heights around a column are at hand. */
+    boolean charted(int x, int z) { Tile t = last.get(); int tx = x >> 6, tz = z >> 6; return t != null && t.tx == tx && t.tz == tz || tiles.containsKey(key(tx, tz)); }
+    /** An island that may reach a column, or null for certain open water. Far-away biome searches use it to guess instead of building every island on their way. */
+    Isle over(int x, int z) { for (Isle i : near(x, z, 960)) if (i.drawn() ? Math.abs(i.x - x) <= i.type.size / 2 + 66 && Math.abs(i.z - z) <= i.type.size / 2 + 66 : i.far(x, z) < 1.4) return i; return null; }
 }

@@ -1,6 +1,7 @@
 package com.raftime.endlessocean.isles;
 
 import com.mojang.serialization.MapCodec;
+import com.raftime.endlessocean.isles.build.Grid;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -14,6 +15,9 @@ import net.minecraft.world.level.levelgen.*;
  */
 public final class IsleRouter {
     private IsleRouter() {}
+
+    /** What the lie of the land in a design means in the game's own terms. */
+    private static final double[] LIE = {-1, -.5, 0, .4, .7, 1}, EROSION = {.72, .3, .22, -.05, -.3, -.85}, RIDGE = {.15, .15, .2, .32, .48, .64};
 
     private enum Part { FINE, SHIELD, COARSE, FIRST, TEMPERATURE, HUMIDITY, CONTINENTS, EROSION, DEPTH, RIDGES }
 
@@ -33,8 +37,9 @@ public final class IsleRouter {
         }
 
         private double climate(FunctionContext c, int x, int y, int z) {
-            Isle far = atlas.unbuilt(x, z); double g; Isle i; boolean gentle, sandy;
-            if (far != null) { double d = far.far(x, z); i = d < 1 ? far : null; g = Atlas.SEA + (d < .7 ? 6 : d < 1 ? -6 : atlas.bed(x, z)); gentle = true; sandy = false; }
+            double g; Isle i, far = null; boolean gentle = true, sandy = false, at = atlas.charted(x, z), open = !at && (far = atlas.over(x, z)) == null;
+            if (open) { i = null; g = Atlas.SEA + atlas.bed(x, z); }
+            else if (!at && far.drawn() && far.peek() == null) { double d = far.far(x, z); i = d < 1 ? far : null; g = Atlas.SEA + (d < .7 ? 6 : d < 1 ? -6 : atlas.bed(x, z)); }
             else { g = atlas.local(x, y, z); i = atlas.isle(x, z); Atlas.Drawn w = atlas.drawn(x, z); gentle = atlas.steep(x, z) < .9; sandy = w == null || w.b().sandy(w.col()); }
             double h = g - Atlas.SEA;
             // 0 at the surface and 1.1 forty blocks below the old bedrock line, so the deepest caves can be deep dark under any seabed
@@ -45,11 +50,12 @@ public final class IsleRouter {
                 return h < 3.2 && gentle && sandy ? -.15 : Noise.clamp(.08 + h * .008, .08, .8);
             }
             if (i == null || h < 0.3 && i.far(x, z) > 1.05 || (part == Part.EROSION || part == Part.RIDGES) && (h < .3 || g - y > 22)) return base.compute(c);
+            double rel = part == Part.EROSION || part == Part.RIDGES ? i.relief(x, z) : 0;
             return switch (part) {
                 case TEMPERATURE -> i.temp(x, z);
                 case HUMIDITY -> i.humid(x, z);
-                case EROSION -> i.type == IsleType.MANGROVE_MAZE ? .72 : h < 3.2 ? .1 : h < 26 ? .22 : .22 - 1.1 * Noise.smooth(26, 95, h);
-                default -> i.side(x, z) * (h < 3.2 ? .15 : .2 + .1 * Noise.fbm(x / 90.0, z / 90.0, atlas.seed + 14, 2) + .4 * Noise.smooth(45, 105, h));
+                case EROSION -> i.type == IsleType.MANGROVE_MAZE ? .72 : rel == rel ? Grid.interp(rel, LIE, EROSION) : h < 3.2 ? .1 : h < 26 ? .22 : .22 - 1.1 * Noise.smooth(26, 95, h);
+                default -> i.side(x, z) * (rel == rel ? Grid.interp(rel, LIE, RIDGE) + .04 * Noise.fbm(x / 90.0, z / 90.0, atlas.seed + 14, 2) : h < 3.2 ? .15 : .2 + .1 * Noise.fbm(x / 90.0, z / 90.0, atlas.seed + 14, 2) + .4 * Noise.smooth(45, 105, h));
             };
         }
 
