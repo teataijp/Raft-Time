@@ -44,7 +44,7 @@ final class Big {
     }
     /** Levels a place, easing into the land around it no steeper than about one in two. */
     static void level(LargeKit I, double[] h, double[] p, double lo, double hi, Volume.Test may) {
-        double[] g = I.gau(h, 6); double lv = clip(at(I, g, p), lo, hi), R = p[2]; long s = I.seed + (long) (p[0] * 7 + p[1]);
+        double sum = 0; int n = 0; for (int a = -12; a < 13; a += 3) for (int b = -12; b < 13; b += 3) { sum += h[I.lcell(p[0] + a, p[1] + b)]; n++; } double lv = clip(sum / n, lo, hi), R = p[2]; long s = I.seed + (long) (p[0] * 7 + p[1]);
         I.edit(h, (v, x, z, c) -> { if (v <= 0 || !may.at(x, z, c)) return v; double q = hypot(x - p[0], z - p[1]); if (q > R * 2 + 60) return v; q += R * .16 * (fbm(x / R, z / R, s, 3) - .6) - R; double t = lv + .5 * fbm(x / 17, z / 17, s + 5, 2), e = Math.max(q, 0); return clip(v, t - e * .55 - e * e * .02, t + e * .55 + e * e * .02); });
     }
     /**
@@ -52,7 +52,7 @@ final class Big {
      * Returns how many were found.
      */
     static int sites(LargeKit I, LargeKit.River R, int most, int least, List<double[]> wanted) {
-        final int[] f = I.floor(); boolean[] bad = I.mask((x, z, c) -> f[c] < I.sea || R != null && R.W != null && R.W[c] > -99);
+        final int[] f = I.floor(); boolean[] bad = I.mask((x, z, c) -> f[c] <= I.sea || R != null && R.W != null && R.W[c] > -99);
         for (double[] b : I.boxes) if (b[4] > 0) for (int c = 0; c < I.n2; c++) if (I.X[c] > b[0] - 2 && I.X[c] < b[3] + 2 && I.Z[c] > b[2] - 2 && I.Z[c] < b[5] + 2) bad[c] = true;
         for (Anchor a : I.anchors) if (a.kind().equals(Anchor.LANDING)) for (int c = 0; c < I.n2; c++) if (hypot(I.X[c] - a.x(), I.Z[c] - a.z()) < a.r()) bad[c] = true;
         boolean[] good = new boolean[I.n2]; for (int c = 0; c < I.n2; c++) good[c] = !bad[c]; double[] free = I.edt(good); List<int[]> all = new ArrayList<>();

@@ -23,7 +23,8 @@ public class LargeKit extends Volume {
 
     public double[] gau(double[] a, double s) { // single precision between the passes, like scipy on float32
         double[] k = kernel(s), t = new double[n2], o = new double[n2]; int R = k.length / 2;
-        for (int z = 0; z < nz; z++) for (int x = 0; x < nx; x++) { double q = 0; for (int i = -R; i <= R; i++) q += k[i + R] * (float) a[clip(z + i, 0, nz - 1) * nx + x]; t[z * nx + x] = (float) q; }
+        double[] w = new double[nx]; // whole rows at a time: far kinder to the cache than walking down columns
+        for (int z = 0; z < nz; z++) { Arrays.fill(w, 0); for (int i = -R; i <= R; i++) { int p = clip(z + i, 0, nz - 1) * nx; double e = k[i + R]; for (int x = 0; x < nx; x++) w[x] += e * (float) a[p + x]; } for (int x = 0; x < nx; x++) t[z * nx + x] = (float) w[x]; }
         for (int z = 0; z < nz; z++) for (int x = 0; x < nx; x++) { double q = 0; for (int i = -R; i <= R; i++) q += k[i + R] * t[z * nx + clip(x + i, 0, nx - 1)]; o[z * nx + x] = (float) q; }
         return o;
     }
