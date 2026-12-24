@@ -366,6 +366,8 @@ table('chests/wreck_war',[(3,5,war,None),(1,3,mid,None),legend('wreck'),(1,1,eye
 table('chests/wreck_main',[(2,4,basic+food,None),(2,4,mid,None),(1,1,war,None),(1,2,eye(9,10,8,20),None),frame('wreck'),legend('wreck_main')])
 rich=[it('diamond',6,1,3),it('iron_ingot',10,3,8),it('gold_ingot',7,2,5),it('gunpowder',7,2,5),it('obsidian',4,2,6),it('experience_bottle',5,2,6),it('diamond_pickaxe',2),it('bow',4,ench=True),it('iron_leggings',3,ench=True),it('iron_boots',3,ench=True),it('golden_apple',3),it('blaze_rod',3,1,2),it('brewing_stand',2),it('enchanting_table',1)]
 table('chests/island',[(3,5,basic+food,None),(1,2,mid,None),(1,1,eye(4,8,7,45),None),legend('island')]); table('chests/island_main',[(2,4,mid,None),(2,3,rich,None),(1,2,war,None),(1,2,eye(12,12,9,12),None),frame('island'),legend('island_main')])
+# island chests by tier; each points at a shared table until every tier has its own
+for t,src in dict(main='island_main',side='island',secret='island_main').items(): w(f'{D}loot_table/chests/{t}.json',{'type':'minecraft:chest','pools':[{'rolls':1,'entries':[{'type':'minecraft:loot_table','value':E+'chests/'+src}]}]})
 
 # ---------------------------------------------------------------- tags, damage, world
 w(R+'data/minecraft/tags/block/mineable/axe.json',{'values':[E+x for x in('foundation','reinforced_foundation','sail','ship_wheel','rudder','ballista')]}); w(R+'data/minecraft/tags/block/mineable/pickaxe.json',{'values':[E+x for x in('anchor','cannon','harpoon_launcher')]})

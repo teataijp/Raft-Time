@@ -28,6 +28,8 @@ public class Volume {
     public final Map<Integer, String> blocks = new LinkedHashMap<>();
     /** Palette name for people, and the climate the pack's biomes are chosen by: -1 frozen .. 1 desert hot, -1 dry .. 1 soaked. NaN = any. */
     public String pal = ""; public double temp = Double.NaN, humid = Double.NaN;
+    /** True: natural materials are placed too, not left to the biome (Nether islands). */
+    public boolean own;
     /** Camera of the approved picture, for the previewer. */
     public double yaw, pitch = 28, zoom = 1, atX, atY = Double.NaN, atZ; public String light = "day";
 
