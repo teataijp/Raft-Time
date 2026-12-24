@@ -9,7 +9,7 @@ import static com.raftime.endlessocean.isles.build.Mat.*;
 public final class HangingIsles implements Blueprint {
     private record P(String n, String rock, Mat g, Mat g2, String[] t, String big, Mat roof, double temp, double humid) {}
     private static final P[] PAL = {
-        new P("blossom", "grey", GRASS_CHERRY, MOSS, new String[]{"cherry"}, "cherry", PLANKS_RED, 0, -.2), new P("verdant", "umber", GRASS_LUSH, MOSS, new String[]{"jungle", "oak"}, "oak", PLANKS_DARK, .36, .3),
+        new P("blossom", "grey", GRASS_CHERRY, MOSS, new String[]{"cherry"}, "cherry", PLANKS_RED, 0, -.3), new P("verdant", "umber", GRASS_LUSH, MOSS, new String[]{"jungle", "oak"}, "oak", PLANKS_DARK, .36, .3),
         new P("frost", "slate", GRASS_COLD, SNOW, new String[]{"pine"}, "pale", PLANKS_DARK, -.72, .1), new P("savanna", "red", GRASS_DRY, GRASS, new String[]{"acacia"}, "acacia", COPPER, .36, -.5)};
     private record Stack(double x, double z, double R, double h) {}
 
@@ -24,7 +24,7 @@ public final class HangingIsles implements Blueprint {
     private static double[] inward(LargeKit I, double x, double z, Stack s) { double a = x, b = z; for (double t : linspace(0, .8, 20)) { a = x + (s.x - x) * t; b = z + (s.z - z) * t; if (I.at(a, b) > s.h - 3.5) break; } return new double[]{a, b}; }
 
     @Override public Volume build(long seed) {
-        final int n = 370; LargeKit I = new LargeKit(n, 24 + 92, seed, 24); Rng r = I.r; LargeKit.Frame Fr = I.new Frame(); P p = PAL[mod((int) seed, 4)]; I.pal = p.n; I.temp = p.temp; I.humid = p.humid;
+        final int n = 370; LargeKit I = new LargeKit(n, 24 + 92, seed, 24); Rng r = I.r; LargeKit.Frame Fr = I.new Frame(); P p = PAL[mod((int) seed, 4)]; I.pal = p.n; I.temp = p.temp; I.humid = p.humid; if (p.big.equals("cherry")) { I.relief = .7; I.variant = 1; }
         int k = r.integers(6, 8); double c1 = r.uniform(26, 46) * r.choice(-1, 1), c2 = r.uniform(8, 20) * r.choice(-1, 1); int mid = r.integers(2, k - 2); double[] rt = r.uniform(9.5, 13, k); rt[mid] = r.uniform(25, 28); rt[0] = r.uniform(12, 14); rt[mid + 2 < k ? (mid + 2) % k : 1] = r.uniform(16, 18);
         double[] cu = new double[k]; for (int i = 1; i < k; i++) cu[i] = cu[i - 1] + rt[i - 1] + rt[i] + r.uniform(22, 29); double end = cu[k - 1], half = Math.min(end / 2, n / 2. - 44); double[] cv = new double[k]; for (int i = 0; i < k; i++) { cu[i] = (cu[i] / end * 2 - 1) * half; double e = cu[i] / 140; cv[i] = c1 * (1 - e * e) * 1.3 - c1 * .6 + c2 * Math.sin(cu[i] / 140 * Math.PI * 1.2); }
         double top = r.uniform(52, 60); Stack[] S = new Stack[k]; double[] hh = new double[k]; for (int i = 0; i < k; i++) hh[i] = i <= mid ? 19 + (top - 19) * Math.pow(sm(0, mid, i), .8) : top - (i - mid) * r.uniform(5, 8); for (int i = 0; i < k; i++) hh[i] += r.uniform(-2, 2);

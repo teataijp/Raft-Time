@@ -14,7 +14,8 @@ final class Small {
     static void climb(Volume I, double[][] p, double half, int head, int under, Mat top, Mat fill) {
         double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; double[][] f = new double[p.length][]; double[] ys = new double[p.length]; for (int i = 0; i < p.length; i++) { f[i] = new double[]{p[i][0], p[i][2]}; ys[i] = p[i][1]; x0 = Math.min(x0, p[i][0]); x1 = Math.max(x1, p[i][0]); z0 = Math.min(z0, p[i][2]); z1 = Math.max(z1, p[i][2]); } Near n = new Near();
         for (int c = 0; c < I.n2; c++) {
-            double x = I.X[c], z = I.Z[c]; if (x < x0 - half || x > x1 + half || z < z0 - half || z > z1 + half) continue; Grid.seg(x, z, f, n); if (n.d > half) continue; int y = (int) Math.rint(along(n.t, ys)) + I.sea; if (y < 2 || y + head >= I.ny) continue;
+            double x = I.X[c], z = I.Z[c]; if (x < x0 - half || x > x1 + half || z < z0 - half || z > z1 + half) continue; Grid.seg(x, z, f, n); if (n.d > half || n.d > .8 && (n.t <= 0 || n.t >= 1)) continue; // nothing past the ends, where the next piece goes on
+            int y = (int) Math.rint(along(n.t, ys)) + I.sea; if (y < 2 || y + head >= I.ny) continue;
             for (int k = Math.max(y, I.sea); k < y + head; k++) I.set(c, k, Mat.AIR); I.set(c, y - 1, top); for (int k = y - 2; k >= Math.max(1, y - under); k--) { int m = Mat.kind(I.get(c, k)); if (m != 1 && m != 3) I.set(c, k, fill); }
         }
     }
@@ -28,8 +29,10 @@ final class Small {
     static int best(Volume I, Volume.Test ok, Volume.Cell cost) { int b = -1; double m = 1e18; for (int c = 0; c < I.n2; c++) if (ok.at(I.X[c], I.Z[c], c)) { double q = cost.at(I.X[c], I.Z[c], c); if (q < m) { m = q; b = c; } } return b; }
     /** Dry, level ground (rise of at most one block to any neighbour) between two heights above the sea; the test for a landing or a chest. */
     static boolean[] calm(Volume I, int lo, int hi) { int[] f = I.floor(); double[] r = I.relief(f, 3); return I.mask((x, z, c) -> f[c] - I.sea + 1 >= lo && f[c] - I.sea + 1 <= hi && r[c] <= 1 && Mat.kind(I.get(c, Math.min(f[c] + 1, I.ny - 1))) != 2); }
+    /** First level above the ground of a column, looking through the preview's ordinary trees. */
+    static int ground(Volume I, int c) { int y = I.ny - 1; for (; y > 0; y--) { int k = Mat.kind(I.get(c, y)); if ((k == 1 || k == 3) && I.tag[c * I.ny + y] != Volume.WILD) break; } return y + 1; }
     /** Chest standing on the ground of a column. */
-    static void chest(Volume I, int c, String tier) { int y = I.floor(c) + 1 - I.sea; for (int k = 0; k < 3; k++) if (I.floor(c) + 1 + k < I.ny) I.set(c, I.floor(c) + 1 + k, Mat.AIR); I.chest(I.X[c], y, I.Z[c], tier); }
+    static void chest(Volume I, int c, String tier) { int y = ground(I, c); for (int k = y; k < Math.min(y + 3, I.ny); k++) I.set(c, k, Mat.AIR); I.chest(I.X[c], y - I.sea, I.Z[c], tier); }
     /** Chest on the floor of a hollow: the first solid block below a point. Returns its level above the sea. */
     static int inside(Volume I, double x, double y, double z, String tier) { int c = I.cell(x, z), k = (int) y + I.sea; while (k > 1 && Mat.kind(I.get(c, k - 1)) != 1 && Mat.kind(I.get(c, k - 1)) != 3) k--; I.chest(x, k - I.sea, z, tier); return k - I.sea; }
     /** Keeps the top two blocks of water free of weed, so that a raft floats over it. */

@@ -5,8 +5,8 @@ import com.raftime.endlessocean.isles.design.*;
 
 /** The island kinds. Either a drawn design with the width of its grid, or (until it is ported) a height map with a radius range and a number of flat places. */
 public enum IsleType {
-    TIDELANDS(45, 85, 0, 0, Shapes::tidelands), SEA_STACKS(45, 90, 0, 0, Shapes::seaStacks), CORAL_ATOLL(60, 115, 0, 0, Shapes::atoll), MANGROVE_MAZE(70, 125, 0, 1, Shapes::mangroveMaze),
-    GLACIER_SHARDS(55, 105, 0, 1, Shapes::glacier), CRESCENT_BAY(230, 0, 2, new CrescentBay()),
+    TIDELANDS(180, 0, 0, new Tidelands()), SEA_STACKS(150, 0, 0, new SeaStacks()), CORAL_ATOLL(230, 0, 0, new CoralAtoll()), MANGROVE_MAZE(220, 0, 1, new MangroveMaze()),
+    GLACIER_SHARDS(210, 0, 1, new GlacierShards()), CRESCENT_BAY(230, 0, 2, new CrescentBay()),
     VOLCANO(100, 175, 1, 2, Shapes::volcano), THE_MAW(95, 160, 1, 2, Shapes::maw), TERRACES(95, 165, 1, 3, Shapes::terraces), SPLIT_CANYON(105, 175, 1, 3, Shapes::splitCanyon),
     STEPPING_STONES(100, 170, 1, 1, Shapes::steppingStones), SUNDERED_GEODE(100, 150, 1, 2, Shapes::geode),
     SHATTERED_CROWN(115, 200, 2, 2, Shapes::shatteredCrown), HANGING_ISLES(370, 2, 1, new HangingIsles()), SPIRAL_ARMS(125, 220, 2, 2, Shapes::spiralArms), THE_SPINE(140, 240, 2, 2, Shapes::spine),

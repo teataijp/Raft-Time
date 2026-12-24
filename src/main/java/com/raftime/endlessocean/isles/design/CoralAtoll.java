@@ -79,7 +79,7 @@ public final class CoralAtoll implements Blueprint {
         }
         double Rm = sum(R0) / I.n2; double[] ps = I.w(Rm * Math.cos(pa) * .95, Rm * Math.sin(pa) / 1.22 * .95), mm = I.w(Rm * Math.cos(M.c), Rm * Math.sin(M.c) / 1.22); I.raft(ps[0], ps[1]); I.label(ps[0], ps[1], "Landing: the lee pass", 0); I.label(kx, kz, "Raised reef knob, lookout"); I.label(mm[0], mm[1], "Main motu: flat palm ground"); I.lab(bu, bw, "Blue hole, 40 deep", 0); I.lab(-20, 34, "Reef heads", 0);
         int[] lf = I.floor(); double Px = perch == null ? mm[0] : perch[2], Pz = perch == null ? mm[1] : perch[3]; int ld = Small.best(I, (x, z, c) -> land[c] > 0 && lf[c] >= S && lf[c] < S + 3 && e[c] < 0 && Mat.kind(I.get(c, lf[c])) == 1, (x, z, c) -> hypot(x - Px, z - Pz)); double lx = I.X[ld], lz = I.Z[ld]; I.landing(lx, lz, 6); double[] bh = I.w(bu, bw); I.label(ge[0], ge[1], "Secret: air pocket in the drowned passage", gy);
-        I.chest(kx, I.at(kx, kz), kz, perch == null ? "main" : "side"); I.mustWalk("path up the knob", lx, lz, kx, kz, 3); if (perch != null) I.mustWalk("planks to the perch", lx, lz, perch[0], 3, perch[1], 4); I.mustSail("through the pass to the blue hole", bh[0], bh[1], 14); I.mustSail("the pass", ps[0], ps[1], 6);
+        Small.chest(I, I.cell(kx, kz), perch == null ? "main" : "side"); I.mustWalk("path up the knob", lx, lz, kx, kz, 3); if (perch != null) I.mustWalk("planks to the perch", lx, lz, perch[0], 3, perch[1], 4); I.mustSail("through the pass to the blue hole", bh[0], bh[1], 14); I.mustSail("the pass", ps[0], ps[1], 6);
         if (room != null) I.site(room[0], room[1], (int) room[2]); I.yaw = I.ang + r.uniform(-12, 12); I.pitch = 33; I.light = p.light; I.zoom = 1.18; I.atY = 2; return I;
     }
 }

@@ -10,12 +10,12 @@ public final class CrescentBay implements Blueprint {
     private record P(String n, Mat gr, Mat gr2, String[] tr, String[] hi, Mat[] b, String hero, String light, double temp, double humid) {}
     private static final P[] PAL = {
         new P("oak and birch meadow", GRASS, GRASS_LUSH, new String[]{"oak", "oak", "birch"}, new String[]{"pine", "oak"}, new Mat[]{STONE, STONE, ANDESITE, STONE, TUFF}, "oak", "day", .02, .02),
-        new P("cherry blossom", GRASS_CHERRY, GRASS, new String[]{"cherry", "cherry", "birch"}, new String[]{"cherry", "pine"}, new Mat[]{STONE, ANDESITE, STONE, CALCITE}, "cherry", "day", 0, -.1),
+        new P("cherry blossom", GRASS_CHERRY, GRASS, new String[]{"cherry", "cherry", "birch"}, new String[]{"cherry", "pine"}, new Mat[]{STONE, ANDESITE, STONE, CALCITE}, "cherry", "day", 0, -.3),
         new P("autumn wood, sunset", GRASS_DRY, GRASS, new String[]{"autumn", "gold", "autumn", "oak"}, new String[]{"pine", "autumn"}, new Mat[]{STONE, TUFF, STONE, ANDESITE}, "autumn", "sunset", .0, .2),
         new P("palm and jungle", GRASS_LUSH, MOSS, new String[]{"jungle", "palm", "jungle"}, new String[]{"jungle", "bush"}, new Mat[]{SANDSTONE, STONE, TERRACOTTA_WHITE, STONE}, "jungle", "day", .36, .62)};
 
     @Override public Volume build(long seed) {
-        final int n = 230; SmallKit I = new SmallKit(n, 104, seed, 26); Rng r = I.r; P p = PAL[mod((int) seed - 1, 4)]; I.pal = p.n; I.temp = p.temp; I.humid = p.humid; final int sg = r.random() < .5 ? 1 : -1; double[] W = I.W, U = I.field((x, z, c) -> I.U[c] * sg); long sd = seed * 29;
+        final int n = 230; SmallKit I = new SmallKit(n, 104, seed, 26); Rng r = I.r; P p = PAL[mod((int) seed - 1, 4)]; I.pal = p.n; I.temp = p.temp; I.humid = p.humid; if (p.hero.equals("cherry")) { I.relief = .7; I.variant = 1; } final int sg = r.random() < .5 ? 1 : -1; double[] W = I.W, U = I.field((x, z, c) -> I.U[c] * sg); long sd = seed * 29;
         double[] wu = I.field((x, z, c) -> U[c] + 9 * fbm(x / 32, z / 32, sd + 1, 3) + 1.5 * fbm(x / 8, z / 8, sd + 3, 2)), ww = I.field((x, z, c) -> W[c] + 9 * fbm(x / 32, z / 32, sd + 2, 3) + 1.5 * fbm(x / 8, z / 8, sd + 4, 2));
         // outer coast: lumpy, not round. bay: an egg bitten out of the front
         double[] q3 = r.uniform(0, TAU, 3);
@@ -91,13 +91,19 @@ public final class CrescentBay implements Blueprint {
         int[] f4 = I.floor(), tp = I.surf(f4); double[] rel = I.relief(f4, 3), rnd = r.random(I.n2); I.wild(() -> { for (int c = 0; c < I.n2; c++) if (rnd[c] < .05 && hypot(U[c] - lu, W[c] - lw) < 30 && f4[c] - S + 1 > 7 && onB[tp[c]] && rel[c] >= 3) I.ball(I.X[c], f4[c] - S + 1, I.Z[c], r.uniform(1, 1.9), LEAVES, 1, false); });
         // driftwood on the sand and the first raft, half built at the waterline
         for (int i = 0; i < 9; i++) { double u = r.uniform(-34, 34), w = bv - bb + r.uniform(-8, 4); double[] o = I.w(u * sg, w); int y = I.at(o[0], o[1]); if (y >= 1 && y <= 3) { double q = r.uniform(0, TAU), l = r.uniform(2, 4); I.tube(new double[][]{{o[0], y + .5, o[1]}, {o[0] + l * Math.cos(q), y + .6, o[1] + l * Math.sin(q)}}, .5, LOG); } }
-        double rau = r.uniform(-6, 2), raw = bv - bb + 13; double[] ra = I.w(rau * sg, raw), bc = I.w(-18 * sg, bv - bb - 3), lo = I.w(lu * sg, lw), me = I.w(fu * sg, fw), hn = I.w(ru * sg, rw); I.raft(ra[0], ra[1]);
-        I.label(ra[0], ra[1], "First raft floats here", 0); I.lab(-18, bv - bb - 3, "Gentle beach, spawn"); I.label(mx, mz, "Cave mouth, coal and iron", (int) y0 + 2); I.label(lo[0], lo[1], "Cliff lookout, hero tree", (int) LH); I.label(me[0], me[1], "Flat meadow for the first base"); I.label(spw[12][0], spw[12][1], "Stream and falls"); I.label(hn[0], hn[1], "Low rocky horn");
+        double rau = r.uniform(-6, 2), raw = bv - bb + 13; double[] ra = I.w(rau * sg, raw), bc = beach(I, ra, be, wet), lo = I.w(lu * sg, lw), me = I.w(fu * sg, fw), hn = I.w(ru * sg, rw); I.raft(ra[0], ra[1]);
+        I.label(ra[0], ra[1], "First raft floats here", 0); I.label(bc[0], bc[1], "Gentle beach, spawn"); I.label(mx, mz, "Cave mouth, coal and iron", (int) y0 + 2); I.label(lo[0], lo[1], "Cliff lookout, hero tree", (int) LH); I.label(me[0], me[1], "Flat meadow for the first base"); I.label(spw[12][0], spw[12][1], "Stream and falls"); I.label(hn[0], hn[1], "Low rocky horn");
         // rewards: under the great tree, at the end of the mine, in the tide cave
         double[] lt = I.w((lu + 4) * sg, lw - 3); int lk = I.cell(lt[0], lt[1]); Small.chest(I, lk, "main"); int my = Small.inside(I, C[4][0], C[4][1], C[4][2], "side"); I.put(C[4][0] + 1, my, C[4][2] + 1, TORCH, false); int gy = Small.inside(I, gx1, 2, gz1, "secret"); I.secret(gx1, gy, gz1); I.label(gx1, gz1, "Secret: tide cave", gy);
         I.mustWalk("mine to its end", bc[0], bc[1], C[4][0], my, C[4][2], 3); I.mustWalk("tide cave", bc[0], bc[1], gx1, gy, gz1, 3); I.protect(mx - 13, -8, mz - 13, mx + 13, y0 + 8, mz + 13);
         I.spawn(bc[0], bc[1]); I.landing(bc[0], bc[1], 9); if (room != null) I.site(room[0], room[1], (int) room[2]); I.mustWalk("beach to lookout", bc[0], bc[1], lo[0], lo[1], 6); I.mustWalk("beach to mine", bc[0], bc[1], mx, y0, mz, 4); I.mustSail("open sea to the beach", ra[0], ra[1], 8);
         I.yaw = I.ang + sg * -r.uniform(4, 12); I.pitch = 31; I.light = p.light; I.zoom = 1.2; I.atY = 8; return I;
+    }
+    /** Open, nearly level sand a few steps from the raft, clear of trees. */
+    private static double[] beach(SmallKit I, double[] raft, boolean[] sand, boolean[] wet) {
+        int[] f = I.floor(); double[] rel = I.relief(f, 3); int best = -1; double b = 1e9;
+        for (int c = 0; c < I.n2; c++) { int h = f[c] - I.sea + 1; if (!sand[c] || wet[c] || h < 1 || h > 3 || rel[c] > 2 || !I.is(c, f[c], SAND) || I.get(c, f[c] + 1) != 0 || I.get(c, f[c] + 2) != 0) continue; double d = hypot(I.X[c] - raft[0], I.Z[c] - raft[1]) + (h == 2 ? 0 : 3) + 2 * rel[c]; if (d < b) { b = d; best = c; } }
+        return best < 0 ? raft : new double[]{I.X[best], I.Z[best]};
     }
     private static double[][] w(SmallKit I, int sg, double[][] p) { double[][] o = new double[p.length][]; for (int i = 0; i < p.length; i++) o[i] = I.w(p[i][0] * sg, p[i][1]); return o; }
 }

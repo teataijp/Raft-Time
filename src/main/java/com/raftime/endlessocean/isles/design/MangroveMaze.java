@@ -23,7 +23,7 @@ public final class MangroveMaze implements Blueprint {
     }
 
     @Override public Volume build(long seed) {
-        final int n = 220; SmallKit I = new SmallKit(n, 84, seed, 24); Rng r = I.r; P p = PAL[mod((int) seed - 1, 3)]; I.pal = p.n; I.temp = p.temp; I.humid = p.humid; double[] U = I.U, W = I.W; final long sd = seed * 19; final int S = I.sea;
+        final int n = 220; SmallKit I = new SmallKit(n, 84, seed, 24); Rng r = I.r; P p = PAL[mod((int) seed - 1, 3)]; I.pal = p.n; I.temp = p.temp; I.humid = p.humid; I.relief = -1; double[] U = I.U, W = I.W; final long sd = seed * 19; final int S = I.sea;
         double[] wu = I.field((x, z, c) -> U[c] + 13 * fbm(x / 38, z / 38, sd + 1, 3) + 3.5 * fbm(x / 11, z / 11, sd + 3, 2)), ww = I.field((x, z, c) -> W[c] + 13 * fbm(x / 38, z / 38, sd + 2, 3) + 3.5 * fbm(x / 11, z / 11, sd + 4, 2));
         double ex = r.uniform(1.08, 1.3); r.uniform(-.5, .5); double ph = r.uniform(0, TAU); double[] q = I.field((x, z, c) -> hypot(wu[c] / ex, ww[c]) / (n * .335) + .13 * Math.sin(3 * Math.atan2(ww[c], wu[c]) + ph) + .10 * fbm(U[c] / 26, W[c] / 26, sd + 5, 2));
         // heart of the swamp and the mother tree
@@ -60,7 +60,7 @@ public final class MangroveMaze implements Blueprint {
         double[] ho = I.w(cu, cw + 2), ce = I.w(cu, cw); I.ball(ho[0], 14, ho[1], 3.4, null, 3);
         // one great root has fallen across the pool: the way up to the hollow, on the side toward the hummock
         double[][] root = new double[24][]; for (int i = 0; i < 24; i++) { double t = i / 23., o = .35 * Math.sin(t * 3), e = (CR + 2) * (1 - t); root[i] = w(I, cu + sg * e * Math.cos(o), cw + 1 + e * Math.sin(o), 1 + 11 * Math.min(1, t / .84)); }
-        for (int i = 0; i < 23; i++) I.tube(new double[][]{{root[i][0], root[i][1] - 2.6, root[i][2]}, {root[i + 1][0], root[i + 1][1] - 2.6, root[i + 1][2]}}, 1.5, p.lg); I.built(() -> Small.climb(I, root, 1.5, 4, 2, p.lg, p.lg)); I.chest(ce[0], 12, ce[1], "main");
+        for (int i = 0; i < 23; i++) I.tube(new double[][]{{root[i][0], root[i][1] - 2.6, root[i][2]}, {root[i + 1][0], root[i + 1][1] - 2.6, root[i + 1][2]}}, 1.5, p.lg); I.built(() -> Small.climb(I, root, 1.5, 4, 2, p.lg, p.lg)); I.built(() -> { I.put(ce[0], 11, ce[1], p.lg); I.put(ce[0], 13, ce[1], AIR); }); I.chest(ce[0], 12, ce[1], "main");
         for (int i = 0; i < 16; i++) { double o = r.uniform(0, TAU), e = r.uniform(4, 12); double[] c = w(I, cu + e * Math.cos(o), cw + e * Math.sin(o), r.uniform(9, 16)); I.put(c[0], c[1], c[2], GLOWSTONE, false); }
         double[] room = Small.flat(I, I.mask((x, z, c) -> dh[c] < 16), 8, 16);
         // the swamp itself: dense on the banks, open over the route

@@ -51,8 +51,10 @@ public final class Isle {
     public Baked peek() { return baked; }
     public void prepare() { if (type.design != null && baked == null) store.ahead(this); }
     /** Climate the design asked for; kept when the island itself is put away. */
-    private volatile double ownTemp = Double.NaN, ownHumid = Double.NaN;
-    void learn(Baked b) { ownTemp = b.temp; ownHumid = b.humid; }
+    private volatile double ownTemp = Double.NaN, ownHumid = Double.NaN, ownRelief = Double.NaN; private volatile int variant; private volatile Climate zones;
+    void learn(Baked b) { ownTemp = b.temp; ownHumid = b.humid; ownRelief = b.relief; variant = b.variant; zones = b.climate; }
+    /** Lie of the land where the design says, else NaN. */
+    double relief(double wx, double wz) { Climate c = zones; return c != null ? c.relief(wx - x + 5 * fbm(wx / 11, wz / 11, seed + 15, 2), wz - z + 5 * fbm(wx / 11, wz / 11, seed + 16, 2)) : ownRelief; }
     void touch() { Baked b = baked; if (b != null) store.touch(this, b); }
     /** Whether a drawn island's grid covers a column. */
     public boolean covers(int wx, int wz) { return type.design != null && Math.abs(wx - x) <= type.size / 2 && Math.abs(wz - z) <= type.size / 2; }
@@ -81,9 +83,9 @@ public final class Isle {
         h = Math.max(h, Math.min(bed, -14)); double k = smooth(1, 1.32, d); return h * (1 - k) + bed * k + .8 * fbm(X / 9, Z / 9, seed + 7, 2) * (1 - k);
     }
 
-    double temp(double wx, double wz) { if (ownTemp == ownTemp) return ownTemp; return type.group < 3 ? temp : clamp(temp + 1.1 * fbm(wx / 260, wz / 260, seed + 11, 2), -1, 1); }
-    double humid(double wx, double wz) { if (ownHumid == ownHumid) return ownHumid; return type.group < 3 ? humid : clamp(humid + 1.2 * fbm(wx / 210, wz / 210, seed + 12, 2), -1, 1); }
-    int side(double wx, double wz) { return type.group < 3 ? side : fbm(wx / 240, wz / 240, seed + 13, 2) > 0 ? 1 : -1; }
+    double temp(double wx, double wz) { Climate c = zones; if (c != null) return c.temp(wx - x + 5 * fbm(wx / 11, wz / 11, seed + 15, 2), wz - z + 5 * fbm(wx / 11, wz / 11, seed + 16, 2)); if (ownTemp == ownTemp) return ownTemp; return type.group < 3 ? temp : clamp(temp + 1.1 * fbm(wx / 260, wz / 260, seed + 11, 2), -1, 1); }
+    double humid(double wx, double wz) { Climate c = zones; if (c != null) return c.humid(wx - x + 5 * fbm(wx / 11, wz / 11, seed + 15, 2), wz - z + 5 * fbm(wx / 11, wz / 11, seed + 16, 2)); if (ownHumid == ownHumid) return ownHumid; return type.group < 3 ? humid : clamp(humid + 1.2 * fbm(wx / 210, wz / 210, seed + 12, 2), -1, 1); }
+    int side(double wx, double wz) { if (variant != 0) return variant; return type.group < 3 ? side : fbm(wx / 240, wz / 240, seed + 13, 2) > 0 ? 1 : -1; }
 
     /** Flat places, widest first, far enough apart that two structures do not meet. */
     public List<Site> sites(Atlas atlas) {
