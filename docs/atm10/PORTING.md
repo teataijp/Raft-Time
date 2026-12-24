@@ -1,0 +1,29 @@
+# Porting an island design from Python to Java
+Package `com.raftime.endlessocean.isles`: `build/` is the kit (engine lead owns it), `design/` holds one class per island (`implements Blueprint`, porter owns it). No Minecraft classes in either, so everything compiles and renders locally in seconds.
+
+**The random numbers are numpy's own.** `Rng` gives the same draws as `np.random.default_rng(seed)`, and all noise is the same. Make the same draws in the same order and the Java island is block for block the approved one. The tool counts the blocks that differ; aim for (nearly) 0.
+
+    python3 tools/isles/preview.py CrescentBay 1 small.crescent_bay     # Java beside Python, /tmp/isles/CrescentBay_1.png, and the difference
+    python3 tools/isles/preview.py CrescentBay 1 game yaw=40 zoom=1.5   # Java only, without the plants the pack grows itself
+
+Read `design/CrescentBay.java` beside `crescent_bay` in small.py first: it is a complete example (0 blocks differ).
+
+| Python | Java |
+|---|---|
+| `I=Isle(n,ny,seed,sea=24)` | `new Volume(n, ny, seed, 24)`; `SmallKit` = small.py's `start`, `LargeKit` = large_tools.py |
+| `h=np.where(X>3,a,b)` new field | `double[] h = I.field((x, z, c) -> x > 3 ? a[c] : b)` |
+| `h=np.where(...h...)` | `I.edit(h, (v, x, z, c) -> ...)` in place, so h stays final for lambdas |
+| boolean field | `boolean[] k = I.mask((x, z, c) -> ...)` |
+| `fbm sm vn seg hypot clip smin` | same names, `import static ...build.Grid.*`; `I.seg(pts)` gives `.d()` and `.t()` per column |
+| `nd.maximum_filter, gaussian_filter, distance_transform_edt, label, zoom` | `I.maximum(a,k)`, `I.gauss(a,s)`, `I.edt(mask)`, `Grid.label`, `Grid.zoom` |
+| `I.v[mask3d]=0`, `I.v[...]=m('tuff')` | `I.carve((c, y, m) -> ...)`, `I.solid((c, y, m) -> ..., TUFF)`; y is the raw level (`I.sea` = first air), m the material id (`m == STONE.id`, or `Mat.set(..)[m]`) |
+| `N=I.noise3(...)` | `var N = I.noise3(...)`, then `N.at(c, y)`; computed only where asked, put the cheap tests first |
+| `I.sdf put box cyl ball tube path tree dock crumble strata floor slope at flood waterfall` | same names and argument order; `None` = `null` |
+| `I.skin/forest/scatter(..., key=value)` | `I.skin(top, Opt.o().on(..).beachH(1).slope(1.45))` |
+| `r.shuffle(np.argwhere(k))` | shuffle the list of column numbers |
+
+**What the game places.** Every `Mat` has a class. *Natural* (stone, dirt, grass, sand, snow): only the shape is used, the pack's biome paints it. *Character* rock (andesite, terracotta, basalt, ice, calcite, gravel...): placed where it is within a few blocks of the surface. *Built* materials: always placed. Ownership can be set: `I.built(() -> ...)` around anything built, including its air (dry rooms under water, stone used as masonry); `I.wild(() -> ...)` for ordinary plants. `forest`, `plant` and leafy `scatter` are wild by themselves and are NOT placed; a direct `tree(...)` is a landmark and is. `raft`/`person` are preview only. `I.block(x, y, z, "minecraft:oak_stairs[facing=east]", PLANKS)` sets an exact block state.
+
+**What a design must declare.** `label` (for tests and plans), `landing(x,z,r)`, `chest(x,y,z,tier)` with `main`, `side`, `secret` or `temple:NAME`, `secret`, `site(x,z,room)` flat ground for the pack's buildings, `guard(x,y,z,name)`, `hook(name,x,y,z,r)` for mechanics, `protect(box)`, `mustWalk`/`mustSail` for every route a player needs (a blocked route draws the island again with the next seed), `I.temp`/`I.humid` (-1..1) so the biome suits the palette. Then register it in `IsleType`.
+
+Keep a build under about 3 seconds and use no static mutable state: designs run on background threads.
