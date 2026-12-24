@@ -21,7 +21,9 @@ jobs:
           while read -r name level secs args; do [ -z "$name" ] && continue; case "$name" in \#*) continue;; esac
             rm -rf run/world; echo eula=true > run/eula.txt
             printf 'online-mode=false\nlevel-type=%s\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nspawn-protection=0\n' "$(echo $level | sed 's/:/\\:/')" > run/server.properties
+            (sleep $((secs-25)); for p in $(pgrep -f "DevLaunch|nogui"); do jstack $p 2>/dev/null; done > /tmp/o/$name.jstack.log) & J=$!
             timeout $secs ./gradlew runServer $args --console=plain > /tmp/o/$name.log 2>&1 || echo "$name exit $?"
+            kill $J 2>/dev/null; pkill -9 -f DevLaunch || true; sleep 2
             [ -d run/dump ] && { mkdir -p /tmp/o/dump; cp -r run/dump/. /tmp/o/dump/; }
             grep -aE 'TEST\] (FAIL|DONE)' /tmp/o/$name.log | sed "s/^/$name: /"
           done < ci/tests.txt
