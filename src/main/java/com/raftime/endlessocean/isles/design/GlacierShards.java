@@ -53,6 +53,8 @@ public final class GlacierShards implements Blueprint {
         double[] side = I.w(fu + sg * 2, fw + 34), hub = I.w(fu, fw); int foot = Small.best(I, (x, z, c) -> open[c] && (U[c] - fu) * sg > -6, (x, z, c) -> hypot(x - side[0], z - side[1])); double fx = I.X[foot], fz = I.Z[foot], hl = hypot(hub[0] - fx, hub[1] - fz), hx = (hub[0] - fx) / hl, hz = (hub[1] - fz) / hl, pl = 0, run = 20;
         for (double e = 18; e < 30; e++) { int y = I.at(fx + hx * e, fz + hz * e); if (y > pl && y * 1.2 < e) { pl = y; run = e; } } if (pl == 0) pl = I.at(fx + hx * run, fz + hz * run); for (int i = 0; i < 16; i++) { double t = i / 15.; ga[i] = new double[]{fx + hx * run * t, 1 + (pl - 1) * t, fz + hz * run * t}; } Small.climb(I, ga, 1.8, 5, 14, SNOW, PACKED_ICE);
         double[] room = Small.flat(I, I.mask((x, z, c) -> C[c] == 1 && inb[c] > 3), 8, 18);
+        // snow country on the ice, but only a cold sea between: a frozen ocean would close the leads with an ice sheet and set its own icebergs among the shards
+        int[] gf = I.floor(); I.climate(4, (x, z, c) -> gf[c] >= S ? -.85 : -.32, (x, z, c) -> 0, (x, z, c) -> 0, (x, z, c) -> gf[c] >= S);
         // brash ice, each piece awash in the water
         I.flood(); int nb = 0; for (int t = 0; t < 500; t++) {
             double a = r.uniform(-92, 92), b = r.uniform(-60, 94); double[] o = I.w(a, b); int i = (int) (o[1] + n / 2.), j = (int) (o[0] + n / 2.); if (!(i > 4 && i < n - 5 && j > 4 && j < n - 5 && hypot(a, b) < n * .45)) continue; boolean ok = true; for (int z = i - 5; ok && z < i + 6; z++) for (int x = j - 5; x < j + 6; x++) if (!I.is(z * n + x, S - 1, WATER)) { ok = false; break; } if (!ok) continue;

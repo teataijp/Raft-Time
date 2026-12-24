@@ -15,9 +15,11 @@ public final class Check {
         }
         return bad;
     }
+    /** Fluid, or weed standing in it. */
+    private static boolean floats(Volume v, int c, int y) { int m = v.get(c, y); return m == v.fluid.id || m == Mat.KELP.id; }
     /** Columns a raft of the given width and mast height can reach from the open sea. */
     public static boolean[] sail(Volume v, int width, int mast) {
-        double[] ok = new double[v.n2]; for (int c = 0; c < v.n2; c++) { boolean g = v.get(c, v.sea - 1) == v.fluid.id && v.get(c, v.sea - 2) == v.fluid.id; for (int y = v.sea; g && y < Math.min(v.ny, v.sea + mast); y++) { int k = Mat.KIND[v.get(c, y)]; if (k == 1 || k == 3) { int t = v.tag[c * v.ny + y]; g = t == Volume.WILD; } } ok[c] = g ? 1 : 0; }
+        double[] ok = new double[v.n2]; for (int c = 0; c < v.n2; c++) { boolean g = floats(v, c, v.sea - 1) && floats(v, c, v.sea - 2); for (int y = v.sea; g && y < Math.min(v.ny, v.sea + mast); y++) { int k = Mat.KIND[v.get(c, y)]; if (k == 1 || k == 3) { int t = v.tag[c * v.ny + y]; g = t == Volume.WILD; } } ok[c] = g ? 1 : 0; }
         ok = v.minimum(ok, width | 1); boolean[] m = new boolean[v.n2]; for (int c = 0; c < v.n2; c++) m[c] = ok[c] > 0; int[] l = Grid.label(m, v.nx, v.nz, false, null); boolean[] open = new boolean[v.n2 + 1];
         for (int c = 0; c < v.n2; c++) { int x = c % v.nx, z = c / v.nx; if (x < 2 || z < 2 || x >= v.nx - 2 || z >= v.nz - 2) open[l[c]] = true; } open[0] = false; for (int c = 0; c < v.n2; c++) m[c] = open[l[c]]; return Grid.dilate(m, v.nx, v.nz, width | 1);
     }
