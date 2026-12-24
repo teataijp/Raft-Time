@@ -1,11 +1,12 @@
 """Look at a Java island design next to the approved Python one.
-  preview.py CrescentBay 1 small.crescent_bay     builds both with seed 1, writes /tmp/isles/CrescentBay_1.png, says how many blocks differ
+  preview.py CrescentBay 1 small.crescent_bay     builds both with seed 1, writes /tmp/isles/WORKTREE/CrescentBay_1.png, says how many blocks differ
   preview.py CrescentBay 1                        only the Java one
   preview.py --file island.vol out.png            a volume file (also the ones the server test dumps)
 Options after them: yaw=30 pitch=25 zoom=1.2 light=sunset at=x,y,z  game (hide what the game will not get from us)
 STUDIO (default /home/claude/studio) holds kit.py and vox.so."""
 import os,sys,subprocess,struct,importlib,gzip,numpy as np
-HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(os.path.dirname(HERE));sys.path.insert(0,os.environ.get('STUDIO','/home/claude/studio'))
+# every worktree has its own folder, so several people can work at once
+HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(os.path.dirname(HERE));TMP='/tmp/isles/'+os.path.basename(ROOT);sys.path.insert(0,os.environ.get('STUDIO','/home/claude/studio'))
 from kit import *;from kit import _L
 LT=dict(day=((.62,.66,.30),)+Isle.LIGHT['day'][1:],sunset=((.80,.38,.24),)+Isle.LIGHT['sunset'][1:],storm=((.55,.75,.30),)+Isle.LIGHT['storm'][1:],night=((.50,.72,.32),)+Isle.LIGHT['night'][1:],nether=Isle.LIGHT['nether'],cold=((.66,.50,.50),(1.10,1.02,.98),(.50,.60,.78),(.04,.15,.27),(.16,.46,.54),4.2));LT['morning']=LT['day']
 def shot(v,sea,W=1000,H=660,yaw=0,pitch=28,light='day',zoom=1.,at=(0,None,0),ss=2,**_):
@@ -23,12 +24,12 @@ def opts(a,view):
             k,x=o.split('=');view[k]=x if k=='light' else tuple(map(float,x.split(','))) if k=='at' else float(x)
     return view
 def java(name,seed,out):
-    c='/tmp/isles/classes';os.makedirs(c,exist_ok=True);d=ROOT+'/src/main/java/com/raftime/endlessocean/isles/';subprocess.run(['javac','-nowarn','-d',c]+[d+s+'/'+f for s in('build','design') for f in os.listdir(d+s) if f.endswith('.java')],check=True,stderr=None)
+    c=TMP+'/classes';os.makedirs(c,exist_ok=True);d=ROOT+'/src/main/java/com/raftime/endlessocean/isles/';subprocess.run(['javac','-nowarn','-d',c]+[d+s+'/'+f for s in('build','design') for f in os.listdir(d+s) if f.endswith('.java')],check=True,stderr=None)
     subprocess.run(['java','-Xmx3g','-cp',c,'com.raftime.endlessocean.isles.build.Preview',name,str(seed),out],check=True)
 if __name__=='__main__':
     a=sys.argv[1:]
     if a[0]=='--file': v,t,sea,view,_=load(a[1]);shot(v,sea,**opts(a[3:],view)).save(a[2]);sys.exit()
-    name,seed=a[0],int(a[1]);out=f'/tmp/isles/{name}_{seed}.vol';os.makedirs('/tmp/isles',exist_ok=True);java(name,seed,out);v,t,sea,view,L=load(out);view=opts(a[2:],view);w=v
+    name,seed=a[0],int(a[1]);out=TMP+f'/{name}_{seed}.vol';os.makedirs(TMP,exist_ok=True);java(name,seed,out);v,t,sea,view,L=load(out);view=opts(a[2:],view);w=v
     if 'game' in a: w=v.copy();k=t==2;w[k]=0;k[:,:,sea:]=False;w[k]=m('water')
     ims=[titled(shot(w,sea,**view),f'{name} {seed}','Java'+(', as placed' if 'game' in a else ''))]
     if len(a)>2 and '.' in a[2] and '=' not in a[2]:
@@ -38,4 +39,4 @@ if __name__=='__main__':
             if len(z):
                 c=np.bincount(I.v[d].astype(int)*256+v[d]);print('  Python -> Java, most common:',', '.join(f'{NAMES[i//256]}->{NAMES[i%256]} {c[i]}' for i in np.argsort(-c)[:8] if c[i]));print('  around x %d..%d z %d..%d y %d..%d'%(x.min()-I.nx//2,x.max()-I.nx//2,z.min()-I.nz//2,z.max()-I.nz//2,y.min()-sea,y.max()-sea))
         else: print('sizes differ',I.v.shape,v.shape)
-    grid(ims,2,f'/tmp/isles/{name}_{seed}.png');print(f'/tmp/isles/{name}_{seed}.png')
+    grid(ims,2,TMP+f'/{name}_{seed}.png');print(TMP+f'/{name}_{seed}.png')
