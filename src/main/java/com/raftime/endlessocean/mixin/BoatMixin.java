@@ -1,6 +1,5 @@
 package com.raftime.endlessocean.mixin;
 
-import com.raftime.endlessocean.EOConfig;
 import com.raftime.endlessocean.ocean.Ocean;
 import com.raftime.endlessocean.ship.Ships;
 import net.minecraft.world.entity.*;
@@ -10,15 +9,12 @@ import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Slow vanilla boats that ride the swell. */
+/** Vanilla boats ride the swell. */
 @Mixin(Boat.class)
 public abstract class BoatMixin extends Entity {
     @Shadow private double waterLevel;
     private BoatMixin(EntityType<?> t, Level l) { super(t, l); }
     @Unique private boolean eo$sea() { Ocean o = Ocean.of(level()); return o.appliesTo(level()) && getY() > 50 && getY() < 100 && o.isSeaColumn(level(), getX(), getZ()); }
-
-    @ModifyConstant(method = "controlBoat", constant = @Constant(floatValue = 0.04F))
-    private float eo$slow(float f) { return Ocean.of(level()).appliesTo(level()) ? f * EOConfig.BOAT_SPEED.get().floatValue() : f; }
 
     @Inject(method = "checkInWater", at = @At("HEAD"), cancellable = true)
     private void eo$float(CallbackInfoReturnable<Boolean> c) {

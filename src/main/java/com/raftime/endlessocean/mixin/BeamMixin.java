@@ -24,7 +24,7 @@ public abstract class BeamMixin {
         BlockHitResult hit = op.call(level, ray);
         SubLevel ship = hit.getType() == HitResult.Type.BLOCK ? Ships.containing(level, hit.getBlockPos()) : null;
         if (ship == null) return hit;
-        if (level instanceof ServerLevel s && EventHooks.canEntityGrief(s, (Entity) (Object) this)) ShipDurability.damage(s, hit.getBlockPos(), ShipDurability.BEAM);
+        if (level instanceof ServerLevel s && EventHooks.canEntityGrief(s, (Entity) (Object) this)) ShipDurability.damage(s, hit.getBlockPos(), ShipDurability.BEAM, ShipDurability.Cause.CREATURE);
         Vec3 at = hit.getLocation();
         if (Ships.isStorage(level, at)) at = Ships.toWorld(ship.logicalPose(), at);
         return new BlockHitResult(at, hit.getDirection(), net.minecraft.core.BlockPos.containing(at), hit.isInside());

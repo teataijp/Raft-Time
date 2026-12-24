@@ -3,7 +3,7 @@ package com.raftime.endlessocean.net;
 import com.raftime.endlessocean.EndlessOcean;
 import com.raftime.endlessocean.ocean.*;
 import com.raftime.endlessocean.session.*;
-import com.raftime.endlessocean.ship.ShipControl;
+import com.raftime.endlessocean.ship.*;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -22,25 +22,41 @@ public final class Net {
     private Net() {}
     private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> id(String n) { return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, n)); }
 
-    /** The sea, the ship's identity and the few ship values the renderers need. */
-    public record Sea(boolean active, WaveState s, UUID ship, BlockPos core, float rudder, float anchor, boolean anchorDown, float speed) implements CustomPacketPayload {
+    /** The state of the sea, or word that this level has none that moves. */
+    public record Sea(boolean active, WaveState s) implements CustomPacketPayload {
         public static final Type<Sea> TYPE = id("sea");
         public static final StreamCodec<FriendlyByteBuf, Sea> CODEC = StreamCodec.of(Sea::write, Sea::read);
         private static void write(FriendlyByteBuf b, Sea p) {
             b.writeBoolean(p.active); WaveState s = p.s;
             b.writeFloat((float) s.waveHeight); b.writeFloat((float) s.storm); b.writeFloat((float) s.currentX); b.writeFloat((float) s.currentZ); b.writeBoolean(s.rogueActive);
             if (s.rogueActive) for (double v : new double[]{s.rogueX, s.rogueZ, s.rogueDirX, s.rogueDirZ, s.rogueHeight, s.rogueStart}) b.writeDouble(v);
-            b.writeBoolean(p.ship != null); if (p.ship != null) { b.writeUUID(p.ship); b.writeBlockPos(p.core); }
-            b.writeFloat(p.rudder); b.writeFloat(p.anchor); b.writeBoolean(p.anchorDown); b.writeFloat(p.speed);
         }
         private static Sea read(FriendlyByteBuf b) {
             boolean a = b.readBoolean(); WaveState s = new WaveState();
             s.waveHeight = b.readFloat(); s.storm = b.readFloat(); s.currentX = b.readFloat(); s.currentZ = b.readFloat(); s.rogueActive = b.readBoolean();
             if (s.rogueActive) { s.rogueX = b.readDouble(); s.rogueZ = b.readDouble(); s.rogueDirX = b.readDouble(); s.rogueDirZ = b.readDouble(); s.rogueHeight = b.readDouble(); s.rogueStart = b.readDouble(); }
-            UUID id = null; BlockPos c = BlockPos.ZERO; if (b.readBoolean()) { id = b.readUUID(); c = b.readBlockPos(); }
-            return new Sea(a, s, id, c, b.readFloat(), b.readFloat(), b.readBoolean(), b.readFloat());
+            return new Sea(a, s);
         }
         @Override public Type<Sea> type() { return TYPE; }
+    }
+
+    /** Islands close by as x, z, radius: the sea is calm around them, and both sides have to agree where. */
+    public record Chart(double[] isles) implements CustomPacketPayload {
+        public static final Type<Chart> TYPE = id("chart");
+        public static final StreamCodec<FriendlyByteBuf, Chart> CODEC = StreamCodec.of((b, p) -> { b.writeVarInt(p.isles.length); for (double v : p.isles) b.writeDouble(v); }, b -> { double[] v = new double[Math.min(3000, b.readVarInt())]; for (int i = 0; i < v.length; i++) v[i] = b.readDouble(); return new Chart(v); });
+        @Override public Type<Chart> type() { return TYPE; }
+    }
+
+    /** What the renderers and sounds need to know about one ship. flood is the height of the water in its hold in its own blocks, or NaN. */
+    public record Ship(UUID id, BlockPos core, int facing, float rudder, float anchor, boolean down, boolean holding, double ironX, double ironZ, float speed, float flood, long[] holes) {
+        static void write(FriendlyByteBuf b, Ship s) { b.writeUUID(s.id); b.writeBlockPos(s.core); b.writeByte(s.facing); b.writeFloat(s.rudder); b.writeFloat(s.anchor); b.writeBoolean(s.down); b.writeBoolean(s.holding); b.writeDouble(s.ironX); b.writeDouble(s.ironZ); b.writeFloat(s.speed); b.writeFloat(s.flood); b.writeLongArray(s.holes); }
+        static Ship read(FriendlyByteBuf b) { return new Ship(b.readUUID(), b.readBlockPos(), b.readByte(), b.readFloat(), b.readFloat(), b.readBoolean(), b.readBoolean(), b.readDouble(), b.readDouble(), b.readFloat(), b.readFloat(), b.readLongArray()); }
+    }
+    /** Every ship in sight. Ships that are missing from it have gone. */
+    public record InSight(java.util.List<Ship> ships) implements CustomPacketPayload {
+        public static final Type<InSight> TYPE = id("ships");
+        public static final StreamCodec<FriendlyByteBuf, InSight> CODEC = StreamCodec.of((b, p) -> { b.writeVarInt(p.ships.size()); for (Ship s : p.ships) Ship.write(b, s); }, b -> { int n = b.readVarInt(); java.util.List<Ship> l = new java.util.ArrayList<>(); for (int i = 0; i < n; i++) l.add(Ship.read(b)); return new InSight(l); });
+        @Override public Type<InSight> type() { return TYPE; }
     }
 
     /** Who is operating what. Sent to everyone, so each crew member sees the others at work. */
@@ -85,14 +101,16 @@ public final class Net {
     }
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        PayloadRegistrar r = e.registrar("3");
+        PayloadRegistrar r = e.registrar("4");
         r.playToClient(Sea.TYPE, Sea.CODEC, (p, c) -> com.raftime.endlessocean.client.ClientState.receive(p));
+        r.playToClient(Chart.TYPE, Chart.CODEC, (p, c) -> Ocean.client().chart(p.isles()));
+        r.playToClient(InSight.TYPE, InSight.CODEC, (p, c) -> com.raftime.endlessocean.client.ClientState.receive(p));
         r.playToClient(StationState.TYPE, StationState.CODEC, (p, c) -> com.raftime.endlessocean.client.ClientState.receive(p));
         r.playToClient(Strike.TYPE, Strike.CODEC, (p, c) -> com.raftime.endlessocean.client.StormSky.strike(p));
         r.playToClient(Gust.TYPE, Gust.CODEC, (p, c) -> com.raftime.endlessocean.client.StormSky.gust(p));
         r.playToClient(Lean.TYPE, Lean.CODEC, (p, c) -> com.raftime.endlessocean.ship.DeckWash.gust(p.strength(), p.dirX(), p.dirZ(), c.player().level().getGameTime()));
         r.playToServer(Input.TYPE, Input.CODEC, Net::input);
-        r.playToServer(AcceptReturn.TYPE, AcceptReturn.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer s) Adventure.acceptRescue(s); });
+        r.playToServer(AcceptReturn.TYPE, AcceptReturn.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer s) Voyage.acceptRescue(s); });
     }
 
     private static void input(Input p, IPayloadContext c) {
@@ -107,17 +125,32 @@ public final class Net {
 
     public static void sendAll(ServerLevel l, CustomPacketPayload p) { for (ServerPlayer s : l.players()) PacketDistributor.sendToPlayer(s, p); }
 
-    private static Sea sea(ServerLevel l, AdventureData d) {
-        return new Sea(true, Ocean.of(l).state.copy(), d.started ? d.shipId : null, d.corePos, (float) d.rudder, d.anchorProgress, d.anchorDown, (float) d.speed);
-    }
-    public static void syncSea(ServerLevel l, AdventureData d) {
+    public static void syncSea(ServerLevel l) {
         if (l.getGameTime() % 4 != 0) return;
-        Sea p = sea(l, d);
-        for (ServerPlayer s : l.players()) PacketDistributor.sendToPlayer(s, p);
+        Sea p = new Sea(true, Ocean.of(l).state.copy());
+        for (ServerPlayer s : l.players()) { PacketDistributor.sendToPlayer(s, p); if ((l.getGameTime() + s.getId() * 4L) % 100 == 0) chart(s); }
+    }
+    private static void chart(ServerPlayer p) { PacketDistributor.sendToPlayer(p, new Chart(Ocean.chart(p.serverLevel(), p.getBlockX(), p.getBlockZ(), 1600))); }
+
+    private static final double SIGHT = 288;
+    private static final java.util.Set<UUID> SEEING = new java.util.HashSet<>();
+    public static void syncShips(ServerLevel l, Fleet f) {
+        if (l.getGameTime() % 4 != 0 || l.players().isEmpty()) return;
+        java.util.List<Ship> all = new java.util.ArrayList<>(); java.util.List<Vessel> of = new java.util.ArrayList<>();
+        for (Vessel v : f.all()) {
+            var s = v.sub(l); if (s == null) continue; float flood = Ships.profile(s).flood;
+            all.add(new Ship(v.id, v.heart(s), v.facing.get3DDataValue(), (float) v.rudder, v.anchorProgress, v.anchorDown, v.holding, v.ironX, v.ironZ, (float) v.speed(), flood, v.holes.toLongArray())); of.add(v);
+        }
+        for (ServerPlayer p : l.players()) {
+            java.util.List<Ship> seen = new java.util.ArrayList<>(); for (int i = 0; i < all.size(); i++) if (of.get(i).at.distanceToSqr(p.position()) < SIGHT * SIGHT) seen.add(all.get(i));
+            // the empty list is sent once, so that the last ship goes too
+            if (!seen.isEmpty() || SEEING.contains(p.getUUID())) PacketDistributor.sendToPlayer(p, new InSight(seen));
+            if (seen.isEmpty()) SEEING.remove(p.getUUID()); else SEEING.add(p.getUUID());
+        }
     }
     public static void syncAll(ServerPlayer p) {
-        ServerLevel l = p.server.overworld();
-        if (Adventure.isPreset(l)) PacketDistributor.sendToPlayer(p, sea(l, AdventureData.get(p.server)));
+        ServerLevel l = p.serverLevel(); Ocean o = Ocean.of(l);
+        PacketDistributor.sendToPlayer(p, new Sea(o.appliesTo(l), o.state.copy())); chart(p); PacketDistributor.sendToPlayer(p, new InSight(java.util.List.of()));
         ShipControl.stations((who, pos) -> PacketDistributor.sendToPlayer(p, new StationState(who, pos, true)));
     }
 }

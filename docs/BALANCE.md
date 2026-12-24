@@ -1,4 +1,20 @@
 # Balancing
+## Ships (2.0)
+Speed in blocks per second, by ship blocks (weight divided by 0.5) and sails:
+
+| Ship blocks | 1 small | 4 small | 2 medium | 2 large | 4 grand |
+|---|---|---|---|---|---|
+| 15 | 4.5 | 8.8 | 10.6 | 11.9 | |
+| 50 | 3.0 | 6.0 | 7.9 | 11.0 | |
+| 180 | 2.0 | 3.9 | 5.2 | 8.2 | 11.8 |
+| 700 | 1.2 | 2.5 | 3.3 | 5.3 | 10.3 |
+| 2500 | 0.8 | 1.6 | 2.2 | 3.5 | 7.2 |
+
+With x = sqrt(pull * 123 / blocks^(2/3)), the speed is (x^-6 + 12^-6)^(-1/6). The wind moves the pull by up to 15% either way (`windShift`).
+The forces are in `ship/Motion.java`, which needs no Minecraft and can be run alone to try other numbers.
+
+Everything below describes the 1.x adventure. Its frame odds, sail speeds, island spacing and chances for legendary finds are not in 2.x.
+
 Reproduce with `python3 tools/simulate_economy.py` (4,000 simulated voyages per row; its travel and search times are assumptions, not recorded play).
 
 ```
