@@ -169,7 +169,7 @@ public final class Port {
                 ChunkPos c = new ChunkPos(BlockPos.containing(v.at)); int r = 1 + Mth.ceil((v.look == Look.NONE ? 64 : v.look.span()) / 16); for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) { ChunkPos q = new ChunkPos(c.x + x, c.z + z); at.getChunkSource().addRegionTicket(FETCH, q, 1, q); }
             }
             if (!here) { j.note = say("fetching"); return j.age > 1800 ? say("unreachable") : null; }
-            if (j.near++ == 0) v.look = Look.of(at, v, v.sub(at)); if (j.fetched && j.near < 40) return null;
+            if (j.near++ == 0) v.look = Look.of(at, v, v.sub(at)); if (j.fetched && j.near < 400 && (j.near < 10 || !peopled(at, v.sub(at)))) return null;
             Component no = held(at, v, p, j.bench, j.at); if (no != null) return no;
             if (!j.summon) { v.look = Look.of(at, v, v.sub(at)); return store(s, at, v, v.sub(at), j.bench, j.at) ? done(j, p, say("stored", Fleet.title(v)), SoundEvents.ENDER_CHEST_CLOSE) : say("not_saved"); }
         }
@@ -181,6 +181,9 @@ public final class Port {
         if (e == null) { if (!store(s, at, v, v.sub(at), j.bench, j.at)) return say("not_saved"); e = STORED.get(j.ship); }
         return (v = launch(s, e, j.bench, to, yaw)) != null ? arrived(j, p, v, to) : say("not_launched");
     }
+
+    /** Whether the creatures of every chunk she lies in have been read. */
+    private static boolean peopled(ServerLevel l, ServerSubLevel s) { var b = s.boundingBox(); for (int x = Mth.floor(b.minX() - 1) >> 4; x <= Mth.floor(b.maxX() + 1) >> 4; x++) for (int z = Mth.floor(b.minZ() - 1) >> 4; z <= Mth.floor(b.maxZ() + 1) >> 4; z++) if (!l.areEntitiesLoaded(ChunkPos.asLong(x, z))) return false; return true; }
 
     private static Component done(Job j, ServerPlayer p, Component c, SoundEvent sound) { j.bench.playSound(null, j.at, sound, SoundSource.BLOCKS, 0.8f, 0.8f); return c; }
     private static Component arrived(Job j, ServerPlayer p, Vessel v, Vec3 to) {

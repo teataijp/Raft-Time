@@ -54,6 +54,7 @@ jobs:
             big) boot 04-big-isles.log 1400 $E.isletest=true $E.isletest.fly=0 $E.isletest.fluids= $E.isletest.types=$BIG;;
             ships) boot 05-ships.log 1200 $E.shiptest=true $E.pregen=15; boot 06-ships-again.log 600 $E.shiptest=true;;
             loot) boot 07-loot.log 600 $E.loottest=true;;
+            port) boot 18-port.log 1100 $E.porttest=true $E.pregen=15; boot 19-port-again.log 500 $E.porttest=true;;
             world) boot 08-world.log 1300 $E.packreport=true $E.packreport.parts=biomes,structures;;
             again) boot 09-ocean-again.log 500 $E.packreport=true $E.packreport.again=true;;
             chunks) boot 10-chunks.log 1000 $E.packreport=true $E.packreport.parts=ores,plants;;

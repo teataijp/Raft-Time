@@ -63,6 +63,7 @@ public final class ClientTest {
             case "who" -> { int x = Integer.parseInt(a[1]), z = Integer.parseInt(a[2]); say("water at " + x + " " + z + ": " + mc.level.getBlockState(new BlockPos(x, 62, z)) + ", " + SeaChunks.who(x, z) + ", built " + mc.levelRenderer.isSectionCompiled(new BlockPos(x, 62, z)) + ", player in " + mc.player.chunkPosition()); }
             case "again" -> mc.levelRenderer.setSectionDirty(Integer.parseInt(a[1]) >> 4, 3, Integer.parseInt(a[2]) >> 4);
             case "free" -> follow = null;
+            case "close" -> mc.setScreen(null);
             case "trace" -> trace = a[1].equals("1");
             case "assets" -> assets(mc);
             case "sounds" -> sounds(mc);
@@ -96,7 +97,7 @@ public final class ClientTest {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return;
         if (KEYS.isEmpty()) { Options o = mc.options; KEYS.putAll(Map.of("use", o.keyUse, "attack", o.keyAttack, "forward", o.keyUp, "back", o.keyDown, "left", o.keyLeft, "right", o.keyRight, "jump", o.keyJump, "sneak", o.keyShift)); o.pauseOnLostFocus = false; }
         if (mc.player.isDeadOrDying()) { if (++dead == 40) { mc.player.respawn(); say("pressed Respawn"); } return; }
-        dead = 0; if (mc.screen != null) mc.setScreen(null);
+        dead = 0; if (mc.screen != null && !(mc.screen instanceof PortScreen)) mc.setScreen(null);
         var own = ClientState.mine(); var s = own == null ? null : own.sub();
         if (trace && s != null || ++t % 40 == 0) {
             Vec3 p = s == null ? null : Ships.toLocal(s.logicalPose(), mc.player.position()).subtract(Vec3.atLowerCornerOf(own.is.core()));
