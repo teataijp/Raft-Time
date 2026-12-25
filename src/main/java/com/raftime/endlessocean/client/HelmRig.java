@@ -7,6 +7,8 @@ import java.util.Arrays;
  * (test/HelmCheck). It works in the ship's own level frame: x to starboard, y up, z ahead, seen from the raft core.
  * It looks ahead more than down, like somebody following in another boat's mast: the ship lies in the lower half of the picture, her stern
  * near the edge, and the horizon a third of the way from the top. Tall ships may reach into the sky.
+ * Wherever the ship is drawn, the camera goes along with her at once: what is eased is only how it stands around her (turning, zoom, height
+ * over high waves), so that nothing but the player's own wishes ever moves her on the screen.
  */
 public final class HelmRig {
     /** Where the ship ends on the screen, as shares of the way from the middle to the edge: above, a raft and a grand ship; below, just over the hotbar. */
@@ -21,8 +23,8 @@ public final class HelmRig {
         boolean solid(int x, int y, int z);
         /** Height of the sea a number of seconds from now, or something very low where there is none. */
         double sea(double x, double z, double in);
-        /** No wave is higher than this. */
-        double crest();
+        /** Height of the ordinary waves above the resting sea, and of that sea itself. */
+        double waves(); double rest();
     }
 
     // ---------------------------------------------------------------- the outline of a ship
@@ -59,7 +61,7 @@ public final class HelmRig {
 
     /** Seen from steeply above there is no horizon to leave room for, so the ship moves to the middle. */
     private static double top(Shape s, double pitch) { double q = Math.max(0, Math.min(1, (Math.toDegrees(pitch) - 18) / 35)), t = TOP_SMALL + (TOP_TALL - TOP_SMALL) * s.tall(); return t + (0.62 - t) * q; }
-    /** Camera place in the axes of the view (right, up, forward) that lets the outline just fit. Exact: each side of the picture is a straight limit. */
+    /** Camera place in the axes of the view (right, up, forward), from the middle of the ship, that lets the outline just fit. Exact: each side of the picture is a straight limit. */
     static void fit(Shape s, double orbit, double pitch, double tanV, double tanH, double[] out) {
         double so = Math.sin(orbit), co = Math.cos(orbit), sp = Math.sin(pitch), cp = Math.cos(pitch), t = top(s, pitch) * tanV, b = BOTTOM * tanV, w = SIDE * tanH, up = -1e18, low = 1e18, right = -1e18, left = 1e18; double[] p = s.p;
         for (int i = 0; i < p.length; i += 3) {
@@ -67,12 +69,13 @@ public final class HelmRig {
             up = Math.max(up, y - t * z); low = Math.min(low, y + b * z); right = Math.max(right, x - w * z); left = Math.min(left, x + w * z);
         }
         double z = Math.min((low - up) / (t + b), (left - right) / (2 * w)), a = up + t * z, c = low - b * z;
-        out[0] = (right + left) / 2; out[1] = a + (c - a) * 0.6; out[2] = z;
+        // counted from the middle of the ship, so that it can be turned with a view that trails a little behind her in a bend
+        double cx = mid(s.x0, s.x1), cy = mid(s.y0, s.y1), cz = mid(s.z0, s.z1), ch = cx * so + cz * co; out[0] = (right + left) / 2 - (cx * co - cz * so); out[1] = a + (c - a) * 0.6 - (cy * cp + ch * sp); out[2] = z - (ch * cp - cy * sp);
     }
     /** The same place in the axes of the ship: further away by a factor, or drawn in towards the helmsman's shoulders (close, 0 to 1). The way there is straight and every step of the mouse wheel shortens it by the same share. */
     private void place(Shape s, double orbit, double pitch, double[] v, double k, double close, double pulled, double[] out) {
         double so = Math.sin(orbit), co = Math.cos(orbit), sp = Math.sin(pitch), cp = Math.cos(pitch), h = v[1] * sp + v[2] * cp;
-        double cx = mid(s.x0, s.x1), cy = mid(s.y0, s.y1), cz = mid(s.z0, s.z1), x = v[0] * co + h * so - cx, y = v[1] * cp - v[2] * sp - cy, z = -v[0] * so + h * co - cz, d = Math.sqrt(x * x + y * y + z * z), far = Math.max(NEAREST, Math.min(k * d, Math.max(NEAREST, most)));
+        double cx = mid(s.x0, s.x1), cy = mid(s.y0, s.y1), cz = mid(s.z0, s.z1), x = v[0] * co + h * so, y = v[1] * cp - v[2] * sp, z = -v[0] * so + h * co, d = Math.sqrt(x * x + y * y + z * z), far = Math.max(NEAREST, Math.min(k * d, Math.max(NEAREST, most)));
         x /= d; y /= d; z /= d; double q = 0, at = far; if (close > 0) {
             double b = -s.room, u = 0.75, l = Math.sqrt(b * b + u * u), fx = so * cp, fy = -sp, fz = co * cp; at = Math.exp(Math.log(far) * (1 - close) + Math.log(l) * close); q = Math.max(0, Math.min(1, (far - at) / (far - l)));
             x += ((fx * b + so * sp * u) / l - x) * q; y += ((fy * b + cp * u) / l - y) * q; z += ((fz * b + co * sp * u) / l - z) * q; double n = Math.sqrt(x * x + y * y + z * z); x /= n; y /= n; z /= n;
@@ -85,21 +88,17 @@ public final class HelmRig {
 
     /** Glides to its goal without overshooting, exact for steps of any length. */
     static final class Spring {
-        double x, v; private double was; private boolean set;
-        void snap(double to) { x = was = to; v = 0; set = true; }
+        double x, v; private boolean set;
+        void snap(double to) { x = to; v = 0; set = true; }
         double to(double goal, double w, double dt) {
             if (!set) snap(goal); double e = x - goal, q = Math.exp(-w * dt), n = (v + w * e) * dt; x = goal + (e + n) * q; v = (v - w * n) * q; return x;
-        }
-        /** For a goal that moves: keeps up with steady speed without falling behind, and filters what trembles. */
-        double follow(double goal, double w, double dt) {
-            if (!set) snap(goal); if (dt < 1e-6) return x; double u = (goal - was) / dt, e = x - was, r = v - u, q = Math.exp(-w * dt), n = (r + w * e) * dt; x = goal + (e + n) * q; v = u + (r - w * n) * q; was = goal; return x;
         }
     }
     static double wrap(double deg) { deg %= 360; return deg >= 180 ? deg - 360 : deg < -180 ? deg + 360 : deg; }
 
     // ---------------------------------------------------------------- the moving camera
 
-    /** Set before every step: the raft core in the world, bearing of the bow as a yaw in degrees, speed, size of the picture, wishes of the player. */
+    /** Set before every step: where the ship is drawn in this very frame, as the place of the raft core of a ship without any lean; bearing of the bow as a yaw in degrees, speed, size of the picture, wishes of the player. */
     public double coreX, coreY, coreZ, shipYaw, speed, fov = 70, aspect = 16 / 9.0, most = 1e9, factor = 1; public boolean steering, recentre = true, calm; public Shape shape; public World world;
     /** The helmsman's eyes, from the core along the axes of the ship. They ride on the leaning deck, so they are given anew every step. */
     public double helmX, helmY = 2.6, helmZ;
@@ -108,7 +107,7 @@ public final class HelmRig {
     /** Player's own: turned away from the stern, tilted against the best view, and closer or further. */
     public double orbit, tilt, zoom;
 
-    private final Spring ax = new Spring(), ay = new Spring(), az = new Spring(), head = new Spring(), right = new Spring(), up = new Spring(), ahead = new Spring(), best = new Spring(), fast = new Spring(), wheel = new Spring(), lift = new Spring(), pull = new Spring(), guard = new Spring(), swell = new Spring(), back = new Spring();
+    private final Spring ay = new Spring(), head = new Spring(), right = new Spring(), up = new Spring(), ahead = new Spring(), best = new Spring(), fast = new Spring(), wheel = new Spring(), lift = new Spring(), pull = new Spring(), guard = new Spring(), swell = new Spring(), back = new Spring(), rough = new Spring();
     private double turned, untouched, held, since, liftTo, pullTo = 1, keep; private boolean fresh = true, homing; private Shape built;
     private final double[] v = new double[3], c = new double[3], t = new double[3];
 
@@ -117,41 +116,46 @@ public final class HelmRig {
     public void look(double yaw, double pitch) { orbit += yaw; tilt += pitch; untouched = 0; homing = false; }
     public void scroll(double steps) { zoom = Math.max(-1, Math.min(1, zoom - 0.1 * steps)); }
 
+    /** How far the camera is moved up and down by the ship at a height over her usual one: all the way by a small swell, a little less by each block of a high one, which she then climbs in the picture. */
+    static double heave(double off, double room) { double u = off / room; return off - room * Math.tanh(u - Math.tanh(u)); }
+    /** Never below a height, without a corner where it takes hold. */
+    static double above(double y, double floor) { double q = (y - floor) / 0.6; return q > 30 ? y : floor + 0.6 * Math.log1p(Math.exp(q)); }
+
     public void step(double dt) {
         if (shape == null || shape.empty()) return; Shape s = shape; dt = Math.min(dt, 0.5);
-        if (fresh || Math.abs(coreX - ax.was) + Math.abs(coreZ - az.was) + Math.abs(coreY - ay.x) > 24) { ax.snap(coreX); az.snap(coreZ); ay.snap(coreY); turned = shipYaw; head.snap(shipYaw); fast.snap(Math.min(1, Math.abs(speed) / 12)); guard.snap(1); swell.snap(0); lift.snap(0); pull.snap(1); liftTo = 0; pullTo = 1; since = 1; }
-        // an anchor that sails along with the ship: exactly at her speed, but without the small jolts of the network
-        double w = 9; double px = ax.follow(coreX, w, dt), pz = az.follow(coreZ, w, dt);
-        turned += wrap(shipYaw - turned); double yawNow = calm ? head.follow(turned, 6, dt) : head.to(turned, 3, dt);
-        double run = fast.to(Math.min(1, Math.abs(speed) / 12), 0.8, dt), tanV = Math.tan(Math.toRadians(Math.max(40, Math.min(100, fov)) / 2)), tanH = tanV * aspect; wheel.to(zoom, 8, dt);
-        double k = factor * (calm ? 1 : 1 + 0.13 * run) * Math.pow(FAR, Math.max(0, wheel.x)), close = Math.max(0, Math.min(1, -wheel.x)), goal = PITCH_SMALL + (PITCH_TALL - PITCH_SMALL) * s.tall(); goal += (PITCH_CLOSE - goal) * close;
+        if (fresh || Math.abs(coreX - wasX) + Math.abs(coreZ - wasZ) + Math.abs(coreY - ay.x) > 24) { ay.snap(coreY); turned = shipYaw; head.snap(shipYaw); fast.snap(Math.min(1, Math.abs(speed) / 12)); guard.snap(1); swell.snap(0); if (world != null) rough.snap(Math.max(0, world.waves())); lift.snap(0); pull.snap(1); liftTo = 0; pullTo = 1; since = 1; }
+        wasX = coreX; wasZ = coreZ; turned += wrap(shipYaw - turned); double yawNow = head.to(turned, calm ? 8 : 3, dt), high = rough.to(world == null ? 0 : Math.max(0, world.waves()), 0.8, dt);
+        double run = fast.to(Math.min(1, Math.abs(speed) / 12), 0.8, dt), tanV = Math.tan(Math.toRadians(Math.max(40, Math.min(100, fov)) / 2)), tanH = tanV * aspect; wheel.to(zoom, 8, dt); wide = calm ? 0 : run;
+        double k = factor * (1 + 0.13 * wide) * Math.pow(FAR, Math.max(0, wheel.x)), close = Math.max(0, Math.min(1, -wheel.x)), goal = PITCH_SMALL + (PITCH_TALL - PITCH_SMALL) * s.tall() + Math.min(9, 1.1 * high) * (1 - s.tall()); goal += (PITCH_CLOSE - goal) * close;
 
         // back behind the ship once the wheel has been worked for a moment
         untouched += dt; held = steering ? held + dt : 0; if (recentre && held > 0.5 && untouched > 1.2 && !homing && orbit != 0) { homing = true; back.snap(wrap(orbit)); }
         if (homing) { orbit = back.to(0, 1.7, dt); if (Math.abs(orbit) < 0.05) { orbit = 0; homing = false; } }
 
-        since += dt; boolean look = since >= 0.05; if (fresh) best.snap(goal); double auto = best.to(goal, 1.6, dt); tilt = Math.max(LOWEST - auto, Math.min(STEEPEST - auto, tilt)); double own = auto + tilt, turn = Math.toRadians(orbit + yawNow - turned);
-        if (look) { clear(s, turn, own, tanV, tanH, k, close, px, pz); keep = Math.max(0, keep - since); since = 0; }
+        since += dt; boolean look = since >= 0.05; if (fresh) best.snap(goal); double auto = best.to(goal, 1.2, dt); tilt = Math.max(LOWEST - auto, Math.min(STEEPEST - auto, tilt)); double own = auto + tilt, around = Math.toRadians(orbit), turn = Math.toRadians(orbit + yawNow - turned);
+        double slow = ay.to(coreY, 0.35, dt); if (look) { clear(s, around, turn, own, tanV, tanH, k, close); keep = Math.max(0, keep - since); since = 0; }
         lift.to(liftTo, liftTo > lift.x ? 3 : 1, dt); pull.to(pullTo, pullTo < pull.x ? 4.5 : 1.3, dt); double p = Math.min(Math.max(own, STEEPEST), own + lift.x);
 
-        fit(s, turn, Math.toRadians(p), tanV, tanH, v); place(s, turn, Math.toRadians(p), v, k, close, pull.x, c);
+        fit(s, around, Math.toRadians(p), tanV, tanH, v); place(s, turn, Math.toRadians(p), v, k, close, pull.x, c);
         // looking round is followed at once; a ship that has changed is not: what the view would jump by is let out slowly
-        if (fresh || built == null) { right.snap(0); up.snap(0); ahead.snap(0); } else if (built != s) { double q0 = near; fit(built, turn, Math.toRadians(p), tanV, tanH, v); place(built, turn, Math.toRadians(p), v, k, close, pull.x, t); near = q0; right.x += t[0] - c[0]; up.x += t[1] - c[1]; ahead.x += t[2] - c[2]; }
+        if (fresh || built == null) { right.snap(0); up.snap(0); ahead.snap(0); } else if (built != s) { double q0 = near; fit(built, around, Math.toRadians(p), tanV, tanH, v); place(built, turn, Math.toRadians(p), v, k, close, pull.x, t); near = q0; right.x += t[0] - c[0]; up.x += t[1] - c[1]; ahead.x += t[2] - c[2]; }
         built = s; c[0] += right.to(0, 2.5, dt); c[1] += up.to(0, 2.5, dt); c[2] += ahead.to(0, 2.5, dt);
 
-        // only the slow heave is followed, but a small raft on high waves never leaves the picture
-        double slow = ay.to(coreY, calm ? 0.35 : 0.7, dt), size = Math.sqrt(sq(c[0] - mid(s.x0, s.x1)) + sq(c[1] - mid(s.y0, s.y1)) + sq(c[2] - mid(s.z0, s.z1))), leash = (0.25 + 0.04 * size) * (1 - near), py = coreY - leash * Math.tanh((coreY - slow) / Math.max(1e-6, leash));
-        world(c, px, py, pz, c); target(s, 0, t); world(t, px, py, pz, t);
+        double size = Math.sqrt(sq(c[0] - mid(s.x0, s.x1)) + sq(c[1] - mid(s.y0, s.y1)) + sq(c[2] - mid(s.z0, s.z1))), py = slow + heave(coreY - slow, 1e-3 + Math.min(2.5, 0.14 * size) * (1 - near));
+        world(c, coreX, py, coreZ, c); target(s, 0, t); world(t, coreX, py, coreZ, t);
         // last of all the view must not pass through anything, whatever was planned
         double free = free(t, c), len = dist(t, c); if (free < len) { double g = Math.max(0.1, (free - 0.7) / len); if (g < guard.x) guard.snap(g); else guard.to(g, 2, dt); } else guard.to(1, 2, dt);
         for (int i = 0; i < 3; i++) c[i] = t[i] + (c[i] - t[i]) * Math.min(1, guard.x);
-        double was = c[1]; if (world != null && world.crest() > c[1] - 2) {
-            double top = -1e9; for (int i = 0; i < 4; i++) top = Math.max(top, world.sea(c[0], c[2], i * 0.5)); double need = Math.max(0, top + clearance() - c[1]); swell.to(need, need > swell.x ? 5 : 1, dt); c[1] = Math.max(c[1] + swell.x, world.sea(c[0], c[2], 0) + 0.9);
-        } else c[1] += swell.to(0, 1, dt);
+        // high enough over the sea for the waves of the hour; only one that is higher than all others lifts it further, and in good time
+        double was = c[1]; if (world != null && world.rest() > -1e8) {
+            c[1] = above(c[1], world.rest() + 0.5 * high * (1 - 0.8 * near) + 1.4 - 0.7 * near); double top = -1e9; if (c[1] < world.rest() + 28) for (int i = 0; i < 5; i++) top = Math.max(top, world.sea(c[0], c[2], i * 0.5)); swell.to(Math.max(0, top + 1.1 - c[1]), 3, dt); c[1] += swell.x;
+        }
         x = c[0]; y = c[1]; z = c[2]; yaw = yawNow + orbit; pitch = Math.min(Math.max(p, STEEPEST), p + (1 - near) * 24 * (1 - pull.x * Math.min(1, guard.x))); fresh = false; // drawn in under a rock it looks down more, or her stern would leave the picture
         // lifted over a wave the camera looks down that much more, or a small raft would slip out of the picture
         if (y > was + 1e-3) { double h = Math.hypot(t[0] - x, t[2] - z); pitch = Math.min(STEEPEST, pitch + Math.toDegrees(Math.atan2(y - t[1], h) - Math.atan2(was - t[1], h))); }
     }
+    /** 0 to 1, eased: how much the picture is widened for speed. */
+    public double wide; private double wasX, wasZ;
     private static double sq(double a) { return a * a; } private static double mid(double a, double b) { return (a + b) / 2; }
     private static double dist(double[] a, double[] b) { return Math.sqrt(sq(a[0] - b[0]) + sq(a[1] - b[1]) + sq(a[2] - b[2])); }
     /** From the axes of the ship to the world. */
@@ -168,11 +172,11 @@ public final class HelmRig {
     private void target(Shape s, int i, double[] out) { out[0] = mid(s.x0, s.x1); out[1] = i == 3 ? s.y1 - 1 : Math.min(s.deck + 1.6, s.y1 + 1); out[2] = i == 1 ? s.z0 + 0.15 * s.length() : i == 2 ? s.z1 - 0.15 * s.length() : mid(s.z0, s.z1); if (i == 0) { out[0] += (helmX - out[0]) * near; out[1] += (helmY - out[1]) * near; out[2] += (helmZ - out[2]) * near; } }
 
     /** Looks for the cheapest camera from which the ship is seen, now and where she will be in a moment. */
-    private void clear(Shape s, double turn, double own, double tanV, double tanH, double k, double close, double px, double pz) {
-        if (world == null) { liftTo = 0; pullTo = 1; return; } double least = 1e9; int pick = 0; double fx = -Math.sin(Math.toRadians(turned)) * speed, fz = Math.cos(Math.toRadians(turned)) * speed;
+    private void clear(Shape s, double around, double turn, double own, double tanV, double tanH, double k, double close) {
+        if (world == null) { liftTo = 0; pullTo = 1; return; } double px = coreX, pz = coreZ, least = 1e9; int pick = 0; double fx = -Math.sin(Math.toRadians(turned)) * speed, fz = Math.cos(Math.toRadians(turned)) * speed;
         for (int i : ORDER) {
             double cost = plain(i); if (cost >= least) break; double l = LIFTS[i % LIFTS.length], p = Math.min(Math.max(own, STEEPEST), own + l); if (l > 0 && p - own < l - 6) continue;
-            fit(s, turn, Math.toRadians(p), tanV, tanH, v); place(s, turn, Math.toRadians(p), v, k, close, PULLS[i / LIFTS.length], c); double cx = c[0], cy = c[1], cz = c[2];
+            fit(s, around, Math.toRadians(p), tanV, tanH, v); place(s, turn, Math.toRadians(p), v, k, close, PULLS[i / LIFTS.length], c); double cx = c[0], cy = c[1], cz = c[2];
             for (int when = 0; when < 2 && cost < least; when++) {
                 double q = when == 0 ? 0 : 1; c[0] = cx; c[1] = cy; c[2] = cz; world(c, px + fx * q, ay.x, pz + fz * q, c); cost += hidden(s, px + fx * q, pz + fz * q) * (when == 0 ? 1 : 0.7);
             }
@@ -182,16 +186,12 @@ public final class HelmRig {
         // a way out is taken at once and given up only after a while, or passing trees would rock the view
         if (l > liftTo || f < pullTo) { liftTo = Math.max(l, f < pullTo ? l : liftTo); pullTo = f; keep = 0.8; } else if (keep <= 0 && (l < liftTo || f > pullTo)) { liftTo = l; pullTo = f; } else if (l == liftTo && f == pullTo) keep = Math.max(keep, 0.4);
     }
-    private double clearance() { return 1.8 - 1.1 * near; }
     /** How badly the ship is seen from c: 0 is well. */
     private double hidden(Shape s, double px, double pz) {
-        double bad = 0, wet = 0, crest = world.crest(); int bx = (int) Math.floor(c[0]), by = (int) Math.floor(c[1]), bz = (int) Math.floor(c[2]); for (int i = 0; i < 7; i++) if (world.solid(bx + (i == 1 ? 1 : i == 2 ? -1 : 0), by + (i == 3 ? 1 : i == 4 ? -1 : 0), bz + (i == 5 ? 1 : i == 6 ? -1 : 0))) return 8;
-        if (c[1] < crest + 2) for (int i = 0; i < 3; i++) if (world.sea(c[0], c[2], i * 0.7) + clearance() > c[1]) wet = 0.25;
-        for (int i = 0; i < 4; i++) {
-            target(s, i, t); world(t, px, ay.x, pz, t); double d = dist(t, c); if (free(t, c) < d) { bad += WEIGHT[i] * (i == 0 ? 1 : 1 - near); continue; } if (i > 0 || crest < Math.min(t[1], c[1])) continue;
-            for (int n = 1; n < 6; n++) { double q = n / 6.0; if (world.sea(t[0] + (c[0] - t[0]) * q, t[2] + (c[2] - t[2]) * q, 0) + 0.3 > t[1] + (c[1] - t[1]) * q) { wet += 0.2; break; } }
-        }
-        return bad * 3.5 + wet; // waves pass by, so the view is not turned steeply down for them
+        double bad = 0; int bx = (int) Math.floor(c[0]), by = (int) Math.floor(c[1]), bz = (int) Math.floor(c[2]); for (int i = 0; i < 7; i++) if (world.solid(bx + (i == 1 ? 1 : i == 2 ? -1 : 0), by + (i == 3 ? 1 : i == 4 ? -1 : 0), bz + (i == 5 ? 1 : i == 6 ? -1 : 0))) return 8;
+        // the way to the ship is only looked along through the air: what lies under water, and the waves that pass by, are no reason to move
+        for (int i = 0; i < 4; i++) { target(s, i, t); world(t, px, ay.x, pz, t); if (free(t, c) < dist(t, c)) bad += WEIGHT[i] * (i == 0 ? 1 : 1 - near); }
+        return bad * 3.5;
     }
     /** How far one can see from a towards b. A block that holds a itself is looked through: a ship may lie under a jetty. */
     private double free(double[] a, double[] b) {
@@ -203,11 +203,11 @@ public final class HelmRig {
         }
     }
     /** Share of the ship's landmarks that are seen from where the camera is now; for the tests. */
-    public double seen() { double n = 0; for (int i = 0; i < 4; i++) { target(shape, i, t); world(t, ax.x, ay.x, az.x, t); c[0] = x; c[1] = y; c[2] = z; if (free(t, c) >= dist(t, c)) n += WEIGHT[i]; } return n; }
+    public double seen() { double n = 0; for (int i = 0; i < 4; i++) { target(shape, i, t); world(t, coreX, coreY, coreZ, t); c[0] = x; c[1] = y; c[2] = z; if (free(t, c) >= dist(t, c)) n += WEIGHT[i]; } return n; }
     /** Height of the horizon in the picture, -1 to 1. */
     public double horizon() { return Math.tan(Math.toRadians(pitch)) / Math.tan(Math.toRadians(fov / 2)); }
     /** Distance to the middle of the ship; for the tests. */
-    public double away() { c[0] = mid(shape.x0, shape.x1); c[1] = mid(shape.y0, shape.y1); c[2] = mid(shape.z0, shape.z1); world(c, ax.x, coreY, az.x, c); t[0] = x; t[1] = y; t[2] = z; return dist(c, t); }
+    public double away() { c[0] = mid(shape.x0, shape.x1); c[1] = mid(shape.y0, shape.y1); c[2] = mid(shape.z0, shape.z1); world(c, coreX, coreY, coreZ, c); t[0] = x; t[1] = y; t[2] = z; return dist(c, t); }
     /** Where a point of the ship appears: -1 to 1 across and up. Null behind the camera. */
     public double[] screen(double sx, double sy, double sz) {
         t[0] = sx; t[1] = sy; t[2] = sz; world(t, coreX, coreY, coreZ, t); double a = Math.toRadians(yaw), p = Math.toRadians(pitch), dx = t[0] - x, dy = t[1] - y, dz = t[2] - z, h = -dx * Math.sin(a) + dz * Math.cos(a), r = -dx * Math.cos(a) - dz * Math.sin(a), f = h * Math.cos(p) - dy * Math.sin(p), u = dy * Math.cos(p) + h * Math.sin(p), v = Math.tan(Math.toRadians(fov / 2));

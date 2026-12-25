@@ -17,6 +17,8 @@ public final class HelmCheck {
         final double high; final int[][] rock; double now; Place(double high, int[]... rock) { this.high = high; this.rock = rock; }
         public boolean solid(int x, int y, int z) { for (int[] r : rock) if (x >= r[0] && x < r[3] && y >= r[1] && y < r[4] && z >= r[2] && z < r[5]) return true; return false; }
         public double sea(double x, double z, double in) { return 62.9 + high / 2 * Math.sin((x * 0.6 + z * 0.8) * 2 * Math.PI / 70 - (now + in) * 0.95); }
+        public double waves() { return high; }
+        public double rest() { return 62.9; }
         public double crest() { return 62.9 + high / 2; }
     }
 
@@ -48,12 +50,35 @@ public final class HelmCheck {
             // all the way round, at every tilt
             HelmRig r = rig(s, calm); run(r, 1); double most = 0; boolean wet = false; for (int a = 0; a < 720; a++) { r.look(1, a < 360 ? .18 : -.2); r.step(1 / 60.0); double[] b = box(r, s.outline()); most = Math.max(most, Math.max(Math.max(-b[0], b[1]), Math.max(-b[2], b[3]))); wet |= r.y < 63.5; } check(n + " while looking round", most < 1.0 && !wet, "furthest point " + f(most) + (wet ? ", under water" : ""));
         }
-        steady(); zoom(); cliffs(); storm(); changes();
+        drive(); steady(); zoom(); cliffs(); storm(); changes();
         return log + "[XTEST] helm camera: " + checks + " checks, " + failed + " failed\n";
     }
     public static int failures() { return failed; }
     public static int count() { return checks; }
 
+    /**
+     * The ship as Sable draws her: the server sends a place each tick, the client looks one and a half ticks into the past, estimates the server's pace, and
+     * draws a straight line between two of its own ticks. Counted is how far the ship moves on a screen of 1080 lines from one frame to the next.
+     */
+    private static void drive() {
+        String[] how = {"straight on", "in a turn", "in a swell of 3", "in a storm of 9"}; double[] high = {.4, .4, 3, 9};
+        for (Object[] o : new Object[][]{SHIPS[1], SHIPS[3], SHIPS[8]}) for (int k = 0; k < 4; k++) {
+            StringBuilder all = new StringBuilder(); double worst = 0, jolts = 0;
+            for (int stumble = 0; stumble < 2; stumble++) for (int fps : new int[]{60, 144, 0}) {
+                Random q = new Random(7); Place w = new Place(high[k]); Shape s = ship((int) o[1], (int) o[2], (int) o[3], (int[][]) o[4], 1); HelmRig r = rig(s, w); double len = (int) o[1], soft = Math.exp(-len / 45);
+                List<double[]> sent = new ArrayList<>(); double sv = 0, sx = 0, sz = 0, syaw = 0, server = 0, client = 0, now = 0, pointer = 0, pace = 1, gap = 50, x = 0, y = 0, z = 0; double[] was = null, is = null, at = null; double jump = 0, jolt = 0, lx = 0, ly = 0;
+                for (int n = 0; now < 40; n++) {
+                    double dt = fps > 0 ? 1.0 / fps : .004 + q.nextDouble() * .03; now += dt;
+                    while (server <= now) { double ms = stumble == 0 ? 50 : 50 + q.nextDouble() * 70; gap = ms; server += ms / 1000; sv += 1; double turn = k == 1 && now > 20 ? .8 : 0; syaw += turn; sx -= Math.sin(Math.toRadians(syaw)) * .6; sz += Math.cos(Math.toRadians(syaw)) * .6; w.now = sv / 20; sent.add(new double[]{sv, sx, 62 + (w.sea(sx, sz, 0) - 62.9) * soft, sz, syaw + (high[k] > 1 ? 2 * Math.sin(sv / 40) : 0)}); if (sent.size() > 60) sent.remove(0); }
+                    while (client <= now) { client += .05; pace += (50 / gap - pace) * .05; pointer = Math.max(sv - 1.5, Math.min(sv + 1.5, pointer + pace)); double want = pointer - 1.5; double[] a = sent.get(0), b = a; for (double[] e : sent) if (e[0] <= want) a = e; else { b = e; break; } if (b[0] <= a[0]) b = a; double f = b == a ? 0 : (want - a[0]) / (b[0] - a[0]); double[] p = new double[5]; for (int i = 0; i < 5; i++) p[i] = a[i] + (b[i] - a[i]) * Math.max(0, Math.min(1, f)); was = is == null ? p : is; is = p; }
+                    double pt = 1 - (client - now) / .05; at = new double[5]; for (int i = 1; i < 5; i++) at[i] = was[i] + (is[i] - was[i]) * pt; r.coreX = at[1]; r.coreY = at[2]; r.coreZ = at[3]; r.shipYaw = at[4]; r.speed = 12; r.step(dt);
+                    double[] c = r.screen(0, s.deck, (s.z0 + s.z1) / 2); if (c == null) { jump = 1e4; break; } double px = c[0] * 540 * r.aspect, py = c[1] * 540; if (now > 12) { double mx = px - x, my = py - y; jump = Math.max(jump, Math.hypot(mx, my)); if (z > 0) jolt = Math.max(jolt, Math.hypot(mx / dt - lx, my / dt - ly) / 60); lx = mx / dt; ly = my / dt; z = 1; } x = px; y = py;
+                }
+                all.append(stumble == 0 ? "" : "uneven ticks ").append(fps > 0 ? fps + " fps " : "uneven frames ").append(f(jump)).append(", "); worst = Math.max(worst, jump); jolts = Math.max(jolts, jolt);
+            }
+            check(o[0] + " at 12 blocks a second " + how[k], worst < (k < 2 ? .05 : 6) && jolts < (k < 2 ? .05 : 2.5), "pixels from frame to frame: " + all + "sharpest change of that speed " + f(jolts));
+        }
+    }
     /** Twelve blocks a second with the uneven steps of the network, and a turn. */
     private static void steady() {
         for (Object[] o : new Object[][]{SHIPS[1], SHIPS[5], SHIPS[8]}) {
@@ -61,7 +86,7 @@ public final class HelmCheck {
             for (int i = 0; i < 60 * 30; i++) {
                 double t = i / 60.0 * 20; int k = (int) t; at = tick[k] + (tick[k + 1] - tick[k]) * (t - k); r.coreZ = at; r.step(1 / 60.0); double v = r.z - px, w = at - tx; px = r.z; tx = at; if (i > 600) { jolt = Math.max(jolt, Math.abs(v - pv)); rough = Math.max(rough, Math.abs(w - tv)); double[] c = r.screen(0, s.deck, 0); drift = Math.max(drift, Math.abs(c[1] - lag)); lag = c[1]; } else if (i == 600) lag = r.screen(0, s.deck, 0)[1]; pv = v; tv = w;
             }
-            check(o[0] + " at 12 blocks a second", jolt < rough * .5 && drift * 360 < 1.0, "jolts of " + f(rough * 1000) + " mm a frame become " + f(jolt * 1000) + "; the ship moves at most " + f(drift * 360) + " pixels a frame on a screen of 720");
+            check(o[0] + " at 12 blocks a second", drift * 360 < 0.05, "on a ship that is drawn with jolts of " + f(rough * 1000) + " mm the camera makes the same, " + f(jolt * 1000) + "; she moves at most " + f(drift * 360) + " pixels a frame on a screen of 720");
             // a full turn of the wheel: the view follows late and swings in without passing over
             double most = 0, over = 0; for (int i = 0; i < 60 * 10; i++) { double yaw = Math.min(i / 60.0, 5) * 16; r.shipYaw = yaw; r.coreZ += .2; r.step(1 / 60.0); most = Math.max(most, yaw - r.yaw); over = Math.max(over, r.yaw - yaw); } check(o[0] + " in a turn", most > 4 && most < 16 && over < .3 && Math.abs(r.yaw - 80) < .5, "trails by up to " + f(most) + " degrees, passes by " + f(over));
             // long and uneven frames must not shake it either
