@@ -7,7 +7,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.raftime.endlessocean.boss.Encounter;
 import com.raftime.endlessocean.ocean.*;
 import com.raftime.endlessocean.ship.*;
-import com.raftime.endlessocean.world.Derelicts;
 import net.minecraft.commands.*;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.*;
@@ -47,8 +46,7 @@ public final class RaftCommand {
             .then(op("sink").executes(ship((c, l, v) -> { var s = v.sub(l); if (s == null) return no(c, "Not loaded."); Flooding.founder(l, v, s); return ok(c, "She is going down."); })))
             .then(op("repair").executes(ship((c, l, v) -> { int n = v.damage.size(); for (long k : v.damage.keySet().toLongArray()) ShipDurability.repair(l, BlockPos.of(k), 1e9f); v.water = v.lost = 0; return ok(c, "Repaired " + n + " blocks and pumped the hold dry. Missing blocks have to be placed by hand: " + v.holes.size() + " holes."); })))
             .then(op("give").then(Commands.argument("player", EntityArgument.player()).executes(ship((c, l, v) -> { ServerPlayer p = EntityArgument.getPlayer(c, "player"); if (v.kind != Vessel.Kind.CREWED) return no(c, "Nobody can own this one."); v.owner = p.getUUID(); v.ownerName = p.getGameProfile().getName(); return ok(c, "She now belongs to " + v.ownerName + "."); }))))
-            .then(op("board").executes(ship((c, l, v) -> ShipSpots.toShip(c.getSource().getPlayerOrException(), l, v, false) ? ok(c, "Aboard.") : no(c, "She is not afloat."))))
-            .then(op("derelict").executes(sea((c, l, d) -> { Vec3 p = c.getSource().getPosition(); return Derelicts.spawn(l, p.add(Vec3.directionFromRotation(0, c.getSource().getRotation().y).scale(28)), l.random) != null ? ok(c, "A derelict drifts ahead.") : no(c, "No room for a derelict there."); }))));
+            .then(op("board").executes(ship((c, l, v) -> ShipSpots.toShip(c.getSource().getPlayerOrException(), l, v, false) ? ok(c, "Aboard.") : no(c, "She is not afloat.")))));
         e.getDispatcher().register(op("raft")
             .then(Commands.literal("storm").executes(sea((c, l, d) -> { if (d.bossStorm) return no(c, "The Leviathan already owns the weather."); Weather.begin(d, l.random); return ok(c, "A natural storm is building."); })))
             .then(Commands.literal("calm").executes(sea((c, l, d) -> { if (d.bossStorm) return no(c, "The boss storm ends with the boss."); Weather.end(d, l.random); return ok(c, "The storm is passing."); })))
@@ -57,6 +55,7 @@ public final class RaftCommand {
             .then(Commands.literal("gust").executes(sea((c, l, d) -> { StormDanger.gust(l, d, 1); return ok(c, "A gust is coming."); })))
             .then(Commands.literal("boss").executes(sea((c, l, d) -> Encounter.begin(l, d, c.getSource().getPosition()) ? ok(c, "It wakes.") : no(c, "It is already awake, or there is no safe deep water nearby.")))
                 .then(Commands.literal("end").executes(sea((c, l, d) -> Encounter.dismiss(l, d) ? ok(c, "It is gone.") : no(c, "It is not here.")))))
+            .then(Commands.literal("crate").executes(sea((c, l, d) -> { Vec3 p = c.getSource().getPosition(); return Salvage.crate(l, p.add(Vec3.directionFromRotation(0, c.getSource().getRotation().y).scale(14))) != null ? ok(c, "A crate drifts ahead of you.") : no(c, "There is no open sea 14 blocks ahead of you."); })))
             .then(Commands.literal("debug").executes(sea(RaftCommand::debug))));
     }
 

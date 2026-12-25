@@ -58,7 +58,7 @@ public final class ClientEvents {
     private static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerBlockEntityRenderer(Reg.CORE_BE.get(), BlockRenderers.Core::new); e.registerBlockEntityRenderer(Reg.SAIL_BE.get(), BlockRenderers.Sail::new); e.registerBlockEntityRenderer(Reg.WHEEL_BE.get(), BlockRenderers.Wheel::new);
         e.registerBlockEntityRenderer(Reg.RUDDER_BE.get(), BlockRenderers.Rudder::new); e.registerBlockEntityRenderer(Reg.WINCH_BE.get(), BlockRenderers.Winch::new); e.registerBlockEntityRenderer(Reg.WEAPON_BE.get(), BlockRenderers.Weapon::new);
-        e.registerEntityRenderer(Reg.CONTAINER.get(), EntityRenderers2.Container::new); e.registerEntityRenderer(Reg.DEBRIS.get(), EntityRenderers2.Debris::new); e.registerEntityRenderer(Reg.HOOK.get(), EntityRenderers2.Hook::new);
+        e.registerEntityRenderer(Reg.CRATE.get(), EntityRenderers2.Crate::new); e.registerEntityRenderer(Reg.OLD_CONTAINER.get(), net.minecraft.client.renderer.entity.NoopRenderer::new); e.registerEntityRenderer(Reg.OLD_DEBRIS.get(), net.minecraft.client.renderer.entity.NoopRenderer::new); e.registerBlockEntityRenderer(Reg.NET_BE.get(), BlockRenderers.Net::new); e.registerEntityRenderer(Reg.HOOK.get(), EntityRenderers2.Hook::new);
         e.registerEntityRenderer(Reg.PROJECTILE.get(), EntityRenderers2.Shot::new); e.registerEntityRenderer(Reg.RIFT.get(), EntityRenderers2.Rift::new);
     }
 

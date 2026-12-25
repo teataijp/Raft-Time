@@ -183,14 +183,10 @@ public class HookEntity extends Entity {
             setPos(position().add(to.normalize().scale(speed * 1.6)));
             return;
         }
-        double flat = Math.sqrt(to.x * to.x + to.z * to.z);
-        double near = 1.4 + t.getBbWidth() / 2; if (!(t instanceof FloatingEntity)) near = 1.9;
-        boolean arrived = dist < near || t instanceof FloatingEntity f && (flat < near + 1.7 && f.horizontalCollision || flat < near - 0.7); // against the hull, or straight below a high deck
-        if (arrived) {
-            if (t instanceof FloatingContainer c) { c.collectInto(p); discard(); return; }
-            if (t instanceof DebrisEntity d) { d.give(p); discard(); return; }
+        if (t instanceof FloatingEntity f && f.reeledIn(p)) { discard(); return; }
+        if (dist < 1.9) {
             if (t instanceof ItemEntity i) { i.setNoPickUpDelay(); i.playerTouch(p); discard(); return; }
-            if (dist < near) { discard(); return; }
+            discard(); return;
         }
         Vec3 pull = to.normalize().scale(speed);
         if (Encounter.isBoss(t)) { t.push(pull.x * 0.04, 0, pull.z * 0.04); return; }

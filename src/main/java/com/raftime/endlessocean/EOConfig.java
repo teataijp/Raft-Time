@@ -18,7 +18,7 @@ public final class EOConfig {
     // rescue
     public static final ModConfigSpec.IntValue RESCUE_SECONDS; public static final ModConfigSpec.DoubleValue RESCUE_DISTANCE;
     // gathering
-    public static final ModConfigSpec.IntValue FLOATING_MIN, FLOATING_MAX;
+    public static final ModConfigSpec.BooleanValue CRATES; public static final ModConfigSpec.IntValue CRATE_MIN, CRATE_MAX; public static final ModConfigSpec.DoubleValue NET_MINUTES;
     // hooks
     public static final ModConfigSpec.BooleanValue HOOK_GRAPPLE, HOOK_HINT; public static final ModConfigSpec.DoubleValue HOOK_REACH, HOOK_REEL, HOOK_SWING;
     // weapons
@@ -71,7 +71,9 @@ public final class EOConfig {
         b.pop().push("rescue");
         RESCUE_SECONDS = b.defineInRange("strandedSeconds", 60, 1, 3600); RESCUE_DISTANCE = b.defineInRange("strandedDistance", 50.0, 1, 1000);
         b.pop().push("gathering");
-        FLOATING_MIN = b.comment("Drifting items kept around the ship").defineInRange("floatingItemsMin", 5, 0, 200); FLOATING_MAX = b.defineInRange("floatingItemsMax", 7, 0, 200);
+        CRATES = b.comment("Now and then a crate of ship's stores drifts on the open sea ahead of a ship under way").define("floatingCrates", true);
+        CRATE_MIN = b.comment("Shortest and longest time under sail between two crates, in minutes. A ship at rest never gets one").defineInRange("crateMinMinutes", 20, 1, 1440); CRATE_MAX = b.defineInRange("crateMaxMinutes", 30, 1, 1440);
+        NET_MINUTES = b.comment("Minutes under way in which one collection net catches something. More than four nets on one ship share the catch of four. 0 turns it off").defineInRange("netMinutes", 4.0, 0, 1440);
         b.pop().push("grapple");
         HOOK_GRAPPLE = b.comment("Hooks bite into blocks and ships and pull their thrower, who can swing from them. Off: they only stop there, as before, and hold on the copper of old temples").define("hookGrapple", true);
         HOOK_REACH = b.comment("Multiplies the longest rope one can swing from: 26 blocks for a wooden hook, 36 iron, 46 diamond, 62 for the Long Arm").defineInRange("hookReach", 1.0, 0.2, 2);

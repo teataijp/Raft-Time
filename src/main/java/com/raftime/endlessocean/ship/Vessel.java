@@ -13,7 +13,7 @@ import java.util.*;
 
 /** One ship. The blocks live in Sable's structure of the same id; this is everything else worth remembering about it. */
 public final class Vessel {
-    /** Built by players, sailed by hostile Echoes, or adrift with nobody to answer for it. */
+    /** Built by players, sailed by hostile Echoes, or an empty hull of an older version, cleared away by Salvage. */
     public enum Kind { CREWED, GHOST, DERELICT }
 
     public final UUID id; public final Kind kind;
@@ -51,7 +51,7 @@ public final class Vessel {
     public final List<BlockPos> sails = new ArrayList<>(), rudders = new ArrayList<>(), winches = new ArrayList<>(), weapons = new ArrayList<>(), nets = new ArrayList<>(), chests = new ArrayList<>();
     boolean partsDirty = true; final LongOpenHashSet removed = new LongOpenHashSet(); boolean hullChanged = true;
     /** Living players aboard, refreshed every tick. */
-    public final List<ServerPlayer> crew = new ArrayList<>(); public int emptyTicks; boolean furled, ticketed;
+    public final List<ServerPlayer> crew = new ArrayList<>(); /** Ticks under way since the last crate, and how many bring the next one. */ public int sailed, crateAt = -1; public int emptyTicks; boolean furled, ticketed;
     double releaseFrom; int releaseTicks = 1000; double power, awash, lastY; int still;
     public final com.raftime.endlessocean.session.StormDanger.Exposure storm = new com.raftime.endlessocean.session.StormDanger.Exposure();
 
@@ -86,7 +86,7 @@ public final class Vessel {
         t.putDouble("ironX", ironX); t.putDouble("ironZ", ironZ); t.putDouble("cable", cable); if (winch != null) t.putLong("winch", winch.asLong());
         vec(t, "way", new Vec3(motion.vx, motion.vy, motion.vz)); t.putDouble("spin", motion.wy);
         long[] k = damage.keySet().toLongArray(); int[] v = new int[k.length]; for (int i = 0; i < k.length; i++) v[i] = Float.floatToIntBits(damage.get(k[i]));
-        t.putLongArray("damagePos", k); t.putIntArray("damageVal", v); t.putLongArray("holes", holes.toLongArray()); t.putDouble("water", water); t.putDouble("lost", lost); t.putBoolean("sinking", sinking); t.putInt("sinkTicks", sinkTicks);
+        t.putLongArray("damagePos", k); t.putIntArray("damageVal", v); t.putLongArray("holes", holes.toLongArray()); t.putDouble("water", water); t.putDouble("lost", lost); t.putBoolean("sinking", sinking); t.putInt("sinkTicks", sinkTicks); t.putInt("sailed", sailed); t.putInt("crateAt", crateAt);
         ListTag people = new ListTag(); lastLocal.forEach((u, p) -> { CompoundTag c = new CompoundTag(); c.putUUID("id", u); vec(c, "p", p); people.add(c); }); t.put("aboard", people);
         ListTag foes = new ListTag(); grudges.forEach((u, until) -> { CompoundTag c = new CompoundTag(); c.putUUID("id", u); c.putLong("until", until); foes.add(c); }); t.put("grudges", foes);
         return t;
@@ -100,7 +100,7 @@ public final class Vessel {
         s.ironX = t.getDouble("ironX"); s.ironZ = t.getDouble("ironZ"); s.cable = t.getDouble("cable"); if (t.contains("winch")) s.winch = BlockPos.of(t.getLong("winch"));
         Vec3 way = vec(t, "way"); s.motion.vx = way.x; s.motion.vy = way.y; s.motion.vz = way.z; s.motion.wy = t.getDouble("spin");
         long[] p = t.getLongArray("damagePos"); int[] v = t.getIntArray("damageVal"); for (int i = 0; i < Math.min(p.length, v.length); i++) s.damage.put(p[i], Float.intBitsToFloat(v[i]));
-        for (long h : t.getLongArray("holes")) s.holes.add(h); s.water = t.getDouble("water"); s.lost = t.getDouble("lost"); s.sinking = t.getBoolean("sinking"); s.sinkTicks = t.getInt("sinkTicks");
+        for (long h : t.getLongArray("holes")) s.holes.add(h); s.water = t.getDouble("water"); s.lost = t.getDouble("lost"); s.sinking = t.getBoolean("sinking"); s.sinkTicks = t.getInt("sinkTicks"); s.sailed = t.getInt("sailed"); s.crateAt = t.contains("crateAt") ? t.getInt("crateAt") : -1;
         for (Tag x : t.getList("aboard", Tag.TAG_COMPOUND)) { CompoundTag c = (CompoundTag) x; s.lastLocal.put(c.getUUID("id"), vec(c, "p")); }
         for (Tag x : t.getList("grudges", Tag.TAG_COMPOUND)) { CompoundTag c = (CompoundTag) x; s.grudges.put(c.getUUID("id"), c.getLong("until")); }
         return s;

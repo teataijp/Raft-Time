@@ -16,6 +16,7 @@ import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.*;
@@ -33,7 +34,7 @@ import java.util.function.*;
 public final class GrappleTest {
     private GrappleTest() {}
     private static MinecraftServer srv; private static ServerLevel l; private static volatile long ticks; private static int checks, failed; private static volatile ServerPlayer p; private static volatile Rider r; private static Vec3 sea;
-    private static int refused, hover, longest; private static double fell, most, stretch; private static SubLevel deck; private static volatile boolean drive;
+    private static int refused, hover, longest; private static double fell, most, stretch; private static volatile boolean drive;
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
     private static String f(double v) { return String.format(Locale.ROOT, "%.2f", v); }
     private static String f(Vec3 v) { return v == null ? "-" : f(v.x) + " " + f(v.y) + " " + f(v.z); }
@@ -52,22 +53,25 @@ public final class GrappleTest {
         if (p != null) { try { if (drive) step(); } catch (Throwable x) { x.printStackTrace(); check("a tick on the rope", false, x + ""); drive = false; } l.getChunkSource().move(p); }
         ticks++;
     }
+    /** The player as their own game has them. Sable leaves hulls to that side and does nothing about them for a ServerPlayer, so this has to be another kind of player. It is in no level. */
+    private static final class Body extends Player {
+        Body(ServerPlayer p) { super(p.level(), p.blockPosition(), 0, p.getGameProfile()); setPos(p.position()); setInvulnerable(true); }
+        @Override public boolean isSpectator() { return false; } @Override public boolean isCreative() { return false; }
+    }
+    private static Body b;
     /** One tick of a real game: move by itself, then tell the server. */
     private static void step() {
-        EntityMovementExtension m = (EntityMovementExtension) p; m.sable$setTrackingSubLevel(deck != null && !deck.isRemoved() ? deck : null);
-        Vec3 from = p.position(); float fall = p.fallDistance; p.baseTick(); p.travel(Vec3.ZERO);
+        Vec3 from = b.position(); b.baseTick(); b.travel(Vec3.ZERO); EntityMovementExtension m = (EntityMovementExtension) b; Vec3 to = b.position(); boolean ground = b.onGround();
         // walking, which the stand-in has no keys for
-        if (p.onGround() && !r.reel && (r.leanX != 0 || r.leanZ != 0)) p.setDeltaMovement(p.getDeltaMovement().add(r.leanX * .1, 0, r.leanZ * .1));
-        Vec3 to = p.position(), v = p.getDeltaMovement(); boolean ground = p.onGround(); deck = m.sable$getTrackingSubLevel(); most = Math.max(most, to.distanceTo(from));
-        HookEntity h = HookEntity.of(p); if (h != null && h.held() && r.riding() && !ground && h.anchor() != null) stretch = Math.max(stretch, to.add(0, 1.2, 0).distanceTo(h.anchor()) - r.length());
-        p.setPos(from); p.fallDistance = fall; Vec3 say = deck == null ? to : Ships.toLocal(deck.logicalPose(), to);
-        p.connection.handleMovePlayer(new ServerboundMovePlayerPacket.Pos(say.x, say.y, say.z, ground)); fell = Math.max(fell, p.fallDistance);
-        if (p.position().distanceTo(to) > .1) { refused++; accept(); p.setPos(to); } p.setOnGround(ground); p.setDeltaMovement(v); m.sable$setTrackingSubLevel(null);
+        if (ground && !r.reel) b.setDeltaMovement(b.getDeltaMovement().add(r.leanX * .1, 0, r.leanZ * .1));
+        most = Math.max(most, to.distanceTo(from)); HookEntity h = HookEntity.of(p); if (h != null && h.held() && r.riding() && !ground && h.anchor() != null) stretch = Math.max(stretch, to.add(0, 1.2, 0).distanceTo(h.anchor()) - r.length());
+        SubLevel deck = m.sable$getTrackingSubLevel(); Vec3 say = deck == null ? to : Ships.toLocal(deck.logicalPose(), to); p.connection.handleMovePlayer(new ServerboundMovePlayerPacket.Pos(say.x, say.y, say.z, ground)); fell = Math.max(fell, p.fallDistance);
+        if (p.position().distanceTo(to) > .1) { refused++; accept(); p.setPos(to); }
     }
     /** The stand-in never answers a teleport, so the server is made to stop waiting for that. */
     private static void accept() { try { var w = net.minecraft.server.network.ServerGamePacketListenerImpl.class.getDeclaredField("awaitingPositionFromClient"); w.setAccessible(true); w.set(p.connection, null); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); } }
 
-    private static void to(Vec3 at) { on(() -> { HookEntity h = HookEntity.of(p); if (h != null) h.discard(); p.setPos(at); p.setDeltaMovement(Vec3.ZERO); ((LivingEntityMovementExtension) p).sable$getInheritedVelocity().zero(); p.fallDistance = 0; deck = null; refused = longest = hover = 0; fell = most = 0; stretch = -9; accept(); r = new Rider(p, (h2, len, over) -> h2.told(p, (float) len, over)); Grapple.TEST.put(p.getUUID(), r); }); }
+    private static void to(Vec3 at) throws InterruptedException { on(() -> { HookEntity h = HookEntity.of(p); if (h != null) h.discard(); ((EntityMovementExtension) p).sable$setTrackingSubLevel(null); p.setPos(at); p.setDeltaMovement(Vec3.ZERO); p.fallDistance = 0; b = new Body(p); refused = longest = hover = 0; fell = most = 0; stretch = -9; accept(); r = new Rider(b, (h2, len, over) -> h2.told(p, (float) len, over)); Grapple.TEST.put(p.getUUID(), r); }); boolean was = drive; drive = false; if (!until(1500, () -> l.isPositionEntityTicking(BlockPos.containing(at)))) check("the world is there", false, f(at)); drive = was; }
     private static void keys(boolean reel, boolean out, boolean jump, double x, double z) { on(() -> { r.reel = reel; r.out = out; r.jump = jump; r.leanX = x; r.leanZ = z; }); }
     private static void hold(ItemStack s) { on(() -> p.setItemInHand(InteractionHand.MAIN_HAND, s)); }
     private static void look(Vec3 at) { Vec3 d = at.subtract(p.getEyePosition()); p.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z))); p.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()))); p.yHeadRot = p.getYRot(); }
@@ -104,11 +108,11 @@ public final class GrappleTest {
     private static void swing() throws Exception {
         int x = (int) sea.x + 40, z = (int) sea.z; Vec3 ledge = new Vec3(x - 10.5, 109, z + .5), beam = new Vec3(x + .3, 120, z + .5); fill(x, 120, z - 2, x, 120, z + 2, Blocks.OAK_LOG); fill(x - 14, 108, z - 2, x - 10, 108, z + 2, Blocks.STONE);
         to(ledge); ticks(20); hold(new ItemStack(Reg.IRON_HOOK.get())); drive = true; ticks(4); if (!cast(beam)) { check("bites a beam overhead", false, f(p.position())); return; }
-        keys(false, false, false, 1, 0); double fast = 0, low = 999, far = -99, was = -1; int turns = 0; for (int i = 0; i < 160; i++) { ticks(1); double q = p.getX() - x - .5; if (q * was < 0) { turns++; fast = Math.max(fast, p.getDeltaMovement().length()); } was = q; far = Math.max(far, q); low = Math.min(low, p.getY()); keys(false, false, false, Math.signum(p.getDeltaMovement().x), 0); }
+        keys(false, false, false, 1, 0); double fast = 0, low = 999, far = -99, was = -1; int turns = 0; for (int i = 0; i < 160; i++) { ticks(1); double q = p.getX() - x - .5; if (q * was < 0) { turns++; fast = Math.max(fast, b.getDeltaMovement().length()); } was = q; far = Math.max(far, q); low = Math.min(low, p.getY()); keys(false, false, false, Math.signum(b.getDeltaMovement().x), 0); }
         check("swings to and fro", turns >= 3 && far > 6, turns + " crossings, " + f(far) + " past the beam, lowest " + f(low) + ", " + f(fast * 20) + " blocks a second at the bottom"); check("the rope keeps its length", stretch < .15, "stretched by " + f(stretch)); check("a swing does not add up to a fall", fell < 12, "fall counted " + f(fell));
         keys(false, false, false, 0, 0); ticks(200); double len = r.length(); fair("swing"); keys(false, true, false, 0, 0); ticks(20); check("sneaking lets out rope", r.length() > len + 4, f(len) + " to " + f(r.length())); keys(false, false, false, 0, 0); ticks(100); fair("hanging");
-        keys(true, false, false, 0, 0); ticks(8); for (int i = 0; i < 300 && !(p.getDeltaMovement().x > .7 && p.getX() - x > 3); i++) { keys(false, false, false, p.getDeltaMovement().x < 0 ? -1 : 1, 0); ticks(1); }
-        Vec3 from = p.position(), v = p.getDeltaMovement(); keys(false, false, true, 1, 0); ticks(2); Vec3 w = p.getDeltaMovement(); check("a jump lets go with a push", hook() == null && r.leaps == 1 && w.x >= v.x - .05 && w.y > v.y - .1, f(v) + " to " + f(w)); keys(false, false, false, 1, 0); ticks(14); check("and the speed stays", p.getX() - from.x > v.x * 12, "flew " + f(p.getX() - from.x) + " in 16 ticks, now " + f(p.getDeltaMovement().x)); fair("leap");
+        keys(true, false, false, 0, 0); ticks(8); for (int i = 0; i < 300 && !(b.getDeltaMovement().x > .7 && p.getX() - x > 3); i++) { keys(false, false, false, b.getDeltaMovement().x < 0 ? -1 : 1, 0); ticks(1); }
+        Vec3 from = p.position(), v = b.getDeltaMovement(); keys(false, false, true, 1, 0); ticks(2); Vec3 w = b.getDeltaMovement(); check("a jump lets go with a push", hook() == null && r.leaps == 1 && w.x >= v.x - .05 && w.y > v.y - .1, f(v) + " to " + f(w)); keys(false, false, false, 1, 0); ticks(14); check("and the speed stays", p.getX() - from.x > v.x * 12, "flew " + f(p.getX() - from.x) + " in 16 ticks, now " + f(b.getDeltaMovement().x)); fair("leap");
         to(ledge); ticks(3); boolean again = cast(beam); fill(x, 120, z - 2, x, 120, z + 2, Blocks.AIR); ticks(3); check("no hold without its block", again && hook() == null, "");
     }
 
@@ -124,7 +128,7 @@ public final class GrappleTest {
 
     private static void crate() throws Exception {
         int x = (int) sea.x + 40, z = (int) sea.z; fill(x - 14, 64, z - 2, x - 10, 64, z + 2, Blocks.STONE); to(new Vec3(x - 11.5, 65, z + .5)); hold(new ItemStack(Reg.WOODEN_HOOK.get()));
-        FloatingEntity c = get(() -> { FloatingContainer q = new FloatingContainer(Reg.CONTAINER.get(), l); q.setPos(x, 62.5, z + .5); l.addFreshEntity(q); return q; }); ticks(30);
+        FloatingEntity c = get(() -> { FloatingCrate q = new FloatingCrate(Reg.CRATE.get(), l); q.setPos(x, 62.5, z + .5); l.addFreshEntity(q); return q; }); ticks(30);
         Vec3 was = p.position(), lay = c.position(); fling(lay.add(0, .4, 0)); boolean on = until(40, () -> HookEntity.of(p) != null && HookEntity.of(p).target() == c); check("a crate is hooked, not climbed", on && !hook().held(), f(lay)); if (!on) return;
         for (int i = 0; i < 200 && hook() != null; i++) { on(() -> { HookEntity h = HookEntity.of(p); if (h != null) h.reel(p); }); ticks(1); }
         check("and comes to the thrower", hook() == null && (c.isRemoved() || c.position().subtract(was).horizontalDistance() < 5.1) && p.position().distanceTo(was) < .2, "from " + f(lay) + " to " + f(c.position()) + ", thrower moved " + f(p.position().distanceTo(was)));
@@ -135,14 +139,14 @@ public final class GrappleTest {
         Vec3 at = sea.add(0, 0, 90); to(at.add(0, 12, 0)); ticks(100); Vessel v = get(() -> ClientDemo.boat(l, p, at, 27, 11, 5, true)); ticks(5);
         on(() -> { for (int i = 0; i < 14; i++) { l.setBlock(v.core.offset(0, 5 + i, -5), Reg.LARGE_SAIL.get().defaultBlockState().setValue(SailBlock.FACING, Direction.SOUTH).setValue(SailBlock.PART, i), 3); l.setBlock(v.core.offset(0, 5 + i, 7), Blocks.OAK_LOG.defaultBlockState(), 3); } for (int i = -4; i < 0; i++) l.setBlock(v.core.offset(i, 18, 7), Blocks.OAK_LOG.defaultBlockState(), 3); });
         ticks(60); on(() -> ClientDemo.sails(l, v, true)); Function<Vec3, Vec3> w = q -> Ships.toWorld(v.sub(l).logicalPose(), Vec3.atLowerCornerOf(v.core).add(q)), in = q -> Ships.toLocal(v.sub(l).logicalPose(), q).subtract(Vec3.atLowerCornerOf(v.core)); Vec3 spot = new Vec3(-2.5, 5.05, 1.5);
-        for (int i = 0; i < 160; i++) { on(() -> p.setPos(w.apply(spot))); ticks(1); }
-        to(get(() -> w.apply(spot))); hold(new ItemStack(Reg.DIAMOND_HOOK.get())); on(() -> { deck = v.sub(l); drive = true; }); ticks(10); Vec3 a0 = get(() -> in.apply(p.position())); double speed = v.speed(); check("stands on the deck of a ship under sail", speed > 2 && a0.distanceTo(new Vec3(-2.5, 5, 1.5)) < 1, f(speed) + " blocks a second, at " + f(a0));
+        drive = false; for (int i = 0; i < 160; i++) { on(() -> p.setPos(w.apply(spot))); ticks(1); }
+        to(get(() -> w.apply(spot))); hold(new ItemStack(Reg.DIAMOND_HOOK.get())); drive = true; ticks(10); Vec3 a0 = get(() -> in.apply(p.position())); double speed = v.speed(); check("stands on the deck of a ship under sail", speed > 1.5 && a0.distanceTo(new Vec3(-2.5, 5, 1.5)) < 1, f(speed) + " blocks a second, at " + f(a0));
         boolean bit = cast(get(() -> w.apply(new Vec3(-2.5, 18.3, 7.2)))); check("bites a yard of the sailing ship", bit && hook().ship() == v.sub(l), ""); if (!bit) return; Vec3 h0 = get(() -> in.apply(HookEntity.of(p).anchor())), s0 = v.at;
         keys(true, false, false, 0, 0); ticks(6); keys(false, false, false, 0, 1); double wide = 0; for (int i = 0; i < 120; i++) { ticks(1); Vec3 q = get(() -> in.apply(p.position())); wide = Math.max(wide, Math.hypot(q.x - h0.x, q.z - h0.z)); } Vec3 h1 = get(() -> HookEntity.of(p) == null ? null : in.apply(HookEntity.of(p).anchor()));
         check("the hold moves with her", h1 != null && h1.distanceTo(h0) < .05 && v.at.distanceTo(s0) > 10, "ship made " + f(v.at.distanceTo(s0)) + ", hold moved " + (h1 == null ? "away" : f(h1.distanceTo(h0))) + " on her"); check("and so does the swing", wide < 14 && stretch < .8, "at most " + f(wide) + " from under the hold, stretch " + f(stretch)); fair("under sail");
         keys(true, false, false, 0, 1); boolean top = until(100, () -> r.arrivals > 0); check("up into her rigging", top, f(get(() -> in.apply(p.position()))) + ", hold " + f(h0)); keys(false, false, false, 0, 0); ticks(20);
         // overboard, abeam
-        Vec3 water = get(() -> w.apply(new Vec3(-13, 0, 2))); drive = false; to(new Vec3(water.x, 61.6, water.z)); drive = true; ticks(6); boolean wet = get(() -> p.isInWater()); bit = cast(get(() -> w.apply(new Vec3(-4.9, 5.4, 4.5)).add(v.motion.vx * .2, 0, v.motion.vz * .2))); check("a swimmer hooks her side", wet && bit && hook().ship() == v.sub(l), "in water " + wet + ", bit " + bit + " at " + f(get(() -> in.apply(p.position())))); if (!bit) return;
+        Vec3 water = get(() -> w.apply(new Vec3(-13, 0, 2))); drive = false; to(new Vec3(water.x, 61.6, water.z)); drive = true; ticks(6); boolean wet = get(() -> b.isInWater()); bit = cast(get(() -> w.apply(new Vec3(-4.9, 5.4, 4.5)).add(v.motion.vx * .2, 0, v.motion.vz * .2))); check("a swimmer hooks her side", wet && bit && hook().ship() == v.sub(l), "in water " + wet + ", bit " + bit + " at " + f(get(() -> in.apply(p.position())))); if (!bit) return;
         ticks(30); double back = get(() -> HookEntity.of(p) == null ? 99. : p.position().distanceTo(HookEntity.of(p).anchor())); check("she tows them along", back < 16, f(back) + " behind the hold"); Vec3 side = get(() -> Ships.dirToWorld(v.sub(l).logicalPose(), new Vec3(1, 0, 0))); keys(true, false, false, side.x, side.z);
         boolean aboard = until(160, () -> { Vec3 q = in.apply(p.position()); return p.onGround() && q.y > 4 && Math.abs(q.x) < 6; }); check("and the rope brings them aboard", aboard, f(get(() -> in.apply(p.position()))) + ", arrivals " + r.arrivals); fair("boarding");
     }

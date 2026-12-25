@@ -27,7 +27,7 @@ public final class Grapple {
     public static Rider of(LivingEntity e) {
         if (!(e instanceof Player)) return null;
         if (e.level().isClientSide) { Rider r = mine; return r != null && r.p == e ? r : null; }
-        return TEST.isEmpty() ? null : TEST.get(e.getUUID());
+        Rider r = TEST.isEmpty() ? null : TEST.get(e.getUUID()); return r != null && r.p == e ? r : null;
     }
 
     /** Wooden, iron, diamond, and the Long Arm. */
