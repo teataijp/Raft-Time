@@ -56,7 +56,7 @@ public final class Encounter {
 
     public static void clear() { move = Move.NONE; moveTime = 0; nextMove = 300; missing = 0; harpoons = 0; harpoonWindow = 0; stunLock = 0; retarget = 0; dry = 0; THREAT.clear(); FRESH.clear(); CUSTOM_HIT.clear(); exposed = false; }
 
-    public static boolean isBoss(Entity e) { return e != null && !e.level().isClientSide && e.getServer() != null && e.getUUID().equals(SeaData.get(e.getServer()).bossId); }
+    public static boolean isBoss(Entity e) { return e != null && !e.level().isClientSide && e.getServer() != null && (e.getUUID().equals(SeaData.get(e.getServer()).bossId) || e instanceof LivingEntity v && v.isDeadOrDying() && e.getTags().contains(TAG)); } // its loot may fall after the fight is already written off
     /** While true, Cataclysm's out-of-water immunity check is answered with "in water". */
     public static boolean isExposed(Entity e) { return exposed && isBoss(e); }
     public static void noteDamage(ServerPlayer p, float a) { if (p != null) THREAT.merge(p.getUUID(), (double) a, Double::sum); }
@@ -500,7 +500,13 @@ public final class Encounter {
         if (!e.getUUID().equals(d.bossId) || d.phase != Phase.COMBAT && d.phase != Phase.EMERGING) return;
         move = Move.NONE; exposed = false;
         if (e instanceof Mob m) { m.setNoAi(false); m.noPhysics = false; }
-        d.phase = Phase.DYING; d.phaseStart = d.activeTicks; d.setDirty();
+        d.phase = Phase.DYING; d.phaseStart = d.activeTicks; d.setDirty(); fallen = e.position(); quiet = l.getGameTime() + 600;
+    }
+    private static Vec3 fallen; private static long quiet;
+    /** Things of Cataclysm's that turn up where it died, without anyone having thrown them. Its trophies are not to be had here, whichever way they are handed out. */
+    static boolean spoils(ServerLevel l, Entity e) {
+        if (fallen == null || l.getGameTime() > quiet || l.getGameTime() < quiet - 600) { fallen = null; return false; } SeaData d = SeaData.get(l.getServer()); Mob b = boss(l, d); if (b != null) fallen = b.position();
+        return e instanceof net.minecraft.world.entity.item.ItemEntity i && i.getOwner() == null && i.position().distanceTo(fallen) < 32 && BuiltInRegistries.ITEM.getKey(i.getItem().getItem()).getNamespace().equals("cataclysm");
     }
 
     private static void victory(ServerLevel l, SeaData d) { boolean won = d.temple; rest(l, d); d.beaten++; if (won) Temple.won(l); }

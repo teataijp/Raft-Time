@@ -97,6 +97,7 @@ public final class Temple {
     /** Pearls, chorus fruit and the like. */
     @SubscribeEvent public static void jumped(EntityTeleportEvent e) { if (sealed && e.getEntity().level() == world && !free(e.getEntity()) && learn() && inHall(e.getTarget())) { e.setCanceled(true); if (e.getEntity() instanceof ServerPlayer p) say(p, "endlessocean.temple.kept_out", "Something in the temple throws you back"); } }
     @SubscribeEvent public static void spoils(LivingExperienceDropEvent e) { if (Encounter.isBoss(e.getEntity())) e.setCanceled(true); }
+    @SubscribeEvent public static void joins(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) { if (!e.loadedFromDisk() && e.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity && e.getLevel() == world && Encounter.spoils((ServerLevel) world, e.getEntity())) e.setCanceled(true); }
     static void say(ServerPlayer p, String key, String en) { p.displayClientMessage(Component.translatableWithFallback(key, en), true); }
 
     // ---------------------------------------------------------------- the fight
