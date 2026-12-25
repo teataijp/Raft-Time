@@ -52,7 +52,7 @@ public final class ClientEvents {
         NeoForge.EVENT_BUS.addListener(ClientEvents::wash); NeoForge.EVENT_BUS.addListener(ClientEvents::tick); NeoForge.EVENT_BUS.addListener(ClientEvents::move); NeoForge.EVENT_BUS.addListener(ClientEvents::click); NeoForge.EVENT_BUS.addListener(ClientEvents::camera);
         NeoForge.EVENT_BUS.addListener(ClientEvents::hands); NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ClientEvents::fov); NeoForge.EVENT_BUS.addListener(ClientEvents::sound); NeoForge.EVENT_BUS.addListener(ClientEvents::sky);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { ClientState.reset(); Soundscape.reset(); com.raftime.endlessocean.entity.HookEntity.clearCast(); });
-        if (System.getProperty("endlessocean.clienttest") != null) { NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::tick); NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::before); NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::after); NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, com.raftime.endlessocean.test.ClientTest::chat); }
+        if (System.getProperty("endlessocean.clienttest") != null) { NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::tick); NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::before); NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::after); NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::look); NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, com.raftime.endlessocean.test.ClientTest::chat); }
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers e) {

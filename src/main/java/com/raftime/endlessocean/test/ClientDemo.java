@@ -157,7 +157,7 @@ public final class ClientDemo {
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
             ticks(200); on(() -> sea = openSea(l)); say("open sea at " + f(sea)); order("far 7");
             scene("bay", ClientDemo::bay); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
-            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night);
+            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("sail", ClientDemo::sail);
         } catch (Throwable t) { check("script", false, t + ""); t.printStackTrace(); }
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
@@ -223,6 +223,17 @@ public final class ClientDemo {
         order("waves 0"); order("far 10"); Isle i = Isles.of(l).start(); stand(l, new Vec3(i.x, 110, i.z), new Vec3(i.x, 63, i.z)); ticks(300); quiet(120); BlockPos p = get(() -> places(i))[2]; int a = p.getX(), c = p.getZ(); BlockState stone = Blocks.STONE.defaultBlockState(), wet = Blocks.WATER.defaultBlockState();
         on(() -> { fill(a - 6, 59, c - 6, a + 6, 66, c + 6, stone); fill(a - 5, 61, c - 5, a + 5, 65, c + 5, Blocks.AIR.defaultBlockState()); fill(a - 5, 60, c - 5, a + 5, 62, c + 5, wet); fill(a - 5, 62, c - 5, a + 5, 62, c - 2, stone); for (int q = -4; q < 5; q += 4) l.setBlock(new BlockPos(a + q, 63, c - 4), Blocks.TORCH.defaultBlockState(), 3); }); ticks(60);
         stand(l, new Vec3(a + .5, 64.8, c - 3), new Vec3(a + .5, 62, c + 5)); ticks(40); quiet(100); shot("still_cave", 0); order("again " + a + " " + (c + 2)); ticks(40); quiet(60); shot("still_cave_again", 0); order("waves 1");
+    }
+    /** Minutes of fast sailing with a far view while chunks come slowly: ahead, back over the wake, from high above, and home again over chunks that left and come back. */
+    private static void sail() throws Exception {
+        order("far 16"); stand(l, sea.add(0, 12, 0), sea.add(0, 8, 40)); ticks(100); quiet(90); lag = 25; order("gaps");
+        // heading, height of the eye, pitch: first the sea ahead only, so that what falls behind is rebuilt out of sight, then all round
+        double[][] legs = {{12, 71, 4}, {12, 71, 4}, {12, 110, 16}, {-12, 71, 4}, {-12, 140, 30}}; int n = 0;
+        for (double[] g : legs) {
+            order("drift 0 " + g[0] + " " + g[1]); double on = g[0] > 0 ? 0 : 180; order("look " + on + " " + g[2]); Thread.sleep(35000); shot("sail_" + n + "_ahead", 0);
+            for (int k = 1; k <= 3; k++) { order("look " + (on + k * 120 - 60) + " " + g[2]); Thread.sleep(1500); shot("sail_" + n + "_" + k, 0); Thread.sleep(4000); } n++; say("leg " + n + " at " + f(get(me::position)) + ", " + srv.getAverageTickTimeNanos() / 1000000 + " ms a tick");
+        }
+        lag = 0; order("report"); order("drift"); order("cost");
     }
     /** Moonlit water, and a ship on it. */
     private static void night() throws Exception {

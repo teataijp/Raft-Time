@@ -36,10 +36,10 @@ public final class SeaRenderer {
     /** Corner of the block grid the current mesh is built around. */
     private static int ox, oz; private static boolean pack, sea; private static int id; private static float u0, v0, u1, v1;
     /** Time spent, for the tests. */
-    public static long spent, frames; public static int quads;
+    public static long spent, frames; public static int quads; public static boolean broken() { return SeaChunks.broken; }
 
     private static boolean stale = true, cold = true; private static Vec3 from, hearth;
-    public static void frame(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) { stale = cold = true; }
+    public static void frame(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) { stale = cold = true; SeaChunks.frame++; }
 
     /** Called at the start of every layer of terrain, also while Iris draws shadows. */
     public static void layer(RenderType type, double x, double y, double z, Matrix4f view, Matrix4f projection) {
@@ -49,8 +49,7 @@ public final class SeaRenderer {
             boolean shadow = IrisBridge.shadow(); Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
             // built once a frame, by whichever pass comes first: were the shadows a frame behind, the waves would shade themselves
             if (water && (stale || !cam.equals(from))) { long t = System.nanoTime(); water(mc, l, cam); spent += System.nanoTime() - t; frames++; stale = false; from = cam; }
-            if (!water && SeaChunks.hot && SeaChunks.on() && (cold || !cam.equals(hearth))) { melt(mc, l, cam); cold = false; hearth = cam; }
-            if (!SeaChunks.on()) { if (water && !shadow) lids(mc, l, new Vec3(x, y, z), view, projection); return; }
+            if (!water && SeaChunks.hot && (cold || !cam.equals(hearth))) { melt(mc, l, cam); cold = false; hearth = cam; }
             if (water && filled) draw(type, mesh, view, projection, x, y, z); if (!water && melted && SeaChunks.hot) draw(type, lava, view, projection, x, y, z);
             if (water && !shadow) lids(mc, l, new Vec3(x, y, z), view, projection);
         } catch (RuntimeException e) { SeaChunks.broken = true; com.mojang.logging.LogUtils.getLogger().error("The moving sea could not be drawn; still water takes its place", e); }
@@ -115,7 +114,7 @@ public final class SeaRenderer {
     private static void corner(int c, int x, int z) {
         double gx = (double) (x + ox) / SeaChunks.CELL - 0.5, gz = (double) (z + oz) / SeaChunks.CELL - 0.5; int ix = Mth.floor(gx), iz = Mth.floor(gz); float qx = (float) (gx - ix), qz = (float) (gz - iz);
         float a = SeaChunks.damp(ix, iz), b = SeaChunks.damp(ix + 1, iz), d = SeaChunks.damp(ix, iz + 1), e = SeaChunks.damp(ix + 1, iz + 1), k = (a + (b - a) * qx) * (1 - qz) + (d + (e - d) * qx) * qz;
-        double dx = x - cx, dz = z - cz, r = Math.sqrt(dx * dx + dz * dz); if (r > far - 32) k *= Mth.clamp((far - (float) r) / 32, 0, 1);
+        double dx = x - cx, dz = z - cz, r = Math.sqrt(dx * dx + dz * dz); if (r >= far) k = 0; else if (r > far - 32) k *= Mth.clamp((far - (float) r) / 32, 0, 1);
         H[c] = TOP; SX[c] = SZ[c] = F[c] = 0; if (k <= 0) return;
         double h = 0, sx = 0, sz = 0; int i = (x - first) * N * 2, j = (z - first) * N * 2;
         for (int n = 0; n < N; n++, i += 2, j += 2) { double s = ax[i] * az[j + 1] + ax[i + 1] * az[j], t = (ax[i + 1] * az[j + 1] - ax[i] * az[j]) * AMP[n]; h += s * AMP[n]; sx += t * WaveModel.KX[n]; sz += t * WaveModel.KZ[n]; }
@@ -141,12 +140,12 @@ public final class SeaRenderer {
 
     private static void water(Minecraft mc, ClientLevel l, Vec3 cam) {
         filled = false; float pt = mc.getTimer().getGameTimeDeltaPartialTick(false); ox = Mth.floor(cam.x) & ~15; oz = Mth.floor(cam.z) & ~15; cx = cam.x - ox; cz = cam.z - oz; hulls(pt); quads = 0;
-        sea = SeaChunks.on() && !SeaChunks.hot; boolean hold = false; if (!SeaChunks.hot) for (Hull h : HULLS) hold |= !Float.isNaN(h.h.flood);
+        sea = !SeaChunks.hot && !SeaChunks.broken; boolean hold = false; if (!SeaChunks.hot) for (Hull h : HULLS) hold |= !Float.isNaN(h.h.flood);
         if (!sea && !hold) return; BufferBuilder b = begin(mc, "block/water_still", Blocks.WATER); if (pack) IrisBridge.begin(b, id, 0, 0, 0, 0);
         if (sea) {
             now = Ocean.client().state; time = Ocean.time(l, pt); height = (float) now.waveHeight; int reach = SeaChunks.reach(); far = reach; waves(reach); Frustum f = mc.levelRenderer.getFrustum(); PIECES.clear(); double tall = 4 + height * Math.max(1, Ocean.client().boost()) + (now.rogueActive ? now.rogueHeight : 0);
             for (SeaChunks.Patch p : SeaChunks.ALL.values()) {
-                int x = p.cx * 16 - ox, z = p.cz * 16 - oz; if (Math.abs(x) > reach + 48 || Math.abs(z) > reach + 48 || !p.any()) continue; double dx = x + 8 - cx, dz = z + 8 - cz;
+                int x = p.cx * 16 - ox, z = p.cz * 16 - oz; if (!p.any()) continue; double dx = x + 8 - cx, dz = z + 8 - cz;
                 // a shader pack also asks for water out of sight, for the shadows and light it casts into view
                 if (!(pack && dx * dx + dz * dz < 72 * 72) && !f.isVisible(new AABB(p.cx * 16, 62 - tall, p.cz * 16, p.cx * 16 + 16, 63 + tall, p.cz * 16 + 16))) continue; PIECES.add(new Piece(p, x, z, dx * dx + dz * dz, step(p.cx, p.cz, p)));
             }
