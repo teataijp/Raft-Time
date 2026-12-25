@@ -1,0 +1,1273 @@
+Starting a Gradle Daemon, 1 busy Daemon could not be reused, use --status for details
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :downloadAssets UP-TO-DATE
+> Task :writeClientLegacyClasspath
+> Task :prepareClientRun
+
+> Task :runClient
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[11:36:55] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientdev, --version, 21.1.267, --assetIndex, 17, --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --username, Crew1, --quickPlayMultiplayer, localhost:25565, --width, 854, --height, 480]
+[11:36:55] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[11:36:55] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[11:36:56] [main/INFO] [Sodium-GraphicsAdapterProbe/]: Searching for graphics cards...
+[11:36:56] [main/WARN] [Sodium-GraphicsAdapterProbe/]: Could not find any graphics adapters! Probably the device is not on a bus we can probe, or there are no devices supporting 3D acceleration.
+[11:36:56] [main/WARN] [Sodium-Workarounds/]: Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NO_ERROR_CONTEXT_UNSUPPORTED]
+[11:36:56] [main/WARN] [Sodium-Workarounds/]: This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.
+[11:36:56] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[11:36:56] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6
+[11:36:59] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.6 got version 4.6
+[11:36:59] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%23126!/ Service=ModLauncher Env=CLIENT
+[11:36:59] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: llvmpipe (LLVM 22.1.2, 256 bits) GL version 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1, Mesa
+[11:37:00] [main/WARN] [ne.ne.ja.se.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_api_base. Using Mod File: 
+[11:37:00] [main/WARN] [ne.ne.ja.se.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_renderer_api_v1. Using Mod File: 
+[11:37:00] [main/WARN] [ne.ne.ja.se.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_rendering_data_attachment_v1. Using Mod File: 
+[11:37:00] [main/WARN] [ne.ne.ja.se.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_block_view_api_v2. Using Mod File: 
+[11:37:00] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 9 dependencies adding them to mods collection
+[11:37:00] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Endless Ocean 2.0.0-beta.4 (endlessocean)
+		Forgified Fabric API Base 0.4.42+d1308ded19 (fabric_api_base)
+		Forgified Fabric BlockView API (v2) 1.0.10+9afaaf8c19 (fabric_block_view_api_v2)
+		Forgified Fabric Renderer API (v1) 3.4.1+9125b6dc19 (fabric_renderer_api_v1)
+		Forgified Fabric Rendering Data Attachment (v1) 0.3.48+73761d2e19 (fabric_rendering_data_attachment_v1)
+		GeckoLib 4 4.9.6 (geckolib)
+		Iris 1.8.14-beta.1+mc1.21.1 (iris)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.6 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Sodium 0.8.13+mc1.21.1 (sodium)
+		Veil 4.3.2 (veil)
+[11:37:01] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[11:37:01] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientdev' with arguments [--version, 21.1.267, --gameDir, ., --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --assetIndex, 17, --username, Crew1, --quickPlayMultiplayer, localhost:25565, --width, 854, --height, 480]
+[11:37:01] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.json could not be read. If this is a development environment you can ignore this message
+[11:37:01] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.fantastic.json could not be read. If this is a development environment you can ignore this message
+[11:37:01] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.vertexformat.json could not be read. If this is a development environment you can ignore this message
+[11:37:02] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for iris-batched-entity-rendering.mixins.json could not be read. If this is a development environment you can ignore this message
+[11:37:02] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.compat.sodium.json could not be read. If this is a development environment you can ignore this message
+[11:37:02] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[11:37:02] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Sodium renderer mixins
+[11:37:02] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Sodium renderer mixins
+[11:37:02] [main/INFO] [Sodium/]: Loaded configuration file for Sodium: 45 options available, 1 override(s) found
+[11:37:02] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[11:37:02] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[11:37:02] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[11:37:02] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[11:37:03] [main/WARN] [mixin/]: Error loading class: com/portingdeadmods/cable_facades/events/GameClientEvents$2 (java.lang.ClassNotFoundException: com.portingdeadmods.cable_facades.events.GameClientEvents$2)
+[11:37:03] [main/WARN] [mixin/]: Error loading class: com/direwolf20/justdirethings/client/renderers/OurRenderTypes (java.lang.ClassNotFoundException: com.direwolf20.justdirethings.client.renderers.OurRenderTypes)
+[11:37:03] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/entity/RenderFlame (java.lang.ClassNotFoundException: mekanism.client.render.entity.RenderFlame)
+[11:37:03] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/armor/MekaSuitArmor (java.lang.ClassNotFoundException: mekanism.client.render.armor.MekaSuitArmor)
+[11:37:03] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/lib/effect/BillboardingEffectRenderer (java.lang.ClassNotFoundException: mekanism.client.render.lib.effect.BillboardingEffectRenderer)
+[11:37:03] [main/WARN] [mixin/]: Error loading class: blusunrize/immersiveengineering/client/utils/IEGLShaders (java.lang.ClassNotFoundException: blusunrize.immersiveengineering.client.utils.IEGLShaders)
+[11:37:04] [main/WARN] [Sodium/]: Force-disabling mixin 'features.render.world.sky.ClientLevelMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[11:37:04] [main/WARN] [Sodium/]: Force-disabling mixin 'features.render.world.sky.FogRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[11:37:04] [main/WARN] [Sodium/]: Force-disabling mixin 'features.render.world.sky.LevelRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[11:37:05] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[11:37:11] [Datafixer Bootstrap/INFO] [mojang/DataFixerBuilder]: 229 Datafixer optimizations took 1163 milliseconds
+[11:37:20] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[11:37:20] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[11:37:20] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[11:37:20] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[11:37:20] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[11:37:21] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23180!/assets/.mcassetsroot' uses unexpected schema
+[11:37:21] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23180!/data/.mcassetsroot' uses unexpected schema
+[11:37:21] [Render thread/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[11:37:21] [Render thread/INFO] [minecraft/Minecraft]: Setting user: Crew1
+[11:37:21] [Render thread/INFO] [minecraft/Minecraft]: Backend library: LWJGL version 3.3.3+5
+[11:37:21] [Render thread/INFO] [mojang/Window]: OpenGL Vendor: Mesa
+[11:37:21] [Render thread/INFO] [mojang/Window]: OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+[11:37:21] [Render thread/INFO] [mojang/Window]: OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+[11:37:22] [Render thread/INFO] [Iris/]: Debug functionality is disabled.
+[11:37:22] [Render thread/INFO] [Iris/]: OpenGL 4.5 detected, enabling DSA.
+[11:37:22] [Thread-2/WARN] [Iris/]: [Iris Update Check] This version doesn't have an update index, skipping.
+[11:37:22] [Render thread/INFO] [Iris/]: Profile: HIGH (+0 options changed by user)
+[11:37:25] [Render thread/INFO] [Iris/]: Using shaderpack: complementary-unbound.zip
+[11:37:25] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[11:37:26] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[11:37:27] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[11:37:30] [Render thread/INFO] [Veil/]: GL Debug supported
+[11:37:30] [Render thread/INFO] [Iris/]: Hardware information:
+[11:37:30] [Render thread/INFO] [Iris/]: CPU: 2x Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+[11:37:30] [Render thread/INFO] [Iris/]: GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)
+[11:37:30] [Render thread/INFO] [Iris/]: OS: Linux (7.0.0-1024-azure)
+[11:37:31] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[11:37:32] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/sodium, mod/iris, mod/fabric_api_base, mod/fabric_renderer_api_v1, mod/veil, mod/geckolib, mod/sable, mod/fabric_rendering_data_attachment_v1, mod/lionfishapi, mod/curios, mod/cataclysm, mod/sablecompanion, mod/neoforge, mod/benssharks, mod/endlessocean, mod/fabric_block_view_api_v2
+Geckolib.CompoundException: Unable to parse animation: idle_land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+[11:37:32] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: idle_land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+[11:37:32] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: idle_land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+Geckolib.CompoundException: Unable to parse animation: idle_land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+[11:37:32] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: hideshell
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+Geckolib.CompoundException: Unable to parse animation: hideshell
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+[11:37:32] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: sprint
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+Geckolib.CompoundException: Unable to parse animation: sprint
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+Geckolib.CompoundException: Unable to parse animation: land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+[11:37:32] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+[11:37:32] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: sprint
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+Geckolib.CompoundException: Unable to parse animation: sprint
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+[11:37:32] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: sprint
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+Geckolib.CompoundException: Unable to parse animation: sprint
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+[11:37:32] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: walk
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+Geckolib.CompoundException: Unable to parse animation: walk
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+[11:37:32] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+Geckolib.CompoundException: Unable to parse animation: land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:77)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+[11:37:33] [Worker-Main-1/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-15.1.05.hex, loading
+[11:37:34] [Worker-Main-1/INFO] [minecraft/UnihexProvider]: Found unifont_jp_patch-15.1.05.hex, loading
+[11:37:40] [Render thread/INFO] [Veil/]: Loaded 0 shader redirects, 0 replacements
+[11:37:40] [Render thread/INFO] [Veil/]: Loaded 17 shaders from: pinwheel/shaders/program
+[11:37:40] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='ministrosity_hurt.sub', args=[]} for sound event: cataclysm:ministrosity_hurt
+[11:37:40] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='ignis_armor_break.sub', args=[]} for sound event: cataclysm:ignis_armor_break
+[11:37:40] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='explosion.sub', args=[]} for sound event: cataclysm:explosion
+[11:37:40] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='ministrosity_fill_bucket.sub', args=[]} for sound event: cataclysm:ministrosity_fill_bucket
+[11:37:40] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='clawdian_hurt.sub', args=[]} for sound event: cataclysm:clawdian_hurt
+[11:37:40] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='ignis_earthquake.sub', args=[]} for sound event: cataclysm:ignis_earthquake
+[11:37:40] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='maledictus_death.sub', args=[]} for sound event: cataclysm:maledictus_death
+[11:37:40] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='ignisimpact.sub', args=[]} for sound event: cataclysm:ignis_impact
+[11:37:40] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='axeswingattack.sub', args=[]} for sound event: cataclysm:axe_swing
+[11:37:40] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='clawdian_idle.sub', args=[]} for sound event: cataclysm:clawdian_idle
+[11:37:40] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='clawdian_death.sub', args=[]} for sound event: cataclysm:clawdian_death
+[11:37:40] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='maledictus_jump.sub', args=[]} for sound event: cataclysm:maledictus_jump
+[11:37:40] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='abyss_blast_charge.sub', args=[]} for sound event: cataclysm:abyss_blast_only_charge
+[11:37:40] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:item.goat_horn.play
+[11:37:40] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[11:37:40] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: cataclysm:ignisshieldbreak
+[11:37:40] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: cataclysm:lacerton_ambient
+[11:37:40] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: cataclysm:lacerton_hurt
+[11:37:40] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: cataclysm:lacerton_death
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[11:37:40] [Render thread/INFO] [mojang/Library]: OpenAL initialized on device No Output
+[11:37:40] [Render thread/INFO] [minecraft/SoundEngine]: Sound engine started
+[11:37:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 2048x1024x4 minecraft:textures/atlas/blocks.png-atlas
+[11:37:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[11:37:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[11:37:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[11:37:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 2048x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[11:37:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[11:37:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[11:37:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[11:37:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[11:37:41] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x0 minecraft:textures/atlas/particles.png-atlas
+[11:37:41] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[11:37:41] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[11:37:41] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[11:37:41] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[11:37:41] [Render thread/WARN] [minecraft/ShaderInstance]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[11:37:41] [Render thread/INFO] [Veil/]: Loaded 2 framebuffers
+[11:37:41] [Render thread/INFO] [Veil/]: Loaded 3 post pipelines
+[11:37:41] [Render thread/INFO] [Veil/]: Loaded 4 render types
+[11:37:41] [Render thread/INFO] [Veil/]: Enabled bloom pipeline
+[11:37:41] [Render thread/INFO] [Veil/]: Loaded 0 quasar particles
+[11:37:41] [Render thread/INFO] [Veil/]: Loaded 0 templates
+[11:37:41] [Render thread/INFO] [Veil/]: Loaded 0 modules
+[11:37:41] [Render thread/INFO] [ne.ne.ne.cl.en.an.js.AnimationLoader/]: Loaded 0 entity animations
+[11:37:41] [Render thread/INFO] [minecraft/ConnectScreen]: Connecting to localhost, 25565
+[11:37:41] [Render thread/INFO] [Veil/]: Compiled 57 vanilla shaders in 524.8 ms
+[11:37:42] [Server Connector #1/INFO] [de.ry.sa.Sable/]: Starting remote client UDP channel future
+[11:37:42] [Netty Epoll Client IO #1/INFO] [de.ry.sa.Sable/]: Client UDP channel active
+[11:37:47] [Render thread/INFO] [Iris/]: Reloading pipeline on dimension change: null => minecraft:overworld
+[11:37:47] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
+[11:37:48] [Render thread/WARN] [Iris/]: Failed to resolve uniform inPaleGarden, reason: Unknown variable: BIOME_PALE_GARDEN ( = FunctionCall{smooth {[Number{55}, FunctionCall{if {[FunctionCall{in {[Id{biome}, Id{BIOME_PALE_GARDEN}]} }, Number{1}, Number{0}]} }, Number{15}, Number{15}]} })
+java.lang.RuntimeException: Unknown variable: BIOME_PALE_GARDEN
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:225) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:140) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:140) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:127) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:140) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpression(ExpressionResolver.java:50) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.uniforms.custom.CustomUniforms.<init>(CustomUniforms.java:60) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.uniforms.custom.CustomUniforms$Builder.build(CustomUniforms.java:332) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.uniforms.custom.CustomUniforms$Builder.build(CustomUniforms.java:343) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.pipeline.IrisRenderingPipeline.<init>(IrisRenderingPipeline.java:282) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:mixin,re:classloading,pl:mixin:APP:veil.neoforge.mixins.json:compat.iris.IrisRenderingPipelineAccessor from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:compat.iris.IrisRenderingPipelineMixin from mod veil,pl:mixin:A}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.Iris.createPipeline(Iris.java:642) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:mixin,re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.pipeline.PipelineManager.preparePipeline(PipelineManager.java:33) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:mixin,re:classloading,pl:mixin:APP:veil.neoforge.mixins.json:client.perspective.iris.PipelineManagerMixin from mod veil,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.handler$zbk000$iris$resetPipeline(Minecraft.java:4043) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.updateLevelInEngines(Minecraft.java) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.setLevel(Minecraft.java:2117) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientPacketListener.handleLogin(ClientPacketListener.java:421) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinClientPacketListener from mod iris,pl:mixin:APP:sable.mixins.json:entity.entities_stick_sublevels.ClientPacketListenerMixin from mod sable,pl:mixin:APP:sable.mixins.json:entity.entity_rotations_and_riding.ClientPacketListenerMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.lighting.ClientPacketListenerMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.world.map.ClientPacketListenerMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.game.ClientboundLoginPacket.handle(ClientboundLoginPacket.java:67) ~[neoforge-21.1.267.jar%23180!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.game.ClientboundLoginPacket.handle(ClientboundLoginPacket.java:14) ~[neoforge-21.1.267.jar%23180!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.PacketUtils.lambda$ensureRunningOnSameThread$0(PacketUtils.java:26) ~[neoforge-21.1.267.jar%23180!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,re:computing_frames,re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:veil.debug.mixins.json:client.DebugMainMixin from mod veil,pl:mixin:A,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:55) [DevLaunch-1.0.1.jar:?] {}
+[11:37:48] [Render thread/WARN] [Iris/]: Failed to resolve uniform inSulfurCaves, reason: Unknown variable: BIOME_SULFUR_CAVES ( = FunctionCall{smooth {[Number{56}, FunctionCall{if {[FunctionCall{in {[Id{biome}, Id{BIOME_SULFUR_CAVES}]} }, Number{1}, Number{0}]} }, Number{15}, Number{15}]} })
+java.lang.RuntimeException: Unknown variable: BIOME_SULFUR_CAVES
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:225) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:140) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:140) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:127) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:140) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpression(ExpressionResolver.java:50) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.uniforms.custom.CustomUniforms.<init>(CustomUniforms.java:60) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.uniforms.custom.CustomUniforms$Builder.build(CustomUniforms.java:332) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.uniforms.custom.CustomUniforms$Builder.build(CustomUniforms.java:343) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.pipeline.IrisRenderingPipeline.<init>(IrisRenderingPipeline.java:282) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:mixin,re:classloading,pl:mixin:APP:veil.neoforge.mixins.json:compat.iris.IrisRenderingPipelineAccessor from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:compat.iris.IrisRenderingPipelineMixin from mod veil,pl:mixin:A}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.Iris.createPipeline(Iris.java:642) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:mixin,re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.pipeline.PipelineManager.preparePipeline(PipelineManager.java:33) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:mixin,re:classloading,pl:mixin:APP:veil.neoforge.mixins.json:client.perspective.iris.PipelineManagerMixin from mod veil,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.handler$zbk000$iris$resetPipeline(Minecraft.java:4043) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.updateLevelInEngines(Minecraft.java) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.setLevel(Minecraft.java:2117) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientPacketListener.handleLogin(ClientPacketListener.java:421) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinClientPacketListener from mod iris,pl:mixin:APP:sable.mixins.json:entity.entities_stick_sublevels.ClientPacketListenerMixin from mod sable,pl:mixin:APP:sable.mixins.json:entity.entity_rotations_and_riding.ClientPacketListenerMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.lighting.ClientPacketListenerMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.world.map.ClientPacketListenerMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.game.ClientboundLoginPacket.handle(ClientboundLoginPacket.java:67) ~[neoforge-21.1.267.jar%23180!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.game.ClientboundLoginPacket.handle(ClientboundLoginPacket.java:14) ~[neoforge-21.1.267.jar%23180!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.PacketUtils.lambda$ensureRunningOnSameThread$0(PacketUtils.java:26) ~[neoforge-21.1.267.jar%23180!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,re:computing_frames,re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:veil.debug.mixins.json:client.DebugMainMixin from mod veil,pl:mixin:A,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:55) [DevLaunch-1.0.1.jar:?] {}
+[11:37:48] [Render thread/WARN] [Iris/]: Failed to resolve uniform inIceCaves, reason: Unknown variable: BIOME_ICE_CAVES ( = FunctionCall{smooth {[Number{57}, FunctionCall{if {[FunctionCall{in {[Id{biome}, Id{BIOME_ICE_CAVES}]} }, Number{1}, Number{0}]} }, Number{15}, Number{15}]} })
+java.lang.RuntimeException: Unknown variable: BIOME_ICE_CAVES
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:225) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:140) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:140) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:127) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:140) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpression(ExpressionResolver.java:50) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.uniforms.custom.CustomUniforms.<init>(CustomUniforms.java:60) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.uniforms.custom.CustomUniforms$Builder.build(CustomUniforms.java:332) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.uniforms.custom.CustomUniforms$Builder.build(CustomUniforms.java:343) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.pipeline.IrisRenderingPipeline.<init>(IrisRenderingPipeline.java:282) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:mixin,re:classloading,pl:mixin:APP:veil.neoforge.mixins.json:compat.iris.IrisRenderingPipelineAccessor from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:compat.iris.IrisRenderingPipelineMixin from mod veil,pl:mixin:A}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.Iris.createPipeline(Iris.java:642) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:mixin,re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.pipeline.PipelineManager.preparePipeline(PipelineManager.java:33) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:mixin,re:classloading,pl:mixin:APP:veil.neoforge.mixins.json:client.perspective.iris.PipelineManagerMixin from mod veil,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.handler$zbk000$iris$resetPipeline(Minecraft.java:4043) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.updateLevelInEngines(Minecraft.java) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.setLevel(Minecraft.java:2117) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientPacketListener.handleLogin(ClientPacketListener.java:421) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinClientPacketListener from mod iris,pl:mixin:APP:sable.mixins.json:entity.entities_stick_sublevels.ClientPacketListenerMixin from mod sable,pl:mixin:APP:sable.mixins.json:entity.entity_rotations_and_riding.ClientPacketListenerMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.lighting.ClientPacketListenerMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.world.map.ClientPacketListenerMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.game.ClientboundLoginPacket.handle(ClientboundLoginPacket.java:67) ~[neoforge-21.1.267.jar%23180!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.game.ClientboundLoginPacket.handle(ClientboundLoginPacket.java:14) ~[neoforge-21.1.267.jar%23180!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.PacketUtils.lambda$ensureRunningOnSameThread$0(PacketUtils.java:26) ~[neoforge-21.1.267.jar%23180!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,re:computing_frames,re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:veil.debug.mixins.json:client.DebugMainMixin from mod veil,pl:mixin:A,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:55) [DevLaunch-1.0.1.jar:?] {}
+[11:37:48] [Render thread/WARN] [Iris/]: Failed to resolve uniform endFlashFactor0, reason: Unknown variable: endFlashIntensity ( = BinaryExpr{ {FunctionCall{min {[Id{endFlashIntensity}, Number{0.5}]} }} multiply{0} {Number{2.0}} })
+java.lang.RuntimeException: Unknown variable: endFlashIntensity
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:225) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:111) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:196) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpressionInternal(ExpressionResolver.java:81) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveCallExpression(ExpressionResolver.java:111) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpressionInternal(ExpressionResolver.java:192) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/kroppeb.stareval.resolver.ExpressionResolver.resolveExpression(ExpressionResolver.java:50) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.uniforms.custom.CustomUniforms.<init>(CustomUniforms.java:60) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.uniforms.custom.CustomUniforms$Builder.build(CustomUniforms.java:332) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.uniforms.custom.CustomUniforms$Builder.build(CustomUniforms.java:343) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.pipeline.IrisRenderingPipeline.<init>(IrisRenderingPipeline.java:282) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:mixin,re:classloading,pl:mixin:APP:veil.neoforge.mixins.json:compat.iris.IrisRenderingPipelineAccessor from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:compat.iris.IrisRenderingPipelineMixin from mod veil,pl:mixin:A}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.Iris.createPipeline(Iris.java:642) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:mixin,re:classloading}
+	at TRANSFORMER/iris@1.8.14-beta.1+mc1.21.1/net.irisshaders.iris.pipeline.PipelineManager.preparePipeline(PipelineManager.java:33) ~[iris-neoforge-1.8.14-beta.1+mc1.21.1.jar%23187!/:?] {re:mixin,re:classloading,pl:mixin:APP:veil.neoforge.mixins.json:client.perspective.iris.PipelineManagerMixin from mod veil,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.handler$zbk000$iris$resetPipeline(Minecraft.java:4043) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.updateLevelInEngines(Minecraft.java) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.setLevel(Minecraft.java:2117) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.multiplayer.ClientPacketListener.handleLogin(ClientPacketListener.java:421) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinClientPacketListener from mod iris,pl:mixin:APP:sable.mixins.json:entity.entities_stick_sublevels.ClientPacketListenerMixin from mod sable,pl:mixin:APP:sable.mixins.json:entity.entity_rotations_and_riding.ClientPacketListenerMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.lighting.ClientPacketListenerMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.world.map.ClientPacketListenerMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.game.ClientboundLoginPacket.handle(ClientboundLoginPacket.java:67) ~[neoforge-21.1.267.jar%23180!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.game.ClientboundLoginPacket.handle(ClientboundLoginPacket.java:14) ~[neoforge-21.1.267.jar%23180!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.network.protocol.PacketUtils.lambda$ensureRunningOnSameThread$0(PacketUtils.java:26) ~[neoforge-21.1.267.jar%23180!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:24) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,re:computing_frames,re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Images from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_Keybinds from mod iris,pl:mixin:APP:mixins.iris.json:MixinMinecraft_PipelineManagement from mod iris,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:sodium-common.mixins.json:core.MinecraftMixin from mod sodium,pl:mixin:APP:sodium-neoforge.mixins.json:platform.neoforge.EntrypointMixin from mod sodium,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:230) ~[neoforge-21.1.267.jar%23180!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:veil.debug.mixins.json:client.DebugMainMixin from mod veil,pl:mixin:A,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:55) [DevLaunch-1.0.1.jar:?] {}
+[11:37:48] [Render thread/WARN] [Iris/]: The following uniforms won't work, either because they are broken, or reference a broken uniform: 
+endFlashIntensityM, endFlashFactor1
+[11:37:53] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:53] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:53] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:53] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:53] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:53] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:54] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:54] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:54] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:54] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:54] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:54] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:54] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:54] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:55] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:55] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:55] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:55] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:55] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:55] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:55] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:55] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:56] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:439(15): warning: `lmCoord' used uninitialized'
+[11:37:56] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=2, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:447(15): warning: `lmCoord' used uninitialized'
+[11:37:56] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=3, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:471(22): warning: `glColorRaw' used uninitialized'
+[11:37:57] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:57] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:58] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=4, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:439(15): warning: `lmCoord' used uninitialized'
+[11:37:58] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=5, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:447(15): warning: `lmCoord' used uninitialized'
+[11:37:58] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=6, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:471(22): warning: `glColorRaw' used uninitialized'
+[11:37:59] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:59] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:59] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=7, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:439(15): warning: `lmCoord' used uninitialized'
+[11:37:59] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:37:59] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:00] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:00] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:01] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:01] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:03] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:03] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:04] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:04] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:05] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:05] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:07] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:07] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:08] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:08] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:10] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:10] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:10] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:10] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:10] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:10] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:11] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:11] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:13] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:13] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:13] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:13] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:13] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:13] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:14] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:14] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:15] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:15] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:15] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:15] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:15] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:15] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:15] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:15] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:15] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:15] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:16] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:16] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:17] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:17] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:17] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:17] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:17] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:17] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:17] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:17] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:18] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:18] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:19] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:19] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:20] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:20] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:20] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:20] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:20] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:20] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:20] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:20] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:20] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:20] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:21] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:21] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:21] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:21] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:21] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:21] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:21] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:21] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=8, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:431(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=9, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:439(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=10, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:447(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=11, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:431(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=12, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:439(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=13, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:447(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=14, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:433(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=15, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:441(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=16, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:449(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=17, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:430(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=18, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:438(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=19, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:446(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=20, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:427(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=21, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:435(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=22, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:443(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=23, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:428(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=24, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:436(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=25, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:444(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=26, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:428(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=27, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:436(15): warning: `lmCoord' used uninitialized'
+[11:38:22] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=28, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:444(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=29, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:429(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=30, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:437(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=31, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:445(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=32, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:430(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=33, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:438(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=34, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:446(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=35, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:432(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=36, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:440(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=37, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:448(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=38, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:429(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=39, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:437(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=40, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:445(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=41, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:428(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=42, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:436(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=43, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:444(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=44, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:430(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=45, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:438(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=46, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:446(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=47, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:430(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=48, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:438(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=49, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:446(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=50, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:428(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=51, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:436(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=52, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:444(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=53, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:430(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=54, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:438(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=55, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:446(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/ERROR] [Veil/]: Unsupported Uniform Type: bool
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=56, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:496(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=57, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:504(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=58, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:512(15): warning: `lmCoord' used uninitialized'
+[11:38:23] [Render thread/WARN] [ne.ca.mo.so.cl.gl.sh.GlShader/]: Shader compilation log for iris:sodium-shader-shadow: 0:496(15): warning: `lmCoord' used uninitialized
+0:504(15): warning: `lmCoord' used uninitialized
+0:512(15): warning: `lmCoord' used uninitialized
+
+[11:38:23] [Render thread/WARN] [ne.ca.mo.so.cl.gl.sh.GlShader/]: Include table: []
+[11:38:24] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=59, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:496(15): warning: `lmCoord' used uninitialized'
+[11:38:24] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=60, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:504(15): warning: `lmCoord' used uninitialized'
+[11:38:24] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=61, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:512(15): warning: `lmCoord' used uninitialized'
+[11:38:24] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=62, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:522(15): warning: `lmCoord' used uninitialized'
+[11:38:24] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=63, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:530(15): warning: `lmCoord' used uninitialized'
+[11:38:24] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=64, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:554(22): warning: `glColorRaw' used uninitialized'
+[11:38:24] [Render thread/WARN] [ne.ca.mo.so.cl.gl.sh.GlShader/]: Shader compilation log for iris:sodium-shader-terrain: 0:522(15): warning: `lmCoord' used uninitialized
+0:530(15): warning: `lmCoord' used uninitialized
+0:554(22): warning: `glColorRaw' used uninitialized
+
+[11:38:24] [Render thread/WARN] [ne.ca.mo.so.cl.gl.sh.GlShader/]: Include table: []
+[11:38:25] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=65, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:522(15): warning: `lmCoord' used uninitialized'
+[11:38:25] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=66, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:530(15): warning: `lmCoord' used uninitialized'
+[11:38:25] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=67, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:554(22): warning: `glColorRaw' used uninitialized'
+[11:38:25] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=68, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:522(15): warning: `lmCoord' used uninitialized'
+[11:38:25] [Render thread/WARN] [ne.ca.mo.so.cl.gl.sh.GlShader/]: Shader compilation log for iris:sodium-shader-translucent: 0:522(15): warning: `lmCoord' used uninitialized
+
+[11:38:25] [Render thread/WARN] [ne.ca.mo.so.cl.gl.sh.GlShader/]: Include table: []
+[11:38:26] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[11:38:27] [Render thread/INFO] [de.ry.sa.Sable/]: Received UDP authentication request, sending response over UDP to localhost/[0:0:0:0:0:0:0:1]:25565
+[11:38:27] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/wrath_of_the_desert
+[11:38:27] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/void_forge
+[11:38:27] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/brontes
+[11:38:27] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/gauntlet_of_bulwark
+[11:38:27] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/the_immolator
+[11:38:27] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/gauntlet_of_maelstrom
+[11:38:27] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/ignitium_elytra_chestplate
+[11:38:27] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/void_assault_shoulder_weapon
+[11:38:27] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:amethyst_bless/cataclysm:amethyst_bless/blessed_amethyst_crab_meat
+[11:38:27] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 2 advancements
+[11:38:27] [Render thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[11:38:29] [Render thread/WARN] [Iris/]: Error while parsing the block ID map entry for "block.10104":
+[11:38:29] [Render thread/WARN] [Iris/]: - The block minecraft:stone_slab has no property with the name variant, ignoring!
+[11:38:29] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[11:38:29] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[11:38:41] [Render thread/INFO] [Veil/]: Multi-Bind supported, using core
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.68/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.74/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.71/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.75/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.70/1.00 wind_low*=0.13/1.00
+[11:39:48] [Render thread/INFO] [Veil/]: Finished uploading vanilla shaders
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.71/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.78/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] chunks drawn after 101.0 s, C: 64/19128 D: 16
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.77/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.78/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.73/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.75/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.72/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.70/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.71/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.80/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.72/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.72/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.77/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.75/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.76/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.78/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.80/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.72/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.75/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.77/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] chunks drawn after 101.3 s, C: 195/21240 D: 16
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.77/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.80/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.84/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.74/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.82/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.78/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.83/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.82/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.76/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.83/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.81/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.75/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.81/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.82/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.75/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.77/1.00 wind_low*=0.10/1.00
+[CLIENTTEST] chunks drawn after 101.0 s, C: 221/21240 D: 16
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.73/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.80/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.85/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.81/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.77/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.81/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.77/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.76/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.80/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.80/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.81/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.72/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.78/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 70.38 -349.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.82/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] chunks drawn after 101.4 s, C: 301/21240 D: 16
+[CLIENTTEST] fps 1 aboard false local - world 606.0 70.24 -348.7 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.86/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 69.38 -324.7 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.76/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 69.38 -300.7 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.81/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 69.38 -276.7 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.85/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] shot sail_0_ahead after 3.8 s, 1 frames a second, C: 36/18864 D: 16, at 606.0 71.0 -252.7, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard false local - world 606.0 69.38 -252.7 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.78/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] shot sail_0_180 after 10.0 s, 0 frames a second, C: 568/18912 D: 16, at 606.0 71.0 -228.7, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard false local - world 606.0 69.38 -228.7 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 69.38 -204.7 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.81/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] shot sail_0_120 after 6.8 s, 1 frames a second, C: 266/18864 D: 16, at 606.0 71.0 -198.7, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard false local - world 606.0 69.38 -180.7 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.77/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] shot sail_0_240 after 6.3 s, 0 frames a second, C: 263/18072 D: 16, at 606.0 71.0 -162.7, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard false local - world 606.0 69.38 -156.7 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 72.89 -136.2 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=12 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 82.89 -112.2 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=22 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.68/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 92.89 -88.2 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=32 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.51/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 102.38 -64.2 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=41 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.45/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] shot sail_1_ahead after 3.4 s, 1 frames a second, C: 10/18504 D: 16, at 606.0 104.0 -40.2, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard false local - world 606.0 102.38 -40.2 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=41 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.43/1.00 wind_low*=0.15/1.00
+[CLIENTTEST] shot sail_1_180 after 4.7 s, 0 frames a second, C: 166/18072 D: 16, at 606.0 104.0 -16.2, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard false local - world 606.0 102.38 -16.2 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=41 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 wind_low*=0.16/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 102.38 7.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=41 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 wind_low*=0.16/1.00
+[CLIENTTEST] shot sail_1_120 after 6.4 s, 0 frames a second, C: 97/18096 D: 16, at 606.0 104.0 19.8, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard false local - world 606.0 102.38 31.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=41 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 wind_low*=0.15/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 102.38 55.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=41 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 wind_low*=0.16/1.00
+[CLIENTTEST] shot sail_1_240 after 3.9 s, 0 frames a second, C: 66/18072 D: 16, at 606.0 104.0 61.8, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard false local - world 606.0 102.38 79.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=41 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 wind_low*=0.17/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 94.50 60.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=33 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.46/1.00 wind_low*=0.17/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 84.50 36.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=23 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.56/1.00 wind_low*=0.15/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 74.50 12.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=13 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.71/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] shot sail_2_ahead after 4.5 s, 0 frames a second, C: 112/18864 D: 16, at 606.0 73.6 6.8, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard false local - world 606.0 69.38 -11.2 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.78/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] shot sail_2_180 after 3.3 s, 1 frames a second, C: 62/18168 D: 16, at 606.0 71.0 -17.2, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard false local - world 606.0 69.38 -35.2 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.82/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 69.38 -59.2 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.81/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] shot sail_2_120 after 3.4 s, 0 frames a second, C: 98/18072 D: 16, at 606.0 71.0 -65.2, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard false local - world 606.0 69.38 -83.2 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.84/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] shot sail_2_240 after 3.7 s, 1 frames a second, C: 126/18864 D: 16, at 606.0 71.0 -107.2, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard false local - world 606.0 69.38 -107.2 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 69.76 -126.1 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.74/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 79.76 -150.1 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=18 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.71/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 89.76 -174.1 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=28 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.58/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 99.76 -198.1 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=38 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.46/1.00 wind_low*=0.16/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 109.76 -222.1 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=48 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.34/1.00 wind_low*=0.16/1.00
+[CLIENTTEST] shot sail_3_ahead after 4.4 s, 1 frames a second, C: 20/18864 D: 16, at 606.0 116.4 -234.1, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard false local - world 606.0 119.76 -246.1 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=58 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.26/1.00 wind_low*=0.16/1.00
+[CLIENTTEST] shot sail_3_180 after 4.3 s, 1 frames a second, C: 261/18096 D: 16, at 606.0 126.4 -258.1, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard false local - world 606.0 129.76 -270.1 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=68 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.25/1.00 wind_low*=0.17/1.00
+[CLIENTTEST] shot sail_3_120 after 3.5 s, 1 frames a second, C: 152/18072 D: 16, at 606.0 138.9 -288.1, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard false local - world 606.0 138.38 -294.1 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=77 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.18/1.00 wind_low*=0.18/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 138.38 -318.1 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=77 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.19/1.00 wind_low*=0.18/1.00
+[CLIENTTEST] shot sail_3_240 after 2.9 s, 2 frames a second, C: 160/18816 D: 16, at 606.0 140.0 -330.1, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard false local - world 606.0 138.38 -342.1 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=77 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.18/1.00 wind_low*=0.16/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 135.76 -347.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=74 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.19/1.00 wind_low*=0.15/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 125.76 -323.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=64 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.23/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 115.76 -299.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=54 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.27/1.00 wind_low*=0.15/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 105.76 -275.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=44 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.33/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 95.76 -251.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=34 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.44/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 85.76 -227.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=24 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.51/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] shot sail_4_ahead after 4.5 s, 0 frames a second, C: 116/18552 D: 16, at 606.0 82.4 -215.8, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard false local - world 606.0 75.76 -203.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=14 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.66/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] shot sail_4_180 after 4.1 s, 1 frames a second, C: 131/18072 D: 16, at 606.0 72.4 -191.8, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard false local - world 606.0 69.38 -179.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.74/1.00 wind_low*=0.12/1.00
+[11:49:46] [Render thread/WARN] [Sodium-VertexConsumerTracker/]: Class com.mojang.blaze3d.vertex.BufferBuilder does not support optimized vertex writing code paths, which may cause reduced rendering performance
+[CLIENTTEST] shot sail_4_120 after 8.8 s, 1 frames a second, C: 191/18240 D: 16, at 606.0 71.0 -155.8, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard false local - world 606.0 69.38 -155.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 69.38 -131.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.69/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] shot sail_4_240 after 4.7 s, 0 frames a second, C: 133/18648 D: 16, at 606.0 71.0 -119.8, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard false local - world 606.0 69.38 -107.8 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.80/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] no hole check with a shader pack; look at the pictures
+[CLIENTTEST] sea: 6.014 ms a frame, 11.554 in this run over 425 frames, 14320 quads, 3853 chunk rebuilds
+[XTEST] ok   the sea is drawn: 14320 quads, 18 chunks of ours beyond the waves
+[11:50:12] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[11:50:12] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[CLIENTTEST] fps 0 aboard false local - world 606.0 81.38 -379.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.57/1.00 shore_surf*=0.02/0.44 wind_low*=0.16/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 81.38 -379.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.60/1.00 wind_low*=0.15/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 81.38 -379.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.56/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 81.38 -379.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.56/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 81.38 -379.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.58/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 81.38 -379.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.56/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 81.38 -379.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.53/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 81.38 -379.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 81.38 -379.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.60/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 81.38 -379.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 606.0 81.38 -379.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.58/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 606.0 81.38 -379.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.55/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] chunks drawn after 77.9 s, C: 278/21240 D: 8
+[CLIENTTEST] fps 0 aboard false local - world 606.0 81.38 -379.0 ground false ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.3 gust=0.00 duck=0.00 | sea_calm*=0.57/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] chunks drawn after 6.3 s, C: 278/21240 D: 8
+[11:51:55] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 11 advancements
+[CLIENTTEST] fps 0 aboard true local 1.14 3.02 -5.59 world 606.0 64.43 -354.6 ground false ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 aboard storm=0.00 waves=0.3 gust=0.00 duck=0.00 | sea_calm*=0.56/1.00 wind_low*=0.15/1.00
+[CLIENTTEST] helm_sloop_take_00: out 0.00 apart false type FIRST_PERSON wheel false zoom 0.00 orbit 0.0 away 0.0 pitch 0.0 seen 0.00
+[CLIENTTEST] helm_sloop_take_01: out 0.00 apart false type FIRST_PERSON wheel false zoom 0.00 orbit 0.0 away 0.0 pitch 0.0 seen 0.00
+[CLIENTTEST] fps 0 aboard true local 0.65 3.00 -5.52 world 599.5 64.40 -350.6 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=3 aboard storm=0.00 waves=0.3 gust=0.00 duck=0.00 | sea_calm*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] helm_sloop_take_02: out 0.00 apart false type FIRST_PERSON wheel true zoom 0.00 orbit 0.0 away 0.0 pitch 0.0 seen 0.00
+[CLIENTTEST] helm_sloop_take_03: out 0.00 apart false type FIRST_PERSON wheel true zoom 0.00 orbit 0.0 away 0.0 pitch 0.0 seen 0.00
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 596.2 64.42 -347.7 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=3 aboard storm=0.00 waves=0.3 gust=0.00 duck=0.00 | sea_calm*=0.65/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] helm_sloop_take_04: out 0.00 apart false type FIRST_PERSON wheel true zoom 0.00 orbit 0.0 away 0.0 pitch 0.0 seen 0.00
+[CLIENTTEST] helm_sloop_take_05: out 0.00 apart false type FIRST_PERSON wheel true zoom 0.00 orbit 0.0 away 0.0 pitch 0.0 seen 0.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 592.9 64.44 -344.3 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=3 aboard storm=0.00 waves=0.3 gust=0.00 duck=0.00 | sea_calm*=0.63/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] helm_sloop_take_06: out 0.17 apart true type THIRD_PERSON_BACK wheel true zoom 0.00 orbit 0.0 away 28.1 pitch 11.7 seen 1.00
+[CLIENTTEST] helm_sloop_take_07: out 0.33 apart true type THIRD_PERSON_BACK wheel true zoom 0.00 orbit 0.0 away 28.1 pitch 11.7 seen 1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 587.4 64.43 -338.3 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.3 gust=0.00 duck=0.00 | sea_calm*=0.63/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] helm_sloop_take_08: out 0.50 apart true type THIRD_PERSON_BACK wheel true zoom 0.00 orbit 0.0 away 28.1 pitch 11.7 seen 1.00
+[CLIENTTEST] helm_sloop_take_09: out 0.67 apart true type THIRD_PERSON_BACK wheel true zoom 0.00 orbit 0.0 away 28.1 pitch 11.7 seen 1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 582.1 64.46 -332.4 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 aboard storm=0.00 waves=0.3 gust=0.00 duck=0.00 | sea_calm*=0.62/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] helm_sloop_take_10: out 0.83 apart true type THIRD_PERSON_BACK wheel true zoom 0.00 orbit 0.0 away 28.1 pitch 11.7 seen 1.00
+[CLIENTTEST] helm_sloop_take_11: out 1.00 apart true type THIRD_PERSON_BACK wheel true zoom 0.00 orbit 0.0 away 28.1 pitch 11.7 seen 1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 579.1 64.45 -329.0 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.3 gust=0.00 duck=0.00 | sea_calm*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] helm_sloop_take_12: out 1.00 apart true type THIRD_PERSON_BACK wheel true zoom 0.00 orbit 0.0 away 28.1 pitch 11.7 seen 1.00
+[CLIENTTEST] helm_sloop_take_13: out 1.00 apart true type THIRD_PERSON_BACK wheel true zoom 0.00 orbit 0.0 away 28.1 pitch 11.7 seen 1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 576.7 64.60 -326.4 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.3 gust=0.00 duck=0.00 | sea_calm*=0.67/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] helm_sloop_take_14: out 1.00 apart true type THIRD_PERSON_BACK wheel true zoom 0.00 orbit 0.0 away 28.1 pitch 11.7 seen 1.00
+[CLIENTTEST] chunks drawn after 40.0 s, C: 203/21240 D: 8
+[CLIENTTEST] film helm_sloop_take done
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 573.4 64.58 -322.7 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.3 gust=0.00 duck=0.00 | sea_calm*=0.64/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] shot helm_sloop_furled after 7.0 s, 0 frames a second, C: 192/20616 D: 8, at 573.3 77.2 -343.1, wet NONE, hold NaN
+[XTEST] ok   bird's-eye view, helm_sloop_furled: ship from -0.13 -0.76 to 0.13 0.12; out 1.00 apart true type THIRD_PERSON_BACK wheel true zoom 0.00 orbit 0.0 away 28.1 pitch 11.7 seen 1.00
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 570.6 64.56 -315.8 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.61/1.00 hull_wash*=0.13/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 567.7 64.53 -296.2 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.65/1.00 hull_wash*=0.39/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] shot helm_sloop_set after 4.6 s, 1 frames a second, C: 143/20016 D: 8, at 567.0 77.4 -311.9, wet NONE, hold NaN
+[XTEST] ok   bird's-eye view, helm_sloop_set: ship from -0.13 -0.74 to 0.13 0.11; out 1.00 apart true type THIRD_PERSON_BACK wheel true zoom 0.00 orbit 0.0 away 28.7 pitch 11.7 seen 1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 565.4 64.53 -276.0 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.60/1.00 hull_wash*=0.48/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] shot helm_sloop_speed after 4.2 s, 0 frames a second, C: 127/19656 D: 8, at 563.6 77.5 -282.3, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 563.1 64.49 -255.9 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.66/1.00 hull_wash*=0.50/1.00 wind_low*=0.12/1.00
+[XTEST] ok   bird's-eye view, helm_sloop_speed: ship from -0.12 -0.74 to 0.12 0.11; out 1.00 apart true type THIRD_PERSON_BACK wheel true zoom 0.00 orbit 0.0 away 29.0 pitch 11.7 seen 1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 562.1 64.57 -231.0 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.60/1.00 hull_wash*=0.51/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] shot helm_sloop_turn after 4.1 s, 0 frames a second, C: 120/18864 D: 8, at 570.3 77.6 -251.1, wet NONE, hold NaN
+[XTEST] ok   bird's-eye view, helm_sloop_turn: ship from -0.13 -0.74 to 0.14 0.11; out 1.00 apart true type THIRD_PERSON_BACK wheel true zoom 0.00 orbit 0.0 away 29.5 pitch 11.7 seen 1.00
+[11:53:56] [Render thread/WARN] [Sodium-VertexConsumerTracker/]: Class net.minecraft.client.renderer.SpriteCoordinateExpander does not support optimized vertex writing code paths, which may cause reduced rendering performance
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 541.5 64.50 -215.5 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.60/1.00 hull_wash*=0.46/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] shot helm_sloop_side after 9.0 s, 0 frames a second, C: 120/18648 D: 8, at 522.1 76.6 -190.9, wet NONE, hold NaN
+[XTEST] ok   bird's-eye view, helm_sloop_side: ship from -0.15 -0.75 to 0.26 0.10; out 1.00 apart true type THIRD_PERSON_BACK wheel true zoom 0.00 orbit 100.0 away 26.6 pitch 11.7 seen 1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 507.4 64.57 -210.1 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=6 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.61/1.00 hull_wash*=0.46/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] shot helm_sloop_front_low after 10.2 s, 0 frames a second, C: 69/18384 D: 8, at 542.6 72.2 -222.6, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 528.0 64.54 -201.1 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=5 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.62/1.00 hull_wash*=0.44/1.00 wind_low*=0.14/1.00
+[XTEST] ok   bird's-eye view, helm_sloop_front_low: ship from -0.21 -0.74 to 0.14 0.10; out 1.00 apart true type THIRD_PERSON_BACK wheel true zoom 0.00 orbit 180.0 away 27.1 pitch 1.0 seen 1.00
+[CLIENTTEST] shot helm_sloop_down after 5.6 s, 0 frames a second, C: 107/19464 D: 8, at 516.9 83.4 -208.4, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 511.4 64.48 -212.3 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=11 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.60/1.00 hull_wash*=0.44/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 496.4 64.51 -194.8 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.61/1.00 hull_wash*=0.44/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] shot helm_sloop_nearer after 4.4 s, 1 frames a second, C: 119/21000 D: 8, at 492.2 71.1 -194.1, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 508.0 64.47 -181.0 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=5 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.61/1.00 hull_wash*=0.44/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 512.9 64.49 -199.2 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=5 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.61/1.00 hull_wash*=0.44/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] shot helm_sloop_close after 7.4 s, 0 frames a second, C: 107/20424 D: 8, at 514.7 67.7 -197.3, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 489.9 64.49 -195.6 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=3 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.61/1.00 hull_wash*=0.44/1.00 wind_low*=0.11/1.00
+[XTEST] ok   own eyes, helm_sloop_scrolled_in: out 0.00 apart false type FIRST_PERSON wheel true zoom -1.00 orbit 360.0 away 8.7 pitch 15.3 seen 1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 496.9 64.52 -170.9 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=3 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.61/1.00 hull_wash*=0.44/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 505.8 64.47 -185.2 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=5 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.61/1.00 hull_wash*=0.44/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 475.9 64.56 -171.7 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.2 gust=0.00 duck=0.00 | sea_calm*=0.60/1.00 hull_wash*=0.44/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] shot helm_sloop_far after 6.8 s, 0 frames a second, C: 113/20376 D: 8, at 445.5 96.9 -222.6, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 492.5 64.48 -162.3 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 aboard storm=0.00 waves=0.1 gust=0.00 duck=0.00 | sea_calm*=0.60/1.00 hull_wash*=0.44/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 491.4 64.53 -179.9 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 aboard storm=0.00 waves=0.1 gust=0.00 duck=0.00 | sea_calm*=0.60/1.00 hull_wash*=0.44/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 473.7 64.51 -179.8 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=4 aboard storm=0.00 waves=0.1 gust=0.00 duck=0.00 | sea_calm*=0.60/1.00 hull_wash*=0.44/1.00 wind_low*=0.11/1.00
+[XTEST] ok   own eyes, helm_sloop_f5: out 0.00 apart false type FIRST_PERSON wheel true zoom -0.00 orbit 360.0 away 30.0 pitch 16.0 seen 1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 465.8 64.48 -161.1 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=3 aboard storm=0.00 waves=0.1 gust=0.00 duck=0.00 | sea_calm*=0.60/1.00 hull_wash*=0.44/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] shot helm_sloop_own_eyes after 5.4 s, 0 frames a second, C: 178/20184 D: 8, at 465.9 66.1 -160.8, wet NONE, hold NaN
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 485.8 64.47 -156.7 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=5 aboard storm=0.00 waves=0.1 gust=0.00 duck=0.00 | sea_calm*=0.60/1.00 hull_wash*=0.44/1.00 wind_low*=0.13/1.00
+[XTEST] FAIL bird's-eye view, helm_sloop_f5_again: not up; out 0.58 apart true type THIRD_PERSON_BACK wheel true zoom -0.00 orbit 360.0 away 29.7 pitch 16.0 seen 1.00
+[CLIENTTEST] no hole check with a shader pack; look at the pictures
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 470.3 65.31 -172.6 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 aboard storm=0.50 waves=5.2 gust=0.00 duck=0.00 | sea_calm*=0.47/1.00 sea_rough*=0.18/1.00 hull_wash*=0.42/1.00 rain_light*=0.02/1.00 rain_deck*=0.02/1.00 wind_low*=0.16/1.00 wind_howl*=0.00/1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 454.4 61.35 -139.9 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 aboard storm=0.81 waves=7.3 gust=0.10 duck=0.46 | sea_storm*=0.35/1.00 hull_wash*=0.17/1.00 rain_heavy*=0.36/1.00 rain_deck*=0.36/1.00 wind_low*=0.30/1.00 wind_howl*=0.23/1.00
+[CLIENTTEST] shot helm_sloop_storm_0 after 6.6 s, 0 frames a second, C: 140/19560 D: 8, at 438.2 79.8 -140.1, wet NONE, hold NaN
+[XTEST] ok   bird's-eye view, helm_sloop_storm_0: ship from -0.14 -0.74 to 0.13 0.11; out 1.00 apart true type THIRD_PERSON_BACK wheel true zoom -0.00 orbit 360.0 away 29.9 pitch 16.0 seen 1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 471.7 67.51 -130.5 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 aboard storm=0.75 waves=6.8 gust=0.62 duck=0.53 | sea_storm*=0.41/1.00 hull_wash*=0.21/1.00 rain_light*=0.01/1.00 rain_heavy*=0.43/1.00 rain_deck*=0.41/1.00 wind_low*=0.38/1.00 wind_howl*=0.29/1.00
+[CLIENTTEST] shot helm_sloop_storm_1 after 6.6 s, 0 frames a second, C: 168/19536 D: 8, at 467.1 80.3 -112.6, wet NONE, hold NaN
+[XTEST] ok   bird's-eye view, helm_sloop_storm_1: ship from -0.16 -0.81 to 0.13 0.05; out 1.00 apart true type THIRD_PERSON_BACK wheel true zoom -0.00 orbit 360.0 away 30.6 pitch 16.0 seen 1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 460.6 65.77 -148.9 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 aboard storm=0.69 waves=6.3 gust=0.07 duck=0.72 | sea_rough=0.01/1.00 sea_storm*=0.29/1.00 hull_wash*=0.17/1.00 rain_light*=0.06/1.00 rain_heavy*=0.33/1.00 rain_deck*=0.32/1.00 wind_low*=0.24/1.00 wind_howl*=0.14/1.00
+[CLIENTTEST] shot helm_sloop_storm_2 after 6.7 s, 0 frames a second, C: 105/20232 D: 8, at 473.8 79.8 -143.7, wet NONE, hold NaN
+[XTEST] ok   bird's-eye view, helm_sloop_storm_2: ship from -0.13 -0.79 to 0.13 0.06; out 1.00 apart true type THIRD_PERSON_BACK wheel true zoom -0.00 orbit 360.0 away 30.4 pitch 16.0 seen 1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 430.0 64.96 -143.7 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=9 aboard storm=0.69 waves=6.2 gust=0.00 duck=0.53 | sea_rough*=0.02/1.00 sea_storm*=0.32/1.00 hull_wash*=0.18/1.00 rain_light*=0.09/1.00 rain_heavy*=0.36/1.00 rain_deck*=0.35/1.00 wind_low*=0.22/1.00 wind_howl*=0.13/1.00
+[CLIENTTEST] shot helm_sloop_storm_3 after 6.9 s, 0 frames a second, C: 53/19272 D: 8, at 434.0 80.0 -152.3, wet NONE, hold NaN
+[XTEST] ok   bird's-eye view, helm_sloop_storm_3: ship from -0.14 -0.73 to 0.13 0.11; out 1.00 apart true type THIRD_PERSON_BACK wheel true zoom -0.00 orbit 360.0 away 30.0 pitch 16.0 seen 1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 409.7 64.56 -115.4 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 aboard storm=0.02 waves=0.3 gust=0.00 duck=0.53 | sea_calm*=0.40/1.00 sea_rough*=0.14/1.00 sea_storm*=0.09/1.00 hull_wash*=0.31/1.00 rain_light*=0.16/1.00 rain_heavy*=0.08/1.00 rain_deck*=0.19/1.00 wind_low*=0.15/1.00 wind_howl*=0.05/1.00
+[CLIENTTEST] helm_sloop_leave_00: out 0.89 apart true type THIRD_PERSON_BACK wheel false zoom -0.00 orbit 360.0 away 29.9 pitch 16.0 seen 1.00
+[CLIENTTEST] helm_sloop_leave_01: out 0.67 apart true type THIRD_PERSON_BACK wheel false zoom -0.00 orbit 360.0 away 29.6 pitch 16.0 seen 1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 412.9 64.51 -104.2 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 aboard storm=0.00 waves=0.1 gust=0.00 duck=0.16 | sea_calm*=0.54/1.00 hull_wash*=0.17/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] helm_sloop_leave_02: out 0.44 apart true type THIRD_PERSON_BACK wheel false zoom -0.00 orbit 360.0 away 29.1 pitch 16.0 seen 1.00
+[XTEST] FAIL own eyes, helm_sloop_left: out 0.44 apart true type THIRD_PERSON_BACK wheel false zoom -0.00 orbit 360.0 away 29.1 pitch 16.0 seen 1.00
+[CLIENTTEST] helm_sloop_leave_03: out 0.22 apart true type THIRD_PERSON_BACK wheel false zoom -0.00 orbit 360.0 away 29.0 pitch 16.0 seen 1.00
+[CLIENTTEST] fps 0 aboard true local 0.50 3.00 -5.50 world 414.0 64.53 -99.4 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=5 aboard storm=0.00 waves=0.1 gust=0.00 duck=0.04 | sea_calm*=0.58/1.00 hull_wash*=0.04/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] shot helm_sloop_left after 6.9 s, 0 frames a second, C: 140/19512 D: 8, at 413.7 66.4 -99.4, wet NONE, hold NaN
+[11:57:24] [Netty Epoll Client IO #1/INFO] [de.ry.sa.Sable/]: Client UDP channel inactive
+[11:57:24] [Netty Epoll Client IO #1/INFO] [de.ry.sa.Sable/]: Closed UDP channel!
+[CLIENTTEST] helm_sloop_leave_04: out 0.00 apart false type FIRST_PERSON wheel false zoom -0.00 orbit 360.0 away 28.9 pitch 16.0 seen 1.00
+[11:57:25] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[11:57:26] [Render thread/WARN] [minecraft/ClientCommonPacketListenerImpl]: Client disconnected with reason: Server closed
