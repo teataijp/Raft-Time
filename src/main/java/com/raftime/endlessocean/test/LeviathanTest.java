@@ -50,6 +50,12 @@ public final class LeviathanTest {
         if (s[3] != null) { until = (BooleanSupplier) s[3]; left = (int) s[0]; wait = 0; return; }
         try { ((Runnable) s[2]).run(); } catch (Throwable x) { x.printStackTrace(); check((String) s[1], false, x.toString()); } wait = (int) s[0]; System.out.println("[XTEST] -- " + s[1]);
     }
+    private static int left2;
+    /** Who takes it out of the world, and how. */
+    @SubscribeEvent public static void leaves(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) {
+        if (e.getLevel() != l || !e.getEntity().getTags().contains(Encounter.TAG) || left2++ > 14) return; StringBuilder o = new StringBuilder(); for (StackTraceElement x : new Throwable().getStackTrace()) { String c = x.getClassName(); if (o.length() < 1500 && !c.startsWith("net.neoforged.bus")) o.append(c.substring(c.lastIndexOf('.') + 1)).append('.').append(x.getMethodName()).append(':').append(x.getLineNumber()).append(" < "); }
+        say("the guardian leaves the world, " + e.getEntity().getRemovalReason() + " at " + f(e.getEntity().position()) + ": " + o);
+    }
     private static SeaData data() { return SeaData.get(srv); }
     private static Mob boss() { return data().bossId != null && l.getEntity(data().bossId) instanceof Mob m ? m : null; }
     private static double out(Vec3 p) { return Math.hypot(p.x - mid.getX(), p.z - mid.getZ()); }
