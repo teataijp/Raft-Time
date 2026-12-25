@@ -46,6 +46,8 @@ public final class Vessel {
     boolean stirred; long steppedAt = -1, struckAt = -100; 
     /** Sable's own flat-water push of this tick, straight and turning, and how the body moved right after the last step. */
     double bx, by, bz, bwx, bwy, bwz; final org.joml.Vector3d after = new org.joml.Vector3d(), afterSpin = new org.joml.Vector3d();
+    /** Pushes from outside since the last step. */
+    final org.joml.Vector3d pushed = new org.joml.Vector3d(), spun = new org.joml.Vector3d();
     public final List<BlockPos> sails = new ArrayList<>(), rudders = new ArrayList<>(), winches = new ArrayList<>(), weapons = new ArrayList<>(), nets = new ArrayList<>(), chests = new ArrayList<>();
     boolean partsDirty = true; final LongOpenHashSet removed = new LongOpenHashSet(); boolean hullChanged = true;
     /** Living players aboard, refreshed every tick. */

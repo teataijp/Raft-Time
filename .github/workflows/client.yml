@@ -31,6 +31,7 @@ jobs:
         shell: bash
         run: |
           set +e; mkdir -p run/client/mods; echo eula=true > run/eula.txt; V="${{ matrix.run.versions }}"
+          [ -n "${{ matrix.run.echo }}" ] && python3 ci/fetch_echo.py echo-warrior.jar
           [ -n "${{ matrix.run.mods }}" ] && python3 ci/fetch_pack.py run/client/mods "${{ matrix.run.mods }}"
           printf 'online-mode=false\nlevel-type=minecraft\\:normal\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=18\nsimulation-distance=8\nspawn-protection=0\nallow-flight=false\n' > run/server.properties
           printf 'renderDistance:10\nsimulationDistance:8\nmaxFps:30\ngraphicsMode:1\nao:true\nparticles:0\nenableVsync:false\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nguiScale:2\nmipmapLevels:4\nsoundCategory_master:1.0\nsoundCategory_music:0.0\n' > run/client/options.txt

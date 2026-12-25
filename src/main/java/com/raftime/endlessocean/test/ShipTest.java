@@ -133,6 +133,7 @@ public final class ShipTest {
         });
 
         // ---- several ships at once, against the speed table
+        step(6, "stroke lasts", () -> check("the stroke still drives the raft six ticks later and has not hurt her", raft.speed() > .4 && raft.motion.wy < -.05 && raft.damage.isEmpty(), "speed through the water " + f(raft.speed()) + ", spin " + f(raft.motion.wy) + ", " + raft.damage.size() + " damaged"));
         step(1, "pack up", () -> {
             ServerPlayer p = HELM.remove(raft); IDLE.add(p); p.getInventory().clearContent(); ServerSubLevel s = sub(raft); boolean ok = Shipyard.packUp(l, raft, p);
             check("a bare raft packs up into its core and is gone at once", ok && p.getInventory().countItem(Reg.RAFT_CORE.get().asItem()) == 1 && Fleet.of(l).get(raft.id) == null && s.isRemoved() && Ships.byId(l, raft.id) == null && l.getBlockState(raft.core).isAir(), "packed " + ok); p.getInventory().clearContent();
@@ -174,7 +175,8 @@ public final class ShipTest {
             check("not ready before its reload time", !Crew.fire(l, g, mob, Crew.aimAt(l, other)), ""); check("strangers are not at war", !Diplomacy.hostile(l, small, other), ""); check("deck has room", Crew.deck(l, small, small.at, 20).size() > 3, Crew.deck(l, small, small.at, 20).size() + "");
         });
         step(105, "fire", () -> { BlockPos g = on(small, 1, 1, 0); Vec3 t = Crew.aimAt(l, other); n1 = small.motion.vx; n2 = blocks(other); boolean ok = Crew.covers(l, g, t) && Crew.fire(l, g, mob, t); check("crew fires at a ship", ok, "range " + f(t.distanceTo(Crew.world(l, g)))); check("the gun kicks the light ship back", small.motion.vx < n1 - .3, f(n1) + " to " + f(small.motion.vx)); });
-        step(40, "hit", () -> {
+        step(5, "recoil lasts", () -> check("she still runs back five ticks later, unhurt by it", small.motion.vx < n1 - .25 && small.damage.isEmpty(), f(n1) + " to " + f(small.motion.vx) + ", " + small.damage.size() + " damaged"));
+        step(35, "hit", () -> {
             check("the shot harms a ship nobody is aboard, as only players' may", !other.damage.isEmpty() || blocks(other) < n2, other.damage.size() + " damaged, " + blocks(other) + " of " + (int) n2 + " blocks left"); check("which starts a war", Diplomacy.hostile(l, small, other) && Crew.enemies(l, small, 80).contains(other), "");
             BlockPos p = on(other, 0, 0, 1), w = on(small, 0, 0, 1); n1 = other.worn(p); ShipDurability.damage(l, p, 5, ShipDurability.Cause.WEATHER); ShipDurability.damage(l, p, 5, ShipDurability.Cause.CREATURE); check("weather and creatures leave a ship without people alone", other.worn(p) == n1, "");
             UUID mine = other.owner; ServerPlayer guest = IDLE.stream().filter(q -> q.getUUID().equals(mine)).findFirst().orElseThrow(); other.crew.add(guest); boolean own = ShipDurability.mayHarm(other, ShipDurability.Cause.CREATURE); UUID real = other.owner; other.owner = HELM.get(small).getUUID(); check("a stranger aboard does not lay a ship open, one of her own does", own && !ShipDurability.mayHarm(other, ShipDurability.Cause.CREATURE), "");

@@ -70,7 +70,7 @@ public final class Shipyard {
         double deep = Math.min(6, s.getMassTracker().getMass() / Math.max(1, cover) / Ocean.density(l));
         place(l, s, new Vec3(at.x, surface - deep + s.logicalPose().rotationPoint().y - p.minY, at.z)); v.at = new Vec3(at.x, surface, at.z); still(v);
     }
-    static void still(Vessel v) { Motion m = v.motion; m.vx = m.vy = m.vz = m.wx = m.wy = m.wz = 0; m.forget(); v.stirred = false; }
+    static void still(Vessel v) { Motion m = v.motion; m.vx = m.vy = m.vz = m.wx = m.wy = m.wz = 0; m.forget(); v.pushed.zero(); v.spun.zero(); v.stirred = false; }
 
     /** Moves a structure so its centre of mass sits at a world position, keeping its orientation. */
     public static void place(ServerLevel l, ServerSubLevel s, Vec3 at) {

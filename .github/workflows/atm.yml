@@ -5,7 +5,8 @@ permissions: { contents: write }
 jobs:
   atm:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 70
+    strategy: { fail-fast: false, matrix: { shard: ['1', '2', '3', '4'] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,7 +18,7 @@ jobs:
       - name: Tests named in ci/tests.txt, one server each
         shell: bash
         run: |
-          mkdir -p run; cp build/libs/endlessocean-atm10a-*.jar /tmp/o/ || true
+          python3 ci/shard.py ${{ matrix.shard }} > /tmp/tests.txt; mkdir -p run; [ "${{ matrix.shard }}" = 1 ] && cp build/libs/endlessocean-atm10a-*.jar /tmp/o/ || true; grep -q "^[^#].*t.echo" /tmp/tests.txt && python3 ci/fetch_echo.py echo-warrior.jar | tee /tmp/o/echo.log || true
           while read -r name level secs args; do [ -z "$name" ] && continue; case "$name" in \#*) continue;; esac
             case "$name" in +*) name=${name#+};; *) rm -rf run/world;; esac; echo eula=true > run/eula.txt
             printf 'online-mode=false\nlevel-type=%s\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nspawn-protection=0\n' "$(echo $level | sed 's/:/\\:/')" > run/server.properties
@@ -26,9 +27,18 @@ jobs:
             kill $J 2>/dev/null; pkill -9 -f DevLaunch || true; sleep 2
             [ -d run/dump ] && { mkdir -p /tmp/o/dump; cp -r run/dump/. /tmp/o/dump/; }
             grep -aE 'TEST\] (FAIL|DONE)' /tmp/o/$name.log | sed "s/^/$name: /"
-          done < ci/tests.txt
+          done < /tmp/tests.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "part-${{ matrix.shard }}", path: /tmp/o, retention-days: 3 }
+  publish:
+    needs: atm
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'part-*', path: /tmp/o, merge-multiple: true }
       - name: Publish
-        if: always()
         shell: bash
         run: |
           cd /tmp/o; for f in *.log; do tail -c 6000000 $f > t; mv t $f; done; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-${GITHUB_REF_NAME}"
