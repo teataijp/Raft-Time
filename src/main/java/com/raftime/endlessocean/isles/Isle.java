@@ -75,7 +75,7 @@ public final class Isle {
     public List<Place> placesNow() { Baked b = baked; return b == null ? null : places(b); }
 
     double reach() { return type.design != null ? radius * 1.42 : radius * 1.35; }
-    double far(double wx, double wz) { double dx = wx - x, dz = wz - z; return Math.sqrt(dx * dx + dz * dz) / radius; }
+    public double far(double wx, double wz) { double dx = wx - x, dz = wz - z; return Math.sqrt(dx * dx + dz * dz) / radius; }
 
     /** Height above the sea, meeting the given seabed at the island's edge. */
     double height(double wx, double wz, double bed) {

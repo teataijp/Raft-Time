@@ -96,6 +96,7 @@ public final class CrescentBay implements Blueprint {
         // rewards: under the great tree, at the end of the mine, in the tide cave
         double[] lt = I.w((lu + 4) * sg, lw - 3); int lk = I.cell(lt[0], lt[1]); Small.chest(I, lk, "main"); int my = Small.inside(I, C[4][0], C[4][1], C[4][2], "side"); I.put(C[4][0] + 1, my, C[4][2] + 1, TORCH, false); int gy = Small.inside(I, gx1, 2, gz1, "secret"); I.secret(gx1, gy, gz1); I.label(gx1, gz1, "Secret: tide cave", gy);
         I.mustWalk("mine to its end", bc[0], bc[1], C[4][0], my, C[4][2], 3); I.mustWalk("tide cave", bc[0], bc[1], gx1, gy, gz1, 3); I.protect(mx - 13, -8, mz - 13, mx + 13, y0 + 8, mz + 13);
+        I.bare((x, z, c) -> db[c] < 3 && dO[c] > -10 && fbm(x / 10, z / 10, sd + 77, 2) < .5 || dO[c] <= 0 && dO[c] > -14 && fbm(x / 12, z / 12, sd + 78, 2) < .1); // the bay is sand, with a weed bed or two
         I.spawn(bc[0], bc[1]); I.landing(bc[0], bc[1], 9); if (room != null) I.site(room[0], room[1], (int) room[2]); I.mustWalk("beach to lookout", bc[0], bc[1], lo[0], lo[1], 6); I.mustWalk("beach to mine", bc[0], bc[1], mx, y0, mz, 4); I.mustSail("open sea to the beach", ra[0], ra[1], 8);
         I.yaw = I.ang + sg * -r.uniform(4, 12); I.pitch = 31; I.light = p.light; I.zoom = 1.2; I.atY = 8; return I;
     }

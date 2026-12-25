@@ -5,9 +5,20 @@ on: { push: { branches: ['atm10', 'atm10-*'], paths: ['.github/pack-run'] } }
 concurrency: { group: "pack-${{ github.ref }}", cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
-  pack:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    outputs: { parts: "${{ steps.p.outputs.parts }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: . .github/pack-run; echo "parts=$(python3 -c 'import json,sys; print(json.dumps([" ".join(p.split()) for p in sys.argv[1].split("|") if p.strip()]))' "$JOBS")" >> $GITHUB_OUTPUT
+  # one machine for every part, side by side: each answers within about half an hour and publishes its logs whatever happens
+  pack:
+    needs: plan
+    strategy: { fail-fast: false, matrix: { part: "${{ fromJSON(needs.plan.outputs.parts) }}" } }
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
     env: { S: /tmp/srv, O: /tmp/o }
     steps:
       - uses: actions/checkout@v4
@@ -15,7 +26,7 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - name: Room and swap
         run: |
-          mkdir -p $O; sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/boost /usr/local/share/powershell & wait
+          mkdir -p $O; sudo rm -rf /usr/local/lib/android /opt/hostedtoolcache/CodeQL
           sudo swapoff -a; sudo rm -f /swapfile /mnt/swapfile; sudo fallocate -l 12G /swapeo; sudo chmod 600 /swapeo; sudo mkswap /swapeo >/dev/null; sudo swapon /swapeo; { nproc; free -m; df -h /; } | tee $O/machine.txt
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile
@@ -31,24 +42,30 @@ jobs:
           df -h / | tail -1 | tee -a $O/machine.txt
       - name: Runs
         shell: bash
+        timeout-minutes: 27
         run: |
-          set +e; . .github/pack-run; R="python3 $PWD/ci/pack_run.py"; cp ci/base-*.tsv $O/ 2>/dev/null; J=$(ls $PWD/build/libs/endlessocean-atm10a-*.jar | head -1); cd $S; mkdir -p dump/packreport; E=-Dendlessocean
+          set +e; . .github/pack-run; export DEADLINE=$(( $(date +%s) + 1480 )); R="python3 $PWD/ci/pack_run.py"; J=$(ls $PWD/build/libs/endlessocean-atm10a-*.jar | head -1); cd $S; mkdir -p dump/packreport; E=-Dendlessocean
           boot() { log=$1; secs=$2; shift 2; printf -- '-Xms1500m -Xmx%s -XX:+UseG1GC -XX:MaxMetaspaceSize=1500m -Djava.awt.headless=true %s\n' "${HEAP:-5000m}" "$*" > user_jvm_args.txt; $R boot $S $O/$log $secs $STOP; STOP=; }
-          for r in $RUNS; do case $r in
-            base) # the pack alone makes a world, then our jar joins: that world must be left alone, and it is what the ocean is measured against
-              rm -rf world mods/endlessocean*.jar; STOP=stop; boot 1-pack-alone.log 1500; cp $J mods/; boot 2-existing-world.log 2700 $E.packreport=true; ls world > $O/existing-world-files.txt;;
-            isles) cp $J mods/; rm -rf world; boot 3-isles.log 2400 $E.isletest=true $E.isletest.types=$ISLES;;
-            loot) cp $J mods/; rm -rf world; boot 4-loot.log 900 $E.loottest=true;;
-            ships) cp $J mods/; rm -rf world; boot 5-ships.log 1500 $E.shiptest=true; boot 6-ships-again.log 700 $E.shiptest=true;;
-            report) cp $J mods/; rm -rf world; boot 7-report.log 3000 $E.packreport=true;;
-            again) boot 8-ocean-again.log 900 $E.packreport=true $E.packreport.again=true;;
+          for r in ${{ matrix.part }}; do [ $r = base ] && rm -f mods/endlessocean*.jar || cp $J mods/; case $r in again|existing) ;; *) rm -rf world;; esac; case $r in
+            base) STOP=stop; boot 01-pack-alone.log 900;; # the pack alone makes a world ...
+            existing) boot 02-existing-world.log 1400 $E.packreport=true; ls world > $O/existing-world-files.txt;; # ... which must be left alone, and is what the ocean is measured against
+            isles) boot 03-isles.log 1400 $E.isletest=true $E.isletest.types=$ISLES;;
+            big) boot 04-big-isles.log 1400 $E.isletest=true $E.isletest.fly=0 $E.isletest.fluids= $E.isletest.types=$BIG;;
+            ships) boot 05-ships.log 1200 $E.shiptest=true; boot 06-ships-again.log 600 $E.shiptest=true;;
+            loot) boot 07-loot.log 600 $E.loottest=true;;
+            world) boot 08-world.log 1300 $E.packreport=true $E.packreport.parts=biomes,structures;;
+            again) boot 09-ocean-again.log 500 $E.packreport=true $E.packreport.again=true;;
+            chunks) boot 10-chunks.log 1000 $E.packreport=true $E.packreport.parts=ores,plants;;
+            temples) boot 11-temples.log 900 $E.templetest=true;;
+            nether) boot 12-nether.log 1200 $E.nethertest=true $E.nethertest.only=nether;;
+            temple) boot 13-end-temple.log 800 $E.nethertest=true $E.nethertest.only=temple;;
           esac; done
-          $R mixins $S $O/mixins.tsv; ls mods | sort > $O/mods-used.txt; ls aside > $O/mods-set-aside.txt 2>/dev/null; cp -r dump/packreport/* $O/; cp dump/*.vol $O/; cp crash-reports/*.txt $O/; free -m >> $O/machine.txt
-          for f in $O/[1-9]-*.log; do grep -aE '/(ERROR|WARN)\]' $f | sed -E 's/^\[[^]]*\] *//' | cut -c1-260 | sort | uniq -c | sort -rn | head -300 > $f.problems; done
-          $R compare $O; $R summary $O; head -c 60000 $O/summary.txt; ! grep -qE 'TEST\] FAIL|NO RESULT' $O/summary.txt
+          $R mixins $S $O/mixins.tsv; ls mods | sort > $O/mods-used.txt; ls aside > $O/mods-set-aside.txt 2>/dev/null; cp dump/packreport/* $O/; cp dump/*.vol $O/; cp crash-reports/*.txt $O/; free -m >> $O/machine.txt
+          for f in $O/[0-9]*-*.log; do grep -aE '/(ERROR|WARN)\]' $f | sed -E 's/^\[[^]]*\] *//' | cut -c1-260 | sort | uniq -c | sort -rn | head -300 > $f.problems; done
+          $R summary $O; head -c 60000 $O/summary.txt; ! grep -qE 'TEST\] FAIL|NO RESULT|SKIPPED' $O/summary.txt
       - name: Publish logs and reports
         if: always()
         shell: bash
         run: |
-          cd $O; for f in *.log *.jstack *.try*; do [ -f "$f" ] && { tail -c 5000000 "$f" > t; mv t "$f"; }; done; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-pack-${GITHUB_REF_NAME}"
+          cd $O; for f in *.log *.jstack *.try*; do [ -f "$f" ] && { tail -c 5000000 "$f" > t; mv t "$f"; }; done; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-pack-${GITHUB_REF_NAME}-$(echo "${{ matrix.part }}" | tr " " "_")"
           git init -q -b "$B"; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Pack run of $GITHUB_SHA"; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} "$B"

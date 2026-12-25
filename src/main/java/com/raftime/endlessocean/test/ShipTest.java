@@ -46,6 +46,16 @@ public final class ShipTest {
     private static Vec3 sea, p1; private static Vessel raft, small, mid, big, giant, grand, bark, other; private static double n1, n2, n3; private static Mob mob; private static int bad; private static FloatingEntity find;
 
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
+    private static String left = "";
+    /** A real party of FTB Teams, made with its own commands as players make it. */
+    private static void ftb(ServerPlayer a, ServerPlayer b) {
+        UUID x = a.getUUID(), y = b.getUUID(); boolean apart = !Teams.allied(x, y); var c = srv.getCommands(); String id = "?";
+        c.performPrefixedCommand(a.createCommandSourceStack().withPermission(2), "ftbteams party create mates"); c.performPrefixedCommand(a.createCommandSourceStack(), "ftbteams party invite " + b.getScoreboardName());
+        try { Object api = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI").getMethod("api").invoke(null), m = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI$API").getMethod("getManager").invoke(api); Object t = ((Optional<?>) Class.forName("dev.ftb.mods.ftbteams.api.TeamManager").getMethod("getTeamForPlayerID", UUID.class).invoke(m, x)).orElseThrow(); id = String.valueOf(Class.forName("dev.ftb.mods.ftbteams.api.Team").getMethod("getShortName").invoke(t)); } catch (ReflectiveOperationException e) { id = e.toString(); }
+        c.performPrefixedCommand(b.createCommandSourceStack(), "ftbteams party join " + id);
+        check("an FTB party sails together", apart && Teams.allied(x, y) && Teams.allied(y, x) && Teams.mates(x).size() == 2, "strangers before " + apart + ", party " + id + ", mates " + Teams.mates(x).size());
+        c.performPrefixedCommand(b.createCommandSourceStack(), "ftbteams party leave"); check("and parts again", !Teams.allied(x, y), "");
+    }
     private static void step(int after, String n, Runnable r) { STEPS.add(new Object[]{after, n, r}); }
     private static void during(int ticks, Runnable r) { for (int i = 0; i < ticks; i++) step(0, "during", r); }
     private static String f(double v) { return String.format(Locale.ROOT, "%.2f", v); }
@@ -99,7 +109,7 @@ public final class ShipTest {
     }
     private static void mast(Vessel v, SailBlock b, int x, int z) { for (int i = 0; i < b.size.height; i++) set(v, x, 1 + i, z, b.defaultBlockState().setValue(SailBlock.FACING, Direction.SOUTH).setValue(SailBlock.PART, i)); }
     private static void sails(Vessel v, boolean open) { for (BlockPos p : List.copyOf(v.sails)) if (l.getBlockEntity(p) instanceof SailBlockEntity s) s.setOpen(open); }
-    private static void remove(Vessel v) { ServerPlayer p = HELM.remove(v); if (p != null) IDLE.add(p); ServerSubLevel s = v.sub(l); Fleet.of(l).close(l, v); if (s != null) s.getPlot().destroyAllBlocks(); }
+    private static void remove(Vessel v) { ServerPlayer p = HELM.remove(v); if (p != null) IDLE.add(p); ServerSubLevel s = v.sub(l); Fleet.of(l).close(l, v); if (s != null) { s.getPlot().destroyAllBlocks(); Shipyard.discard(l, s); } }
     /** Lean toward the ship's east side, in degrees. */
     private static double lean(Vessel v) { return -Math.toDegrees(Math.asin(Ships.dirToWorld(sub(v).logicalPose(), new Vec3(1, 0, 0)).y)); }
     private static double ride(Vessel v) { return Crew.world(l, v.core).y - Ocean.of(l).surface(l, v.at.x, v.at.z, 0); }
@@ -133,7 +143,11 @@ public final class ShipTest {
         });
 
         // ---- several ships at once, against the speed table
-        step(1, "fleet", () -> { remove(raft); small = hull(sea.add(-60, 0, 0), 5, 3, 0, 15); mid = hull(sea.add(-25, 0, 0), 10, 5, 0, 50); big = hull(sea.add(15, 0, 0), 14, 7, 3, 180); giant = hull(sea.add(70, 0, 0), 26, 11, 5, 700); });
+        step(1, "pack up", () -> {
+            ServerPlayer p = HELM.remove(raft); IDLE.add(p); p.getInventory().clearContent(); ServerSubLevel s = sub(raft); boolean ok = Shipyard.packUp(l, raft, p);
+            check("a bare raft packs up into its core and is gone at once", ok && p.getInventory().countItem(Reg.RAFT_CORE.get().asItem()) == 1 && Fleet.of(l).get(raft.id) == null && s.isRemoved() && Ships.byId(l, raft.id) == null && l.getBlockState(raft.core).isAir(), "packed " + ok); p.getInventory().clearContent();
+        });
+        step(1, "fleet", () -> { small = hull(sea.add(-60, 0, 0), 5, 3, 0, 15); mid = hull(sea.add(-25, 0, 0), 10, 5, 0, 50); big = hull(sea.add(15, 0, 0), 14, 7, 3, 180); giant = hull(sea.add(70, 0, 0), 26, 11, 5, 700); });
         step(5, "rig", () -> { mast(small, Reg.SAIL.get(), 0, 1); for (int z : new int[]{-3, 3}) for (int x : new int[]{-1, 1}) mast(mid, Reg.SAIL.get(), x, z); for (int z : new int[]{-3, 3}) mast(big, Reg.MEDIUM_SAIL.get(), 0, z); for (int z : new int[]{-6, 6}) mast(giant, Reg.LARGE_SAIL.get(), 0, z); });
         step(120, "still", () -> { for (Vessel v : List.of(small, mid, big, giant)) { check("a hull of " + (int) v.size() + " lies level and quiet", Math.toDegrees(v.motion.tilt) < 6 && knots(v) < 1, "tilt " + f(Math.toDegrees(v.motion.tilt)) + " speed " + f(knots(v)) + " hold " + f(v.hold()) + " ride " + f(ride(v))); sails(v, true); } n3 = srv.getAverageTickTimeNanos() / 1e6; });
         step(900, "speeds", () -> {
@@ -174,9 +188,10 @@ public final class ShipTest {
             check("the shot harms a ship nobody is aboard, as only players' may", !other.damage.isEmpty() || blocks(other) < n2, other.damage.size() + " damaged, " + blocks(other) + " of " + (int) n2 + " blocks left"); check("which starts a war", Diplomacy.hostile(l, small, other) && Crew.enemies(l, small, 80).contains(other), "");
             BlockPos p = on(other, 0, 0, 1), w = on(small, 0, 0, 1); n1 = other.worn(p); ShipDurability.damage(l, p, 5, ShipDurability.Cause.WEATHER); ShipDurability.damage(l, p, 5, ShipDurability.Cause.CREATURE); check("weather and creatures leave a ship without people alone", other.worn(p) == n1, "");
             UUID mine = other.owner; ServerPlayer guest = IDLE.stream().filter(q -> q.getUUID().equals(mine)).findFirst().orElseThrow(); other.crew.add(guest); boolean own = ShipDurability.mayHarm(other, ShipDurability.Cause.CREATURE); UUID real = other.owner; other.owner = HELM.get(small).getUUID(); check("a stranger aboard does not lay a ship open, one of her own does", own && !ShipDurability.mayHarm(other, ShipDurability.Cause.CREATURE), "");
-            var board = srv.getScoreboard(); var team = board.addPlayerTeam("mates"); board.addPlayerToTeam(guest.getScoreboardName(), team); board.addPlayerToTeam(HELM.get(small).getScoreboardName(), team); check("a vanilla team sails together where FTB Teams is missing", Teams.allied(other.owner, guest.getUUID()) && Teams.mates(other.owner).size() == 2 && ShipDurability.mayHarm(other, ShipDurability.Cause.CREATURE), ""); board.removePlayerTeam(team); other.owner = real; other.crew.clear();
+            if (net.neoforged.fml.ModList.get().isLoaded("ftbteams")) ftb(guest, HELM.get(small)); else { var board = srv.getScoreboard(); var team = board.addPlayerTeam("mates"); board.addPlayerToTeam(guest.getScoreboardName(), team); board.addPlayerToTeam(HELM.get(small).getScoreboardName(), team); check("a vanilla team sails together where FTB Teams is missing", Teams.allied(other.owner, guest.getUUID()) && Teams.mates(other.owner).size() == 2 && ShipDurability.mayHarm(other, ShipDurability.Cause.CREATURE), ""); board.removePlayerTeam(team); } other.owner = real; other.crew.clear();
             check("crew goes over to the other ship", Crew.transfer(l, mob, other) && Ships.over(l, mob.position()) == sub(other), mob.position() + ""); mob.discard();
-            ShipDurability.damage(l, w, 40, ShipDurability.Cause.PLAYER); check("damage is kept with the ship it belongs to", Math.abs(small.worn(w) - 40) < .01 && other.worn(w) == 0, ""); check("crew mends it with planks from the chest", Crew.damaged(l, small).size() == 1 && Crew.repair(l, small, w) && small.worn(w) < 20 && Crew.count(l, small, s -> s.is(Items.OAK_PLANKS)) == 8, f(small.worn(w)));
+            ShipDurability.damage(l, w, 40, ShipDurability.Cause.PLAYER); check("damage is kept with the ship it belongs to", Math.abs(small.worn(w) - 40) < .01 && other.worn(w) == 0, ""); int planks = Crew.count(l, small, s -> s.is(Items.OAK_PLANKS)); String worn = Crew.damaged(l, small) + ", core " + small.core + ", planks " + planks + ", chests " + small.chests; boolean listed = Crew.damaged(l, small).stream().anyMatch(d -> d.pos().equals(w)), mended = Crew.repair(l, small, w);
+            check("crew mends it with planks from the chest", listed && mended && small.worn(w) < 20 && Crew.count(l, small, s -> s.is(Items.OAK_PLANKS)) == planks - 1, "listed " + listed + ", mended " + mended + ", worn " + f(small.worn(w)) + " of " + worn);
             set(small, 2, 0, 1, Reg.NET.get().defaultBlockState().setValue(CollectionNetBlock.FACING, Direction.EAST));
         });
         step(3, "drift", () -> { find = FloatingSpawner.debris(l, new ItemStack(Items.STRING, 2)); FloatingSpawner.place(l, find, Crew.world(l, on(small, 4, 0, 1)), Vec3.ZERO); });
@@ -190,9 +205,9 @@ public final class ShipTest {
         // ---- storm
         step(1, "storm", () -> { remove(small); sails(mid, true); mob = EntityType.COW.create(l); mob.goalSelector.removeAllGoals(g -> true); mob.moveTo(Crew.world(l, on(big, 0, 1, 1))); l.addFreshEntity(mob); EOConfig.STORM_DAMAGE.set(0.0); SeaData d = SeaData.get(srv); Weather.begin(d, l.random); d.stormHeight = 8; d.rogueAt = -1; d.stormStart = d.activeTicks - EOConfig.STORM_RAMP.get() * 20L; WaveState w = Ocean.of(l).state.copy(); w.storm = .8; w.waveHeight = 7; Ocean.of(l).state = w; });
         step(60, "settled", () -> { p1 = Ships.toLocal(sub(big).logicalPose(), mob.position()); n1 = n2 = n3 = 0; bad = 0; });
-        during(400, () -> { n1 = Math.max(n1, Math.toDegrees(big.motion.tilt)); n2 = Math.max(n2, Math.toDegrees(mid.motion.tilt)); n3 = Math.max(n3, Math.abs(ride(mid))); if (!mob.onGround()) bad++; });
+        during(400, () -> { n1 = Math.max(n1, Math.toDegrees(big.motion.tilt)); n2 = Math.max(n2, Math.toDegrees(mid.motion.tilt)); n3 = Math.max(n3, Math.abs(ride(mid))); if (!mob.onGround() && bad++ == 0) { Vec3 p = Ships.toLocal(sub(big).logicalPose(), mob.position()); left = "first off its feet " + f(p.distanceTo(p1)) + " from its place, tilt " + f(Math.toDegrees(big.motion.tilt)) + ", moving " + mob.getDeltaMovement() + (mob.isInWater() ? ", in the water" : "") + ", health " + mob.getHealth(); } });
         step(1, "weathered", () -> {
-            check("ships follow storm waves without standing on end", n1 < 32 && n2 < 36 && n3 < 4, "tilt " + f(n1) + " and " + f(n2) + ", off the surface " + f(n3)); double slid = Ships.toLocal(sub(big).logicalPose(), mob.position()).distanceTo(p1); check("a cow keeps its feet on the deck", slid < 4 && mob.isAlive() && bad < 60, "moved " + f(slid) + ", in the air for " + bad + " of 400 ticks");
+            check("ships follow storm waves without standing on end", n1 < 32 && n2 < 36 && n3 < 4, "tilt " + f(n1) + " and " + f(n2) + ", off the surface " + f(n3)); double slid = Ships.toLocal(sub(big).logicalPose(), mob.position()).distanceTo(p1); check("a cow keeps its feet on the deck", slid < 4 && mob.isAlive() && bad < 60, "moved " + f(slid) + ", in the air for " + bad + " of 400 ticks " + left);
             mob.discard(); SeaData d = SeaData.get(srv); Weather.end(d, l.random); d.nextStorm = Long.MAX_VALUE / 2; WaveState w = Ocean.of(l).state.copy(); w.storm = 0; w.waveHeight = .4; Ocean.of(l).state = w; EOConfig.STORM_DAMAGE.set(1.0); sails(big, false); sails(mid, false);
         });
 

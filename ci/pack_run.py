@@ -11,8 +11,11 @@ def say(*a):
     print(*a, flush=True); print(*a, file=open('/tmp/o/boots.txt', 'a'))
 
 def once(d, log, secs, stop):
+    left = int(os.environ.get('DEADLINE', time.time() + 1e6)) - time.time()
+    if left < 260: say('SKIPPED', os.path.basename(log), 'no time left on this machine'); return True
+    secs = min(secs, left)
     t0 = time.time(); p = subprocess.Popen(['./run.sh', 'nogui'], cwd=d, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
-    st = {'up': None, 'mem': 0}; end = t0 + secs
+    st = {'up': None, 'mem': 0, 'last': t0}; end = t0 + secs
     def rss():
         n = 0
         for q in subprocess.run(['pgrep', '-g', str(p.pid), 'java'], capture_output=True, text=True).stdout.split():
@@ -25,13 +28,14 @@ def once(d, log, secs, stop):
     def watch():
         while p.poll() is None:
             st['mem'] = max(st['mem'], rss())
+            if time.time() - st['last'] > 240: st['last'] = time.time(); dump(); print('silent for four minutes', flush=True)
             if time.time() > end - 25 and not st.get('d'): st['d'] = 1; dump()
             if time.time() > end: print('TIMEOUT', log, flush=True); os.killpg(p.pid, 9); return
             time.sleep(3)
     threading.Thread(target=watch, daemon=True).start()
     with open(log, 'wb') as f:
         for l in p.stdout:
-            f.write(l); f.flush()
+            f.write(l); f.flush(); st['last'] = time.time()
             if st['up'] is None and b'Done (' in l:
                 st['up'] = time.time() - t0; print(f'up after {st["up"]:.0f} s', flush=True)
                 if stop: p.stdin.write(b'stop\n'); p.stdin.flush()
@@ -128,7 +132,7 @@ def summary(d):
         bad = [l for l in t.splitlines() if re.search(r'raftime|endlessocean|Isles\]|eo\$', l) and re.search(r'ERROR|WARN|FATAL|Exception|^\s+at ', l)]
         w('lines of trouble that name us:', len(bad)); [w('  ', l[:260]) for l in list(dict.fromkeys(bad))[:14]]
         if not re.search(r'TEST\] DONE', t) and '-pack-alone' not in f: w('NO RESULT; last error lines:'); [w('  ', l[:260]) for l in [l for l in t.splitlines() if re.search(r'ERROR|FATAL|Exception|Caused by|Mixin', l)][-25:]]
-    g = rd('gaps.txt'); w('\n===== gaps (whole list in gaps.txt)'); w(g[g.find('STRUCTURES'):g.find('BLOCKS')]); w('\n'.join(l for l in g.splitlines() if l.endswith('MISSING')))
+    g = rd('gaps.txt') if os.path.exists(d + '/ocean-biomes.tsv') else ''; w('\n===== gaps (whole list in gaps.txt)'); w(g[g.find('STRUCTURES'):g.find('BLOCKS')]); w('\n'.join(l for l in g.splitlines() if l.endswith('MISSING')))
 
 a = sys.argv
 if a[1] == 'boot': sys.exit(boot(a[2], a[3], int(a[4]), 'stop' in a[5:]))

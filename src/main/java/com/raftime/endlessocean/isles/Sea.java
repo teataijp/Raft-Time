@@ -11,7 +11,7 @@ public record Sea(String name, int level, Mat fluid, int cell, int huge, IsleTyp
     /** Height of the open seabed relative to the sea. */
     @FunctionalInterface public interface Bed { double at(double x, double z, long seed); }
 
-    public static final Sea OVERWORLD = new Sea("overworld", 63, Mat.WATER, 1180, 5200, new IsleType[][]{IsleType.GROUPS[0], IsleType.GROUPS[1], IsleType.GROUPS[2], IsleType.GROUPS[4], IsleType.GROUPS[5]}, new double[]{.29, .34, .22, .10, .05}, .06f, IsleType.GROUPS[3], IsleType.GROUPS[5], IsleType.CRESCENT_BAY, null, -59, 319, false, Sea::floor);
+    public static final Sea OVERWORLD = new Sea("overworld", 63, Mat.WATER, 1180, 5200, new IsleType[][]{IsleType.GROUPS[0], IsleType.GROUPS[1], IsleType.GROUPS[2], IsleType.GROUPS[4], IsleType.GROUPS[5]}, new double[]{.29, .34, .22, .10, .05}, .06f, IsleType.GROUPS[3], IsleType.GROUPS[5], IsleType.CRESCENT_BAY, IsleType.END_TEMPLE, -59, 319, false, Sea::floor);
 
     /** Shelves, wide deep basins and a few trenches that cut down toward the caves. */
     private static double floor(double x, double z, long seed) {
