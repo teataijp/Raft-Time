@@ -186,9 +186,10 @@ public final class SeaRenderer {
     }
     private static int color(int[] t, int x, int z, float shade, float foam) {
         int i = Math.min(3, x >> 2), k = Math.min(3, z >> 2), c = i * 5 + k; int a = t[c], d = t[c + 6]; if (a != d || t[c + 1] != a || t[c + 5] != a) { float fx = x / 4f - i, fz = z / 4f - k; a = net.minecraft.util.FastColor.ARGB32.lerp(fx, net.minecraft.util.FastColor.ARGB32.lerp(fz, a | 0xff000000, t[c + 1] | 0xff000000), net.minecraft.util.FastColor.ARGB32.lerp(fz, t[c + 5] | 0xff000000, d | 0xff000000)); }
-        return 0xff000000 | mix(a >> 16 & 255, shade, foam) << 16 | mix(a >> 8 & 255, shade, foam) << 8 | mix(a & 255, shade, foam);
+        // shader packs warm the colour of water a little: froth that is plain white would turn pink there
+        return 0xff000000 | mix(a >> 16 & 255, shade, foam, pack ? 163 : 255) << 16 | mix(a >> 8 & 255, shade, foam, pack ? 226 : 255) << 8 | mix(a & 255, shade, foam, 255);
     }
-    private static int mix(int v, float shade, float foam) { return Mth.clamp((int) (v * shade * (1 - foam) + 255 * foam), 0, 255); }
+    private static int mix(int v, float shade, float foam, int froth) { return Mth.clamp((int) (v * shade * (1 - foam) + froth * foam), 0, 255); }
 
     private static final int FINE = 4; private static final boolean[] SUB = new boolean[(FINE + 1) * (FINE + 1)];
     /** A block of surface at a hull's edge: cut into sixteen, leaving out what lies inside. What remains ends within the planks. */
@@ -222,7 +223,7 @@ public final class SeaRenderer {
     /** The open lava around ships: as still as the game's own, but not in their hulls. */
     private static void melt(Minecraft mc, ClientLevel l, Vec3 cam) {
         melted = false; float pt = mc.getTimer().getGameTimeDeltaPartialTick(false); ox = Mth.floor(cam.x) & ~15; oz = Mth.floor(cam.z) & ~15; hulls(pt); if (HULLS.isEmpty() && SeaChunks.ALL.values().stream().noneMatch(SeaChunks.Patch::any)) return;
-        BufferBuilder b = begin(mc, "block/lava_still", Blocks.LAVA); float top = 31 - WaveModel.WATER_BLOCK_Y + TOP; Arrays.fill(H, top); Arrays.fill(SX, 0); Arrays.fill(SZ, 0); int day = mix(255, l.getShade(net.minecraft.core.Direction.UP, true), 0); Arrays.fill(C, 0xff000000 | day << 16 | day << 8 | day); int light = LightTexture.FULL_BRIGHT;
+        BufferBuilder b = begin(mc, "block/lava_still", Blocks.LAVA); float top = 31 - WaveModel.WATER_BLOCK_Y + TOP; Arrays.fill(H, top); Arrays.fill(SX, 0); Arrays.fill(SZ, 0); int day = (int) (255 * l.getShade(net.minecraft.core.Direction.UP, true)); Arrays.fill(C, 0xff000000 | day << 16 | day << 8 | day); int light = LightTexture.FULL_BRIGHT;
         for (SeaChunks.Patch p : SeaChunks.ALL.values()) {
             if (!p.any()) continue; int x0 = p.cx * 16 - ox, z0 = p.cz * 16 - oz; near(x0, z0, x0 + 16, z0 + 16); boolean ships = !NEAR.isEmpty(); if (ships) for (int c = 0; c < 289; c++) IN[c] = held(x0 + c / 17, top, z0 + c % 17);
             for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {

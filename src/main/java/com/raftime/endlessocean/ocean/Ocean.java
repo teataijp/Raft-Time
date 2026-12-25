@@ -63,7 +63,7 @@ public final class Ocean {
             float f = flatCache.get(key); if (!Float.isNaN(f)) return f < -1e6f ? NONE : f;
         }
         double out = NONE;
-        if (level.hasChunk(bx >> 4, bz >> 4)) {
+        if (here(level, bx >> 4, bz >> 4)) {
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(); boolean above = false;
             for (int q = by * 8 + 13; q >= by * 8 - 10; q--) {
                 FluidState s = level.getBlockState(p.set(bx, q, bz)).getFluidState(); boolean wet = s.is(fluid(level));
@@ -110,18 +110,21 @@ public final class Ocean {
     /** How freely the swell runs in one cell: held back by shallow ground, by the shelter of an island and its lagoon, and by whatever breaks the open surface. */
     public double cell(Level level, int cx, int cz) { double e = edge(level, cx, cz); return e <= 0 ? 0 : e * depth(level, cx, cz) * calm(level, cx, cz); }
 
+    /** Whether a chunk is really there. A client's own hasChunk always says yes, and a chunk that has not arrived would pass for land. */
+    public static boolean here(Level l, int cx, int cz) { return l.getChunkSource().hasChunk(cx, cz); }
+
     /** Open sea: a full block of water at sea level and nothing at all above it. Caves, overhangs, houses, waterfalls and water that flows are not. */
     public static boolean isOpen(net.minecraft.world.level.chunk.LevelChunk c, int x, int z) {
         if (c.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x & 15, z & 15) != WaveModel.WATER_BLOCK_Y) return false;
         FluidState f = c.getFluidState(x & 15, WaveModel.WATER_BLOCK_Y, z & 15); return f.isSource() && f.is(FluidTags.WATER);
     }
-    public static boolean isOpen(Level l, double x, double z) { int bx = (int) Math.floor(x), bz = (int) Math.floor(z); return l.hasChunk(bx >> 4, bz >> 4) && isOpen(l.getChunk(bx >> 4, bz >> 4), bx, bz); }
+    public static boolean isOpen(Level l, double x, double z) { int bx = (int) Math.floor(x), bz = (int) Math.floor(z); return here(l, bx >> 4, bz >> 4) && isOpen(l.getChunk(bx >> 4, bz >> 4), bx, bz); }
     private static final int OPEN = 1, UNKNOWN = 2, KEEP = 200;
     /** 0 when some column of the cell is not open sea. */
     private int open(Level level, int cx, int cz) {
         long key = ((long) cx << 32) ^ (cz & 0xffffffffL), now = level.getGameTime();
         synchronized (depthCache) { long v = openCache.get(key); if (v != Long.MIN_VALUE && now - (v >> 8) < KEEP && now >= (v >> 8)) return (int) (v & 0xff); }
-        if (!level.hasChunk(cx >> 2, cz >> 2)) return UNKNOWN;
+        if (!here(level, cx >> 2, cz >> 2)) return UNKNOWN;
         var c = level.getChunk(cx >> 2, cz >> 2); int out = OPEN;
         for (int i = 0; i < CELL * CELL && out == OPEN; i++) if (!isOpen(c, cx * CELL + i / CELL, cz * CELL + i % CELL)) out = 0;
         synchronized (depthCache) { if (openCache.size() > 60000) openCache.clear(); openCache.put(key, now << 8 | out); }
@@ -150,7 +153,7 @@ public final class Ocean {
             if (v != Long.MIN_VALUE && now - (v >> 8) < 1200 && now >= (v >> 8)) return (v & 0xff) / 255.0;
         }
         int bx = cx * CELL + CELL / 2, bz = cz * CELL + CELL / 2;
-        if (!level.hasChunk(bx >> 4, bz >> 4)) return 1;
+        if (!here(level, bx >> 4, bz >> 4)) return 1;
         int depth = 0, top = seaLevel(level) - 1; TagKey<Fluid> f = fluid(level);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         while (depth < MAX_DEPTH && level.getBlockState(p.set(bx, top - depth, bz)).getFluidState().is(f)) depth++;
@@ -187,12 +190,12 @@ public final class Ocean {
     public void chart(double[] v) { if (Arrays.equals(v, isles)) return; isles = v; synchronized (depthCache) { calmCache.clear(); } }
 
     /** Water, or lava in the Nether, at this very point. */
-    public boolean isWet(Level level, double x, double y, double z) { BlockPos p = BlockPos.containing(x, y, z); return level.hasChunk(p.getX() >> 4, p.getZ() >> 4) && level.getBlockState(p).getFluidState().is(fluid(level)); }
+    public boolean isWet(Level level, double x, double y, double z) { BlockPos p = BlockPos.containing(x, y, z); return here(level, p.getX() >> 4, p.getZ() >> 4) && level.getBlockState(p).getFluidState().is(fluid(level)); }
     /** True where water contact follows the swell: anywhere at the level of the sea, and higher up only over open sea, so that waterfalls stay wet. */
     public boolean follows(Level level, double x, double y, double z) { return isSeaColumn(level, x, z) && (y < seaLevel(level) || isOpen(level, x, z)); }
     /** True when the column belongs to the sea rather than to land or a building. */
     public boolean isSeaColumn(Level level, double x, double z) {
         BlockPos p = BlockPos.containing(x, seaLevel(level) - 1, z);
-        return level.hasChunk(p.getX() >> 4, p.getZ() >> 4) && level.getBlockState(p).getFluidState().is(fluid(level));
+        return here(level, p.getX() >> 4, p.getZ() >> 4) && level.getBlockState(p).getFluidState().is(fluid(level));
     }
 }

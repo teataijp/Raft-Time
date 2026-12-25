@@ -6,6 +6,7 @@ Not covered there: FTB Teams, storm damage, rescue and coming back aboard after 
 ## Version 2.x, a real client
 `.github/client-run` lists the runs, `test/ClientDemo` holds the scenes. A server with `allow-flight=false` and one real client, drawn without a graphics card at 1 to 6 frames a second; pictures were looked at one by one.
 * Looked at: Crescent Bay, Hanging Isles, ships under all four sails, anchor thrown and ship swinging round it, five open hulls side by side, a hold filling, sinking, the wreck, storm and rogue wave, paddle, hooks, hands on the wheel, hammer, a leaning deck, a hulled ship on lava. Most of it also with Sodium and Iris (no shader pack) at the pack's versions and Sable 2.0.6, and in single player.
+* Sea compared side by side with the game's own water, plain, with Sodium, with Complementary Reimagined and Unbound r5.10.1 and with BSL 10.1.10 (Iris 1.8.14-beta.1, default settings, fetched for the run only): from the air, low, beach, caves, a quay with a spring, a waterfall, under water, storm, night, horizon, six open hulls, a flooded hold, the Nether's lava.
 * A survival player on ships of 39, 261 and 820 blocks under way: no kick; 0.02 blocks of drift in 30 seconds, 0.03 while an anchor swings the ship round, 0.17 in a storm of 8 blocks. Jumping and walking work.
 * 410 models and textures, 42 sound events with 107 files and all names: none missing. The sound layers follow calm, sailing, storm, diving and the beach with four ships about. The recording has no square waves (peak at least 5 times the average level in every file) and there is no creaking.
 * The same player on a server that needs 150 or 250 ms a tick and stands still for 1.5 seconds now and then, at up to 10 blocks a second: never more than 0.02 blocks from their place.
@@ -13,7 +14,7 @@ Not covered there: FTB Teams, storm damage, rescue and coming back aboard after 
 * Paddles, recoil and gusts were undone one step later and counted as collisions since the ships were rewritten. Fixed, and tested some ticks after the push.
 * Crew with Echo Warrior: signing on by right click, four hands at work on a moving deck, pointing at a ghost ship with the middle mouse button, boarding, the mark, warning effects. Pick block still works on near blocks. Pictures of two temples, the End temple in its storm and the lava ocean from a ship.
 * Cost on the test machine per tick, one ship: 94 blocks 0.1 ms ours and 3 ms Sable and the game; 965 blocks 0.1 and 5; 2,701 blocks 0.15 and 14. A dozen holes at once cost a single tick of 10 to 20 ms.
-* Not run: a real graphics card and its frame rate, more than one real client, bad connections, shader packs, the whole pack with a client, the Leviathan on screen, listening by a person.
+* Not run: a real graphics card and its frame rate, more than one real client, bad connections, the whole pack with a client, the Leviathan on screen, listening by a person.
 * Open: with Sodium, Iris and Sable 2.0.6 the view is not tinted while the eyes are under the water of a flooded hold. The water itself is drawn, and the tint works without them.
 * On a very slow computer a ship can stay unseen for some seconds after it comes into sight, because the game builds chunks in the order they came.
 
