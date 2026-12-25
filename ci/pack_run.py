@@ -10,7 +10,11 @@ import glob, json, os, re, shutil, subprocess, sys, threading, time, zipfile
 def say(*a):
     print(*a, flush=True); print(*a, file=open('/tmp/o/boots.txt', 'a'))
 
-def once(d, log, secs, stop):
+# console commands for a server without any test switch: land and sea of both oceans kept loaded, storms and all
+SOAK = ['forceload add -96 -96 95 95', 'execute in minecraft:the_nether run forceload add -64 -64 63 63', 'list', 'time set night', 'weather thunder 6000', 'locate structure #minecraft:village', 'locate structure minecraft:monument', 'tick query']
+
+def once(d, log, secs, stop, soak=0):
+    reports = set(glob.glob(d + '/crash-reports/*'))
     left = int(os.environ.get('DEADLINE', time.time() + 1e6)) - time.time()
     if left < 260: say('SKIPPED', os.path.basename(log), 'no time left on this machine'); return True
     secs = min(secs, left)
@@ -31,6 +35,12 @@ def once(d, log, secs, stop):
             if time.time() - st['last'] > 240: st['last'] = time.time(); dump(); print('silent for four minutes', flush=True)
             if time.time() > end - 25 and not st.get('d'): st['d'] = 1; dump()
             if time.time() > end: print('TIMEOUT', log, flush=True); os.killpg(p.pid, 9); return
+            if soak and st['up'] and not st.get('asked'):
+                if not st.get('told'):
+                    st['told'] = 1
+                    for c in SOAK: p.stdin.write((c + '\n').encode())
+                    p.stdin.flush()
+                if time.time() - t0 - st['up'] > soak: st['asked'] = time.time(); p.stdin.write(b'stop\n'); p.stdin.flush()
             time.sleep(3)
     threading.Thread(target=watch, daemon=True).start()
     with open(log, 'wb') as f:
@@ -40,7 +50,12 @@ def once(d, log, secs, stop):
                 st['up'] = time.time() - t0; print(f'up after {st["up"]:.0f} s', flush=True)
                 if stop: p.stdin.write(b'stop\n'); p.stdin.flush()
             if re.search(rb'TEST\] (FAIL|DONE)', l): print(l.decode('utf8', 'replace').strip()[-400:], flush=True)
-    p.wait(); say(os.path.basename(log), 'exit', p.returncode, f'after {time.time() - t0:.0f} s, up after {st["up"] or -1:.0f} s, at most {st["mem"]} MB of memory'); return st['up'] is not None
+    p.wait(); say(os.path.basename(log), 'exit', p.returncode, f'after {time.time() - t0:.0f} s, up after {st["up"] or -1:.0f} s, at most {st["mem"]} MB of memory')
+    if soak:
+        t = open(log, errors='replace').read(); new = set(glob.glob(d + '/crash-reports/*')) - reports; res = []
+        def check(n, ok, why): res.append(ok); s = f"[SOAKTEST] {'ok  ' if ok else 'FAIL'} {n}: {why}"; print(s, flush=True); print(s, file=open(log, 'a'))
+        check('server came up without a test switch', st['up'] is not None, f"{st['up'] or -1:.0f} s"); check('it ran and stopped cleanly', p.returncode == 0 and 'All dimensions are saved' in t, f'exit {p.returncode}, stopping took {time.time() - st.get("asked", time.time()):.0f} s'); check('no crash report', not new, ' '.join(new)); check('no error names us', not re.search(r'(?m)^.*(ERROR|FATAL).*(raftime|endlessocean|Isles).*$|^\s+at com\.raftime', t), '')
+        s = f'[SOAKTEST] DONE {len(res)} checks, {res.count(False)} failed'; print(s, flush=True); print(s, file=open(log, 'a')); return st['up'] is not None
 
 def culprit(d, log):
     """Jars to set aside: those that the loader blames for touching the client's classes."""
@@ -135,7 +150,8 @@ def summary(d):
     g = rd('gaps.txt') if os.path.exists(d + '/ocean-biomes.tsv') else ''; w('\n===== gaps (whole list in gaps.txt)'); w(g[g.find('STRUCTURES'):g.find('BLOCKS')]); w('\n'.join(l for l in g.splitlines() if l.endswith('MISSING')))
 
 a = sys.argv
-if a[1] == 'boot': sys.exit(boot(a[2], a[3], int(a[4]), 'stop' in a[5:]))
+if a[1] == 'soak': once(a[2], a[3], int(a[4]), False, int(a[5]))
+elif a[1] == 'boot': sys.exit(boot(a[2], a[3], int(a[4]), 'stop' in a[5:]))
 elif a[1] == 'mixins': mixins(a[2], a[3])
 elif a[1] == 'compare': compare(a[2])
 elif a[1] == 'summary': summary(a[2])

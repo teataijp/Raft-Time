@@ -37,6 +37,7 @@ jobs:
         run: |
           set -o pipefail; python3 ci/fetch_pack.py $S > $O/fetch.txt 2>&1; head -3 $O/fetch.txt
           r=$(curl -sL -A raft-time-ci https://api.modrinth.com/v2/version/Uq7Y2azw | jq -r '.files[0]|.url+" "+.hashes.sha1'); curl -sL -o $S/mods/benssharks.jar "${r% *}"; echo "${r#* }  $S/mods/benssharks.jar" | sha1sum -c
+          python3 ci/fetch_echo.py $S/mods/echo-warrior.jar | tee $O/echo.txt
           cd $S; curl -sL -o /tmp/inst.jar https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.250/neoforge-21.1.250-installer.jar; java -jar /tmp/inst.jar --installServer > $O/install.log 2>&1; tail -1 $O/install.log
           echo eula=true > eula.txt; printf 'online-mode=false\nlevel-type=minecraft\\:normal\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=6\nsimulation-distance=5\nspawn-protection=0\nsync-chunk-writes=false\n' > server.properties
           df -h / | tail -1 | tee -a $O/machine.txt
@@ -56,6 +57,8 @@ jobs:
             world) boot 08-world.log 1300 $E.packreport=true $E.packreport.parts=biomes,structures;;
             again) boot 09-ocean-again.log 500 $E.packreport=true $E.packreport.again=true;;
             chunks) boot 10-chunks.log 1000 $E.packreport=true $E.packreport.parts=ores,plants;;
+            crews) boot 14-crews.log 1000 $E.crewtest=true $E.echo=true; boot 15-crews-again.log 500 $E.crewtest=true $E.echo=true;;
+            plain) rm -rf crash-reports; printf -- '-Xmx%s\n' "${HEAP:-5000m}" > user_jvm_args.txt; $R soak $S $O/16-plain.log 1000 360; $R soak $S $O/17-plain-again.log 480 60;;
             temples) boot 11-temples.log 900 $E.templetest=true;;
             nether) boot 12-nether.log 1200 $E.nethertest=true $E.nethertest.only=nether;;
             temple) boot 13-end-temple.log 800 $E.nethertest=true $E.nethertest.only=temple;;

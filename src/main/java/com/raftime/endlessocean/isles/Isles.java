@@ -50,7 +50,7 @@ public final class Isles {
     }
     /** Makes a chart known, so the rest of the game finds it by the dimension's random state. */
     public static void register(RandomState s, Atlas a, ServerLevel level) {
-        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
+        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); a.serve(level.getServer().getRunningThread()); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
     }
     /** Called while the overworld is being set up; null leaves the world as it is. */
     public static RandomState create(ServerLevel level, NoiseGeneratorSettings settings, net.minecraft.core.HolderGetter<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noises, long seed) {
@@ -58,8 +58,8 @@ public final class Isles {
         register(s, a, level); LOG.info("[Isles] the overworld is an ocean of islands"); return s;
     }
 
-    /** Islands drawn ahead of need, and islands a chunk had to wait for, since the game started. */
-    public static int[] drawn() { return new int[]{IsleStore.EARLY.get(), IsleStore.LATE.get()}; }
+    /** Islands drawn ahead of need, islands somebody had to wait for, and how often that somebody was the server thread, since the game started. */
+    public static int[] drawn() { return new int[]{IsleStore.EARLY.get(), IsleStore.LATE.get(), IsleStore.SERVER.get()}; }
 
     /** Islands around a place, nearest first. Cheap; none is built for it (see Isle.placesNow). */
     public static List<Isle> near(ServerLevel l, net.minecraft.core.BlockPos p, int reach) { Atlas a = of(l); if (a == null) return List.of(); List<Isle> n = a.near(p.getX(), p.getZ(), reach); n.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - p.getX(), i.z - p.getZ()))); return n; }
@@ -94,7 +94,7 @@ public final class Isles {
     /** The flat place in this chunk that is kept for a building, if any. */
     public static Isle.Site site(Atlas a, ChunkPos p) {
         int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ();
-        for (Isle i : a.near(x, z, 1000)) if (i != a.start() && (i.drawn() ? i.covers(x, z) : i.far(x, z) < 1.2)) for (Isle.Site s : i.sites(a)) if (s.x() >> 4 == p.x && s.z() >> 4 == p.z) return s;
+        for (Isle i : a.near(x, z, 1000)) if (i != a.start() && (i.drawn() ? i.covers(x, z) : i.far(x, z) < 1.2)) if (!i.drawn() || i.peek() != null || !a.serving()) for (Isle.Site s : i.sites(a)) if (s.x() >> 4 == p.x && s.z() >> 4 == p.z) return s;
         return null;
     }
 

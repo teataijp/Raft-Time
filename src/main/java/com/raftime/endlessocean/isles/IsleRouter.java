@@ -1,7 +1,7 @@
 package com.raftime.endlessocean.isles;
 
 import com.mojang.serialization.MapCodec;
-import com.raftime.endlessocean.isles.build.Grid;
+import com.raftime.endlessocean.isles.build.*;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -37,10 +37,12 @@ public final class IsleRouter {
         }
 
         private double climate(FunctionContext c, int x, int y, int z) {
-            double g; Isle i, far = null; boolean gentle = true, sandy = false, at = atlas.charted(x, z), open = !at && (far = atlas.over(x, z)) == null;
-            if (open) { i = null; g = Atlas.SEA + atlas.bed(x, z); }
-            else if (!at && far.drawn() && far.peek() == null) { double d = far.far(x, z); i = d < 1 ? far : null; g = Atlas.SEA + (d < .7 ? 6 : d < 1 ? -6 : atlas.bed(x, z)); }
-            else { g = atlas.local(x, y, z); i = atlas.isle(x, z); Atlas.Drawn w = atlas.drawn(x, z); gentle = atlas.steep(x, z) < .9; sandy = w == null || w.b().sandy(w.col()); }
+            Atlas.Look q = atlas.look(x, z); double g; Isle i = q.far(); boolean gentle = true, sandy = false;
+            if (q.charted()) { g = atlas.local(x, y, z); i = atlas.isle(x, z); Atlas.Drawn w = atlas.drawn(x, z); gentle = atlas.steep(x, z) < .9; sandy = w == null || w.b().sandy(w.col()); }
+            else { // a question from far away (locate, stronghold rings, other mods): answered from the chart alone, nothing is built or tiled for it
+                g = Atlas.SEA + q.bed(); if (i != null && !i.drawn()) { g = Atlas.SEA + i.height(x, z, q.bed()); sandy = true; }
+                else if (i != null) { double d = i.far(x, z); Baked b = i.peek(); int k = b == null ? -1 : b.col(x - i.x, z - i.z); if (k >= 0 && !b.ring(k)) { g = Atlas.SEA - b.sea + b.local(k, y - Atlas.SEA + b.sea); sandy = b.sandy(k); } else if (b != null || d >= 1) i = null; else g = Atlas.SEA + Atlas.sketch(i, x, z, q.bed()); }
+            }
             double h = g - Atlas.SEA;
             // 0 at the surface and 1.1 at y -27, the height at which ancient cities ask for deep dark. Only a third of the sea floor hides it, elsewhere other caves reach the bottom
             if (part == Part.DEPTH) { double d = g - y; return d < 0 ? d / 128 : Math.min(.9 + .3 * Noise.smooth(-.05, .25, Noise.fbm(x / 420.0, z / 420.0, atlas.seed + 23, 2)), 1.1 * d / Math.max(30, g + 27)); }
@@ -51,7 +53,7 @@ public final class IsleRouter {
                 if (i.mushroom) return -1.12;
                 Isle.Mood m = i.mood(x, z); return h < 3.2 && (gentle ? sandy : !i.drawn()) ? -.15 : m == Isle.Mood.HIGHLAND ? .45 : m == Isle.Mood.WINDSWEPT && i.temp(x, z) > .2 ? 0 : Noise.clamp(.08 + h * .008, .08, .8);
             }
-            if (i == null || h < 0.3 && (i.far(x, z) > 1.05 || part == Part.TEMPERATURE && i.drawn()) || (part == Part.EROSION || part == Part.RIDGES) && (h < .3 || g - y > 22)) return part == Part.TEMPERATURE && !open && (far == null || at || !far.drawn() || far.peek() != null) ? atlas.seaTemp(x, z, base.compute(c)) : base.compute(c);
+            if (i == null || h < 0.3 && (i.far(x, z) > 1.05 || part == Part.TEMPERATURE && i.drawn()) || (part == Part.EROSION || part == Part.RIDGES) && (h < .3 || g - y > 22)) return part == Part.TEMPERATURE && q.charted() ? atlas.seaTemp(x, z, base.compute(c)) : base.compute(c);
             double rel = part != Part.EROSION && part != Part.RIDGES || h < 3.2 && sandy ? Double.NaN : i.relief(x, z); // a beach stays a beach whatever lies behind it
             return switch (part) {
                 case TEMPERATURE -> i.temp(x, z);
