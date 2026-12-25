@@ -41,7 +41,7 @@ final class HelmHud {
         text(g, f, fine ? Component.translatable("endlessocean.helm.sound") : Component.translatable("endlessocean.helm.leaks", holes), x + 6, y + 46, fine ? DIM : RED); if (full > 0) { Component c = Component.translatable("endlessocean.helm.flooded", full); text(g, f, c, x + WIDE - 6 - f.width(c), y + 46, RED); }
         // said twice in a session, then everybody knows
         double t = HelmCamera.held(); if (hints >= 2 || t > 9 || !EOConfig.HELM_VIEW.get() || !HelmCamera.active() || mc.screen != null) return; told = true; float k = (float) Mth.clamp(Math.min(t - 1.5, 9 - t), 0, 1); if (k < 0.05f) return;
-        Component c = Component.translatable("endlessocean.helm.hint", mc.options.keyTogglePerspective.getTranslatedKeyMessage(), mc.options.keyShift.getTranslatedKeyMessage()); g.drawString(f, c, (g.guiWidth() - f.width(c)) / 2, g.guiHeight() - 72, color(PALE, k), true);
+        Component c = Component.translatable("endlessocean.helm.hint", mc.options.keyTogglePerspective.getTranslatedKeyMessage(), mc.options.keyShift.getTranslatedKeyMessage()); g.drawString(f, c, (g.guiWidth() - f.width(c)) / 2, g.guiHeight() - (x < g.guiWidth() / 2 + 95 ? 126 : 72), color(PALE, k), true);
     }
     private static void text(GuiGraphics g, Font f, Component c, int x, int y, int color) { g.drawString(f, c, x, y, color(color, 1), false); }
     /** The game draws text that is almost clear as if it were solid, so it never gets quite there. */

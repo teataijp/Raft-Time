@@ -95,7 +95,7 @@ def sail(i,r):
     a=(abs(xx-n/2)<n*.012)&(abs(yy-n*.52)<n*.12)|(abs(yy-n*.45)<n*.012)&(abs(xx-n/2)<n*.055)|((abs(np.hypot(xx-n/2,yy-n*.56)-n*.08)<n*.013)&(yy>n*.58)); i[a,:3]=(150,44,38)
     i[...,:3]+=r.normal(0,4,(n//8,n//8,1)).repeat(8,0).repeat(8,1)
 tex('sail',(228,217,190),sail,128,'entity'); 
-for _n,_r in (('medium',6.6/4.1),('large',10.7/4.4),('grand',16.1/5.2)): sail.wide=_r; tex('sail_'+_n,(228,217,190),sail,128,'entity')   # the emblem stays round on wider cloth
+for _n,_r in (('medium',6.65/2.7),('large',10.6/3.55),('grand',16.0/3.7)): sail.wide=_r; tex('sail_'+_n,(228,217,190),sail,128,'entity')   # the emblem stays round on wider cloth
 sail.mark=False; tex('sail_plain',(222,211,184),sail,128,'entity'); tex('rope',(194,162,108),rope,16,'entity'); tex('chain',(0,0,0),chain,16,'entity')
 
 # ---------------------------------------------------------------- models: boxes of (from, to, texture[, rotation])
@@ -110,6 +110,9 @@ for _n,_w in (('medium',4),('large',5),('grand',6)):
     a,z=8-_w,8+_w
     M[f'block/{_n}_sail_base']=[b(a,0,a,z,16,z,'wood_dark'),b(a-2,0,a-2,z+2,4,z+2,'wood'),b(a-1,4,a-1,z+1,6,z+1,'iron'),b(a-.6,12,a-.6,z+.6,13.5,z+.6,'rope')]
     M[f'block/{_n}_sail_mast']=[b(a+.4,0,a+.4,z-.4,16,z-.4,'wood_dark'),b(a,6.5,a,z,9,z,'rope' if _w<6 else 'iron')]
+    # the bare mast under the cloth: an iron band with its bolts, and a rope wound round it with a coil hung over a pin
+    M[f'block/{_n}_sail_iron']=[b(a+.4,0,a+.4,z-.4,16,z-.4,'wood_dark'),b(a-.5,9,a-.5,z+.5,11.5,z+.5,'iron')]+[b(*q,'brass') for q in ((7.2,9.6,a-1.1,8.8,10.9,a-.5),(7.2,9.6,z+.5,8.8,10.9,z+1.1),(a-1.1,9.6,7.2,a-.5,10.9,8.8),(z+.5,9.6,7.2,z+1.1,10.9,8.8))]
+    M[f'block/{_n}_sail_rope']=[b(a+.4,0,a+.4,z-.4,16,z-.4,'wood_dark')]+[b(a-.3-.12*(k%2),2+k*1.6,a-.3-.12*(k%2),z+.3+.12*(k%2),3.5+k*1.6,z+.3+.12*(k%2),'rope') for k in range(4)]+[b(z-.4,11.5,7.4,z+2.4,12.7,8.6,'wood'),b(z+.45,4.6,5.6,z+1.5,12.4,6.8,'rope'),b(z+.45,4.6,9.2,z+1.5,12.4,10.4,'rope'),b(z+.45,3.6,5.6,z+1.5,4.6,10.4,'rope'),b(z+.2,12.7,5.6,z+1.7,13.7,10.4,'rope')]
     M[f'block/{_n}_sail_band']=[b(a+.4,0,a+.4,z-.4,16,z-.4,'wood_dark'),b(a-1,5,a-1,z+1,7,z+1,'iron'),b(a-3,12,a-3,z+3,13.6,z+3,'wood')]
     M[f'block/{_n}_sail_top']=[b(a+1,0,a+1,z-1,15,z-1,'wood_dark'),b(a+.4,9,a+.4,z-.4,11.5,z-.4,'rope'),b(7,15,7,9,16,9,'brass')]
 M['part/sail_yard']=[b(0,6.4,6.4,16,9.6,9.6,'wood'),b(1,6,6,2,10,10,'rope'),b(7,6,6,9,10,10,'iron'),b(14,6,6,15,10,10,'rope')]
@@ -275,8 +278,8 @@ def facing(m,off=0): return {'variants':{f'facing={k}':{'model':'endlessocean:bl
 for n in ('port_bench','ship_wheel','rudder','anchor','cannon','harpoon_launcher','ballista','collection_net'): w(f'{A}blockstates/{n}.json',facing(n))
 w(A+'blockstates/raft_core.json',facing('raft_core',180))   # the arrow is drawn pointing north
 for n in ('foundation','reinforced_foundation','rope_coil'): w(f'{A}blockstates/{n}.json',{'variants':{'':{'model':'endlessocean:block/'+n}}})
-for _n,_h,_yards in (('sail',5,()),('medium_sail',9,(5,)),('large_sail',14,(6,10)),('grand_sail',20,(7,12,16))):
-    w(f'{A}blockstates/{_n}.json',{'variants':{f'facing={k},part={p}':{'model':f'endlessocean:block/{_n}_'+('base' if p==0 else 'top' if p>=_h-1 else 'band' if p in _yards else 'mast'),'y':v} for k,v in Y.items() for p in range(20)}})
+for _n,_h,_yards,_bare in (('sail',5,(),{}),('medium_sail',9,(5,),{1:'rope',2:'iron'}),('large_sail',14,(7,10),{1:'rope',2:'iron',4:'iron'}),('grand_sail',20,(8,12,16),{1:'rope',2:'iron',4:'iron',6:'iron'})):
+    w(f'{A}blockstates/{_n}.json',{'variants':{f'facing={k},part={p}':{'model':f'endlessocean:block/{_n}_'+('base' if p==0 else 'top' if p>=_h-1 else 'band' if p in _yards else _bare.get(p,'mast')),'y':v} for k,v in Y.items() for p in range(20)}})
 for n in ('raft_core','foundation','reinforced_foundation','rope_coil','collection_net'): w(f'{A}models/item/{n}.json',{'parent':'endlessocean:block/'+n})
 # block items show the whole machine, moving part included
 def merge(n,parts,scale,shift=(0,0,0)):
@@ -453,7 +456,7 @@ L={'itemGroup.endlessocean':'Endless Ocean','key.categories.endlessocean':'Endle
 'entity.endlessocean.floating_container':'Floating Cargo','entity.endlessocean.barrel':'Floating Barrel','entity.endlessocean.chest':'Floating Chest','entity.endlessocean.crate':'Supply Crate','entity.endlessocean.debris':'Debris','entity.endlessocean.hook':'Hook','entity.endlessocean.ship_projectile':'Shot','entity.endlessocean.rift':'Rift',
 'death.attack.endlessocean.ship_weapon':'%1$s was blown out of the water by %2$s','death.attack.endlessocean.ship_weapon.item':'%1$s was blown out of the water by %2$s using %3$s','death.attack.endlessocean.ship_weapon.player':'%1$s was blown out of the water while fighting %2$s',
 'endlessocean.wheel.no_ship':'This wheel only answers aboard your own ship','endlessocean.station.busy':'Someone is already using this','endlessocean.weapon.no_ammo':'No ammunition','endlessocean.hammer.core':'The Raft Core cannot be damaged','endlessocean.hammer.no_material':'You need matching material to repair this',
-'endlessocean.helm.sails':'Sails %s of %s','endlessocean.helm.no_sails':'No sails','endlessocean.helm.speed':'%s blocks/s','endlessocean.helm.anchor.up':'Anchor up','endlessocean.helm.anchor.falling':'Anchor away','endlessocean.helm.anchor.holds':'Anchor holds','endlessocean.helm.anchor.rising':'Raising anchor','endlessocean.helm.sound':'Hull sound','endlessocean.helm.leaks':'Leaks: %s','endlessocean.helm.flooded':'Flooded %s%%','endlessocean.helm.hint':'%s: own eyes   Mouse wheel: closer or further   %s: let go',
+'endlessocean.helm.sails':'Sails %s of %s','endlessocean.helm.no_sails':'No sails','endlessocean.helm.speed':'%s blocks/s','endlessocean.helm.anchor.up':'Anchor up','endlessocean.helm.anchor.falling':'Anchor away','endlessocean.helm.anchor.holds':'Anchor holds','endlessocean.helm.anchor.rising':'Raising anchor','endlessocean.helm.sound':'Hull sound','endlessocean.helm.leaks':'Holes: %s','endlessocean.helm.flooded':'Flooded %s%%','endlessocean.helm.hint':'%s: own eyes   Mouse wheel: closer or further   %s: let go',
 'endlessocean.temple.sealed':'The temple cannot be harmed while its guardian lives','endlessocean.temple.kept_out':'Something in the temple throws you back','endlessocean.temple.wakes':'The guardian of the temple wakes','endlessocean.temple.open':'The guardian is dead. The temple opens',
 'endlessocean.rescue.offer':'Stranded. Press %s to return to your ship',
 'endlessocean.core.launched':'A raft is afloat. Build outward from it, and name it with a name tag','endlessocean.core.no_water':'This needs open water close by, three blocks wide','endlessocean.core.no_lava':'This needs open lava close by, three blocks wide','endlessocean.core.on_ship':'There is a ship here already','endlessocean.core.too_big':'Only a bare raft of nine blocks can be taken out of the water',

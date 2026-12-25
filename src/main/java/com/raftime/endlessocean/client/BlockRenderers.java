@@ -41,8 +41,8 @@ public final class BlockRenderers {
     public static class Sail implements BlockEntityRenderer<SailBlockEntity> {
         public Sail(BlockEntityRendererProvider.Context c) {}
         private static final String[] EMBLEM = {"sail", "sail_medium", "sail_large", "sail_grand"};
-        /** Per sail: height of its yard, how far it drops, half its width at the head and at the foot. */
-        private static final float[][][] RIG = {{{4.72f, 3.73f, 2.07f, 2.35f}}, {{8.7f, 3.0f, 2.3f, 2.9f}, {5.6f, 4.1f, 3.1f, 3.5f}}, {{13.7f, 3.2f, 2.8f, 3.7f}, {10.3f, 4.1f, 4.0f, 4.9f}, {6.0f, 4.4f, 5.1f, 5.6f}}, {{19.7f, 3.3f, 3.2f, 4.3f}, {16.2f, 4.0f, 4.7f, 5.9f}, {12.0f, 4.8f, 6.3f, 7.4f}, {7.0f, 5.2f, 7.7f, 8.4f}}};
+        /** Per sail: height of its yard, how far it drops, half its width at the head and at the foot. Above the small sail the lowest foot hangs 3, 4 and 5 blocks over the deck, so that people walk and look under it; the masts are as tall as ever. */
+        private static final float[][][] RIG = {{{4.72f, 3.73f, 2.07f, 2.35f}}, {{8.7f, 2.55f, 2.4f, 3.0f}, {5.85f, 2.7f, 3.15f, 3.5f}}, {{13.7f, 2.65f, 2.8f, 3.7f}, {10.85f, 2.9f, 4.0f, 4.8f}, {7.75f, 3.55f, 5.0f, 5.6f}}, {{19.7f, 2.95f, 3.2f, 4.3f}, {16.55f, 3.5f, 4.7f, 5.8f}, {12.85f, 3.8f, 6.2f, 7.3f}, {8.85f, 3.7f, 7.6f, 8.4f}}};
         static float[][] rig(SailBlock.Size z) { return RIG[z.ordinal()]; }
         @Override public AABB getRenderBoundingBox(SailBlockEntity be) { SailBlock.Size z = be.size(); float[][] r = RIG[z.ordinal()]; float w = r[r.length - 1][3] + 1.5f; return new AABB(be.getBlockPos()).inflate(w, 0, w).expandTowards(0, z.height + 1, 0); }
         @Override public int getViewDistance() { return 256; }
@@ -77,7 +77,7 @@ public final class BlockRenderers {
             ps.translate(0.5, 1.06, 0.2); ps.mulPose(Axis.ZP.rotationDegrees(CrewPoses.wheelTurn(be.getBlockPos(), pt))); ps.translate(-0.5, -0.5, -0.5);
             Parts.draw("wheel_rim", ps, b, light, ov); ps.popPose();
             var mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc.player == null || mc.getCameraEntity() != mc.player || !HelmCamera.ownEyes(mc) || CrewPoses.grasp(mc.player) <= 0 || !be.getBlockPos().equals(CrewPoses.handsAt(mc.player)) || mc.player.isInvisible() || !CrewPoses.inReach(mc.player, be.getBlockPos()) || !CrewPoses.looksAtWheel(mc.player, be.getBlockPos())) return;
+            if (mc.player == null || mc.getCameraEntity() != mc.player || !HelmCamera.ownEyes(mc) || IrisBridge.shadow() || CrewPoses.grasp(mc.player) <= 0 || !be.getBlockPos().equals(CrewPoses.handsAt(mc.player)) || mc.player.isInvisible() || !CrewPoses.inReach(mc.player, be.getBlockPos()) || !CrewPoses.looksAtWheel(mc.player, be.getBlockPos())) return;
             ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(ShipWheelBlock.FACING)); ps.translate(0.5, 0, 0.5 - CrewPoses.STAND);
             float turn = CrewPoses.wheelTurn(be.getBlockPos(), pt);
             for (int s = -1; s <= 1; s += 2) { double u = CrewPoses.grasp(mc.player, s); if (u > 0) Parts.arm(mc.player, s, CrewPoses.reach(s, u, CrewPoses.grip(s, turn, pt)), CrewPoses.fist(s, u, turn, pt), ps, b, light); }

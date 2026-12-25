@@ -30,7 +30,7 @@ public final class Berths extends SavedData {
     public static final int EMPTY = 0, ABOARD = 1, FALLEN = 2, RESTING = 3, NO_RELIC = 4, NO_FUEL = 5, LIMIT = 6, OWNER_AWAY = 7, COMING = 8, NO_ROOM = 9;
 
     static final class Board {
-        final ItemStack[] items = new ItemStack[MOST]; final UUID[] by = new UUID[MOST]; final String[] name = new String[MOST]; final boolean[] rest = new boolean[MOST]; boolean repairs, stowed;
+        final ItemStack[] items = new ItemStack[MOST]; final UUID[] by = new UUID[MOST]; final String[] name = new String[MOST]; final boolean[] rest = new boolean[MOST]; boolean repairs;
         // only while running
         final int[] state = new int[MOST], wait = new int[MOST]; final long[] next = new long[MOST], fell = new long[MOST]; boolean ready; int missing;
         Board() { Arrays.fill(items, ItemStack.EMPTY); Arrays.fill(name, ""); }
@@ -91,12 +91,12 @@ public final class Berths extends SavedData {
 
     /** A ship is about to be put away or moved: her Echoes go home, their summoners stay with her. */
     public static void stow(ServerLevel l, UUID ship) {
-        Berths a = of(l.getServer()); Board b = a.look(ship); if (b == null) return; b.stowed = true; b.ready = false; a.setDirty();
+        Berths a = of(l.getServer()); Board b = a.look(ship); if (b == null) return; b.ready = false; a.setDirty();
         for (int i = 0; i < MOST; i++) if (!b.items[i].isEmpty()) { sendHome(l, ship, b.items[i]); b.state[i] = OWNER_AWAY; }
     }
     /** She is back on the water. Her crew follows as soon as its owners are aboard. */
     public static void launch(ServerLevel l, UUID ship) {
-        Berths a = of(l.getServer()); Board b = a.look(ship); if (b == null) return; b.stowed = b.ready = false; b.missing = 0; a.setDirty();
+        Berths a = of(l.getServer()); Board b = a.look(ship); if (b == null) return; b.ready = false; b.missing = 0; a.setDirty();
         for (ItemStack s : b.items) if (!s.isEmpty()) Muster.of(l).add(ship, "s" + Echoes.id(s));
     }
 
@@ -124,7 +124,7 @@ public final class Berths extends SavedData {
             Board b = a.boards.get(id); Place at = ship(srv, id);
             // a ship that is neither at sea nor stored has ended; a moment's grace while she changes worlds
             if (at == null) { if (Port.known(srv, id)) { b.missing = 0; continue; } if (++b.missing < 10) continue; a.giveBackAll(srv.overworld(), id); a.boards.remove(id); a.setDirty(); continue; }
-            b.missing = 0; if (b.stowed) { b.stowed = false; a.setDirty(); } if (b.bare()) { if (!b.repairs) { a.boards.remove(id); a.setDirty(); } continue; }
+            b.missing = 0; if (b.bare()) { if (!b.repairs) { a.boards.remove(id); a.setDirty(); } continue; }
             if (at.v.sinking) { a.giveBackAll(at.l, id); continue; }
             if (!at.v.loaded(at.l) || at.v.crew.isEmpty()) { b.ready = false; for (int i = 0; i < MOST; i++) if (!b.items[i].isEmpty() && hand(id, b.items[i]) == null && b.state[i] != RESTING) b.state[i] = OWNER_AWAY; continue; }
             // Echoes that were left aboard come back with their chunks, so nobody is called again in the first seconds
@@ -201,7 +201,7 @@ public final class Berths extends SavedData {
 
     @Override public CompoundTag save(CompoundTag t, HolderLookup.Provider r) {
         ListTag a = new ListTag(); boards.forEach((id, b) -> {
-            CompoundTag c = new CompoundTag(); c.putUUID("ship", id); c.putBoolean("repairs", b.repairs); c.putBoolean("stowed", b.stowed); ListTag n = new ListTag();
+            CompoundTag c = new CompoundTag(); c.putUUID("ship", id); c.putBoolean("repairs", b.repairs); ListTag n = new ListTag();
             for (int i = 0; i < MOST; i++) if (!b.items[i].isEmpty()) { CompoundTag q = new CompoundTag(); q.putInt("berth", i); q.put("item", b.items[i].save(r)); q.putUUID("by", b.by[i]); q.putString("name", b.name[i]); q.putBoolean("rest", b.rest[i]); n.add(q); }
             c.put("berths", n); a.add(c);
         }); t.put("ships", a);
@@ -210,7 +210,7 @@ public final class Berths extends SavedData {
     private static Berths load(CompoundTag t, HolderLookup.Provider r) {
         Berths a = new Berths();
         for (Tag x : t.getList("ships", Tag.TAG_COMPOUND)) {
-            CompoundTag c = (CompoundTag) x; Board b = a.board(c.getUUID("ship")); b.repairs = c.getBoolean("repairs"); b.stowed = c.getBoolean("stowed");
+            CompoundTag c = (CompoundTag) x; Board b = a.board(c.getUUID("ship")); b.repairs = c.getBoolean("repairs");
             for (Tag y : c.getList("berths", Tag.TAG_COMPOUND)) { CompoundTag q = (CompoundTag) y; int i = q.getInt("berth"); if (i < 0 || i >= MOST) continue; b.items[i] = ItemStack.parseOptional(r, q.getCompound("item")); if (b.items[i].isEmpty()) continue; b.by[i] = q.getUUID("by"); b.name[i] = q.getString("name"); b.rest[i] = q.getBoolean("rest"); b.state[i] = OWNER_AWAY; }
         }
         for (Tag x : t.getList("owed", Tag.TAG_COMPOUND)) { CompoundTag c = (CompoundTag) x; List<ItemStack> l = new ArrayList<>(); for (Tag y : c.getList("items", Tag.TAG_COMPOUND)) { ItemStack s = ItemStack.parseOptional(r, (CompoundTag) y); if (!s.isEmpty()) l.add(s); } if (!l.isEmpty()) a.owed.put(c.getUUID("to"), l); }

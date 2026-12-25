@@ -172,6 +172,8 @@ public final class CrewPoses {
             // the body stays square to the wheel, so the head only turns as far as a neck does
             m.head.yRot = Mth.clamp(Mth.wrapDegrees(m.head.yRot * Mth.RAD_TO_DEG), -80, 80) * Mth.DEG_TO_RAD; m.hat.copyFrom(m.head);
             if (!inReach(p, w)) return;
+            // seen through their own eyes, a shader pack must not lay the shadow of these arms on the ones drawn in the same place
+            Minecraft mc = Minecraft.getInstance(); if (p == mc.player && HelmCamera.ownEyes(mc) && IrisBridge.shadow()) return;
             float turn = wheelTurn(w, pt); for (int i = 1; i >= -1; i -= 2) { double u = grasp(p, i); if (u > 0) ease(i > 0 ? m.rightArm : m.leftArm, i, reach(i, u, grip(i, turn, pt)), (float) Mth.smoothstep(Math.min(1, u / 0.4))); }
             return;
         }

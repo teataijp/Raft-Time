@@ -58,20 +58,21 @@ public final class HelmCamera {
     public static void before(ClientTickEvent.Pre e) {
         Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player; if (p == null || mc.level == null) return;
         BlockPos w = p.isAlive() && !p.isSpectator() && mc.getCameraEntity() == p ? CrewPoses.wheel(p) : null;
-        if (w != null && !w.equals(wheel)) { held = 0; bird = true; done = false; if (out <= 0) RIG.reset(); RIG.zoom = Mth.clamp(EOConfig.HELM_ZOOM.get(), HelmRig.ZOOM_MIN, HelmRig.ZOOM_MAX); }
+        if (w != null && !w.equals(wheel)) { held = 0; bird = true; done = false; if (out <= 0) RIG.reset(); RIG.zoom = EOConfig.HELM_ZOOM.get(); }
         if (w == null && wheel != null && Math.abs(RIG.zoom - EOConfig.HELM_ZOOM.get()) > 0.01) { EOConfig.HELM_ZOOM.set(Math.round(RIG.zoom * 100) / 100.0); EOConfig.HELM_ZOOM.save(); }
         // a hard blow tears the hands off
         if (w != null && wheel != null && health - p.getHealth() >= 6) PacketDistributor.sendToServer(new Net.Input(false, false, false, true, p.getYRot(), p.getXRot()));
         health = p.getHealth(); wheel = w;
-        if (w != null && EOConfig.HELM_VIEW.get()) while (mc.options.keyTogglePerspective.consumeClick()) {
-            bird = !bird; if (bird) continue; boolean way = out > 0; before = way ? CameraType.FIRST_PERSON : null; mc.options.setCameraType(way ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON);
-        }
+        if (w != null && EOConfig.HELM_VIEW.get()) while (mc.options.keyTogglePerspective.consumeClick()) if (bird) home(mc); else bird = true;
         if (w == null || !(Ships.containing(mc.level, w) instanceof ClientSubLevel s)) return;
         float ahead = CrewPoses.bearing(s, mc.level.getBlockState(w).getValue(ShipWheelBlock.FACING));
         // the hands are shown at work: the eyes go down to the wheel, and up to the horizon once nobody looks through them
         if (bird && EOConfig.HELM_VIEW.get() && !done) { float x = p.getXRot(); p.setXRot(x + (Mth.clamp(x, 30, 48) - x) * 0.3f); done = out >= 1; }
         if (out >= 1 && bird) { p.setYRot(p.getYRot() + Mth.wrapDegrees(ahead - p.getYRot()) * 0.3f); p.setXRot(p.getXRot() + (18 - p.getXRot()) * 0.2f); }
     }
+
+    /** Back into the helmsman's own eyes, though the wheel is still held. */
+    private static void home(Minecraft mc) { bird = false; boolean way = out > 0; before = way ? CameraType.FIRST_PERSON : null; mc.options.setCameraType(way ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON); }
 
     /** Everything that moves on its own does so here, once a frame. */
     public static void frame(RenderFrameEvent.Pre e) {
@@ -80,7 +81,7 @@ public final class HelmCamera {
         dt = real <= 0 ? 0 : pace > 0 ? pace : Math.min(real, 0.1); stepped = false; if (mc.player == null || mc.level == null) return; CrewPoses.hands(mc, dt);
         boolean on = EOConfig.HELM_VIEW.get(), up = on && bird && wheel != null && (before == null || mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK);
         if (wheel != null) held += dt; boolean ready = CrewPoses.grasp(mc.player) >= 1 || held > REACH + 1.4;
-        double time = EOConfig.HELM_REDUCE.get() ? 0.35 : EOConfig.HELM_TIME.get();
+        double time = EOConfig.HELM_REDUCE.get() ? 0.35 : EOConfig.HELM_TIME.get() * (RIG.shape == null ? 1 : Mth.clamp(eye.distanceTo(new Vec3(RIG.x, RIG.y, RIG.z)) / 12, 0.35, 1));
         if (up && (ready || out > 0)) out = Math.min(1, out + dt / time); else if (out > 0) out = Math.max(0, out - dt / (time * 0.75));
         if (out > 0 && before == null && mc.options.getCameraType().isFirstPerson()) { before = CameraType.FIRST_PERSON; mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); }
         // another camera was chosen meanwhile, by a key or a mod: that is where the way back ends
@@ -108,10 +109,13 @@ public final class HelmCamera {
         return new double[]{b[0], b[1], b[2], b[3], b[4], b[5], apart ? 1 : 0};
     }
 
+    /** The helmsman's eyes in the ship's own blocks. */
+    private static Vec3 headAt(Direction f) { return new Vec3(wheel.getX() + 0.5 - f.getStepX() * CrewPoses.STAND, wheel.getY() + 1.62, wheel.getZ() + 0.5 - f.getStepZ() * CrewPoses.STAND); }
     private static void step(Minecraft mc, ClientState.Seen q, ClientSubLevel s, float pt) {
         shape(mc, q, s); if (RIG.shape == null) return; var pose = s.renderPose(pt); Vec3 c = Ships.toWorld(pose, Vec3.atBottomCenterOf(q.is.core()));
         RIG.coreX = c.x; RIG.coreY = c.y; RIG.coreZ = c.z; RIG.shipYaw = -Math.toDegrees(ShipPhysics.heading(pose, q.facing())); RIG.speed = q.speed;
-        RIG.fov = mc.options.fov().get(); RIG.aspect = (double) mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight()); RIG.sea = Ocean.rest(mc.level);
+        if (wheel != null) { Vec3 e = headAt(mc.level.getBlockState(wheel).getValue(ShipWheelBlock.FACING)); e = Ships.toWorld(pose, e).subtract(c); double a = Math.toRadians(RIG.shipYaw), sin = Math.sin(a), cos = Math.cos(a); RIG.helmX = -cos * e.x - sin * e.z; RIG.helmY = e.y; RIG.helmZ = -sin * e.x + cos * e.z; }
+        RIG.fov = mc.options.fov().get(); RIG.aspect = (double) mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight());
         RIG.most = mc.options.getEffectiveRenderDistance() * 16 * 0.65; RIG.factor = EOConfig.HELM_DISTANCE.get(); RIG.recentre = EOConfig.HELM_RECENTRE.get(); RIG.calm = EOConfig.HELM_REDUCE.get();
         RIG.steering = wheel != null && mc.screen == null && mc.options.keyLeft.isDown() != mc.options.keyRight.isDown(); RIG.world = WORLD; RIG.step(real);
     }
@@ -140,15 +144,19 @@ public final class HelmCamera {
             for (int m = 0; m < 4; m++) { double px = x0 + (m & 1), pz = z0 + (m >> 1); o.add(along(r, px, pz), h.bottom[j] - cy, along(f, px, pz)); o.add(along(r, px, pz), h.top[j] - cy, along(f, px, pz)); }
         }
         if (n == 0) o.box(Math.min(along(r, b.minX() - cx, b.minZ() - cz), along(r, b.maxX() + 1 - cx, b.maxZ() + 1 - cz)), b.minY() - cy, Math.min(z[0], z[1]), Math.max(along(r, b.minX() - cx, b.minZ() - cz), along(r, b.maxX() + 1 - cx, b.maxZ() + 1 - cz)), b.maxY() + 1 - cy, Math.max(z[0], z[1]));
-        o.deck = n == 0 ? 1 : deck / n; if (wheel != null) { o.helmX = along(r, wheel.getX() + 0.5 - cx, wheel.getZ() + 0.5 - cz); o.helmZ = along(f, wheel.getX() + 0.5 - cx, wheel.getZ() + 0.5 - cz) - 1; o.helmY = wheel.getY() - cy + 1.6; } else if (outline != null) { o.helmX = outline.helmX; o.helmY = outline.helmY; o.helmZ = outline.helmZ; }
-        double[] cloth = new double[SAILS.size() * 4], ends = new double[SAILS.size() * 12]; int i = 0;
+        o.deck = n == 0 ? 1 : deck / n; o.room = outline == null ? 3.2 : outline.room; if (wheel != null) o.room = room(mc, mc.level.getBlockState(wheel).getValue(ShipWheelBlock.FACING));
+        double[] ends = new double[SAILS.size() * 12]; int i = 0;
         for (SailBlockEntity x : SAILS) {
-            float[][] rig = BlockRenderers.Sail.rig(x.size()); float[] low = rig[rig.length - 1]; double open = Mth.clamp(x.shown, 0, 1), y = x.getBlockPos().getY() - cy, sx = along(r, x.getBlockPos().getX() + 0.5 - cx, x.getBlockPos().getZ() + 0.5 - cz), sz = along(f, x.getBlockPos().getX() + 0.5 - cx, x.getBlockPos().getZ() + 0.5 - cz), head = y + rig[0][0], foot = y + low[0] - low[1] * open, hem = Math.max(0.3, y + low[0] - low[1]);
+            float[][] rig = BlockRenderers.Sail.rig(x.size()); float[] low = rig[rig.length - 1]; double open = Mth.clamp(x.shown, 0, 1), y = x.getBlockPos().getY() - cy, sx = along(r, x.getBlockPos().getX() + 0.5 - cx, x.getBlockPos().getZ() + 0.5 - cz), sz = along(f, x.getBlockPos().getX() + 0.5 - cx, x.getBlockPos().getZ() + 0.5 - cz), head = y + rig[0][0], foot = y + low[0] - low[1] * open;
             Direction a = x.getBlockState().getValue(SailBlock.FACING).getClockWise(); double wx = along(r, a.getStepX(), a.getStepZ()), wz = along(f, a.getStepX(), a.getStepZ()), w = low[2] + (low[3] - low[2]) * open;
-            cloth[i * 4] = sx; cloth[i * 4 + 1] = foot; cloth[i * 4 + 2] = hem + (head - hem) * open; cloth[i * 4 + 3] = sz;
             for (int k = 0; k < 4; k++) { double side = k % 2 == 0 ? 1 : -1, m = side * (k < 2 ? rig[0][2] + 0.35 : w); ends[i * 12 + k * 3] = sx + wx * m; ends[i * 12 + k * 3 + 1] = k < 2 ? head : foot; ends[i * 12 + k * 3 + 2] = sz + wz * m; } i++;
         }
-        RIG.shape = outline = o.finish(cloth, ends);
+        RIG.shape = outline = o.finish(ends);
+    }
+    /** Blocks between the helmsman's head and whatever is built behind it, so that the close view does not end up in a cabin wall. */
+    private static double room(Minecraft mc, Direction f) {
+        Vec3 e = headAt(f).add(0, 0.7, 0); BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (double d = 0.3; d < 3.6; d += 0.2) if (mc.level.getBlockState(p.set(e.x - f.getStepX() * d, e.y, e.z - f.getStepZ() * d)).blocksMotion()) return Math.max(0.9, d - 0.5); return 3.2;
     }
     private static UUID searched;
     private static void find(ClientSubLevel s, long now) { looked = now; searched = s.getUniqueId(); SAILS.clear(); for (PlotChunkHolder c : s.getPlot().getLoadedChunks()) for (BlockEntity b : c.getChunk().getBlockEntities().values()) if (b instanceof SailBlockEntity x) SAILS.add(x); }
@@ -158,9 +166,16 @@ public final class HelmCamera {
 
     // ------------------------------------------------------------ mouse, ears and overlays
 
+    /** Whether a player stands here while the bird is up. */
+    public static boolean stands(BlockPos p) { var l = Minecraft.getInstance().level; if (out <= 0 || l == null) return false; for (var q : l.players()) if (q.blockPosition().equals(p)) return true; return false; }
+
     /** Mouse movement in degrees, as the player's head would have turned. True when the camera took it. */
     public static boolean turn(double yaw, double pitch) { if (!orbits()) return false; if (out > 0.5) RIG.look(yaw, pitch); return true; }
-    public static void scroll(InputEvent.MouseScrollingEvent e) { if (!orbits() || Minecraft.getInstance().screen != null || e.getScrollDeltaY() == 0) return; RIG.scroll(Mth.clamp(e.getScrollDeltaY(), -4, 4)); e.setCanceled(true); }
+    /** From far off to right behind the helmsman, and one step further into their own eyes. The hotbar stays as it is. */
+    public static void scroll(InputEvent.MouseScrollingEvent e) {
+        Minecraft mc = Minecraft.getInstance(); double d = Mth.clamp(e.getScrollDeltaY(), -4, 4); if (wheel == null || mc.screen != null || d == 0 || !EOConfig.HELM_VIEW.get()) return; e.setCanceled(true);
+        if (!bird) { if (d < 0) { bird = true; RIG.zoom = -1; } } else if (d > 0 && RIG.zoom <= -0.999) home(mc); else RIG.scroll(d);
+    }
     /** The picture is taken from far off, but the ears stay close to the ship, or nobody at the helm would hear her: at most eight blocks from the player towards the camera. */
     public static Vec3 ear(Vec3 camera) { if (out <= 0) return camera; Vec3 d = camera.subtract(eye); double l = d.length(); return l <= 8 ? camera : eye.add(d.scale(8 / l)); }
     /** Nothing that lies on the player's own eyes belongs on this picture: no water, no fire, no crosshair, no outline around a block. */
