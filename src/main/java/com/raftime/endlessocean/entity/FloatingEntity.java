@@ -54,7 +54,8 @@ public abstract class FloatingEntity extends Entity {
     private void adrift() {
         if (hooked > 0) hooked--; if (loose > 0) loose--; if (knocked > 0) knocked--;
         if (netPos != null) { noPhysics = false; holdInNet(); return; }
-        if (hooked == 0) {
+        Vec3 with = station();
+        if (hooked == 0 && with == null) {
             Vec3 c = loose > 0 ? null : toNet();
             if (isCaught()) return;
             if (c == null) c = clearHull();
@@ -69,11 +70,16 @@ public abstract class FloatingEntity extends Entity {
             double target = o.surface(level(), getX(), getZ(), 0) - draft();
             double vy = getY() > target + 1.5 ? v.y - 0.05 : Math.max(-0.5, Math.min(0.5, (target - getY()) * 0.35));
             double tx = (driftX + o.state.currentX) / 20, tz = (driftZ + o.state.currentZ) / 20;
-            v = new Vec3(v.x + (tx - v.x) * 0.08, vy, v.z + (tz - v.z) * 0.08);
+            v = with != null && hooked == 0 ? new Vec3(with.x, vy, with.z) : new Vec3(v.x + (tx - v.x) * 0.08, vy, v.z + (tz - v.z) * 0.08);
         } else v = isInWater() ? new Vec3(v.x * 0.9, 0.04, v.z * 0.9) : new Vec3(v.x * 0.9, v.y - 0.05, v.z * 0.9);
         setDeltaMovement(v);
         move(MoverType.SELF, v);
     }
+
+    /** The motion it shares with somebody busy with it, or null when it is left to the sea. */
+    protected Vec3 station() { return null; }
+    /** How a ship moves at the place of this object in one tick. */
+    protected Vec3 wayOf(SubLevel s) { return position().subtract(Ships.toWorld(s.lastPose(), Ships.toLocal(s.logicalPose(), position()))); }
 
     /** Whoever stands on top goes along. Each side moves those it decides about: the client its own player, the server everybody else. */
     private void carry(Vec3 by) {

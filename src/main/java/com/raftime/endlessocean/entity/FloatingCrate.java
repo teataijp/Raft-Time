@@ -26,7 +26,7 @@ public class FloatingCrate extends FloatingEntity {
     /** Ticks after which a crate nobody ever touched is forgotten, once nobody is near it. */
     private static final int KEEP = 72000;
     private static final EntityDataAccessor<Boolean> OPENED = SynchedEntityData.defineId(FloatingCrate.class, EntityDataSerializers.BOOLEAN), SINKING = SynchedEntityData.defineId(FloatingCrate.class, EntityDataSerializers.BOOLEAN);
-    private int viewers, bare, sinking; private float wear; private long born = -1;
+    private int viewers, bare, sinking; private Player opener; private float wear; private long born = -1;
     /** Client: how near the gulls are, 1 over an untouched crate by day and 0 once they have gone. */
     public float gulls = 1;
     public final SimpleContainer items = new SimpleContainer(27) {
@@ -75,8 +75,13 @@ public class FloatingCrate extends FloatingEntity {
     }
     public void open(Player p) {
         if (isRemoved() || isSinking()) return;
-        claimed = true; entityData.set(OPENED, true);
+        claimed = true; entityData.set(OPENED, true); opener = p;
         p.openMenu(new SimpleMenuProvider((id, inv, pl) -> ChestMenu.threeRows(id, inv, items), getDisplayName())); playSound(SoundEvents.BARREL_OPEN, 0.7f, 0.8f);
+    }
+    /** While somebody has it open it keeps beside them, also when their ship sails on. */
+    @Override protected Vec3 station() {
+        if (viewers == 0 || opener == null || opener.isRemoved() || opener.containerMenu == opener.inventoryMenu) return null;
+        var s = com.raftime.endlessocean.ship.Ships.under(opener); return s == null ? Vec3.ZERO : wayOf(s);
     }
     /** Hauled in with a hook, it opens at once: from a high deck nobody could reach down to it. */
     @Override protected void alongside(Player p) { open(p); }
