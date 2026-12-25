@@ -34,7 +34,13 @@ public final class RaiderTest {
     private static void step(int after, String n, Runnable r) { STEPS.add(new Object[]{after, n, r}); }
     private static void until(int most, String n, java.util.function.BooleanSupplier c) { for (int i = 0; i < most / 5; i++) step(5, n, () -> { if (c.getAsBoolean()) while (!STEPS.isEmpty() && STEPS.peek()[1].equals(n)) STEPS.poll(); }); }
 
-    @SubscribeEvent public static void harm(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) { if (e.getEntity() == alice) { hurt += e.getNewDamage(); worst = Math.max(worst, e.getNewDamage()); alice.setHealth(alice.getMaxHealth()); } }
+    private static final Set<String> OTHERS = new TreeSet<>();
+    @SubscribeEvent public static void harm(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) { if (e.getEntity() == alice) {
+        var q = e.getSource(); String by = q.getMsgId() + (q.getDirectEntity() == null ? "" : " by " + net.minecraft.world.entity.EntityType.getKey(q.getDirectEntity().getType()));
+        if (OTHERS.add(by)) note("the captain is hurt: " + by + " for " + f(e.getNewDamage()) + (q.getEntity() == null ? "" : ", sent by " + q.getEntity().getName().getString()));
+        // a pack has more dangers at sea than pirates, and those say nothing about the balance
+        if (!(q.getDirectEntity() instanceof com.raftime.endlessocean.entity.ShipProjectile) && !q.getMsgId().contains("blade") && !(q.getEntity() instanceof LivingEntity x && Crews.ghostly(x))) { alice.setHealth(alice.getMaxHealth()); return; }
+        hurt += e.getNewDamage(); worst = Math.max(worst, e.getNewDamage()); alice.setHealth(alice.getMaxHealth()); } }
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
         if (!built) { built = true; srv = e.getServer(); l = srv.overworld(); srv.tickRateManager().setTickRate(200); try { script(); } catch (Throwable t) { t.printStackTrace(); check("script", false, t + ""); } }

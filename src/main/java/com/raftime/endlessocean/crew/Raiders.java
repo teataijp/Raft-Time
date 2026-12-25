@@ -277,11 +277,13 @@ public final class Raiders {
     private static void fade(ServerLevel l, Sailor h) { if (h.here()) l.sendParticles(ParticleTypes.POOF, h.mob.getX(), h.mob.getY() + 1, h.mob.getZ(), 12, 0.3, 0.7, 0.3, 0.02); Mob m = h.mob; Crews.discharge(m); m.discard(); }
     private static void end(ServerLevel l, Raider r) { AFLOAT.remove(r.id); Company c = Crews.company(r.id); if (c != null) for (Sailor h : List.copyOf(c.hands.values())) fade(l, h); }
 
+    /** The first pirates are barely held together, so that one gun is enough for them. */
+    private static double weak(int level) { return Math.max(1, 1.7 - 0.2 * (level - 1)); }
     /** What is left of her: 1 for a sound ship, 0 for one that goes down. Water counts as much as missing planks, whichever is worse. */
     public static float hull(ServerLevel l, Vessel v) {
         EnemyYard.Posts p = EnemyYard.posts(v); if (v.sinking) return 0; if (p == null || v.sub(l) == null) return 1; double worn = 0; for (long k : v.damage.keySet()) { var b = l.getBlockState(BlockPos.of(k)); if (!b.isAir()) worn += Math.min(1, v.damage.get(k) / ShipDurability.maxHp(v, b)); }
         // a hull that has lost a sixth of its blocks is a wreck in all but name, and a large one before that
-        double gone = (v.lost / 0.5 + worn * 0.5) / Math.max(20, p.blocks() / (p.type() == Type.CARRIER ? 10.0 : p.type() == Type.WARSHIP ? 7.0 : 6.0)); return (float) Mth.clamp(1 - Math.max(gone, v.flooded()), 0, 1);
+        double gone = (v.lost / 0.5 + worn * 0.5) / Math.max(20, p.blocks() / (p.type() == Type.CARRIER ? 10.0 : p.type() == Type.WARSHIP ? 7.0 : 6.0) / weak(p.level())); return (float) Mth.clamp(1 - Math.max(gone, v.flooded()), 0, 1);
     }
 
     /** For the tests. */

@@ -67,6 +67,8 @@ public final class CrewClient {
         }
         // rigging and rails are thin at a distance, so a ship counts as a whole there
         UUID best = null; double bd = 1e18; for (UUID id : sight.foes()) { if (!drawn(id) || !(Ships.byId(mc.level, id) instanceof ClientSubLevel s)) continue; var x = s.boundingBox(); Optional<Vec3> p = new AABB(x.minX(), x.minY(), x.minZ(), x.maxX(), x.maxY(), x.maxZ()).inflate(1).clip(a, b); if (p.isPresent() && p.get().distanceToSqr(a) < bd) { bd = p.get().distanceToSqr(a); best = id; } }
+        // the camera over the ship looks down at her own deck and shows no crosshair: there the ship straight ahead in the picture is meant
+        if (best == null && bird) { double wide = 0.24, yaw = Math.atan2(b.x - a.x, b.z - a.z); for (UUID id : sight.foes()) { if (!drawn(id) || !(Ships.byId(mc.level, id) instanceof ClientSubLevel s)) continue; var p = s.logicalPose().position(); double dx = p.x() - a.x, dz = p.z() - a.z, off = Math.abs(net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(dx, dz) - yaw))) * Math.PI / 180; if (off < wide && dx * dx + dz * dz < REACH * REACH) { wide = off; best = id; } } }
         return best;
     }
 
