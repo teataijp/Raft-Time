@@ -186,13 +186,17 @@ public final class CrewTest {
         step(500, "spared", () -> check("and leaves it in peace", a.damage.isEmpty() && Ships.profile(a.sub(l)).blocks == n1 && shots == 0, a.damage.size() + " damaged, " + shots + " shots"));
 
         // ---- beaten
-        step(1, "kill", () -> { if (g.sub(l) == null) { note("the ghost had left; a new one is called"); HELM.put(a, alice); } });
-        step(100, "gone?", () -> { if (Fleet.of(l).get(g.id) == null) g = null; });
+        // the old one has broken off, as it should with nobody to fight; the next steps need one that means it
+        step(1, "back aboard", () -> { HELM.put(a, alice); if (Fleet.of(l).get(g.id) != null) { check("it has broken off", Ghosts.leaving(g.id), ""); remove(g); } g = null; });
+        step(40, "new one", () -> {});
         recall(1); step(1, "again", () -> check("another ghost ship comes", g != null, ""));
         step(100, "alongside", () -> { chest(a).clearContent(); for (Mob m : crew) m.setHealth(m.getMaxHealth()); int fit = (int) crew.stream().filter(Mob::isAlive).count(); if (fit < 3) note("the guns cost us " + (3 - fit)); check("our crew is at its place", fit > 0 && Crews.hands(a.id).size() == fit && Crews.hands(g.id).size() == 5, Crews.hands(a.id).size() + " and " + Crews.hands(g.id).size()); Shipyard.afloat(l, g, a.at.add(11, 0, 0)); Crews.point(alice, g.id); over = n2 = 0; theirs = 9; d1 = life(crew); });
         during(300, () -> { int n = 0, k = 0; for (Mob m : crew) if (g.id.equals(Crews.place(m))) n++; for (Mob m : Crews.hands(g.id)) if (a.id.equals(Crews.place(m))) k++; over = Math.max(over, n); n2 = Math.max(n2, k); for (Mob m : Crews.hands(g.id)) theirs = Math.min(theirs, m.getHealth() / m.getMaxHealth()); });
         step(1, "melee", () -> { check("our crew boards a ghost ship that lies alongside", over > 0, over + " over at once"); check("ghosts come over the rail too", n2 > 0, n2 + " over at once"); check("both sides wound each other", life(crew) < d1 && theirs < 1, "ours " + f(d1) + " to " + f(life(crew)) + ", theirs left " + f(life(Crews.hands(g.id))) + " of " + Crews.hands(g.id).size() + " hands, worst wound left " + f(theirs)); });
-        step(1, "slain", () -> p1 = g.at);
+        // their captain follows the crew across
+        step(1, "storm", () -> { HELM.remove(a); HELM.put(g, alice); });
+        step(60, "stormed", () -> { check("a ghost ship does not run from people who come aboard", !Ghosts.leaving(g.id) && g.crew.contains(alice), "aboard " + g.crew.size()); check("and our Echoes still fight in their captain's name", Rules.captain(l, a) == alice, ""); check("while our own ship, now empty, is spared", !Rules.mayHit(l, g, a), ""); HELM.remove(g); HELM.put(a, alice); });
+        step(10, "slain", () -> p1 = g.at);
         // in somebody's name, or an Echo without an owner shrugs it off, and of a kind that a samurai does not dodge, which he does up to four times in five
         during(80, () -> { for (Mob m : Crews.hands(g.id)) if (l.getGameTime() % 11 == 0) { boolean by = m.hurt(new net.minecraft.world.damagesource.DamageSource(l.damageSources().genericKill().typeHolder(), alice), 1e6f); if (m.isAlive()) note("blow " + by + " leaves " + who(g) + " invulnerable for " + m.invulnerableTime); } });
         step(200, "beaten", () -> { check("a ship without her crew goes down", g.sinking || Fleet.of(l).get(g.id) == null, "sinking " + g.sinking + ", hands " + Crews.hands(g.id).stream().map(m -> m + " " + m.getHealth()).toList()); alice.teleportTo(l, g.at.x, 80, g.at.z, 0, 0); HELM.values().remove(alice); });

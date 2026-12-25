@@ -114,7 +114,7 @@ public final class Ghosts {
 
     private static void sail(ServerLevel l, Fleet f, Vessel v, Ghost g) {
         if (v.sinking) return; if (g.beaten >= 0) { v.rudder = 0; canvas(l, v, 0); return; } if (g.crew > 0) { man(l, v, g); return; }
-        Vessel t = f.get(g.prey); if (t == null || t.sinking || !t.loaded(l) || !Rules.attended(t) || t.at.distanceTo(v.at) > 230 || safe(l, t.at) || Ocean.of(l).damping(l, t.at.x, t.at.z) < 0.3) g.leaving = true;
+        Vessel t = f.get(g.prey); if (t == null || t.sinking || !t.loaded(l) || !Rules.attended(t) && !stormed(v, t) || t.at.distanceTo(v.at) > 230 || safe(l, t.at) || Ocean.of(l).damping(l, t.at.x, t.at.z) < 0.3) g.leaving = true;
         double yaw = v.yaw, want; double far = 1e9;
         if (t == null || g.leaving) { want = t == null ? yaw : bearing(t.at, v.at); }
         else {
@@ -128,6 +128,10 @@ public final class Ghosts {
         if (g.size > 0 && t != null && CrewConfig.GHOST_BOARDERS.get() && l.getGameTime() > c.holdFire && Crew.gap(l, v, t) < 5 && Rules.mayHit(l, v, t)) { if (!c.boarding() || !c.boards(t.id)) { c.order(l, t.id, true); for (ServerPlayer p : t.crew) Crews.say(p, "endlessocean.ghost.boarders"); } }
         else if (c.boards(t.id) && Crew.gap(l, v, t) > 12) c.recall(l);
     }
+    /** The prey's own people have come aboard this ghost ship: that is no reason to run. */
+    private static boolean stormed(Vessel v, Vessel prey) { for (ServerPlayer p : v.crew) if (Diplomacy.owns(prey, p.getUUID())) return true; return false; }
+    /** Whether a ghost ship has broken off, for the tests. */
+    public static boolean leaving(UUID ship) { Ghost g = AFLOAT.get(ship); return g == null || g.leaving; }
     private static double bearing(Vec3 from, Vec3 to) { return Math.atan2(to.x - from.x, to.z - from.z); }
     private static void canvas(ServerLevel l, Vessel v, int most) { int n = 0; for (BlockPos p : v.sails) if (l.getBlockEntity(p) instanceof SailBlockEntity s) s.setOpen(n++ < most); }
     /** The closest course to the wanted one that keeps deep water ahead. */
