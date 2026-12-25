@@ -74,8 +74,10 @@ public final class Rider {
 
     /** Wound in all the way: a last hop, over the edge if there is one. */
     private void arrive(Vec3 a, Vec3 va) {
-        Vec3 to = a.subtract(p.position()).multiply(1, 0, 1), v = p.getDeltaMovement(); double d = to.length(); ledge = d < 0.05 ? Vec3.ZERO : to.scale(1 / d); over = 14; arrivals++;
-        p.setDeltaMovement(va.x + (v.x - va.x) * 0.5 + ledge.x * 0.1, Math.max(v.y, va.y + 0.46), va.z + (v.z - va.z) * 0.5 + ledge.z * 0.1); let();
+        Vec3 to = a.subtract(p.position()).multiply(1, 0, 1), v = p.getDeltaMovement(); double d = to.length(); ledge = d < 0.05 ? Vec3.ZERO : to.scale(1 / d); over = 18; arrivals++;
+        // as high as it takes to stand on the block that was bitten, whatever the hook's speed
+        double hop = Math.max(0.46, 1.08 * Math.sqrt(2 * Swing.GRAVITY * Math.max(0, a.y + 1.1 - p.getY())));
+        p.setDeltaMovement(va.x + (v.x - va.x) * 0.5 + ledge.x * 0.1, Math.max(v.y, va.y + hop), va.z + (v.z - va.z) * 0.5 + ledge.z * 0.1); let();
     }
 
     private void let() { if (hook == null) return; word.send(hook, s.length, true); done = hook; hook = null; free = true; flight = 0; }
