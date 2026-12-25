@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Decides which worlds become an ocean, and which structures may stand on its islands. */
 public final class Isles {
     public static final Logger LOG = LogUtils.getLogger();
-    private static final int FORMAT = 1;
+    private static final int FORMAT = 2;
     private static final Map<RandomState, Atlas> BY_STATE = Collections.synchronizedMap(new WeakHashMap<>());
     private Isles() {}
 
@@ -51,9 +51,12 @@ public final class Isles {
     }
     /** Called while the overworld is being set up; null leaves the world as it is. */
     public static RandomState create(ServerLevel level, NoiseGeneratorSettings settings, net.minecraft.core.HolderGetter<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noises, long seed) {
-        if (!ocean(level)) return null; Atlas a = new Atlas(seed); RandomState s = RandomState.create(IsleRouter.reshape(settings, a, level.registryAccess().lookupOrThrow(Registries.DENSITY_FUNCTION), noises), noises, seed);
+        if (!ocean(level)) return null; Atlas a = new Atlas(seed); if (Boolean.getBoolean("endlessocean.isletest")) a.promise(IsleType.PROVING_GROUND); RandomState s = RandomState.create(IsleRouter.reshape(settings, a, level.registryAccess().lookupOrThrow(Registries.DENSITY_FUNCTION), noises), noises, seed);
         register(s, a, level); LOG.info("[Isles] the overworld is an ocean of islands"); return s;
     }
+
+    /** Islands drawn ahead of need, and islands a chunk had to wait for, since the game started. */
+    public static int[] drawn() { return new int[]{IsleStore.EARLY.get(), IsleStore.LATE.get()}; }
 
     /** Islands around a place, nearest first. Cheap; none is built for it (see Isle.placesNow). */
     public static List<Isle> near(ServerLevel l, net.minecraft.core.BlockPos p, int reach) { Atlas a = of(l); if (a == null) return List.of(); List<Isle> n = a.near(p.getX(), p.getZ(), reach); n.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - p.getX(), i.z - p.getZ()))); return n; }
