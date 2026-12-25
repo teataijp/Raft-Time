@@ -99,7 +99,7 @@ public final class ClientDemo {
     static void sails(ServerLevel l, Vessel v, boolean open) { for (BlockPos p : List.copyOf(v.sails)) if (l.getBlockEntity(p) instanceof SailBlockEntity s) s.setOpen(open); }
     private static void remove(Vessel v) { ServerSubLevel s = v.sub(l); Fleet.of(l).close(l, v); if (s == null) return; var b = s.getPlot().getBoundingBox(); if (b == null) return;
         // quietly: breaking a thousand blocks at once would drown the sound engine and litter the sea
-        for (BlockPos p : BlockPos.betweenClosedStream(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ()).map(BlockPos::immutable).filter(p -> !l.getBlockState(p).isAir()).toList()) { net.minecraft.world.Clearable.tryClear(l.getBlockEntity(p)); l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16 | 32); } }
+        for (BlockPos p : BlockPos.betweenClosedStream(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ()).map(BlockPos::immutable).filter(p -> !l.getBlockState(p).isAir()).toList()) { net.minecraft.world.Clearable.tryClear(l.getBlockEntity(p)); l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16 | 32); } Shipyard.discard(l, s); }
 
     /** Half the width of a hull this far along, from the stern (0) to the bow (1). */
     private static double half(double u, double wide) { return wide * (u < 0.15 ? 0.72 + u * 1.87 : u < 0.6 ? 1 : Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.6) / 0.44, 2)))); }

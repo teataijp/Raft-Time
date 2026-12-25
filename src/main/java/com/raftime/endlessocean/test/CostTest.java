@@ -47,7 +47,7 @@ public final class CostTest {
         if (t == from + 2 * LOOK + 400) { note("sailing at " + String.format(Locale.ROOT, "%.1f", v.speed()));
             for (int z = -5; z <= 5; z += 2) for (int x = -2; x <= 2; x += 4) l.destroyBlock(v.core.offset(x, 0, z), false); peak = 0; Fleet.spentSoFar(); }
         if (t > from + 2 * LOOK + 400) { ours += 0; double o = Fleet.spentSoFar(); peak = Math.max(peak, o); tick += ms; }
-        if (t == from + 3 * LOOK + 400) { System.out.printf(Locale.ROOT, "[XTEST] note %d blocks, a dozen holes at once: worst tick of ours %.2f ms, water %.0f%n", Ships.profile(v.sub(l)).blocks, peak, v.water); ShipControl.leave(p); var s = v.sub(l); Fleet.of(l).close(l, v); s.getPlot().destroyAllBlocks(); v = null; next(); }
+        if (t == from + 3 * LOOK + 400) { System.out.printf(Locale.ROOT, "[XTEST] note %d blocks, a dozen holes at once: worst tick of ours %.2f ms, water %.0f%n", Ships.profile(v.sub(l)).blocks, peak, v.water); ShipControl.leave(p); var s = v.sub(l); Fleet.of(l).close(l, v); s.getPlot().destroyAllBlocks(); Shipyard.discard(l, s); v = null; next(); }
     }
     private static void note(String how) { System.out.printf(Locale.ROOT, "[XTEST] note %d blocks, %s: ours %.3f ms a tick (worst %.2f), Sable and the game %.2f, whole tick %.2f%n", Ships.profile(v.sub(l)).blocks, how, ours / LOOK, peak, tick / LOOK - bare - ours / LOOK, tick / LOOK); ours = 0; }
     private static void next() { stage++; t = 0; ours = tick = 0; if (stage == HULLS.length) { done(null); return; } int[] h = HULLS[stage]; v = ClientDemo.boat(l, p, sea, h[0], h[1], h[2], h[2] > 0); }

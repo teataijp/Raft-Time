@@ -8,6 +8,8 @@ import os,sys,subprocess,struct,importlib,gzip,numpy as np
 # every worktree has its own folder, so several people can work at once
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(os.path.dirname(HERE));TMP='/tmp/isles/'+os.path.basename(ROOT);sys.path.insert(0,os.environ.get('STUDIO','/home/claude/studio'))
 from kit import *;from kit import _L
+# materials only the Java kit has
+for n,c in dict(honeycomb=(229,148,29),glass_blue=(156,200,236)).items(): NAMES.append(n);PAL=np.vstack([PAL,np.array([c],np.float32)/255]).astype(np.float32);KIND=np.append(KIND,np.uint8(1))
 LT=dict(day=((.62,.66,.30),)+Isle.LIGHT['day'][1:],sunset=((.80,.38,.24),)+Isle.LIGHT['sunset'][1:],storm=((.55,.75,.30),)+Isle.LIGHT['storm'][1:],night=((.50,.72,.32),)+Isle.LIGHT['night'][1:],nether=Isle.LIGHT['nether'],cold=((.66,.50,.50),(1.10,1.02,.98),(.50,.60,.78),(.04,.15,.27),(.16,.46,.54),4.2));LT['morning']=LT['day']
 def shot(v,sea,W=1000,H=660,yaw=0,pitch=28,light='day',zoom=1.,at=(0,None,0),ss=2,**_):
     "camera that is not mirrored: yaw 0 looks north from the south with east on the right, light from the upper left behind the viewer"

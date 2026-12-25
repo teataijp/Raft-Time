@@ -90,7 +90,7 @@ public final class Atlas {
     /** Top of the ground: the first open y above the highest rock of a column. May build an island. */
     public double ground(int x, int z) { return tile(x, z).h[((x & 63) + 2) * 68 + (z & 63) + 2]; }
     /** The lowest ground with open air over it; differs from ground() only under arches. */
-    double low(int x, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c < 0 ? ground(x, z) : level - t.b.sea + t.b.low(c); }
+    public double low(int x, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c < 0 ? ground(x, z) : level - t.b.sea + t.b.low(c); }
     /** Ground that belongs to a height: the top of the rock around it, or of the next rock below. */
     double local(int x, int y, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c < 0 ? ground(x, z) : level - t.b.sea + t.b.local(c, y - level + t.b.sea); }
     /** Highest ground within two blocks. */
@@ -118,7 +118,7 @@ public final class Atlas {
     Drawn drawn(int x, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c < 0 ? null : new Drawn(t.own, t.b, c); }
 
     /** Whether the heights around a column are at hand. */
-    boolean charted(int x, int z) { Tile t = last.get(); int tx = x >> 6, tz = z >> 6; return t != null && t.tx == tx && t.tz == tz || tiles.containsKey(key(tx, tz)); }
+    public boolean charted(int x, int z) { Tile t = last.get(); int tx = x >> 6, tz = z >> 6; return t != null && t.tx == tx && t.tz == tz || tiles.containsKey(key(tx, tz)); }
     /** An island that may reach a column, or null for certain open water. Far-away biome searches use it to guess instead of building every island on their way. */
-    Isle over(int x, int z) { for (Isle i : near(x, z, 960)) if (i.drawn() ? Math.abs(i.x - x) <= i.type.size / 2 + 66 && Math.abs(i.z - z) <= i.type.size / 2 + 66 : i.far(x, z) < 1.4) return i; return null; }
+    public Isle over(int x, int z) { for (Isle i : near(x, z, 960)) if (i.drawn() ? Math.abs(i.x - x) <= i.type.size / 2 + 66 && Math.abs(i.z - z) <= i.type.size / 2 + 66 : i.far(x, z) < 1.4) return i; return null; }
 }

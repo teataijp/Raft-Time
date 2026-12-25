@@ -25,7 +25,7 @@ public final class Fleet extends SavedData {
 
     /** Loads this class early: Sable reads saved loading tickets before any event reaches us. */
     public static void init() {}
-    public static void clear() { OPEN.clear(); RETIRED.clear(); }
+    public static void clear() { OPEN.clear(); }
 
     public static Fleet of(ServerLevel l) { return OPEN.computeIfAbsent(l.dimension(), k -> l.getDataStorage().computeIfAbsent(new Factory<>(Fleet::new, Fleet::load, null), "endlessocean_fleet")); }
     /** False while the server is still opening its worlds, when Sable already restores structures but nothing can be looked up. */
@@ -51,13 +51,10 @@ public final class Fleet extends SavedData {
         Vessel v = new Vessel(s.getUniqueId(), kind, core); if (core != null) v.readFacing(l.getBlockState(core));
         var p = s.logicalPose().position(); v.at = new Vec3(p.x, p.y, p.z); v.yaw = v.heading(s); ships.put(v.id, v); setDirty(); return v;
     }
-    /** Ships whose record ended in this session. */
-    private static final Set<UUID> RETIRED = new HashSet<>();
-    public static boolean retired(UUID id) { return RETIRED.contains(id); }
     /** Ends a vessel's record. Its blocks are left as they are. */
     public void close(ServerLevel l, Vessel v) {
         ServerSubLevel s = v.sub(l); if (s != null) release(l, v, s);
-        ships.remove(v.id); RETIRED.add(v.id); if (s != null) Ships.invalidate(s); setDirty();
+        ships.remove(v.id); if (s != null) Ships.invalidate(s); setDirty();
     }
 
     // ---------------------------------------------------------------- ticking
