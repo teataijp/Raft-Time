@@ -39,7 +39,7 @@ public final class ClientDemo {
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
-        ticks++; if (lag > 0) try { Thread.sleep(lag); } catch (InterruptedException x) { lag = 0; } if (srv != null) return;
+        ticks++; if (lag != 0) try { Thread.sleep(lag > 0 ? lag : 45 + (long) (Math.random() * 70)); } catch (InterruptedException x) { lag = 0; } if (srv != null) return;
         srv = e.getServer(); l = srv.overworld(); Thread t = new Thread(ClientDemo::script, "client demo"); t.setDaemon(true); t.start();
     }
 
@@ -157,7 +157,7 @@ public final class ClientDemo {
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
             ticks(200); on(() -> sea = openSea(l)); say("open sea at " + f(sea)); order("far 7");
             scene("bay", ClientDemo::bay); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
-            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("port", ClientDemo::port); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs); scene("orders", ClientDemo::orders); scene("mates", ClientDemo::mates);
+            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("port", ClientDemo::port); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs); scene("orders", ClientDemo::orders); scene("mates", ClientDemo::mates); scene("helm_smooth", ClientDemo::smooth);
         } catch (Throwable t) { check("script", false, t + ""); t.printStackTrace(); }
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
@@ -372,6 +372,17 @@ public final class ClientDemo {
             for (int i = 0; i < 10; i++) order("scroll 1"); ticks(100); shot(n + "_close", 0); order("scroll 1"); ticks(160); shot(n + "_eyes", 0); double s = SPAN[k], t = TALL[k]; follow(v, s, t * .5, s * .15, 0, t * .75, 0); order("hud 0"); ticks(90); on(() -> sails(l, v, true)); ticks(130); shot(n + "_side", 20); follow(v, 2.5, w[0] + 1.6, -SPAN[k] * .28, 0, w[0] + 2.4, SPAN[k] * .3); shot(n + "_under", 0); order("free"); order("scroll -1"); on(() -> remove(v)); ticks(10);
         }
     }
+    /** Records where the ship stands on the screen, frame by frame: straight ahead, in a turn, in a swell, in a storm, with a server that stumbles, from close by and from the helmsman's own eyes. */
+    private static void smooth() throws Exception {
+        order("far 4"); order("pace 0"); for (int k = 0; k < 2; k++) {
+            Vessel v = helmed(k, berth(0)); String n = k == 0 ? "raft" : "fast"; if (k == 1) { on(() -> { mast(v, Reg.GRAND_SAIL.get(), 0, 3, 5); mast(v, Reg.LARGE_SAIL.get(), 0, 3, -3); }); ticks(60); }
+            take(v, k, "", 0); for (int i = 0; i < 20; i++) order("scroll -1"); for (int i = 0; i < 10; i++) order("scroll 1"); on(() -> { sails(l, v, true); sea(0, .4); }); ticks(300); trace(n + "_calm", v);
+            order("key right 1"); ticks(30); trace(n + "_turn", v); order("key right 0"); order("key left 1"); ticks(22); order("key left 0"); ticks(40); on(() -> v.rudder = 0); ticks(60);
+            on(() -> sea(.3, 3)); ticks(120); trace(n + "_swell", v); on(() -> { EOConfig.STORM_DAMAGE.set(0.0); storm(9); }); ticks(200); trace(n + "_storm", v); on(ClientDemo::calm); ticks(200);
+            lag = -1; ticks(60); trace(n + "_stumbling", v); lag = 0; ticks(60); for (int i = 0; i < 10; i++) order("scroll 1"); ticks(100); trace(n + "_close", v); order("scroll 1"); ticks(80); trace(n + "_eyes", v); order("scroll -1"); for (int i = 0; i < 10; i++) order("scroll -1"); order("waves 0"); order("far 2"); ticks(200); trace(n + "_quick", v); order("key right 1"); ticks(20); trace(n + "_quickturn", v); order("key right 0"); order("waves 1"); order("far 4"); ticks(20); on(() -> { EOConfig.STORM_DAMAGE.set(1.0); remove(v); }); ticks(20);
+        }
+    }
+    private static void trace(String n, Vessel v) throws InterruptedException { say(n + " at " + f(v.speed()) + " blocks a second"); order("jitter " + n + " 8"); File f = new File(PICTURES, "trace_" + n + ".csv"); long until = System.currentTimeMillis() + 60000; while (!f.exists() && System.currentTimeMillis() < until) Thread.sleep(50); check("traced " + n, f.exists(), ""); }
     /** Rock astern, over the ship and beside it, and everything that ends the view. */
     private static void cliffs() throws Exception {
         order("far 8"); BlockState stone = Blocks.STONE.defaultBlockState(); Vessel v = helmed(1, berth(0)); on(() -> ShipControl.toggleAnchor(l, v, on(v, -3, 4, 0))); take(v, 1, "", 0); for (int i = 0; i < 20; i++) order("scroll -1"); for (int i = 0; i < 10; i++) order("scroll 1"); ticks(400); int x = (int) v.at.x, z = (int) v.at.z; double yaw = v.yaw; shot("cliff_none", 10); // at anchor, or the current carries her off
