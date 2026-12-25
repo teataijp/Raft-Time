@@ -69,8 +69,6 @@ public final class ShipPhysics {
         // the hull itself, and as far ahead as she needs to lose her way
         boolean here = true; for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, cx + hx * i, cz + hz * k);
         double free = 0, most = speed * 2 + 8; if (here) for (free = 0; free < most; free += 4) { double d = Math.abs(ux) * hx + Math.abs(uz) * hz + free + 4; if (!alive(l, cx + ux * d, cz + uz * d)) break; }
-        // chunks that wait to be sent are not there yet for a player's own game, which stands still without them
-        for (net.minecraft.server.level.ServerPlayer p : v.crew) if (p.connection != null) for (int t = 0; t <= 1; t++) if (p.connection.chunkSender.isPending(net.minecraft.world.level.ChunkPos.asLong(BlockPos.containing(p.getX() + vx * t, 0, p.getZ() + vz * t)))) free = Math.min(free, t * 3);
         v.wasReady = here; v.edge = here ? Math.min(1, free / most) : 0;
     }
     private static boolean alive(ServerLevel l, double x, double z) { return l.isPositionEntityTicking(BlockPos.containing(x, 0, z)); }
