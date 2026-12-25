@@ -64,15 +64,17 @@ public final class ShipPhysics {
     /** Switched off only by the test that shows what happens without it. */
     public static boolean waits = true;
 
-    /** Once a tick for ships under way. Keeps v.edge at how much of the ship's speed the loaded world allows, 0 to 1. */
+    /** Once a tick for ships under way. Keeps v.edge at how much of her speed the loaded world allows, 0 to 1. */
     static void lookout(ServerLevel l, Vessel v, ServerSubLevel s) {
-        double vx = v.motion.vx, vz = v.motion.vz, speed = Math.hypot(vx, vz); v.edge = 1;
-        if (!waits || v.emptyTicks > 0 && v.riders == 0 || speed < 0.3 && v.wasReady) return;
-        var b = s.boundingBox(); double hx = (b.maxX() - b.minX()) / 2, hz = (b.maxZ() - b.minZ()) / 2, cx = b.minX() + hx, cz = b.minZ() + hz, ux = speed < .01 ? 0 : vx / speed, uz = speed < .01 ? 0 : vz / speed;
-        if ((l.getGameTime() + v.id.hashCode()) % 20 == 0) for (int t = 0; t <= 9; t += 3) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + vx * t, 0, cz + vz * t)); l.getChunkSource().addRegionTicket(WAY, c, 3 + (int) (Math.max(hx, hz) / 16), c); }
-        // the hull itself, and as far ahead as she needs to lose her way
+        double speed = Math.hypot(v.motion.vx, v.motion.vz); v.edge = 1;
+        if (!waits || v.emptyTicks > 0 && v.riders == 0 || speed < 0.3 && v.power <= 0 && v.wasReady) return;
+        // at rest under sail she is about to move the way her bow points
+        double ux = speed < 0.3 ? Math.sin(v.yaw) : v.motion.vx / speed, uz = speed < 0.3 ? Math.cos(v.yaw) : v.motion.vz / speed; var b = s.boundingBox(); double hx = (b.maxX() - b.minX()) / 2, hz = (b.maxZ() - b.minZ()) / 2, cx = b.minX() + hx, cz = b.minZ() + hz, bow = Math.abs(ux) * hx + Math.abs(uz) * hz;
+        // the way of the next eight seconds is asked for first, in a narrow lane: every ticket makes work around it
+        if ((l.getGameTime() + v.id.hashCode()) % 20 == 0) for (double d = 0; d <= bow + Math.max(4, speed) * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
+        // the ground under the hull itself, and as far ahead as she needs to lose her way
         boolean here = true; for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, cx + hx * i, cz + hz * k);
-        double free = 0, most = speed * 2 + 8; if (here) for (free = 0; free < most; free += 4) { double d = Math.abs(ux) * hx + Math.abs(uz) * hz + free + 4; if (!alive(l, cx + ux * d, cz + uz * d)) break; }
+        double free = 0, most = speed + 2; if (here) while (free < most && alive(l, cx + ux * (bow + free + 2), cz + uz * (bow + free + 2))) free += 2;
         v.wasReady = here; v.edge = here ? Math.min(1, free / most) : 0;
     }
     private static boolean alive(ServerLevel l, double x, double z) { return l.isPositionEntityTicking(BlockPos.containing(x, 0, z)); }
