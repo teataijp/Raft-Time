@@ -49,7 +49,7 @@ public final class IsleRouter {
                 if (i.mushroom) return -1.12;
                 return h < 3.2 && gentle && sandy ? -.15 : Noise.clamp(.08 + h * .008, .08, .8);
             }
-            if (i == null || h < 0.3 && i.far(x, z) > 1.05 || (part == Part.EROSION || part == Part.RIDGES) && (h < .3 || g - y > 22)) return part == Part.TEMPERATURE && !open && (far == null || at || !far.drawn() || far.peek() != null) ? atlas.seaTemp(x, z, base.compute(c)) : base.compute(c);
+            if (i == null || h < 0.3 && (i.far(x, z) > 1.05 || part == Part.TEMPERATURE && i.drawn()) || (part == Part.EROSION || part == Part.RIDGES) && (h < .3 || g - y > 22)) return part == Part.TEMPERATURE && !open && (far == null || at || !far.drawn() || far.peek() != null) ? atlas.seaTemp(x, z, base.compute(c)) : base.compute(c);
             double rel = part != Part.EROSION && part != Part.RIDGES || h < 3.2 && sandy ? Double.NaN : i.relief(x, z); // a beach stays a beach whatever lies behind it
             return switch (part) {
                 case TEMPERATURE -> i.temp(x, z);
