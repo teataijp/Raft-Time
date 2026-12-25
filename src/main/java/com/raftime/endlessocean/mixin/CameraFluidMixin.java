@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Underwater fog starts at the real wave surface. */
-@Mixin(Camera.class)
+@Mixin(value = Camera.class, priority = 1500) // after Sable, which has its own idea of dry places
 public abstract class CameraFluidMixin {
     @Shadow private Vec3 position;
     @Inject(method = "getFluidInCamera", at = @At("RETURN"), cancellable = true)

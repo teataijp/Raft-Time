@@ -35,6 +35,13 @@ jobs:
           printf 'online-mode=false\nlevel-type=minecraft\\:normal\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=18\nsimulation-distance=8\nspawn-protection=0\nallow-flight=false\n' > run/server.properties
           printf 'renderDistance:10\nsimulationDistance:8\nmaxFps:30\ngraphicsMode:1\nao:true\nparticles:0\nenableVsync:false\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nguiScale:2\nmipmapLevels:4\nsoundCategory_master:1.0\nsoundCategory_music:0.0\n' > run/client/options.txt
           printf '[general]\nfrequency = 44100\nchannels = stereo\nstereo-mode = speakers\n[wave]\nfile = /tmp/game.wav\n' > /tmp/alsoft.conf
+          if [ -n "${{ matrix.run.single }}" ]; then
+            # single player: a server only makes the world, then the client opens it by itself and runs the scenes on its own inner server
+            ./gradlew runServer $V --console=plain > server.log 2>&1 & for i in $(seq 1 120); do grep -q 'Done (' server.log && break; sleep 3; done; sleep 10; pkill -TERM -f DevLaunch; sleep 25; mkdir -p run/client/saves; cp -r run/world run/client/saves/world; rm -f run/client/saves/world/session.lock
+            export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 MESA_GLSL_VERSION_OVERRIDE=460 LP_NUM_THREADS=2 ALSOFT_DRIVERS=null
+            xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient $V -Dclienttest=single -Dt.scenes=${{ matrix.run.scenes }} -Dt.pictures=screenshots --console=plain > client.log 2>&1 &
+            for i in $(seq 1 400); do sleep 5; grep -qE 'XTEST\] DONE|BUILD FAILED' client.log && break; done; sleep 20; pkill -9 -f DevLaunch; grep -ahE 'XTEST\] (FAIL|DONE)' client.log; exit 0
+          fi
           ./gradlew runServer $V -Dt.scenes=${{ matrix.run.scenes }} --console=plain > server.log 2>&1 &
           for i in $(seq 1 120); do grep -q 'Done (' server.log && break; sleep 3; done
           export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 MESA_GLSL_VERSION_OVERRIDE=460 LP_NUM_THREADS=2 ALSOFT_CONF=/tmp/alsoft.conf ALSOFT_DRIVERS=${{ matrix.run.wave && 'wave' || 'null' }}

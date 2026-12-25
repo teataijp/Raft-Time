@@ -173,9 +173,10 @@ public final class ClientEvents {
         for (ClientState.Seen q : ClientState.FLEET.values()) {
             ClientSubLevel s = q.speed < 1 ? null : q.sub(); if (s == null || s.logicalPose().position().distanceSquared(mc.player.getX(), mc.player.getY(), mc.player.getZ()) > 90 * 90) continue;
             HullProfile h = Ships.profile(s); if (h.sizeX == 0) continue;
-            for (int i = 0; i < Math.min(6, 1 + q.speed); i++) {
+            boolean hot = Ocean.hot(mc.level); if (hot && r.nextInt(8) != 0) continue; // a few sparks will do
+            for (int i = 0; i < (hot ? 1 : Math.min(6, 1 + q.speed)); i++) {
                 Vec3 w = Ships.toWorld(s.logicalPose(), new Vec3(h.minX + r.nextInt(h.sizeX) + 0.5, h.minY + 1.4, h.minZ + r.nextInt(h.sizeZ) + 0.5));
-                mc.level.addParticle(ParticleTypes.SPLASH, w.x + r.nextGaussian(), Ocean.client().surfaceNear(mc.level, w.x, w.y, w.z) + 0.1, w.z + r.nextGaussian(), 0, 0.1, 0);
+                mc.level.addParticle(Ocean.spray(mc.level), w.x + r.nextGaussian(), Ocean.client().surfaceNear(mc.level, w.x, w.y, w.z) + 0.1, w.z + r.nextGaussian(), 0, 0.1, 0);
             }
         }
     }

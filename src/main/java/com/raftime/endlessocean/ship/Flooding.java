@@ -44,7 +44,7 @@ public final class Flooding {
                 open++; hx += b.getX() + 0.5 - com.x(); hz += b.getZ() + 0.5 - com.z();
                 // the sea keeps working its way in: planks alone would float for ever, and a holed ship is meant to go down
                 in += EOConfig.FLOOD_RATE.get() * Math.sqrt(head);
-                if (l.getGameTime() % 10 == 0 && inside < b.getY() + 1) l.sendParticles(ParticleTypes.SPLASH, w.x, w.y + 0.5, w.z, 10, 0.3, 0.2, 0.3, 0.2);
+                if (l.getGameTime() % 10 == 0 && inside < b.getY() + 1) l.sendParticles(Ocean.spray(l), w.x, w.y + 0.5, w.z, 10, 0.3, 0.2, 0.3, 0.2);
             }
             // a hull pressed down past its rim fills over the side; one wave passing over does not count
             double over = 0; int n = 0;
