@@ -86,7 +86,9 @@ public final class ClientTest {
             if (sea < -2) for (int y = 2; y < h; y += 4) for (int x = 2; x < w; x += 8) {
                 double nx = 2.0 * x / w - 1, ny = 2.0 * y / h - 1; var far = in.transformProject(new org.joml.Vector3d(nx, ny, .999)); if (far.y >= -1e-3) continue; double t = sea / far.y, px = far.x * t, pz = far.z * t; if (px * px + pz * pz > most * most) continue;
                 int bx = (int) Math.floor(px + c.x), bz = (int) Math.floor(pz + c.z); boolean there = true; for (int i = -1; i <= 1 && there; i++) for (int k = -1; k <= 1; k++) there &= l.getChunkSource().hasChunk((bx >> 4) + i, (bz >> 4) + k);
-                if (!there || !com.raftime.endlessocean.ocean.Ocean.isOpen(l, bx, bz) || !mc.levelRenderer.isSectionCompiled(new BlockPos(bx, 62, bz))) continue; n++;
+                if (!there || !com.raftime.endlessocean.ocean.Ocean.isOpen(l, bx, bz) || !mc.levelRenderer.isSectionCompiled(new BlockPos(bx, 62, bz))) continue;
+                // at so flat an angle a line of sight at the edge of a chunk may as well meet the next one
+                boolean edge = false; for (int i = -1; i <= 1 && !edge; i++) for (int k = -1; k <= 1; k++) edge |= !mc.levelRenderer.isSectionCompiled(BlockPos.containing(px + c.x + i * .7, 62, pz + c.z + k * .7)); if (edge) continue; n++;
                 float d = b.get(y * w + x); var hit = in.transformProject(new org.joml.Vector3d(nx, ny, 2.0 * d - 1)); if (d < 1 && hit.y > sea - 5) continue; bad++; if (first.isEmpty()) first = String.format(Locale.ROOT, "%.0f blocks off at %d %d: %s", Math.hypot(px, pz), bx, bz, SeaChunks.who(bx, bz));
             }
             looks++; seen += n; gaps += bad; if (bad > 24) holed++; if (bad > 0) { say("gap: " + bad + " of " + n + ", first " + first); if (bad > 40 && told++ < 6) Screenshot.grab(new File("."), "gap_" + told + ".png", main, q -> {}); }

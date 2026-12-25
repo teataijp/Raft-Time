@@ -34,21 +34,23 @@ public final class SeaChunks {
     static final class Patch {
         final int cx, cz; private Patch(int x, int z) { cx = x; cz = z; }
         short[] base = NONE, wet = NONE; volatile short[] own = NONE; boolean inRange, whole;
-        /** What the last build of the chunk left out; the same for the build that is on the screen; and when a build last thought better of a column. */
-        private final short[] left = new short[16], shown = new short[16]; private long changed; private int since; private boolean moved;
-        short[] drawn = NONE; byte[] light; int[] tint; long tinted; private short[] seen, claimed; boolean gone;
-        private synchronized void note(int x, int z, boolean out) { int b = 1 << z; if ((left[x] & b) != 0 == out) return; left[x] ^= (short) b; changed = System.nanoTime(); since = frame; moved = true; }
-        private synchronized void show() { System.arraycopy(left, 0, shown, 0, 16); moved = true; }
-        private synchronized void settle() {
-            short[] o = own; if (!moved && wet == seen && o == claimed) return; boolean linger = System.nanoTime() - changed < LINGER || frame - since < 5; short[] d = new short[16]; boolean all = true; seen = wet; claimed = o;
-            for (int x = 0; x < 16; x++) { d[x] = (short) ((o[x] | left[x] | shown[x] | (linger ? drawn[x] : 0)) & wet[x]); all &= d[x] == -1; } drawn = d; whole = all; if (!linger) moved = false;
+        /** What the last build of the chunk left out and what it drew itself; the same for the build that is on the screen; and when a build last thought better of a column. */
+        private final short[] left = new short[16], kept = new short[16], shown = new short[16], there = new short[16]; private long changed; private int since; private boolean moved;
+        /** What is drawn within the waves, and beyond them, where the game's water may stay until the build without it is on the screen. */
+        short[] drawn = NONE, far = NONE; byte[] light; int[] tint; long tinted; private short[] seen, claimed; boolean gone;
+        private synchronized void note(int x, int z, boolean out) { int b = 1 << z; if (out) kept[x] &= (short) ~b; else kept[x] |= (short) b; if ((left[x] & b) != 0 == out) return; left[x] ^= (short) b; changed = System.nanoTime(); since = frame; moved = true; }
+        private synchronized void show() { told = true; System.arraycopy(left, 0, shown, 0, 16); System.arraycopy(kept, 0, there, 0, 16); moved = true; }
+        synchronized void settle() {
+            short[] o = own; if (!moved && wet == seen && o == claimed) return; boolean linger = !told && (System.nanoTime() - changed < LINGER || frame - since < 5); short[] d = new short[16], f = new short[16]; boolean all = true; seen = wet; claimed = o;
+            for (int x = 0; x < 16; x++) { int out = left[x] | shown[x] | (linger ? drawn[x] : 0); d[x] = (short) ((o[x] | out) & wet[x]); f[x] = (short) ((o[x] & ~there[x] | out) & wet[x]); all &= d[x] == -1; } drawn = d; far = f; whole = all && Arrays.equals(d, f); if (!linger) moved = false;
         }
         synchronized String of(int x, int z) { int b = 1 << z; return "wet " + ((wet[x] & b) != 0) + ", open " + ((base[x] & b) != 0) + ", ours " + ((own[x] & b) != 0) + ", left out " + ((left[x] & b) != 0) + ", on screen without " + ((shown[x] & b) != 0) + ", drawn " + ((drawn[x] & b) != 0) + ", in range " + inRange + ", chunk gone " + gone; }
         boolean any() { for (short s : drawn) if (s != 0) return true; return false; }
         boolean has(int x, int z) { return (drawn[x] >> z & 1) != 0; }
+        boolean has(int x, int z, boolean beyond) { return ((beyond ? far : drawn)[x] >> z & 1) != 0; }
     }
     static final ConcurrentHashMap<Long, Patch> ALL = new ConcurrentHashMap<>();
-    private static ClientLevel of; private static volatile boolean on; private static volatile int layer = WaveModel.WATER_BLOCK_Y; static boolean hot, broken; private static int next, ticks; public static int rebuilds; static volatile int frame;
+    private static ClientLevel of; private static volatile boolean on; private static volatile int layer = WaveModel.WATER_BLOCK_Y; static boolean hot, broken; private static int next, ticks; public static int rebuilds; static volatile int frame; /** Whether the renderer tells what is on the screen; if not, time has to do. */ private static volatile boolean told;
     static boolean on() { return on; }
     static Patch at(int cx, int cz) { return ALL.get(ChunkPos.asLong(cx, cz)); }
     static boolean drawn(int x, int z) { Patch p = at(x >> 4, z >> 4); return p != null && p.has(x & 15, z & 15); }

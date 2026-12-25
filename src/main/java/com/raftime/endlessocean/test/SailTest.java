@@ -54,11 +54,13 @@ public final class SailTest {
     }
     private static final String OURS = "com.raftime.endlessocean";
     private static void profile(Path f) throws Exception {
-        Map<String, Integer> all = new TreeMap<>(), ours = new TreeMap<>(), stages = new HashMap<>(), mine = new HashMap<>(), leaf = new HashMap<>(), mods = new HashMap<>(); int chunk = 0;
+        Map<String, Integer> all = new TreeMap<>(), ours = new TreeMap<>(), stages = new HashMap<>(), mine = new HashMap<>(), leaf = new HashMap<>(), mods = new HashMap<>(), wait = new HashMap<>(); int chunk = 0;
         try (RecordingFile r = new RecordingFile(f)) {
             while (r.hasMoreEvents()) {
                 RecordedEvent e = r.readEvent(); if (!e.getEventType().getName().equals("jdk.ExecutionSample") || e.getStackTrace() == null) continue; RecordedThread th = e.getThread("sampledThread"); String n = th == null || th.getJavaName() == null ? "?" : th.getJavaName().replaceAll("[-#]?\\d+", "");
                 String first = null, stage = null, mod = null; boolean top = true;
+                // what the server thread does under this very test, which stands in for a player who moves
+                if (n.equals("Server thread")) { var fr = e.getStackTrace().getFrames(); for (int i = 0; i < fr.size(); i++) if (fr.get(i).isJavaFrame() && fr.get(i).getMethod().getType().getName().endsWith("SailTest")) { StringBuilder b = new StringBuilder(); for (int j = i - 1; j >= Math.max(0, i - 9); j--) { String c = fr.get(j).getMethod().getType().getName(); b.append(c.substring(c.lastIndexOf('.') + 1)).append('.').append(fr.get(j).getMethod().getName()).append(" > "); } wait.merge(b.toString(), 1, Integer::sum); break; } }
                 for (RecordedFrame q : e.getStackTrace().getFrames()) {
                     if (!q.isJavaFrame()) continue; String c = q.getMethod().getType().getName(), m = q.getMethod().getName(), s = c.substring(c.lastIndexOf('.') + 1) + "." + m; if (top) { if (!n.equals("Server thread")) leaf.merge(s, 1, Integer::sum); top = false; }
                     if (first == null && (c.startsWith(OURS) || m.contains("eo$"))) first = s; if (mod == null && !c.startsWith("java") && !c.startsWith("it.unimi") && !c.startsWith("jdk") && !c.startsWith("sun")) mod = c.replaceAll("^((?:[^.]+\\.){1,2}[^.]+).*", "$1");
@@ -69,7 +71,7 @@ public final class SailTest {
             }
         }
         int k = Math.max(1, chunk); all.forEach((n, c) -> { if (c > 30) say(String.format(Locale.ROOT, "  thread %s: %d samples, %.1f%% in our code", n, c, 100.0 * ours.getOrDefault(n, 0) / c)); });
-        say("  stages of making, % of those threads: " + top(stages, k, 24)); say("  our code by entry: " + top(mine, k, 24)); say("  busiest methods: " + top(leaf, k, 24)); say("  by package: " + top(mods, k, 16));
+        wait.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(8).forEach(w -> say("  server, " + w.getValue() + " samples: " + w.getKey())); say("  stages of making, % of those threads: " + top(stages, k, 24)); say("  our code by entry: " + top(mine, k, 24)); say("  busiest methods: " + top(leaf, k, 24)); say("  by package: " + top(mods, k, 16));
     }
     private static String top(Map<String, Integer> m, int of, int n) { return String.join(", ", m.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(n).map(e -> e.getKey() + " " + String.format(Locale.ROOT, "%.1f", 100.0 * e.getValue() / of)).toList()); }
 }

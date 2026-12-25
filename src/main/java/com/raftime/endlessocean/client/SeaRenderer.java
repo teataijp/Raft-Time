@@ -145,6 +145,7 @@ public final class SeaRenderer {
         if (sea) {
             now = Ocean.client().state; time = Ocean.time(l, pt); height = (float) now.waveHeight; int reach = SeaChunks.reach(); far = reach; waves(reach); Frustum f = mc.levelRenderer.getFrustum(); PIECES.clear(); double tall = 4 + height * Math.max(1, Ocean.client().boost()) + (now.rogueActive ? now.rogueHeight : 0);
             for (SeaChunks.Patch p : SeaChunks.ALL.values()) {
+                p.settle(); // a build that came on the screen a moment ago counts from this very frame on
                 int x = p.cx * 16 - ox, z = p.cz * 16 - oz; if (!p.any()) continue; double dx = x + 8 - cx, dz = z + 8 - cz;
                 // a shader pack also asks for water out of sight, for the shadows and light it casts into view
                 if (!(pack && dx * dx + dz * dz < 72 * 72) && !f.isVisible(new AABB(p.cx * 16, 62 - tall, p.cz * 16, p.cx * 16 + 16, 63 + tall, p.cz * 16 + 16))) continue; PIECES.add(new Piece(p, x, z, dx * dx + dz * dz, step(p.cx, p.cz, p)));
@@ -160,6 +161,7 @@ public final class SeaRenderer {
         for (int x = 0; x <= 16; x += s) for (int z = 0; z <= 16; z += s) corner(x * 17 + z, x0 + x, z0 + z);
         // where the neighbour is coarser, follow its straight edges
         edge(step(p.cx - 1, p.cz, SeaChunks.at(p.cx - 1, p.cz)), s, 0, 1); edge(step(p.cx + 1, p.cz, SeaChunks.at(p.cx + 1, p.cz)), s, 16 * 17, 1); edge(step(p.cx, p.cz - 1, SeaChunks.at(p.cx, p.cz - 1)), s, 0, 17); edge(step(p.cx, p.cz + 1, SeaChunks.at(p.cx, p.cz + 1)), s, 16, 17);
+        double ex = Math.max(0, Math.max(x0 - cx, cx - x0 - 16)), ez = Math.max(0, Math.max(z0 - cz, cz - z0 - 16)); boolean beyond = ex * ex + ez * ez >= far * far;
         int[] tint = SeaChunks.tint(l, p); boolean wake = false; for (Hull h : HULLS) wake |= h.speed > 1 && Math.hypot(x0 + 8 - h.mx, z0 + 8 - h.mz) < 30 + h.half * 2 + h.speed * 4;
         for (int x = 0; x <= 16; x += s) for (int z = 0; z <= 16; z += s) {
             int c = x * 17 + z; if (ships) IN[c] = held(x0 + x, H[c], z0 + z);
@@ -170,7 +172,7 @@ public final class SeaRenderer {
         // the far side first, so that a crest is blended over what lies behind it
         boolean fx = x0 + 8 > cx, fz = z0 + 8 > cz;
         for (int i = 0; i < 16; i += s) for (int k = 0; k < 16; k += s) {
-            int x = fx ? 16 - s - i : i, z = fz ? 16 - s - k : k; if (s == 1 && !p.has(x, z)) continue; int c = x * 17 + z, light = 15 << 20 | (p.light == null ? 0 : p.light[x << 4 | z] << 4);
+            int x = fx ? 16 - s - i : i, z = fz ? 16 - s - k : k; if (s == 1 && !p.has(x, z, beyond)) continue; int c = x * 17 + z, light = 15 << 20 | (p.light == null ? 0 : p.light[x << 4 | z] << 4);
             if (pack) IrisBridge.begin(b, id, 0, x0 + x, 0, z0 + z);
             if (ships) { int n = (IN[c] ? 1 : 0) + (IN[c + 1] ? 1 : 0) + (IN[c + 17] ? 1 : 0) + (IN[c + 18] ? 1 : 0); if (n == 4) continue; if (n > 0) { split(b, x0 + x, z0 + z, c, light, below); continue; } }
             quads++; if (below) { put(b, x0, z0, c + 17 * s, u1, v0, light); put(b, x0, z0, c + 18 * s, u1, v1, light); put(b, x0, z0, c + s, u0, v1, light); put(b, x0, z0, c, u0, v0, light); }
