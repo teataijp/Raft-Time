@@ -44,9 +44,11 @@ public final class RaiderTest {
         Object[] s = STEPS.poll(); try { ((Runnable) s[2]).run(); } catch (Throwable t) { check((String) s[1], false, "threw " + t); t.printStackTrace(); } wait = STEPS.isEmpty() ? 1 : (int) STEPS.peek()[0];
     }
     private static BlockPos on(Vessel v, int x, int y, int z) { return v.core.offset(x, y, z); }
+    /** Where the people are, which is where the world is alive. */
+    private static Vec3 at;
     /** A ship of a player: 5 wide and long with one cannon for level 1, larger with more guns after that. */
     private static Vessel ship(int len, int wide, int walls, int guns, boolean iron) {
-        Vessel v = ClientDemo.boat(l, alice, sea, len, wide, walls, walls > 0); int d = Math.max(1, walls); int half = wide / 2;
+        Vessel v = ClientDemo.boat(l, alice, at, len, wide, walls, walls > 0); int d = Math.max(1, walls); int half = wide / 2;
         for (int i = 0; i < guns; i++) { BlockPos p = on(v, walls == 0 ? 0 : i % 2 == 0 ? half - 1 : 1 - half, d, walls == 0 ? 1 : 2 - i / 2 * 2); l.setBlock(p, Reg.CANNON.get().defaultBlockState(), 3); }
         return v;
     }
@@ -68,13 +70,13 @@ public final class RaiderTest {
             check("open water found", sea != null, sea + ""); alice = ShipTest.mock(srv, "Alice"); alice.setGameMode(GameType.SURVIVAL); alice.setInvulnerable(false); alice.setNoGravity(true); alice.teleportTo(l, sea.x, 90, sea.z, 0, 0); l.getChunkSource().move(alice); for (int x = -13; x <= 13; x++) for (int z = -13; z <= 13; z++) l.setChunkForced(((int) sea.x >> 4) + x, ((int) sea.z >> 4) + z, true);
         });
         until(12000, "sea", () -> { for (int x = -13; x <= 13; x++) for (int z = -13; z <= 13; z++) if (!l.hasChunk(((int) sea.x >> 4) + x, ((int) sea.z >> 4) + z)) return false; return true; });
-        step(5, "small raft", () -> { for (int x = -13; x <= 13; x++) for (int z = -13; z <= 13; z++) l.setChunkForced(((int) sea.x >> 4) + x, ((int) sea.z >> 4) + z, false); a = ship(5, 5, 0, 1, false); });
+        step(5, "small raft", () -> { for (int x = -13; x <= 13; x++) for (int z = -13; z <= 13; z++) l.setChunkForced(((int) sea.x >> 4) + x, ((int) sea.z >> 4) + z, false); at = sea; a = ship(5, 5, 0, 1, false); });
 
         // ---- how they come: by themselves, built over many ticks, on a course of their own
-        step(100, "wait for one", () -> { check("a raft with people aboard can meet enemies", Raiders.hunts(l, a), ""); check("one is sent", Raiders.send(l, a, Type.WARSHIP, 4), ""); d1 = d2 = 0; t0 = l.getGameTime(); });
+        step(100, "wait for one", () -> { CrewConfig.ENEMIES.set(true); check("a raft with people aboard can meet enemies", Raiders.hunts(l, a), ""); CrewConfig.ENEMIES.set(false); check("one is sent", Raiders.send(l, a, Type.WARSHIP, 4), ""); d1 = d2 = 0; t0 = l.getGameTime(); });
         until(6000, "built", () -> { double ms = srv.getAverageTickTimeNanos() / 1e6; d1 = Math.max(d1, ms); g = Fleet.of(l).all().stream().filter(v -> v.kind == Vessel.Kind.GHOST && Raiders.levelOf(v.id) > 0).findFirst().orElse(null); return g != null; });
         step(5, "there", () -> { check("she appears far off", g != null && g.at.distanceTo(a.at) > 90, g == null ? "" : g.name + " at " + f(g.at.distanceTo(a.at)) + " after " + (l.getGameTime() - t0) + " ticks, mean tick at most " + f(d1) + " ms"); d2 = 1e9; });
-        until(2400, "passing", () -> { if (g == null) return true; d2 = Math.min(d2, g.at.distanceTo(a.at)); return Raiders.hostile(g.id); });
+        until(2400, "passing", () -> { if (g == null) return true; if (l.getGameTime() % 200 < 5) note("course: apart " + f(g.at.distanceTo(a.at)) + " speed " + f(g.speed()) + " yaw " + f(Math.toDegrees(g.yaw)) + " rudder " + f(g.rudder) + " edge " + f(g.edge)); d2 = Math.min(d2, g.at.distanceTo(a.at)); return Raiders.hostile(g.id); });
         step(5, "provoked", () -> { check("she minds her own course until the raft is within her range, and attacks then", g != null && Raiders.hostile(g.id) && d2 < CrewConfig.RANGE_WARSHIP.get() + 3 && d2 > CrewConfig.RANGE_WARSHIP.get() - 25, "at " + f(d2)); check("which counts as a battle for whoever is aboard", Raiders.battling(alice), ""); Raiders.LAST_WARNING = -1; n1 = (int) l.getGameTime(); });
         until(2000, "first fuse", () -> Raiders.LAST_WARNING >= 0);
         step(5, "warned", () -> check("the horn comes well before the first shot", Raiders.LAST_WARNING - n1 >= CrewConfig.ENEMY_WARNING.get() * 20 - 20, (Raiders.LAST_WARNING - n1) + " ticks"));
@@ -82,22 +84,27 @@ public final class RaiderTest {
         until(1500, "loses interest", () -> g == null || !Raiders.hostile(g.id)); step(130, "gave up", () -> { check("she gives up a ship that got away", g != null && !Raiders.hostile(g.id), ""); check("and the battle is over", !Raiders.battling(alice), ""); if (g != null) Raiders.dismiss(l, g); g = null; });
         // ---- by chance, over ten minutes of sailing
         step(20, "chance", () -> { CrewConfig.ENEMIES.set(true); n1 = 0; t0 = l.getGameTime(); });
-        for (int i = 0; i < 6; i++) { step(5, "trip", () -> { t0 = l.getGameTime(); g = null; }); until(12000, "trip " + i, () -> { g = Fleet.of(l).all().stream().filter(v -> v.kind == Vessel.Kind.GHOST && Raiders.levelOf(v.id) > 0).findFirst().orElse(null); return g != null; }); int k = i; step(5, "met", () -> { if (g != null) n1++; note("trip " + k + ": " + (g == null ? "nobody" : "level " + Raiders.levelOf(g.id) + " after " + (l.getGameTime() - t0) / 1200.0 + " minutes")); if (g != null) Raiders.dismiss(l, g); g = null; }); }
-        step(5, "trips", () -> { check("most trips of ten minutes meet somebody", n1 >= 5, n1 + " of 6"); CrewConfig.ENEMIES.set(false); });
+        int trips = Boolean.getBoolean("endlessocean.raidertest.short") ? 2 : 6; for (int i = 0; i < trips; i++) { step(5, "trip", () -> { t0 = l.getGameTime(); g = null; }); until(12000, "trip " + i, () -> { g = Fleet.of(l).all().stream().filter(v -> v.kind == Vessel.Kind.GHOST && Raiders.levelOf(v.id) > 0).findFirst().orElse(null); return g != null; }); int k = i; step(5, "met", () -> { if (g != null) n1++; note("trip " + k + ": " + (g == null ? "nobody" : "level " + Raiders.levelOf(g.id) + " after " + (l.getGameTime() - t0) / 1200.0 + " minutes")); if (g != null) Raiders.dismiss(l, g); g = null; }); }
+        step(5, "trips", () -> { check("most trips of ten minutes meet somebody", n1 >= trips * 0.8, n1 + " of " + trips); CrewConfig.ENEMIES.set(false); });
 
         // ---- fights
         fight("raft with one cannon", 5, 5, 0, 1, Type.FIGHTER, 1); fight("raft with one cannon", 5, 5, 0, 1, Type.CARRIER, 1); fight("raft with one cannon", 5, 5, 0, 1, Type.WARSHIP, 1);
-        fight("sloop with two cannons", 15, 7, 3, 2, Type.FIGHTER, 5); fight("sloop with four cannons", 15, 7, 3, 4, Type.WARSHIP, 5); fight("ship with six cannons", 27, 11, 5, 6, Type.WARSHIP, 10); fight("ship with six cannons", 27, 11, 5, 6, Type.FIGHTER, 15); fight("ship with six cannons", 27, 11, 5, 6, Type.WARSHIP, 20);
+        if (trips > 2) fight("sloop with two cannons", 15, 7, 3, 2, Type.FIGHTER, 5); fight("sloop with four cannons", 15, 7, 3, 4, Type.WARSHIP, 5); fight("sloop with four cannons", 15, 7, 3, 4, Type.CARRIER, 7); fight("ship with six cannons", 27, 11, 5, 6, Type.WARSHIP, 10); fight("ship with six cannons", 27, 11, 5, 6, Type.FIGHTER, 15); fight("ship with six cannons", 27, 11, 5, 6, Type.WARSHIP, 20);
+        // ---- what they cost: three afloat and fighting, against the same sea without them
+        step(60, "alone", () -> { Fleet.spentSoFar(); Crews.cost = 0; t0 = l.getGameTime(); });
+        step(600, "cost alone", () -> { long n = l.getGameTime() - t0; note("COST without pirates: ships " + f(Fleet.spentSoFar() / n) + " ms a tick, crews and pirates " + f(Crews.cost / 1e6 / n) + ", whole tick " + f(srv.getAverageTickTimeNanos() / 1e6)); for (int i = 0; i < 3; i++) Raiders.spawn(l, a, Type.values()[i], 6, a.at.add(i * 60 - 60, 0, 66)); });
+        step(200, "three", () -> { Fleet.spentSoFar(); Crews.cost = 0; t0 = l.getGameTime(); });
+        step(800, "cost", () -> { long n = l.getGameTime() - t0; double c = Crews.cost / 1e6 / n; note("COST with " + (Fleet.of(l).all().size() - 1) + " pirates: ships " + f(Fleet.spentSoFar() / n) + " ms a tick, crews and pirates " + f(c) + ", whole tick " + f(srv.getAverageTickTimeNanos() / 1e6)); check("crews and courses of three pirates cost little", c < 3, f(c) + " ms a tick"); });
         step(20, "end", () -> {});
     }
     private static long down, lost;
     private static void fight(String mine, int len, int wide, int walls, int guns, Type t, int level) {
-        step(30, "prepare", () -> { remove(a); a = null; }); step(5, "launch", () -> a = ship(len, wide, walls, guns, false));
+        step(30, "prepare", () -> { at = new Vec3(a.at.x, 63, a.at.z); remove(a); a = null; }); step(5, "launch", () -> a = ship(len, wide, walls, guns, false));
         step(60, "meet", () -> { hurt = worst = 0; n1 = 0; down = lost = -1; t0 = l.getGameTime(); g = Raiders.spawn(l, a, t, level, a.at.add(60, 0, 40)); if (g == null) check("a " + t + " of level " + level + " is there", false, ""); });
-        until(7200, "fight", () -> { if (g == null) return true; guns(); long now = l.getGameTime() - t0; if (down < 0 && (g.sinking || Fleet.of(l).get(g.id) == null)) down = now; if (lost < 0 && (a.sinking || a.sub(l) == null)) lost = now; return down >= 0 || lost >= 0; });
+        until(7200, "fight", () -> { if (g == null) return true; guns(); long now = l.getGameTime() - t0; if (now % 400 < 5) note(t + " " + level + " at " + now / 20 + " s: apart " + f(g.at.distanceTo(a.at)) + " speed " + f(g.speed()) + ", hers " + f(Raiders.hull(l, g)) + " water " + f(g.flooded()) + " hands " + Crews.hands(g.id).size() + ", ours lost " + f(a.lost) + " water " + f(a.flooded()) + " holes " + a.holes.size() + ", shots " + n1 + ", hurt " + f(hurt)); if (t == Type.CARRIER && g.at.distanceTo(a.at) > 60 && !g.sinking) { a.anchorDown = false; Shipyard.afloat(l, a, new Vec3(g.at.x - Math.sin(g.yaw + .5) * 42, 63, g.at.z - Math.cos(g.yaw + .5) * 42)); } if (down < 0 && (g.sinking || Fleet.of(l).get(g.id) == null)) down = now; if (lost < 0 && (a.sinking || a.sub(l) == null)) lost = now; return down >= 0 || lost >= 0; });
         step(5, "result", () -> {
             if (g == null) return; String hull = "hers " + f(Raiders.hull(l, g)) + ", ours lost " + f(a.lost) + " water " + f(a.flooded()); note("BALANCE | " + mine + " | " + t + " " + level + " | " + (down >= 0 ? "sunk after " + down / 20 + " s" : lost >= 0 ? "we go down after " + lost / 20 + " s" : "undecided after 360 s") + " | " + n1 + " shots | " + hull + " | " + f(hurt) + " damage to the captain, worst blow " + f(worst));
-            check("no blow of level " + level + " would kill a healthy player at once", worst < 20, f(worst)); if (level == 1 && t != Type.WARSHIP) check("a lone captain on a raft beats a " + t + " of level 1, unhurried", down >= 0 && lost < 0 && hurt < 14 * Math.max(1, down / 1200.0), "down " + down + " lost " + lost + " hurt " + f(hurt)); Raiders.dismiss(l, g); g = null;
+            check("no blow of level " + level + " would kill a healthy player at once", worst < 20, f(worst)); if (level == 1 && t != Type.WARSHIP) check("a lone captain on a raft beats a " + t + " of level 1, unhurried", down >= 0 && lost < 0 && down < 5400 && hurt < 14 * Math.max(1, down / 1200.0), "down " + down + " lost " + lost + " hurt " + f(hurt)); Raiders.dismiss(l, g); g = null;
         });
     }
 }

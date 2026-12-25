@@ -135,7 +135,7 @@ public class ShipProjectile extends Entity {
         SubLevel sub = Ships.containing(sl, pos);
         float dmg = ammo().weapon.damage() * ammo().scale * com.raftime.endlessocean.crew.Raiders.force(source());
         if (explosive()) boom(sl, own, null);
-        else if (sub != null && Rules.mayHit(sl, source(), Fleet.of(sub))) { Diplomacy.wrong(sl, Fleet.of(sub), source()); ShipDurability.damage(sl, pos, dmg * 2, cause()); }
+        else if (sub != null && Rules.mayHit(sl, source(), Fleet.of(sub))) { Diplomacy.wrong(sl, Fleet.of(sub), source()); if (Fleet.of(sub) instanceof Vessel t && t.kind == Vessel.Kind.GHOST) ShipDurability.blast(sl, sub, position(), 1.7, dmg * 2, 6, cause()); else ShipDurability.damage(sl, pos, dmg * 2, cause()); }
         if (ammo() == AmmoType.INCENDIARY_SHOT && Rules.mayHit(sl, source(), Fleet.of(sub)) && ShipDurability.mayHarm(Fleet.of(sub), cause())) for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 1, 1)))
             if (sl.getBlockState(p).isAir() && BaseFireBlock.canBePlacedAt(sl, p, net.minecraft.core.Direction.UP)) sl.setBlock(p, BaseFireBlock.getState(sl, p), 11);
         sl.sendParticles(ParticleTypes.CRIT, getX(), getY(), getZ(), 12, 0.2, 0.2, 0.2, 0.2);

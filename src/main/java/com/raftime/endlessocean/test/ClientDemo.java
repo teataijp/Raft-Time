@@ -157,9 +157,29 @@ public final class ClientDemo {
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
             ticks(200); on(() -> sea = openSea(l)); say("open sea at " + f(sea)); order("far 7");
             scene("bay", ClientDemo::bay); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
-            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("guardian", ClientDemo::guardian); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("port", ClientDemo::port); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs); scene("orders", ClientDemo::orders); scene("mates", ClientDemo::mates); scene("enemies", ClientDemo::enemies); scene("helm_smooth", ClientDemo::smooth); scene("music", ClientDemo::music); scene("musicpause", ClientDemo::musicPause);
+            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("guardian", ClientDemo::guardian); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("port", ClientDemo::port); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs); scene("orders", ClientDemo::orders); scene("mates", ClientDemo::mates); scene("helm_smooth", ClientDemo::smooth); scene("music", ClientDemo::music); scene("musicpause", ClientDemo::musicPause); scene("pirates", ClientDemo::pirates);
         } catch (Throwable t) { check("script", false, t + ""); t.printStackTrace(); }
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
+    }
+
+    /** The enemy ships: each alone, from the bow, the side and the stern, on deck and below, at two levels, in calm and in a storm; then the three together. */
+    private static void enemies() throws Exception {
+        EnemyYard.Type[] all = EnemyYard.Type.values(); Vec3 at = berth(0);
+        for (int k = 0; k < 2; k++) for (int i = 0; i < 3; i++) {
+            int level = k == 0 ? 2 : 14, seed = 7 + i * 4 + k; EnemyYard.Type t = all[i]; String m = "enemy_" + (k == 0 ? "low_" : "high_") + t.name().toLowerCase(Locale.ROOT); double big = i == 2 ? .62 : 1; stand(l, at.add(0, 20, -50), at); ticks(100); quiet(90);
+            on(ClientDemo::calm); Vessel q = get(() -> EnemyYard.build(l, at, t, level, seed)); check(m + " is built", q != null, ""); if (q == null) continue; ticks(10); on(() -> sails(l, q, true));
+            follow(q, 24 * big, 9 * big, 34 * big, 0, 7, 0); ticks(60); quiet(90); shot(m + "_bow", 0); follow(q, 40 * big, 8 * big, 0, 0, 8 * big, 0); ticks(30); quiet(40); shot(m + "_side", 0); follow(q, -16 * big, 13 * big, -36 * big, 0, 7, 0); ticks(30); quiet(40); shot(m + "_stern", 0);
+            BlockPos h = EnemyYard.posts(q).captain(); aboard(q, h.getX() - q.core.getX(), h.getY() - q.core.getY(), h.getZ() - q.core.getZ(), GameType.ADVENTURE); order("look " + f(-Math.toDegrees(q.yaw)) + " 18"); ticks(10); shot(m + "_deck", 0);
+            aboard(q, 0, i == 2 ? 1 : 2, i == 2 ? 4 : 7, GameType.ADVENTURE); order("look " + f(180 - Math.toDegrees(q.yaw)) + " 8"); ticks(10); shot(m + "_hold", 0); spectate();
+            check(m + " has lost nothing on the way", q.lost == 0 && q.damage.isEmpty() && q.water < 1, "lost " + f(q.lost) + ", " + q.damage.size() + " damaged");
+            if (k == 1) {
+                on(() -> storm(9)); ticks(120); on(() -> sails(l, q, true)); follow(q, 32 * big, 8, 24 * big, 0, 7, 0); ticks(40); shot("enemy_storm_" + t.name().toLowerCase(Locale.ROOT), 0); check(t + " rides the storm", !q.sinking && q.flooded() < .5, f(Math.toDegrees(q.motion.tilt)) + " degrees, sails open " + q.sailPower());
+                if (i == 1) { on(() -> { calm(); l.setDayTime(12800); }); ticks(100); follow(q, -18, 10, -34, 0, 6, 0); ticks(40); shot("enemy_dusk", 0); }
+            }
+            on(() -> Shipyard.dissolve(l, q)); ticks(20);
+        }
+        on(ClientDemo::calm); stand(l, at.add(0, 20, -50), at); ticks(150); quiet(90); Vessel[] v = new Vessel[3]; int[] off = {-46, 0, 36}; on(() -> { for (int i = 0; i < 3; i++) v[i] = EnemyYard.build(l, at.add(off[i], 0, i * 5), all[i], 6, 20 + i); }); ticks(10); on(() -> { for (Vessel q : v) sails(l, q, true); });
+        follow(v[1], -58, 17, 54, 0, 7, 0); ticks(50); quiet(60); shot("enemy_fleet_bow", 0); follow(v[1], 50, 26, -58, 0, 5, 0); ticks(40); quiet(40); shot("enemy_fleet_stern", 0); on(() -> { for (Vessel q : v) Shipyard.dissolve(l, q); });
     }
 
     /** The Port Bench, its ledger, a ship that is called with the light over her, and the plates of a netherite hull. */
@@ -340,7 +360,6 @@ public final class ClientDemo {
             spectate(); double s = kind == 1 ? 9 : 5; for (int i = 0; i < 3; i++) { follow(v, i == 1 ? -s : s, s * .6, i == 2 ? s : -s * .3, 0, kind == 1 ? 3 : 1, 0); ticks(60); shot("mates_" + n + "_deck_" + i, i == 0 ? 15 : 0); } if (kind == 1) { follow(v, 0, 4.8, -5, 0, 4, 6); ticks(10); shot("mates_sloop_among", 0); } order("free"); on(() -> { ShipControl.leave(me); remove(v); }); ticks(20);
         }
     }
-    /** The three classes at sea, each as she comes, with her label under the crosshair from own eyes and from the helm, in low and high levels. */
     /** The nearest water for a raft that far off an island's shore, from the chart alone. */
     private static Vec3 offing(Isle i, double min, double max) {
         Atlas a = Isles.of(l); for (double r = i.radius + min; r < i.radius + max; r += 6) for (int k = 0; k < 32; k++) { int x = (int) (i.x + Math.cos(k * .196) * r), z = (int) (i.z + Math.sin(k * .196) * r); boolean deep = true; for (int q = -8; q <= 8 && deep; q += 4) for (int w = -8; w <= 8 && deep; w += 4) deep = a.ground(x + q, z + w) < 58; if (deep) return new Vec3(x, 63, z); }
@@ -370,16 +389,20 @@ public final class ClientDemo {
         order("volume 1"); Isle home = Isles.of(l).start(); Vec3 near = get(() -> offing(home, 14, 70));
         stand(l, near.add(0, 20, -30), near); ticks(200); Vessel v = size(0, near); aboard(v, 1, 1, -1, GameType.ADVENTURE); ticks(120); order("music on_the_raft GREAT_EXIT in"); order("screens 1"); order("pause 6000"); ticks(100); order("music after_the_pause GREAT_EXIT in"); ticks(10);
     }
-    private static void enemies() throws Exception {
-        on(() -> { com.raftime.endlessocean.crew.CrewConfig.SAFE.set(0); com.raftime.endlessocean.crew.CrewConfig.ENEMY_WARNING.set(20); srv.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true); }); order("far 14"); int k = 0;
+    /** The three classes at sea, each as she comes, with her label under the crosshair from own eyes and from the helm, in low and high levels. */
+    private static void pirates() throws Exception {
+        var C = com.raftime.endlessocean.crew.CrewConfig.RANGE_FIGHTER; List<net.neoforged.neoforge.common.ModConfigSpec.IntValue> ranges = List.of(C, com.raftime.endlessocean.crew.CrewConfig.RANGE_WARSHIP, com.raftime.endlessocean.crew.CrewConfig.RANGE_CARRIER);
+        on(() -> { com.raftime.endlessocean.crew.CrewConfig.SAFE.set(0); com.raftime.endlessocean.crew.CrewConfig.ENEMIES.set(false); srv.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true); }); order("far 14"); int k = 0;
         for (EnemyYard.Type t : EnemyYard.Type.values()) for (int level : new int[]{1, 6, 16}) {
-            if (level == 6 && t != EnemyYard.Type.WARSHIP) continue; Vessel v = helmed(1, berth(0)); String n = "enemy_" + t.name().toLowerCase(Locale.ROOT) + "_" + level; on(() -> me.setInvulnerable(true)); aboard(v, 0, 3, 0, GameType.ADVENTURE); ticks(20);
-            Vessel g = get(() -> com.raftime.endlessocean.crew.Raiders.spawn(l, v, t, level, v.at.add(Math.sin(v.yaw + .5) * 88, 0, Math.cos(v.yaw + .5) * 88))); check(n + " comes", g != null, ""); if (g == null) { on(() -> remove(v)); continue; }
-            ticks(60); quiet(60); order("hud 1"); order("aim " + g.id); ticks(6); order("aim " + g.id); ticks(6); shot(n + "_far", 0); order("label " + t + " " + level); order("fov 30"); order("aim " + g.id); ticks(4); shot(n + "_glass", 0); order("fov 70");
-            for (int i = 0; i < 100 && g.at.distanceTo(v.at) > 42 && Fleet.of(l).get(g.id) != null; i++) ticks(10); order("aim " + g.id); ticks(6); order("aim " + g.id); ticks(4); shot(n + "_near", 0);
-            if (k++ == 0) { take(v, 1, "", 0); order("aimbird"); ticks(30); shot(n + "_helm", 0); on(() -> ShipControl.leave(me)); ticks(40); }
-            spectate(); order("hud 0"); double s = t == EnemyYard.Type.FIGHTER ? 15 : 25; follow(g, s, 8, s * .8, 0, 5, 0); ticks(20); shot(n + "_bow", 20); follow(g, -s, 12, -s * .7, 0, 4, 0); ticks(20); shot(n + "_stern", 0); order("free"); on(() -> { remove(v); remove(g); }); ticks(30);
+            if (level == 6 && t != EnemyYard.Type.WARSHIP) continue; boolean fight = level == 6 || t == EnemyYard.Type.FIGHTER && level == 1; Vessel v = helmed(1, berth(0)); String n = "pirate_" + t.name().toLowerCase(Locale.ROOT) + "_" + level; on(() -> { me.setInvulnerable(true); for (var q : ranges) q.set(10); }); aboard(v, 2, 3, -3, GameType.ADVENTURE); ticks(20);
+            Vessel g = get(() -> com.raftime.endlessocean.crew.Raiders.spawn(l, v, t, level, v.at.add(Math.sin(v.yaw + .5) * 80, 0, Math.cos(v.yaw + .5) * 80))); check(n + " comes", g != null, ""); if (g == null) { on(() -> remove(v)); continue; }
+            ticks(60); quiet(60); on(() -> Shipyard.afloat(l, g, v.at.add(Math.sin(v.yaw + .5) * 78, 0, Math.cos(v.yaw + .5) * 78))); ticks(20); order("hud 1"); order("aim " + g.id); ticks(6); order("aim " + g.id); ticks(8); shot(n + "_far", 0); order("label " + t + " " + level);
+            on(() -> Shipyard.afloat(l, g, v.at.add(Math.sin(v.yaw + .5) * 44, 0, Math.cos(v.yaw + .5) * 44))); ticks(20); order("aim " + g.id); ticks(6); order("aim " + g.id); ticks(8); shot(n + "_near", 0); order("label " + t + " " + level);
+            if (k++ == 0) { take(v, "sloop", SPOT[1][0], SPOT[1][1], "", 0); on(() -> Shipyard.afloat(l, g, v.at.add(Math.sin(v.yaw) * 60, 0, Math.cos(v.yaw) * 60))); ticks(20); order("aimbird"); ticks(30); shot(n + "_helm", 0); say("label at the helm"); order("label " + t + " " + level); on(() -> ShipControl.leave(me)); ticks(40); }
+            if (fight) { on(() -> { C.set(110); ranges.get(1).set(90); ranges.get(2).set(60); }); for (int i = 0; i < 80 && com.raftime.endlessocean.crew.Raiders.LAST_WARNING < l.getGameTime() - 40; i++) ticks(10); for (int i = 0; i < 4; i++) { order("aim " + g.id); ticks(8); shot(n + "_fight_" + i, 0); ticks(60); } order("battle 1"); }
+            spectate(); order("hud 0"); double s = t == EnemyYard.Type.FIGHTER ? 15 : 25; follow(g, s, 8, s * .8, 0, 5, 0); ticks(20); shot(n + "_bow", 20); if (fight) { follow(v, -26, 14, -20, 0, 3, 6); ticks(30); shot(n + "_battle", 0); } order("free"); on(() -> { remove(v); com.raftime.endlessocean.crew.Raiders.dismiss(l, g); }); ticks(30);
         }
+        ticks(120); order("battle 0");
     }
     private static final int R = 82, ESC = 256;
     /** The action wheel and the ship's menu, with an Echo in it where the mod is there. */

@@ -156,7 +156,7 @@ public final class ShipPlans {
                 default -> { mast("large_sail", 14, 2, 4); if (band > 0) mast("large_sail", 14, -4, 2); else mast("medium_sail", 9, -4, 2); }
             }
             // bowsprit, rising forward, and the ensign at the stern
-            int y = floor(B) + 1, n = t == Type.FIGHTER ? 6 : 7; for (int i = 0; i < n; i++) put(0, y + i / 3, B + 1 + i, i < n - 2 ? "stripped_" + c.trim + "_log[axis=z]" : c.trim + "_fence"); for (int i = 3; i < n; i += 3) put(0, y + i / 3 - 1, B + 1 + i, stairs(c.trim, "north", true)); clear(0, y + 1, B); put(0, y, B, planks(c.trim));
+            int y = floor(B) + 1, n = t == Type.FIGHTER ? 5 : 7; for (int i = 0; i < n; i++) put(0, y + i / 3, B + 1 + i, "stripped_" + c.trim + "_log[axis=z]"); for (int i = 3; i < n; i += 3) put(0, y + i / 3 - 1, B + 1 + i, stairs(c.trim, "north", true)); clear(0, y + 1, B); put(0, y, B, planks(c.trim));
             int f = D + lift; for (int i = 1; i <= 4; i++) put(0, f + i, -S, i == 1 && lift > 1 ? planks(c.trim) : c.trim + "_fence"); int w = t == Type.FIGHTER ? 2 : 3; for (int i = 1; i <= w; i++) { put(0, f + 4, -S - i, c.flag + "_wool"); put(0, f + 3, -S - i, (i == w ? c.mark : c.flag) + "_wool"); }
         }
 
