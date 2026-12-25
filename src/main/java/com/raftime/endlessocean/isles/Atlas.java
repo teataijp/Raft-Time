@@ -15,7 +15,8 @@ public final class Atlas {
     public final long seed; public final Sea sea; final IsleStore store = new IsleStore(); /** What stands on which island. */ public final Gazetteer book = new Gazetteer(this); private final int level; private final Isle start, temple;
     private final Map<Long, Optional<Isle>> small = new ConcurrentHashMap<>(), huge = new ConcurrentHashMap<>(); private final Map<Long, IsleType> promised = new HashMap<>();
     private final Map<Long, Tile> tiles = Collections.synchronizedMap(new LinkedHashMap<>(2048, .75f, true) { @Override protected boolean removeEldestEntry(Map.Entry<Long, Tile> e) { return size() > 1500; } });
-    private final ThreadLocal<Tile> last = new ThreadLocal<>();
+    /** The patches asked for lately, found without a lock or a search: these questions come for every block of a chunk. A patch never changes, so it does no harm when two threads overwrite each other's. */
+    private final Tile[] quick = new Tile[256]; private static int slot(int tx, int tz) { return tx * 31 + tz & 255; }
 
     public Atlas(long seed) { this(seed, Sea.OVERWORLD); }
     public Atlas(long seed, Sea sea) {
@@ -87,8 +88,8 @@ public final class Atlas {
         int col(int x, int z) { if (b == null) return -1; int c = b.col(x - own.x, z - own.z); return c >= 0 && plain[((x & 63) + 2) * 68 + (z & 63) + 2] ? -1 : c; }
     }
     private Tile tile(int x, int z) {
-        int tx = x >> 6, tz = z >> 6; Tile t = last.get(); if (t != null && t.tx == tx && t.tz == tz) return t;
-        long k = key(tx, tz); t = tiles.get(k); if (t == null) { if (serving()) { t = guess(tx, tz); if (t != null) return t; } t = new Tile(tx, tz, false); tiles.put(k, t); } last.set(t); return t;
+        int tx = x >> 6, tz = z >> 6; int at = slot(tx, tz); Tile t = quick[at]; if (t != null && t.tx == tx && t.tz == tz) return t;
+        long k = key(tx, tz); t = tiles.get(k); if (t == null) { if (serving()) { t = guess(tx, tz); if (t != null) return t; } t = new Tile(tx, tz, false); tiles.put(k, t); } quick[at] = t; return t;
     }
     /** The thread that runs the game must never build an island or wait for one. What it asks about unbuilt ones (structure searches, spawn checks) is answered from a sketch; only chunk making waits. */
     private volatile Thread server; private boolean making; private Tile guess;
@@ -102,7 +103,7 @@ public final class Atlas {
     static double sketch(Isle i, int x, int z, double bed) { double d = i.far(x, z); return d < .6 ? 6 : d < .85 ? 6 - 48 * (d - .6) : Math.min(-6, -6 + (bed + 6) * smooth(.85, 1.1, d)); }
     /** Builds what a block range needs. Called at the start of a chunk's stages, before anything samples it; on a machine with one core that may be the server thread itself. */
     public void prepare(int x0, int z0, int x1, int z1) {
-        look.remove(); boolean mine = serving(); if (mine) making = true;
+        boolean mine = serving(); if (mine) making = true;
         try { for (int x = x0 >> 6; x <= x1 >> 6; x++) for (int z = z0 >> 6; z <= z1 >> 6; z++) tile(x << 6, z << 6); } finally { if (mine) making = false; }
     }
 
@@ -147,12 +148,12 @@ public final class Atlas {
     Drawn drawn(int x, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c < 0 ? null : new Drawn(t.own, t.b, c); }
 
     /** Whether the heights around a column are at hand. */
-    public boolean charted(int x, int z) { Tile t = last.get(); int tx = x >> 6, tz = z >> 6; return t != null && t.tx == tx && t.tz == tz || tiles.containsKey(key(tx, tz)); }
+    public boolean charted(int x, int z) { int tx = x >> 6, tz = z >> 6; Tile t = quick[slot(tx, tz)]; return t != null && t.tx == tx && t.tz == tz || tiles.containsKey(key(tx, tz)); }
     /** What is known about a column without building anything: whether its heights are at hand, else which island may reach it and how deep the open sea is there. */
     record Look(int x, int z, boolean charted, Isle far, double bed) {}
-    private final ThreadLocal<Look> look = new ThreadLocal<>();
-    /** Biome searches ask six questions at several heights of the same column, so the last answer is kept per thread. */
-    Look look(int x, int z) { Look q = look.get(); if (q != null && q.x == x && q.z == z) return q; boolean at = charted(x, z); q = new Look(x, z, at, at ? null : over(x, z), at ? 0 : bed(x, z)); look.set(q); return q; }
+    private static final Look CHARTED = new Look(0, 0, true, null, 0); private final ThreadLocal<Look> look = new ThreadLocal<>();
+    /** Biome searches ask six questions at several heights of the same column, so the last answer about an uncharted one is kept per thread. */
+    Look look(int x, int z) { if (charted(x, z)) return CHARTED; Look q = look.get(); if (q != null && q.x == x && q.z == z) return q; q = new Look(x, z, false, over(x, z), bed(x, z)); look.set(q); return q; }
 
     /** An island that may reach a column, or null for certain open water; one that is not built yet goes first. Never builds. */
     public Isle over(int x, int z) { Isle o = null; for (Isle i : near(x, z, 960)) if (i.drawn() ? Math.abs(i.x - x) <= i.type.size / 2 + 66 + around && Math.abs(i.z - z) <= i.type.size / 2 + 66 + around : i.far(x, z) < 1.4) { if (i.drawn() && i.peek() == null) return i; o = i; } return o; }
