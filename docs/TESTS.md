@@ -1,6 +1,7 @@
 # Test matrix and known issues
 ## Version 2.x, ships
-`ci/tests.txt` starts a server in the ocean world, runs `test/ShipTest`, and starts it again on the same world. Covered: launching on sea, lake and lava, speeds of ships from 20 to 2,742 blocks against the table, rudder, anchors (halt, swing, drag, release), lean, guns and recoil, crew work, nets, ramming, storm waves, holes, patching, sinking, the wreck and its cargo, ownership, derelicts, and everything saved.
+`ci/tests.txt` starts a server in the ocean world, runs `test/ShipTest`, and starts it again on the same world. Covered: launching on sea, lake and lava, speeds of ships from 20 to 2,742 blocks against the table, rudder, anchors (halt, swing, drag, release), lean, guns and recoil, crew work, nets, ramming, storm waves, holes, patching, sinking, the wreck and its cargo, ownership, and everything saved.
+`test/SalvageTest`, also started twice: leftovers of older versions, a long run without anything loose, how often crates come, what is in them, a ship at 12 blocks a second meeting one, opening, emptying, sinking, breaking, hook, nets, and whether a first ship can be made on the start island without mobs or chests.
 Not covered there: FTB Teams, storm damage, rescue and coming back aboard after a ship has moved, the Leviathan.
 
 ## Version 2.x, a real client

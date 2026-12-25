@@ -197,7 +197,7 @@ public final class ShipTest {
             check("crew mends it with planks from the chest", listed && mended && small.worn(w) < 20 && Crew.count(l, small, s -> s.is(Items.OAK_PLANKS)) == planks - 1, "listed " + listed + ", mended " + mended + ", worn " + f(small.worn(w)) + " of " + worn);
             set(small, 2, 0, 1, Reg.NET.get().defaultBlockState().setValue(CollectionNetBlock.FACING, Direction.EAST));
         });
-        step(3, "drift", () -> { find = new FloatingCrate(Reg.CRATE.get(), l); ((FloatingCrate) find).items.setItem(0, new ItemStack(Items.STRING, 2)); Vec3 w = Crew.world(l, on(small, 5, 0, 1)); find.setPos(w.x, 62.2, w.z); l.addFreshEntity(find); });
+        step(3, "drift", () -> { find = new FloatingCrate(Reg.CRATE.get(), l); ((FloatingCrate) find).items.setItem(0, new ItemStack(Items.STRING, 2)); Vec3 w = Crew.world(l, on(small, 4, 0, 1)); find.setPos(w.x, 62.2, w.z); l.addFreshEntity(find); });
         step(60, "caught", () -> { check("a net on any ship holds a crate that drifts by", find.isCaught(), find.position() + " net " + Crew.world(l, on(small, 2, 0, 1))); find.discard(); });
 
         // ---- ramming

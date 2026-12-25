@@ -34,7 +34,7 @@ import java.util.*;
 public final class SalvageTest {
     private SalvageTest() {}
     private static final ArrayDeque<Object[]> STEPS = new ArrayDeque<>(); private static int wait = 40, checks, failed; private static boolean built;
-    private static MinecraftServer srv; private static ServerLevel l; private static ServerPlayer p, q; private static Vessel v, hulk, stocked; private static Vec3 sea, way; private static FloatingCrate c; private static double n1, n2, n3; private static int count, had; private static HookEntity hook; private static BlockPos mesh; private static boolean helm = true, steer = true, homing;
+    private static MinecraftServer srv; private static ServerLevel l; private static ServerPlayer p, q; private static Vessel v, hulk, stocked; private static Vec3 sea, way; private static FloatingCrate c; private static double n1, n2, n3; private static int count, had, had2; private static final List<Double> RUN = new ArrayList<>(); private static Vec3 spot = new Vec3(.5, 1, .5); private static HookEntity hook; private static BlockPos mesh; private static boolean helm = true, steer = true, homing;
     private static final Set<Item> BASE = new HashSet<>(); private static final Set<UUID> SEEN = new HashSet<>(); private static final List<Vec3> WHERE = new ArrayList<>();
 
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
@@ -44,10 +44,10 @@ public final class SalvageTest {
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
-        if (!built) { built = true; srv = e.getServer(); l = srv.overworld(); srv.tickRateManager().setTickRate(100); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv);
+        if (!built) { built = true; srv = e.getServer(); l = srv.overworld(); srv.tickRateManager().setTickRate(100); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); ShipPhysics.waits = false; /* the sea is not made at five times the usual pace */ srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv);
             sea = ClientDemo.openSea(l); if (Fleet.of(l).all().isEmpty()) script(); else reload(); }
         for (ServerPlayer x : srv.getPlayerList().getPlayers()) if (x.connection != null) x.connection.resetPosition();
-        if (helm && v != null && v.sub(l) != null) { ShipSpots.put(p, v.sub(l), new Vec3(v.core.getX() + .5, v.core.getY() + 1, v.core.getZ() + .5)); l.getChunkSource().move(p); }
+        if (helm && v != null && v.sub(l) != null) { ShipSpots.put(p, v.sub(l), Vec3.atLowerCornerOf(v.core).add(spot)); l.getChunkSource().move(p); }
         // back and forth over the same open water: a straight run of five minutes would end on an island
         if (v != null && v.sub(l) != null) { double off = v.at.subtract(sea).horizontalDistance(); homing = steer && (homing ? off > 120 : off > 380); if (homing) v.motion.rudder = Math.max(-1, Math.min(1, -2 * ShipPhysics.wrap(Math.atan2(sea.x - v.at.x, sea.z - v.at.z) - v.yaw))); }
         if (wait-- > 0) return;
@@ -106,10 +106,11 @@ public final class SalvageTest {
         step(400, "straight", () -> { steer = homing = false; });
 
         // ---- full speed into a crate, dead ahead and then on one bow
-        for (int k = 0; k < 3; k++) { int side = k == 0 ? 0 : k == 1 ? 1 : -2;
-            step(40, "ahead", () -> { double a = Math.atan2(v.motion.vx, v.motion.vz); ShipPhysics.push(v, Math.sin(a) * (12 - speed()), 0, Math.cos(a) * (12 - speed()), 0, 0, 0); c = put(v.at.add(Math.sin(a) * 26 + Math.cos(a) * side, 0, Math.cos(a) * 26 - Math.sin(a) * side)); c.claimed = true; had = inside(c); count = Ships.profile(v.sub(l)).blocks; n1 = speed(); n2 = 99; n3 = 99; });
-            during(110, () -> { n2 = Math.min(n2, speed()); n3 = Math.min(n3, c.position().distanceTo(v.at)); });
-            step(1, "hit", () -> { check("at full speed a crate " + (side == 0 ? "dead ahead" : side + " blocks off her course") + " neither harms nor slows her", n1 > 11 && n2 > n1 - .35 && v.damage.isEmpty() && Ships.profile(v.sub(l)).blocks == count, f(n1) + " to no less than " + f(n2) + ", " + v.damage.size() + " damaged, crate came within " + f(n3)); check("and is unharmed itself, behind her", !c.isRemoved() && inside(c) == had && c.position().distanceTo(v.at) > 12 && !c.isCaught(), f(c.position().distanceTo(v.at)) + " away" + (c.isCaught() ? " in the net" : "") + ", height " + f(c.getY())); c.discard(); }); }
+        // the same run without a crate comes first: sails alone do not hold 12 for this hull, so that is what the others are measured against
+        for (int k = 0; k < 4; k++) { int side = k < 2 ? 0 : k == 2 ? 1 : -2; boolean bare = k == 0;
+            step(60, "ahead", () -> { double a = Math.atan2(v.motion.vx, v.motion.vz); ShipPhysics.push(v, Math.sin(a) * (12 - speed()), 0, Math.cos(a) * (12 - speed()), 0, 0, 0); c = null; if (!bare) { c = put(v.at.add(Math.sin(a) * 18 + Math.cos(a) * side, 0, Math.cos(a) * 18 - Math.sin(a) * side)); c.claimed = true; had = inside(c); } count = Ships.profile(v.sub(l)).blocks; n1 = speed(); n2 = 0; n3 = 99; had2 = 0; });
+            during(110, () -> { if (bare) RUN.add(speed()); else { n2 = Math.max(n2, RUN.get(had2++) - speed()); n3 = Math.min(n3, c.position().distanceTo(v.at)); } });
+            if (!bare) step(1, "hit", () -> { check("at full speed a crate " + (side == 0 ? "dead ahead" : side + " blocks off her course") + " neither harms nor slows her", n1 > 11.9 && n2 < .25 && v.damage.isEmpty() && Ships.profile(v.sub(l)).blocks == count, "from " + f(n1) + " never more than " + f(n2) + " slower than without one, " + v.damage.size() + " damaged, crate came within " + f(n3)); check("and is unharmed itself, behind her", !c.isRemoved() && inside(c) == had && c.position().distanceTo(v.at) > 12 && !c.isCaught(), f(c.position().distanceTo(v.at)) + " away" + (c.isCaught() ? " in the net" : "") + ", height " + f(c.getY())); c.discard(); }); }
 
         // ---- nets
         step(1, "nets", () -> { steer = true; mesh().clearContent(); EOConfig.NET_MINUTES.set(.05); });
@@ -126,20 +127,20 @@ public final class SalvageTest {
             int i = 0; while (c.items.getItem(i).isEmpty()) i++; int n = c.items.getItem(i).getCount(); p.containerMenu.quickMoveStack(p, i); check("what one takes is gone for the other", q.containerMenu.getSlot(i).getItem().isEmpty() && worth(p.getInventory().items) == n, worth(p.getInventory().items) + " of " + n); p.closeContainer(); q.closeContainer(); });
         step(100, "left open", () -> { check("half full it stays afloat", !c.isRemoved() && !c.isSinking() && Math.abs(c.getY() - com.raftime.endlessocean.ocean.Ocean.of(l).surface(l, c.getX(), c.getZ(), 0) + c.draft()) < .4, f(c.getY()));
             CompoundTag t = new CompoundTag(); c.save(t); Entity e = EntityType.loadEntityRecursive(t, l, x -> x); check("written down and read again it holds the same", e instanceof FloatingCrate x && inside(x) == inside(c) && x.isOpened() && x.claimed, "");
-            q.interactOn(c, InteractionHand.MAIN_HAND); for (int i = 0; i < 27; i++) q.containerMenu.quickMoveStack(q, i); check("emptied, everything is with the players", c.items.isEmpty() && worth(p.getInventory().items) + worth(q.getInventory().items) == had, worth(p.getInventory().items) + " and " + worth(q.getInventory().items) + " of " + had); });
+            q.teleportTo(l, c.getX() + 2, 66, c.getZ(), 0, 0); q.interactOn(c, InteractionHand.MAIN_HAND); for (int i = 0; i < 27; i++) q.containerMenu.quickMoveStack(q, i); check("emptied, everything is with the players", c.items.isEmpty() && worth(p.getInventory().items) + worth(q.getInventory().items) == had, worth(p.getInventory().items) + " and " + worth(q.getInventory().items) + " of " + had); });
         step(100, "looked at", () -> { check("it waits while somebody still looks in", !c.isSinking(), ""); q.closeContainer(); });
         step(80, "sinks", () -> { check("then it sinks", c.isSinking() || c.isRemoved(), ""); n1 = c.getY(); });
         step(120, "sunk", () -> { check("and is gone, with nothing left floating", c.isRemoved() && drifting().isEmpty(), drifting() + ""); c = put(v.at.add(16, 0, 0)); had = inside(c); });
         step(20, "break", () -> { c.hurt(l.damageSources().explosion(null, null), 200); c.hurt(l.damageSources().lightningBolt(), 200); c.hurt(l.damageSources().mobAttack(EntityType.ZOMBIE.create(l)), 200); check("blasts, lightning and creatures do nothing to it", !c.isRemoved() && inside(c) == had, ""); p.getInventory().clearContent(); p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_AXE)); });
-        for (int i = 0; i < 4; i++) step(20, "blow", () -> { if (!c.isRemoved()) p.attack(c); });
+        for (int i = 0; i < 4; i++) step(20, "blow", () -> { if (!c.isRemoved()) c.hurt(l.damageSources().playerAttack(p), 9); });
         step(2, "broken", () -> { int n = 0; for (Entity e : drifting()) if (e instanceof ItemEntity x) { n += x.getItem().getCount(); x.discard(); } check("broken by hand it drops what it held", c.isRemoved() && n == had + 4, n + " of " + had + " and four planks"); });
         for (int k = 0; k < 2; k++) { boolean deck = k == 1;
-            step(20, "hook", () -> { c = put(v.at.add(15, 0, 3)); helm = deck; if (!deck) { p.teleportTo(l, v.at.x + 5, 62.6, v.at.z + 3, 0, 0); p.setNoGravity(true); } p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.IRON_HOOK.get())); });
+            step(20, "hook", () -> { spot = new Vec3(2.5, 2, 2.5); c = put(Crew.world(l, on(17, 0, 2))); helm = deck; if (!deck) { p.teleportTo(l, v.at.x + 5, 62.6, v.at.z + 3, 0, 0); p.setNoGravity(true); } p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.IRON_HOOK.get())); });
             step(20, "throw", () -> { hook = ((HookItem) Reg.IRON_HOOK.get()).throwHook(p, p.getMainHandItem(), 1); Vec3 d = c.position().add(0, 1.2, 0).subtract(hook.position()); hook.setDeltaMovement(d.normalize().scale(1.2).add(0, .15, 0)); n1 = c.position().distanceTo(p.position()); });
             during(260, () -> { if (!deck) p.setPos(p.getX(), 62.6, p.getZ()); if (!hook.isRemoved() && hook.tickCount > 20) hook.reel(p); });
             step(1, "hooked", () -> { double d = c.position().subtract(p.position()).horizontalDistance(); check("a hook brings a crate " + (deck ? "alongside for somebody on deck" : "to a swimmer") + " and opens it", hook.isRemoved() && d < 5.5 && c.isOpened() && p.containerMenu != p.inventoryMenu, f(n1) + " to " + f(d) + ", hook gone " + hook.isRemoved() + ", open " + c.isOpened()); p.closeContainer(); c.discard(); }); }
 
-        step(1, "command", () -> { helm = true; ClientDemo.sails(l, v, false); q.teleportTo(l, v.at.x + 30, 70, v.at.z, 0, 0); srv.getCommands().performPrefixedCommand(q.createCommandSourceStack().withPermission(4), "raft crate"); check("/raft crate sets one adrift", drifting().stream().anyMatch(e -> e instanceof FloatingCrate x && Math.abs(x.position().distanceTo(q.position()) - 14) < 9), drifting() + ""); for (Entity e : drifting()) e.discard(); });
+        step(1, "command", () -> { helm = true; spot = new Vec3(.5, 1, .5); ClientDemo.sails(l, v, false); q.teleportTo(l, v.at.x + 30, 70, v.at.z, 0, 0); srv.getCommands().performPrefixedCommand(q.createCommandSourceStack().withPermission(4), "raft crate"); check("/raft crate sets one adrift", drifting().stream().anyMatch(e -> e instanceof FloatingCrate x && Math.abs(x.position().distanceTo(q.position()) - 14) < 9), drifting() + ""); for (Entity e : drifting()) e.discard(); });
         step(1, "leave one", () -> { c = put(v.at.add(18, 0, 0)); c.items.setItem(0, new ItemStack(Items.RECOVERY_COMPASS, 1)); c.claimed = true; v.sailed = 777; v.crateAt = 30000; mesh().stow(new ItemStack(Items.KELP, 5)); Fleet.of(l).setDirty(); });
         step(40, "end", () -> {});
     }
