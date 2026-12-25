@@ -67,7 +67,7 @@ public final class SeaChunks {
 
     public static void loaded(net.neoforged.neoforge.event.level.ChunkEvent.Load e) {
         if (!(e.getLevel() instanceof ClientLevel l) || l != of || !(e.getChunk() instanceof LevelChunk c)) return; // everything else is found by the round
-        read(c); for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { Patch p = at(c.getPos().x + a, c.getPos().z + b); if (p != null) p.tinted = l.getGameTime(); claim(l, p); }
+        read(c); Ocean.client().touched(c.getPos().x, c.getPos().z); for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { Patch p = at(c.getPos().x + a, c.getPos().z + b); if (p != null) p.tinted = l.getGameTime(); claim(l, p); }
     }
     public static void unloaded(net.neoforged.neoforge.event.level.ChunkEvent.Unload e) { if (e.getLevel() == of) ALL.remove(e.getChunk().getPos().toLong()); }
 
@@ -81,7 +81,7 @@ public final class SeaChunks {
             if (ticks % 5 == 0) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) again(l, c.x + x, c.z + z);
         }
         for (Patch p : ALL.values()) p.settle();
-        if (ticks % 100 == 0) ALL.values().removeIf(p -> !l.hasChunk(p.cx, p.cz));
+        if (ticks % 100 == 0) ALL.values().removeIf(p -> !Ocean.here(l, p.cx, p.cz));
         if (on && !hot) damp(l, mc.gameRenderer.getMainCamera().getPosition());
     }
     private static void again(ClientLevel l, int cx, int cz) {
@@ -148,6 +148,6 @@ public final class SeaChunks {
 long now = l.getGameTime(); if (p.tint != null && (p.tinted < 0 || now >= p.tinted && now - p.tinted < 20)) return p.tint;
         int[] t = new int[25]; for (int i = 0; i < 25; i++) t[i] = net.minecraft.client.renderer.BiomeColors.getAverageWaterColor(l, new BlockPos(p.cx * 16 + i / 5 * 4, layer, p.cz * 16 + i % 5 * 4));
         // colours blend with the chunks around, so they are looked at again until all of those are there
-        boolean all = p.tint != null; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) all &= l.hasChunk(p.cx + a, p.cz + b); p.tinted = all ? -1 : now; return p.tint = t;
+        boolean all = p.tint != null; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) all &= Ocean.here(l, p.cx + a, p.cz + b); p.tinted = all ? -1 : now; return p.tint = t;
     }
 }
