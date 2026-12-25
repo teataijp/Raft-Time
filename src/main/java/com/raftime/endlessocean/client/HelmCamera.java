@@ -76,7 +76,7 @@ public final class HelmCamera {
 
     /** Everything that moves on its own does so here, once a frame. */
     public static void frame(RenderFrameEvent.Pre e) {
-        Minecraft mc = Minecraft.getInstance(); real = mc.isPaused() ? 0 : Mth.clamp(mc.getTimer().getRealtimeDeltaTicks() / 20.0, 0, 0.5); // the clock the ships are drawn by, not another one
+        Minecraft mc = Minecraft.getInstance(); real = mc.isPaused() ? 0 : Mth.clamp(mc.getTimer().getRealtimeDeltaTicks() / 20.0, 0, 2); // the clock the ships are drawn by, not another one
         // a frame that took long moves the picture on by a tenth of a second at most: slow computers see the whole way too
         dt = real <= 0 ? 0 : pace > 0 ? pace : Math.min(real, 0.1); stepped = false; if (mc.player == null || mc.level == null) return; CrewPoses.hands(mc, dt);
         boolean on = EOConfig.HELM_VIEW.get(), up = on && bird && wheel != null && (before == null || mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK);

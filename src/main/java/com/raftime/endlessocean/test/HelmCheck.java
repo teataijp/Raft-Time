@@ -89,6 +89,8 @@ public final class HelmCheck {
             check(o[0] + " at 12 blocks a second", drift * 360 < 0.05, "on a ship that is drawn with jolts of " + f(rough * 1000) + " mm the camera makes the same, " + f(jolt * 1000) + "; she moves at most " + f(drift * 360) + " pixels a frame on a screen of 720");
             // a full turn of the wheel: the view follows late and swings in without passing over
             double most = 0, over = 0; for (int i = 0; i < 60 * 10; i++) { double yaw = Math.min(i / 60.0, 5) * 16; r.shipYaw = yaw; r.coreZ += .2; r.step(1 / 60.0); most = Math.max(most, yaw - r.yaw); over = Math.max(over, r.yaw - yaw); } check(o[0] + " in a turn", most > 4 && most < 16 && over < .3 && Math.abs(r.yaw - 80) < .5, "trails by up to " + f(most) + " degrees, passes by " + f(over));
+            // the same bend at 2, 30 and 240 frames a second ends in the same view
+            double[] late = new double[3]; for (int m = 0; m < 3; m++) { int fps = new int[]{2, 30, 240}[m]; HelmRig a = rig(s, new Place(.4)); for (int i = 0; i <= 4 * fps; i++) { a.shipYaw = i * 16.0 / fps; a.step(1.0 / fps); } late[m] = a.shipYaw - a.yaw; } check(o[0] + " turns alike at any frame rate", Math.abs(late[0] - late[2]) < .5 && Math.abs(late[1] - late[2]) < .5, "behind by " + f(late[0]) + ", " + f(late[1]) + " and " + f(late[2]) + " degrees at 2, 30 and 240 frames a second");
             // long and uneven frames must not shake it either
             double last = r.z, bad = 0; r.coreZ = 0; r.reset(); for (int i = 0; i < 400; i++) { double dt = i % 7 == 0 ? .3 : .05; r.coreZ += 12 * dt; r.step(dt); if (i > 100) bad = Math.max(bad, Math.abs(r.z - last - 12 * dt)); last = r.z; } check(o[0] + " with uneven frames", bad < .25, "off by " + f(bad) + " blocks");
         }

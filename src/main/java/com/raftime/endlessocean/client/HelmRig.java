@@ -86,12 +86,12 @@ public final class HelmRig {
 
     // ---------------------------------------------------------------- springs
 
-    /** Glides to its goal without overshooting, exact for steps of any length. */
+    /** Glides to its goal without overshooting. Exact for a goal that moves evenly between two frames, so the way is the same at any frame rate. */
     static final class Spring {
-        double x, v; private boolean set;
-        void snap(double to) { x = to; v = 0; set = true; }
+        double x, v; private double was; private boolean set;
+        void snap(double to) { x = was = to; v = 0; set = true; }
         double to(double goal, double w, double dt) {
-            if (!set) snap(goal); double e = x - goal, q = Math.exp(-w * dt), n = (v + w * e) * dt; x = goal + (e + n) * q; v = (v - w * n) * q; return x;
+            if (!set) snap(goal); if (dt < 1e-6) return x; double u = (goal - was) / dt, late = 2 * u / w, e = x - was + late, r = v - u, q = Math.exp(-w * dt), n = (r + w * e) * dt; x = goal - late + (e + n) * q; v = u + (r - w * n) * q; was = goal; return x;
         }
     }
     static double wrap(double deg) { deg %= 360; return deg >= 180 ? deg - 360 : deg < -180 ? deg + 360 : deg; }
@@ -122,7 +122,7 @@ public final class HelmRig {
     static double above(double y, double floor) { double q = (y - floor) / 0.6; return q > 30 ? y : floor + 0.6 * Math.log1p(Math.exp(q)); }
 
     public void step(double dt) {
-        if (shape == null || shape.empty()) return; Shape s = shape; dt = Math.min(dt, 0.5);
+        if (shape == null || shape.empty()) return; Shape s = shape; dt = Math.min(dt, 2);
         if (fresh || Math.abs(coreX - wasX) + Math.abs(coreZ - wasZ) + Math.abs(coreY - ay.x) > 24) { ay.snap(coreY); turned = shipYaw; head.snap(shipYaw); fast.snap(Math.min(1, Math.abs(speed) / 12)); guard.snap(1); swell.snap(0); if (world != null) rough.snap(Math.max(0, world.waves())); lift.snap(0); pull.snap(1); liftTo = 0; pullTo = 1; since = 1; }
         wasX = coreX; wasZ = coreZ; turned += wrap(shipYaw - turned); double yawNow = head.to(turned, calm ? 8 : 3, dt), high = rough.to(world == null ? 0 : Math.max(0, world.waves()), 0.8, dt);
         double run = fast.to(Math.min(1, Math.abs(speed) / 12), 0.8, dt), tanV = Math.tan(Math.toRadians(Math.max(40, Math.min(100, fov)) / 2)), tanH = tanV * aspect; wheel.to(zoom, 8, dt); wide = calm ? 0 : run;
