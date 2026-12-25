@@ -150,10 +150,10 @@ public final class Isles {
     }
     /** Searches of the game itself look at thousands of places on the server thread. Until when the current one may go on; 0 = none runs. Only that thread uses it. */
     private static long until; public static void searching(boolean on) { until = on ? System.nanoTime() + 4_000_000_000L : 0; }
-    /** Whether laying out a structure can be skipped: a land building asked for from the server thread where the chart shows no island, or a search that has run too long. */
+    /** Whether laying out a structure can be skipped: a land building asked for from the server thread where the chart shows no island or one that is not drawn yet, or a search that has run too long. */
     public static boolean hopeless(RandomState r, Structure s, ChunkPos p) {
         Atlas a = of(r); if (a == null || !a.serving()) return false; if (until != 0 && System.nanoTime() > until) return true; Kind k = kind(a, s); if (k != Kind.LAND && k != Kind.SHORE) return false;
-        int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ(); for (Isle i : a.near(x, z, 960)) if (Math.max(Math.abs(i.x - x), Math.abs(i.z - z)) < i.radius * 1.1 + 48) return false; return true;
+        int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ(); for (Isle i : a.near(x, z, 960)) if (Math.max(Math.abs(i.x - x), Math.abs(i.z - z)) < i.radius * 1.1 + 48) return i.drawn() && i.peek() == null; return true; // on an island that is not drawn yet the answer would have to wait for it
     }
     private static StructureStart start(ServerLevel l, int x, int z, Structure s) { StructureStart q = l.getChunk(x >> 4, z >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getStartForStructure(s); return q != null && q.isValid() ? q : null; }
     /** Remembers that a map already points here, as the game does for the buildings it finds itself. */
