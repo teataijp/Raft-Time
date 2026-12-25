@@ -13,5 +13,5 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ItemInHandLayer.class)
 public abstract class HeldItemMixin {
     @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFF)V", at = @At("HEAD"), cancellable = true)
-    private void eo$free(PoseStack ps, MultiBufferSource b, int light, LivingEntity e, float a, float c, float d, float f, float g, float h, CallbackInfo ci) { if (CrewPoses.wheel(e) != null) ci.cancel(); }
+    private void eo$free(PoseStack ps, MultiBufferSource b, int light, LivingEntity e, float a, float c, float d, float f, float g, float h, CallbackInfo ci) { if (CrewPoses.handsAt(e) != null) ci.cancel(); }
 }
