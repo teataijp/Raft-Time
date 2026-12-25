@@ -74,7 +74,7 @@ public final class Volcano implements Blueprint {
         // routes, loot, ground for buildings
         double[] sea = e; for (double k1 = 1.0; k1 < 1.4; k1 += .02) { sea = new double[]{e[0] * k1, e[1] * k1}; if (I.at(sea[0], sea[1]) < -1) break; }
         I.tread(new double[][]{{sea[0], sea[1], 0}, {e[0], e[1], 0}, {mm[0], mm[1], 2}, {ch[0], ch[1], 5}, {ch[0] + 4, ch[1], 5}}, 3, BLACKSTONE, 4); I.loot(ch[0] + 4, 5, ch[1], "secret"); I.tread(rim, 2.6, GRAVEL, 4); double[] lip = {rim[rim.length - 1][0], rim[rim.length - 1][1]}; I.arrive(I.beach(bx * .86, bz * .86), 8);
-        I.cache("main", lip, 16, BLACKSTONE, BASALT); I.cache("side", pol(ca, Cr * .60 + cw * 1.3), 30, BASALT, BLACKSTONE); I.cache("side", pol(ba - .25 * s, Cr * .86), 34, ANDESITE, GRAVEL); I.route("to the crater rim", lip, 5); I.route("to the building shelf", sp0, 6); I.secret(ch[0] + 4, 5, ch[1]); I.route("lava tube", ch[0] + 4, 5, ch[1], 3);
+        I.cache("main", lip, 16, BLACKSTONE, BASALT); I.cache("side", pol(ca, Cr * .60 + cw * 1.3), 30, BASALT, BLACKSTONE); I.cache("side", pol(ba - .25 * s, Cr * .86), 34, ANDESITE, GRAVEL); I.route("to the crater rim", lip, 5); I.route("to the building shelf", sp0, 20); I.secret(ch[0] + 4, 5, ch[1]); I.route("lava tube", ch[0] + 4, 5, ch[1], 3);
         I.keep(new double[]{0, 0}, rc * 1.2, Lf - 6, Hr + 8); I.keep(ch, 12, 1, 18); I.keep(cc, 9, b0 - 4, b0 + 30); I.plot(sp0); I.plots(2);
         return I;
     }

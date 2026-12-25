@@ -70,7 +70,7 @@ public final class SunderedGeode implements Blueprint {
         // a real geode grows buds
         if (CM[0] == AMETHYST) for (int c = n; c < I.n2 - n; c++) if (gr[c] < .85 || hypot(I.X[c] - px, I.Z[c] - pz) < Rp) for (int y = S; y < ny - 1; y++) if (I.is(c, y, AMETHYST) && I.get(c, y + 1) == 0 && x0.random() < .10) { I.set(c, y + 1, LEAVES_CHERRY); I.state(c, y + 1, "minecraft:" + x0.pick("amethyst_cluster", "amethyst_cluster", "large_amethyst_bud", "medium_amethyst_bud") + "[facing=up]"); }
         I.arrive(I.beach(pb[0], pb[1]), 7); I.link(ex[0], ey - 4, ex[1], 9, CALCITE); I.loot(ex[0], ey - 4, ex[1], "secret"); I.cache("main", new double[]{kx, kz}, 14, CALCITE, CM[0]); I.cache("side", new double[]{px, pz}, Rp + 14, CALCITE, CALCITE); I.cache("side", wor(a, -Cr * .55, -s * Cr * .5), 45, ANDESITE, CALCITE);
-        I.route("building meadow", ft, 6); I.route("window", o1[0], yw, o1[1], 4); I.route("crown", kx, ky, kz, 5); I.secret(ex[0], ey - 4, ex[1]); I.route("unbroken geode", ex[0], ey - 4, ex[1], 3); double[] in = wor(a, gu + 8, gw); I.mustSail("raft into the crystal pool", in[0], in[1], 10);
+        I.route("building meadow", ft, 18); I.route("window", o1[0], yw, o1[1], 4); I.route("crown", kx, ky, kz, 5); I.secret(ex[0], ey - 4, ex[1]); I.route("unbroken geode", ex[0], ey - 4, ex[1], 3); double[] in = wor(a, gu + 8, gw); I.mustSail("raft into the crystal pool", in[0], in[1], 10);
         I.hook("sparkle", heart[0], (int) cy, heart[1], 40); I.protect(g0[0] - Rx * .68, -8, g0[1] - Rx * .68, g0[0] + Rx * .68, cy + Ry * .62, g0[1] + Rx * .68); I.keep(pc, Rp + 2, -8, 34); I.keep(ex, 10, ey - 10, ey + 9); I.plot(ft); I.plots(2);
         return I;
     }

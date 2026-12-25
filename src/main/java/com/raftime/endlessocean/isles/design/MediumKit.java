@@ -180,6 +180,7 @@ public class MediumKit extends Volume {
         double best = 1e9; double[] o = null; for (int c = 0; c < n2; c++) { double d = hypot(X[c] - x, Z[c] - z); if (d < min || d >= best) continue; int t = (int) (.72 * d); for (int k = Math.max(sea, (int) y + sea - t); k <= Math.min(ny - 5, (int) y + sea + t); k++) if (walked.get(c * ny + k)) { best = d; o = new double[]{X[c], Z[c], k - sea}; break; } }
         if (o != null) tread(new double[][]{o, {x, z, y}}, 2.4, m, 3);
     }
+    /** Route to a place, reached within r blocks. For building ground r is its edge: something may stand on the middle. */
     /** Route to a chest or room at (x, y, z); reached means within r blocks of it. */
     void route(String name, double x, double y, double z, double r) { mustWalk(name, land[0], land[1], x, y, z, r); }
     void route(String name, double[] p, double r) { mustWalk(name, land[0], land[1], p[0], p[1], r); }

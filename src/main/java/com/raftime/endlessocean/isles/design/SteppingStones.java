@@ -52,7 +52,7 @@ public final class SteppingStones implements Blueprint {
         I.tread(I.way, 2.4, B[0], 4); double[] la = wor(a, ln[0][0] + 4, ln[0][1] + 18); I.raft(la[0], la[1]); I.cam(a + Math.PI, (Math.sin(da - a - Math.PI) > 0 ? 1 : -1) * r.uniform(38, 50), 31, "day", 1.36, 8);
         I.label(wor(a, ln[0][0], ln[0][1]), "Landing: first skerry"); I.label(wor(a, gaps.get(1).mid[0], gaps.get(1).mid[1]), "Bar or stepping rocks"); I.label(gx, gz, "Secret: blowhole grotto"); I.label(fx, fz, "Building ground"); I.label(ax, az, "Keyhole arch"); I.label(hx + cd * HR * .5, hz + sn * HR * .5, "Headland lookout"); I.label(sx, sz, "Stack");
         double[] st = wor(a, ln[0][0], ln[0][1]), look = {hx + cd * HR * .42, hz + sn * HR * .42}, m1 = wor(a, ln[K / 2][0], ln[K / 2][1]), m2 = wor(a, ln[K - 1][0], ln[K - 1][1]); I.arrive(I.beach(st[0], st[1]), 6);
-        I.cache("main", look, 22, BRICK_MOSSY, B[0]); I.cache("side", m1, 40, B[0], GRAVEL); I.cache("side", m2, 40, B[0], GRAVEL); I.route("along the chain to the headland", look, 6); I.route("to the building ground", fx, fh, fz, 6); I.secret(lx0, 0, lz0); I.route("blowhole grotto", lx0, 0, lz0, 3);
+        I.cache("main", look, 22, BRICK_MOSSY, B[0]); I.cache("side", m1, 40, B[0], GRAVEL); I.cache("side", m2, 40, B[0], GRAVEL); I.route("along the chain to the headland", look, 6); I.route("to the building ground", fx, fh, fz, 16); I.secret(lx0, 0, lz0); I.route("blowhole grotto", lx0, 0, lz0, 3);
         I.hook("blowhole", gx, (int) gh, gz, 3); I.hook("surf", sx, 0, sz, 9); I.keep(new double[]{gx, gz}, GR * .8, -9, gh + 4); I.keep(new double[]{ax, az}, 17, -3, 28); I.keep(new double[]{sx, sz}, 11, -10, HH); I.plot(new double[]{fx, fz}); I.plots(1);
         return I;
     }
