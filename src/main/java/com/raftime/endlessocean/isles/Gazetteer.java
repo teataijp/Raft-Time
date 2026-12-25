@@ -40,12 +40,13 @@ public final class Gazetteer {
     /** The building promised for an island, unless it stands at another of its sites already; empty = none. The site that has it is told again, so a chunk always gets what its survey wrote down. */
     public String owed(Isle i, Isle.Site at) { String w = promised.get(i.id()); if (w == null) return ""; Page p = pages.get(i.id()); if (p != null) for (Spot s : p.spots.values()) if (s.what.equals(w) && (at == null || s.x != at.x() || s.z != at.z())) return ""; return w; }
 
+    /** For the measurement of what this thread costs: works without a pause, as it used to. */ private static final boolean ALWAYS = Boolean.getBoolean("endlessocean.gazetteer.always");
     private List<BlockPos> before = List.of(); private volatile long rested = System.nanoTime();
     /** One island per call at most, promised ones first, then those nearest to a player. */
     void survey(ServerLevel l, List<BlockPos> around) {
         // drawing islands takes a processor for itself. While somebody travels it is needed for the chunks in front of them, and in between the thread rests three times as long as it works
         boolean travels = false; for (BlockPos b : around) { boolean near = false; for (BlockPos o : before) near |= far(b, o) < 30; travels |= !near; } before = List.copyOf(around);
-        if (around.isEmpty() || travels || System.nanoTime() < rested || busy.get() || l.getServer().getCurrentSmoothedTickTime() > 35) return; Isle next = null; double best = 1e18;
+        if (around.isEmpty() || !ALWAYS && (travels || System.nanoTime() < rested) || busy.get() || l.getServer().getCurrentSmoothedTickTime() > 35) return; Isle next = null; double best = 1e18;
         for (BlockPos b : around) for (Isle i : a.near(b.getX(), b.getZ(), REACH)) { if (i == a.start() || i == a.temple()) continue; Page p = pages.get(i.id()); if (p != null && p.whole) continue; double d = Math.hypot(i.x - b.getX(), i.z - b.getZ()) - (promised.containsKey(i.id()) ? 1e6 : 0); if (d < best) { best = d; next = i; } }
         if (next != null) survey(l, next);
     }

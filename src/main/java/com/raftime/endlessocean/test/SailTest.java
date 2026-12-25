@@ -34,7 +34,7 @@ public final class SailTest {
             if (srv == null) { srv = e.getServer(); l = srv.overworld(); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); com.raftime.endlessocean.session.SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); from = ClientDemo.openSea(l); p = ShipTest.mock(srv, "Master"); p.setNoGravity(true); }
             if (stage == 99) return; p.connection.resetPosition(); ticks++; double t = began == 0 ? 0 : (System.nanoTime() - began) / 1e9;
             if (stage < 0) { p.teleportTo(l, from.x, 75, from.z, 0, 0); l.getChunkSource().move(p); if (ticks > 200 && l.getChunkSource().chunkMap.getPlayers(p.chunkPosition(), false).size() >= 0 && front() >= view() - 2 || ticks > 4000) start(0); return; }
-            p.teleportTo(l, from.x, 75, from.z + SPEED * t, 0, 0); l.getChunkSource().move(p); busy += ms;
+            p.setPos(from.x, 75, from.z + SPEED * t); l.getChunkSource().move(p); busy += ms;
             if (stage == 1 && v != null && v.sub(l) != null && ticks % 20 == 0) { var s = v.sub(l); /* she is only there for what she asks of the world, so she is carried along */ v.motion.vz = SPEED; }
             if (ticks % 20 == 0) { double f = front(); ahead += f; least = Math.min(least, f); looks++; }
             if (t > SECONDS) { finish(t); if (stage == 0) start(1); else { stage = 99; System.out.println("[XTEST] DONE 1 checks, " + failed + " failed"); srv.halt(false); } }
