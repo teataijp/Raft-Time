@@ -176,6 +176,10 @@ public class MediumKit extends Volume {
     }
     /** Lowest standing room at a point, looking up from a height above the sea: the floor of a cave. */
     int under(double x, double z, int y) { int c = cell(x, z); y += sea; while (y > 1) { int t = Mat.kind(get(c, y - 1) & 255); if (t == 1 || t == 3 || t == 2) break; y--; } return y - sea; }
+    /** Joins a beach to the first point of a route it can climb to, so that no chance ledge is needed. Returns the beach. */
+    double[] approach(double[] b, double[][] route, Mat m) {
+        double y = at(b[0], b[1]); for (double[] q : route) { double d = hypot(q[0] - b[0], q[1] - b[1]); if (Math.abs(q[2] - y) <= .72 * d) { tread(new double[][]{{b[0], b[1], y}, q}, 2.4, m, 4); break; } if (d < 2) break; } return b;
+    }
     double[] land; private BitSet walked;
     /** Declares the landing and works out everything a player can walk to from it. Call when the island is finished. */
     void arrive(double[] p, double r) { land = p; landing(p[0], p[1], r); mustSail("open sea to the landing", p[0], p[1], 13); walked = Check.walk(this, p[0], p[1], 5); }
