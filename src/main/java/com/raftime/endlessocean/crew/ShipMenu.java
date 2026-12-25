@@ -91,6 +91,16 @@ public final class ShipMenu extends AbstractContainerMenu {
         if (id >= SHOW && id < SHOW + Berths.MOST) return getCarried().isEmpty() && Berths.show(q, v, id - SHOW);
         if (id >= BACK && id < BACK + Berths.MOST && mine()) { a.giveBack(l, v.id, id - BACK); return true; } return false;
     }
+    /** Says plainly why a berth takes nothing, or not this. */
+    @Override public void clicked(int n, int button, ClickType t, Player p) {
+        if (crewed && v != null && p instanceof ServerPlayer q && n >= 0 && n < slots.size()) {
+            ItemStack in = slots.get(n) instanceof Place ? getCarried() : t == ClickType.QUICK_MOVE && n >= own ? slots.get(n).getItem() : ItemStack.EMPTY;
+            if (Echoes.relicAlone(in)) q.displayClientMessage(Component.translatable("endlessocean.berth.relic_alone"), false);
+            else if (Echoes.summoner(in) && (n < own ? ((Place) slots.get(n)).i >= room() : berthFree() < 0)) q.displayClientMessage(Component.translatable("endlessocean.berth.full", Math.min(Berths.MOST, Crews.berths(l, v))), false);
+        }
+        super.clicked(n, button, t, p);
+    }
+    private int berthFree() { for (int i = 0; i < room(); i++) if (Berths.of(l.getServer()).in(v.id, i).isEmpty()) return i; return -1; }
     @Override public ItemStack quickMoveStack(Player p, int n) {
         Slot s = slots.get(n); if (!s.hasItem() || !s.mayPickup(p)) return ItemStack.EMPTY; ItemStack in = s.getItem(), was = in.copy();
         if (n < own) {

@@ -32,10 +32,10 @@ public final class Berths extends SavedData {
     static final class Board {
         final ItemStack[] items = new ItemStack[MOST]; final UUID[] by = new UUID[MOST]; final String[] name = new String[MOST]; final boolean[] rest = new boolean[MOST]; boolean repairs;
         // only while running
-        final int[] state = new int[MOST], wait = new int[MOST]; final long[] next = new long[MOST], fell = new long[MOST]; boolean ready; int missing;
-        Board() { Arrays.fill(items, ItemStack.EMPTY); Arrays.fill(name, ""); }
+        final int[] state = new int[MOST], wait = new int[MOST]; final long[] next = new long[MOST], fell = new long[MOST]; final int[] told = new int[MOST], fuel = new int[MOST]; boolean ready; int missing;
+        Board() { Arrays.fill(items, ItemStack.EMPTY); Arrays.fill(name, ""); Arrays.fill(fuel, -1); }
         boolean bare() { for (ItemStack s : items) if (!s.isEmpty()) return false; return true; }
-        void clear(int i) { items[i] = ItemStack.EMPTY; by[i] = null; name[i] = ""; rest[i] = false; state[i] = EMPTY; wait[i] = 0; next[i] = fell[i] = 0; }
+        void clear(int i) { items[i] = ItemStack.EMPTY; by[i] = null; name[i] = ""; rest[i] = false; state[i] = EMPTY; wait[i] = 0; next[i] = fell[i] = 0; told[i] = 0; fuel[i] = -1; }
     }
     private final Map<UUID, Board> boards = new HashMap<>();
     /** Items on their way back to people who were not there to take them, or had no room. */
@@ -64,11 +64,11 @@ public final class Berths extends SavedData {
     void arrive(ServerLevel l, UUID ship, int i, ItemStack s, Player who) {
         Board b = board(ship); b.clear(i); if (s.isEmpty()) { setDirty(); return; }
         UUID id = Echoes.id(s); for (Board o : boards.values()) for (int k = 0; k < MOST; k++) if (!o.items[k].isEmpty() && o.items[k] != s && Objects.equals(id, Echoes.id(o.items[k]))) { Echoes.rename(s); id = Echoes.id(s); }
-        b.items[i] = s; b.by[i] = who.getUUID(); b.name[i] = who.getGameProfile().getName(); b.state[i] = COMING; if (id != null) Muster.of(l).add(ship, "s" + id); setDirty();
+        b.items[i] = s; b.by[i] = who.getUUID(); b.name[i] = who.getGameProfile().getName(); b.state[i] = COMING; hurry = true; if (id != null) Muster.of(l).add(ship, "s" + id); setDirty();
     }
     /** Takes a summoner out: its Echo goes home first, with all it carries. */
     ItemStack leave(ServerLevel l, UUID ship, int i) {
-        Board b = look(ship); if (b == null || b.items[i].isEmpty()) return ItemStack.EMPTY; ItemStack s = b.items[i]; sendHome(l, ship, s); b.clear(i); setDirty(); return s;
+        Board b = look(ship); if (b == null || b.items[i].isEmpty()) return ItemStack.EMPTY; ItemStack s = b.items[i]; feed(l, b, i); sendHome(l, ship, s); b.clear(i); setDirty(); return s;
     }
     private static void sendHome(ServerLevel l, UUID ship, ItemStack s) {
         UUID id = Echoes.id(s); Company c = Crews.company(ship); String key = "s" + id;
@@ -92,11 +92,11 @@ public final class Berths extends SavedData {
     /** A ship is about to be put away or moved: her Echoes go home, their summoners stay with her. */
     public static void stow(ServerLevel l, UUID ship) {
         Berths a = of(l.getServer()); Board b = a.look(ship); if (b == null) return; b.ready = false; a.setDirty();
-        for (int i = 0; i < MOST; i++) if (!b.items[i].isEmpty()) { sendHome(l, ship, b.items[i]); b.state[i] = OWNER_AWAY; }
+        for (int i = 0; i < MOST; i++) if (!b.items[i].isEmpty()) { feed(l, b, i); sendHome(l, ship, b.items[i]); b.state[i] = OWNER_AWAY; b.next[i] = l.getGameTime() + 60; }
     }
     /** She is back on the water. Her crew follows as soon as its owners are aboard. */
     public static void launch(ServerLevel l, UUID ship) {
-        Berths a = of(l.getServer()); Board b = a.look(ship); if (b == null) return; b.ready = false; b.missing = 0; a.setDirty();
+        Berths a = of(l.getServer()); Board b = a.look(ship); if (b == null) return; b.ready = false; b.missing = 0; Arrays.fill(b.next, 0); hurry = true; a.setDirty();
         for (ItemStack s : b.items) if (!s.isEmpty()) Muster.of(l).add(ship, "s" + Echoes.id(s));
     }
 
@@ -118,44 +118,70 @@ public final class Berths extends SavedData {
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
-        MinecraftServer srv = e.getServer(); if (!LOANS.isEmpty()) loans(srv); if (srv.getTickCount() % 10 != 0 || srv.tickRateManager().isFrozen()) return;
-        CrewNet.helm(srv); Berths a = of(srv); if (!a.owed.isEmpty()) a.pay(srv); if (a.boards.isEmpty()) return;
+        MinecraftServer srv = e.getServer(); if (!LOANS.isEmpty()) loans(srv); boolean now = srv.getTickCount() % 10 == 0; if (!now && !hurry || srv.tickRateManager().isFrozen()) return;
+        // whoever has just been given a berth is on deck in the next tick
+        hurry = false; if (now) CrewNet.helm(srv); Berths a = of(srv); if (!a.owed.isEmpty()) a.pay(srv); if (a.boards.isEmpty()) return;
         for (UUID id : List.copyOf(a.boards.keySet())) {
             Board b = a.boards.get(id); Place at = ship(srv, id);
             // a ship that is neither at sea nor stored has ended; a moment's grace while she changes worlds
             if (at == null) { if (Port.known(srv, id)) { b.missing = 0; continue; } if (++b.missing < 10) continue; a.giveBackAll(srv.overworld(), id); a.boards.remove(id); a.setDirty(); continue; }
             b.missing = 0; if (b.bare()) { if (!b.repairs) { a.boards.remove(id); a.setDirty(); } continue; }
             if (at.v.sinking) { a.giveBackAll(at.l, id); continue; }
-            if (!at.v.loaded(at.l) || at.v.crew.isEmpty()) { b.ready = false; for (int i = 0; i < MOST; i++) if (!b.items[i].isEmpty() && hand(id, b.items[i]) == null && b.state[i] != RESTING) b.state[i] = OWNER_AWAY; continue; }
-            // Echoes that were left aboard come back with their chunks, so nobody is called again in the first seconds
-            if (!b.ready) { b.ready = true; for (int i = 0; i < MOST; i++) if (b.state[i] != COMING) b.next[i] = at.l.getGameTime() + 80; }
+            // the crew lives aboard whether or not anybody is there, as long as the sea around the ship is alive
+            if (!at.v.loaded(at.l) || !at.l.isPositionEntityTicking(BlockPos.containing(at.v.at))) { b.ready = false; for (int i = 0; i < MOST; i++) if (!b.items[i].isEmpty() && hand(id, b.items[i]) == null && b.state[i] != RESTING) b.state[i] = OWNER_AWAY; continue; }
+            // Echoes that were left aboard come back with their chunks, so those are not called again in the first seconds
+            if (!b.ready) { b.ready = true; for (int i = 0; i < MOST; i++) if (!b.items[i].isEmpty() && b.state[i] != COMING && Echoes.active(at.l, b.items[i])) b.next[i] = at.l.getGameTime() + 80; }
             for (int i = 0; i < MOST; i++) if (!b.items[i].isEmpty()) a.see(at.l, at.v, b, i);
         }
     }
     private static Sailor hand(UUID ship, ItemStack s) { Company c = Crews.company(ship); if (c == null) return null; String key = "s" + Echoes.id(s); for (Sailor h : c.hands.values()) if (h.here() && h.key.equals(key)) return h; return null; }
 
-    /** Looks after one berth: whoever should be aboard and is not is called, as soon as the mod allows it. */
+    private static boolean hurry;
+    /** Looks after one berth: whoever should be aboard and is not is called at once. */
     private void see(ServerLevel l, Vessel v, Board b, int i) {
-        ItemStack s = b.items[i]; b.wait[i] = 0; if (hand(v.id, s) != null) { b.state[i] = ABOARD; return; }
-        long now = l.getGameTime(); boolean out = Echoes.active(l, s);
+        ItemStack s = b.items[i]; b.wait[i] = 0; long now = l.getGameTime(); Sailor h = hand(v.id, s); if (h != null) { b.state[i] = ABOARD; b.told[i] = 0; live(l, b, i, h, now); return; }
+        boolean out = Echoes.active(l, s);
         if (out) { Mob m = Echoes.called(l, s); if (m != null && m.level() == l && m.position().distanceTo(v.at) < 64) { join(l, v, m); b.state[i] = ABOARD; b.rest[i] = false; setDirty(); return; } }
         if (!out && (b.rest[i] || lent(v.id, i))) { b.state[i] = RESTING; return; }
-        if (Echoes.relic(l, s).isEmpty()) { b.state[i] = NO_RELIC; return; }
+        if (Echoes.relic(l, s).isEmpty()) { b.state[i] = NO_RELIC; tell(l, b, i); return; }
         if (!out && b.state[i] == ABOARD) b.fell[i] = now + CrewConfig.RECOVERY.get() * 20L;
-        b.wait[i] = Math.max(Echoes.recovery(l, s), (int) Math.max(0, (b.fell[i] - now + 19) / 20)); if (!out && b.wait[i] > 0) { b.state[i] = FALLEN; return; }
-        ServerPlayer p = l.getServer().getPlayerList().getPlayer(b.by[i]);
-        if (p == null || !p.isAlive() || p.isSpectator() || p.level() != l || p.position().distanceTo(v.at) > 64) { b.state[i] = OWNER_AWAY; return; }
-        if (now < b.next[i]) return; summon(l, v, b, i, p);
+        b.wait[i] = Math.max(Echoes.recovery(l, s), (int) Math.max(0, (b.fell[i] - now + 19) / 20)); if (!out && b.wait[i] > 0) { b.state[i] = FALLEN; tell(l, b, i); return; }
+        if (now < b.next[i]) return; summon(l, v, b, i); tell(l, b, i);
     }
-    private void summon(ServerLevel l, Vessel v, Board b, int i, ServerPlayer p) {
-        ItemStack s = b.items[i]; b.next[i] = l.getGameTime() + 100; b.fell[i] = 0; setDirty(); String said = "NO_SAFE_POSITION"; int tries = 0;
-        // near the owner first, then anywhere on deck
-        List<BlockPos> deck = Crew.deck(l, v, p.position(), 200); for (int k = 0; k < deck.size() && tries < 6 && said.equals("NO_SAFE_POSITION"); k += Math.max(1, deck.size() / 6), tries++) said = Echoes.call(p, s, deck.get(k).getBottomCenter());
+    /** What a hand uses up in fuel is given back, and it recovers from its wounds while nothing is going on. */
+    private void live(ServerLevel l, Board b, int i, Sailor h, long now) {
+        if (now / 10 % 10 != i % 10) return; feed(l, b, i); if (h.job != Sailor.Job.FIGHT && h.job != Sailor.Job.GUN && h.mob.getHealth() < h.mob.getMaxHealth()) h.mob.heal(1);
+    }
+    private static void feed(ServerLevel l, Board b, int i) { int f = Echoes.fuel(l, b.items[i]); if (b.fuel[i] < f) b.fuel[i] = f; else if (f < b.fuel[i]) Echoes.refuel(l, b.items[i], b.fuel[i] - f); }
+    private static final String[] SAYS = {"coming", "aboard", "fallen", "resting", "no_relic", "no_fuel", "limit", "away", "coming", "no_room"};
+    /** Tells the owner once, in the chat, why an Echo is not on deck. */
+    private static void tell(ServerLevel l, Board b, int i) {
+        int w = b.state[i]; if (w == ABOARD || w == b.told[i]) return; b.told[i] = w; ServerPlayer p = l.getServer().getPlayerList().getPlayer(b.by[i]);
+        if (p != null) p.displayClientMessage(Component.translatable("endlessocean.berth.why", b.items[i].getHoverName(), Component.translatable("endlessocean.berth." + SAYS[w], b.wait[i])), false);
+    }
+    private void summon(ServerLevel l, Vessel v, Board b, int i) {
+        ItemStack s = b.items[i]; b.next[i] = l.getGameTime() + 100; b.fell[i] = 0; setDirty(); feed(l, b, i); String said = "NO_SAFE_POSITION"; int tries = 0;
+        var who = l.getServer().getPlayerList().getPlayer(b.by[i]); var name = who != null ? who.getGameProfile() : new com.mojang.authlib.GameProfile(b.by[i], b.name[i].isEmpty() ? "Captain" : b.name[i]);
+        List<BlockPos> deck = Crews.deck(l, v).main; for (int k = 0; k < deck.size() && tries < 4 && said.equals("NO_SAFE_POSITION"); k += Math.max(1, deck.size() / 4), tries++) said = Echoes.call(l, name, s, deck.get(k).getBottomCenter());
+        if (said.equals("NO_SAFE_POSITION")) said = aloft(l, v, name, s);
         Mob m = said.equals("SUMMONED") || said.equals("RECALLED") ? Echoes.called(l, s) : null; if (m != null) { join(l, v, m); b.rest[i] = false; }
         b.state[i] = m != null ? ABOARD : switch (said) { case "NO_RELIC" -> NO_RELIC; case "NOT_ENOUGH_FUEL" -> NO_FUEL; case "LIMIT_REACHED" -> LIMIT; case "COOLDOWN" -> FALLEN; default -> NO_ROOM; };
+        if (m == null) com.raftime.endlessocean.isles.Isles.LOG.warn("[Crews] {} could not be called aboard {}: {}", s.getHoverName().getString(), v.id, said);
     }
+    /** Decks of slabs, stairs or carpets are no ground to the mod. Then a few stones high over the ship are, for the length of one call; nobody ever sees them. */
+    private static String aloft(ServerLevel l, Vessel v, com.mojang.authlib.GameProfile who, ItemStack s) {
+        BlockPos c = BlockPos.containing(v.at.x, l.getMaxBuildHeight() - 6, v.at.z); List<BlockPos> put = new ArrayList<>(); var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(); var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        try { for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) { BlockPos p = c.offset(x, 0, z); if (l.getBlockState(p).isAir()) { l.setBlock(p, stone, 4 | 16); put.add(p); } } return Echoes.call(l, who, s, c.above().getBottomCenter()); }
+        finally { for (BlockPos p : put) l.setBlock(p, air, 4 | 16); }
+    }
+    /** Takes a called Echo into the crew, on a free spot of the deck. */
     private static void join(ServerLevel l, Vessel v, Mob m) {
-        if (Fleet.under(m) != v) { List<BlockPos> d = Crew.deck(l, v, v.crew.isEmpty() ? v.at : v.crew.get(0).position(), 12); if (!d.isEmpty()) Crew.transfer(l, m, v, d.get(l.random.nextInt(d.size()))); }
+        if (Fleet.under(m) != v || !Sailor.onDeck(l, v, m)) {
+            List<BlockPos> d = new ArrayList<>(Crews.deck(l, v).main); Collections.shuffle(d, new Random(l.random.nextLong())); BlockPos to = null; double far = -1; List<Mob> there = Crews.hands(v.id);
+            for (BlockPos p : d.subList(0, Math.min(24, d.size()))) { Vec3 w = Crew.world(l, p); double n = 1e9; for (Mob o : there) n = Math.min(n, o.position().distanceToSqr(w)); for (ServerPlayer o : v.crew) n = Math.min(n, o.position().distanceToSqr(w)); if (n > far) { far = n; to = p; } }
+            if (to == null && v.core != null) to = BlockPos.containing(ShipSpots.safeLocal(l, v.core)); if (to != null) Crew.transfer(l, m, v, to);
+            l.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL, m.getX(), m.getY() + 1, m.getZ(), 14, 0.3, 0.6, 0.3, 0.03);
+        }
         Crews.enlist(m, v.id, false); Muster.of(l).add(v.id, Echoes.key(m)); l.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.NEUTRAL, 0.7f, 1.2f);
     }
 
@@ -188,8 +214,8 @@ public final class Berths extends SavedData {
             if (p != null && p.containerMenu == o.menu) {
                 if (!there) { p.closeContainer(); LOANS.remove(who); continue; }
                 int said = Echoes.answer(o.menu); if (said == o.said) continue; o.said = said; int w = said & 255; o.dismissed = w == Echoes.DISMISSED;
-                // the mod finds no ground under a ship's deck, so the call from its window is answered here
-                if (w == Echoes.NO_GROUND && !Echoes.active(at.l, o.s)) a.summon(at.l, at.v, b, o.i, p); continue;
+                // the mod finds no ground under a ship's deck, and a hand of the ship needs no fuel, so the call from its window is answered here
+                if ((w == Echoes.NO_GROUND || w == Echoes.TOO_LITTLE_FUEL || w == Echoes.TOO_MANY) && !Echoes.active(at.l, o.s)) a.summon(at.l, at.v, b, o.i); continue;
             }
             LOANS.remove(who); if (b != null && b.items[o.i] == o.s) b.rest[o.i] = o.dismissed || b.rest[o.i] && !Echoes.active(srv.overworld(), o.s);
             if (there && p.isAlive() && !p.hasDisconnected() && p.containerMenu == p.inventoryMenu) ShipMenu.open(p, at.v);
