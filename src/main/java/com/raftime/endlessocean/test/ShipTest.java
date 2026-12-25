@@ -150,7 +150,9 @@ public final class ShipTest {
         });
         step(1, "fleet", () -> { small = hull(sea.add(-115, 0, 0), 5, 3, 0, 15); mid = hull(sea.add(-25, 0, 0), 10, 5, 0, 50); big = hull(sea.add(15, 0, 0), 14, 7, 3, 180); giant = hull(sea.add(70, 0, 0), 26, 11, 5, 700); });
         step(5, "rig", () -> { mast(small, Reg.SAIL.get(), 0, 1); for (int z : new int[]{-3, 3}) for (int x : new int[]{-1, 1}) mast(mid, Reg.SAIL.get(), x, z); for (int z : new int[]{-3, 3}) mast(big, Reg.MEDIUM_SAIL.get(), 0, z); for (int z : new int[]{-6, 6}) mast(giant, Reg.LARGE_SAIL.get(), 0, z); });
-        step(120, "still", () -> { for (Vessel v : List.of(small, mid, big, giant)) { check("a hull of " + (int) v.size() + " lies level and quiet", Math.toDegrees(v.motion.tilt) < 6 && knots(v) < 1, "tilt " + f(Math.toDegrees(v.motion.tilt)) + " speed " + f(knots(v)) + " hold " + f(v.hold()) + " ride " + f(ride(v))); sails(v, true); } n3 = srv.getAverageTickTimeNanos() / 1e6; });
+        step(1, "stow badly", () -> { for (int z = -1; z <= 1; z++) set(small, 1, 1, z, Blocks.STONE.defaultBlockState()); });
+        step(120, "stowed badly", () -> { check("a small raft with a heavy load on one side sits level", Math.toDegrees(small.motion.tilt) < 3.5 && !small.sinking, "tilt " + f(Math.toDegrees(small.motion.tilt))); for (int z = -1; z <= 1; z++) set(small, 1, 1, z, Blocks.AIR.defaultBlockState()); });
+        step(120, "still", () -> { for (Vessel v : List.of(small, mid, big, giant)) { check("a hull of " + (int) v.size() + " lies level and quiet", Math.toDegrees(v.motion.tilt) < 3.5 && knots(v) < 1, "tilt " + f(Math.toDegrees(v.motion.tilt)) + " speed " + f(knots(v)) + " hold " + f(v.hold()) + " ride " + f(ride(v))); sails(v, true); } n3 = srv.getAverageTickTimeNanos() / 1e6; });
         step(900, "speeds", () -> {
             for (Vessel v : List.of(small, mid, big, giant)) { double want = Motion.cruise(v.size(), v.sailPower()); check("speed of " + (int) v.size() + " ship blocks under sail " + v.sailPower(), Math.abs(v.speed() - want) < want * .07 + .1, f(v.speed()) + " against " + f(want)); }
             System.out.println("[XTEST] note four ships sailing: " + f(srv.getAverageTickTimeNanos() / 1e6) + " ms a tick, " + f(Fleet.cost) + " of it ours, before " + f(n3)); check("they keep their course", Math.abs(ShipPhysics.wrap(mid.yaw)) < .2, f(Math.toDegrees(mid.yaw)) + " degrees");
@@ -172,7 +174,7 @@ public final class ShipTest {
 
         // ---- lean
         step(1, "load", () -> { sails(big, false); sails(giant, false); sails(mid, false); n1 = lean(big); for (int z = -5; z <= 4; z++) set(big, 2, 1, z, Blocks.STONE.defaultBlockState()); });
-        step(200, "leans", () -> { double n = lean(big); check("a load on one side makes her lean that way", n - n1 > 2 && n < 30, f(n1) + " to " + f(n) + " degrees toward the load"); for (int z = -5; z <= 4; z++) set(big, 2, 1, z, Blocks.AIR.defaultBlockState()); });
+        step(200, "leans", () -> { double n = lean(big); check("a load on one side leaves her level", Math.abs(n) < 3.5, f(n1) + " to " + f(n) + " degrees toward the load"); for (int z = -5; z <= 4; z++) set(big, 2, 1, z, Blocks.AIR.defaultBlockState()); });
 
         // ---- crew work, guns, recoil, war
         step(1, "gun", () -> {

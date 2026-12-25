@@ -25,6 +25,8 @@ public final class EOConfig {
     // boss
     public static final ModConfigSpec.IntValue BREACH_MIN, BREACH_MAX, LEASH; public static final ModConfigSpec.DoubleValue SHIP_HIT, LEVIATHAN_SIZE;
     public static final ModConfigSpec.IntValue MAX_HEARTS;
+    // islands
+    public static final ModConfigSpec.BooleanValue ISLE_EFFECTS;
     // client
     public static final ModConfigSpec.BooleanValue WAVES, REFLECTIONS; public static final ModConfigSpec.DoubleValue CAMERA_ROCK;
     public static final ModConfigSpec.DoubleValue V_OCEAN, V_WAVES, V_STORM, V_CREAK, V_SAIL, V_WEAPON, V_HOOK, V_BOSS;
@@ -78,6 +80,8 @@ public final class EOConfig {
         LEASH = b.comment("The Leviathan never gets further than this from the ship during the fight, in blocks").defineInRange("leashBlocks", 50, 24, 200);
         b.pop().push("hearts");
         MAX_HEARTS = b.comment("Most extra hearts one player can gain from Tidal Hearts").defineInRange("maxExtraHearts", 20, 0, 500);
+        b.pop().push("islands");
+        ISLE_EFFECTS = b.comment("Smoke, steam, spray, fireflies and glints at special places on the islands. Particles only, sent to players near them").define("effects", true);
         b.pop();
         COMMON = b.build();
 

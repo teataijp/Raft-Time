@@ -12,7 +12,7 @@ public final class Atlas {
     public static final int SEA = 63;
     /** How far an island's climate reaches over the sea; less than half the least gap between two islands. */
     private final int around;
-    public final long seed; public final Sea sea; final IsleStore store = new IsleStore(); private final int level; private final Isle start, temple;
+    public final long seed; public final Sea sea; final IsleStore store = new IsleStore(); /** What stands on which island. */ public final Gazetteer book = new Gazetteer(this); private final int level; private final Isle start, temple;
     private final Map<Long, Optional<Isle>> small = new ConcurrentHashMap<>(), huge = new ConcurrentHashMap<>(); private final Map<Long, IsleType> promised = new HashMap<>();
     private final Map<Long, Tile> tiles = Collections.synchronizedMap(new LinkedHashMap<>(2048, .75f, true) { @Override protected boolean removeEldestEntry(Map.Entry<Long, Tile> e) { return size() > 1500; } });
     private final ThreadLocal<Tile> last = new ThreadLocal<>();

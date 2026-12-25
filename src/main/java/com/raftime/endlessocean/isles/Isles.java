@@ -1,7 +1,6 @@
 package com.raftime.endlessocean.isles;
 
 import com.google.gson.*;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -50,7 +49,7 @@ public final class Isles {
     }
     /** Makes a chart known, so the rest of the game finds it by the dimension's random state. */
     public static void register(RandomState s, Atlas a, ServerLevel level) {
-        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); a.serve(level.getServer().getRunningThread()); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
+        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); a.serve(level.getServer().getRunningThread()); a.book.open(a.store.dir.resolve("buildings.txt")); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
     }
     /** Called while the overworld is being set up; null leaves the world as it is. */
     public static RandomState create(ServerLevel level, NoiseGeneratorSettings settings, net.minecraft.core.HolderGetter<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noises, long seed) {
@@ -154,6 +153,7 @@ public final class Isles {
     /** Whether a structure is offered to the flat places of islands. */
     public static boolean land(Atlas a, Structure s) { Kind k = kind(a, s); return k == Kind.LAND || k == Kind.SHORE || k == Kind.DIG; }
 
+<<<<<<< HEAD
     /** The nearest wanted building on an island site, or null. Only lays structures out, never terrain; islands nobody has drawn yet are left out, but the nearest of them are drawn in the background, so the next search knows them. */
     public static Pair<BlockPos, Holder<Structure>> locate(ServerLevel l, HolderSet<Structure> wanted, BlockPos from, boolean unknownOnly) {
         Atlas a = of(l); List<Holder<Structure>> want = a == null ? List.of() : wanted.stream().filter(h -> land(a, h.value())).toList(); if (want.isEmpty()) return null;
@@ -170,14 +170,21 @@ public final class Isles {
         }
         return found;
     }
+=======
+    /** Whether the game also sets a structure by its own spacing, outside our sites: everything that is not meant for dry ground. */
+    static boolean spread(Atlas a, Structure s) { Kind k = kind(a, s); return k != Kind.LAND && k != Kind.SHORE; }
+
+    /** Biome rules are waived while a promised building is settled (see Gazetteer). */
+    private static final ThreadLocal<Boolean> ANYWHERE = new ThreadLocal<>();
+    public static boolean anywhere() { return ANYWHERE.get() != null; }
+    public static void anywhere(boolean on) { if (on) ANYWHERE.set(true); else ANYWHERE.remove(); }
+
+>>>>>>> origin/atm10
     /** Searches of the game itself look at thousands of places on the server thread. Until when the current one may go on; 0 = none runs. Only that thread uses it. */
-    private static long until; public static void searching(boolean on) { until = on ? System.nanoTime() + 4_000_000_000L : 0; }
+    private static long until; public static void searching(boolean on) { until = on ? System.nanoTime() + 40_000_000L : 0; }
     /** Whether laying out a structure can be skipped: a land building asked for from the server thread where the chart shows no island or one that is not drawn yet, or a search that has run too long. */
     public static boolean hopeless(RandomState r, Structure s, ChunkPos p) {
         Atlas a = of(r); if (a == null || !a.serving()) return false; if (until != 0 && System.nanoTime() > until) return true; Kind k = kind(a, s); if (k != Kind.LAND && k != Kind.SHORE) return false;
         int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ(); for (Isle i : a.near(x, z, 960)) if (Math.max(Math.abs(i.x - x), Math.abs(i.z - z)) < i.radius * 1.1 + 48) return i.drawn() && i.peek() == null; return true; // on an island that is not drawn yet the answer would have to wait for it
     }
-    private static StructureStart start(ServerLevel l, int x, int z, Structure s) { StructureStart q = l.getChunk(x >> 4, z >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getStartForStructure(s); return q != null && q.isValid() ? q : null; }
-    /** Remembers that a map already points here, as the game does for the buildings it finds itself. */
-    public static void markFound(ServerLevel l, Pair<BlockPos, Holder<Structure>> f) { StructureStart q = start(l, f.getFirst().getX(), f.getFirst().getZ(), f.getSecond().value()); if (q != null && q.canBeReferenced()) l.structureManager().addReference(q); }
 }
