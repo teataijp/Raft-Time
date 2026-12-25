@@ -52,12 +52,12 @@ jobs:
             existing) boot 02-existing-world.log 1400 $E.packreport=true; ls world > $O/existing-world-files.txt;; # ... which must be left alone, and is what the ocean is measured against
             isles) boot 03-isles.log 1400 $E.isletest=true $E.isletest.types=$ISLES;;
             big) boot 04-big-isles.log 1400 $E.isletest=true $E.isletest.fly=0 $E.isletest.fluids= $E.isletest.types=$BIG;;
-            ships) boot 05-ships.log 1200 $E.shiptest=true; boot 06-ships-again.log 600 $E.shiptest=true;;
+            ships) boot 05-ships.log 1200 $E.shiptest=true $E.pregen=15; boot 06-ships-again.log 600 $E.shiptest=true;;
             loot) boot 07-loot.log 600 $E.loottest=true;;
             world) boot 08-world.log 1300 $E.packreport=true $E.packreport.parts=biomes,structures;;
             again) boot 09-ocean-again.log 500 $E.packreport=true $E.packreport.again=true;;
             chunks) boot 10-chunks.log 1000 $E.packreport=true $E.packreport.parts=ores,plants;;
-            crews) boot 14-crews.log 1000 $E.crewtest=true $E.echo=true; boot 15-crews-again.log 500 $E.crewtest=true $E.echo=true;;
+            crews) boot 14-crews.log 1200 $E.crewtest=true $E.echo=true $E.pregen=15; boot 15-crews-again.log 500 $E.crewtest=true $E.echo=true;;
             plain) rm -rf crash-reports; printf -- '-Xmx%s\n' "${HEAP:-5000m}" > user_jvm_args.txt; $R soak $S $O/16-plain.log 1000 360; $R soak $S $O/17-plain-again.log 480 60;;
             temples) boot 11-temples.log 900 $E.templetest=true;;
             nether) boot 12-nether.log 1200 $E.nethertest=true $E.nethertest.only=nether;;

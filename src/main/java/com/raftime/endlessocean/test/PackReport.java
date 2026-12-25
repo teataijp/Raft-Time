@@ -77,6 +77,12 @@ public final class PackReport {
         for (Class<?> k = o.getClass(); k != null && k != Object.class; k = k.getSuperclass()) for (var d : k.getDeclaredFields()) { if (java.lang.reflect.Modifier.isStatic(d.getModifiers()) || d.getType().isPrimitive()) continue; try { d.setAccessible(true); dig(d.get(o), path + "." + d.getName(), depth + 1, seen, f, n); } catch (Throwable t) { } }
     }
 
+    /** Makes the sea around a place beforehand (-Dendlessocean.pregen=chunks), so that ship tests at five times normal speed measure ships and not how fast the machine makes chunks. */
+    static void ready(ServerLevel l, net.minecraft.world.phys.Vec3 at) {
+        int r = Integer.getInteger("endlessocean.pregen", 0); if (r <= 0 || at == null) return; long t = now(); int cx = (int) Math.floor(at.x) >> 4, cz = (int) Math.floor(at.z) >> 4;
+        for (int x = -r; x <= r; x++) { for (int z = -r; z <= r; z++) l.getChunk(cx + x, cz + z); l.getChunkSource().tick(() -> true, false); } say("sea made ready: " + (2 * r + 1) * (2 * r + 1) + " chunks in " + (now() - t) + " ms");
+    }
+
     // ------------------------------------------------------------ biomes
 
     private static void biomes(ServerLevel l, Atlas a, String w) throws Exception {
@@ -118,20 +124,22 @@ public final class PackReport {
         for (Holder<StructureSet> h : sets) { StructurePlacement pl = h.value().placement(); kinds.merge(pl.getClass().getName() + (pl instanceof RandomSpreadStructurePlacement ? " (random spread)" : ""), 1, Integer::sum);
             for (var e : h.value().structures()) rows.computeIfAbsent(e.structure().value(), k -> { Row r = new Row(); r.s = k; r.h = e.structure(); r.set = id(h); r.place = pl.getClass().getSimpleName(); r.spacing = pl instanceof RandomSpreadStructurePlacement q ? q.spacing() : -1; r.biomes = (int) bs.possibleBiomes().stream().filter(k.biomes()::contains).count(); r.land = Isles.land(a, k); return r; }); }
         say("placements " + kinds);
-        long end = now() + 200000; int sites = 0, filled = 0, broken = 0; Set<String> roots = new TreeSet<>();
+        long end = now() + 420000; int sites = 0, filled = 0, broken = 0; Set<String> roots = new TreeSet<>();
         if (a != null) {
-            List<Isle> isles = new ArrayList<>(a.near(0, 0, 22000)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))); Map<String, int[]> perBiome = new TreeMap<>();
+            List<Isle> isles = new ArrayList<>(a.near(0, 0, 22000)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))); Map<String, int[]> perBiome = new TreeMap<>(); StringBuilder curve = new StringBuilder();
             for (Isle i : isles) { if (now() > end || i == a.start()) { if (i == a.start()) continue; break; }
                 for (Isle.Site s : i.sites(a)) {
-                    int g = (int) a.ground(s.x(), s.z()); Holder<Biome> b = bs.getNoiseBiome(s.x() >> 2, g >> 2, s.z() >> 2, sm); ChunkPos p = new ChunkPos(s.x() >> 4, s.z() >> 4); sites++;
-                    for (Row r : rows.values()) if (r.s.biomes().contains(b)) r.fit++;
+                    int g = (int) a.ground(s.x(), s.z()); Holder<Biome> b = bs.getNoiseBiome(s.x() >> 2, g >> 2, s.z() >> 2, sm); ChunkPos p = new ChunkPos(s.x() >> 4, s.z() >> 4); if (sites % 50 == 0) curve.append(sites).append(":").append(rows.values().stream().filter(r -> r.onSite > 0).count()).append(" "); sites++;
+                    for (Row r : rows.values()) if (Isles.suits(r.h, b)) r.fit++;
                     for (var e : Isles.candidates(a, sets, b, s, RandomSource.create(s.x() * 31L + s.z()))) { Row r = rows.get(e.structure().value()); if (r != null) r.offered++; }
                     boolean any = false; try { for (StructureStart q : lay(l, p)) { Structure t = q.getStructure(); Row r = rows.get(t); if (r != null) { r.onSite++; any |= r.land; r.wide += Math.max(q.getBoundingBox().getXSpan(), q.getBoundingBox().getZSpan()); r.room += s.room(); SEEN.putIfAbsent(t, new BlockPos(s.x(), g, s.z())); } } } catch (Throwable t) { broken++; if (roots.add(t.toString())) t.printStackTrace(); }
                     int[] v = perBiome.computeIfAbsent(id(b), k -> new int[2]); v[0]++; if (any) { v[1]++; filled++; }
                 }
             }
             say("laid out " + sites + " island sites, " + filled + " have a building, " + broken + " failed " + roots);
+            say("kinds of buildings after so many sites: " + curve + sites + ":" + rows.values().stream().filter(r -> r.onSite > 0).count());
             try (PrintWriter f = file("ocean-sites.tsv")) { f.println("biome\tsites\tbuilt"); perBiome.forEach((k, v) -> f.println(k + "\t" + v[0] + "\t" + v[1])); }
+            Isles.REFUSED.entrySet().stream().filter(e -> reg.getKey(e.getKey()).getNamespace().equals("cataclysm") || e.getValue()[2] > 90).sorted(Comparator.comparing(e -> reg.getKey(e.getKey()).toString())).forEach(e -> say("  footprint of " + reg.getKey(e.getKey()) + ": laid " + e.getValue()[0] + " times, driest " + e.getValue()[1] + " of 49, last " + e.getValue()[2] + " wide"));
             check("most island sites carry a building", filled * 10 > sites * 7, filled + " of " + sites); check("no structure fails while it is laid out", broken == 0, roots.toString());
         }
         // elsewhere: every set at the places its own spacing chooses, nearest first, so that rare kinds get a fair number of tries
@@ -189,7 +197,7 @@ public final class PackReport {
 
     private static void locate(ServerLevel l, Atlas a) {
         int tried = 0, right = 0; long worst = 0; StringBuilder wrong = new StringBuilder(); Registry<Structure> reg = l.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        for (var e : SEEN.entrySet()) { if (tried >= 12) break; if (!Isles.land(a, e.getKey())) continue; BlockPos at = e.getValue(); if (Math.hypot(at.getX(), at.getZ()) > 9000) continue; tried++; long t = now();
+        for (var e : SEEN.entrySet()) { if (tried >= 12) break; if (!Isles.land(a, e.getKey())) continue; BlockPos at = e.getValue(); if (Math.hypot(at.getX(), at.getZ()) > 9000) continue; tried++; for (Isle i : a.near(at.getX(), at.getZ(), 900)) i.baked(); /* the search only knows islands that are at hand */ long t = now();
             Pair<BlockPos, Holder<Structure>> got = l.getChunkSource().getGenerator().findNearestMapStructure(l, HolderSet.direct(reg.wrapAsHolder(e.getKey())), at.offset(300, 0, 200), 100, false); t = now() - t; worst = Math.max(worst, t);
             if (got != null && Math.hypot(got.getFirst().getX() - at.getX(), got.getFirst().getZ() - at.getZ()) < 800) right++; else wrong.append(' ').append(reg.getKey(e.getKey())).append(" at ").append(at.toShortString()).append(" got ").append(got == null ? "nothing" : got.getFirst().toShortString()).append(" in ").append(t).append(" ms; laid out again ").append(lay(l, new ChunkPos(at)).stream().map(q -> String.valueOf(reg.getKey(q.getStructure()))).toList()).append(", in the world ").append(l.getChunk(at.getX() >> 4, at.getZ() >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getAllStarts().values().stream().filter(StructureStart::isValid).map(q -> String.valueOf(reg.getKey(q.getStructure()))).toList()); }
         long t0 = now(); var none = l.getChunkSource().getGenerator().findNearestMapStructure(l, HolderSet.direct(reg.wrapAsHolder(reg.get(ResourceLocation.withDefaultNamespace("ancient_city")))), BlockPos.ZERO, 100, false); say("/locate ancient_city: " + (none == null ? "nothing" : none.getFirst().toShortString()) + " in " + (now() - t0) + " ms");

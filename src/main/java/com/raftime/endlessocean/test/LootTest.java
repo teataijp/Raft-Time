@@ -24,7 +24,7 @@ import java.util.*;
  * Enabled with -Dendlessocean.loottest=true; -Dendlessocean.loottest.islands=N sets how many islands are visited (nearest first).
  */
 public final class LootTest {
-    private static int checks, failed, tick; private static final List<Isle.Place> CHESTS = new ArrayList<>(); private static final Set<ChunkPos> HELD = new HashSet<>(); private static ServerPlayer one, two; private static final Map<String, BlockPos> REWARDS = new TreeMap<>();
+    private static int checks, failed, tick; private static final List<Isle.Place> CHESTS = new ArrayList<>(); private static final Set<ChunkPos> HELD = new HashSet<>(); private static ServerPlayer one, two; private static final Map<String, BlockPos> REWARDS = new TreeMap<>(); private static final Map<String, Integer> SWAPPED = new TreeMap<>();
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[LOOTTEST] " + (ok ? "ok   " : "FAIL ") + n + (d.isEmpty() ? "" : ": " + d)); }
 
     @SubscribeEvent
@@ -32,19 +32,23 @@ public final class LootTest {
         MinecraftServer s = e.getServer(); ServerLevel l = s.overworld(); tick++;
         try {
             if (tick == 20) begin(s, l);
+            if (tick > 20) REWARDS.forEach((n, b) -> { if (!SWAPPED.containsKey(n) && !BuiltInRegistries.BLOCK.getKey(l.getBlockState(b).getBlock()).getNamespace().equals("minecraft")) SWAPPED.put(n, tick - 20); });
+            if (tick == 199) System.out.println("[LOOTTEST] ticks from a temple's win until Lootr had its chest: " + SWAPPED);
             // Lootr swaps chests a few ticks after their chunk is up
             if (tick == 200) { open(l); for (ChunkPos p : HELD) l.setChunkForced(p.x, p.z, false); System.out.println("[LOOTTEST] DONE " + checks + " checks, " + failed + " failed"); s.halt(false); }
         } catch (Throwable t) { t.printStackTrace(); check("no exception", false, t.toString()); System.out.println("[LOOTTEST] DONE " + checks + " checks, " + failed + " failed"); s.halt(false); }
     }
 
+    /** Lootr swaps a chest once the chunks around it are up as well, as they are for a player who stands there. */
+    private static void hold(ServerLevel l, ChunkPos k) { for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (HELD.add(new ChunkPos(k.x + x, k.z + z))) { l.setChunkForced(k.x + x, k.z + z, true); l.getChunk(k.x + x, k.z + z); } }
     private static void begin(MinecraftServer s, ServerLevel l) {
         Atlas a = Isles.of(l); List<Isle> isles = new ArrayList<>(a.near(0, 0, 7000).stream().filter(Isle::drawn).toList()); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z)));
         Set<IsleType> seen = EnumSet.noneOf(IsleType.class); int left = Integer.getInteger("endlessocean.loottest.islands", 4);
         for (Isle i : isles) { if (left == 0) break; if (!seen.add(i.type)) continue; List<Isle.Place> c = i.places(Anchor.CHEST); if (c.isEmpty()) continue; left--; CHESTS.addAll(c); System.out.println("[LOOTTEST] " + i + " has " + c.size() + " chests"); }
-        for (Isle.Place c : CHESTS) { ChunkPos p = new ChunkPos(c.pos()); if (HELD.add(p)) { l.setChunkForced(p.x, p.z, true); l.getChunk(p.x, p.z); } }
+        for (Isle.Place c : CHESTS) hold(l, new ChunkPos(c.pos()));
         for (String n : TempleTest.FINDS.keySet()) { // temples: won by order, the chest is what matters here
             Isle i = com.raftime.endlessocean.temple.Temples.nearest(l, BlockPos.ZERO, n); if (i == null) { check(n + " exists", false, ""); continue; } i.places(); BlockPos c = null; for (Isle.Place p : i.places()) if (p.arg().equals("reward") || p.arg().equals("temple:" + n.toLowerCase(Locale.ROOT))) c = p.pos(); if (c == null) { check(n + " has a reward", false, ""); continue; }
-            ChunkPos k = new ChunkPos(c); if (HELD.add(k)) l.setChunkForced(k.x, k.z, true); for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) l.getChunk(k.x + x, k.z + z); var t = com.raftime.endlessocean.temple.Temples.open(l, i); if (t != null) t.win(); REWARDS.put(n, c);
+            ChunkPos k = new ChunkPos(c); hold(l, k); var t = com.raftime.endlessocean.temple.Temples.open(l, i); if (t != null) t.win(); REWARDS.put(n, c);
         }
         one = ShipTest.mock(s, "Looter1"); two = ShipTest.mock(s, "Looter2");
     }

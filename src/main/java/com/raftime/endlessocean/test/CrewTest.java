@@ -127,7 +127,7 @@ public final class CrewTest {
         step(0, "world", () -> {
             Atlas t = Isles.of(l); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); CrewConfig.GHOST_WARNING.set(6); CrewConfig.GHOST_SINK.set(3); CrewConfig.GHOST_MINUTES.set(10000);
             search: for (int r = 2200; r < 9000; r += 100) for (int k = 0; k < 24; k++) { int x = (int) (Math.cos(k * .2618) * r), z = (int) (Math.sin(k * .2618) * r); if (Ocean.chart(l, x, z, 700).length > 0) continue; boolean deep = true; for (int q = -240; q <= 240 && deep; q += 24) for (int w = -240; w <= 240 && deep; w += 24) deep = t.ground(x + w, z + q) < 50; if (deep) { sea = new Vec3(x, 63, z); break search; } }
-            check("open water found", sea != null, sea + " Echo Warrior present: " + real);
+            PackReport.ready(l, sea); check("open water found", sea != null, sea + " Echo Warrior present: " + real);
             alice = ShipTest.mock(srv, "Alice"); bob = ShipTest.mock(srv, "Bob"); carol = ShipTest.mock(srv, "Carol"); for (ServerPlayer p : List.of(alice, bob, carol)) { p.setNoGravity(true); p.teleportTo(l, sea.x, 90, sea.z, 0, 0); l.getChunkSource().move(p); }
         });
         ready();

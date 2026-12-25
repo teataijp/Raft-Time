@@ -87,7 +87,9 @@ public final class Isles {
         if (a.sea.allSurface()) { Isle i = a.isle(cx, cz); if (i == null || g < a.sea.level() || i.type.group != 7 && Math.max(b.getXSpan(), b.getZSpan()) > i.radius * 1.05) return false; }
         if (!a.sea.allSurface()) if (b.maxY() < g - 4 || b.minY() > Math.max(g, a.sea.level()) + 24) return true;
         int dry = 0; for (int i = 0; i < 7; i++) for (int k = 0; k < 7; k++) if (a.ground(b.minX() + (b.maxX() - b.minX()) * i / 6, b.minZ() + (b.maxZ() - b.minZ()) * k / 6) > a.sea.level() - .5) dry++;
-        return dry >= (a.sea.allSurface() ? 15 : kind == Kind.SHORE ? 24 : 39); // a fortress is wider than most islands, and its piers may stand in the lava
+        boolean town = Math.max(b.getXSpan(), b.getZSpan()) >= 64; // villages and the big dungeons are wider than most level ground; their outskirts may reach the shore, their middle may not
+        if (REFUSED != null) { int d = dry; REFUSED.merge(s, new int[]{1, d, Math.max(b.getXSpan(), b.getZSpan())}, (x, y) -> new int[]{x[0] + 1, Math.max(x[1], y[1]), y[2]}); }
+        return dry >= (a.sea.allSurface() ? 15 : kind == Kind.SHORE ? 24 : town ? 30 : 39) && (!town || a.sea.allSurface() || g > a.sea.level()); // a fortress is wider than most islands, and its piers may stand in the lava
     }
 
     /** The flat place in this chunk that is kept for a building, if any. */
@@ -98,7 +100,10 @@ public final class Isles {
     }
 
     /** Structures made for few biomes come first, or the many that stand anywhere would take every place. Villages and the dungeons of Cataclysm, whose bosses the pack's progress asks for, are favoured once more. */
-    private static double rare(Holder<Structure> h) { return Math.pow(60.0 / Math.max(1, h.value().biomes().size()), .6) * (h.is(StructureTags.VILLAGE) || h.unwrapKey().map(k -> k.location().getNamespace().equals("cataclysm")).orElse(false) ? 2.5 : 1); }
+    private static double rare(Holder<Structure> h) { return Math.pow(60.0 / Math.max(1, h.value().biomes().size()), .6) * (great(h) ? 2.5 : 1); }
+    static boolean dungeon(Holder<Structure> h) { return h.unwrapKey().map(k -> k.location().getNamespace().equals("cataclysm")).orElse(false); }
+    /** Buildings wider than the level ground of most islands. */
+    static boolean great(Holder<Structure> h) { return h.is(StructureTags.VILLAGE) || dungeon(h); }
 
     /**
      * Moog's structures ask for ground that is level to three blocks over five chunks, which no island has. A site is already known to be level where the
@@ -107,6 +112,26 @@ public final class Isles {
     private static final ThreadLocal<Isle.Site> LEVEL = new ThreadLocal<>();
     public static void settle(Structure s, Isle.Site site) { var k = s == null ? null : net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE.getKey(s.type()); if (k != null && k.getNamespace().equals("moogs_structures")) LEVEL.set(site); else LEVEL.remove(); }
     public static Isle.Site level() { return LEVEL.get(); }
+
+    /**
+     * Cataclysm keeps its great dungeons, and the bosses in them, to one desert and one snowy biome. No island large enough for them need have either, so on
+     * island sites their kin will do: badlands and savannas for the desert, any country with snow for the snow.
+     */
+    public static boolean suits(Holder<Structure> h, Holder<Biome> b) {
+        HolderSet<Biome> own = h.value().biomes(); if (own.contains(b)) return true; if (own.size() > 3 || !dungeon(h)) return false;
+        for (Holder<Biome> o : own) if (o.is(net.minecraft.world.level.biome.Biomes.DESERT)) return b.is(BiomeTags.IS_BADLANDS) || b.is(BiomeTags.IS_SAVANNA) || b.unwrapKey().map(k -> k.location().getPath().contains("desert") || k.location().getPath().contains("outback")).orElse(false);
+            else if (o.is(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS)) return b.value().getBaseTemperature() < .15f && !b.is(BiomeTags.IS_OCEAN) && !b.is(BiomeTags.IS_RIVER);
+        return false;
+    }
+    private static final ThreadLocal<Holder<Biome>> HOME = new ThreadLocal<>();
+    /** The biome of the site that is being settled on this thread, or none. */
+    public static void home(Holder<Biome> b) { if (b == null) HOME.remove(); else HOME.set(b); }
+    /** The biomes a structure may stand in, with that of the site being settled when it suits. */
+    public static HolderSet<Biome> biomes(Holder<Structure> h, HolderSet<Biome> own) {
+        Holder<Biome> b = HOME.get(); if (b == null || own.contains(b) || !suits(h, b)) return own; List<Holder<Biome>> l = new ArrayList<>(own.stream().toList()); l.add(b); return HolderSet.direct(l);
+    }
+    /** For the pack report: how much of each refused building's footprint was dry at best, of 49, and its width. */
+    public static final Map<Structure, int[]> REFUSED = Boolean.getBoolean("endlessocean.packreport") ? new ConcurrentHashMap<>() : null;
 
     private record Pick(StructureSet.StructureSelectionEntry entry, double weight, int spacing) {}
     private static final Map<ResourceKey<Biome>, List<Pick>> PICKS = new ConcurrentHashMap<>();
@@ -118,7 +143,7 @@ public final class Isles {
             List<Pick> out = new ArrayList<>();
             for (Holder<StructureSet> h : sets) {
                 int spacing = h.value().placement() instanceof RandomSpreadStructurePlacement p ? p.spacing() : h.value().placement() instanceof ConcentricRingsStructurePlacement ? 0 : 32; if (spacing < 24) continue;
-                List<StructureSet.StructureSelectionEntry> fit = h.value().structures().stream().filter(e -> e.structure().value().biomes().contains(biome) && land(a, e.structure().value())).toList();
+                List<StructureSet.StructureSelectionEntry> fit = h.value().structures().stream().filter(e -> suits(e.structure(), biome) && land(a, e.structure().value())).toList();
                 double sum = fit.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum(); for (var e : fit) out.add(new Pick(e, e.weight() / Math.max(1, sum) * rare(e.structure()), spacing));
             }
             return out;
