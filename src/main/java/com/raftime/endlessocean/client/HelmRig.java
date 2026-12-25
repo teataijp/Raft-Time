@@ -185,13 +185,13 @@ public final class HelmRig {
     private double clearance() { return 1.8 - 1.1 * near; }
     /** How badly the ship is seen from c: 0 is well. */
     private double hidden(Shape s, double px, double pz) {
-        double bad = 0, crest = world.crest(); int bx = (int) Math.floor(c[0]), by = (int) Math.floor(c[1]), bz = (int) Math.floor(c[2]); for (int i = 0; i < 7; i++) if (world.solid(bx + (i == 1 ? 1 : i == 2 ? -1 : 0), by + (i == 3 ? 1 : i == 4 ? -1 : 0), bz + (i == 5 ? 1 : i == 6 ? -1 : 0))) return 8;
-        if (c[1] < crest + 2) for (int i = 0; i < 3; i++) if (world.sea(c[0], c[2], i * 0.7) + clearance() > c[1]) return 6;
+        double bad = 0, wet = 0, crest = world.crest(); int bx = (int) Math.floor(c[0]), by = (int) Math.floor(c[1]), bz = (int) Math.floor(c[2]); for (int i = 0; i < 7; i++) if (world.solid(bx + (i == 1 ? 1 : i == 2 ? -1 : 0), by + (i == 3 ? 1 : i == 4 ? -1 : 0), bz + (i == 5 ? 1 : i == 6 ? -1 : 0))) return 8;
+        if (c[1] < crest + 2) for (int i = 0; i < 3; i++) if (world.sea(c[0], c[2], i * 0.7) + clearance() > c[1]) wet = 0.25;
         for (int i = 0; i < 4; i++) {
             target(s, i, t); world(t, px, ay.x, pz, t); double d = dist(t, c); if (free(t, c) < d) { bad += WEIGHT[i] * (i == 0 ? 1 : 1 - near); continue; } if (i > 0 || crest < Math.min(t[1], c[1])) continue;
-            for (int n = 1; n < 6; n++) { double q = n / 6.0; if (world.sea(t[0] + (c[0] - t[0]) * q, t[2] + (c[2] - t[2]) * q, 0) + 0.3 > t[1] + (c[1] - t[1]) * q) { bad += WEIGHT[i]; break; } }
+            for (int n = 1; n < 6; n++) { double q = n / 6.0; if (world.sea(t[0] + (c[0] - t[0]) * q, t[2] + (c[2] - t[2]) * q, 0) + 0.3 > t[1] + (c[1] - t[1]) * q) { wet += 0.2; break; } }
         }
-        return bad * 3.5;
+        return bad * 3.5 + wet; // waves pass by, so the view is not turned steeply down for them
     }
     /** How far one can see from a towards b. A block that holds a itself is looked through: a ship may lie under a jetty. */
     private double free(double[] a, double[] b) {

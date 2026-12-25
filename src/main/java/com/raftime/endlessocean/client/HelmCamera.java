@@ -166,6 +166,9 @@ public final class HelmCamera {
 
     // ------------------------------------------------------------ mouse, ears and overlays
 
+    /** Whether a player stands here while the bird is up. */
+    public static boolean stands(BlockPos p) { var l = Minecraft.getInstance().level; if (out <= 0 || l == null) return false; for (var q : l.players()) if (q.blockPosition().equals(p)) return true; return false; }
+
     /** Mouse movement in degrees, as the player's head would have turned. True when the camera took it. */
     public static boolean turn(double yaw, double pitch) { if (!orbits()) return false; if (out > 0.5) RIG.look(yaw, pitch); return true; }
     /** From far off to right behind the helmsman, and one step further into their own eyes. The hotbar stays as it is. */

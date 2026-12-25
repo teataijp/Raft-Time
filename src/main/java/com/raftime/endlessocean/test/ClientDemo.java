@@ -272,8 +272,8 @@ public final class ClientDemo {
     /** All four sails, from the wheel, from right behind it, from the chase view and from the side; set and furled. */
     private static void sailing() throws Exception {
         order("far 8"); for (int k = 0; k < 4; k++) {
-            Vessel v = k == 0 ? helmed(0, berth(0)) : size(k, berth(0)); int[] w = new int[][]{SPOT[0], {3, -5}, {5, -11}, {8, -21}}[k]; String n = "sail_" + NAMES[k]; take(v, NAMES[k], w[0], w[1], "", 0); shot(n + "_furled", 0); on(() -> sails(l, v, true)); ticks(150); quiet(30); shot(n + "_chase", 0); order("bird " + n);
-            for (int i = 0; i < 10; i++) order("scroll 1"); ticks(100); shot(n + "_close", 0); order("scroll 1"); ticks(160); shot(n + "_eyes", 0); double s = SPAN[k], t = TALL[k]; follow(v, s, t * .5, s * .15, 0, t * .75, 0); order("hud 0"); shot(n + "_side", 20); follow(v, 2.5, w[0] + 1.6, -SPAN[k] * .28, 0, w[0] + 2.4, SPAN[k] * .3); shot(n + "_under", 0); order("free"); order("scroll -1"); on(() -> remove(v)); ticks(10);
+            Vessel v = k == 0 ? helmed(0, berth(0)) : size(k, berth(0)); int[] w = new int[][]{SPOT[0], {3, -5}, {5, -11}, {8, -21}}[k]; String n = "sail_" + NAMES[k]; take(v, NAMES[k], w[0], w[1], "", 0); for (int i = 0; i < 20; i++) order("scroll -1"); for (int i = 0; i < 10; i++) order("scroll 1"); ticks(60); shot(n + "_furled", 0); on(() -> sails(l, v, true)); ticks(150); quiet(30); shot(n + "_chase", 0); order("bird " + n);
+            for (int i = 0; i < 10; i++) order("scroll 1"); ticks(100); shot(n + "_close", 0); order("scroll 1"); ticks(160); shot(n + "_eyes", 0); double s = SPAN[k], t = TALL[k]; follow(v, s, t * .5, s * .15, 0, t * .75, 0); order("hud 0"); ticks(90); on(() -> sails(l, v, true)); ticks(130); shot(n + "_side", 20); follow(v, 2.5, w[0] + 1.6, -SPAN[k] * .28, 0, w[0] + 2.4, SPAN[k] * .3); shot(n + "_under", 0); order("free"); order("scroll -1"); on(() -> remove(v)); ticks(10);
         }
     }
     /** Rock astern, over the ship and beside it, and everything that ends the view. */

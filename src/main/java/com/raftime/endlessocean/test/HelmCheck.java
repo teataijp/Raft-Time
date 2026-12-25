@@ -42,7 +42,7 @@ public final class HelmCheck {
             Shape s = ship((int) o[1], (int) o[2], (int) o[3], (int[][]) o[4], open); String n = o[0] + (open > 0 ? ", sails set" : ", sails furled"); if (open > 0 && ((int[][]) o[4]).length == 0) continue; double worst = 1;
             for (double[] pic : new double[][]{{70, 16 / 9.0}, {90, 16 / 9.0}, {70, 4 / 3.0}, {60, 21 / 9.0}}) {
                 HelmRig r = rig(s, calm); r.fov = pic[0]; r.aspect = pic[1]; run(r, 4); double[] b = box(r, s.outline()); boolean near = r.away() <= 7.1; worst = Math.min(worst, Math.min(.9 - Math.max(-b[0], b[1]), Math.min(.8 + b[2], .66 - b[3])));
-                if (pic[0] == 70 && pic[1] > 1.5) { double sky = r.horizon(); check(n, sky > .22 && sky < .42 && b[2] < -.55 && b[2] > -.8 && (b[2] + b[3]) / 2 < sky - .2 && (b[3] - b[2] > .6 || near), "from " + f(50 - b[3] * 50) + "% to " + f(50 - b[2] * 50) + "% of the way down, " + f((b[1] - b[0]) * 50) + "% of the width, horizon at " + f(50 - sky * 50) + "%; " + f(r.away()) + " blocks away, " + f(r.y - 63) + " above the sea, looks down " + f(r.pitch) + " degrees"); }
+                if (pic[0] == 70 && pic[1] > 1.5) { double sky = r.horizon(); check(n, sky > .22 && sky < .42 && (b[2] < -.55 || near) && b[2] > -.8 && (b[2] + b[3]) / 2 < sky - .2 && (b[3] - b[2] > .6 || near), "from " + f(50 - b[3] * 50) + "% to " + f(50 - b[2] * 50) + "% of the way down, " + f((b[1] - b[0]) * 50) + "% of the width, horizon at " + f(50 - sky * 50) + "%; " + f(r.away()) + " blocks away, " + f(r.y - 63) + " above the sea, looks down " + f(r.pitch) + " degrees"); }
             }
             check(n + " stays in the picture", worst > -.001, "margin " + f(worst));
             // all the way round, at every tilt

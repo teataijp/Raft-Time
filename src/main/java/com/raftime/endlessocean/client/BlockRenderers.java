@@ -77,7 +77,7 @@ public final class BlockRenderers {
             ps.translate(0.5, 1.06, 0.2); ps.mulPose(Axis.ZP.rotationDegrees(CrewPoses.wheelTurn(be.getBlockPos(), pt))); ps.translate(-0.5, -0.5, -0.5);
             Parts.draw("wheel_rim", ps, b, light, ov); ps.popPose();
             var mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc.player == null || mc.getCameraEntity() != mc.player || !HelmCamera.ownEyes(mc) || CrewPoses.grasp(mc.player) <= 0 || !be.getBlockPos().equals(CrewPoses.handsAt(mc.player)) || mc.player.isInvisible() || !CrewPoses.inReach(mc.player, be.getBlockPos()) || !CrewPoses.looksAtWheel(mc.player, be.getBlockPos())) return;
+            if (mc.player == null || mc.getCameraEntity() != mc.player || !HelmCamera.ownEyes(mc) || IrisBridge.shadow() || CrewPoses.grasp(mc.player) <= 0 || !be.getBlockPos().equals(CrewPoses.handsAt(mc.player)) || mc.player.isInvisible() || !CrewPoses.inReach(mc.player, be.getBlockPos()) || !CrewPoses.looksAtWheel(mc.player, be.getBlockPos())) return;
             ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(ShipWheelBlock.FACING)); ps.translate(0.5, 0, 0.5 - CrewPoses.STAND);
             float turn = CrewPoses.wheelTurn(be.getBlockPos(), pt);
             for (int s = -1; s <= 1; s += 2) { double u = CrewPoses.grasp(mc.player, s); if (u > 0) Parts.arm(mc.player, s, CrewPoses.reach(s, u, CrewPoses.grip(s, turn, pt)), CrewPoses.fist(s, u, turn, pt), ps, b, light); }
