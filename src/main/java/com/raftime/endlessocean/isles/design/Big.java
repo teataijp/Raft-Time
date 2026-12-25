@@ -85,7 +85,7 @@ final class Big {
         if (I.keep == null) I.keep = new boolean[I.n2]; for (int pass = 0; pass < 2; pass++) for (var u : near.entrySet()) for (double[] o : u.getValue()) {
             int c = u.getKey(), t = (int) Math.rint(o[1]) + I.sea, w = surface(I, c) + I.sea; I.keep[c] = true; if (t >= I.ny - 4 || t < 3) continue; boolean taken = false; for (int q = t - 6; q < t + 5; q++) if (q > 0 && q != t - 1 && I.is(c, q, top) && I.tag[c * I.ny + q] == Volume.BUILT) taken = true; if (taken) continue; // an earlier road has the right of way
             if (pass == 1) { for (int q = t; q < t + 3; q++) { int k = what(I, c, q); if (k == 1 || k == 3 || k == 4) I.set(c, q, AIR); } if (what(I, c, t + 3) == 4) I.set(c, t + 3, AIR); continue; }
-            if (w > 0 && what(I, c, w - 1) == 2 && t >= w) { I.built(() -> I.set(c, t - 1, PLANKS)); continue; } for (int q = 2; q < 4; q++) if (what(I, c, t - q) != 1) I.set(c, t - q, fill); I.built(() -> I.set(c, t - 1, top));
+            if (w > 0 && what(I, c, w - 1) == 2 && t >= w) { I.built(() -> I.set(c, t - 1, PLANKS)); continue; } for (int q = 2; q < (u.getValue().size() == 1 ? 7 : 4) && t - q > 0; q++) if (what(I, c, t - q) != 1) I.set(c, t - q, fill); I.built(() -> I.set(c, t - 1, top));
         }
     }
     /** A trail that is long enough for its climb: steeper ground is avoided harder until every leg between two points can be walked. */

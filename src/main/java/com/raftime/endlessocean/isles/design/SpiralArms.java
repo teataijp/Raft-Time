@@ -11,7 +11,7 @@ public final class SpiralArms implements Blueprint {
     private record P(String n, String rock, Mat g, Mat g2, String[] t, String[] low, Mat led, Mat roof, double snow, double temp, double humid) {}
     private static final double NO = Double.NaN;
     private static final P[] PAL = {
-        new P("tropic", "basalt", GRASS_LUSH, MOSS, new String[]{"jungle", "palm"}, new String[]{"palm"}, GRASS_LUSH, PLANKS_DARK, NO, .6, .6), new P("autumn", "grey", GRASS, GRASS_DRY, new String[]{"autumn", "gold", "oak"}, new String[]{"birch", "autumn"}, MOSS, PLANKS_RED, NO, -.1, .1),
+        new P("tropic", "basalt", GRASS_LUSH, MOSS, new String[]{"jungle", "palm"}, new String[]{"palm"}, GRASS_LUSH, PLANKS_DARK, NO, .46, .6), new P("autumn", "grey", GRASS, GRASS_DRY, new String[]{"autumn", "gold", "oak"}, new String[]{"birch", "autumn"}, MOSS, PLANKS_RED, NO, -.1, .1),
         new P("north", "slate", GRASS_COLD, PODZOL, new String[]{"pine"}, new String[]{"pine"}, SNOW, PLANKS_DARK, 52, -.42, .3), new P("orchard", "chalk", GRASS_CHERRY, GRASS, new String[]{"cherry", "birch", "cherry"}, new String[]{"cherry", "oak"}, GRASS_CHERRY, PLANKS_RED, NO, 0, -.2)};
 
     @Override public Volume build(long seed) {

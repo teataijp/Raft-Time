@@ -11,7 +11,7 @@ public final class ShatteredCrown implements Blueprint {
     private record P(String n, String rock, Mat g, Mat g2, String[] t, String isle, double temp, double humid) {}
     private static final P[] PAL = {
         new P("cherry", "grey", GRASS_CHERRY, GRASS_LUSH, new String[]{"cherry", "cherry", "birch"}, "cherry", 0, -.2), new P("chalk", "chalk", GRASS, GRASS_LUSH, new String[]{"oak", "birch"}, "oak", 0, .2),
-        new P("amber", "umber", GRASS_DRY, GRASS, new String[]{"autumn", "gold", "autumn"}, "gold", -.1, .1), new P("tropic", "basalt", GRASS_LUSH, MOSS, new String[]{"jungle", "palm"}, "jungle", .6, .6)};
+        new P("amber", "umber", GRASS_DRY, GRASS, new String[]{"autumn", "gold", "autumn"}, "gold", -.1, .1), new P("tropic", "basalt", GRASS_LUSH, MOSS, new String[]{"jungle", "palm"}, "jungle", .46, .6)};
     private record Shard(double c, double R, double L, double H, double T, double cx, double cz, double ux, double uz) {}
     private static double[] on(LargeKit.Frame f, Shard b, double t, double s) { return f.w(b.cx + b.ux * t - b.uz * s, b.cz + b.uz * t + b.ux * s); }
 
