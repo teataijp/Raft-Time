@@ -1,0 +1,111 @@
+20-wheel.log exit 0 after 354 s, up after 156 s, at most 6357 MB of memory
+21-wheel-again.log exit 0 after 155 s, up after 121 s, at most 5912 MB of memory
+
+mods set aside as client only: none
+
+===== 20-wheel.log
+[XTEST] ok   open water found: (2200.0, 63.0, 0.0), Echo Warrior present: true
+[XTEST] ok   nobody gives orders away from the wheel: 
+[XTEST] ok   the wheel is taken: 
+[XTEST] ok   the anchor drops from the wheel: 
+[XTEST] ok   and is raised again: 
+[XTEST] ok   the ship is named: 'Grey 4Gull'
+[XTEST] ok   a long name is cut: 32
+[XTEST] ok   without a crew there is nobody to order about: 
+[XTEST] ok   a stranger at the wheel changes nothing: Grey Gull
+[XTEST] ok   the ship menu opens: ShipMenu
+[XTEST] ok   with berths only where Echo Warrior is: 49 slots
+[XTEST] ok   it tells the truth about a sound ship: [166, 85, 100, 0, 0, 0, 0, 0, 6] needs [1, 1, 16, 37, 71, 119, 181, 256, 345, 448, 565, 695]
+[XTEST] ok   and about a damaged one: [165, 85, 99, 1, 1, 0, 0, 0, 6]
+[XTEST] ok   the wheel is still held with the menu open: 
+[XTEST] ok   the hull slot takes nothing but fittings: 
+[XTEST] ok   a reinforced hull is fitted: 1 endlessocean:netherite_hull
+[XTEST] ok   and comes off again: 
+[XTEST] ok   a summoner goes into a berth: 
+[XTEST] ok   and nothing else does: 
+[XTEST] ok   its Echo stands on deck and has signed on: states [1, 0, 0, 0], Echoes [RomanLegionaryEchoEntity1211['Roman Legionary Echo'/3704, l='ServerLevel[world]', x=2201.61, y=62.94, z=0.44] (-0.7668716169278014, -0.16828841543973994, 0.003977728248054591)], hands 1
+[XTEST] ok   for the mod's own price in fuel: 1000 to 900
+[XTEST] ok   there is one summoner: 1
+[XTEST] ok   its owner stands where they stood: (2202.321296421795, 63.018922551940506, 0.44492387934051303)
+[XTEST] ok   a click on deck does not sign off an Echo that has a berth: 
+[XTEST] ok   taking it out sends the Echo home: states [0, 0, 0, 0], Echoes [], hands 0
+[XTEST] ok   the item comes back with relic and fuel: 1 echo_warrior:test_echo_summoner fuel 900 of 900
+[XTEST] ok   closing the menu with it in hand neither loses nor doubles it: 1
+[XTEST] ok   a shift click puts it back: 1
+[XTEST] ok   and calls it again: states [1, 0, 0, 0], Echoes [RomanLegionaryEchoEntity1211['Roman Legionary Echo'/3722, l='ServerLevel[world]', x=2203.43, y=63.14, z=1.72] (-0.08730612455656228, -0.1467195596825306, 0.8386578970627567)], hands 1
+[XTEST] ok   a number key exchanges two summoners: 
+[XTEST] ok   the one goes and the other comes: states [1, 0, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/3723, l='ServerLevel[world]', x=2203.48, y=63.05, z=1.01] (-0.3336334169730435, -0.1658500672925456, -0.006669489364099501)], hands 1
+[XTEST] ok   both have a berth: 
+[XTEST] ok   a copy made in creative mode gets a name of its own: 
+[XTEST] ok   two Echoes at work: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/3723, l='ServerLevel[world]', x=2205.75, y=63.70, z=0.55] (1.092983864357393, 0.8219674304902185, -0.8827478622786729), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/3730, l='ServerLevel[world]', x=2205.47, y=62.75, z=2.47] (0.8154388222451416, -0.1339855310778333, 1.0444590290366254)], hands 2
+[XTEST] ok   a right click opens Echo Warrior's own window: SummonerMenu1211
+[XTEST] note 49 slots, first 0 minecraft:air, relic 1 echo_warrior:roman_legionary_relic
+[XTEST] ok   it shows this Echo's relic: 
+[XTEST] note accessory echo_warrior:viking_oath_arm_ring_accessory, carried now 0 minecraft:air
+[XTEST] ok   equipment goes in: 
+[XTEST] ok   what is really in the offhand stays there: 1 minecraft:shield
+[XTEST] ok   closing it leads back to the ship menu: ShipMenu
+[XTEST] ok   the equipment is kept: [1 echo_warrior:viking_oath_arm_ring_accessory, 0 minecraft:air, 0 minecraft:air, 0 minecraft:air, 0 minecraft:air, 0 minecraft:air]
+[XTEST] ok   nothing was doubled: 1
+[XTEST] ok   an Echo sent home from its window rests until it is called: states [1, 3, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/3723, l='ServerLevel[world]', x=2206.81, y=62.86, z=2.42] (-1.0346070854034224, -0.18875906578455215, -0.9779044954221319)], hands 1
+[XTEST] ok   called from its window it comes on deck, where the mod alone finds no ground: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/3723, l='ServerLevel[world]', x=2207.22, y=62.86, z=2.59] (-1.1664891321402138, -0.15979355598515355, -1.1865512983632485), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/3753, l='ServerLevel[world]', x=2207.08, y=62.84, z=3.76] (-1.3078827074400579, -0.17921005745408536, -0.01679151672013468)], hands 2
+[XTEST] ok   there is a crew: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/3723, l='ServerLevel[world]', x=2208.68, y=62.90, z=3.69] (-1.167514156787547, -0.2017538359941753, -1.1781616704868751), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/3753, l='ServerLevel[world]', x=2208.81, y=63.00, z=6.90] (-1.0354746775929016, -0.09835692003684926, 2.0237531571655456)], hands 2
+[XTEST] ok   the order is given from the wheel: 
+[XTEST] ok   all holes are closed and all blocks whole: 0 holes, 0 worn
+[XTEST] ok   then they stand by, and nobody has gone boarding: [REST, REST]
+[XTEST] ok   free duties end it: 
+[XTEST] note struck down: true
+[XTEST] ok   a fallen Echo has to recover, by the mod's own clock: states [1, 2, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/3723, l='ServerLevel[world]', x=2219.51, y=64.91, z=11.88] (-2.964876175099562, 1.8767971254200262, -4.642152177385103)], hands 1 [Berth[state=1, secs=0, owner=Alice, yours=true], Berth[state=2, secs=29, owner=Alice, yours=true], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false]]
+[XTEST] ok   and its summoner stays: 
+[XTEST] ok   then it is back by itself: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/3723, l='ServerLevel[world]', x=2234.62, y=63.81, z=27.98] (1.9812303950420755, 0.6394363385683732, 0.3434256544824379), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/3979, l='ServerLevel[world]', x=2232.32, y=62.98, z=25.64] (-0.3217419245183919, -0.18955268651460244, -1.9986099341497194)], hands 2
+[XTEST] ok   a stranger does not get the menu: 
+[XTEST] ok   a ship that is put away sends her Echoes home and keeps their summoners: states [7, 7, 0, 0], Echoes [], hands 0
+[XTEST] ok   and has them back when she is launched: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/4068, l='ServerLevel[world]', x=2240.52, y=62.91, z=37.09] (-0.8326912527422792, -0.15306863880407207, -1.0212735455594313), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/4069, l='ServerLevel[world]', x=2242.29, y=62.93, z=37.82] (0.9295062969454193, -0.13089881495344002, -0.2906081289988407)], hands 2
+[XTEST] ok   the hull goes in through the menu: 1 endlessocean:netherite_hull
+[XTEST] ok   she is stored at a bench: 
+[XTEST] ok   her Echoes have gone home and both summoners lie with her, once: stored true, copies 1
+[XTEST] ok   the hull too: 
+[XTEST] ok   nothing was handed back meanwhile: 1
+[XTEST] ok   she is summoned: 
+[XTEST] ok   she is there with summoners, hull and orders: orders true, copies 1
+[XTEST] ok   the same two Echoes come back once their owner is aboard: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/4296, l='ServerLevel[world]', x=2222.50, y=62.83, z=-1.08] (-0.043673926330029644, -0.13964639368699494, 1.3955064471379668), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/4297, l='ServerLevel[world]', x=2222.50, y=62.80, z=-2.50] (-0.04373904873318679, -0.16105895168517037, -0.01856969974803846)], hands 2
+[XTEST] ok   called while at sea with her crew aboard: 
+[XTEST] ok   she comes with the crew on deck, the same two: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/4296, l='ServerLevel[world]', x=2222.41, y=63.05, z=-2.09] (-0.13562902532521548, -0.15716841593143727, 0.38536982696808897), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/4297, l='ServerLevel[world]', x=2223.60, y=64.28, z=-1.88] (1.0575239103413878, 1.0774553356258991, 0.5987022076669186)], hands 2
+[XTEST] note ship unloaded, states [7, 7, 0, 0], Echoes [], hands 0
+[XTEST] ok   nothing is lost with the ship out of sight: 
+[XTEST] ok   the same two Echoes are aboard afterwards, not four and not none: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/5393, l='ServerLevel[world]', x=2224.37, y=64.97, z=-0.56] (1.82747980207796, 1.9017753779326512, 1.9204726089339645), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/5394, l='ServerLevel[world]', x=2221.98, y=64.92, z=2.19] (-0.568887396095306, 1.8506355744897292, 4.67227514764042)], hands 2
+[XTEST] note bob's ship is there
+[XTEST] ok   the other ship has her Echo: 1
+[XTEST] ok   when a ship goes down her summoners go back to their owners: 1 copies
+[XTEST] note left aboard: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/5393, l='ServerLevel[world]', x=2224.42, y=64.97, z=-0.55] (1.8735224605920848, 1.8360139870518282, 1.926771301658703), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/5394, l='ServerLevel[world]', x=2222.02, y=64.97, z=2.20] (-0.5243091980232748, 1.8374055002189635, 4.677720613014805)], hands 2
+[XTEST] DONE 69 checks, 0 failed
+islands drawn: 16, 2308 ms each, slowest (5445, 'END_TEMPLE', 1602), 1182 KB each
+   CRESCENT_BAY 1 drawn, 3746 ms
+   DIVERS_WELL 2 drawn, 1590 ms
+   END_TEMPLE 1 drawn, 5445 ms
+   GLACIER_SHARDS 2 drawn, 1118 ms
+   SEA_STACKS 2 drawn, 760 ms
+   SHATTERED_CROWN 2 drawn, 3727 ms
+   SOUL_TERRACES 1 drawn, 2993 ms
+   STORMSPIRE 1 drawn, 3074 ms
+   THE_SPINE 1 drawn, 1968 ms
+   TIDELANDS 1 drawn, 710 ms
+   VOLCANO 2 drawn, 2296 ms
+lines of trouble that name us: 2
+   [20:35:23] [Endless Ocean islands/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1604 -697: 319 blocks of built dry air touch still water and will flood
+   [20:36:42] [Endless Ocean gazetteer/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1685 2070: 466 blocks of built dry air touch still water and will flood
+
+===== 21-wheel-again.log
+[XTEST] ok   the ship keeps her name: Grey Gull
+[XTEST] ok   after a restart both summoners lie in their berths: 
+[XTEST] ok   their Echoes are aboard, each once: states [1, 1, 0, 0], Echoes [RomanLegionaryEchoEntity1211['Roman Legionary Echo'/1841, l='ServerLevel[world]', x=2221.98, y=64.79, z=2.20] (-0.5661957266270292, 1.7424013516334185, 4.6790684954174875), AztecWarriorEchoEntity1211['Aztec Warrior Echo'/1865, l='ServerLevel[world]', x=2224.38, y=64.85, z=-0.55] (1.8309484376272849, 1.798275688529273, 1.928078326582465)], hands 2
+[XTEST] ok   and the order still stands: 
+[XTEST] ok   a summoner taken out after a restart sends its Echo home: states [1, 0, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/1865, l='ServerLevel[world]', x=2224.38, y=64.85, z=-0.55] (1.8309484376272849, 1.7841040881874761, 1.9277035325761174)], hands 1
+[XTEST] DONE 5 checks, 0 failed
+islands drawn: 1, 1546 ms each, slowest (1546, 'TIDELANDS', 564), 564 KB each
+   TIDELANDS 1 drawn, 1546 ms
+lines of trouble that name us: 0
+
+===== gaps (whole list in gaps.txt)
+
+
