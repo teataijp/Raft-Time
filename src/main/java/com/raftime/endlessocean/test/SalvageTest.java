@@ -34,7 +34,7 @@ import java.util.*;
 public final class SalvageTest {
     private SalvageTest() {}
     private static final ArrayDeque<Object[]> STEPS = new ArrayDeque<>(); private static int wait = 40, checks, failed; private static boolean built;
-    private static MinecraftServer srv; private static ServerLevel l; private static ServerPlayer p, q; private static Vessel v, hulk, stocked; private static Vec3 sea, way; private static FloatingCrate c; private static double n1, n2, n3; private static int count, had; private static HookEntity hook; private static BlockPos net; private static boolean helm = true, steer = true, homing;
+    private static MinecraftServer srv; private static ServerLevel l; private static ServerPlayer p, q; private static Vessel v, hulk, stocked; private static Vec3 sea, way; private static FloatingCrate c; private static double n1, n2, n3; private static int count, had; private static HookEntity hook; private static BlockPos mesh; private static boolean helm = true, steer = true, homing;
     private static final Set<Item> BASE = new HashSet<>(); private static final Set<UUID> SEEN = new HashSet<>(); private static final List<Vec3> WHERE = new ArrayList<>();
 
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
@@ -65,15 +65,15 @@ public final class SalvageTest {
     private static int worth(Iterable<ItemStack> s) { int n = 0; for (ItemStack i : s) n += i.getCount(); return n; }
     private static int inside(FloatingCrate c) { int n = 0; for (int i = 0; i < 27; i++) n += c.items.getItem(i).getCount(); return n; }
     private static FloatingCrate put(Vec3 at) { FloatingCrate x = Salvage.crate(l, at); if (x == null) throw new IllegalStateException("no room for a crate at " + at); x.driftX = x.driftZ = 0; return x; }
-    private static CollectionNetBlockEntity net() { return (CollectionNetBlockEntity) l.getBlockEntity(net); }
+    private static CollectionNetBlockEntity mesh() { return (CollectionNetBlockEntity) l.getBlockEntity(mesh); }
     /** An old derelict: a hull without a core, with one chest in it. */
     private static Vessel hulk(Vec3 at, boolean stock) {
         BlockPos b = BlockPos.containing(at.x, 180, at.z); List<BlockPos> all = new ArrayList<>(); for (int x = -1; x <= 1; x++) for (int z = -2; z <= 2; z++) { all.add(b.offset(x, 0, z)); l.setBlock(b.offset(x, 0, z), Blocks.SPRUCE_PLANKS.defaultBlockState(), 18); }
         all.add(b.above()); l.setBlock(b.above(), Blocks.CHEST.defaultBlockState(), 18); ChestBlockEntity c = (ChestBlockEntity) l.getBlockEntity(b.above()); if (stock) c.setItem(3, new ItemStack(Items.EMERALD, 11)); else c.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("endlessocean", "chests/wreck_main")));
         Vessel h = Shipyard.assemble(l, all, null, Vessel.Kind.DERELICT); Shipyard.afloat(l, h, new Vec3(at.x, 63, at.z)); return h;
     }
-    private static Entity old(String id, Vec3 at, BlockPos net, ItemStack in) {
-        CompoundTag t = new CompoundTag(); t.putString("id", "endlessocean:" + id); var pos = new net.minecraft.nbt.ListTag(); for (double x : new double[]{at.x, at.y, at.z}) pos.add(net.minecraft.nbt.DoubleTag.valueOf(x)); t.put("Pos", pos); t.put("Item", in.save(l.registryAccess())); if (net != null) { t.putLong("Net", net.asLong()); t.putInt("NetSlot", 1); }
+    private static Entity old(String id, Vec3 at, BlockPos mesh, ItemStack in) {
+        CompoundTag t = new CompoundTag(); t.putString("id", "endlessocean:" + id); var pos = new net.minecraft.nbt.ListTag(); for (double x : new double[]{at.x, at.y, at.z}) pos.add(net.minecraft.nbt.DoubleTag.valueOf(x)); t.put("Pos", pos); t.put("Item", in.save(l.registryAccess())); if (mesh != null) { t.putLong("Net", mesh.asLong()); t.putInt("NetSlot", 1); }
         Entity e = EntityType.loadEntityRecursive(t, l, x -> x); if (e != null) l.addFreshEntity(e); return e;
     }
 
@@ -85,19 +85,19 @@ public final class SalvageTest {
         step(1, "arrive", () -> { p = ShipTest.mock(srv, "Salvor"); q = ShipTest.mock(srv, "Mate"); for (ServerPlayer x : List.of(p, q)) { x.setNoGravity(true); x.teleportTo(l, sea.x, 80, sea.z, 0, 0); l.getChunkSource().move(x); } });
         step(250, "launch", () -> {
             v = ClientDemo.boat(l, p, sea, 13, 5, 1, false); for (int z : new int[]{-3, 1, 4}) for (int i = 0; i < 14; i++) l.setBlock(on(0, 1 + i, z), Reg.LARGE_SAIL.get().defaultBlockState().setValue(SailBlock.FACING, Direction.SOUTH).setValue(SailBlock.PART, i), 3);
-            net = on(-3, 0, 0); l.setBlock(net, Reg.NET.get().defaultBlockState().setValue(CollectionNetBlock.FACING, Direction.WEST), 3);
+            mesh = on(-3, 0, 0); l.setBlock(mesh, Reg.NET.get().defaultBlockState().setValue(CollectionNetBlock.FACING, Direction.WEST), 3);
             int s = 0; for (int i = 0; i < 1000; i++) { int n = Salvage.next(l.random); s += n; if (n < 24000 || n > 36000) s = -1 << 30; } check("a crate comes after 20 to 30 minutes of sailing", s > 28_500_000 && s < 31_500_000, "on average " + s / 1000 / 1200. + " minutes");
         });
-        step(40, "old things", () -> { hulk = hulk(sea.add(60, 0, 0), false); stocked = hulk(sea.add(90, 0, 0), true); Entity a = old("debris", sea.add(20, 0, 0), null, new ItemStack(Items.OAK_PLANKS, 3)), b = old("floating_container", sea.add(24, 0, 0), null, new ItemStack(Items.OAK_PLANKS, 3)), d = old("debris", sea.add(-20, 0, 0), net, new ItemStack(Items.STRING, 2)); check("old flotsam still loads", a instanceof Flotsam && b instanceof Flotsam && d instanceof Flotsam, a + " " + b); });
+        step(40, "old things", () -> { hulk = hulk(sea.add(60, 0, 0), false); stocked = hulk(sea.add(90, 0, 0), true); Entity a = old("debris", sea.add(20, 0, 0), null, new ItemStack(Items.OAK_PLANKS, 3)), b = old("floating_container", sea.add(24, 0, 0), null, new ItemStack(Items.OAK_PLANKS, 3)), d = old("debris", sea.add(-20, 0, 0), mesh, new ItemStack(Items.STRING, 2)); check("old flotsam still loads", a instanceof Flotsam && b instanceof Flotsam && d instanceof Flotsam, a + " " + b); });
         step(60, "old things gone", () -> {
-            check("and is gone without a trace", drifting().isEmpty(), drifting() + ""); check("what hung in a net is in the net now", net().countItem(Items.STRING) == 2, net().items + ""); net().clearContent();
+            check("and is gone without a trace", drifting().isEmpty(), drifting() + ""); check("what hung in a net is in the net now", mesh().countItem(Items.STRING) == 2, mesh().items + ""); mesh().clearContent();
             check("an old derelict is gone", Fleet.of(l).get(hulk.id) == null && hulk.sub(l) == null, ""); check("one with somebody's things aboard goes down with them", stocked.sinking, "");
         });
         step(2200, "old hull below", () -> { BlockPos w = Shipyard.LAST_WRECK; int n = 0; if (w != null) for (BlockPos b : BlockPos.betweenClosed(w.offset(-6, -6, -6), w.offset(6, 6, 6))) if (l.getBlockEntity(b) instanceof ChestBlockEntity x) n += x.countItem(Items.EMERALD); check("and lies on the seabed with its chest", Fleet.of(l).get(stocked.id) == null && n == 11, n + " emeralds at " + w); });
 
         // ---- a long run with the usual settings, at anchor and then under sail
         step(1, "at rest", () -> { EOConfig.CRATE_MIN.set(1); EOConfig.CRATE_MAX.set(1); EOConfig.NET_MINUTES.set(0.05); v.crateAt = v.sailed = 0; });
-        step(3000, "idle", () -> { check("a ship at rest gets no crate and an empty net", drifting().isEmpty() && net().isEmpty() && v.sailed == 0, drifting() + " sailed " + v.sailed); EOConfig.CRATE_MIN.set(20); EOConfig.CRATE_MAX.set(30); EOConfig.NET_MINUTES.set(4.0); v.crateAt = -1; ClientDemo.sails(l, v, true); way = v.at; });
+        step(3000, "idle", () -> { check("a ship at rest gets no crate and an empty net", drifting().isEmpty() && mesh().isEmpty() && v.sailed == 0, drifting() + " sailed " + v.sailed); EOConfig.CRATE_MIN.set(20); EOConfig.CRATE_MAX.set(30); EOConfig.NET_MINUTES.set(4.0); v.crateAt = -1; ClientDemo.sails(l, v, true); way = v.at; });
         during(6000, () -> { for (Entity e : l.getGameTime() % 10 == 0 ? drifting() : List.<Entity>of()) if (!(e instanceof FloatingCrate)) SEEN.add(e.getUUID()); });
         step(1, "long run", () -> { check("five minutes under sail: no loose item, no barrel, no derelict", SEEN.isEmpty() && Fleet.of(l).all().stream().allMatch(x -> x == v), SEEN.size() + " seen, " + Fleet.of(l).all().size() + " ships, " + f(v.at.distanceTo(way)) + " blocks sailed at " + f(speed())); check("her clock runs with her", v.sailed > 5000 && v.crateAt >= 24000 && v.crateAt <= 36000, v.sailed + " of " + v.crateAt); });
         step(1, "faster", () -> { for (Entity e : drifting()) e.discard(); SEEN.clear(); EOConfig.CRATE_MIN.set(1); EOConfig.CRATE_MAX.set(1); v.crateAt = 1200; v.sailed = 0; count = 0; });
@@ -112,12 +112,12 @@ public final class SalvageTest {
             step(1, "hit", () -> { check("at full speed a crate " + (side == 0 ? "dead ahead" : side + " blocks off her course") + " neither harms nor slows her", n1 > 11 && n2 > n1 - .35 && v.damage.isEmpty() && Ships.profile(v.sub(l)).blocks == count, f(n1) + " to no less than " + f(n2) + ", " + v.damage.size() + " damaged, crate came within " + f(n3)); check("and is unharmed itself, behind her", !c.isRemoved() && inside(c) == had && c.position().distanceTo(v.at) > 12 && !c.isCaught(), f(c.position().distanceTo(v.at)) + " away" + (c.isCaught() ? " in the net" : "") + ", height " + f(c.getY())); c.discard(); }); }
 
         // ---- nets
-        step(1, "nets", () -> { steer = true; net().clearContent(); EOConfig.NET_MINUTES.set(.05); });
-        step(1500, "haul", () -> { int n = worth(net().items); boolean good = true; for (ItemStack s : net().items) good &= s.isEmpty() || List.of("cod", "salmon", "tropical_fish", "pufferfish", "kelp", "stick", "oak_planks", "spruce_log", "string").contains(BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()); check("a net under way gathers fish, kelp and driftwood in itself", n > 8 && good, net().items + ""); check("crews and the ship's stores leave it alone", !v.chests.contains(net) && v.nets.contains(net), ""); check("nothing loose came of it", drifting().stream().noneMatch(e -> e instanceof ItemEntity), "");
-            p.getInventory().clearContent(); click(false); check("a click takes the catch", net().isEmpty() && worth(p.getInventory().items) == n, worth(p.getInventory().items) + " of " + n); EOConfig.NET_MINUTES.set(4.0); ClientDemo.sails(l, v, false); });
-        step(500, "drifting crate", () -> { Vec3 w = Crew.world(l, net.west(3)); c = new FloatingCrate(Reg.CRATE.get(), l); c.setPos(w.x, 62.2, w.z); c.fill(l); l.addFreshEntity(c); had = inside(c); });
-        step(80, "moored", () -> { check("a crate that touches a net is held", c.isCaught() && net.equals(c.netPos), f(c.position().distanceTo(Crew.world(l, net))) + " from the net"); way = Ships.toLocal(v.sub(l).logicalPose(), c.position()); ClientDemo.sails(l, v, true); });
-        step(400, "towed", () -> { double d = Ships.toLocal(v.sub(l).logicalPose(), c.position()).distanceTo(way); check("and comes along beside the ship", d < .3 && speed() > 5, "moved " + f(d) + " at " + f(speed())); net().clearContent(); click(false); check("a click on the net opens it", p.containerMenu != p.inventoryMenu && c.isOpened(), ""); p.closeContainer(); click(true); check("crouching casts it off", !c.isCaught(), ""); });
+        step(1, "nets", () -> { steer = true; mesh().clearContent(); EOConfig.NET_MINUTES.set(.05); });
+        step(1500, "haul", () -> { int n = worth(mesh().items); boolean good = true; for (ItemStack s : mesh().items) good &= s.isEmpty() || List.of("cod", "salmon", "tropical_fish", "pufferfish", "kelp", "stick", "oak_planks", "spruce_log", "string").contains(BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()); check("a net under way gathers fish, kelp and driftwood in itself", n > 8 && good, mesh().items + ""); check("crews and the ship's stores leave it alone", !v.chests.contains(mesh) && v.nets.contains(mesh), ""); check("nothing loose came of it", drifting().stream().noneMatch(e -> e instanceof ItemEntity), "");
+            p.getInventory().clearContent(); click(false); check("a click takes the catch", mesh().isEmpty() && worth(p.getInventory().items) == n, worth(p.getInventory().items) + " of " + n); EOConfig.NET_MINUTES.set(4.0); ClientDemo.sails(l, v, false); });
+        step(500, "drifting crate", () -> { Vec3 w = Crew.world(l, mesh.west(3)); c = new FloatingCrate(Reg.CRATE.get(), l); c.setPos(w.x, 62.2, w.z); c.fill(l); l.addFreshEntity(c); had = inside(c); });
+        step(80, "moored", () -> { check("a crate that touches a net is held", c.isCaught() && mesh.equals(c.netPos), f(c.position().distanceTo(Crew.world(l, mesh))) + " from the net"); way = Ships.toLocal(v.sub(l).logicalPose(), c.position()); ClientDemo.sails(l, v, true); });
+        step(400, "towed", () -> { double d = Ships.toLocal(v.sub(l).logicalPose(), c.position()).distanceTo(way); check("and comes along beside the ship", d < .3 && speed() > 5, "moved " + f(d) + " at " + f(speed())); mesh().clearContent(); click(false); check("a click on the net opens it", p.containerMenu != p.inventoryMenu && c.isOpened(), ""); p.closeContainer(); click(true); check("crouching casts it off", !c.isCaught(), ""); });
         step(60, "cast off", () -> { check("and it stays behind, whole", !c.isRemoved() && c.position().distanceTo(v.at) > 10 && inside(c) == had, f(c.position().distanceTo(v.at)) + ", " + inside(c) + " of " + had); c.discard(); ClientDemo.sails(l, v, false); });
 
         // ---- hands and hooks. The ship lies still
@@ -140,10 +140,10 @@ public final class SalvageTest {
             step(1, "hooked", () -> { double d = c.position().subtract(p.position()).horizontalDistance(); check("a hook brings a crate " + (deck ? "alongside for somebody on deck" : "to a swimmer") + " and opens it", hook.isRemoved() && d < 5.5 && c.isOpened() && p.containerMenu != p.inventoryMenu, f(n1) + " to " + f(d) + ", hook gone " + hook.isRemoved() + ", open " + c.isOpened()); p.closeContainer(); c.discard(); }); }
 
         step(1, "command", () -> { helm = true; ClientDemo.sails(l, v, false); q.teleportTo(l, v.at.x + 30, 70, v.at.z, 0, 0); srv.getCommands().performPrefixedCommand(q.createCommandSourceStack().withPermission(4), "raft crate"); check("/raft crate sets one adrift", drifting().stream().anyMatch(e -> e instanceof FloatingCrate x && Math.abs(x.position().distanceTo(q.position()) - 14) < 9), drifting() + ""); for (Entity e : drifting()) e.discard(); });
-        step(1, "leave one", () -> { c = put(v.at.add(18, 0, 0)); c.items.setItem(0, new ItemStack(Items.RECOVERY_COMPASS, 1)); c.claimed = true; v.sailed = 777; v.crateAt = 30000; net().stow(new ItemStack(Items.KELP, 5)); Fleet.of(l).setDirty(); });
+        step(1, "leave one", () -> { c = put(v.at.add(18, 0, 0)); c.items.setItem(0, new ItemStack(Items.RECOVERY_COMPASS, 1)); c.claimed = true; v.sailed = 777; v.crateAt = 30000; mesh().stow(new ItemStack(Items.KELP, 5)); Fleet.of(l).setDirty(); });
         step(40, "end", () -> {});
     }
-    private static void click(boolean crouch) { p.setItemInHand(InteractionHand.MAIN_HAND, p.getMainHandItem()); p.setShiftKeyDown(crouch); BlockState s = l.getBlockState(net); s.useWithoutItem(l, p, new BlockHitResult(net.getCenter(), Direction.WEST, net, false)); p.setShiftKeyDown(false); }
+    private static void click(boolean crouch) { p.setItemInHand(InteractionHand.MAIN_HAND, p.getMainHandItem()); p.setShiftKeyDown(crouch); BlockState s = l.getBlockState(mesh); s.useWithoutItem(l, p, new BlockHitResult(mesh.getCenter(), Direction.WEST, mesh, false)); p.setShiftKeyDown(false); }
 
     // ---------------------------------------------------------------- what is in them
 
