@@ -42,7 +42,7 @@ public final class ClientTest {
     private static void order(Minecraft mc, String[] a) {
         switch (a[0]) {
             // shot NAME [settle seconds]: waits until the chunks in sight are built, at most that long
-            case "shot", "wait" -> { SHOTS.add(a); if (SHOTS.size() == 1) { waited = 0; asked = System.nanoTime(); } }
+            case "shot", "wait", "drawn" -> { SHOTS.add(a); if (SHOTS.size() == 1) { waited = 0; asked = System.nanoTime(); } }
             case "cam" -> mc.options.setCameraType(CameraType.valueOf(a[1]));
             case "hud" -> mc.options.hideGui = a[1].equals("0");
             case "far" -> mc.options.renderDistance().set(Integer.parseInt(a[1]));
@@ -154,6 +154,11 @@ public final class ClientTest {
         Minecraft mc = Minecraft.getInstance(); if (film != null && mc.level != null) { if (filmed % every == 0) { String n = String.format(Locale.ROOT, "%s_%02d", film, filmed / every); Screenshot.grab(new File("."), n + ".png", mc.getMainRenderTarget(), x -> {}); say(n + ": " + HelmCamera.report()); } if (++filmed >= frames * every) { say("film " + film + " done"); film = null; } }
         String[] a = SHOTS.peek(); if (a == null || mc.level == null) return;
         double most = a.length > 2 ? Double.parseDouble(a[2]) : 0, age = (System.nanoTime() - asked) / 1e9; waited++; String st = mc.levelRenderer.getSectionStatistics(); boolean same = st != null && st.equals(stats); stats = st; built = mc.levelRenderer.hasRenderedAllSections() && (same || !SODIUM) ? built + 1 : 0; if (built == 0) since = System.nanoTime();
+        // drawn NAME SECONDS SHIP: waits until a ship is on the screen
+        if (a[0].equals("drawn")) {
+            var q = ClientState.FLEET.get(UUID.fromString(a[3])); boolean on = q != null && q.drawn(); if (!on && age < most) return; SHOTS.poll(); waited = 0; asked = System.nanoTime(); try { new File("screenshots", a[1] + ".ok").createNewFile(); } catch (java.io.IOException x) { say(x + ""); }
+            check("the client has drawn the ship", on, String.format(Locale.ROOT, "after %.1f s%s", age, q == null ? ", not in sight" : q.sub() == null ? ", no structure" : "")); return;
+        }
         if (waited < 3 || most > 0 && age < most && (age < 2 || built < 8 || SODIUM && System.nanoTime() - since < 6e9)) return;
         SHOTS.poll(); waited = 0; asked = System.nanoTime();
         // "wait" leaves an empty file instead of a picture

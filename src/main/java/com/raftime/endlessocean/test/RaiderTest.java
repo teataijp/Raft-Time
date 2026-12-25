@@ -90,6 +90,9 @@ public final class RaiderTest {
         // ---- fights
         fight("raft with one cannon", 5, 5, 0, 1, Type.FIGHTER, 1); fight("raft with one cannon", 5, 5, 0, 1, Type.CARRIER, 1); fight("raft with one cannon", 5, 5, 0, 1, Type.WARSHIP, 1);
         if (trips > 2) fight("sloop with two cannons", 15, 7, 3, 2, Type.FIGHTER, 5); fight("sloop with four cannons", 15, 7, 3, 4, Type.WARSHIP, 5); fight("sloop with four cannons", 15, 7, 3, 4, Type.CARRIER, 7); fight("ship with six cannons", 27, 11, 5, 6, Type.WARSHIP, 10); fight("ship with six cannons", 27, 11, 5, 6, Type.FIGHTER, 15); fight("ship with six cannons", 27, 11, 5, 6, Type.WARSHIP, 20);
+        // ---- one after another in the same place, large ones too, close to a player's ship: none may be thrown about
+        for (int i = 0; i < (trips > 2 ? 6 : 2); i++) { Type t = Type.values()[i % 3]; int lv = new int[]{16, 6, 20, 1, 11, 20}[i]; step(30, "berth", () -> { g = Raiders.spawn(l, a, t, lv, a.at.add(38, 0, 70)); }); for (int k = 0; k < 4; k++) step(30, "kept", () -> { if (g != null) Shipyard.afloat(l, g, a.at.add(35, 0, 65)); }); step(100, "gone", () -> { if (g != null) Raiders.dismiss(l, g); g = null; }); }
+        step(5, "flung", () -> check("no pirate ship was thrown out of the sea", Raiders.FLUNG == 0, Raiders.FLUNG + " times"));
         // ---- what they cost: three afloat and fighting, against the same sea without them
         step(30, "last", () -> { at = new Vec3(alice.getX(), 63, alice.getZ()); remove(a); a = null; }); step(5, "quiet ship", () -> a = ship(27, 11, 5, 0, false));
         step(200, "alone", () -> { Fleet.spentSoFar(); Crews.cost = 0; t0 = l.getGameTime(); });

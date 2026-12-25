@@ -17,13 +17,14 @@ public final class ClientState {
     /** One ship in sight, eased between packets. */
     public static final class Seen {
         public Net.Ship is; public float rudder, rudderOld, anchor, anchorOld, speed;
-        private int age; private boolean seen;
-        /** Whether its blocks are on the screen yet. Until then the sea is not cut open for it; after five seconds it is, whatever the renderer says. */
+        private ClientSubLevel seen;
+        /** Whether all of its blocks are on the screen yet, asked anew whenever the structure is sent again. Until then the sea is not cut open for it and nothing is said about it. */
         public boolean drawn() {
-            if (seen) return true; ClientSubLevel s = sub(); if (s == null) return false; var r = s.getRenderData(); BlockPos c = is.core();
-            return seen = age > 100 || r != null && r.isSectionCompiled(c.getX() >> 4, c.getY() >> 4, c.getZ() >> 4);
+            ClientSubLevel s = sub(); if (s == null) return false; if (s == seen) return true; var r = s.getRenderData(); var b = s.getPlot().getBoundingBox(); if (r == null || b == null) return false;
+            for (int x = b.minX() >> 4; x <= b.maxX() >> 4; x++) for (int y = b.minY() >> 4; y <= b.maxY() >> 4; y++) for (int z = b.minZ() >> 4; z <= b.maxZ() >> 4; z++) if (!r.isSectionCompiled(x, y, z)) return false;
+            seen = s; return true;
         }
-        void step() { age++; rudderOld = rudder; rudder += net.minecraft.util.Mth.clamp((is.rudder() - rudder) * 0.35f, -0.048f, 0.048f); anchorOld = anchor; anchor += (is.anchor() - anchor) * 0.35f; speed += (is.speed() - speed) * 0.2f; }
+        void step() { rudderOld = rudder; rudder += net.minecraft.util.Mth.clamp((is.rudder() - rudder) * 0.35f, -0.048f, 0.048f); anchorOld = anchor; anchor += (is.anchor() - anchor) * 0.35f; speed += (is.speed() - speed) * 0.2f; }
         public ClientSubLevel sub() { var l = Minecraft.getInstance().level; return l != null && Ships.byId(l, is.id()) instanceof ClientSubLevel c ? c : null; }
         public net.minecraft.core.Direction facing() { return net.minecraft.core.Direction.from3DDataValue(is.facing()); }
     }

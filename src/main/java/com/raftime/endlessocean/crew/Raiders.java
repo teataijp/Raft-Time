@@ -66,7 +66,7 @@ public final class Raiders {
     // ---------------------------------------------------------------- those afloat
 
     static final class Raider {
-        final UUID id; final Type type; final int level; UUID prey; double heading; int crew, side; boolean hostile, leaving, held, near; long born, beaten = -1, alone, bored, calmUntil, turned;
+        final UUID id; final Type type; final int level; UUID prey; double heading; int crew, side, thrown; Vec3 well; boolean hostile, leaving, held, near; long born, beaten = -1, alone, bored, calmUntil, turned;
         Raider(UUID id, Type type, int level, UUID prey, long born) { this.id = id; this.type = type; this.level = level; this.prey = prey; this.born = born; crew = hands(type, level); }
     }
     /** A ship that is still being built. */
@@ -100,6 +100,7 @@ public final class Raiders {
         for (Raider r : List.copyOf(AFLOAT.values())) {
             Vessel v = f.get(r.id); if (v == null) { if (elsewhere(l, r.id)) continue; end(l, r); continue; }
             if (!v.loaded(l)) { if (++r.alone > 600) { f.close(l, v); end(l, r); } continue; }
+            if (now % 5 == 0 && !v.sinking && flung(l, f, v, r)) continue;
             if (now % 5 == 0) sail(l, f, v, r); if (now % 20 == 0) watch(l, f, v, r);
         }
         if (now % 100 != 0) return;
@@ -167,6 +168,16 @@ public final class Raiders {
         double to = p == null ? l.random.nextDouble() * 6 : bearing(v.at, p.at); r.heading = to + (l.random.nextBoolean() ? 1 : -1) * (0.35 + l.random.nextDouble() * 0.35); turn(l, v, r.heading); stock(l, v, level); Crews.companyOf(v.id).holdFire = Long.MAX_VALUE; v.toughness = tough(level);
         return v;
     }
+    /** How often a pirate had to be put back on the water, for the tests. */
+    public static int FLUNG;
+    /** Two hulls pushed into each other can throw one of them out of the sea. She is set down again where she last lay well; one that will not stay goes. */
+    private static boolean flung(ServerLevel l, Fleet f, Vessel v, Raider r) {
+        ServerSubLevel s = v.sub(l); if (s == null) return false; var h = SubLevelContainer.getContainer(l).physicsSystem().getPhysicsHandle(s); var u = h.getLinearVelocity(new org.joml.Vector3d()); var w = h.getAngularVelocity(new org.joml.Vector3d()); var pos = s.logicalPose().position(); double sea = Ocean.of(l).surfaceNear(l, pos.x, pos.y, pos.z); if (sea < -1e6) sea = Ocean.seaLevel(l);
+        if (u.length() < 26 && pos.y < sea + 14) { if (u.length() < 12) r.well = new Vec3(pos.x, sea, pos.z); return false; }
+        FLUNG++; StringBuilder d = new StringBuilder(); for (Vessel o : f.all()) if (o != v && o.at.distanceTo(v.at) < 90) d.append(' ').append(o.kind).append(o.building ? " (building)" : "").append(" at ").append(o.at); com.raftime.endlessocean.isles.Isles.LOG.warn("[Pirates] {} {} thrown up at {} {} {}, velocity {}, turning {}, {} ticks old, last well at {}, near her:{}", r.type, r.level, pos.x, pos.y, pos.z, u, w, l.getGameTime() - r.born, r.well, d);
+        if (++r.thrown > 3) { scuttle(l, v); return true; } Vec3 to = r.well != null && r.well.distanceTo(new Vec3(pos.x, sea, pos.z)) > 40 ? r.well : new Vec3(pos.x, sea, pos.z);
+        var q = new org.joml.Quaterniond().rotationY(v.yaw - Math.atan2(v.facing.getStepX(), v.facing.getStepZ())); SubLevelContainer.getContainer(l).physicsSystem().getPipeline().teleport(s, new org.joml.Vector3d(pos), q); s.logicalPose().orientation().set(q); h.addLinearAndAngularVelocity(u.negate(), w.negate()); Shipyard.afloat(l, v, to); return true;
+    }
     /** Points a new ship along her course. */
     private static void turn(ServerLevel l, Vessel v, double yaw) {
         ServerSubLevel s = v.sub(l); if (s == null) return; double by = ShipPhysics.wrap(yaw - v.heading(s)); var pose = s.logicalPose(); var q = new org.joml.Quaterniond().rotateY(by).mul(pose.orientation()); var pos = new org.joml.Vector3d(pose.position());
@@ -200,7 +211,7 @@ public final class Raiders {
         if (r.hostile) {
             // enough of it when the other one is out of reach for a while, or has nobody left aboard
             r.bored = !fit || far > range(r.type) * 1.2 + 15 ? r.bored + 5 : 0; if (r.bored >= (fit ? 200 : 60)) calm(l, v, r, c, now + 1200);
-        } else if (!r.leaving && now >= r.calmUntil && now - r.born > 60) {
+        } else if (!r.leaving && now >= r.calmUntil && now - r.born > 100) {
             Vessel n = fit && far < range(r.type) ? t : null; if (n == null && now % 20 == 0) for (Vessel o : f.near(l, v.at, range(r.type))) if (o.kind == Vessel.Kind.CREWED && !o.sinking && Rules.attended(o) && !safe(l, o.at)) { n = o; break; }
             if (n != null) { provoke(l, v, r, n); t = n; far = v.at.distanceTo(t.at); }
         }

@@ -36,7 +36,7 @@ public final class Vessel {
     /** What the whole ship is fitted with; see Fittings. */
     net.minecraft.world.item.ItemStack fitting = net.minecraft.world.item.ItemStack.EMPTY;
     /** How much more every block of her bears than on any other ship. */
-    public float toughness = 1; EnemyYard.Plan plan; /** Still growing in the yard: nothing sails, floods or looks at her. */ boolean building; EnemyYard.Posts posts; BlockPos postsAt;
+    public float toughness = 1; EnemyYard.Plan plan; /** Still growing in the yard: nothing sails, floods or looks at her. */ public boolean building; EnemyYard.Posts posts; BlockPos postsAt;
     public double water, lost; public boolean sinking; public int sinkTicks;
     // ---- people
     public final Map<UUID, Vec3> lastLocal = new HashMap<>();
