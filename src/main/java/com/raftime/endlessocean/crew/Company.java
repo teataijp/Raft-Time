@@ -47,7 +47,9 @@ final class Company {
         // ---- then holes, as long as there is something to close them with
         long now = l.getGameTime(); int hands = free.size();
         if (v.kind == Vessel.Kind.CREWED && !v.holes.isEmpty() && now > scarce) {
-            if (Crew.count(l, v, Company::closes) == 0) scarce = now + 100; else { int n = 0; for (BlockPos h : Crew.holes(v)) { if (n >= Math.max(1, (hands + 1) / 2) || free.isEmpty()) break; BlockPos at = d.near(h, 6, taken); if (at != null && give(free, Sailor.Job.PATCH, h, at, taken)) n++; } }
+            if (Crew.count(l, v, Company::closes) == 0) scarce = now + 100; else { int n = 0; for (BlockPos h : Crew.holes(v)) { if (n >= Math.max(1, (hands + 1) / 2) || free.isEmpty()) break; BlockPos at = d.near(h, 6, taken);
+                // with water in the hold there may be no dry place close by, or none at all: then they work from where they are
+                if (at == null) at = d.near(h, 64, taken); if (at == null) at = BlockPos.containing(Ships.toLocal(v.sub(l).logicalPose(), free.get(0).mob.position()).add(0, 0.3, 0)); if (give(free, Sailor.Job.PATCH, h, at, taken)) n++; } }
         }
         // ---- the guns
         List<Vessel> prey = prey(l, v);

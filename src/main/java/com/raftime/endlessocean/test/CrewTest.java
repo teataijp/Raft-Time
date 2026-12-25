@@ -118,6 +118,9 @@ public final class CrewTest {
         during(400, () -> { Vec3 w = Crew.world(l, on(a, 0, -1, 0)); swimmer.setPos(w.x, w.y - 1.2, w.z); });
         step(1, "mended", () -> { note("a drowned swam under the keel meanwhile, jobs " + crew.stream().map(Crews::duty).toList()); swimmer.discard(); check("with planks in the chest the hole is closed and the worn block mended", a.holes.isEmpty() && a.worn(on(a, 1, 0, -2)) == 0, a.holes.size() + " holes, " + a.worn(on(a, 1, 0, -2)) + " worn; hole block " + l.getBlockState(on(a, -1, 0, -2)) + ", holes at " + Crew.holes(a).stream().map(p -> p.subtract(a.core).toShortString()).toList() + ", hands at " + crew.stream().map(m -> Ships.toLocal(a.sub(l).logicalPose(), m.position()).subtract(Vec3.atLowerCornerOf(a.core)) + " " + Crews.duty(m)).toList()); check("and the planks are used up for it", has(a, Items.OAK_PLANKS) < 12 && has(a, Items.OAK_PLANKS) >= 8, has(a, Items.OAK_PLANKS) + " of 12 left"); });
 
+        step(1, "flood", () -> { chest(a).setItem(0, new ItemStack(Items.OAK_PLANKS, 12)); l.destroyBlock(on(a, 1, 0, 1), false); a.water = a.hold() * 0.8; });
+        step(300, "bailed", () -> { check("a hole is closed with the hold full of water too", a.holes.isEmpty() && !a.sinking && a.water < a.hold() * 0.8, a.holes.size() + " holes, water " + f(a.water) + " of " + f(a.hold()) + ", planks " + has(a, Items.OAK_PLANKS)); a.water = 0; });
+
         // ---- footing
         step(1, "sail", () -> { sails(a, true); over = 0; ShipControl.operate(alice, on(a, 0, 1, 3)); });
         during(600, () -> { a.rudder = 0.8; for (Mob m : crew) if (!aboard(m, a)) over++; });

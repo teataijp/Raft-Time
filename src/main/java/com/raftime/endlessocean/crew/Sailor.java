@@ -138,8 +138,8 @@ final class Sailor {
     /** Called twice a second: whoever is no longer on deck is brought back, at once out of the sea and after a second otherwise. */
     void footing(ServerLevel l) {
         if (leaping() || !here()) return; Vessel v = Fleet.of(l).get(on); if (v == null || v.sinking || !v.loaded(l)) { if (on.equals(home)) return; on = home; v = Fleet.of(l).get(on); if (v == null || v.sinking || !v.loaded(l)) return; off = 9; }
-        boolean aboard = onDeck(l, v, mob); if (aboard && !mob.isInWater()) { off = 0; return; }
-        if (++off < (mob.isInWater() && !aboard ? 1 : 3)) return; off = 0; fetch(l, v);
+        boolean aboard = onDeck(l, v, mob); if (aboard) { off = 0; return; } // also up to the knees in a flooded hold
+        if (++off < (mob.isInWater() ? 1 : 3)) return; off = 0; fetch(l, v);
     }
     /** On the ship and not under its keel: what swims below a hull is close to it, but not aboard. */
     static boolean onDeck(ServerLevel l, Vessel v, Entity e) { ServerSubLevel s = v.sub(l); if (s == null || Ships.under(e) != s) return false; Vec3 p = Ships.toLocal(s.logicalPose(), e.position()); HullProfile h = Ships.profile(s); return h.covers(p.x, p.z) && p.y > h.bottomAt(p.x, p.z) + 0.4; }
