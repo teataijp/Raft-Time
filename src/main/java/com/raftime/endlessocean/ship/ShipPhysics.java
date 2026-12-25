@@ -76,6 +76,7 @@ public final class ShipPhysics {
         boolean here = true; for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, cx + hx * i, cz + hz * k);
         double free = 0, most = speed + 2; if (here) while (free < most && alive(l, cx + ux * (bow + free + 2), cz + uz * (bow + free + 2))) free += 2;
         v.wasReady = here; v.edge = here ? Math.min(1, free / most) : 0;
+        v.waiting = v.edge > 0 ? 0 : v.waiting + 1; if (v.waiting % 60 == 40) for (var p : v.crew) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.ship.waiting"), true);
     }
     private static boolean alive(ServerLevel l, double x, double z) { return l.isPositionEntityTicking(BlockPos.containing(x, 0, z)); }
 

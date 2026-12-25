@@ -1,6 +1,6 @@
 # Real clients without a graphics card: each entry of .github/client-run starts a server with a new world and one client that joins it,
 # plays the scenes of test/ClientDemo and saves pictures, logs and (with "wave") the sound. Change that file to start a run.
-# "mods" are fetched from the pack's list for this run only and never published. Output: branches out-client-NAME.
+# "echo" adds the optional Echo Warrior mod, "single" plays without a server of its own. "mods" are fetched from the pack's list for this run only and never published. Output: branches out-client-NAME (from other branches out-client-BRANCH-NAME).
 name: client
 on:
   workflow_dispatch:
@@ -56,5 +56,5 @@ jobs:
         run: |
           set +e; mkdir -p /tmp/out; cp run/client/screenshots/*.png server.log client.log /tmp/out/ 2>/dev/null; cp run/client/crash-reports/* /tmp/out/ 2>/dev/null
           [ -s /tmp/game.wav ] && timeout 200 ffmpeg -nostdin -loglevel error -y -ignore_length 1 -i /tmp/game.wav -c:a libvorbis -q:a 5 /tmp/out/game.ogg
-          cd /tmp/out; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-client-${{ matrix.run.name }}"
+          cd /tmp/out; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-client-${{ matrix.run.name }}"; [ "$GITHUB_REF_NAME" = atm10-client ] || B="out-client-$GITHUB_REF_NAME-${{ matrix.run.name }}"
           git init -q -b "$B"; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Client run of $GITHUB_SHA"; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} "$B"
