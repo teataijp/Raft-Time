@@ -4,7 +4,7 @@ An ocean of islands, ships you build block by block, and something enormous unde
 * New worlds become an ocean by themselves. You start on the beach of Crescent Bay. The pack's ores, caves, biomes and structures are on and under the islands.
 * A raft core on the water starts a ship. Everything you add counts by its weight. Four sizes of sails, a rudder, a wheel, an anchor to swing round on, and weapons.
 * Holes below the water line let the sea in. A ship that fills up sinks, and stays on the seabed as a wreck with everything in its chests.
-* Storms, rogue waves, ghost ships, an ocean of lava in the Nether, and the Leviathan guarding the temple of the End.
+* Storms, rogue waves, pirates, an ocean of lava in the Nether, and the Leviathan guarding the temple of the End.
 
 **To play:** [Installation](docs/INSTALL.md). Version 2 needs a new world, replaces Endless Ocean 1.x, and needs Ben's Sharks added to the pack.
 **More:** [Commands, ships and controls](docs/COMMANDS.md) · [Balancing](docs/BALANCE.md) · [What was tested](docs/TESTS.md)

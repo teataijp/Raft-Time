@@ -86,8 +86,8 @@ public final class ShipPlans {
         // ---------------------------------------------------------------- hull
 
         String side(int x, int y, int z) {
-            if (y < bilge) return planks(c.belly); if (y == bilge) return planks(c.trim);
-            if (t == Type.FIGHTER) return planks(y == D ? c.trim : c.side);
+            // the dark bottom reaches a little above the water, so that she is seen to lie in it: a pale strake right at the surface looks like a gap
+            if (y <= bilge || t == Type.FIGHTER && y == bilge + 1) return planks(c.belly); if (t == Type.FIGHTER) return planks(c.side);
             if (y == D) return planks(c.trim); return planks(y == D - 2 || t == Type.WARSHIP && y == D - 1 ? c.strake : c.side);
         }
         void hull() {
@@ -95,7 +95,7 @@ public final class ShipPlans {
                 boolean shell = !in(x - 1, y, z) || !in(x + 1, y, z) || !in(x, y, z - 1) || !in(x, y, z + 1) || y == 0 || !in(x, y - 1, z); if (!shell) continue;
                 String s = side(x, y, z);
                 // under a bulge the timber is cut back, so that the hull rounds instead of climbing in blocks
-                if (y > 0 && y < D && !in(x, y - 1, z)) { String w = y < bilge ? c.belly : y == bilge ? c.trim : null; if (w != null && x != 0 && in(x - Integer.signum(x), y - 1, z) && !in(x + Integer.signum(x), y, z)) s = stairs(w, in(x), true); }
+                if (y > 0 && y < D && !in(x, y - 1, z)) { String w = y <= bilge ? c.belly : null; if (w != null && x != 0 && in(x - Integer.signum(x), y - 1, z) && !in(x + Integer.signum(x), y, z)) s = stairs(w, in(x), true); }
                 put(x, y, z, s);
             } }
             // stem and sternpost
@@ -237,8 +237,10 @@ public final class ShipPlans {
         }
         /** Copper along the water line, and iron at the gun ports of the highest. */
         void plate() {
-            String belt = band > 2 ? "waxed_exposed_cut_copper" : "waxed_oxidized_cut_copper"; int to = t == Type.FIGHTER ? bilge : bilge + 1;
-            for (P q : List.copyOf(b.keySet())) if (q.y >= bilge && q.y <= to && b.get(q).endsWith("_planks") && !in(q.x + Integer.signum(q.x), q.y, q.z) && Math.abs(q.x) == half(q.y, q.z)) put(q, belt);
+            String belt = band > 2 ? "waxed_exposed_cut_copper" : "waxed_oxidized_cut_copper"; int from = t == Type.FIGHTER ? bilge + 1 : bilge - 1, to = t == Type.FIGHTER ? bilge + 1 : bilge;
+            for (P q : List.copyOf(b.keySet())) if (q.y >= from && q.y <= to && !in(q.x + Integer.signum(q.x), q.y, q.z) && Math.abs(q.x) == half(q.y, q.z)) {
+                String s = b.get(q); if (s.endsWith("_planks")) put(q, belt); else if (s.contains("_stairs[")) put(q, belt + s.substring(s.indexOf("_stairs[")));
+            }
             if (band > 2) for (Gun g : p.guns) if (g.side != Side.BOW) { int x = g.gun.x + Integer.signum(g.gun.x); P q = new P(x, g.gun.y - 1, g.gun.z); if (!b.containsKey(q)) put(q, "iron_trapdoor[facing=" + out(x) + ",half=bottom,open=true]"); }
         }
 

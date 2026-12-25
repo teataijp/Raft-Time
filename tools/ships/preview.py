@@ -16,7 +16,7 @@ W_=mat((40,100,170),2)
 def shape(s):
     """sub-voxels of one block as an NxNxN array [x,y,z] of materials"""
     a=np.zeros((N,N,N),int); n=s.split('[')[0].replace('endlessocean:',''); pr=dict(q.split('=') for q in re.findall(r'(\w+=\w+)',s)); f=pr.get('facing')
-    wood=next((w for w in sorted(WOOD,key=len,reverse=True) if n.replace('stripped_','').startswith(w)),None); c=WOOD.get(wood,(128,128,128))
+    wood=next((w for w in sorted(WOOD,key=len,reverse=True) if n.replace('stripped_','').startswith(w)),None); c=WOOD.get(wood,(161,125,103) if 'exposed_cut' in n else (82,162,132) if 'cut_copper' in n else (128,128,128))
     if n.startswith('stripped'): c=tuple(min(255,int(v*1.18)) for v in c)
     def full(col,lines=True):
         for y in range(N): a[:,y,:]=mat(tuple(int(v*(.80 if lines and y==0 else 1)) for v in col))
