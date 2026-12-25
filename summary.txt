@@ -1,0 +1,103 @@
+18-sail-new-1.log exit 0 after 556 s, up after 173 s, at most 6322 MB of memory
+19-sail-old-1.log exit 0 after 576 s, up after 175 s, at most 6424 MB of memory
+
+mods set aside as client only: none
+
+===== 18-sail-new-1.log
+[XTEST] note alone, view 16: 1440 blocks in 120 s, 710 new chunks (5.9 a second), ready ahead 2.2 chunks on average, 0 at worst, 24.2 ms a tick, 19.2 ticks a second
+[XTEST] note   thread Endless Ocean gazetteer: 83 samples, 100.0% in our code
+[XTEST] note   thread Endless Ocean islands: 230 samples, 100.0% in our code
+[XTEST] note   thread Server thread: 927 samples, 6.6% in our code
+[XTEST] note   thread Worker-Main: 3391 samples, 11.9% in our code
+[XTEST] note   server, 40 samples: Entity.setPos > Entity.setPosRaw > Level.getChunk > LevelReader.getChunk > Level.getChunk > ServerChunkCache.getChunk > ServerChunkCache$MainThreadExecutor.managedBlock > BlockableEventLoop.managedBlock > ServerChunkCache$MainThreadExecutor.pollTask > 
+[XTEST] note   server, 1 samples: Entity.setPos > Entity.setPosRaw > Level.getChunk > LevelReader.getChunk > Level.getChunk > ServerChunkCache.getChunk > ServerChunkCache.getChunkFutureMainThread > ServerChunkCache.runDistanceManagerUpdates > DistanceManager.runAllUpdates > 
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > ChunkMap$TrackedEntity.updatePlayer > Collections$SetFromMap.remove > 
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > ChunkMap$TrackedEntity.updatePlayer > ChunkMap$TrackedEntity.getEffectiveRange > Spliterators$1Adapter.hasNext > 
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > ChunkMap$TrackedEntity.updatePlayer > ChunkMap$TrackedEntity.redirect$edi000$sable$trackSubLevelEntities > ActiveSableCompanion.getContaining > 
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > ChunkMap$TrackedEntity.updatePlayer > Collections$SetFromMap.remove > IdentityHashMap.remove > 
+[XTEST] note   stages of making, % of those threads: other 52.2, other (ours) 16.6, generateFeatures 15.1, generateSurface 6.4, runUpdate 2.3, generateStructureStarts 2.0, generateCarvers 2.0, generateFeatures (ours) 1.3, generateStructureStarts (ours) 1.0, generateCarvers (ours) 0.3, lambda$lightChunk$23 0.2, generateStructureReferences 0.2, initializeLight 0.1, lambda$initializeLight$19 0.1, lambda$updateChunkStatus$3 0.0
+[XTEST] note   our code by entry: making: IsleRouter$Fn.climate 3.8, making: Baked.depth 2.7, making: Baked.of 1.4, server: SailTest.post 1.2, making: LargeKit.build 1.2, making: Baked.code 1.0, making: Flow.wake 0.7, making: Atlas$Tile.col 0.6, making: Flow.run 0.6, making: IsleRouter$Fn.compute 0.6, making: LargeKit.gau 0.5, making: Volume.floor 0.4, making: Grid.fbm 0.4, making: Atlas.isle 0.3, making: Atlas$Tile.height 0.3, making: Grid.hf 0.3, server: CommonHooks.wrapMethod$emp000$endlessocean$eo$keepLegends 0.3, making: WorldGenRegion.handler$emm000$endlessocean$eo$keep 0.3, making: Flow.at 0.2, making: SeaStacks.lambda$body$10 0.2, making: IsleRouter$Fn.fillArray 0.2, making: Flow.touch 0.2, making: Volume.loose 0.2, making: Baked.boxed 0.2
+[XTEST] note   busiest methods: Aquifer$NoiseBasedAquifer.getAquiferStatus 8.0, PerlinNoise.getValue 7.3, ImprovedNoise.p 6.6, Aquifer$NoiseBasedAquifer.computeSubstance 4.0, ArrayList.forEach 3.9, ImmutableCollections$SetN.probe 3.6, Baked.depth 2.7, BitRandomSource.nextInt 2.7, FluidState.isEmpty 2.5, PalettedContainer.get 2.3, GenerationChunkHolder.getChunkIfPresentUnchecked 2.2, Climate$RTree$SubTree.search 2.1, NoiseChunk.lambda$new$0 1.8, Objects.hashCode 1.7, Baked.of 1.4, SurfaceRules$SequenceRule.tryApply 1.4, NoiseChunk$NoiseInterpolator.compute 1.3, SimpleBitStorage.get 1.2, LargeKit.build 1.2, Baked.code 1.0, InjectorBiomeSource.getNoiseBiome 0.9, PalettedContainer$Data.copyFrom 0.9, Holder$Reference.equals 0.8, DensityFunctions$PureTransformer.compute 0.8
+[XTEST] note   by package: net.minecraft.world 65.8, com.raftime.endlessocean 15.3, net.minecraft.core 6.1, net.minecraft.server 3.2, net.minecraft.util 3.0, dev.worldgen.lithostitched 2.8, net.minecraft.nbt 0.6, com.finndog.moogs_structures 0.5, com.mojang.datafixers 0.4, com.google.common 0.4, org.embeddedt.modernfix 0.3, net.mehvahdjukaar.supplementaries 0.2, net.minecraft.tags 0.2, com.yungnickyoung.minecraft 0.2, de.keksuccino.fancymenu 0.1, com.github.L_Ender 0.1
+[XTEST] note with a ship, view 16: 1440 blocks in 120 s, 1305 new chunks (10.9 a second), ready ahead 4.2 chunks on average, 1 at worst, 16.0 ms a tick, 20.3 ticks a second
+[XTEST] note   thread Endless Ocean islands: 216 samples, 100.0% in our code
+[XTEST] note   thread Server thread: 966 samples, 1.0% in our code
+[XTEST] note   thread Worker-Main: 3941 samples, 12.1% in our code
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > ChunkMap$TrackedEntity.updatePlayer > Collections$SetFromMap.remove > IdentityHashMap.remove > 
+[XTEST] note   stages of making, % of those threads: other 54.9, generateFeatures 15.5, other (ours) 13.7, generateSurface 6.8, generateStructureStarts 2.6, runUpdate 1.9, generateFeatures (ours) 1.7, generateCarvers 1.3, generateStructureStarts (ours) 1.0, lambda$lightChunk$23 0.2, generateCarvers (ours) 0.2, generateStructureReferences 0.1, generateSpawn 0.0, initializeLight 0.0, lambda$initializeLight$19 0.0
+[XTEST] note   our code by entry: making: IsleRouter$Fn.climate 4.3, making: Baked.depth 2.7, making: Route.from 1.1, making: Baked.code 1.0, making: Baked.of 0.8, making: Flow.at 0.7, making: Baked.boxed 0.6, making: Flow.run 0.6, making: IsleRouter$Fn.compute 0.6, making: Atlas$Tile.col 0.5, making: Atlas$Tile.height 0.3, making: Grid.extreme 0.3, making: Atlas.isle 0.2, making: Grid.fbm 0.2, making: IsleRouter$Fn.mapAll 0.2, making: Route.look 0.2, making: Volume.floor 0.2, making: Atlas.solid 0.2, making: Flow.wake 0.1, making: Check.walk 0.1, making: Noise.fbm 0.1, making: Baked.kept 0.1, making: IsleRouter$Fn.fillArray 0.1, making: NoiseBasedChunkGenerator.mde920d9$endlessocean$lambda$eo$guard$0$2 0.1
+[XTEST] note   busiest methods: PerlinNoise.getValue 9.1, Aquifer$NoiseBasedAquifer.getAquiferStatus 9.1, ImprovedNoise.p 8.1, Aquifer$NoiseBasedAquifer.computeSubstance 4.7, ImmutableCollections$SetN.probe 4.4, ArrayList.forEach 3.9, BitRandomSource.nextInt 3.0, Baked.depth 2.7, PalettedContainer.get 2.6, GenerationChunkHolder.getChunkIfPresentUnchecked 2.0, NoiseChunk.lambda$new$0 1.9, Beardifier.getBeardContribution 1.8, Objects.hashCode 1.7, FluidState.isEmpty 1.7, NoiseChunk$NoiseInterpolator.compute 1.6, SurfaceRules$SequenceRule.tryApply 1.5, Climate$RTree$SubTree.search 1.5, SimpleBitStorage.get 1.3, ObjectArrayList$1.next 1.2, Holder$Reference.equals 1.2, PalettedContainer$Data.copyFrom 1.1, EnhancedBeardifierHelper.computeDensity 1.1, Baked.code 1.0, Route.from 1.0
+[XTEST] note   by package: net.minecraft.world 69.2, com.raftime.endlessocean 12.3, net.minecraft.core 6.7, dev.worldgen.lithostitched 2.8, net.minecraft.server 2.6, net.minecraft.util 2.0, org.embeddedt.modernfix 0.7, net.minecraft.nbt 0.7, com.yungnickyoung.minecraft 0.6, com.finndog.moogs_structures 0.6, com.google.common 0.5, com.mojang.datafixers 0.4, com.mojang.serialization 0.1, net.mehvahdjukaar.supplementaries 0.1, net.minecraft.Util 0.1, net.neoforged.neoforge 0.1
+[XTEST] DONE 1 checks, 0 failed
+islands drawn: 17, 3575 ms each, slowest (7989, 'SHATTERED_CROWN', 2310), 1325 KB each
+   CRESCENT_BAY 1 drawn, 3038 ms
+   DIVERS_WELL 2 drawn, 2968 ms
+   END_TEMPLE 1 drawn, 5658 ms
+   SEA_STACKS 2 drawn, 1811 ms
+   SHATTERED_CROWN 3 drawn, 5440 ms
+   SOUL_TERRACES 1 drawn, 4641 ms
+   SPLIT_CANYON 3 drawn, 3642 ms
+   THE_SPINE 1 drawn, 5235 ms
+   TIDELANDS 2 drawn, 725 ms
+   VOLCANO 1 drawn, 3951 ms
+lines of trouble that name us: 2
+   [10:59:32] [Endless Ocean islands/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1604 -697: 319 blocks of built dry air touch still water and will flood
+   [11:03:06] [Endless Ocean islands/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1685 2070: 466 blocks of built dry air touch still water and will flood
+
+===== 19-sail-old-1.log
+[XTEST] note alone, view 16: 1440 blocks in 120 s, 557 new chunks (4.6 a second), ready ahead 1.6 chunks on average, 0 at worst, 23.9 ms a tick, 14.3 ticks a second
+[XTEST] note   thread Endless Ocean gazetteer: 1504 samples, 98.1% in our code
+[XTEST] note   thread Server thread: 659 samples, 31.1% in our code
+[XTEST] note   thread Worker-Main: 3005 samples, 12.9% in our code
+[XTEST] note   server, 198 samples: Entity.setPos > Entity.setPosRaw > Level.getChunk > LevelReader.getChunk > Level.getChunk > ServerChunkCache.getChunk > ServerChunkCache$MainThreadExecutor.managedBlock > BlockableEventLoop.managedBlock > ServerChunkCache$MainThreadExecutor.pollTask > 
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > ChunkMap.updateChunkTracking > ChunkMap.applyChunkTrackingView > ChunkTrackingView.difference > 0x00007ff571302198.accept > ChunkMap.lambda$applyChunkTrackingView$40 > ChunkMap.dropChunk > EventHooks.fireChunkUnWatch > 
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > ChunkMap.updateChunkTracking > ChunkMap.applyChunkTrackingView > ChunkTrackingView.difference > 0x00007ff571302198.accept > ChunkMap.lambda$applyChunkTrackingView$40 > ChunkMap.dropChunk > PlayerChunkSender.dropChunk > 
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > ChunkMap$TrackedEntity.updatePlayer > ChunkMap$TrackedEntity.localvar$zol000$securitycraft$modifyFlag > BlockEntityTracker.getBlockEntitiesAround > BlockEntityTracker.iterate > ConcurrentHashMap$KeySetView.iterator > ConcurrentHashMap$KeyIterator.<init> > 
+[XTEST] note   stages of making, % of those threads: other (ours) 39.3, other 37.1, generateFeatures 11.2, generateSurface 5.1, runUpdate 2.0, generateCarvers 1.7, generateStructureStarts 1.4, generateFeatures (ours) 0.9, generateStructureStarts (ours) 0.8, lambda$lightChunk$23 0.2, generateStructureReferences 0.2, generateCarvers (ours) 0.2, lambda$updateChunkStatus$3 0.1, initializeLight 0.0
+[XTEST] note   our code by entry: server: SailTest.post 4.4, making: Baked.of 3.6, making: Flow.at 3.4, making: ChunkGenerator.handler$emk000$endlessocean$eo$settleIslands 2.8, making: IsleRouter$Fn.climate 2.7, making: Baked.depth 2.5, making: Volume.floor 1.7, making: Flow.run 1.7, making: Grid.fbm 1.5, making: Baked.code 1.3, making: Flow.wake 1.1, making: Volume.loose 1.0, making: LargeKit.build 1.0, making: Flow.pour 0.9, making: Grid.extreme 0.8, making: Grid.hash 0.7, making: Flow.touch 0.7, making: IsleRouter$Fn.compute 0.7, making: Atlas$Tile.height 0.5, making: Baked.hard 0.5, making: Check.walk 0.5, making: Volume$N3.at 0.4, making: Terrain.drain 0.4, making: Volume.field 0.3
+[XTEST] note   busiest methods: Aquifer$NoiseBasedAquifer.computeSubstance 10.0, PerlinNoise.getValue 5.8, ImprovedNoise.p 3.8, PalettedContainer.get 3.7, Baked.of 3.6, Flow.at 3.4, ArrayList.forEach 2.7, Baked.depth 2.5, Climate$RTree$SubTree.search 1.9, Volume.floor 1.7, Flow.run 1.7, GenerationChunkHolder.getChunkIfPresentUnchecked 1.6, Grid.fbm 1.5, NoiseChunk.lambda$new$0 1.5, Baked.code 1.3, 0x00007ff568251000.guard 1.2, Flow.wake 1.1, Volume.loose 1.0, Objects.hashCode 0.9, FluidState.isEmpty 0.9, NoiseChunk$NoiseInterpolator.compute 0.9, Flow.pour 0.9, SimpleBitStorage.get 0.9, SurfaceRules$SequenceRule.tryApply 0.9
+[XTEST] note   by package: net.minecraft.world 49.0, com.raftime.endlessocean 35.0, net.minecraft.server 3.0, net.minecraft.core 2.4, net.minecraft.util 2.3, dev.worldgen.lithostitched 2.3, net.minecraft.nbt 1.5, net.minecraft.tags 1.2, com.mojang.datafixers 0.8, com.finndog.moogs_structures 0.6, org.embeddedt.modernfix 0.3, com.google.common 0.3, com.yungnickyoung.minecraft 0.2, net.mehvahdjukaar.supplementaries 0.1, net.minecraft.Util 0.1, de.keksuccino.fancymenu 0.1
+[XTEST] note with a ship, view 16: 1441 blocks in 120 s, 1017 new chunks (8.5 a second), ready ahead 2.6 chunks on average, 0 at worst, 17.7 ms a tick, 20.1 ticks a second
+[XTEST] note   thread Endless Ocean gazetteer: 1633 samples, 98.2% in our code
+[XTEST] note   thread Server thread: 761 samples, 1.3% in our code
+[XTEST] note   thread Worker-Main: 3622 samples, 13.1% in our code
+[XTEST] note   server, 3 samples: Entity.setPos > Entity.setPosRaw > Level.getChunk > LevelReader.getChunk > Level.getChunk > ServerChunkCache.getChunk > ServerChunkCache$MainThreadExecutor.managedBlock > BlockableEventLoop.managedBlock > ServerChunkCache$MainThreadExecutor.pollTask > 
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > ChunkMap$TrackedEntity.updatePlayer > Collections$SetFromMap.remove > IdentityHashMap.remove > IdentityHashMap.closeDeletion > 
+[XTEST] note   stages of making, % of those threads: other 40.1, other (ours) 37.2, generateFeatures 10.7, generateSurface 5.3, runUpdate 1.4, generateCarvers 1.4, generateStructureStarts 1.4, generateFeatures (ours) 1.1, generateStructureStarts (ours) 1.0, generateStructureReferences 0.1, lambda$initializeLight$19 0.1, lambda$lightChunk$23 0.1, generateCarvers (ours) 0.1, lambda$updateChunkStatus$3 0.0, generateNoise 0.0, generateBiomes 0.0
+[XTEST] note   our code by entry: making: Flow.at 3.4, making: IsleRouter$Fn.climate 3.3, making: ChunkGenerator.handler$emk000$endlessocean$eo$settleIslands 3.1, making: Baked.of 2.9, making: Volume.field 2.7, making: Baked.depth 2.5, making: Grid.fbm 2.0, making: Volume.floor 1.9, making: Flow.run 1.2, making: Baked.code 1.2, making: Grid.extreme 1.2, making: Volume.loose 1.2, making: Flow.pour 1.0, making: Baked.boxed 0.8, making: Check.walk 0.8, making: Flow.touch 0.7, making: Flow.wake 0.7, making: Grid.seg 0.6, making: Atlas$Tile.height 0.5, making: IsleRouter$Fn.compute 0.5, making: Baked.hard 0.5, making: ShatteredCrown.build 0.5, making: LargeKit.gau 0.4, making: HangingIsles.lambda$stack$0 0.3
+[XTEST] note   busiest methods: Aquifer$NoiseBasedAquifer.computeSubstance 11.4, PerlinNoise.getValue 7.3, ImprovedNoise.p 5.3, PalettedContainer.get 3.7, Flow.at 3.4, Beardifier.compute$mixinextras$wrapped$35 3.3, ArrayList.forEach 3.0, Baked.of 2.9, Volume.field 2.7, Baked.depth 2.5, Grid.fbm 2.0, Volume.floor 1.9, NoiseChunk.lambda$new$0 1.4, Climate$RTree$SubTree.search 1.4, 0x00007ff568251000.guard 1.3, Flow.run 1.2, Baked.code 1.2, GenerationChunkHolder.getChunkIfPresentUnchecked 1.2, Grid.extreme 1.2, Volume.loose 1.2, NoiseChunk$NoiseInterpolator.compute 1.1, Flow.pour 1.0, Objects.hashCode 1.0, SurfaceRules$SequenceRule.tryApply 1.0
+[XTEST] note   by package: net.minecraft.world 52.0, com.raftime.endlessocean 32.9, net.minecraft.server 2.6, dev.worldgen.lithostitched 2.3, net.minecraft.core 2.3, net.minecraft.util 1.6, net.minecraft.nbt 1.5, net.minecraft.tags 1.3, com.mojang.datafixers 0.8, com.finndog.moogs_structures 0.5, com.yungnickyoung.minecraft 0.4, com.google.common 0.4, org.embeddedt.modernfix 0.3, com.mojang.serialization 0.3, org.apache.commons 0.1, net.minecraft.Util 0.1
+[XTEST] DONE 1 checks, 0 failed
+islands drawn: 54, 3317 ms each, slowest (18166, 'INLAND_SEA', 5936), 1489 KB each
+   CAUSEWAY 1 drawn, 1442 ms
+   CORAL_ATOLL 1 drawn, 1625 ms
+   CRESCENT_BAY 1 drawn, 3496 ms
+   DIVERS_WELL 2 drawn, 1676 ms
+   DRAGON_MOUNTAINS 2 drawn, 12991 ms
+   DROWNED_FOUNDRY 1 drawn, 1821 ms
+   END_TEMPLE 1 drawn, 5446 ms
+   GLACIER_SHARDS 4 drawn, 1166 ms
+   HANGING_ISLES 3 drawn, 5730 ms
+   HEART_OF_THE_TIDE 1 drawn, 1877 ms
+   INLAND_SEA 1 drawn, 18166 ms
+   MANGROVE_MAZE 1 drawn, 1140 ms
+   SEA_STACKS 4 drawn, 1794 ms
+   SHATTERED_CROWN 5 drawn, 3631 ms
+   SOUL_TERRACES 1 drawn, 4936 ms
+   SPLIT_CANYON 3 drawn, 4637 ms
+   STEPPING_STONES 2 drawn, 1815 ms
+   STORMSPIRE 1 drawn, 3138 ms
+   SUNDERED_GEODE 3 drawn, 2254 ms
+   TERRACES 1 drawn, 2175 ms
+   THE_MAW 3 drawn, 1653 ms
+   THE_SPINE 3 drawn, 4884 ms
+   TIDELANDS 5 drawn, 778 ms
+   VOLCANO 4 drawn, 2378 ms
+lines of trouble that name us: 3
+   [11:08:49] [Endless Ocean islands/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1604 -697: 319 blocks of built dry air touch still water and will flood
+   [11:10:21] [Endless Ocean gazetteer/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1685 2070: 466 blocks of built dry air touch still water and will flood
+   [11:14:41] [Endless Ocean gazetteer/WARN] [co.ra.en.is.Isles/]: [Isles] HEART_OF_THE_TIDE at 5431 3245: 65 blocks of built dry air touch still water and will flood
+
+===== gaps (whole list in gaps.txt)
+
+
