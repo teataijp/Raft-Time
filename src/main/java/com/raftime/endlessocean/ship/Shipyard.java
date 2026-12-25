@@ -102,7 +102,8 @@ public final class Shipyard {
     /** Takes a whole ship out of the world without a sound and without dropping anything. */
     public static void dissolve(ServerLevel l, Vessel v) {
         ServerSubLevel s = v.sub(l); if (s == null) return; List<BlockPos> all = blocks(l, s); Fleet.of(l).close(l, v);
-        for (BlockPos p : all) { net.minecraft.world.Clearable.tryClear(l.getBlockEntity(p)); l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16 | 32); }
+        // a chest nobody has opened would otherwise roll its treasure while it is taken away, and drop it
+        for (BlockPos p : all) { var be = l.getBlockEntity(p); if (be instanceof net.minecraft.world.RandomizableContainer c) c.setLootTable(null); net.minecraft.world.Clearable.tryClear(be); l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16 | 32); }
         discard(l, s);
     }
 
