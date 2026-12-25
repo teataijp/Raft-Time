@@ -114,8 +114,16 @@ public final class CrewPoses {
 
     public static float reelCycle(LivingEntity p, float pt) { return p.isUsingItem() && HookEntity.castBy(p) != null ? (p.getTicksUsingItem() + pt) * 0.42f : 0; }
 
-    /** Where the rope leaves the thrower's fist, seen from outside, from the feet in body space: right, up, ahead. */
-    private static Vec3 ropeHand(LivingEntity p, int side, float pt) { float c = reelCycle(p, pt); return new Vec3(side * 0.2, 1.22 + 0.05 * Mth.sin(c), 0.56 + 0.12 * Mth.cos(c)); }
+    /** The way from the shoulders to a hook that holds, in body space: right, up, ahead. Null when nothing is held or they stand on their feet. */
+    private static Vec3 pull(LivingEntity p, float pt) {
+        HookEntity h = HookEntity.castBy(p); if (h == null || !h.held() || p.onGround()) return null; float y = Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot) * Mth.DEG_TO_RAD, c = Mth.cos(y), s = Mth.sin(y);
+        Vec3 d = h.getPosition(pt).subtract(p.getPosition(pt).add(0, SHOULDER_Y, 0)); return d.lengthSqr() < 0.25 ? null : new Vec3(-c * d.x - s * d.z, d.y, -s * d.x + c * d.z).normalize();
+    }
+
+    /** Where the rope leaves the thrower's fist, seen from outside, from the feet in body space: right, up, ahead. On a rope that holds, the arm points along it. */
+    private static Vec3 ropeHand(LivingEntity p, int side, float pt) {
+        Vec3 w = pull(p, pt); if (w != null) return new Vec3(side * SHOULDER_X * 0.7, SHOULDER_Y, 0).add(w.scale(REACH + 0.05 * Mth.sin(reelCycle(p, pt))));
+        float c = reelCycle(p, pt); return new Vec3(side * 0.2, 1.22 + 0.05 * Mth.sin(c), 0.56 + 0.12 * Mth.cos(c)); }
 
     public static Vec3 ropeHandWorld(Player p, float pt) {
         int side = p.getMainArm() == HumanoidArm.RIGHT ? 1 : -1; if (!(p.getMainHandItem().getItem() instanceof com.raftime.endlessocean.item.HookItem)) side = -side;
@@ -156,6 +164,12 @@ public final class CrewPoses {
         if (HookEntity.castBy(p) != null) {
             boolean main = p.getMainHandItem().getItem() instanceof com.raftime.endlessocean.item.HookItem; int s = right == main ? 1 : -1;
             aim(s > 0 ? m.rightArm : m.leftArm, s, ropeHand(p, s, pt));
+            Vec3 w = pull(p, pt);
+            if (w != null) { // both hands on the rope, legs trailing instead of running on the air
+                aim(s > 0 ? m.leftArm : m.rightArm, -s, new Vec3(0, SHOULDER_Y, 0).add(w.scale(REACH * (0.72 + 0.12 * Mth.sin(reelCycle(p, pt) + Mth.PI)))));
+                Vec3 v = p.getPosition(1).subtract(p.getPosition(0)); float y = p.yBodyRot * Mth.DEG_TO_RAD, go = (float) Mth.clamp((-Mth.sin(y) * v.x + Mth.cos(y) * v.z) * 0.7, -0.6, 0.6);
+                m.rightLeg.xRot = go + 0.18f; m.leftLeg.xRot = go - 0.12f; m.rightLeg.yRot = m.leftLeg.yRot = 0; return;
+            }
             if (p.isUsingItem()) { float c = reelCycle(p, pt) + Mth.PI; aim(s > 0 ? m.leftArm : m.rightArm, -s, new Vec3(s * 0.08, 1.14 + 0.05 * Mth.sin(c), 0.5 + 0.14 * Mth.cos(c))); }
         }
     }

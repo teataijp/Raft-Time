@@ -75,10 +75,14 @@ public final class EntityRenderers2 {
         @Override public boolean shouldRender(HookEntity e, net.minecraft.client.renderer.culling.Frustum f, double x, double y, double z) { return true; }
         @Override public void render(HookEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource b, int light) {
             Entity o = e.owner(); if (o == null) return;
-            Vec3 at = e.getPosition(pt), h = hand(o, pt).subtract(at);
+            Vec3 at = e.getPosition(pt), hold = e.held() ? e.hold() : null; ps.pushPose();
+            // in a block of a ship it sits still on the ship as this frame draws it
+            if (hold != null && e.ship() instanceof dev.ryanhcode.sable.sublevel.ClientSubLevel s) hold = Ships.toWorld(s.renderPose(pt), hold);
+            if (hold != null && hold.distanceToSqr(at) < 400) { ps.translate(hold.x - at.x, hold.y - at.y, hold.z - at.z); at = hold; }
+            Vec3 h = hand(o, pt).subtract(at);
             light = brighter(e, o.getEyePosition(pt), light);
             ps.pushPose(); ps.mulPose(Axis.YP.rotation((float) Math.atan2(-h.x, -h.z))); ps.translate(-0.5, -0.4, -0.5); Parts.draw(e.tier() == 0 ? "hook_head" : e.tier() == 1 ? "hook_head_iron" : "hook_head_diamond", ps, b, light, OverlayTexture.NO_OVERLAY); ps.popPose();
-            Parts.rope(ps, b, new Vec3(0, 0.1, 0), h, e.target() != null ? 0.12 : Math.min(1.2, h.length() * 0.05), 0.075f, light, getTextureLocation(e));
+            Parts.rope(ps, b, new Vec3(0, 0.1, 0), h, hold != null ? e.sag(h.length()) : e.target() != null ? 0.12 : Math.min(1.2, h.length() * 0.05), 0.075f, light, getTextureLocation(e)); ps.popPose();
         }
     }
 

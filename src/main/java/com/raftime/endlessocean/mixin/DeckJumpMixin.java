@@ -30,6 +30,7 @@ public abstract class DeckJumpMixin extends Entity {
         LivingEntity self = (LivingEntity) (Object) this;
         if (onGround()) { SubLevel s = Sable.HELPER.getTrackingSubLevel(this); eo$deck = s == null ? null : s.getUniqueId(); eo$air = 0; return; }
         if (eo$deck == null) return;
+        if (com.raftime.endlessocean.grapple.Grapple.of(self) instanceof com.raftime.endlessocean.grapple.Rider r && r.carries()) { eo$deck = null; return; }
         if (++eo$air > 60 || isInWater() || isPassenger() || self.isFallFlying() || self.onClimbable() || self instanceof Player p && p.getAbilities().flying) { eo$deck = null; return; }
         SubLevel s = Ships.byId(level(), eo$deck);
         if (s == null || s.isRemoved()) { eo$deck = null; return; }

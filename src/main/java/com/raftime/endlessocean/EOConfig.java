@@ -19,6 +19,8 @@ public final class EOConfig {
     public static final ModConfigSpec.IntValue RESCUE_SECONDS; public static final ModConfigSpec.DoubleValue RESCUE_DISTANCE;
     // gathering
     public static final ModConfigSpec.IntValue FLOATING_MIN, FLOATING_MAX;
+    // hooks
+    public static final ModConfigSpec.BooleanValue HOOK_GRAPPLE, HOOK_HINT; public static final ModConfigSpec.DoubleValue HOOK_REACH, HOOK_REEL, HOOK_SWING;
     // weapons
     public static final ModConfigSpec.DoubleValue CANNON_DMG, HARPOON_DMG, BALLISTA_DMG;
     public static final ModConfigSpec.IntValue CANNON_RELOAD, HARPOON_RELOAD, BALLISTA_RELOAD;
@@ -70,6 +72,11 @@ public final class EOConfig {
         RESCUE_SECONDS = b.defineInRange("strandedSeconds", 60, 1, 3600); RESCUE_DISTANCE = b.defineInRange("strandedDistance", 50.0, 1, 1000);
         b.pop().push("gathering");
         FLOATING_MIN = b.comment("Drifting items kept around the ship").defineInRange("floatingItemsMin", 5, 0, 200); FLOATING_MAX = b.defineInRange("floatingItemsMax", 7, 0, 200);
+        b.pop().push("grapple");
+        HOOK_GRAPPLE = b.comment("Hooks bite into blocks and ships and pull their thrower, who can swing from them. Off: they only stop there, as before, and hold on the copper of old temples").define("hookGrapple", true);
+        HOOK_REACH = b.comment("Multiplies the longest rope one can swing from: 26 blocks for a wooden hook, 36 iron, 46 diamond, 62 for the Long Arm").defineInRange("hookReach", 1.0, 0.2, 2);
+        HOOK_REEL = b.comment("Multiplies how fast a rope winds its thrower in, and with it the top speed").defineInRange("hookReelSpeed", 1.0, 0.2, 2);
+        HOOK_SWING = b.comment("Multiplies how much leaning adds to a swing").defineInRange("hookSwing", 1.0, 0, 4);
         b.pop().push("weapons");
         CANNON_DMG = b.defineInRange("cannonDamage", 35.0, 0, 1000); HARPOON_DMG = b.defineInRange("harpoonDamage", 15.0, 0, 1000); BALLISTA_DMG = b.defineInRange("ballistaDamage", 25.0, 0, 1000);
         CANNON_RELOAD = b.defineInRange("cannonReloadTicks", 100, 1, 1200); HARPOON_RELOAD = b.defineInRange("harpoonReloadTicks", 60, 1, 1200); BALLISTA_RELOAD = b.defineInRange("ballistaReloadTicks", 50, 1, 1200);
@@ -94,6 +101,8 @@ public final class EOConfig {
         WAVES = c.comment("Draw the moving sea. Turning this off never changes physics").define("renderWaves", true);
         WAVE_RANGE = c.comment("How far from you the waves are drawn, in chunks. Water further out lies still").defineInRange("waveRange", 8, 4, 12);
         CAMERA_ROCK = c.comment("Share of the deck's tilt applied to your camera").defineInRange("cameraRocking", 0.25, 0, 1);
+        c.pop().push("hints");
+        HOOK_HINT = c.comment("Show the grapple's keys the next time a hook bites. Turns itself off").define("hookHint", true);
         c.pop();
         CLIENT = c.build();
     }
