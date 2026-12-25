@@ -200,7 +200,7 @@ public final class ClientEvents {
             else if (VANILLA_BOLT.contains(p)) { e.setSound(null); if (p.endsWith("thunder")) StormSky.vanillaThunder(s.getX(), s.getY(), s.getZ()); }
             return;
         }
-        if (l.getNamespace().equals(EndlessOcean.ID)) a.volume *= (float) Soundscape.slider(p); else if (l.getNamespace().equals("cataclysm") && p.contains("leviathan")) a.volume *= EOConfig.V_BOSS.get().floatValue();
+        if (l.getNamespace().equals(EndlessOcean.ID)) a.volume *= (float) Soundscape.slider(p); else if (l.getNamespace().equals("cataclysm") && p.contains("leviathan") && Soundscape.guardian(s.getX(), s.getY(), s.getZ())) a.volume *= EOConfig.V_BOSS.get().floatValue();
         Muffle.prepare(s);
     }
 }

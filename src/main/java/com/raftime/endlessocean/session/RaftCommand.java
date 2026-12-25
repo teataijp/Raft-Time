@@ -57,7 +57,7 @@ public final class RaftCommand {
             .then(Commands.literal("wave").executes(sea((c, l, d) -> wave(c, l, d, 16))).then(Commands.argument("height", DoubleArgumentType.doubleArg(2, 25)).executes(sea((c, l, d) -> wave(c, l, d, DoubleArgumentType.getDouble(c, "height"))))))
             .then(Commands.literal("lightning").executes(ship((c, l, v) -> StormDanger.aim(l, SeaData.get(l.getServer()), v) ? ok(c, "Lightning is gathering over the ship.") : no(c, "Lightning is already gathering."))))
             .then(Commands.literal("gust").executes(sea((c, l, d) -> { StormDanger.gust(l, d, 1); return ok(c, "A gust is coming."); })))
-            .then(Commands.literal("boss").executes(sea((c, l, d) -> Encounter.begin(l, d, c.getSource().getPosition()) ? ok(c, "It wakes.") : no(c, "It is already awake, or there is no safe deep water nearby.")))
+            .then(Commands.literal("boss").executes(sea((c, l, d) -> c.getSource().getPlayer() != null && com.raftime.endlessocean.boss.Temple.wake(l, d, c.getSource().getPlayer()) ? ok(c, "It wakes.") : no(c, "Only the guardian of the End temple can be woken, by somebody in the sea around it, and only once it sleeps.")))
                 .then(Commands.literal("end").executes(sea((c, l, d) -> Encounter.dismiss(l, d) ? ok(c, "It is gone.") : no(c, "It is not here.")))))
             .then(Commands.literal("crate").executes(sea((c, l, d) -> { Vec3 p = c.getSource().getPosition(); return Salvage.crate(l, p.add(Vec3.directionFromRotation(0, c.getSource().getRotation().y).scale(14))) != null ? ok(c, "A crate drifts ahead of you.") : no(c, "There is no open sea 14 blocks ahead of you."); })))
             .then(Commands.literal("debug").executes(sea(RaftCommand::debug))));

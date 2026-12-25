@@ -30,6 +30,7 @@ final class Opening {
 
     static void clear() { hero = ship = null; way = null; last = launch = wave = null; drift = Vec3.ZERO; t = late = ripple = 0; }
 
+    static boolean flying() { return launch != null; }
     /** Looks for a place near somebody and starts. False without room for it in the loaded sea around them. */
     static boolean begin(ServerLevel l, ServerPlayer p, double wide, double tall) {
         Vessel v = Fleet.under(p); Way w = way(l, p, v, wide, 5); if (w == null) { if (l.getGameTime() - told > 1200) { told = l.getGameTime(); LogUtils.getLogger().info("The guardian of the End temple finds no deep water near {} yet", p.blockPosition()); } return false; }
@@ -74,6 +75,7 @@ final class Opening {
             if (s != null && t % 22 == 0) ShipPhysics.push(v, 0, .25, 0, (l.random.nextDouble() - .5) * .12, 0, (l.random.nextDouble() - .5) * .12); // she trembles
             if (t < SIGNS) return false;
             Way now = p != null ? way(l, p, v, Encounter.wide(b), FLIGHT / 20.) : way; if (now == null) { if (late >= 100 && way.a.distanceTo(c) < 90 && Waters.clear(l, way.a, way.b, 8)) now = way; else if ((late += 5) < 600) { t = SIGNS - 5; return false; } else { LogUtils.getLogger().info("The guardian of the End temple found no room to leap near {}", c); return null; } }
+            // MUSIC: leap starts, FLIGHT ticks to the crash
             way = now; launch = c; t = 0; d.portalPos = way.a; d.exitPos = way.b; d.setDirty(); Encounter.splash(l, way.a, 15); l.playSound(null, way.a.x, Waters.SEA, way.a.z, Reg.SOUND_WAVE_BREAK.get(), SoundSource.HOSTILE, 5, .7f); return false;
         }
         // it keeps pace with her, so a ship under way does not run into it, for as long as that leads over deep water

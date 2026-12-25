@@ -473,7 +473,7 @@ public final class ClientDemo {
 
     /** The guardian of the End temple shows itself: once from the bird's-eye view at the wheel, once from the deck. The world runs slowly while it flies, for this machine draws few frames. */
     private static void guardian() throws Exception {
-        order("far 10"); Atlas a = Isles.of(l); Isle i = a.temple(); double r = 270; Vec3 at = new Vec3(i.x + Math.cos(2.2) * r, 63, i.z + Math.sin(2.2) * r); stand(l, at.add(0, 20, -30), at); on(() -> com.raftime.endlessocean.boss.Temple.settle(l, true)); ticks(200); quiet(120); Vessel v = helmed(1, at); on(() -> EOConfig.STORM_DAMAGE.set(0.0));
+        order("far 10"); Atlas a = Isles.of(l); Isle i = a.temple(); double r = 205; Vec3 at = new Vec3(i.x + Math.cos(2.2) * r, 63, i.z + Math.sin(2.2) * r); stand(l, at.add(0, 20, -30), at); on(() -> com.raftime.endlessocean.boss.Temple.settle(l, true)); ticks(200); quiet(120); Vessel v = helmed(1, at); on(() -> EOConfig.STORM_DAMAGE.set(0.0));
         for (int k = 0; k < 2; k++) {
             String n = k == 0 ? "guardian_bird" : "guardian_deck"; if (k == 0) { take(v, 1, "", 0); ticks(200); } else { on(() -> ShipControl.leave(me)); ticks(60); aboard(v, 0, 3, 2, GameType.ADVENTURE); order("hud 1"); ticks(100); } quiet(60); shot(n + "_before", 0); on(() -> com.raftime.endlessocean.boss.Temple.settle(l, false));
             for (int q = 0; q < 200 && get(() -> beast() == null); q++) ticks(2); check(n + ": it comes", get(() -> beast() != null), ""); on(() -> srv.tickRateManager().setTickRate(8));
