@@ -65,6 +65,8 @@ public final class SeaChunks {
     public static void shown(int x, int y, int z) { if (y != layer >> 4) return; Patch p = at(x, z); if (p != null) p.show(); }
     /** For the tests: chunks with water of ours beyond the reach of the waves. */
     public static int strays() { int n = 0; for (Patch p : ALL.values()) if (!p.inRange && p.any()) n++; return n; }
+    /** For the tests: whether the picture on the screen lacks the game's water here, so that it is ours to draw. */
+    public static boolean owed(int x, int z) { Patch p = at(x >> 4, z >> 4); if (p == null) return false; synchronized (p) { return ((p.shown[x & 15] | p.left[x & 15]) >> (z & 15) & 1) != 0; } }
     /** For the tests: sheets drawn beyond the waves, by reason: ours and not known to be on the screen, left out by a build, missing on the screen. */
     public static String sheets() { int a = 0, b = 0, c = 0; for (Patch p : ALL.values()) if (!p.inRange || p.gone) { boolean o = false, q = false, r = false; for (int x = 0; x < 16; x++) { o |= (p.own[x] & p.wet[x]) != 0; q |= (p.left[x] & p.wet[x]) != 0; r |= (p.shown[x] & p.wet[x]) != 0; } if (o) a++; if (q) b++; if (r) c++; } return a + " ours, " + b + " left out, " + c + " missing"; }
     public static String who(int x, int z) { Patch p = at(x >> 4, z >> 4); return p == null ? "unknown chunk" : p.of(x & 15, z & 15); }

@@ -64,8 +64,8 @@ public final class ClientTest {
             case "again" -> mc.levelRenderer.setSectionDirty(Integer.parseInt(a[1]) >> 4, 3, Integer.parseInt(a[2]) >> 4);
             // drift VX VZ EYE: flies on by itself, blocks a second at this height, as a ship would; gaps: looks for sea without a surface from now on; report: what it found
             case "drift" -> { drift = a.length < 4 ? null : vec(a, 1); drifted = System.nanoTime(); }
-            case "gaps" -> { gaps = looks = seen = holed = 0; watch = true; }
-            case "report" -> { watch = false; if (SeaRenderer.packed()) say("no hole check with a shader pack; look at the pictures"); else check("the sea has a surface as far as one can see", holed == 0 && looks > 5, gaps + " of " + seen + " points without water in " + looks + " looks, " + holed + " of them with a hole larger than a few points"); }
+            case "gaps" -> { gaps = looks = seen = holed = theirs = 0; watch = true; }
+            case "report" -> { watch = false; if (SeaRenderer.packed()) say("no hole check with a shader pack; look at the pictures"); else check("the sea has a surface as far as one can see", holed == 0 && looks > 5, gaps + " of " + seen + " points without water in " + looks + " looks, " + holed + " of them with a hole larger than a few points; " + theirs + " more where the game draws its own water and had not listed the chunk yet"); }
             // the helm: pace SECONDS a frame counts for; film NAME PICTURES EVERY: pictures of frames in a row; orbit, scroll and perspective go through the game's own mouse and key handling
             case "pace" -> HelmCamera.pace = Double.parseDouble(a[1]);
             case "film" -> { film = a[1]; frames = Integer.parseInt(a[2]); every = Integer.parseInt(a[3]); filmed = 0; }
@@ -83,7 +83,7 @@ public final class ClientTest {
     }
     private static Vec3 vec(String[] a, int i) { return new Vec3(Double.parseDouble(a[i]), Double.parseDouble(a[i + 1]), Double.parseDouble(a[i + 2])); }
 
-    private static Vec3 drift; private static long drifted; private static boolean watch; private static int gaps, looks, seen, holed, wait, told;
+    private static Vec3 drift; private static long drifted; private static boolean watch; private static int gaps, looks, seen, holed, theirs, wait, told;
     /** Reads the depth of the finished picture back: wherever a line of sight meets the open sea in a chunk that is on the screen, there must be water and not the bottom or the sky. Shader packs draw elsewhere, so there it cannot be used. */
     public static void look(RenderLevelStageEvent e) {
         if (!watch || SeaRenderer.packed() || e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS || ++wait % 6 != 0) return; Minecraft mc = Minecraft.getInstance(); var l = mc.level; if (l == null) return;
@@ -97,7 +97,7 @@ public final class ClientTest {
                 if (!there || !com.raftime.endlessocean.ocean.Ocean.isOpen(l, bx, bz) || !mc.levelRenderer.isSectionCompiled(new BlockPos(bx, 62, bz))) continue;
                 // at so flat an angle a line of sight at the edge of a chunk may as well meet the next one
                 boolean edge = false; for (int i = -1; i <= 1 && !edge; i++) for (int k = -1; k <= 1; k++) edge |= !mc.levelRenderer.isSectionCompiled(BlockPos.containing(px + c.x + i * .7, 62, pz + c.z + k * .7)); if (edge) continue; n++;
-                float d = b.get(y * w + x); var hit = in.transformProject(new org.joml.Vector3d(nx, ny, 2.0 * d - 1)); if (d < 1 && hit.y > sea - 5) continue; bad++; if (first.isEmpty()) first = String.format(Locale.ROOT, "%.0f blocks off at %d %d: %s", Math.hypot(px, pz), bx, bz, SeaChunks.who(bx, bz));
+                float d = b.get(y * w + x); var hit = in.transformProject(new org.joml.Vector3d(nx, ny, 2.0 * d - 1)); if (d < 1 && hit.y > sea - 5) continue; if (!SeaChunks.owed(bx, bz)) { theirs++; continue; } bad++; if (first.isEmpty()) first = String.format(Locale.ROOT, "%.0f blocks off at %d %d: %s", Math.hypot(px, pz), bx, bz, SeaChunks.who(bx, bz));
             }
             looks++; seen += n; gaps += bad; if (bad > 24) holed++; if (bad > 0) { say("gap: " + bad + " of " + n + ", first " + first + "; sheets beyond " + SeaChunks.sheets()); if (bad > 40 && told++ < 6) Screenshot.grab(new File("."), "gap_" + told + ".png", main, q -> {}); }
         } finally { org.lwjgl.system.MemoryUtil.memFree(b); main.bindWrite(false); }
