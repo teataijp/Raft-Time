@@ -222,7 +222,7 @@ public final class SeaRenderer {
     /** The open lava around ships: as still as the game's own, but not in their hulls. */
     private static void melt(Minecraft mc, ClientLevel l, Vec3 cam) {
         melted = false; float pt = mc.getTimer().getGameTimeDeltaPartialTick(false); ox = Mth.floor(cam.x) & ~15; oz = Mth.floor(cam.z) & ~15; hulls(pt); if (HULLS.isEmpty() && SeaChunks.ALL.values().stream().noneMatch(SeaChunks.Patch::any)) return;
-        BufferBuilder b = begin(mc, "block/lava_still", Blocks.LAVA); float top = 31 - WaveModel.WATER_BLOCK_Y + TOP; Arrays.fill(H, top); Arrays.fill(SX, 0); Arrays.fill(SZ, 0); int up = mix(255, l.getShade(net.minecraft.core.Direction.UP, true), 0); Arrays.fill(C, 0xff000000 | up << 16 | up << 8 | up); int light = LightTexture.FULL_BRIGHT;
+        BufferBuilder b = begin(mc, "block/lava_still", Blocks.LAVA); float top = 31 - WaveModel.WATER_BLOCK_Y + TOP; Arrays.fill(H, top); Arrays.fill(SX, 0); Arrays.fill(SZ, 0); int day = mix(255, l.getShade(net.minecraft.core.Direction.UP, true), 0); Arrays.fill(C, 0xff000000 | day << 16 | day << 8 | day); int light = LightTexture.FULL_BRIGHT;
         for (SeaChunks.Patch p : SeaChunks.ALL.values()) {
             if (!p.any()) continue; int x0 = p.cx * 16 - ox, z0 = p.cz * 16 - oz; near(x0, z0, x0 + 16, z0 + 16); boolean ships = !NEAR.isEmpty(); if (ships) for (int c = 0; c < 289; c++) IN[c] = held(x0 + c / 17, top, z0 + c % 17);
             for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
