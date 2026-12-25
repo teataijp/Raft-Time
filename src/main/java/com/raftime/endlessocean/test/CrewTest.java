@@ -83,7 +83,7 @@ public final class CrewTest {
         String[] kinds = {"roman_legionary_echo"}; Entity e = (real ? BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath("echo_warrior", kinds[0])) : EntityType.WOLF).create(l); TamableAnimal t = (TamableAnimal) e; if (!real) t.setTame(true, true); t.setOwnerUUID(owner);
         Vec3 w = Crew.world(l, on(v, x, 1, z)); t.moveTo(w.x, w.y - 0.4, w.z); l.addFreshEntity(t); return t;
     }
-    private static void remove(Vessel v) { HELM.remove(v); ServerSubLevel s = v.sub(l); Fleet.of(l).close(l, v); if (s != null) { for (BlockPos p : v.chests) Clearable.tryClear(l.getBlockEntity(p)); s.getPlot().destroyAllBlocks(); } }
+    private static void remove(Vessel v) { HELM.remove(v); ServerSubLevel s = v.sub(l); Fleet.of(l).close(l, v); if (s != null) { for (BlockPos p : v.chests) Clearable.tryClear(l.getBlockEntity(p)); s.getPlot().destroyAllBlocks(); Shipyard.discard(l, s); } }
     private static boolean aboard(Mob m, Vessel v) { return m.isAlive() && Ships.under(m) == v.sub(l) && Ships.over(l, m.position()) == v.sub(l); }
     private static List<ServerPlayer> players() { return List.of(alice, bob); }
     private static void sails(Vessel v, boolean open) { for (BlockPos p : List.copyOf(v.sails)) if (l.getBlockEntity(p) instanceof SailBlockEntity s) s.setOpen(open); }
