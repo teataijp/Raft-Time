@@ -120,8 +120,8 @@ public final class CrewPoses {
         for (Player p : mc.level.players()) {
             BlockPos w = wheel(p); Grasp g = HANDS.get(p.getUUID()); if (w != null && inReach(p, w)) { if (g == null || !g.pos.equals(w)) { g = new Grasp(); g.pos = w; HANDS.put(p.getUUID(), g); } g.t = Math.min(HelmCamera.REACH, g.t + dt); continue; }
             if (g == null) continue; boolean near = mc.level.getBlockState(g.pos).getBlock() instanceof ShipWheelBlock && inReach(p, g.pos);
-            // the helmsman's own hands let go when their owner is nearly back behind them, so that it is seen
-            if (p == mc.player && near && HelmCamera.shown() > 0.25f) continue; if ((g.t -= dt * HelmCamera.REACH / HelmCamera.LET_GO) <= 0 || !near) HANDS.remove(p.getUUID());
+            // the helmsman's own hands let go when their owner is back behind them, so that it is seen
+            if (p == mc.player && near && HelmCamera.shown() > 0.02f) continue; if ((g.t -= dt * HelmCamera.REACH / HelmCamera.LET_GO) <= 0 || !near) HANDS.remove(p.getUUID());
         }
         if (HANDS.size() > 0) HANDS.keySet().removeIf(u -> mc.level.getPlayerByUUID(u) == null);
     }

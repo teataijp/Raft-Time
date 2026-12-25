@@ -41,8 +41,8 @@ public final class HelmCheck {
         for (Object[] o : SHIPS) for (double open : new double[]{0, 1}) {
             Shape s = ship((int) o[1], (int) o[2], (int) o[3], (int[][]) o[4], open); String n = o[0] + (open > 0 ? ", sails set" : ", sails furled"); if (open > 0 && s.sails() == 0) continue; double worst = 1, tall = 0, wide = 0;
             for (double[] pic : new double[][]{{70, 16 / 9.0}, {90, 16 / 9.0}, {70, 4 / 3.0}, {60, 21 / 9.0}}) {
-                HelmRig r = rig(s, calm); r.fov = pic[0]; r.aspect = pic[1]; run(r, 4); double[] b = box(r, s.outline()); boolean near = r.away() <= 8.5; worst = Math.min(worst, Math.min(.9 - Math.max(-b[0], b[1]), Math.min(.92 + b[2], .45 - b[3])));
-                if (pic[0] == 70 && pic[1] > 1.5) { tall = b[3] - b[2]; wide = b[1] - b[0]; double blind = r.blind(); check(n, (tall > .9 || wide > 1.2 || near) && blind < 25 + s.length(), "fills " + f(tall / 2 * 100) + "% of the height, " + f(wide / 2 * 100) + "% of the width; " + f(r.away()) + " blocks away, " + f(r.y - 63) + " above the sea, looks down " + f(r.pitch) + " degrees; sea seen from " + f(blind) + " blocks ahead of the bow"); }
+                HelmRig r = rig(s, calm); r.fov = pic[0]; r.aspect = pic[1]; run(r, 4); double[] b = box(r, s.outline()); boolean near = r.away() <= 8.5; worst = Math.min(worst, Math.min(.9 - Math.max(-b[0], b[1]), Math.min(.8 + b[2], .5 - b[3])));
+                if (pic[0] == 70 && pic[1] > 1.5) { tall = b[3] - b[2]; wide = b[1] - b[0]; double blind = r.blind(); check(n, (tall > .85 || wide > 1.2 || near) && blind < 25 + s.length(), "fills " + f(tall / 2 * 100) + "% of the height, " + f(wide / 2 * 100) + "% of the width; " + f(r.away()) + " blocks away, " + f(r.y - 63) + " above the sea, looks down " + f(r.pitch) + " degrees; sea seen from " + f(blind) + " blocks ahead of the bow"); }
             }
             check(n + " stays in the picture", worst > -.001, "margin " + f(worst));
             // all the way round, at every tilt
@@ -74,13 +74,13 @@ public final class HelmCheck {
     }
     private static void cliffs() {
         for (Object[] o : new Object[][]{SHIPS[1], SHIPS[3], SHIPS[5], SHIPS[8]}) {
-            Shape s = ship((int) o[1], (int) o[2], (int) o[3], (int[][]) o[4], 1); int len = (int) o[1], b = (int) o[2];
+            Shape s = ship((int) o[1], (int) o[2], (int) o[3], (int[][]) o[4], 1); int len = (int) o[1], b = (int) o[2], roof = 62 + (int) Math.ceil(s.y1) + 3;
             // a wall astern, a wall alongside while looking from there, a stack to sail past, and an arch to sail under
-            int[][][] all = {{{-90, 40, -len / 2 - 16, 90, 130, -len / 2 - 9}}, {{b / 2 + 3, 40, -200, b / 2 + 40, 110, 300}}, {{-b / 2 - 14, 40, 40, -b / 2 - 5, 120, 52}}, {{-60, 62 + 34, 30, 60, 130, 46}, {-60, 40, 30, -b / 2 - 5, 130, 46}, {b / 2 + 5, 40, 30, 60, 130, 46}}}; String[] name = {"a cliff astern", "a cliff alongside", "sailing past a stack", "sailing under an arch"};
+            int[][][] all = {{{-90, 40, -len / 2 - 10, 90, 130, -len / 2 - 4}}, {{b / 2 + 3, 40, -200, b / 2 + 40, 110, 300}}, {{b / 2 + 3, 40, 40, b / 2 + 12, 120, 52}}, {{-60, roof, 30, 60, roof + 40, 30 + len}, {-60, 40, 30, -b / 2 - 5, roof, 30 + len}, {b / 2 + 5, 40, 30, 60, roof, 30 + len}}}; String[] name = {"a cliff astern", "a cliff alongside", "sailing past a stack", "sailing under an arch"};
             for (int k = 0; k < 4; k++) {
-                HelmRig r = rig(s, new Place(.4, all[k])); if (k == 1) r.look(-90, 0); double least = 1, sum = 0, jump = 0, at = 0; boolean in = false; double[] p = null; int n = 0;
-                for (int i = 0; i < 60 * (k < 2 ? 5 : 20); i++) { if (k > 1) { r.speed = 6; at += .1; r.coreZ = at; } r.step(1 / 60.0); int bx = (int) Math.floor(r.x), by = (int) Math.floor(r.y), bz = (int) Math.floor(r.z); in |= r.world.solid(bx, by, bz); double q = r.seen(); if (i > 60) { least = Math.min(least, q); sum += q; n++; if (p != null) jump = Math.max(jump, Math.sqrt(Math.pow(r.x - p[0], 2) + Math.pow(r.y - p[1], 2) + Math.pow(r.z - p[2] - (k > 1 ? .1 : 0), 2))); } p = new double[]{r.x, r.y, r.z}; }
-                check(o[0] + ", " + name[k], !in && least >= .5 && sum / n > .85, "seen " + f(sum / n * 100) + "% on average, at least " + f(least * 100) + "%" + (in ? ", INSIDE the rock" : "") + "; quickest move " + f(jump) + " blocks a frame, ends " + f(r.away()) + " away, down " + f(r.pitch));
+                HelmRig r = rig(s, new Place(.4, all[k])); HelmRig plain = rig(s, new Place(.4)); double blind = 1; if (k == 1 || k == 2) { double a = k == 1 ? 90 : 50; r.look(a, 0); plain.look(a, 0); } double least = 1, sum = 0, jump = 0, at = 0; boolean in = false; double[] p = null; int n = 0;
+                for (int i = 0; i < 60 * (k < 2 ? 5 : 30); i++) { if (k > 1) { plain.speed = r.speed = 6; at += .1; plain.coreZ = r.coreZ = at; } r.step(1 / 60.0); plain.step(1 / 60.0); World none = plain.world; plain.world = r.world; if (i > 60) blind = Math.min(blind, plain.seen()); plain.world = none; int bx = (int) Math.floor(r.x), by = (int) Math.floor(r.y), bz = (int) Math.floor(r.z); in |= r.world.solid(bx, by, bz); double q = r.seen(); if (i > 60) { least = Math.min(least, q); sum += q; n++; if (p != null) jump = Math.max(jump, Math.sqrt(Math.pow(r.x - p[0], 2) + Math.pow(r.y - p[1], 2) + Math.pow(r.z - p[2] - (k > 1 ? .1 : 0), 2))); } p = new double[]{r.x, r.y, r.z}; }
+                check(o[0] + ", " + name[k], !in && least >= .5 && sum / n > .85 && blind < .9, "seen " + f(sum / n * 100) + "% on average, at least " + f(least * 100) + "%" + (in ? ", INSIDE the rock" : "") + "; a plain camera would fall to " + f(blind * 100) + "%; quickest move " + f(jump) + " blocks a frame, ends " + f(r.away()) + " away, down " + f(r.pitch));
             }
         }
     }

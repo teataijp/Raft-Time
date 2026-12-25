@@ -69,8 +69,8 @@ public final class HelmCamera {
         if (w == null || !(Ships.containing(mc.level, w) instanceof ClientSubLevel s)) return;
         float ahead = CrewPoses.bearing(s, mc.level.getBlockState(w).getValue(ShipWheelBlock.FACING));
         // the hands are shown at work: the eyes go down to the wheel, and up to the horizon once nobody looks through them
-        if (bird && EOConfig.HELM_VIEW.get() && !done) { float x = p.getXRot(), to = out < 0.4 ? Mth.clamp(x, 30, 48) : 8; p.setXRot(x + (to - x) * 0.3f); done = out >= 1; }
-        if (out > 0.5 && bird) { p.setYRot(p.getYRot() + Mth.wrapDegrees(ahead - p.getYRot()) * 0.3f); p.setXRot(p.getXRot() + (8 - p.getXRot()) * 0.2f); }
+        if (bird && EOConfig.HELM_VIEW.get() && !done) { float x = p.getXRot(); p.setXRot(x + (Mth.clamp(x, 30, 48) - x) * 0.3f); done = out >= 1; }
+        if (out >= 1 && bird) { p.setYRot(p.getYRot() + Mth.wrapDegrees(ahead - p.getYRot()) * 0.3f); p.setXRot(p.getXRot() + (18 - p.getXRot()) * 0.2f); }
     }
 
     /** Everything that moves on its own does so here, once a frame. */

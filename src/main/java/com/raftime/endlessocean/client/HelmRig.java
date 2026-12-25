@@ -8,10 +8,10 @@ import java.util.Arrays;
  * The camera is placed so that the outline of the ship just fits a window in the lower part of the picture; the sea ahead gets the rest.
  */
 public final class HelmRig {
-    /** Where the ship ends on the screen, as shares of the way from the middle to the edge. */
-    static final double TOP = 0.30, BOTTOM = 0.86, SIDE = 0.80;
+    /** Where the ship ends on the screen, as shares of the way from the middle to the edge. Below her lies the hotbar. */
+    static final double TOP = 0.38, BOTTOM = 0.74, SIDE = 0.80;
     /** The view is never flatter by itself than LOW nor steeper than HIGH; players may look anywhere between LOWEST and STEEPEST. */
-    static final double LOW = 28, HIGH = 46, LOWEST = 3, STEEPEST = 86, NEAREST = 7.5;
+    static final double LOW = 34, HIGH = 48, LOWEST = 3, STEEPEST = 86, NEAREST = 7.5;
     public static final double ZOOM_MIN = 0.3, ZOOM_MAX = 2.2;
 
     /** What the world around looks like to the camera. */
