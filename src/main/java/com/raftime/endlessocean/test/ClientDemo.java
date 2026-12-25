@@ -157,7 +157,7 @@ public final class ClientDemo {
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
             ticks(200); on(() -> sea = openSea(l)); say("open sea at " + f(sea)); order("far 7");
             scene("bay", ClientDemo::bay); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
-            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls);
+            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night);
         } catch (Throwable t) { check("script", false, t + ""); t.printStackTrace(); }
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
@@ -217,6 +217,16 @@ public final class ClientDemo {
             int a = spots[2].getX(), c = spots[2].getZ(); on(() -> { fill(a - 6, 59, c - 6, a + 6, 66, c + 6, stone); fill(a - 5, 61, c - 5, a + 5, 65, c + 5, Blocks.AIR.defaultBlockState()); fill(a - 5, 60, c - 5, a + 5, 62, c + 5, wet); fill(a - 5, 62, c - 5, a + 5, 62, c - 2, stone); for (int q = -4; q < 5; q += 4) l.setBlock(new BlockPos(a + q, 63, c - 4), Blocks.TORCH.defaultBlockState(), 3); }); ticks(60);
             stand(l, new Vec3(a + .5, 64.8, c - 3), new Vec3(a + .5, 62, c + 5)); ticks(40); quiet(100); for (int q = -4; q <= 4; q += 4) order("who " + (a + q) + " " + (c + 2)); both("water_cave_dug"); for (int q = -4; q <= 4; q += 4) { order("who " + (a + q) + " " + (c + 2)); order("again " + (a + q) + " " + (c + 2)); } ticks(40); quiet(60); shot("water_cave_dug_again", 0); check("no swell in a cave", Math.abs(Ocean.of(l).surface(l, a, c + 2, 0) - WaveModel.SEA_SURFACE) < 1e-6, f(Ocean.of(l).surface(l, a, c + 2, 0)));
         }
+    }
+    /** The dug cave with the moving sea off from the very start: is a hole in the water there the game's own doing? */
+    private static void still() throws Exception {
+        order("waves 0"); order("far 10"); Isle i = Isles.of(l).start(); stand(l, new Vec3(i.x, 110, i.z), new Vec3(i.x, 63, i.z)); ticks(300); quiet(120); BlockPos p = get(() -> places(i))[2]; int a = p.getX(), c = p.getZ(); BlockState stone = Blocks.STONE.defaultBlockState(), wet = Blocks.WATER.defaultBlockState();
+        on(() -> { fill(a - 6, 59, c - 6, a + 6, 66, c + 6, stone); fill(a - 5, 61, c - 5, a + 5, 65, c + 5, Blocks.AIR.defaultBlockState()); fill(a - 5, 60, c - 5, a + 5, 62, c + 5, wet); fill(a - 5, 62, c - 5, a + 5, 62, c - 2, stone); for (int q = -4; q < 5; q += 4) l.setBlock(new BlockPos(a + q, 63, c - 4), Blocks.TORCH.defaultBlockState(), 3); }); ticks(60);
+        stand(l, new Vec3(a + .5, 64.8, c - 3), new Vec3(a + .5, 62, c + 5)); ticks(40); quiet(100); shot("still_cave", 0); order("again " + a + " " + (c + 2)); ticks(40); quiet(60); shot("still_cave_again", 0); order("waves 1");
+    }
+    /** Moonlit water, and a ship on it. */
+    private static void night() throws Exception {
+        Vec3 p = berth(0).add(0, 0, 150); on(() -> l.setDayTime(16000)); stand(l, p.add(0, 4, -25), p.add(0, 0, 10)); ticks(60); both("night_low"); Vessel v = size(1, p); follow(v, 14, 8, -16, 0, 0, 2); ticks(20); both("night_ship"); on(() -> l.setDayTime(3500));
     }
     /** A beach, a natural cave with water at sea level, and rock high enough to dig in. */
     private static BlockPos[] places(Isle i) {

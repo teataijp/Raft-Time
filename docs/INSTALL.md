@@ -48,7 +48,7 @@ To play with friends over LAN or with a world-sharing mod, they add the same two
 ## Settings
 * Rules of the game: `config/endlessocean-common.toml`. On a server, the server's file decides, except `rudderDegrees`, which only changes how the rudder looks on your own screen. Numbers with decimals need the point (`45.0`, not `45`).
 * Sound volumes and graphics: **Mods**, **Endless Ocean**, **Config**.
-* The moving sea has its own water. Shader packs replace that part of the game, so with a shader pack switched on set `renderWaves` to off if the water looks wrong. Ships still ride the waves.
+* The moving sea is the game's own water, so texture packs and shader packs treat it like any other water. Waves run over open sea only; caves, shores, rivers, roofed water and water you place stay as they are. `waveRange` sets how many chunks away waves are drawn (8 to begin with; lower is faster). `renderWaves` off leaves all water still on screen; ships ride the waves all the same.
 
 ## Updating from one 2.x to the next
 Replace the jar for the server and all players at the same time; versions cannot be mixed. Make a copy of your world first.

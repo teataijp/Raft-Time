@@ -38,12 +38,18 @@ public final class SeaRenderer {
     /** Time spent, for the tests. */
     public static long spent, frames; public static int quads;
 
+    private static boolean stale = true, cold = true; private static Vec3 from, hearth;
+    public static void frame(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) { stale = cold = true; }
+
     /** Called at the start of every layer of terrain, also while Iris draws shadows. */
     public static void layer(RenderType type, double x, double y, double z, Matrix4f view, Matrix4f projection) {
         boolean water = type == RenderType.translucent(); if (!water && type != RenderType.solid()) return;
         Minecraft mc = Minecraft.getInstance(); ClientLevel l = mc.level; if (l == null) return;
         try {
-            boolean shadow = IrisBridge.shadow(); if (!shadow && (water || SeaChunks.hot)) { long t = System.nanoTime(); if (water) water(mc, l, new Vec3(x, y, z)); else if (SeaChunks.on()) melt(mc, l, new Vec3(x, y, z)); spent += System.nanoTime() - t; if (water) frames++; }
+            boolean shadow = IrisBridge.shadow(); Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
+            // built once a frame, by whichever pass comes first: were the shadows a frame behind, the waves would shade themselves
+            if (water && (stale || !cam.equals(from))) { long t = System.nanoTime(); water(mc, l, cam); spent += System.nanoTime() - t; frames++; stale = false; from = cam; }
+            if (!water && SeaChunks.hot && SeaChunks.on() && (cold || !cam.equals(hearth))) { melt(mc, l, cam); cold = false; hearth = cam; }
             if (!SeaChunks.on()) { if (water && !shadow) lids(mc, l, new Vec3(x, y, z), view, projection); return; }
             if (water && filled) draw(type, mesh, view, projection, x, y, z); if (!water && melted && SeaChunks.hot) draw(type, lava, view, projection, x, y, z);
             if (water && !shadow) lids(mc, l, new Vec3(x, y, z), view, projection);
@@ -95,12 +101,12 @@ public final class SeaRenderer {
     // ---------------------------------------------------------------- the swell
 
     private static final int N = WaveModel.COUNT;
-    private static double[] ax = new double[0], az = new double[0]; private static final double[] AMP = new double[N]; private static int from, span; private static WaveState now; private static double time; private static float far; private static double cx, cz; private static float height;
+    private static double[] ax = new double[0], az = new double[0]; private static final double[] AMP = new double[N]; private static int first, span; private static WaveState now; private static double time; private static float far; private static double cx, cz; private static float height;
     /** sin and cos of every wave along both axes: any point of the sea is then a few products away. */
     private static void waves(int reach) {
-        from = -reach - 64; span = 2 * reach + 144; if (ax.length != span * N * 2) { ax = new double[span * N * 2]; az = new double[span * N * 2]; }
+        first = -reach - 64; span = 2 * reach + 144; if (ax.length != span * N * 2) { ax = new double[span * N * 2]; az = new double[span * N * 2]; }
         for (int i = 0; i < N; i++) {
-            AMP[i] = WaveModel.amplitude(i, now); double p = WaveModel.phase(i, ox + from, oz, time), q = WaveModel.KZ[i] * from;
+            AMP[i] = WaveModel.amplitude(i, now); double p = WaveModel.phase(i, ox + first, oz, time), q = WaveModel.KZ[i] * first;
             for (int k = 0; k < span; k++) { int j = (k * N + i) * 2; double a = p + WaveModel.KX[i] * k, b = q + WaveModel.KZ[i] * k; ax[j] = Math.sin(a); ax[j + 1] = Math.cos(a); az[j] = Math.sin(b); az[j + 1] = Math.cos(b); }
         }
     }
@@ -111,7 +117,7 @@ public final class SeaRenderer {
         float a = SeaChunks.damp(ix, iz), b = SeaChunks.damp(ix + 1, iz), d = SeaChunks.damp(ix, iz + 1), e = SeaChunks.damp(ix + 1, iz + 1), k = (a + (b - a) * qx) * (1 - qz) + (d + (e - d) * qx) * qz;
         double dx = x - cx, dz = z - cz, r = Math.sqrt(dx * dx + dz * dz); if (r > far - 32) k *= Mth.clamp((far - (float) r) / 32, 0, 1);
         H[c] = TOP; SX[c] = SZ[c] = F[c] = 0; if (k <= 0) return;
-        double h = 0, sx = 0, sz = 0; int i = (x - from) * N * 2, j = (z - from) * N * 2;
+        double h = 0, sx = 0, sz = 0; int i = (x - first) * N * 2, j = (z - first) * N * 2;
         for (int n = 0; n < N; n++, i += 2, j += 2) { double s = ax[i] * az[j + 1] + ax[i + 1] * az[j], t = (ax[i + 1] * az[j + 1] - ax[i] * az[j]) * AMP[n]; h += s * AMP[n]; sx += t * WaveModel.KX[n]; sz += t * WaveModel.KZ[n]; }
         if (now.rogueActive) { double wx = x + ox, wz = z + oz, o = WaveModel.rogueOffset(wx, wz, time, now); if (Math.abs(o) > 0.01) { h += o; sx += WaveModel.rogueOffset(wx + .5, wz, time, now) - WaveModel.rogueOffset(wx - .5, wz, time, now); sz += WaveModel.rogueOffset(wx, wz + .5, time, now) - WaveModel.rogueOffset(wx, wz - .5, time, now); } }
         H[c] += (float) (h * k); SX[c] = (float) (sx * k); SZ[c] = (float) (sz * k);
@@ -128,8 +134,8 @@ public final class SeaRenderer {
 
     private record Piece(SeaChunks.Patch p, int x, int z, double far, int step) {}
     private static int step(int px, int pz, SeaChunks.Patch p) {
-        int x = px * 16 - ox, z = pz * 16 - oz; double d = Math.max(Math.abs(x + 8 - cx), Math.abs(z + 8 - cz)); if (d < 56 || p == null || !p.whole) return 1;
-        for (Hull h : HULLS) if (h.over(x, z, x + 16, z + 16)) return 1; return d < 104 ? 2 : 4;
+        int x = px * 16 - ox, z = pz * 16 - oz; double d = Math.max(Math.abs(x + 8 - cx), Math.abs(z + 8 - cz)); if (d < 48 || p == null || !p.whole) return 1;
+        for (Hull h : HULLS) if (h.over(x, z, x + 16, z + 16)) return 1; return d < 96 ? 2 : 4;
     }
     private static final ArrayList<Piece> PIECES = new ArrayList<>();
 
@@ -141,8 +147,8 @@ public final class SeaRenderer {
             now = Ocean.client().state; time = Ocean.time(l, pt); height = (float) now.waveHeight; int reach = SeaChunks.reach(); far = reach; waves(reach); Frustum f = mc.levelRenderer.getFrustum(); PIECES.clear(); double tall = 4 + height * Math.max(1, Ocean.client().boost()) + (now.rogueActive ? now.rogueHeight : 0);
             for (SeaChunks.Patch p : SeaChunks.ALL.values()) {
                 int x = p.cx * 16 - ox, z = p.cz * 16 - oz; if (Math.abs(x) > reach + 48 || Math.abs(z) > reach + 48 || !p.any()) continue; double dx = x + 8 - cx, dz = z + 8 - cz;
-                // a shader pack also asks for the water behind the camera, for its shadows
-                if (!pack && !f.isVisible(new AABB(p.cx * 16, 62 - tall, p.cz * 16, p.cx * 16 + 16, 63 + tall, p.cz * 16 + 16))) continue; PIECES.add(new Piece(p, x, z, dx * dx + dz * dz, step(p.cx, p.cz, p)));
+                // a shader pack also asks for water out of sight, for the shadows and light it casts into view
+                if (!(pack && dx * dx + dz * dz < 72 * 72) && !f.isVisible(new AABB(p.cx * 16, 62 - tall, p.cz * 16, p.cx * 16 + 16, 63 + tall, p.cz * 16 + 16))) continue; PIECES.add(new Piece(p, x, z, dx * dx + dz * dz, step(p.cx, p.cz, p)));
             }
             PIECES.sort(Comparator.comparingDouble(p -> -p.far)); boolean below = mc.gameRenderer.getMainCamera().getFluidInCamera() == FogType.WATER && Double.isNaN(Ships.holdWater(l, cam)); for (Piece p : PIECES) piece(b, l, p, below);
         }
@@ -216,7 +222,7 @@ public final class SeaRenderer {
     /** The open lava around ships: as still as the game's own, but not in their hulls. */
     private static void melt(Minecraft mc, ClientLevel l, Vec3 cam) {
         melted = false; float pt = mc.getTimer().getGameTimeDeltaPartialTick(false); ox = Mth.floor(cam.x) & ~15; oz = Mth.floor(cam.z) & ~15; hulls(pt); if (HULLS.isEmpty() && SeaChunks.ALL.values().stream().noneMatch(SeaChunks.Patch::any)) return;
-        BufferBuilder b = begin(mc, "block/lava_still", Blocks.LAVA); float top = 31 - WaveModel.WATER_BLOCK_Y + TOP; Arrays.fill(H, top); Arrays.fill(SX, 0); Arrays.fill(SZ, 0); Arrays.fill(C, -1); int light = LightTexture.FULL_BRIGHT;
+        BufferBuilder b = begin(mc, "block/lava_still", Blocks.LAVA); float top = 31 - WaveModel.WATER_BLOCK_Y + TOP; Arrays.fill(H, top); Arrays.fill(SX, 0); Arrays.fill(SZ, 0); int up = mix(255, l.getShade(net.minecraft.core.Direction.UP, true), 0); Arrays.fill(C, 0xff000000 | up << 16 | up << 8 | up); int light = LightTexture.FULL_BRIGHT;
         for (SeaChunks.Patch p : SeaChunks.ALL.values()) {
             if (!p.any()) continue; int x0 = p.cx * 16 - ox, z0 = p.cz * 16 - oz; near(x0, z0, x0 + 16, z0 + 16); boolean ships = !NEAR.isEmpty(); if (ships) for (int c = 0; c < 289; c++) IN[c] = held(x0 + c / 17, top, z0 + c % 17);
             for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
