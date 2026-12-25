@@ -90,7 +90,7 @@ public final class Atlas {
         long k = key(tx, tz); t = tiles.get(k); if (t == null) { t = new Tile(tx, tz); tiles.put(k, t); } last.set(t); return t;
     }
     /** Builds what a block range needs. Called once at the start of a chunk's stages, before anything samples it. */
-    public void prepare(int x0, int z0, int x1, int z1) { for (int x = x0 >> 6; x <= x1 >> 6; x++) for (int z = z0 >> 6; z <= z1 >> 6; z++) tile(x << 6, z << 6); }
+    public void prepare(int x0, int z0, int x1, int z1) { look.remove(); for (int x = x0 >> 6; x <= x1 >> 6; x++) for (int z = z0 >> 6; z <= z1 >> 6; z++) tile(x << 6, z << 6); }
 
     /** Top of the ground: the first open y above the highest rock of a column. May build an island. */
     public double ground(int x, int z) { return tile(x, z).h[((x & 63) + 2) * 68 + (z & 63) + 2]; }
@@ -132,6 +132,12 @@ public final class Atlas {
 
     /** Whether the heights around a column are at hand. */
     public boolean charted(int x, int z) { Tile t = last.get(); int tx = x >> 6, tz = z >> 6; return t != null && t.tx == tx && t.tz == tz || tiles.containsKey(key(tx, tz)); }
-    /** An island that may reach a column, or null for certain open water. Far-away biome searches use it to guess instead of building every island on their way. */
-    public Isle over(int x, int z) { for (Isle i : near(x, z, 960)) if (i.drawn() ? Math.abs(i.x - x) <= i.type.size / 2 + 66 + AROUND && Math.abs(i.z - z) <= i.type.size / 2 + 66 + AROUND : i.far(x, z) < 1.4) return i; return null; }
+    /** What is known about a column without building anything: whether its heights are at hand, else which island may reach it and how deep the open sea is there. */
+    record Look(int x, int z, boolean charted, Isle far, double bed) {}
+    private final ThreadLocal<Look> look = new ThreadLocal<>();
+    /** Biome searches ask six questions at several heights of the same column, so the last answer is kept per thread. */
+    Look look(int x, int z) { Look q = look.get(); if (q != null && q.x == x && q.z == z) return q; boolean at = charted(x, z); q = new Look(x, z, at, at ? null : over(x, z), at ? 0 : bed(x, z)); look.set(q); return q; }
+
+    /** An island that may reach a column, or null for certain open water; one that is not built yet goes first. Never builds. */
+    public Isle over(int x, int z) { Isle o = null; for (Isle i : near(x, z, 960)) if (i.drawn() ? Math.abs(i.x - x) <= i.type.size / 2 + 66 + AROUND && Math.abs(i.z - z) <= i.type.size / 2 + 66 + AROUND : i.far(x, z) < 1.4) { if (i.drawn() && i.peek() == null) return i; o = i; } return o; }
 }
