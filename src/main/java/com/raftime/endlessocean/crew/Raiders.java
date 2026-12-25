@@ -164,8 +164,8 @@ public final class Raiders {
     }
     private static Vessel launch(ServerLevel l, Vessel v, Type t, int level, UUID prey) {
         Raider r = new Raider(v.id, t, level, prey, l.getGameTime()); AFLOAT.put(v.id, r); v.name = NAMES[l.random.nextInt(NAMES.length)]; Vessel p = Fleet.of(l).get(prey);
-        // she has somewhere to go, and it leads past the other ship, not at her
-        double to = p == null ? l.random.nextDouble() * 6 : bearing(v.at, p.at); r.heading = to + (l.random.nextBoolean() ? 1 : -1) * (0.35 + l.random.nextDouble() * 0.35); turn(l, v, r.heading); stock(l, v, level); Crews.companyOf(v.id).holdFire = Long.MAX_VALUE; v.toughness = tough(level);
+        // she has somewhere to go, and it leads past the other ship within sight of her guns, not at her
+        double to = p == null ? l.random.nextDouble() * 6 : bearing(v.at, p.at); r.heading = to + (l.random.nextBoolean() ? 1 : -1) * Math.asin(Mth.clamp(range(t) * (0.35 + l.random.nextDouble() * 0.5) / Math.max(60, p == null ? 150 : v.at.distanceTo(p.at)), 0, 0.9)); turn(l, v, r.heading); stock(l, v, level); Crews.companyOf(v.id).holdFire = Long.MAX_VALUE; v.toughness = tough(level);
         return v;
     }
     /** How often a pirate had to be put back on the water, for the tests. */
@@ -216,7 +216,7 @@ public final class Raiders {
             if (n != null) { provoke(l, v, r, n); t = n; far = v.at.distanceTo(t.at); }
         }
         if (!r.hostile || t == null) {
-            if (t != null && far < 200) r.near = true; want = r.heading; if (r.leaving && t != null) want = bearing(t.at, v.at);
+            if (t != null && far < 125) r.near = true; want = r.heading; if (r.leaving && t != null) want = bearing(t.at, v.at);
         } else {
             double to = bearing(v.at, t.at); if (r.side == 0 || far > 70) r.side = ShipPhysics.wrap(v.yaw - to) >= 0 ? 1 : -1;
             want = switch (r.type) {
@@ -267,7 +267,7 @@ public final class Raiders {
         if (near < 260) { ChunkPos m = new ChunkPos(BlockPos.containing(v.at.x + Math.sin(v.yaw) * 16, 63, v.at.z + Math.cos(v.yaw) * 16)); l.getChunkSource().addRegionTicket(SEA, m, 5, m); }
         if (v.sinking) { if (v.sinkTicks > 80) for (Sailor h : List.copyOf(c.hands.values())) fade(l, h); return; }
         r.alone = near > (r.hostile ? 260 : 190) ? r.alone + 20 : 0; if (r.alone >= 160 || near > 330 || l.getGameTime() - r.born > 24000 && !r.hostile && near > 120) { scuttle(l, v); return; }
-        if (!r.hostile && r.near && near > 150) r.leaving = true;
+        if (!r.hostile && r.near && near > 160) r.leaving = true;
         // what the bar says is what happens: with nothing left of it she breaks up
         if (hull(l, v) <= 0) { Flooding.founder(l, v, s); return; }
         if (r.crew > 0) return; boolean any = false; for (Sailor h : c.hands.values()) any |= !h.dead();
