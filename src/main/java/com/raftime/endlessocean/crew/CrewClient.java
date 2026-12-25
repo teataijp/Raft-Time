@@ -62,7 +62,9 @@ public final class CrewClient {
         double far = w.length(); if (far > 60) w = w.scale(60 / far); float k = (float) (0.025 * Math.max(1, Math.min(60, far) / 11)); float bob = (float) Math.sin((mc.level.getGameTime() % 40) * Math.PI / 20) * 2;
         PoseStack ps = new PoseStack(); ps.translate(w.x, w.y, w.z); ps.mulPose(e.getCamera().rotation()); ps.scale(k, -k, k);
         MultiBufferSource.BufferSource b = mc.renderBuffers().bufferSource(); Font f = mc.font; Component n = Component.empty().append(sight.name()).append(" " + (int) far + " m");
+        // the game lays the backing over the letters, so they are written once more on top
         f.drawInBatch(n, -f.width(n) / 2f, -10, 0xFFFFD9C8, false, ps.last().pose(), b, Font.DisplayMode.SEE_THROUGH, 0x60200000, LightTexture.FULL_BRIGHT);
+        b.endBatch(); f.drawInBatch(n, -f.width(n) / 2f, -10, 0xFFFFD9C8, false, ps.last().pose(), b, Font.DisplayMode.SEE_THROUGH, 0, LightTexture.FULL_BRIGHT);
         ps.scale(2, 2, 2); f.drawInBatch("▼", -f.width("▼") / 2f, 1 + bob * 0.5f, 0xFFFF5030, false, ps.last().pose(), b, Font.DisplayMode.SEE_THROUGH, 0, LightTexture.FULL_BRIGHT); b.endBatch();
     }
 }
