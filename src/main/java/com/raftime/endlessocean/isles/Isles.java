@@ -1,13 +1,16 @@
 package com.raftime.endlessocean.isles;
 
 import com.google.gson.*;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -63,27 +66,29 @@ public final class Isles {
 
     // ------------------------------------------------------------ structures
 
-    private enum Kind { LAND, SEA, FREE }
+    /** LAND needs dry ground, SHORE a beach, SEA and FREE are left to the game; DIG lies under dry ground and is offered to islands too. */
+    private enum Kind { LAND, SHORE, DIG, SEA, FREE }
     private static final Map<Structure, Kind> KINDS = Collections.synchronizedMap(new IdentityHashMap<>());
 
     private static Kind kind(Structure s) {
         return KINDS.computeIfAbsent(s, k -> {
-            int wet = 0, all = 0; for (Holder<Biome> b : s.biomes()) { all++; if (b.is(BiomeTags.IS_OCEAN) || b.is(BiomeTags.IS_BEACH) || b.is(BiomeTags.IS_RIVER)) wet++; }
+            int wet = 0, sand = 0, all = 0; for (Holder<Biome> b : s.biomes()) { all++; if (b.is(BiomeTags.IS_OCEAN) || b.is(BiomeTags.IS_RIVER)) wet++; else if (b.is(BiomeTags.IS_BEACH)) sand++; }
+            if (s.type() == StructureType.STRONGHOLD || s.step() == GenerationStep.Decoration.STRONGHOLDS) return Kind.FREE;
             if (all > 0 && wet * 2 > all) return Kind.SEA;
-            return switch (s.step()) { case UNDERGROUND_STRUCTURES, STRONGHOLDS, UNDERGROUND_DECORATION, UNDERGROUND_ORES -> Kind.FREE; default -> Kind.LAND; };
+            return switch (s.step()) { case UNDERGROUND_STRUCTURES -> wet == 0 && sand == 0 ? Kind.DIG : Kind.FREE; case UNDERGROUND_DECORATION, UNDERGROUND_ORES -> Kind.FREE; default -> sand * 2 > all ? Kind.SHORE : Kind.LAND; };
         });
     }
 
-    private static Kind kind(Atlas a, Structure s) { Kind k = kind(s); return k == Kind.FREE && a.sea.allSurface() ? Kind.LAND : k; }
+    private static Kind kind(Atlas a, Structure s) { Kind k = kind(s); return k == Kind.FREE && a != null && a.sea.allSurface() ? Kind.LAND : k; }
 
     /** Whether a structure the game just laid out has ground to stand on. Land buildings need four fifths of their footprint on an island. */
     public static boolean stands(Atlas a, Structure s, StructureStart start) {
-        if (kind(a, s) != Kind.LAND) return true;
+        Kind kind = kind(a, s); if (kind != Kind.LAND && kind != Kind.SHORE) return true;
         BoundingBox b = start.getBoundingBox(); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; double g = a.ground(cx, cz); if (a.temple() != null && a.isle(cx, cz) == a.temple()) return false;
         if (a.sea.allSurface()) { Isle i = a.isle(cx, cz); if (i == null || g < a.sea.level() || i.type.group != 7 && Math.max(b.getXSpan(), b.getZSpan()) > i.radius * 1.05) return false; }
         if (!a.sea.allSurface()) if (b.maxY() < g - 4 || b.minY() > Math.max(g, a.sea.level()) + 24) return true;
         int dry = 0; for (int i = 0; i < 7; i++) for (int k = 0; k < 7; k++) if (a.ground(b.minX() + (b.maxX() - b.minX()) * i / 6, b.minZ() + (b.maxZ() - b.minZ()) * k / 6) > a.sea.level() - .5) dry++;
-        return dry >= (a.sea.allSurface() ? 15 : 39); // a fortress is wider than most islands, and its piers may stand in the lava
+        return dry >= (a.sea.allSurface() ? 15 : kind == Kind.SHORE ? 24 : 39); // a fortress is wider than most islands, and its piers may stand in the lava
     }
 
     /** The flat place in this chunk that is kept for a building, if any. */
@@ -93,23 +98,64 @@ public final class Isles {
         return null;
     }
 
+    /** Structures made for few biomes come first, or the many that stand anywhere would take every place. Villages and the dungeons of Cataclysm, whose bosses the pack's progress asks for, are favoured once more. */
+    private static double rare(Holder<Structure> h) { return Math.pow(60.0 / Math.max(1, h.value().biomes().size()), .6) * (h.is(StructureTags.VILLAGE) || h.unwrapKey().map(k -> k.location().getNamespace().equals("cataclysm")).orElse(false) ? 2.5 : 1); }
+
+    /**
+     * Moog's structures ask for ground that is level to three blocks over five chunks, which no island has. A site is already known to be level where the
+     * building stands, so while one is settled they are told that the site's own height goes on around it.
+     */
+    private static final ThreadLocal<Isle.Site> LEVEL = new ThreadLocal<>();
+    public static void settle(Structure s, Isle.Site site) { var k = s == null ? null : net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE.getKey(s.type()); if (k != null && k.getNamespace().equals("moogs_structures")) LEVEL.set(site); else LEVEL.remove(); }
+    public static Isle.Site level() { return LEVEL.get(); }
+
     private record Pick(StructureSet.StructureSelectionEntry entry, double weight, int spacing) {}
     private static final Map<ResourceKey<Biome>, List<Pick>> PICKS = new ConcurrentHashMap<>();
 
-    /** Buildings that suit a biome in a random order, rarer and larger kinds first in line on roomier ground. */
+    /** Buildings that suit a biome in a random order. Those made for few biomes, such as villages and temples, come before the many that stand anywhere. */
     public static List<StructureSet.StructureSelectionEntry> candidates(Atlas a, List<Holder<StructureSet>> sets, Holder<Biome> biome, Isle.Site site, RandomSource r) {
         ResourceKey<Biome> key = biome.unwrapKey().orElse(null); if (key == null) return List.of();
         List<Pick> all = PICKS.computeIfAbsent(key, k -> {
             List<Pick> out = new ArrayList<>();
             for (Holder<StructureSet> h : sets) {
                 int spacing = h.value().placement() instanceof RandomSpreadStructurePlacement p ? p.spacing() : h.value().placement() instanceof ConcentricRingsStructurePlacement ? 0 : 32; if (spacing < 24) continue;
-                List<StructureSet.StructureSelectionEntry> fit = h.value().structures().stream().filter(e -> e.structure().value().biomes().contains(biome) && kind(a, e.structure().value()) == Kind.LAND).toList();
-                double sum = fit.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum(); for (var e : fit) out.add(new Pick(e, e.weight() / Math.max(1, sum), spacing));
+                List<StructureSet.StructureSelectionEntry> fit = h.value().structures().stream().filter(e -> e.structure().value().biomes().contains(biome) && land(a, e.structure().value())).toList();
+                double sum = fit.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum(); for (var e : fit) out.add(new Pick(e, e.weight() / Math.max(1, sum) * rare(e.structure()), spacing));
             }
             return out;
         });
         if (a.sea.allSurface()) return com.raftime.endlessocean.nether.NetherIsles.rank(a, all.stream().map(Pick::entry).toList(), all.stream().map(Pick::weight).toList(), site, r);
         record Scored(StructureSet.StructureSelectionEntry e, double s) {}
-        return all.stream().map(p -> new Scored(p.entry, Math.pow(r.nextDouble(), 1 / (p.weight * Math.pow(p.spacing / 40.0, site.room() >= 40 ? 1.5 : site.room() >= 24 ? .3 : -.8))))).sorted(Comparator.comparingDouble((Scored q) -> -q.s)).limit(14).map(Scored::e).toList();
+        return all.stream().map(p -> new Scored(p.entry, Math.pow(r.nextDouble(), 1 / (p.weight * Math.pow(p.spacing / 40.0, site.room() >= 40 ? .5 : site.room() >= 24 ? 0 : -.4))))).sorted(Comparator.comparingDouble((Scored q) -> -q.s)).limit(18).map(Scored::e).toList();
     }
+
+    /** Whether a structure is offered to the flat places of islands. */
+    public static boolean land(Atlas a, Structure s) { Kind k = kind(a, s); return k == Kind.LAND || k == Kind.SHORE || k == Kind.DIG; }
+
+    /** The nearest wanted building on an island site, or null. Only lays structures out, never terrain; islands nobody has drawn yet are left out, but the nearest of them are drawn in the background, so the next search knows them. */
+    public static Pair<BlockPos, Holder<Structure>> locate(ServerLevel l, HolderSet<Structure> wanted, BlockPos from, boolean unknownOnly) {
+        Atlas a = of(l); List<Holder<Structure>> want = a == null ? List.of() : wanted.stream().filter(h -> land(a, h.value())).toList(); if (want.isEmpty()) return null;
+        double best = 5000; long end = System.nanoTime() + 3_000_000_000L; Pair<BlockPos, Holder<Structure>> found = null;
+        List<Isle> isles = new ArrayList<>(a.near(from.getX(), from.getZ(), 5700)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius));
+        var biomes = l.getChunkSource().getGenerator().getBiomeSource(); var sampler = l.getChunkSource().randomState().sampler();
+        int asked = 0; for (Isle i : isles) {
+            if (Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius > best || System.nanoTime() > end) break; if (i == a.start()) continue; if (i.drawn() && i.peek() == null) { if (asked++ < 6) i.prepare(); continue; }
+            for (Isle.Site s : i.sites(a)) {
+                double d = Math.hypot(s.x() - from.getX(), s.z() - from.getZ()); if (d >= best) continue;
+                Holder<Biome> b = biomes.getNoiseBiome(s.x() >> 2, (int) a.ground(s.x(), s.z()) >> 2, s.z() >> 2, sampler); if (want.stream().noneMatch(h -> h.value().biomes().contains(b))) continue;
+                for (Holder<Structure> h : want) { StructureStart q = start(l, s.x(), s.z(), h.value()); if (q == null || unknownOnly && !q.canBeReferenced()) continue; best = d; found = Pair.of(new BlockPos(s.x(), 0, s.z()), h); break; }
+            }
+        }
+        return found;
+    }
+    /** Searches of the game itself look at thousands of places on the server thread. Until when the current one may go on; 0 = none runs. Only that thread uses it. */
+    private static long until; public static void searching(boolean on) { until = on ? System.nanoTime() + 4_000_000_000L : 0; }
+    /** Whether laying out a structure can be skipped: a land building asked for from the server thread where the chart shows no island or one that is not drawn yet, or a search that has run too long. */
+    public static boolean hopeless(RandomState r, Structure s, ChunkPos p) {
+        Atlas a = of(r); if (a == null || !a.serving()) return false; if (until != 0 && System.nanoTime() > until) return true; Kind k = kind(a, s); if (k != Kind.LAND && k != Kind.SHORE) return false;
+        int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ(); for (Isle i : a.near(x, z, 960)) if (Math.max(Math.abs(i.x - x), Math.abs(i.z - z)) < i.radius * 1.1 + 48) return i.drawn() && i.peek() == null; return true; // on an island that is not drawn yet the answer would have to wait for it
+    }
+    private static StructureStart start(ServerLevel l, int x, int z, Structure s) { StructureStart q = l.getChunk(x >> 4, z >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getStartForStructure(s); return q != null && q.isValid() ? q : null; }
+    /** Remembers that a map already points here, as the game does for the buildings it finds itself. */
+    public static void markFound(ServerLevel l, Pair<BlockPos, Holder<Structure>> f) { StructureStart q = start(l, f.getFirst().getX(), f.getFirst().getZ(), f.getSecond().value()); if (q != null && q.canBeReferenced()) l.structureManager().addReference(q); }
 }

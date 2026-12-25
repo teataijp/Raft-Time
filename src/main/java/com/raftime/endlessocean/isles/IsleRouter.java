@@ -44,20 +44,27 @@ public final class IsleRouter {
                 else if (i != null) { double d = i.far(x, z); Baked b = i.peek(); int k = b == null ? -1 : b.col(x - i.x, z - i.z); if (k >= 0 && !b.ring(k)) { g = Atlas.SEA - b.sea + b.local(k, y - Atlas.SEA + b.sea); sandy = b.sandy(k); } else if (b != null || d >= 1) i = null; else g = Atlas.SEA + Atlas.sketch(i, x, z, q.bed()); }
             }
             double h = g - Atlas.SEA;
-            // 0 at the surface and 1.1 forty blocks below the old bedrock line, so the deepest caves can be deep dark under any seabed
-            if (part == Part.DEPTH) { double d = g - y; return d < 0 ? d / 128 : Math.min(1.2, 1.1 * d / Math.max(40, g + 34)); }
+            // 0 at the surface and 1.1 at y -27, the height at which ancient cities ask for deep dark. Only a third of the sea floor hides it, elsewhere other caves reach the bottom
+            if (part == Part.DEPTH) { double d = g - y; return d < 0 ? d / 128 : Math.min(.9 + .3 * Noise.smooth(-.05, .25, Noise.fbm(x / 420.0, z / 420.0, atlas.seed + 23, 2)), 1.1 * d / Math.max(30, g + 27)); }
+            // well below the ground the pack's own climate goes on, so that every cave biome, stronghold and mountain ore is found under the sea too
             if (part == Part.CONTINENTS) {
+                if (g - y > 22) return base.compute(c);
                 if (h < 0.3 || i == null) return h > -9 && i != null ? -.3 : h > -24 ? -.33 : -.7;
                 if (i.mushroom) return -1.12;
-                return h < 3.2 && gentle && sandy ? -.15 : Noise.clamp(.08 + h * .008, .08, .8);
+                Isle.Mood m = i.mood(x, z); return h < 3.2 && (gentle ? sandy : !i.drawn()) ? -.15 : m == Isle.Mood.HIGHLAND ? .45 : m == Isle.Mood.WINDSWEPT && i.temp(x, z) > .2 ? 0 : Noise.clamp(.08 + h * .008, .08, .8);
             }
             if (i == null || h < 0.3 && (i.far(x, z) > 1.05 || part == Part.TEMPERATURE && i.drawn()) || (part == Part.EROSION || part == Part.RIDGES) && (h < .3 || g - y > 22)) return part == Part.TEMPERATURE && q.charted() ? atlas.seaTemp(x, z, base.compute(c)) : base.compute(c);
             double rel = part != Part.EROSION && part != Part.RIDGES || h < 3.2 && sandy ? Double.NaN : i.relief(x, z); // a beach stays a beach whatever lies behind it
             return switch (part) {
                 case TEMPERATURE -> i.temp(x, z);
                 case HUMIDITY -> i.humid(x, z);
-                case EROSION -> i.type == IsleType.MANGROVE_MAZE ? .72 : rel == rel ? Grid.interp(rel, LIE, EROSION) : h < 3.2 ? .1 : h < 26 ? .22 : .22 - 1.1 * Noise.smooth(26, 95, h);
-                default -> i.side(x, z) * (rel == rel ? Grid.interp(rel, LIE, RIDGE) + .04 * Noise.fbm(x / 90.0, z / 90.0, atlas.seed + 14, 2) : h < 3.2 ? .15 : .2 + .1 * Noise.fbm(x / 90.0, z / 90.0, atlas.seed + 14, 2) + .4 * Noise.smooth(45, 105, h));
+                case EROSION -> {
+                    if (i.type == IsleType.MANGROVE_MAZE) yield .72; if (rel == rel) yield Grid.interp(rel, LIE, EROSION); Isle.Mood m = i.mood(x, z);
+                    if (h < 3.2) yield m == Isle.Mood.SWAMP ? .7 : gentle || i.drawn() ? .1 : -.5; // rocky shores where the coast is steep
+                    double low = switch (m) { case WINDSWEPT -> .5; case SWAMP -> h < 14 ? .75 : .22; case HIGHLAND -> -.5; default -> .22; };
+                    yield h < 26 ? low : low - (low + .88) * Noise.smooth(26, 95, h);
+                }
+                default -> i.side(x, z) * (rel == rel ? Grid.interp(rel, LIE, RIDGE) + .04 * Noise.fbm(x / 90.0, z / 90.0, atlas.seed + 14, 2) : h < 3.2 ? .15 : (i.mood(x, z) == Isle.Mood.WINDSWEPT ? .36 : .2) + .1 * Noise.fbm(x / 90.0, z / 90.0, atlas.seed + 14, 2) + .4 * Noise.smooth(45, 105, h));
             };
         }
 
@@ -77,7 +84,7 @@ public final class IsleRouter {
         DensityFunction rock = DensityFunctions.rangeChoice(coarse, -1000000, 1.5625, mouths, NoiseRouterData.underground(df, noises, coarse));
         DensityFunction caves = DensityFunctions.min(NoiseRouterData.postProcess(NoiseRouterData.slideOverworld(false, rock)), NoiseRouterData.getFunction(df, key("overworld/caves/noodle")));
         NoiseRouter n = new NoiseRouter(r.barrierNoise(), r.fluidLevelFloodednessNoise(), r.fluidLevelSpreadNoise(), r.lavaNoise(),
-            new Fn(a, Part.TEMPERATURE, r.temperature()), new Fn(a, Part.HUMIDITY, r.vegetation()), new Fn(a, Part.CONTINENTS, null), new Fn(a, Part.EROSION, r.erosion()), new Fn(a, Part.DEPTH, null), new Fn(a, Part.RIDGES, r.ridges()),
+            new Fn(a, Part.TEMPERATURE, r.temperature()), new Fn(a, Part.HUMIDITY, r.vegetation()), new Fn(a, Part.CONTINENTS, r.continents()), new Fn(a, Part.EROSION, r.erosion()), new Fn(a, Part.DEPTH, null), new Fn(a, Part.RIDGES, r.ridges()),
             new Fn(a, Part.FIRST, null), DensityFunctions.max(DensityFunctions.min(new Fn(a, Part.FINE, null), caves), new Fn(a, Part.SHIELD, null)), r.veinToggle(), r.veinRidged(), r.veinGap());
         return new NoiseGeneratorSettings(s.noiseSettings(), s.defaultBlock(), s.defaultFluid(), n, s.surfaceRule(), s.spawnTarget(), s.seaLevel(), s.disableMobGeneration(), s.aquifersEnabled(), s.oreVeinsEnabled(), s.useLegacyRandomSource());
     }

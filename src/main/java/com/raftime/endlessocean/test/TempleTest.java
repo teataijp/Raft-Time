@@ -25,7 +25,7 @@ import java.util.function.BooleanSupplier;
 public final class TempleTest {
     private static int checks, failed; private static long time = 1000;
     private static void check(String n, boolean ok, Object d) { checks++; if (!ok) failed++; System.out.println("[TEMPLETEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
-    private static final Map<String, Set<String>> FINDS = Map.of("HEART_OF_THE_TIDE", Set.of("tidal_heart"), "STORMSPIRE", Set.of("stormcaller", "gale"), "DROWNED_FOUNDRY", Set.of("hull_plate", "mastfeller"), "DIVERS_WELL", Set.of("divers_crown", "undertow"), "CAUSEWAY", Set.of("wavewalkers", "long_arm"), "REEF_VAULT", Set.of("reefsplitter", "old_faithful"), "BROADSIDE_BASTION", Set.of("broadside", "tidebreaker"));
+    static final Map<String, Set<String>> FINDS = Map.of("HEART_OF_THE_TIDE", Set.of("tidal_heart"), "STORMSPIRE", Set.of("stormcaller", "gale"), "DROWNED_FOUNDRY", Set.of("hull_plate", "mastfeller"), "DIVERS_WELL", Set.of("divers_crown", "undertow"), "CAUSEWAY", Set.of("wavewalkers", "long_arm"), "REEF_VAULT", Set.of("reefsplitter", "old_faithful"), "BROADSIDE_BASTION", Set.of("broadside", "tidebreaker"));
 
     @SubscribeEvent
     public static void started(ServerStartedEvent e) {
@@ -59,8 +59,10 @@ public final class TempleTest {
         CompoundTag k = Temples.Book.of(l).save(new CompoundTag(), l.registryAccess()); check(n + " is remembered", k.getCompound(isle.id()).getBoolean("won"), k.getCompound(isle.id()));
     }
     private static void loot(String n, BlockPos p) {
-        if (!(l.getBlockEntity(p) instanceof ChestBlockEntity c) || c.getLootTable() == null) { check(n + " chest", false, l.getBlockState(p) + " at " + p); return; } check(n + " chest can be opened", !l.getBlockState(p.above()).isRedstoneConductor(l, p.above()), l.getBlockState(p.above())); c.unpackLootTable(f); Set<String> got = new TreeSet<>();
-        for (int i = 0; i < c.getContainerSize(); i++) { ItemStack s = c.getItem(i); if (s.isEmpty()) continue; got.add(BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()); var q = s.get(DataComponents.ITEM_NAME); if (q != null && q.getContents() instanceof TranslatableContents x && x.getKey().startsWith("endlessocean.legend.")) got.add(x.getKey().substring(20)); } check(n + " chest holds its finds", got.containsAll(FINDS.get(n)), got);
+        if (!(l.getBlockEntity(p) instanceof ChestBlockEntity c) || c.getLootTable() == null) { check(n + " chest", false, l.getBlockState(p) + " at " + p); return; } check(n + " chest can be opened", !l.getBlockState(p.above()).isRedstoneConductor(l, p.above()), l.getBlockState(p.above())); List<ItemStack> in = new ArrayList<>(); Set<String> got = new TreeSet<>();
+        if (net.neoforged.fml.ModList.get().isLoaded("lootr")) { System.out.println("[TEMPLETEST] " + n + ": Lootr fills chests for the player who opens them, see the loot test"); return; }
+        { c.unpackLootTable(f); for (int i = 0; i < c.getContainerSize(); i++) in.add(c.getItem(i)); }
+        for (ItemStack s : in) { if (s.isEmpty()) continue; got.add(BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()); var q = s.get(DataComponents.ITEM_NAME); if (q != null && q.getContents() instanceof TranslatableContents x && x.getKey().startsWith("endlessocean.legend.")) got.add(x.getKey().substring(20)); } check(n + " chest holds its finds", got.containsAll(FINDS.get(n)), got);
     }
 
     private static void heart(String n) {
@@ -86,7 +88,9 @@ public final class TempleTest {
     private static ItemStack fished() { return t.fished(f); }
     private static void bastion(String n) {
         l.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true); stand(hook("court")); run(41); List<Mob> m = men(); check(n + " garrison rises", m.size() >= 6, m.size() + " " + t.state()); run(60); check(n + " captain waits for the garrison", men().stream().noneMatch(x -> x.getTags().contains("eo_captain")), "");
-        for (Mob x : m.subList(0, Math.max(0, m.size() - 1))) x.hurt(l.damageSources().genericKill(), 1e9f); run(41); Mob c = men().stream().filter(x -> x.getTags().contains("eo_captain")).findFirst().orElse(null); check(n + " captain comes out", c != null, t.state()); if (c != null) { check(n + " captain is on its feet in the keep", l.noCollision(c), c.position()); c.hurt(l.damageSources().genericKill(), 1e9f); }
+        ServerPlayer hand = ShipTest.mock(l.getServer(), "Stormer"); hand.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); hand.setInvulnerable(false); StringBuilder w = new StringBuilder();
+        for (Mob x : m.subList(0, Math.max(0, m.size() - 1))) { boolean by = x.hurt(l.damageSources().playerAttack(hand), 1000); String s = net.minecraft.world.entity.EntityType.getKey(x.getType()).getPath() + " blow " + by + " leaves " + x.getHealth(); if (x.isAlive()) { boolean gone = x.hurt(l.damageSources().genericKill(), 1e9f); s += ", the void " + gone + " leaves " + x.getHealth() + (x.isAlive() ? " and it lives" : ""); } w.append(s).append("; "); }
+        System.out.println("[TEMPLETEST] " + n + " garrison struck: " + w); run(41); Mob c = men().stream().filter(x -> x.getTags().contains("eo_captain")).findFirst().orElse(null); check(n + " captain comes out", c != null, t.state()); if (c != null) { check(n + " captain is on its feet in the keep", l.noCollision(c), c.position()); c.hurt(l.damageSources().playerAttack(hand), 1000); }
     }
     private static List<Mob> men() { return l.getEntitiesOfClass(Mob.class, new AABB(new BlockPos(isle.x, 70, isle.z)).inflate(130), x -> x.isAlive() && x.getTags().stream().anyMatch(s -> s.startsWith("eo_temple."))); }
 }
