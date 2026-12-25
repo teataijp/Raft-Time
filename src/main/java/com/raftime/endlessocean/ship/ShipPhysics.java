@@ -127,8 +127,10 @@ public final class ShipPhysics {
     /** The hull in the form Motion wants it, rebuilt when blocks or weights have changed. */
     private static Motion.Hull hull(Vessel v, ServerSubLevel s, MassData md) {
         HullProfile p = Ships.profile(s); double mass = md.getMass();
-        if (v.hull != null && v.hullOf == p && Math.abs(v.hullMass - mass) < 1e-3) return v.hull;
-        Motion.Hull h = new Motion.Hull(); var c = md.getCenterOfMass(); var in = md.getInertiaTensor(); int all = p.rim.length;
+        var c = md.getCenterOfMass();
+        // Sable moves the centre of mass a moment after the weight has changed, so it is watched as well: a stale one leaves the ship leaning for good
+        if (v.hull != null && v.hullOf == p && Math.abs(v.hullMass - mass) < 1e-3 && v.hullAt.distanceSquared(c.x(), c.y(), c.z()) < 1e-6) return v.hull;
+        v.hullAt.set(c.x(), c.y(), c.z()); Motion.Hull h = new Motion.Hull(); var in = md.getInertiaTensor(); int all = p.rim.length;
         h.mass = mass; h.ix = Math.max(mass / 3, in.m00()); h.iy = Math.max(mass / 3, in.m11()); h.iz = Math.max(mass / 3, in.m22());
         h.x = new float[all]; h.z = new float[all]; h.low = new float[all]; h.high = new float[all]; h.solid = new float[all];
         double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;

@@ -40,7 +40,7 @@ public final class Vessel {
     public final Map<UUID, Long> grudges = new HashMap<>();
 
     // ---- only while loaded
-    public final Motion motion = new Motion(); Motion.Hull hull; HullProfile hullOf; double hullMass;
+    public final Motion motion = new Motion(); Motion.Hull hull; HullProfile hullOf; final org.joml.Vector3d hullAt = new org.joml.Vector3d(); double hullMass;
     /** Share of the top speed the loaded world allows right now, whether the ground under the hull was alive at the last look, and creatures aboard. */
     public double edge = 1; boolean wasReady = true; int riders, waiting;
     boolean stirred; long steppedAt = -1, struckAt = -100; 
