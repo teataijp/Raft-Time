@@ -84,7 +84,7 @@ public final class ActionWheel {
     }
     /** Does what is pointed at, or nothing when the pointer is in the middle. */
     private static void choose() { List<Choice> c = choices(); int i = pick; close(); if (i < 0 || i >= c.size()) return; if (!c.get(i).live) { sound(0.6f, 0.3f); return; } sound(1, 0.25f); c.get(i).act.run(); }
-    private static void close() { open = false; }
+    private static void close() { open = false; pick = -1; }
     private static void sound(float pitch, float volume) { Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), pitch, volume)); }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)

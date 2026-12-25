@@ -63,7 +63,7 @@ public final class WheelTest {
     }
     private static Item item(String n) { return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("echo_warrior", n)); }
     private static Object ask(String cls, String m, Object... args) { try { for (var q : Class.forName("com.yuriscat.echowarrior." + cls).getMethods()) if (q.getName().equals(m) && q.getParameterCount() == args.length) { boolean fits = true; for (int i = 0; i < args.length; i++) fits &= q.getParameterTypes()[i].isPrimitive() || q.getParameterTypes()[i].isInstance(args[i]); if (fits) return q.invoke(null, args); } throw new NoSuchMethodException(m); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); } }
-    private static ItemStack summoner(String relic) { ItemStack s = new ItemStack(item("test_echo_summoner")); ask("compat.item.EchoSummonerItem1211", "setRelicStack", s, new ItemStack(item(relic))); ask("compat.item.SummonerFuel1211", "setAmount", s, ask("compat.item.SummonerFuel1211", "capacity")); return s; }
+    static ItemStack summoner(String relic) { ItemStack s = new ItemStack(item("test_echo_summoner")); ask("compat.item.EchoSummonerItem1211", "setRelicStack", s, new ItemStack(item(relic))); ask("compat.item.SummonerFuel1211", "setAmount", s, ask("compat.item.SummonerFuel1211", "capacity")); return s; }
     private static int fuel(ItemStack s) { return (int) ask("compat.item.SummonerFuel1211", "amount", s); }
     private static ItemStack relic(ItemStack s) { return (ItemStack) ask("compat.item.EchoSummonerItem1211", "relicStack", s); }
     private static boolean held(ServerPlayer p) { return ShipControl.operate(p, on(a, 0, 1, 2)); }
