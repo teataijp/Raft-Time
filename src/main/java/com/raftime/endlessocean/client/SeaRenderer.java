@@ -180,8 +180,10 @@ public final class SeaRenderer {
     private static void edge(int other, int own, int start, int stride) {
         if (other <= own) return; for (int k = own; k < 16; k += own) { int m = k % other; if (m == 0) continue; int a = start + (k - m) * stride, b = a + other * stride, c = start + k * stride; float t = (float) m / other; H[c] = Mth.lerp(t, H[a], H[b]); SX[c] = Mth.lerp(t, SX[a], SX[b]); SZ[c] = Mth.lerp(t, SZ[a], SZ[b]); F[c] = Mth.lerp(t, F[a], F[b]); }
     }
+    private static final float LAP = 0.008f;
     private static void put(BufferBuilder b, int x0, int z0, int c, float u, float v, int light) {
-        float nx = -SX[c], nz = -SZ[c], n = 1 / Mth.sqrt(nx * nx + nz * nz + 1); b.addVertex(x0 + c / 17, H[c], z0 + c % 17, C[c], u, v, OverlayTexture.NO_OVERLAY, light, nx * n, n, nz * n);
+        float nx = -SX[c], nz = -SZ[c], n = 1 / Mth.sqrt(nx * nx + nz * nz + 1); int x = c / 17, z = c % 17; // a hair over the edge of the chunk, or single points of the bottom shine through where large faces meet small ones
+        b.addVertex(x0 + x + (x == 0 ? -LAP : x == 16 ? LAP : 0), H[c], z0 + z + (z == 0 ? -LAP : z == 16 ? LAP : 0), C[c], u, v, OverlayTexture.NO_OVERLAY, light, nx * n, n, nz * n);
     }
     private static int color(int[] t, int x, int z, float shade, float foam) {
         int i = Math.min(3, x >> 2), k = Math.min(3, z >> 2), c = i * 5 + k; int a = t[c], d = t[c + 6]; if (a != d || t[c + 1] != a || t[c + 5] != a) { float fx = x / 4f - i, fz = z / 4f - k; a = net.minecraft.util.FastColor.ARGB32.lerp(fx, net.minecraft.util.FastColor.ARGB32.lerp(fz, a | 0xff000000, t[c + 1] | 0xff000000), net.minecraft.util.FastColor.ARGB32.lerp(fz, t[c + 5] | 0xff000000, d | 0xff000000)); }

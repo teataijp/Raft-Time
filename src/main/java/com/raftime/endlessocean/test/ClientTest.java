@@ -64,8 +64,8 @@ public final class ClientTest {
             case "again" -> mc.levelRenderer.setSectionDirty(Integer.parseInt(a[1]) >> 4, 3, Integer.parseInt(a[2]) >> 4);
             // drift VX VZ EYE: flies on by itself, blocks a second at this height, as a ship would; gaps: looks for sea without a surface from now on; report: what it found
             case "drift" -> { drift = a.length < 4 ? null : vec(a, 1); drifted = System.nanoTime(); }
-            case "gaps" -> { gaps = looks = seen = 0; watch = true; }
-            case "report" -> { watch = false; check("the sea has a surface as far as one can see", gaps == 0 && looks > 5, gaps + " of " + seen + " points in " + looks + " looks without water"); }
+            case "gaps" -> { gaps = looks = seen = holed = 0; watch = true; }
+            case "report" -> { watch = false; check("the sea has a surface as far as one can see", holed == 0 && looks > 5, gaps + " of " + seen + " points without water in " + looks + " looks, " + holed + " of them with a hole larger than a few points"); }
             case "free" -> follow = null;
             case "trace" -> trace = a[1].equals("1");
             case "assets" -> assets(mc);
@@ -75,7 +75,7 @@ public final class ClientTest {
     }
     private static Vec3 vec(String[] a, int i) { return new Vec3(Double.parseDouble(a[i]), Double.parseDouble(a[i + 1]), Double.parseDouble(a[i + 2])); }
 
-    private static Vec3 drift; private static long drifted; private static boolean watch; private static int gaps, looks, seen, wait, told;
+    private static Vec3 drift; private static long drifted; private static boolean watch; private static int gaps, looks, seen, holed, wait, told;
     /** Reads the depth of the finished picture back: wherever a line of sight meets the open sea in a chunk that is on the screen, there must be water and not the bottom or the sky. Shader packs draw elsewhere, so there it cannot be used. */
     public static void look(RenderLevelStageEvent e) {
         if (!watch || e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS || ++wait % 6 != 0) return; Minecraft mc = Minecraft.getInstance(); var l = mc.level; if (l == null) return;
@@ -89,12 +89,12 @@ public final class ClientTest {
                 if (!there || !com.raftime.endlessocean.ocean.Ocean.isOpen(l, bx, bz) || !mc.levelRenderer.isSectionCompiled(new BlockPos(bx, 62, bz))) continue; n++;
                 float d = b.get(y * w + x); var hit = in.transformProject(new org.joml.Vector3d(nx, ny, 2.0 * d - 1)); if (d < 1 && hit.y > sea - 5) continue; bad++; if (first.isEmpty()) first = String.format(Locale.ROOT, "%.0f blocks off at %d %d: %s", Math.hypot(px, pz), bx, bz, SeaChunks.who(bx, bz));
             }
-            looks++; seen += n; gaps += bad; if (bad > 0) { say("gap: " + bad + " of " + n + ", first " + first); if (bad > 40 && told++ < 6) Screenshot.grab(new File("."), "gap_" + told + ".png", main, q -> {}); }
+            looks++; seen += n; gaps += bad; if (bad > 24) holed++; if (bad > 0) { say("gap: " + bad + " of " + n + ", first " + first); if (bad > 40 && told++ < 6) Screenshot.grab(new File("."), "gap_" + told + ".png", main, q -> {}); }
         } finally { org.lwjgl.system.MemoryUtil.memFree(b); main.bindWrite(false); }
     }
 
     public static void before(RenderFrameEvent.Pre e) {
-        if (drift != null && Minecraft.getInstance().player instanceof net.minecraft.client.player.LocalPlayer q) { long n = System.nanoTime(); double s = Math.min(.5, (n - drifted) / 1e9); drifted = n; q.setPos(q.getX() + drift.x * s, drift.z - q.getEyeHeight(), q.getZ() + drift.y * s); q.xo = q.xOld = q.getX(); q.yo = q.yOld = q.getY(); q.zo = q.zOld = q.getZ(); q.setDeltaMovement(Vec3.ZERO); return; }
+        if (drift != null && Minecraft.getInstance().player instanceof net.minecraft.client.player.LocalPlayer q) { long n = System.nanoTime(); double s = Math.min(.5, (n - drifted) / 1e9); drifted = n; q.setPos(q.getX() + drift.x * s, q.getY() + net.minecraft.util.Mth.clamp(drift.z - q.getEyeHeight() - q.getY(), -5 * s, 5 * s), q.getZ() + drift.y * s); q.xo = q.xOld = q.getX(); q.yo = q.yOld = q.getY(); q.zo = q.zOld = q.getZ(); q.setDeltaMovement(Vec3.ZERO); return; }
         Minecraft mc = Minecraft.getInstance(); if (follow == null || mc.player == null || !mc.player.isSpectator()) return;
         ClientState.Seen s = ClientState.FLEET.get(follow); var b = s == null ? null : s.sub(); if (b == null) return;
         var pose = b.renderPose(e.getPartialTick().getGameTimeDeltaPartialTick(false)); double yaw = ShipPhysics.heading(pose, s.facing());

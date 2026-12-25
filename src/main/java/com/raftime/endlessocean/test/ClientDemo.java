@@ -226,12 +226,15 @@ public final class ClientDemo {
     }
     /** Minutes of fast sailing with a far view while chunks come slowly: ahead, back over the wake, from high above, and home again over chunks that left and come back. */
     private static void sail() throws Exception {
-        order("far 16"); stand(l, sea.add(0, 12, 0), sea.add(0, 8, 40)); ticks(100); quiet(90); lag = 25; order("gaps");
-        // heading, height of the eye, pitch: first the sea ahead only, so that what falls behind is rebuilt out of sight, then all round
-        double[][] legs = {{12, 71, 4}, {12, 71, 4}, {12, 110, 16}, {-12, 71, 4}, {-12, 140, 30}}; int n = 0;
+        // the sea is made beforehand and the whole view built, or there would be nothing yet where the fault would show
+        order("far 16"); stand(l, sea.add(0, 9, 0), sea.add(0, 7, 40)); int cx = (int) sea.x >> 4, cz = (int) sea.z >> 4, made = 0; long t0 = System.currentTimeMillis();
+        for (int z = -17; z <= 50 && System.currentTimeMillis() - t0 < 600000; z++) { int q = z; on(() -> { for (int x = -17; x <= 17; x++) l.getChunk(cx + x, cz + q); }); made += 35; Thread.sleep(20); } say(made + " chunks made in " + (System.currentTimeMillis() - t0) / 1000 + " s");
+        for (int k = 0; k < 4; k++) { order("look " + k * 90 + " 10"); quiet(100); } order("gaps");
+        // heading, height of the eye, pitch, milliseconds each server tick takes longer: at first the sea ahead only, so that what falls behind is rebuilt out of sight, then all round
+        double[][] legs = {{12, 71, 5, 0}, {12, 104, 16, 0}, {-12, 71, 5, 40}, {-12, 140, 30, 0}, {12, 71, 5, 0}}; int n = 0;
         for (double[] g : legs) {
-            order("drift 0 " + g[0] + " " + g[1]); double on = g[0] > 0 ? 0 : 180; order("look " + on + " " + g[2]); Thread.sleep(35000); shot("sail_" + n + "_ahead", 0);
-            for (int k = 1; k <= 3; k++) { order("look " + (on + k * 120 - 60) + " " + g[2]); Thread.sleep(1500); shot("sail_" + n + "_" + k, 0); Thread.sleep(4000); } n++; say("leg " + n + " at " + f(get(me::position)) + ", " + srv.getAverageTickTimeNanos() / 1000000 + " ms a tick");
+            lag = (int) g[3]; order("drift 0 " + g[0] + " " + g[1]); double way = g[0] > 0 ? 0 : 180; order("look " + way + " " + g[2]); Thread.sleep(22000); shot("sail_" + n + "_ahead", 0);
+            for (int k : new int[]{180, 120, 240}) { order("look " + (way + k) + " " + g[2]); Thread.sleep(1200); shot("sail_" + n + "_" + k, 0); Thread.sleep(3500); } n++; say("leg " + n + " at " + f(get(me::position)) + ", " + srv.getAverageTickTimeNanos() / 1000000 + " ms a tick");
         }
         lag = 0; order("report"); order("drift"); order("cost");
     }
