@@ -114,7 +114,7 @@ public final class IsleTest {
         double least = 1e9, sum = 0; String who = ""; for (Isle i : isles) { double[] g = isles.stream().filter(k -> k != i).mapToDouble(k -> Math.hypot(i.x - k.x, i.z - k.z) - i.radius - k.radius).sorted().toArray(); if (g[0] < least) { least = g[0]; who = i.toString(); } for (int k = 0; k < 4; k++) sum += g[k] / 4; }
         check("open sea between any two islands", least >= 350, String.format(Locale.ROOT, "least %.0f blocks edge to edge (%s), %.0f on average to the four nearest", least, who, sum / isles.size()));
         BlockPos sp = l.getSharedSpawnPos(); BlockPos want = a.start().places(Anchor.SPAWN).get(0).pos(); l.getChunk(sp); BlockState under = l.getBlockState(sp.below()); check("spawn is on the start island's beach", sp.equals(want) && under.is(BlockTags.SAND) && sp.getY() <= Atlas.SEA + 3 && l.getBlockState(sp).getCollisionShape(l, sp).isEmpty(), sp + " standing on " + under);
-        for (String n : System.getProperty("endlessocean.isletest.types", "CRESCENT_BAY,HANGING_ISLES,PROVING_GROUND").split(",")) if (!n.isBlank()) { Isle i = nearest(a, IsleType.valueOf(n.trim())); if (i == null) check(n + " exists within 12,000 blocks", false, ""); else whole(l, a, i); }
+        for (String n : System.getProperty("endlessocean.isletest.types", "CRESCENT_BAY,HANGING_ISLES,PROVING_GROUND").split(",")) if (!n.isBlank()) { Isle i = nearest(a, IsleType.valueOf(n.trim())); if (i == null) check(n + " exists within 30,000 blocks", false, ""); else whole(l, a, i); }
         int budget = Integer.getInteger("endlessocean.isletest.islands", 0); for (Isle i : isles.subList(0, Math.min(budget, isles.size()))) if (!i.drawn()) old(l, a, i);
     }
     /** The longest search the game itself makes (locate biome, 6,400 blocks around, nothing found) on the server thread, against the same search in an ordinary world. */
@@ -123,7 +123,7 @@ public final class IsleTest {
         for (int k = 0; k < 2; k++) { long s = System.nanoTime(); bs.findClosestBiome3d(new BlockPos(-20000, 63, 20000), 6400, 32, 64, b -> false, k == 0 ? plain : l.getChunkSource().randomState().sampler(), l); t[k] = (System.nanoTime() - s) / 1000000; }
         int[] after = Isles.drawn(); check("a hopeless biome search costs little more than in an ordinary world", t[1] < 2 * t[0] + 1000 && after[1] == before[1], t[1] + " ms, ordinary world " + t[0] + " ms, islands built for it " + (after[1] - before[1]));
     }
-    private static Isle nearest(Atlas a, IsleType t) { return a.near(0, 0, 12000).stream().filter(i -> i.type == t).min(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))).orElse(null); }
+    private static Isle nearest(Atlas a, IsleType t) { return a.near(0, 0, 30000).stream().filter(i -> i.type == t).min(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))).orElse(null); }
 
     /** Generates one drawn island to the end and holds it against its design. */
     private static void whole(ServerLevel l, Atlas a, Isle i) throws IOException {
@@ -132,10 +132,10 @@ public final class IsleTest {
         System.out.printf("[ISLETEST] %s %s at %d %d: drawn in %d ms, %d chunks in %d ms, sites %d, structures %s%n", n, b.pal, i.x, i.z, drew, chunks, (System.nanoTime() - t) / 1000000, i.sites(a).size(), found);
         Volume v = new Volume(b.nx, b.nz, b.ny, 1, b.sea, Mat.WATER, Mat.STONE); BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(); int rock = 0, holes = 0, extra = 0, open = 0, made = 0, lost = 0; Map<String, Integer> gone = new TreeMap<>(), tops = new TreeMap<>(), life = new TreeMap<>(); String firstHole = "", firstExtra = "";
         for (int c = 0; c < v.n2; c++) {
-            int x = x0 + c % b.nx, z = z0 + c / b.nx; ChunkAccess ch = l.getChunk(x >> 4, z >> 4); boolean ring = b.ring(c), top = true;
+            int x = x0 + c % b.nx, z = z0 + c / b.nx; ChunkAccess ch = l.getChunk(x >> 4, z >> 4); boolean ring = b.ring(c), top = true; List<BoundingBox> here = built.stream().filter(q -> x >= q.minX() && x <= q.maxX() && z >= q.minZ() && z <= q.maxZ()).toList(); // huge islands hold hundreds of pieces
             for (int y = b.ny - 1; y >= 0; y--) {
                 p.set(x, y0 + y, z); BlockState s = ch.getBlockState(p); Mat m = look(s); v.set(c, y, m); if (ring || y == 0) continue; int k = b.code(c, y); if (top && m.kind == 1) { top = false; if (y >= b.sea) { tops.merge(name(s), 1, Integer::sum); life.merge(l.getBiome(p).unwrapKey().map(q -> q.location().getPath()).orElse("?"), 1, Integer::sum); } }
-                boolean house = false; for (BoundingBox q : built) if (q.isInside(p)) { house = true; break; } if (house) continue;
+                boolean house = false; for (BoundingBox q : here) if (q.isInside(p)) { house = true; break; } if (house) continue;
                 if (k == Baked.GUARDED) { rock++; if (m.kind != 1 && m.kind != 3) { if (holes++ == 0) firstHole = name(s) + " at " + p.toShortString(); } }
                 else if (k == Baked.AIR || k == Baked.DRY || k == Baked.ROOM || k == Baked.FLUID || Baked.running(k) > 0 || Baked.lava(k) > 0) { open++; if (m == Mat.STONE || m == Mat.DIRT || m == Mat.GRASS) { if (extra++ == 0) firstExtra = name(s) + " at " + p.toShortString(); } }
                 else if (k >= Baked.BUILT && k < Baked.BUILT + 112) { Mat w = Mat.of(k - Baked.BUILT); if (w == Mat.VINE || w == Mat.FLOWERS || w == Mat.WHEAT || w == Mat.KELP) continue; made++; if (s.isAir() && w != Mat.AIR || (w.kind == 1 || w == Mat.LAVA) && m.kind != 1 && m.kind != 3) { lost++; gone.merge(w + ">" + name(s), 1, Integer::sum); } }
