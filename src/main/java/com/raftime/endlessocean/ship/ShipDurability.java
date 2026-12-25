@@ -93,6 +93,8 @@ public final class ShipDurability {
         for (Vessel o : Fleet.of(level).near(level, v.at, 160)) { SubLevel s = o == v ? null : o.sub(level); if (s == null) continue; var c = s.boundingBox(); if (c.minX() < b.maxX() + 1 && c.maxX() > b.minX() - 1 && c.minZ() < b.maxZ() + 1 && c.maxZ() > b.minZ() - 1) { other = o; break; } }
         Cause cause = other != null && other.kind == Vessel.Kind.CREWED && !other.crew.isEmpty() ? Cause.PLAYER : other != null && other.kind == Vessel.Kind.GHOST ? Cause.CREATURE : Cause.IMPACT;
         if (cause == Cause.PLAYER) Diplomacy.wrong(level, v, other);
+        // pirates handle their ships badly enough to bump into people, which should cost those a plank and not the ship
+        if (other != null && other.kind == Vessel.Kind.GHOST && v.kind == Vessel.Kind.CREWED) blow *= 0.15;
         double radius = Math.min(4.5, 2 + Math.sqrt(blow) / 25);
         // netherite plates: the other side takes the blow, whoever it is
         if (!Fittings.armoured(v)) blast(level, ship, at, radius, (float) ((8 + 6 * Math.sqrt(blow)) * EOConfig.RAM_DAMAGE.get()), (int) Math.min(40, 5 + blow / 60), cause);

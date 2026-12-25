@@ -24,7 +24,7 @@ final class Company {
     long holdFire; private long scarce;
 
     Company(UUID ship) { this.ship = ship; }
-    boolean boards(UUID other) { return other.equals(mark); }
+    boolean boards(UUID other) { return other != null && other.equals(mark); }
     boolean angryAt(UUID who, long now) { Long t = angry.get(who); return t != null && t > now; }
     void anger(UUID who, long now) { angry.values().removeIf(t -> t < now); angry.put(who, now + 1200); }
 

@@ -115,7 +115,7 @@ final class Sailor {
         }
         tell--; Vec3 g = Crew.world(l, spot);
         if (tell % 3 == 0) { Vec3 a = w.lead(l, aim != null ? aim : Crew.aimAt(l, t)); l.sendParticles(ParticleTypes.FLAME, g.x + a.x * 1.2, g.y + 0.6 + a.y * 1.2, g.z + a.z * 1.2, 3 + (40 - tell) / 6, 0.12, 0.12, 0.12, 0.02); }
-        if (tell == 24) { Vec3 at = lead(l, v, t, w); double miss = (0.6 + 0.035 * at.distanceTo(g)) * Raiders.stray(this); aim = at.add(l.random.nextGaussian() * miss, 0, l.random.nextGaussian() * miss); }
+        if (tell == 24) { Vec3 at = lead(l, v, t, w); double miss = (0.6 + 0.035 * at.distanceTo(g)) * Raiders.stray(this); double along = (l.random.nextDouble() - 0.5) * 0.7 * Ships.profile(t.sub(l)).sizeZ; aim = at.add(l.random.nextGaussian() * miss + Math.sin(t.yaw) * along, 0, l.random.nextGaussian() * miss + Math.cos(t.yaw) * along); }
         if (aim != null && tell % 4 == 0) { double y = Ocean.of(l).surfaceNear(l, aim.x, aim.y, aim.z); if (y < -1e6) y = aim.y; for (int i = 0; i < 10; i++) { double k = i * Math.PI / 5; for (var p : l.players()) if (p.distanceToSqr(aim) < 96 * 96) l.sendParticles(p, ParticleTypes.WAX_ON, true, aim.x + Math.cos(k) * 1.8, y + 0.4, aim.z + Math.sin(k) * 1.8, 1, 0, 0.05, 0, 0); } }
         if (tell > 0) return; Vec3 at = aim; aim = null; if (at != null && clear(l, v, spot, at)) { Echoes.swing(mob); Crew.fire(l, spot, null, at); pause = l.getGameTime() + Raiders.slow(this) + l.random.nextInt(30); }
     }

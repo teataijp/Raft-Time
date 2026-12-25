@@ -52,7 +52,9 @@ public final class Raiders {
     /** Damage of a shot to a hull, as a share of what the same gun does for players. */
     static float shot(int level) { return 0.35f + 0.09f * (level - 1); }
     /** The most a direct hit from a gun takes from a person, before armour: never a healthy one's life. */
-    static float wound(int level) { return Math.min(14, 3 + 0.6f * level); }
+    static float wound(int level) { return 2.6f + 0.35f * level; }
+    /** How much a plank of theirs bears, compared to a player's. */
+    static float tough(int level) { return 0.6f + 0.05f * (level - 1); }
     static float health(int level) { return 0.5f + 0.09f * level; }
     static float blow(int level) { return 0.45f + 0.075f * level; }
     /** Ticks a gunner takes over a shot on top of the gun's own time. */
@@ -162,7 +164,7 @@ public final class Raiders {
     private static Vessel launch(ServerLevel l, Vessel v, Type t, int level, UUID prey) {
         Raider r = new Raider(v.id, t, level, prey, l.getGameTime()); AFLOAT.put(v.id, r); v.name = NAMES[l.random.nextInt(NAMES.length)]; Vessel p = Fleet.of(l).get(prey);
         // she has somewhere to go, and it leads past the other ship, not at her
-        double to = p == null ? l.random.nextDouble() * 6 : bearing(v.at, p.at); r.heading = to + (l.random.nextBoolean() ? 1 : -1) * (0.35 + l.random.nextDouble() * 0.35); turn(l, v, r.heading); stock(l, v, level); Crews.companyOf(v.id).holdFire = Long.MAX_VALUE;
+        double to = p == null ? l.random.nextDouble() * 6 : bearing(v.at, p.at); r.heading = to + (l.random.nextBoolean() ? 1 : -1) * (0.35 + l.random.nextDouble() * 0.35); turn(l, v, r.heading); stock(l, v, level); Crews.companyOf(v.id).holdFire = Long.MAX_VALUE; v.toughness = tough(level);
         return v;
     }
     /** Points a new ship along her course. */
@@ -208,7 +210,7 @@ public final class Raiders {
             double to = bearing(v.at, t.at); if (r.side == 0 || far > 70) r.side = ShipPhysics.wrap(v.yaw - to) >= 0 ? 1 : -1;
             want = switch (r.type) {
                 // broadside to broadside: up to gun range at an angle, then along the other's side; from time to time she closes in to board
-                case WARSHIP -> { boolean board = r.level >= 3 && CrewConfig.ENEMY_BOARDERS.get() && now > c.holdFire && (now - r.born) % 1600 > 1000; double in = Mth.clamp((far - (board ? 9 : 32)) / (board ? 16 : 30), -0.5, 1); if (far < 45) sails = board ? 2 : 1; yield to + r.side * (Math.PI / 2) * (1 - in); }
+                case WARSHIP -> { boolean board = now > c.holdFire && boarding(r, now); double in = Mth.clamp((far - (board ? 9 : 32)) / (board ? 16 : 30), -0.5, 1); if (far < 45) sails = board ? 2 : 1; yield to + r.side * (Math.PI / 2) * (1 - in); }
                 // round and round, and now and then right across her bow or stern
                 case FIGHTER -> { if (now > r.turned) { r.turned = now + 500 + l.random.nextInt(300); if (far < 60) r.side = -r.side; } double in = Mth.clamp((far - 24) / 26, -0.6, 1); yield to + r.side * (Math.PI / 2) * (1 - in); }
                 // away from here, with the guns of one side bearing astern; cornered, she turns and fights
@@ -217,8 +219,10 @@ public final class Raiders {
             if (r.type != Type.CARRIER && r.level >= 3 && CrewConfig.ENEMY_BOARDERS.get() && now > c.holdFire && Crew.gap(l, v, t) < 5 && Rules.mayHit(l, v, t)) { if (!c.boarding() || !c.boards(t.id)) { c.order(l, t.id, true); for (ServerPlayer p : t.crew) Crews.say(p, "endlessocean.enemy.boarders"); } }
             else if (c.boards(t.id) && Crew.gap(l, v, t) > 12) c.recall(l);
         }
-        want = around(l, f, v, t, want); v.rudder = Mth.clamp(-ShipPhysics.wrap(want - v.yaw) * 1.4, -1, 1); canvas(l, v, sails);
+        want = around(l, f, v, t, want, r.hostile && Crews.companyOf(v.id).boards(t == null ? null : t.id) || boarding(r, now) ? 8 : 17); v.rudder = Mth.clamp(-ShipPhysics.wrap(want - v.yaw) * 1.4, -1, 1); canvas(l, v, sails);
     }
+    /** Battleships spend a part of the fight trying to come alongside. */
+    private static boolean boarding(Raider r, long now) { return r.type == Type.WARSHIP && r.level >= 3 && r.hostile && CrewConfig.ENEMY_BOARDERS.get() && (now - r.born) % 1600 > 1100; }
     /** She has seen somebody worth the powder. Everybody there hears it, and has time to turn or to load. */
     private static void provoke(ServerLevel l, Vessel v, Raider r, Vessel t) {
         r.hostile = true; r.leaving = false; r.prey = t.id; r.bored = 0; r.side = 0; battle(l, v, r); Crews.companyOf(v.id).holdFire = l.getGameTime() + CrewConfig.ENEMY_WARNING.get() * 20L;
@@ -234,10 +238,10 @@ public final class Raiders {
     private static double bearing(Vec3 from, Vec3 to) { return Math.atan2(to.x - from.x, to.z - from.z); }
     private static void canvas(ServerLevel l, Vessel v, int most) { int n = 0; for (BlockPos p : v.sails) if (l.getBlockEntity(p) instanceof SailBlockEntity s) s.setOpen(n++ < most); }
     /** The closest course to the wanted one that keeps deep water ahead and clear of other hulls. */
-    private static double around(ServerLevel l, Fleet f, Vessel v, Vessel prey, double want) {
+    private static double around(ServerLevel l, Fleet f, Vessel v, Vessel prey, double want, double room) {
         Atlas a = Isles.of(l); List<Vessel> close = new ArrayList<>(); for (Vessel o : f.all()) if (o != v && !o.sinking && o.at.distanceToSqr(v.at) < 60 * 60) close.add(o);
         for (double d : new double[]{0, 0.45, -0.45, 0.9, -0.9, 1.5, -1.5, 2.3, -2.3, Math.PI}) {
-            boolean clear = true; for (int r = 12; r <= 84 && clear; r += 12) { double x = v.at.x + Math.sin(want + d) * r, z = v.at.z + Math.cos(want + d) * r; if (r > 12 && a != null) clear = a.ground(Mth.floor(x), Mth.floor(z)) < 52; if (r <= 36) for (Vessel o : close) clear &= Math.hypot(o.at.x - x, o.at.z - z) > (o == prey ? 8 : 20); }
+            boolean clear = true; for (int r = 12; r <= 84 && clear; r += 12) { double x = v.at.x + Math.sin(want + d) * r, z = v.at.z + Math.cos(want + d) * r; if (r > 12 && a != null) clear = a.ground(Mth.floor(x), Mth.floor(z)) < 52; if (r <= 36) for (Vessel o : close) clear &= Math.hypot(o.at.x - x, o.at.z - z) > (o == prey ? room : 22); }
             if (clear) return want + d;
         }
         return want;
