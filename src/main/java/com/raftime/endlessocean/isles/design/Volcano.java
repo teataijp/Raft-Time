@@ -62,20 +62,33 @@ public final class Volcano implements Blueprint {
         I.pour(lv, LAVA); for (Chan c : arms) I.pour(c, LAVA); boolean[] hot = I.grow(lv.k(), 2); I.patch(MAGMA, (x, z, c) -> hot[c] && !lv.k()[c] && fbm(x / 3, z / 3, 2) > .15);
         int y0 = I.at(cx, cz); I.solid((c, y, m) -> cq[c] < 3.6 && y < S + y0 + 1 && y >= S + y0 - 1, LAVA);
         I.flood(); I.pour(brook, WATER); I.put(ch[0] - 4, 6, ch[1], MAGMA);
-        boolean[] av = new boolean[I.n2]; for (int c = 0; c < I.n2; c++) av[c] = lv.k()[c] || cin[c]; boolean[] away = I.grow(av, 7), near = I.grow(tr, 2), lee = I.mask((x, z, c) -> cold[c] < .5 && dr[c] > 60);
+        boolean[] av = new boolean[I.n2]; for (int c = 0; c < I.n2; c++) av[c] = lv.k()[c] || cin[c] || rr[c] < rc; boolean[] away = I.grow(av, 14), near = I.grow(tr, 2), lee = I.mask((x, z, c) -> cold[c] < .5 && dr[c] > 60);
         I.plant(p.t, p.dens, Trees.of((x, z, c) -> !away[c] && lee[c] && !near[c] && hypot(x - sx, z - sz) > 14 ? sm(1.0, .4, h[c] / (Hr * .62)) : 0).gap(p.gap, 3).hi(Hr * .62).steep(3)); I.plant("bush", .05, Trees.of((x, z, c) -> !away[c] && lee[c] && !near[c] ? 1 : 0).gap(2, 3).hi(Hr * .75).steep(4));
         if (p.n.equals("tropical")) I.coral(.04, (x, z, c) -> adiff(th[c], a) > .9 ? 1 : 0); I.talus(.012, new Mat[]{BASALT, ANDESITE, BLACKSTONE}, (x, z, c) -> cl[c]);
         double[] ra = pol(ba, Cr * 1.13); I.raft(ra[0], ra[1]); I.cam(a, r.choice(-1, 1) * r.uniform(24, 34), 25, frozen ? "day" : "sunset", 1.27, 24);
         I.label(bx * .9, bz * .9, "Landing: lee bay"); I.label(sp0, "Building shelf"); I.label(pol(wind + s * 1.2, Cr * .45), "Rim trail"); I.label(0, 0, "Lava lake"); I.label(cx, cz, "Cinder cone"); I.label(dx, dz, "Lava delta"); I.label(e, "Secret: lava tube");
         // bombs thrown out of the crater, burnt trunks where the woods end, vents
         for (int i = 0; i < 26; i++) { double[] o = pol(x0.uniform(0, TAU), Cr * x0.uniform(.32, .9)); int c = I.cell(o[0], o[1]); if (!bare[c]) continue; double R = x0.uniform(.8, 2.4); I.ball(o[0], I.at(o[0], o[1]) + R * .2, o[1], R, i % 5 == 0 ? OBSIDIAN : BLACKSTONE, R * .8); }
-        for (int i = 0, k0 = 0; i < 400 && k0 < 16; i++) { double[] o = pol(x0.uniform(0, TAU), Cr * x0.uniform(.35, .85)); int c = I.cell(o[0], o[1]); if (bare[c] && flow[c] == 0 && cold[c] > .45 && cold[c] < .95) { I.snag(o[0], o[1], LOG_DARK); k0++; } }
+        for (int i = 0, k0 = 0; i < 400 && k0 < 16; i++) { double[] o = pol(x0.uniform(0, TAU), Cr * x0.uniform(.35, .85)); int c = I.cell(o[0], o[1]); if (bare[c] && !away[c] && flow[c] == 0 && cold[c] > .45 && cold[c] < .95) { I.snag(o[0], o[1], LOG_DARK); k0++; } }
         for (double[] o : vents) { int y = I.at(o[0], o[1]); I.set(I.cell(o[0], o[1]), S + y - 1, MAGMA); I.hook("fumarole", o[0], y, o[1], 3); } I.hook("smoke", 0, (int) Lf + 1, 0, rc * .7); for (double[] o : steam) I.hook("steam", o[0], 1, o[1], 7); I.hook("smoke", cx, y0 + 2, cz, 3);
         // routes, loot, ground for buildings
         double[] sea = e; for (double k1 = 1.0; k1 < 1.4; k1 += .02) { sea = new double[]{e[0] * k1, e[1] * k1}; if (I.at(sea[0], sea[1]) < -1) break; }
-        I.tread(new double[][]{{sea[0], sea[1], 0}, {e[0], e[1], 0}, {mm[0], mm[1], 2}, {ch[0], ch[1], 5}, {ch[0] + 4, ch[1], 5}}, 3, BLACKSTONE, 4); I.loot(ch[0] + 4, 5, ch[1], "secret"); I.tread(rim, 2.6, GRAVEL, 4); double[] lip = {rim[rim.length - 1][0], rim[rim.length - 1][1]}; I.arrive(I.beach(bx * .86, bz * .86), 8);
+        I.tread(new double[][]{{sea[0], sea[1], 0}, {e[0], e[1], 0}, {mm[0], mm[1], 2}, {ch[0], ch[1], 5}, {ch[0] + 4, ch[1], 5}}, 3, BLACKSTONE, 4); I.loot(ch[0] + 4, 5, ch[1], "secret"); I.tread(rim, 2.6, GRAVEL, 4); double[] lip = {rim[rim.length - 1][0], rim[rim.length - 1][1]}; bank(I, 11, I.mask((x, z, c) -> cold[c] >= .5 && q[c] < 1.02)); I.arrive(I.beach(bx * .86, bz * .86), 8);
         I.cache("main", lip, 16, BLACKSTONE, BASALT); I.cache("side", pol(ca, Cr * .60 + cw * 1.3), 30, BASALT, BLACKSTONE); I.cache("side", pol(ba - .25 * s, Cr * .86), 34, ANDESITE, GRAVEL); I.route("to the crater rim", lip, 5); I.route("to the building shelf", sp0, 20); I.secret(ch[0] + 4, 5, ch[1]); I.route("lava tube", ch[0] + 4, 5, ch[1], 3);
         I.keep(new double[]{0, 0}, rc * 1.2, Lf - 6, Hr + 8); I.keep(ch, 12, 1, 18); I.keep(cc, 9, b0 - 4, b0 + 30); I.plot(sp0); I.plots(2);
         return I;
     }
+    /** Walls every lava block in, so that it lies still for ever, and lays bare rock around it wider than fire can jump: lava lights things up to three blocks off, fire climbs four, a crown reaches out five. */
+    private static void bank(MediumKit I, double bare, boolean[] ash) {
+        int[] D = {1, -1, I.nx, -I.nx}; boolean[] hot = new boolean[I.n2]; for (int c = 0; c < I.n2; c++) for (int y = 1; y < I.ny; y++) if (I.is(c, y, LAVA)) { hot[c] = true; break; }
+        I.built(() -> {
+            for (int c = 0; c < I.n2; c++) if (hot[c]) for (int y = 1; y < I.ny; y++) if (I.is(c, y, LAVA)) {
+                I.set(c, y, LAVA); if (open(I, c, y - 1)) I.set(c, y - 1, BLACKSTONE); // the bed
+                for (int d : D) { int e = c + d; if (hot[e] || !open(I, e, y)) continue; for (int k = y; k > 0 && k > y - 40 && open(I, e, k); k--) I.set(e, k, k == y || k % 3 == 0 ? BLACKSTONE : BASALT); } } // the bank, down to the ground
+            double[] far = I.edt((x, z, c) -> !hot[c]); int[] f = I.floor(); for (int c = 0; c < I.n2; c++) if (far[c] > 0 && far[c] < bare && f[c] >= I.sea) { Mat m = Mat.of(I.get(c, f[c])); I.set(c, f[c], m == PATH || m == SNOW || m == MAGMA || rock(m) ? m : fbm(I.X[c] / 5, I.Z[c] / 5, I.seed + 41) > 0 ? BASALT : TUFF); }
+            // the pack's lava springs would open in the ash and run down to the woods: the skin of these slopes is ours, as deep as any side of it shows
+            for (int c = 0; c < I.n2; c++) if (ash[c] && f[c] >= I.sea) { int x = c % I.nx, z = c / I.nx, lo = f[c]; if (x < 1 || z < 1 || x > I.nx - 2 || z > I.nz - 2) continue; for (int d : D) lo = Math.min(lo, f[c + d]); for (int y = f[c]; y >= Math.max(I.sea, Math.max(lo - 2, f[c] - 24)); y--) { int m = I.get(c, y) & 255; if ((Mat.kind(m) & 1) == 1) I.set(c, y, Mat.of(m)); } } });
+    }
+    private static boolean rock(Mat m) { for (Mat q : CORR) if (q == m) return m != STONE; return m == GRAVEL || m == CALCITE || m == DRIPSTONE || m == OBSIDIAN || m.name().startsWith("TERRACOTTA"); }
+    private static boolean open(MediumKit I, int c, int y) { int k = Mat.kind(I.get(c, y) & 255); return k == 0 || k == 2 || k == 4; }
 }
