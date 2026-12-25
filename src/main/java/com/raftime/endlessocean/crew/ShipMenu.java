@@ -23,7 +23,7 @@ import java.util.function.Supplier;
 public final class ShipMenu extends AbstractContainerMenu {
     public static final DeferredRegister<MenuType<?>> TYPES = DeferredRegister.create(Registries.MENU, EndlessOcean.ID);
     public static final Supplier<MenuType<ShipMenu>> TYPE = TYPES.register("ship", () -> IMenuTypeExtension.create((id, inv, b) -> new ShipMenu(id, inv, null, null, b.readBoolean())));
-    static final int WIDE = 236, HIGH = 216, HULL_X = 13, HULL_Y = 101, CREW_X = 122, CREW_Y = 36, STEP = 26, BAG_X = 38, BAG_Y = 134;
+    static final int WIDE = 236, HIGH = 224, HULL_X = 13, HULL_Y = 110, CREW_X = 122, CREW_Y = 36, STEP = 26, BAG_X = 38, BAG_Y = 142;
     /** Buttons: from 100 on send the Echo of a berth back to its owner, from 200 on open its window. */
     static final int BACK = 100, SHOW = 200;
 

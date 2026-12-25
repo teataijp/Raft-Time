@@ -271,7 +271,7 @@ public final class ClientDemo {
     private static final int R = 82, ESC = 256;
     /** The action wheel and the ship's menu, with an Echo in it where the mod is there. */
     private static void orders() throws Exception {
-        order("far 8"); Vessel v = helmed(1, berth(0)); take(v, 1, "", 0); order("bird orders"); on(() -> sails(l, v, true)); ticks(120); order("rival 0 before");
+        order("far 8"); Vessel v = helmed(1, berth(0)); take(v, 1, "", 0); ticks(200); order("bird orders"); on(() -> sails(l, v, true)); ticks(120); order("rival 0 before");
         order("raw " + R + " 1"); ticks(10); shot("orders_open", 0); order("orders open true pick -1 of menu drop name"); order("rival 0 while the wheel is held"); order("point 40 20"); ticks(8); order("orders open true pick 1 of menu drop name"); shot("orders_anchor", 0);
         double was = v.rudder; order("key right 1"); ticks(20); order("key right 0"); ticks(5); check("she is steered with the action wheel open", Math.abs(v.rudder - was) > .2, f(was) + " to " + f(v.rudder)); order("raw " + R + " 0"); ticks(30); check("letting go drops the anchor", v.anchorDown, ""); order("orders open false pick -1 of menu raise name");
         order("raw " + R + " 1"); ticks(6); order("raw " + R + " 0"); ticks(8); order("point 40 20"); order("button 1"); ticks(5); check("the right button calls it off", v.anchorDown, ""); order("raw " + R + " 1"); order("raw " + R + " 0"); ticks(4); order("point 40 20"); ticks(4); order("button 0"); ticks(20); check("a tap leaves it open and a click chooses", !v.anchorDown, "");

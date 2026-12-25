@@ -34,8 +34,8 @@ final class ShipScreen extends AbstractContainerScreen<ShipMenu> {
         if (b == null) return; int[] f = b.figures(); int ly = y + 26, lx = x + 12, w = 98;
         bar(g, lx, ly, w, Component.translatable("endlessocean.menu.hull"), f[2] + "%", f[2] / 100f, f[2] > 85 ? GREEN : f[2] > 60 ? GOLD : RED);
         bar(g, lx, ly + 16, w, Component.translatable("endlessocean.menu.water"), f[5] + "%", f[5] / 100f, BLUE);
-        row(g, lx, ly + 33, w, "endlessocean.menu.holes", f[4] + "", f[4] > 0 ? RED : DIM); row(g, lx, ly + 43, w, "endlessocean.menu.speed", String.format(Locale.ROOT, "%.1f", Math.abs(b.speed()) < 0.05 ? 0 : Math.abs(b.speed())), PALE);
-        row(g, lx, ly + 53, w, "endlessocean.menu.sails", f[6] + " / " + f[7], f[6] > 0 ? PALE : DIM); row(g, lx, ly + 63, w, "endlessocean.menu.size", f[0] + " · " + f[1], PALE);
+        row(g, lx, ly + 32, w, "endlessocean.menu.holes", f[4] + "", f[4] > 0 ? RED : DIM); row(g, lx, ly + 42, w, "endlessocean.menu.speed", String.format(Locale.ROOT, "%.1f", Math.abs(b.speed()) < 0.05 ? 0 : Math.abs(b.speed())), PALE);
+        row(g, lx, ly + 52, w, "endlessocean.menu.sails", f[6] + " / " + f[7], f[6] > 0 ? PALE : DIM); row(g, lx, ly + 62, w, "endlessocean.menu.size", f[0] + "", PALE); row(g, lx, ly + 72, w, "endlessocean.menu.weight", f[1] + "", PALE);
     }
     /** The rim of a berth tells from afar whether all is well with it. */
     private static int tint(int state) { return switch (state) { case Berths.ABOARD -> GREEN; case Berths.FALLEN, Berths.NO_RELIC, Berths.NO_FUEL, Berths.LIMIT, Berths.NO_ROOM -> RED; case Berths.COMING -> GOLD; default -> 0x66747C; }; }
@@ -49,6 +49,8 @@ final class ShipScreen extends AbstractContainerScreen<ShipMenu> {
         if (b != null && b.repairs()) { Component c = Component.translatable("endlessocean.orders.repairs"); g.drawString(font, c, imageWidth - 12 - font.width(c), 8, 0xFF000000 | DIM, false); }
         g.drawString(font, Component.translatable("endlessocean.menu.fitting"), ShipMenu.HULL_X + 22, ShipMenu.HULL_Y + 4, 0xFF000000 | DIM, false);
         if (!menu.crewed) { int y = 40; for (var l : font.split(Component.translatable("endlessocean.menu.no_echoes"), 100)) { g.drawString(font, l, ShipMenu.CREW_X, y, 0xFF000000 | DIM, false); y += 10; } return; }
+        // summoners all look alike, so each berth shows in its corner whose relic lies in it
+        for (Slot s : menu.slots) if (s instanceof ShipMenu.Place && s.hasItem()) { var in = s.getItem().get(net.minecraft.core.component.DataComponents.CONTAINER); ItemStack r = in == null || in.getSlots() <= 7 ? ItemStack.EMPTY : in.getStackInSlot(7); if (r.isEmpty()) continue; var ps = g.pose(); ps.pushPose(); ps.translate(s.x + 7, s.y + 7, 160); ps.scale(0.65f, 0.65f, 0.65f); g.renderFakeItem(r, 0, 0); ps.popPose(); }
         int have = 0; if (b != null) { have = b.guests().size(); for (CrewNet.Berth q : b.berths()) if (!q.owner().isEmpty()) have++; }
         g.drawString(font, Component.translatable("endlessocean.menu.crew"), ShipMenu.CREW_X, 25, 0xFF000000 | DIM, false); String n = b == null ? "" : have + " / " + b.figures()[8]; g.drawString(font, n, ShipMenu.CREW_X + 94 - font.width(n), 25, 0xFF000000 | PALE, false);
     }
@@ -75,7 +77,8 @@ final class ShipScreen extends AbstractContainerScreen<ShipMenu> {
     }
     /** A right click on an Echo opens its own window; the ship's people send somebody else's Echo home with a left click. */
     @Override public boolean mouseClicked(double mx, double my, int button) {
-        if (hoveredSlot instanceof ShipMenu.Place p && p.hasItem() && menu.getCarried().isEmpty() && menu.book != null) {
+        ShipMenu.Place p = null; for (Slot s : menu.slots) if (s instanceof ShipMenu.Place q && isHovering(s.x, s.y, 16, 16, mx, my)) p = q;
+        if (p != null && p.hasItem() && menu.getCarried().isEmpty() && menu.book != null) {
             boolean yours = menu.book.berths().get(p.i).yours(); int id = button == 1 && yours ? ShipMenu.SHOW + p.i : button == 0 && !yours && menu.book.mine() ? ShipMenu.BACK + p.i : 0;
             if (id > 0) { minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id); return true; }
         }

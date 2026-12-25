@@ -119,7 +119,7 @@ public final class ActionWheel {
         PoseStack ps = g.pose(); ps.pushPose(); ps.translate(g.guiWidth() / 2f, g.guiHeight() / 2f, 300); ps.scale(s, s, 1); Font f = mc.font; float step = Mth.TWO_PI / n, gap = 1.6f;
         for (int i = 0; i < n; i++) {
             float w = swell[i], o = outer + 5 * w, a = i * step; Choice c = last.get(i);
-            ring(g, inner, o, a - step / 2, a + step / 2, gap, mix(INK, GOLD, 0.16f * w), 0.72f * k, mix(INK, GOLD, 0.34f * w), 0.86f * k);
+            ring(g, inner, o, a - step / 2, a + step / 2, gap, mix(INK, GOLD, 0.3f * w), (0.74f + 0.1f * w) * k, mix(INK, GOLD, 0.6f * w), (0.86f + 0.06f * w) * k);
             ring(g, inner - 0.2f, inner + 1.4f + 1.2f * w, a - step / 2, a + step / 2, gap, GOLD, (0.35f + 0.65f * w) * k, GOLD, (0.35f + 0.65f * w) * k);
             // the order in force has a bright rim
             if (c.on) ring(g, o - 2.4f, o, a - step / 2, a + step / 2, gap, GOLD, 0.95f * k, GOLD, 0.95f * k);
@@ -132,7 +132,7 @@ public final class ActionWheel {
         for (int i = 0; i < n; i++) {
             Choice c = last.get(i); float w = swell[i], a = i * step, m = (inner + outer) / 2 + 2 + 3 * w, x = Mth.sin(a) * m, y = -Mth.cos(a) * m, z = 1 + 0.18f * w; int ink = !c.live ? DIM : w > 0.5f ? 0xFFFFFF : PALE;
             ps.pushPose(); ps.translate(x, y - 8, 0); ps.scale(z, z, 1); g.setColor(1, 1, 1, k * (c.live ? 1 : 0.4f)); com.mojang.blaze3d.systems.RenderSystem.enableBlend(); g.blit(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "textures/gui/orders/" + c.icon + ".png"), -8, -8, 0, 0, 16, 16, 16, 16); g.setColor(1, 1, 1, 1); ps.popPose();
-            lines(g, f, Component.translatable(c.text), x, y + 9, (int) Math.min(74, m * step * 0.86f), ink, k);
+            lines(g, f, Component.translatable(c.text), x, y + 9, (int) Math.min(58, m * step * 0.86f), ink, k);
         }
         ps.popPose();
     }
