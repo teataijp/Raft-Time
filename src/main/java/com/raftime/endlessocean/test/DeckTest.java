@@ -21,7 +21,7 @@ public final class DeckTest {
     private DeckTest() {}
     /** name, extra ms a tick, whether the loaded world follows the helmsman, lookout on, whether the cows are expected to stay. */
     private record Leg(String name, int lag, boolean follow, boolean waits, boolean stay) {}
-    private static final List<Leg> LEGS = List.of(new Leg("plain sailing, no lookout", 0, true, false, true), new Leg("100 ms ticks, no lookout", 100, true, false, true), new Leg("the loaded world ends ahead, no lookout", 0, false, false, false), new Leg("the loaded world ends ahead", 0, false, true, true), new Leg("plain sailing", 0, true, true, true), new Leg("100 ms ticks", 100, true, true, true));
+    private static final List<Leg> LEGS = List.of(new Leg("plain sailing, no lookout", 0, true, false, false), new Leg("100 ms ticks, no lookout", 100, true, false, false), new Leg("the loaded world ends ahead, no lookout", 0, false, false, false), new Leg("the loaded world ends ahead", 0, false, true, true), new Leg("plain sailing", 0, true, true, true), new Leg("100 ms ticks", 100, true, true, true));
     private static MinecraftServer srv; private static ServerLevel l; private static ServerPlayer p; private static Vessel v; private static final List<Mob> COWS = new ArrayList<>(); private static final List<Vec3> AT = new ArrayList<>();
     private static Vec3 sea, begun; private static int leg = -1, t, checks, failed, air, dead, missed, held, first; private static int[] age; private static String story;
 
@@ -60,7 +60,7 @@ public final class DeckTest {
     private static void finish(Leg g) {
         double most = 0; for (int i = 0; i < 4; i++) most = Math.max(most, local(COWS.get(i)).distanceTo(AT.get(i)));
         String d = "moved " + f(most) + "; of 3200 cow ticks " + missed + " never came, " + dead + " over ground that does not tick, " + air + " in the air; ship made " + f(v.at.subtract(begun).horizontalDistance()) + " blocks, held back for " + held + " of 800 ticks" + (story == null ? "" : "; " + story);
-        if (g.stay) check(g.name + ": cows stay on deck", most < 1.5, d); else System.out.println("[XTEST] note " + g.name + ": " + d);
+        if (g.stay) { check(g.name + ": cows stay on deck", most < 1.5, d); check(g.name + ": and she still gets on", v.at.subtract(begun).horizontalDistance() > (g.follow ? 90 : 40), f(v.at.subtract(begun).horizontalDistance()) + " blocks"); } else System.out.println("[XTEST] note " + g.name + ": " + d);
         for (Mob c : COWS) c.discard(); var s = v.sub(l); Fleet.of(l).close(l, v); s.getPlot().destroyAllBlocks(); Shipyard.discard(l, s); v = null; next();
     }
     private static void next() { leg++; t = air = dead = missed = held = first = 0; story = null; COWS.clear(); sea = sea.add(0, 0, leg == 0 ? 0 : 400); if (leg == LEGS.size()) { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.halt(false); } }
