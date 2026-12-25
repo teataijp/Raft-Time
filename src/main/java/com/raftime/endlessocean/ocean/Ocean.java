@@ -25,9 +25,9 @@ public final class Ocean {
     public volatile WaveState state = new WaveState();
     /** Client: islands close by as x, z, radius. The server reads the chart itself. */
     private volatile double[] isles = new double[0];
-    private final Long2LongOpenHashMap depthCache = new Long2LongOpenHashMap(); private final Long2FloatOpenHashMap calmCache = new Long2FloatOpenHashMap(), stormCache = new Long2FloatOpenHashMap(), flatCache = new Long2FloatOpenHashMap(); private long flatAt;
+    private final Long2LongOpenHashMap depthCache = new Long2LongOpenHashMap(); private final Long2FloatOpenHashMap calmCache = new Long2FloatOpenHashMap(), stormCache = new Long2FloatOpenHashMap(), flatCache = new Long2FloatOpenHashMap(); private final Long2LongOpenHashMap openCache = new Long2LongOpenHashMap(), edgeCache = new Long2LongOpenHashMap(); private long flatAt;
 
-    private Ocean() { depthCache.defaultReturnValue(Long.MIN_VALUE); calmCache.defaultReturnValue(-1); stormCache.defaultReturnValue(-1); flatCache.defaultReturnValue(Float.NaN); }
+    private Ocean() { depthCache.defaultReturnValue(Long.MIN_VALUE); openCache.defaultReturnValue(Long.MIN_VALUE); edgeCache.defaultReturnValue(Long.MIN_VALUE); calmCache.defaultReturnValue(-1); stormCache.defaultReturnValue(-1); flatCache.defaultReturnValue(Float.NaN); }
 
     public static Ocean client() { return CLIENT; }
     public static Ocean of(Level level) { return level.isClientSide ? CLIENT : SERVER.computeIfAbsent(level.dimension(), k -> new Ocean()); }
@@ -45,7 +45,7 @@ public final class Ocean {
 
     public boolean appliesTo(Level level) { return active && level.dimension() == Level.OVERWORLD; }
 
-    public void reset() { active = false; state = new WaveState(); isles = new double[0]; synchronized (depthCache) { depthCache.clear(); calmCache.clear(); stormCache.clear(); flatCache.clear(); } }
+    public void reset() { active = false; state = new WaveState(); isles = new double[0]; synchronized (depthCache) { depthCache.clear(); calmCache.clear(); stormCache.clear(); flatCache.clear(); openCache.clear(); edgeCache.clear(); } }
 
     public static double time(Level level, float partial) { return (level.getGameTime() + partial) / 20.0; }
 
@@ -75,17 +75,16 @@ public final class Ocean {
         return out;
     }
 
-    /** 0 at the beach, 1 over open water at least MAX_DEPTH deep, more inside a standing storm. Bilinear, so the shader can sample the same lattice. */
+    /** 0 at the beach and beside everything that is not open sea, 1 over open water at least MAX_DEPTH deep, more inside a standing storm. Bilinear between cells; the drawn sea uses the same lattice. */
     public double damping(Level level, double x, double z) {
         double gx = x / CELL - 0.5, gz = z / CELL - 0.5;
         int ix = (int) Math.floor(gx), iz = (int) Math.floor(gz);
         double fx = gx - ix, fz = gz - iz;
-        double a = cell(level, ix, iz), b = cell(level, ix + 1, iz), c = cell(level, ix, iz + 1), d = cell(level, ix + 1, iz + 1);
-        double run = (a + (b - a) * fx) * (1 - fz) + (c + (d - c) * fx) * fz;
-        a = stormCell(level, ix, iz); b = stormCell(level, ix + 1, iz); c = stormCell(level, ix, iz + 1); d = stormCell(level, ix + 1, iz + 1);
-        double wild = (a + (b - a) * fx) * (1 - fz) + (c + (d - c) * fx) * fz;
-        return wild <= 0 ? run : run * (1 + wild * (boost() - 1));
+        double a = strength(level, ix, iz), b = strength(level, ix + 1, iz), c = strength(level, ix, iz + 1), d = strength(level, ix + 1, iz + 1);
+        return (a + (b - a) * fx) * (1 - fz) + (c + (d - c) * fx) * fz;
     }
+    /** How high the swell runs in one cell, compared with the open sea outside any standing storm. */
+    public double strength(Level level, int cx, int cz) { double run = cell(level, cx, cz), wild = run <= 0 ? 0 : stormCell(level, cx, cz); return wild <= 0 ? run : run * (1 + wild * (boost() - 1)); }
 
     /** A storm that stays in one place, 0 to 1 by position. Must answer the same on both sides. */
     public interface Local { double strength(Level l, double x, double z); }
@@ -108,8 +107,40 @@ public final class Ocean {
         return out;
     }
 
-    /** How freely the swell runs in one cell: held back by shallow ground, and by the shelter of an island and its lagoon. */
-    public double cell(Level level, int cx, int cz) { return depth(level, cx, cz) * calm(level, cx, cz); }
+    /** How freely the swell runs in one cell: held back by shallow ground, by the shelter of an island and its lagoon, and by whatever breaks the open surface. */
+    public double cell(Level level, int cx, int cz) { double e = edge(level, cx, cz); return e <= 0 ? 0 : e * depth(level, cx, cz) * calm(level, cx, cz); }
+
+    /** Open sea: a full block of water at sea level and nothing at all above it. Caves, overhangs, houses, waterfalls and water that flows are not. */
+    public static boolean isOpen(net.minecraft.world.level.chunk.LevelChunk c, int x, int z) {
+        if (c.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x & 15, z & 15) != WaveModel.WATER_BLOCK_Y) return false;
+        FluidState f = c.getFluidState(x & 15, WaveModel.WATER_BLOCK_Y, z & 15); return f.isSource() && f.is(FluidTags.WATER);
+    }
+    public static boolean isOpen(Level l, double x, double z) { int bx = (int) Math.floor(x), bz = (int) Math.floor(z); return l.hasChunk(bx >> 4, bz >> 4) && isOpen(l.getChunk(bx >> 4, bz >> 4), bx, bz); }
+    private static final int OPEN = 1, UNKNOWN = 2, KEEP = 200;
+    /** 0 when some column of the cell is not open sea. */
+    private int open(Level level, int cx, int cz) {
+        long key = ((long) cx << 32) ^ (cz & 0xffffffffL), now = level.getGameTime();
+        synchronized (depthCache) { long v = openCache.get(key); if (v != Long.MIN_VALUE && now - (v >> 8) < KEEP && now >= (v >> 8)) return (int) (v & 0xff); }
+        if (!level.hasChunk(cx >> 2, cz >> 2)) return UNKNOWN;
+        var c = level.getChunk(cx >> 2, cz >> 2); int out = OPEN;
+        for (int i = 0; i < CELL * CELL && out == OPEN; i++) if (!isOpen(c, cx * CELL + i / CELL, cz * CELL + i % CELL)) out = 0;
+        synchronized (depthCache) { if (openCache.size() > 60000) openCache.clear(); openCache.put(key, now << 8 | out); }
+        return out;
+    }
+    /** Swell by distance in cells from the nearest cell that is not open. The first two must be 0: then the moving sea meets still water, flowing water and walls at exactly the height the game gives them. */
+    private static final double[] EDGE = {0, 0, 0.3, 0.65, 0.9};
+    private double edge(Level level, int cx, int cz) {
+        long key = ((long) cx << 32) ^ (cz & 0xffffffffL), now = level.getGameTime();
+        synchronized (depthCache) { long v = edgeCache.get(key); if (v != Long.MIN_VALUE && now - (v >> 8) < KEEP && now >= (v >> 8)) { int d = (int) (v & 0xff); return d < EDGE.length ? EDGE[d] : 1; } }
+        int d = 0; boolean sure = true;
+        search: for (; d < EDGE.length; d++) for (int a = -d; a <= d; a++) for (int b = -d; b <= d; b += Math.abs(a) == d || d == 0 ? 1 : 2 * d) { int o = open(level, cx + a, cz + b); if (o == 0) break search; sure &= o == OPEN; }
+        if (sure || d == 0) synchronized (depthCache) { if (edgeCache.size() > 60000) edgeCache.clear(); edgeCache.put(key, now << 8 | d); }
+        return d < EDGE.length ? EDGE[d] : 1;
+    }
+    /** Client: something was built or broken at the surface of this chunk. */
+    public void touched(int chunkX, int chunkZ) {
+        synchronized (depthCache) { for (int a = -EDGE.length; a < 4 + EDGE.length; a++) for (int b = -EDGE.length; b < 4 + EDGE.length; b++) { long k = ((long) (chunkX * 4 + a) << 32) ^ ((chunkZ * 4 + b) & 0xffffffffL); edgeCache.remove(k); if (a >= 0 && b >= 0 && a < 4 && b < 4) { openCache.remove(k); depthCache.remove(k); } } }
+    }
 
     /** Share of MAX_DEPTH. Open water is always deeper than storm troughs reach, so the sea never drops below its bed near a shore. */
     public double depth(Level level, int cx, int cz) {
@@ -157,6 +188,8 @@ public final class Ocean {
 
     /** Water, or lava in the Nether, at this very point. */
     public boolean isWet(Level level, double x, double y, double z) { BlockPos p = BlockPos.containing(x, y, z); return level.hasChunk(p.getX() >> 4, p.getZ() >> 4) && level.getBlockState(p).getFluidState().is(fluid(level)); }
+    /** True where water contact follows the swell: anywhere at the level of the sea, and higher up only over open sea, so that waterfalls stay wet. */
+    public boolean follows(Level level, double x, double y, double z) { return isSeaColumn(level, x, z) && (y < seaLevel(level) || isOpen(level, x, z)); }
     /** True when the column belongs to the sea rather than to land or a building. */
     public boolean isSeaColumn(Level level, double x, double z) {
         BlockPos p = BlockPos.containing(x, seaLevel(level) - 1, z);

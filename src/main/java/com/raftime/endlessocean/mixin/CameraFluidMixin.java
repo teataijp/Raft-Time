@@ -22,7 +22,7 @@ public abstract class CameraFluidMixin {
         // water in a leaking hold, on whatever sea the ship floats
         double hold = Ships.holdWater(l, position); if (!Double.isNaN(hold)) { c.setReturnValue(position.y >= hold ? FogType.NONE : Ocean.hot(l) ? FogType.LAVA : FogType.WATER); return; }
         Ocean o = Ocean.of(l);
-        if (!o.appliesTo(l) || position.y < 40 || position.y > 100 || !o.isSeaColumn(l, position.x, position.z)) return;
+        if (!o.appliesTo(l) || position.y < 40 || position.y > 100 || !o.follows(l, position.x, position.y, position.z)) return;
         if (position.y < 62 && c.getReturnValue() == FogType.NONE) return;
         float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         c.setReturnValue(position.y < o.surface(l, position.x, position.z, pt) && !Ships.isDry(l, position, pt) ? FogType.WATER : FogType.NONE);

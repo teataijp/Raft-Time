@@ -55,6 +55,9 @@ public final class ClientTest {
             case "pick" -> { boolean taken = net.neoforged.neoforge.client.ClientHooks.onMouseButtonPre(2, 1, 0); say("middle mouse " + (taken ? "went to the crew" : "is an ordinary pick block")); if (!taken) KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(2)); }
             // click ENTITY: an empty-handed right click on it
             case "click" -> { var x = mc.level.getEntity(Integer.parseInt(a[1])); if (x == null) { check("click", false, "no such creature here"); return; } mc.gameMode.interact(mc.player, x, net.minecraft.world.InteractionHand.MAIN_HAND); }
+            case "waves" -> { EOConfig.WAVES.set(a[1].equals("1")); SeaRenderer.spent = SeaRenderer.frames = 0; }
+            // what the moving sea has cost since it was last switched, and how much of it there is
+            case "cost" -> { say(String.format(Locale.ROOT, "sea: %.3f ms a frame over %d frames, %d quads", SeaRenderer.spent / 1e6 / Math.max(1, SeaRenderer.frames), SeaRenderer.frames, SeaRenderer.quads)); check("the sea is drawn", SeaRenderer.quads > 0, SeaRenderer.quads + " quads"); SeaRenderer.spent = SeaRenderer.frames = 0; }
             case "free" -> follow = null;
             case "trace" -> trace = a[1].equals("1");
             case "assets" -> assets(mc);
