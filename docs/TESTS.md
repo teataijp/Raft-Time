@@ -5,11 +5,12 @@ Not covered there: FTB Teams, storm damage, rescue and coming back aboard after 
 
 ## Version 2.x, a real client
 `.github/client-run` lists the runs, `test/ClientDemo` holds the scenes. A server with `allow-flight=false` and one real client, drawn without a graphics card at 1 to 6 frames a second; pictures were looked at one by one.
-* Looked at: Crescent Bay, Hanging Isles, ships under all four sails, anchor thrown and ship swinging round it, five open hulls side by side, a hold filling, sinking, the wreck, storm and rogue wave, paddle, hooks, hands on the wheel, hammer, a leaning deck, a hulled ship on lava. The same with Sodium and Iris (no shader pack) at the pack's versions and Sable 2.0.6.
+* Looked at: Crescent Bay, Hanging Isles, ships under all four sails, anchor thrown and ship swinging round it, five open hulls side by side, a hold filling, sinking, the wreck, storm and rogue wave, paddle, hooks, hands on the wheel, hammer, a leaning deck, a hulled ship on lava. Most of it also with Sodium and Iris (no shader pack) at the pack's versions and Sable 2.0.6, and in single player.
 * A survival player on ships of 39, 261 and 820 blocks under way: no kick; 0.02 blocks of drift in 30 seconds, 0.03 while an anchor swings the ship round, 0.17 in a storm of 8 blocks. Jumping and walking work.
 * 410 models and textures, 42 sound events with 107 files and all names: none missing. The sound layers follow calm, sailing, storm, diving and the beach with four ships about. The recording has no square waves (peak at least 5 times the average level in every file) and there is no creaking.
 * Cost on the test machine per tick, one ship: 94 blocks 0.1 ms ours and 3 ms Sable and the game; 965 blocks 0.1 and 5; 2,701 blocks 0.15 and 14. A dozen holes at once cost a single tick of 10 to 20 ms.
 * Not run: a real graphics card and its frame rate, more than one real client, bad connections, shader packs, the whole pack with a client, the Leviathan and ghost ships on screen, listening by a person.
+* Open: with Sodium, Iris and Sable 2.0.6 the view is not tinted while the eyes are under the water of a flooded hold. The water itself is drawn, and the tint works without them.
 * On a very slow computer a ship can stay unseen for some seconds after it comes into sight, because the game builds chunks in the order they came.
 
 The sections below describe the 1.x adventure and its old tests.
