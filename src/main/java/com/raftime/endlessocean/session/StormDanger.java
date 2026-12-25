@@ -135,7 +135,7 @@ public final class StormDanger {
     private static void tear(ServerLevel l, BlockPos p, SailBlockEntity s) {
         BlockState st = l.getBlockState(p);
         Vec3 w = Ships.worldCenter(l, p.above(s.size().height / 2));
-        float max = ShipDurability.maxHp(st), hp = ShipDurability.hp(l, p), hurt = max * 0.4f * EOConfig.STORM_DAMAGE.get().floatValue();
+        float max = ShipDurability.maxHp(Fleet.at(l, p), st), hp = ShipDurability.hp(l, p), hurt = max * 0.4f * EOConfig.STORM_DAMAGE.get().floatValue();
         s.setOpen(false);
         l.playSound(null, w.x, w.y, w.z, Reg.SOUND_SAIL_TEAR.get(), SoundSource.BLOCKS, 2f, 0.95f + l.random.nextFloat() * 0.1f);
         ShipDurability.damage(l, p, hp > max / 2 ? Math.min(hurt, hp - 1) : hurt, ShipDurability.Cause.WEATHER);

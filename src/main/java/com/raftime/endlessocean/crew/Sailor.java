@@ -27,7 +27,9 @@ final class Sailor {
     // ---- the leap from ship to ship
     private Vec3 from; private UUID to; private BlockPos land; private int air, flight;
     // ---- a ghost gunner's announced shot
-    int tell; Vec3 aim;
+    int tell; Vec3 aim; private long pause;
+    // ---- off duty: how long it stays where it is, what there is to see (in the ship's own blocks), and who it looks at right now
+    long linger; Vec3 view; private LivingEntity face; private int gaze; private float turn;
 
     Sailor(Mob m, UUID home, boolean ghost) { id = m.getUUID(); this.home = on = home; this.ghost = ghost; key = Echoes.key(m); bind(m); }
     /** The creature as it is loaded now. It is a new object each time its chunk comes back. */
@@ -56,8 +58,19 @@ final class Sailor {
             case GUN -> gun(l, v, c);
             case PATCH -> { if (cool == 0) { cool = 30; Echoes.swing(mob); if (!Crew.patch(l, v, spot)) order(Job.REST, null, stand, null); } }
             case MEND -> { if (cool == 0) { cool = 20; Echoes.swing(mob); if (!Crew.repair(l, v, spot)) order(Job.REST, null, stand, null); } }
-            default -> {}
+            default -> idle(l, s);
         }
+    }
+
+    /** Looks out over the rail or about the deck, and now and then at whoever is close. */
+    private void idle(ServerLevel l, ServerSubLevel s) {
+        if (--gaze <= 0) {
+            gaze = 40 + l.random.nextInt(90); turn = (l.random.nextFloat() - 0.5f) * 1.4f; face = null;
+            if (l.random.nextInt(3) == 0) for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(5, 2, 5), e -> e != mob && e.isAlive() && !e.isSpectator())) if (face == null || e.distanceToSqr(mob) < face.distanceToSqr(mob)) face = e;
+        }
+        if (face != null && face.isAlive() && face.distanceToSqr(mob) < 49) { mob.getLookControl().setLookAt(face, 12, 20); return; }
+        Vec3 here = mob.position(), d = view != null ? Ships.toWorld(s.logicalPose(), view).subtract(here) : Ships.dirToWorld(s.logicalPose(), Vec3.directionFromRotation(0, id.hashCode() % 360)).scale(10); d = d.yRot(d.lengthSqr() < 9 ? turn * 0.2f : turn);
+        mob.getLookControl().setLookAt(here.x + d.x, mob.getEyeY() + Math.max(-1, Math.min(1, d.y)) - 0.1, here.z + d.z, 6, 20);
     }
 
     /** One tick on the way. True once there. */
@@ -97,14 +110,14 @@ final class Sailor {
     /** Two seconds of warning: a fuse that hisses and glows, then rings on the water where the ball will come down. The aim is fixed when they appear. */
     private void announce(ServerLevel l, Vessel v, Vessel t, WeaponBlockEntity w, Company c) {
         if (tell == 0) {
-            if (l.getGameTime() < c.holdFire || mob.tickCount % 5 != 0) return; Vec3 at = lead(l, v, t, w); if (!clear(l, v, spot, at)) return;
-            tell = 40; aim = null; Ghosts.LAST_WARNING = l.getGameTime(); Vec3 g = Crew.world(l, spot); l.playSound(null, g.x, g.y, g.z, SoundEvents.TNT_PRIMED, SoundSource.HOSTILE, 3, 0.7f);
+            if (l.getGameTime() < c.holdFire || l.getGameTime() < pause || mob.tickCount % 5 != 0) return; Vec3 at = lead(l, v, t, w); if (!clear(l, v, spot, at)) return;
+            tell = 40; aim = null; Raiders.LAST_WARNING = l.getGameTime(); Vec3 g = Crew.world(l, spot); l.playSound(null, g.x, g.y, g.z, SoundEvents.TNT_PRIMED, SoundSource.HOSTILE, 3, 0.7f);
         }
         tell--; Vec3 g = Crew.world(l, spot);
-        if (tell % 3 == 0) { Vec3 a = w.lead(l, aim != null ? aim : Crew.aimAt(l, t)); l.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, g.x + a.x * 1.2, g.y + 0.6 + a.y * 1.2, g.z + a.z * 1.2, 3 + (40 - tell) / 6, 0.12, 0.12, 0.12, 0.02); }
-        if (tell == 24) { Vec3 at = lead(l, v, t, w); double miss = 0.6 + 0.035 * at.distanceTo(g); aim = at.add(l.random.nextGaussian() * miss, 0, l.random.nextGaussian() * miss); }
-        if (aim != null && tell % 4 == 0) { double y = Ocean.of(l).surfaceNear(l, aim.x, aim.y, aim.z); if (y < -1e6) y = aim.y; for (int i = 0; i < 10; i++) { double k = i * Math.PI / 5; for (var p : l.players()) if (p.distanceToSqr(aim) < 96 * 96) l.sendParticles(p, ParticleTypes.SOUL, true, aim.x + Math.cos(k) * 1.8, y + 0.4, aim.z + Math.sin(k) * 1.8, 1, 0, 0.05, 0, 0); } }
-        if (tell > 0) return; Vec3 at = aim; aim = null; if (at != null && clear(l, v, spot, at)) { Echoes.swing(mob); Crew.fire(l, spot, null, at); }
+        if (tell % 3 == 0) { Vec3 a = w.lead(l, aim != null ? aim : Crew.aimAt(l, t)); l.sendParticles(ParticleTypes.FLAME, g.x + a.x * 1.2, g.y + 0.6 + a.y * 1.2, g.z + a.z * 1.2, 3 + (40 - tell) / 6, 0.12, 0.12, 0.12, 0.02); }
+        if (tell == 24) { Vec3 at = lead(l, v, t, w); double miss = (0.6 + 0.035 * at.distanceTo(g)) * Raiders.stray(this); aim = at.add(l.random.nextGaussian() * miss, 0, l.random.nextGaussian() * miss); }
+        if (aim != null && tell % 4 == 0) { double y = Ocean.of(l).surfaceNear(l, aim.x, aim.y, aim.z); if (y < -1e6) y = aim.y; for (int i = 0; i < 10; i++) { double k = i * Math.PI / 5; for (var p : l.players()) if (p.distanceToSqr(aim) < 96 * 96) l.sendParticles(p, ParticleTypes.WAX_ON, true, aim.x + Math.cos(k) * 1.8, y + 0.4, aim.z + Math.sin(k) * 1.8, 1, 0, 0.05, 0, 0); } }
+        if (tell > 0) return; Vec3 at = aim; aim = null; if (at != null && clear(l, v, spot, at)) { Echoes.swing(mob); Crew.fire(l, spot, null, at); pause = l.getGameTime() + Raiders.slow(this) + l.random.nextInt(30); }
     }
 
     /** Where to aim so that the ball meets the ship: both hulls keep moving while it flies, and it carries the way of its own. */

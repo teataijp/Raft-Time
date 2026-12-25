@@ -16,7 +16,7 @@ public final class EndlessOcean {
     public static final String ID = "endlessocean";
     public EndlessOcean(IEventBus bus, ModContainer mod) {
         Reg.init(bus);
-        Fleet.init(); Ghosts.init();
+        Fleet.init(); Raiders.init();
         bus.addListener(Net::register); bus.addListener(CrewNet::register); ShipMenu.TYPES.register(bus); Berths.init(); bus.addListener(com.raftime.endlessocean.net.PortNet::register); com.raftime.endlessocean.boss.TempleStorm.register(bus); com.raftime.endlessocean.boss.Temple.init();
         com.raftime.endlessocean.nether.NetherSea.init(); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.nether.NetherSea.class);
         mod.registerConfig(ModConfig.Type.COMMON, EOConfig.COMMON);
@@ -40,8 +40,10 @@ public final class EndlessOcean {
         if (Boolean.getBoolean("endlessocean.salvagetest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.SalvageTest.class);
         if (Boolean.getBoolean("endlessocean.decktest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.DeckTest.class);
         if (Boolean.getBoolean("endlessocean.sailtest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.SailTest.class);
+        if (Boolean.getBoolean("endlessocean.enemytest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.EnemyTest.class);
         if (Boolean.getBoolean("endlessocean.costtest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.CostTest.class);
         if (System.getProperty("endlessocean.scenes") != null) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.ClientDemo.class);
+        if (Boolean.getBoolean("endlessocean.raidertest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.RaiderTest.class);
         if (Boolean.getBoolean("endlessocean.wheeltest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.WheelTest.class);
         if (Boolean.getBoolean("endlessocean.crewtest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.CrewTest.class);
     }

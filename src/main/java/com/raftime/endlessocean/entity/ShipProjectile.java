@@ -133,7 +133,7 @@ public class ShipProjectile extends Entity {
 
     private void land(ServerLevel sl, BlockPos pos, LivingEntity own) {
         SubLevel sub = Ships.containing(sl, pos);
-        float dmg = ammo().weapon.damage() * ammo().scale;
+        float dmg = ammo().weapon.damage() * ammo().scale * com.raftime.endlessocean.crew.Raiders.force(source());
         if (explosive()) boom(sl, own, null);
         else if (sub != null && Rules.mayHit(sl, source(), Fleet.of(sub))) { Diplomacy.wrong(sl, Fleet.of(sub), source()); ShipDurability.damage(sl, pos, dmg * 2, cause()); }
         if (ammo() == AmmoType.INCENDIARY_SHOT && Rules.mayHit(sl, source(), Fleet.of(sub)) && ShipDurability.mayHarm(Fleet.of(sub), cause())) for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 1, 1)))
@@ -151,7 +151,7 @@ public class ShipProjectile extends Entity {
             if (d < r) e.hurt(src, (float) (dmg * (1 - d / r)));
         }
         SubLevel sub = Ships.over(sl, position());
-        if (sub != null) { if (Rules.mayHit(sl, source(), Fleet.of(sub))) { Diplomacy.wrong(sl, Fleet.of(sub), source()); ShipDurability.blast(sl, sub, position(), 2.6, dmg * 3, 14, cause()); } }
+        if (sub != null) { if (Rules.mayHit(sl, source(), Fleet.of(sub))) { Diplomacy.wrong(sl, Fleet.of(sub), source()); ShipDurability.blast(sl, sub, position(), 2.6, dmg * 3 * com.raftime.endlessocean.crew.Raiders.force(source()), 14, cause()); } }
         else if (!Ocean.of(sl).isSeaColumn(sl, getX(), getZ())) sl.explode(this, src, null, position(), 2f, false, Level.ExplosionInteraction.TNT);
         sl.sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 4, 0.8, 0.8, 0.8, 0);
         sl.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 2.5f, 1.1f);

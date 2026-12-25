@@ -77,7 +77,7 @@ public final class ShipMenu extends AbstractContainerMenu {
 
     public CrewNet.Book book() {
         var s = v.sub(l); Berths.Board b = Berths.of(l.getServer()).look(v.id); int blocks = s == null ? 0 : Ships.profile(s).blocks, set = 0, worn = 0; double bad = v.holes.size();
-        for (long k : v.damage.keySet()) { BlockState q = l.getBlockState(BlockPos.of(k)); if (q.isAir()) continue; worn++; bad += Math.min(1, v.damage.get(k) / ShipDurability.maxHp(q)); }
+        for (long k : v.damage.keySet()) { BlockState q = l.getBlockState(BlockPos.of(k)); if (q.isAir()) continue; worn++; bad += Math.min(1, v.damage.get(k) / ShipDurability.maxHp(v, q)); }
         for (BlockPos p : v.sails) if (l.getBlockEntity(p) instanceof SailBlockEntity x && x.isOpen()) set++;
         int whole = bad <= 0 ? 100 : Math.max(0, Math.min(99, (int) Math.floor(100 - 100 * bad / Math.max(1, blocks)))), most = Math.min(Berths.MOST, Crews.berths(l, v)); List<CrewNet.Berth> out = new ArrayList<>(); int[] needs = new int[Berths.MOST];
         for (int i = 0; i < Berths.MOST; i++) { needs[i] = needs(i + 1); out.add(b == null || b.items[i].isEmpty() ? new CrewNet.Berth(0, 0, "", false) : new CrewNet.Berth(b.state[i], b.wait[i], b.name[i], who.getUUID().equals(b.by[i]))); }
@@ -91,6 +91,16 @@ public final class ShipMenu extends AbstractContainerMenu {
         if (id >= SHOW && id < SHOW + Berths.MOST) return getCarried().isEmpty() && Berths.show(q, v, id - SHOW);
         if (id >= BACK && id < BACK + Berths.MOST && mine()) { a.giveBack(l, v.id, id - BACK); return true; } return false;
     }
+    /** Says plainly why a berth takes nothing, or not this. */
+    @Override public void clicked(int n, int button, ClickType t, Player p) {
+        if (crewed && v != null && p instanceof ServerPlayer q && n >= 0 && n < slots.size()) {
+            ItemStack in = slots.get(n) instanceof Place ? getCarried() : t == ClickType.QUICK_MOVE && n >= own ? slots.get(n).getItem() : ItemStack.EMPTY;
+            if (Echoes.relicAlone(in)) q.displayClientMessage(Component.translatable("endlessocean.berth.relic_alone"), false);
+            else if (Echoes.summoner(in) && (n < own ? ((Place) slots.get(n)).i >= room() : berthFree() < 0)) q.displayClientMessage(Component.translatable("endlessocean.berth.full", Math.min(Berths.MOST, Crews.berths(l, v))), false);
+        }
+        super.clicked(n, button, t, p);
+    }
+    private int berthFree() { for (int i = 0; i < room(); i++) if (Berths.of(l.getServer()).in(v.id, i).isEmpty()) return i; return -1; }
     @Override public ItemStack quickMoveStack(Player p, int n) {
         Slot s = slots.get(n); if (!s.hasItem() || !s.mayPickup(p)) return ItemStack.EMPTY; ItemStack in = s.getItem(), was = in.copy();
         if (n < own) {

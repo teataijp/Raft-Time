@@ -16,7 +16,20 @@ final class Deck {
         // the largest stretch that hangs together is the deck proper; mast tops and flooded corners are not
         LongOpenHashSet seen = new LongOpenHashSet(); LongOpenHashSet best = new LongOpenHashSet();
         for (BlockPos p : all) { if (seen.contains(p.asLong())) continue; LongOpenHashSet part = new LongOpenHashSet(); LongArrayFIFOQueue q = new LongArrayFIFOQueue(); part.add(p.asLong()); q.enqueue(p.asLong()); while (!q.isEmpty()) for (long n : around(q.dequeueLong())) if (part.add(n)) q.enqueue(n); seen.addAll(part); if (part.size() > best.size()) best = part; }
-        for (BlockPos p : all) (best.contains(p.asLong()) ? main : rest).add(p);
+        for (BlockPos p : all) (best.contains(p.asLong()) ? main : rest).add(p); posts(l, v);
+    }
+    /** A place worth standing at, and what one looks at from there. */
+    record Post(BlockPos at, net.minecraft.world.phys.Vec3 view) {}
+    final List<Post> posts = new ArrayList<>();
+    /** Along the rail with a view of the sea, beside the guns and by the wheel. */
+    private void posts(ServerLevel l, Vessel v) {
+        LongOpenHashSet deck = new LongOpenHashSet(); for (BlockPos p : main) deck.add(p.asLong());
+        for (BlockPos p : main) for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos n = p.relative(d), m = n.relative(d); if (deck.contains(n.asLong()) || deck.contains(m.asLong()) || l.getBlockState(n.above()).isCollisionShapeFullBlock(l, n.above()) || l.getBlockState(m.above()).blocksMotion()) continue;
+            posts.add(new Post(p, p.getBottomCenter().add(d.getStepX() * 24, 0.4, d.getStepZ() * 24))); break;
+        }
+        List<BlockPos> gear = new ArrayList<>(v.weapons); for (BlockPos p : main) for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, 0, -1), p.offset(1, 1, 1))) if (l.getBlockState(q).getBlock() instanceof com.raftime.endlessocean.block.ShipWheelBlock && !gear.contains(q)) gear.add(q.immutable());
+        for (BlockPos g : gear) { BlockPos at = near(main, g, 2.5, Set.of()); if (at != null) for (int i = 0; i < 3; i++) posts.add(new Post(at, g.getCenter())); }
     }
     boolean has(BlockPos p) { return cells.contains(p.asLong()); }
     private long[] around(long at) {
