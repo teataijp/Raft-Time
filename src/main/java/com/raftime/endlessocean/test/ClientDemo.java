@@ -152,6 +152,7 @@ public final class ClientDemo {
 
     private static void script() {
         try {
+            if (List.of(SCENES.split(",")).contains("sail")) ready();
             long t0 = System.currentTimeMillis(); while (srv.getPlayerList().getPlayers().isEmpty()) { if (System.currentTimeMillis() - t0 > 600_000) { check("a client joins", false, "nobody came in ten minutes"); return; } Thread.sleep(200); }
             me = srv.getPlayerList().getPlayers().get(0); check("a client joins", true, me.getGameProfile().getName() + " at " + f(me.position()) + " after " + (System.currentTimeMillis() - t0) / 1000 + " s");
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
@@ -225,15 +226,19 @@ public final class ClientDemo {
         stand(l, new Vec3(a + .5, 64.8, c - 3), new Vec3(a + .5, 62, c + 5)); ticks(40); quiet(100); shot("still_cave", 0); order("again " + a + " " + (c + 2)); ticks(40); quiet(60); shot("still_cave_again", 0); order("waves 1");
     }
     private static final TicketType<net.minecraft.world.level.ChunkPos> READY = TicketType.create("endlessocean_test", Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 3000);
-    /** Minutes of fast sailing with a far view while chunks come slowly: ahead, back over the wake, from high above, and home again over chunks that left and come back. */
-    private static void sail() throws Exception {
-        // the sea is made beforehand and the whole view built, or there would be nothing yet where the fault would show
-        order("far 16"); stand(l, sea.add(0, 9, 0), sea.add(0, 7, 40)); int cx = (int) sea.x >> 4, cz = (int) sea.z >> 4, made = 0; long t0 = System.currentTimeMillis();
+    /** Makes the sea for that before anybody joins; the client is only started when this is said to be done. */
+    private static void ready() throws InterruptedException {
+        Vec3 at = get(() -> openSea(l)); int cx = (int) at.x >> 4, cz = (int) at.z >> 4, made = 0; long t0 = System.currentTimeMillis();
         for (int z = -17; z <= 46; z += 4) {
             int q = z; on(() -> { for (int x = -17; x <= 17; x++) for (int k = 0; k < 4; k++) { var c = new net.minecraft.world.level.ChunkPos(cx + x, cz + q + k); l.getChunkSource().addRegionTicket(READY, c, 0, c); } }); long t1 = System.currentTimeMillis();
             while (System.currentTimeMillis() - t1 < 60000 && !get(() -> { for (int x = -17; x <= 17; x++) for (int k = 0; k < 4; k++) if (l.getChunkSource().getChunkNow(cx + x, cz + q + k) == null) return false; return true; })) Thread.sleep(250); made += 140;
         }
-        say(made + " chunks made in " + (System.currentTimeMillis() - t0) / 1000 + " s");
+        say("sea ready: " + made + " chunks made in " + (System.currentTimeMillis() - t0) / 1000 + " s");
+    }
+    /** Minutes of fast sailing with a far view while chunks come slowly: ahead, back over the wake, from high above, and home again over chunks that left and come back. */
+    private static void sail() throws Exception {
+        // the sea is made beforehand and the whole view built, or there would be nothing yet where the fault would show
+        order("far 16"); stand(l, sea.add(0, 9, 0), sea.add(0, 7, 40)); ticks(100);
         for (int k = 0; k < 4; k++) { order("look " + k * 90 + " 10"); quiet(100); } order("gaps");
         // heading, height of the eye, pitch, milliseconds each server tick takes longer: at first the sea ahead only, so that what falls behind is rebuilt out of sight, then all round
         double[][] legs = {{12, 71, 5, 0}, {12, 104, 16, 0}, {-12, 71, 5, 40}, {-12, 140, 30, 0}, {12, 71, 5, 0}}; int n = 0;
