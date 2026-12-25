@@ -9,7 +9,6 @@ import com.raftime.endlessocean.item.TidalHeartItem;
 import com.raftime.endlessocean.net.Net;
 import com.raftime.endlessocean.ocean.Ocean;
 import com.raftime.endlessocean.ship.*;
-import com.raftime.endlessocean.world.Derelicts;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -62,7 +61,7 @@ public final class Voyage {
         Port.tick(server); board(server);
         ServerLevel sea = server.overworld(); if (!Ocean.of(sea).active || sea.players().isEmpty()) return;
         SeaData d = SeaData.get(server); d.activeTicks++; d.setDirty();
-        Weather.tick(sea, d); FloatingSpawner.tick(sea); Derelicts.tick(sea, d); Encounter.tick(sea, d); rescue(sea); Net.syncSea(sea);
+        Weather.tick(sea, d); Salvage.tick(sea); Encounter.tick(sea, d); rescue(sea); Net.syncSea(sea);
     }
 
     private static void remember(ServerLevel l, Fleet f) {
@@ -73,6 +72,7 @@ public final class Voyage {
     private static void standing(ServerLevel l, Fleet f) {
         for (ServerPlayer p : l.players()) {
             if (p.connection == null) continue; if (BOARDING.containsKey(p.getUUID())) { p.connection.clientIsFloating = false; continue; }
+            if (p.connection.clientIsFloating && !l.getEntitiesOfClass(com.raftime.endlessocean.entity.FloatingEntity.class, p.getBoundingBox().inflate(0.5, 1, 0.5)).isEmpty()) { p.connection.clientIsFloating = false; continue; } // on a crate in the swell
             for (SubLevel s : dev.ryanhcode.sable.Sable.HELPER.getAllIntersecting(l, new dev.ryanhcode.sable.companion.math.BoundingBox3d(p.getX() - 3, p.getY() - 3, p.getZ() - 3, p.getX() + 3, p.getY() + 3, p.getZ() + 3))) if (f.get(s.getUniqueId()) != null) { p.connection.clientIsFloating = false; break; }
         }
     }

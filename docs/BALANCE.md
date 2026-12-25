@@ -13,9 +13,19 @@ Speed in blocks per second, by ship blocks (weight divided by 0.5) and sails:
 With x = sqrt(pull * 123 / blocks^(2/3)), the speed is (x^-6 + 12^-6)^(-1/6). The wind moves the pull by up to 15% either way (`windShift`).
 The forces are in `ship/Motion.java`, which needs no Minecraft and can be run alone to try other numbers.
 
+## Crates and nets (2.0)
+One crate every 20 to 30 minutes under way (`crateMinMinutes`, `crateMaxMinutes`; time at rest or at anchor does not count), and one catch per net every four minutes (`netMinutes`), for at most four nets a ship. `python3 tools/simulate_economy.py` rolls the game's own loot tables; its share of time spent sailing and of crates missed are assumptions:
+```
+2 hours of play, 55% of it under way, four nets: 1.5 crates opened (none in 5% of sessions, most 3)
+Crates: planks 86.0, iron_nugget 30.3, logs 18.4, white_wool 18.3, iron_ingot 18.3, foundation 13.6, rope 9.9, bolt 3.7, experience_bottle 3.6, * treasures 3.1, copper_ingot 2.6, cannonball 2.4, reinforced_foundation 2.3, coal 2.2, diamond 1.9, chain 1.4, harpoon 1.0, nautilus_shell 0.7, enchanted_book 0.6, rope_coil 0.6, lantern 0.5, sail 0.4, repair_hammer 0.4, netherite_scrap 0.4, echo_shard 0.3, sponge 0.3, explosive_round 0.3, trident 0.2, heart_of_the_sea 0.2, shulker_shell 0.2
+Nets: kelp 22.0, cod 19.8, stick 17.4, salmon 10.5, planks 4.0, string 3.9, tropical_fish 2.0, pufferfish 1.3, logs 1.3
+```
+A crate holds two treasures on average. In the pack its table also offers small amounts of allthemodium, vibranium, unobtainium, enderium, refined obsidian and glowstone, platinum and iridium, by common tag.
+Loose items, floating barrels and chests, and derelict ships are gone. Rope can be made from kelp or vines, so a first ship needs neither spiders nor luck.
+
 Everything below describes the 1.x adventure. Its frame odds, sail speeds, island spacing and chances for legendary finds are not in 2.x.
 
-Reproduce with `python3 tools/simulate_economy.py` (4,000 simulated voyages per row; its travel and search times are assumptions, not recorded play).
+The figures came from an older `tools/simulate_economy.py` (4,000 simulated voyages per row; its travel and search times are assumptions, not recorded play).
 
 ```
 Brief odds                         to 12 frames: median 277 min, fast 10% 211, slow 10% 357 | distance 35821 | islands 10 wrecks 53

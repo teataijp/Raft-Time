@@ -4,7 +4,7 @@
 name: client
 on:
   workflow_dispatch:
-  push: { branches: ['atm10-client', 'atm10', 'atm10-ships'], paths: ['.github/client-run'] }
+  push: { branches: ['atm10', 'atm10-*'], paths: ['.github/client-run'] }
 concurrency: { group: "client-${{ github.ref }}", cancel-in-progress: true }
 permissions: { contents: write }
 jobs:

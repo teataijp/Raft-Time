@@ -1,0 +1,75 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:cod",
+     "weight": 30
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:salmon",
+     "weight": 16
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:tropical_fish",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:pufferfish",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:kelp",
+     "weight": 22,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:stick",
+     "weight": 13,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:oak_planks",
+     "weight": 6
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:spruce_log",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:string",
+     "weight": 6
+    }
+   ]
+  }
+ ]
+}

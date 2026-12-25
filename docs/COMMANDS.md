@@ -18,10 +18,10 @@
 | `/ship crew` | Who is signed on, and what each of them is doing |
 | `/ship recall` | Calls the crew back to the ship |
 | `/ship ghost <0 to 2>` * | A ghost ship of that size comes for your ship |
-| `/ship derelict` * | A drifting derelict ahead of you |
 | `/raft storm`, `/raft calm` * | Starts or ends a natural storm |
 | `/raft wave [height]` * | Rogue wave of 2 to 25 blocks (16 if left out), only during a natural storm |
 | `/raft lightning`, `/raft gust` * | A strike aimed at the ship, with its warning; one gust of wind |
+| `/raft crate` * | A full floating crate 14 blocks ahead of you, if there is open sea |
 | `/raft boss`, `/raft boss end` * | Starts or ends the Leviathan fight |
 | `/raft debug` * | Sea, wind, schedule, number of ships, tick time and the ships' share of it |
 | `/temple find <name>`, `/temple go <name>` * | Where the nearest temple of that kind lies; takes you to its landing |
@@ -51,8 +51,16 @@ Every temple's trial is shared by everyone there and saved with the world. The c
 
 # Controls
 Hook: hold to charge, release to throw, hold to reel, release to pause, sneak and right-click to retract. Paddle: hold right-click beside the water. Wheel and weapons: right-click to take, A/D or mouse to aim, left-click to fire, Shift to leave. B accepts the return offer after 60 seconds adrift, more than 50 blocks from the ship.
-Collection net: finds drifting within about 2.6 blocks are drawn in. Each net holds one barrel, crate or chest and four loose finds. Right-click the net to take everything.
+Collection net: hang it at the water line and sail. Each net catches fish, kelp, driftwood or, seldom, string about every four minutes and keeps up to nine stacks; more than four nets catch no more than four. Right-click it to take everything, or empty it with a hopper. A floating crate that touches a net is held beside the ship: with the net empty, right-click opens the crate, and crouching with empty hands casts it off.
+Rope and string: six kelp or vines make a rope, and a rope comes apart into three string.
 Tidal Heart: hold right-click to use it. It adds two hearts that survive death, up to 20 extra hearts per player.
+
+# Floating crates
+* Every 20 to 30 minutes of sailing a crate two blocks wide drifts on the open sea ahead of your ship, a little beside your course. Look for circling gulls by day and a lantern by night. A ship at rest never gets one, and there are none near land.
+* It opens with a right click like a chest, for everybody at once. Whoever comes first gets the things: with Lootr too, one crate has one inventory.
+* Inside: planks, logs, iron, nuggets, rope, foundations and wool every time, now and then a hammer, a sail or ammunition, and one to three treasures. Legendary finds and Tidal Hearts are only on islands.
+* A crate cannot harm or slow a ship, and ships, shots and storms cannot harm it. A hook pulls it to you and opens it. Emptied, it sinks. Broken by hand, it drops what it holds.
+* Settings: `floatingCrates`, `crateMinMinutes`, `crateMaxMinutes` and `netMinutes` in `endlessocean-common.toml`.
 
 # Crews and ghost ships
 * **Signing on (needs the Echo Warrior mod):** right-click your Echo aboard your ship with an empty hand. Do it again to let it go. Room grows with the ship: 2 on a bare raft, 6 at about 180 blocks, 12 at 700.

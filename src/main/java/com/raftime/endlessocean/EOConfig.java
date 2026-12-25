@@ -18,7 +18,9 @@ public final class EOConfig {
     // rescue
     public static final ModConfigSpec.IntValue RESCUE_SECONDS, PORT_REACH, PORT_CALM; public static final ModConfigSpec.DoubleValue RESCUE_DISTANCE;
     // gathering
-    public static final ModConfigSpec.IntValue FLOATING_MIN, FLOATING_MAX;
+    public static final ModConfigSpec.BooleanValue CRATES; public static final ModConfigSpec.IntValue CRATE_MIN, CRATE_MAX; public static final ModConfigSpec.DoubleValue NET_MINUTES;
+    // hooks
+    public static final ModConfigSpec.BooleanValue HOOK_GRAPPLE, HOOK_HINT; public static final ModConfigSpec.DoubleValue HOOK_REACH, HOOK_REEL, HOOK_SWING;
     // weapons
     public static final ModConfigSpec.DoubleValue CANNON_DMG, HARPOON_DMG, BALLISTA_DMG;
     public static final ModConfigSpec.IntValue CANNON_RELOAD, HARPOON_RELOAD, BALLISTA_RELOAD;
@@ -29,6 +31,7 @@ public final class EOConfig {
     public static final ModConfigSpec.BooleanValue ISLE_EFFECTS;
     // client
     public static final ModConfigSpec.BooleanValue WAVES; public static final ModConfigSpec.IntValue WAVE_RANGE; public static final ModConfigSpec.DoubleValue CAMERA_ROCK;
+    public static final ModConfigSpec.BooleanValue HELM_VIEW, HELM_RECENTRE, HELM_REDUCE, HELM_HUD; public static final ModConfigSpec.DoubleValue HELM_DISTANCE, HELM_TIME, HELM_ZOOM; public static final ModConfigSpec.IntValue HELM_HINTS;
     public static final ModConfigSpec.DoubleValue V_OCEAN, V_WAVES, V_STORM, V_CREAK, V_SAIL, V_WEAPON, V_HOOK, V_BOSS;
 
     static {
@@ -72,7 +75,14 @@ public final class EOConfig {
         PORT_REACH = b.comment("How far from a Port Bench a free berth is looked for, in blocks").defineInRange("berthReach", 400, 50, 2000);
         PORT_CALM = b.comment("Seconds after a fight before a ship can be stored or summoned").defineInRange("calmSeconds", 30, 0, 3600);
         b.pop().push("gathering");
-        FLOATING_MIN = b.comment("Drifting items kept around the ship").defineInRange("floatingItemsMin", 5, 0, 200); FLOATING_MAX = b.defineInRange("floatingItemsMax", 7, 0, 200);
+        CRATES = b.comment("Now and then a crate of ship's stores drifts on the open sea ahead of a ship under way").define("floatingCrates", true);
+        CRATE_MIN = b.comment("Shortest and longest time under sail between two crates, in minutes. A ship at rest never gets one").defineInRange("crateMinMinutes", 20, 1, 1440); CRATE_MAX = b.defineInRange("crateMaxMinutes", 30, 1, 1440);
+        NET_MINUTES = b.comment("Minutes under way in which one collection net catches something. More than four nets on one ship share the catch of four. 0 turns it off").defineInRange("netMinutes", 4.0, 0, 1440);
+        b.pop().push("grapple");
+        HOOK_GRAPPLE = b.comment("Hooks bite into blocks and ships and pull their thrower, who can swing from them. Off: they only stop there, as before, and hold on the copper of old temples").define("hookGrapple", true);
+        HOOK_REACH = b.comment("Multiplies the longest rope one can swing from: 26 blocks for a wooden hook, 36 iron, 46 diamond, 62 for the Long Arm").defineInRange("hookReach", 1.0, 0.2, 2);
+        HOOK_REEL = b.comment("Multiplies how fast a rope winds its thrower in, and with it the top speed").defineInRange("hookReelSpeed", 1.0, 0.2, 2);
+        HOOK_SWING = b.comment("Multiplies how much leaning adds to a swing").defineInRange("hookSwing", 1.0, 0, 4);
         b.pop().push("weapons");
         CANNON_DMG = b.defineInRange("cannonDamage", 35.0, 0, 1000); HARPOON_DMG = b.defineInRange("harpoonDamage", 15.0, 0, 1000); BALLISTA_DMG = b.defineInRange("ballistaDamage", 25.0, 0, 1000);
         CANNON_RELOAD = b.defineInRange("cannonReloadTicks", 100, 1, 1200); HARPOON_RELOAD = b.defineInRange("harpoonReloadTicks", 60, 1, 1200); BALLISTA_RELOAD = b.defineInRange("ballistaReloadTicks", 50, 1, 1200);
@@ -97,6 +107,17 @@ public final class EOConfig {
         WAVES = c.comment("Draw the moving sea. Turning this off never changes physics").define("renderWaves", true);
         WAVE_RANGE = c.comment("How far from you the waves are drawn, in chunks. Water further out lies still").defineInRange("waveRange", 8, 4, 12);
         CAMERA_ROCK = c.comment("Share of the deck's tilt applied to your camera").defineInRange("cameraRocking", 0.25, 0, 1);
+        c.pop().push("hints");
+        HOOK_HINT = c.comment("Show the grapple's keys the next time a hook bites. Turns itself off").define("hookHint", true);
+        c.pop().push("helm");
+        HELM_VIEW = c.comment("Rise to a bird's-eye view of the whole ship when you take the wheel. The mouse wheel goes from far off to right behind the helmsman and on into your own eyes; the key that changes the perspective (F5) does that at once").define("birdsEyeView", true);
+        HELM_DISTANCE = c.comment("Distance of that view. 1 frames the ship, whatever its size").defineInRange("viewDistance", 1.0, 0.5, 2);
+        HELM_TIME = c.comment("Seconds the camera takes on its way up").defineInRange("viewSeconds", 1.2, 0.2, 5);
+        HELM_RECENTRE = c.comment("Turn the view back behind the ship after you have steered for a moment").define("viewReturns", true);
+        HELM_REDUCE = c.comment("Shorter ways, no swinging after turns and no widening with speed").define("reduceMotion", false);
+        HELM_HUD = c.comment("Show speed, heading, sails, anchor and leaks while you hold the wheel").define("helmDisplay", true);
+        HELM_ZOOM = c.comment("Where you last left the mouse wheel: -1 right behind the helmsman, 0 the whole ship, 1 far off. Remembered by the game").defineInRange("lastZoom", 0.0, -1, 1);
+        HELM_HINTS = c.comment("How often the keys have been shown at the wheel. They are shown three times; set this to 0 to see them again").defineInRange("hintsShown", 0, 0, 3);
         c.pop();
         CLIENT = c.build();
     }

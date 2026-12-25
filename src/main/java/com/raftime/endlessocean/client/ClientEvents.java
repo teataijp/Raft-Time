@@ -51,14 +51,15 @@ public final class ClientEvents {
         NeoForge.EVENT_BUS.addListener(Muffle::started); bus.addListener((SoundEngineLoadEvent e) -> Muffle.engineLoaded());
         NeoForge.EVENT_BUS.addListener(ClientEvents::wash); NeoForge.EVENT_BUS.addListener(ClientEvents::tick); NeoForge.EVENT_BUS.addListener(ClientEvents::move); NeoForge.EVENT_BUS.addListener(ClientEvents::click); NeoForge.EVENT_BUS.addListener(ClientEvents::camera);
         NeoForge.EVENT_BUS.addListener(ClientEvents::hands); NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ClientEvents::fov); NeoForge.EVENT_BUS.addListener(ClientEvents::sound); NeoForge.EVENT_BUS.addListener(ClientEvents::sky);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { ClientState.reset(); PortClient.clear(); Soundscape.reset(); com.raftime.endlessocean.entity.HookEntity.clearCast(); });
+        NeoForge.EVENT_BUS.addListener(HelmCamera::before); NeoForge.EVENT_BUS.addListener(HelmCamera::frame); NeoForge.EVENT_BUS.addListener(HelmCamera::scroll); NeoForge.EVENT_BUS.addListener(HelmCamera::eyes); NeoForge.EVENT_BUS.addListener(HelmCamera::layers); NeoForge.EVENT_BUS.addListener(HelmCamera::outline); NeoForge.EVENT_BUS.addListener(HelmCamera::widen); bus.addListener(HelmHud::register);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { ClientState.reset(); PortClient.clear(); HelmCamera.reset(); CrewPoses.forget(); Soundscape.reset(); com.raftime.endlessocean.entity.HookEntity.clearCast(); });
         if (System.getProperty("endlessocean.clienttest") != null) { NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::tick); NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::before); NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::after); NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, com.raftime.endlessocean.test.ClientTest::chat); }
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerBlockEntityRenderer(Reg.CORE_BE.get(), BlockRenderers.Core::new); e.registerBlockEntityRenderer(Reg.SAIL_BE.get(), BlockRenderers.Sail::new); e.registerBlockEntityRenderer(Reg.WHEEL_BE.get(), BlockRenderers.Wheel::new);
         e.registerBlockEntityRenderer(Reg.RUDDER_BE.get(), BlockRenderers.Rudder::new); e.registerBlockEntityRenderer(Reg.WINCH_BE.get(), BlockRenderers.Winch::new); e.registerBlockEntityRenderer(Reg.WEAPON_BE.get(), BlockRenderers.Weapon::new);
-        e.registerEntityRenderer(Reg.CONTAINER.get(), EntityRenderers2.Container::new); e.registerEntityRenderer(Reg.DEBRIS.get(), EntityRenderers2.Debris::new); e.registerEntityRenderer(Reg.HOOK.get(), EntityRenderers2.Hook::new);
+        e.registerEntityRenderer(Reg.CRATE.get(), EntityRenderers2.Crate::new); e.registerEntityRenderer(Reg.OLD_CONTAINER.get(), net.minecraft.client.renderer.entity.NoopRenderer::new); e.registerEntityRenderer(Reg.OLD_DEBRIS.get(), net.minecraft.client.renderer.entity.NoopRenderer::new); e.registerBlockEntityRenderer(Reg.NET_BE.get(), BlockRenderers.Net::new); e.registerEntityRenderer(Reg.HOOK.get(), EntityRenderers2.Hook::new);
         e.registerEntityRenderer(Reg.PROJECTILE.get(), EntityRenderers2.Shot::new); e.registerEntityRenderer(Reg.RIFT.get(), EntityRenderers2.Rift::new);
     }
 
@@ -107,7 +108,7 @@ public final class ClientEvents {
     private static void hands(RenderHandEvent e) {
         Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player;
         if (p == null) return;
-        if (CrewPoses.wheel(p) != null) { e.setCanceled(true); return; }
+        if (CrewPoses.handsAt(p) != null || HelmCamera.active()) { e.setCanceled(true); return; }
         if (!(e.getItemStack().getItem() instanceof com.raftime.endlessocean.item.HookItem) || com.raftime.endlessocean.entity.HookEntity.castBy(p) == null) return;
         e.setCanceled(true);
         if (p.isInvisible()) return;

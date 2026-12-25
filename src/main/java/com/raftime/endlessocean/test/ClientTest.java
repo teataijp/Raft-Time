@@ -62,6 +62,14 @@ public final class ClientTest {
             // who X Z: who draws the water of a column. again X Z: builds its chunk anew
             case "who" -> { int x = Integer.parseInt(a[1]), z = Integer.parseInt(a[2]); say("water at " + x + " " + z + ": " + mc.level.getBlockState(new BlockPos(x, 62, z)) + ", " + SeaChunks.who(x, z) + ", built " + mc.levelRenderer.isSectionCompiled(new BlockPos(x, 62, z)) + ", player in " + mc.player.chunkPosition()); }
             case "again" -> mc.levelRenderer.setSectionDirty(Integer.parseInt(a[1]) >> 4, 3, Integer.parseInt(a[2]) >> 4);
+            // the helm: pace SECONDS a frame counts for; film NAME PICTURES EVERY: pictures of frames in a row; orbit, scroll and perspective go through the game's own mouse and key handling
+            case "pace" -> HelmCamera.pace = Double.parseDouble(a[1]);
+            case "film" -> { film = a[1]; frames = Integer.parseInt(a[2]); every = Integer.parseInt(a[3]); filmed = 0; }
+            case "orbit" -> mc.player.turn(Double.parseDouble(a[1]) / 0.15, Double.parseDouble(a[2]) / 0.15);
+            case "scroll" -> net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new InputEvent.MouseScrollingEvent(0, Double.parseDouble(a[1]), false, false, false, 0, 0));
+            case "perspective" -> KeyMapping.click(mc.options.keyTogglePerspective.getKey());
+            case "bird" -> { double[] b = HelmCamera.extent(); boolean whole = b != null && b[0] > -1 && b[1] < 1 && b[2] > -1 && b[3] < 1; check("bird's-eye view, " + a[1], whole && mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK && mc.gameRenderer.getMainCamera().isDetached() && mc.gameRenderer.getMainCamera().getFluidInCamera() == net.minecraft.world.level.material.FogType.NONE, (b == null ? "not up" : String.format(Locale.ROOT, "ship from %.2f %.2f to %.2f %.2f", b[0], b[2], b[1], b[3])) + "; " + HelmCamera.report()); }
+            case "eyes" -> check("own eyes, " + a[1], !HelmCamera.active() && mc.options.getCameraType() == CameraType.FIRST_PERSON && !mc.gameRenderer.getMainCamera().isDetached() && mc.gameRenderer.getMainCamera().getPosition().distanceTo(mc.player.getEyePosition()) < 2, HelmCamera.report());
             case "free" -> follow = null;
             case "close" -> mc.setScreen(null);
             case "trace" -> trace = a[1].equals("1");
@@ -72,6 +80,7 @@ public final class ClientTest {
     }
     private static Vec3 vec(String[] a, int i) { return new Vec3(Double.parseDouble(a[i]), Double.parseDouble(a[i + 1]), Double.parseDouble(a[i + 2])); }
 
+    private static String film; private static int frames, every, filmed;
     public static void before(RenderFrameEvent.Pre e) {
         Minecraft mc = Minecraft.getInstance(); if (follow == null || mc.player == null || !mc.player.isSpectator()) return;
         ClientState.Seen s = ClientState.FLEET.get(follow); var b = s == null ? null : s.sub(); if (b == null) return;
@@ -83,7 +92,8 @@ public final class ClientTest {
     private static Vec3 spot(Vec3 c, double yaw, Vec3 q) { return new Vec3(c.x - Math.cos(yaw) * q.x + Math.sin(yaw) * q.z, c.y + q.y, c.z + Math.sin(yaw) * q.x + Math.cos(yaw) * q.z); }
 
     public static void after(RenderFrameEvent.Post e) {
-        Minecraft mc = Minecraft.getInstance(); String[] a = SHOTS.peek(); if (a == null || mc.level == null) return;
+        Minecraft mc = Minecraft.getInstance(); if (film != null && mc.level != null) { if (filmed % every == 0) { String n = String.format(Locale.ROOT, "%s_%02d", film, filmed / every); Screenshot.grab(new File("."), n + ".png", mc.getMainRenderTarget(), x -> {}); say(n + ": " + HelmCamera.report()); } if (++filmed >= frames * every) { say("film " + film + " done"); film = null; } }
+        String[] a = SHOTS.peek(); if (a == null || mc.level == null) return;
         double most = a.length > 2 ? Double.parseDouble(a[2]) : 0, age = (System.nanoTime() - asked) / 1e9; waited++; String st = mc.levelRenderer.getSectionStatistics(); boolean same = st != null && st.equals(stats); stats = st; built = mc.levelRenderer.hasRenderedAllSections() && (same || !SODIUM) ? built + 1 : 0; if (built == 0) since = System.nanoTime();
         if (waited < 3 || most > 0 && age < most && (age < 2 || built < 8 || SODIUM && System.nanoTime() - since < 6e9)) return;
         SHOTS.poll(); waited = 0; asked = System.nanoTime();

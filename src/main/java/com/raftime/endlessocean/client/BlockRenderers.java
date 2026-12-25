@@ -22,6 +22,17 @@ import org.joml.Matrix4f;
 public final class BlockRenderers {
     private BlockRenderers() {}
 
+    /** The catch hangs in the mesh, up to four pieces of it, so that a glance over the rail tells whether there is any. */
+    public static class Net implements BlockEntityRenderer<CollectionNetBlockEntity> {
+        private final net.minecraft.client.renderer.entity.ItemRenderer items; public Net(BlockEntityRendererProvider.Context c) { items = c.getItemRenderer(); }
+        @Override public void render(CollectionNetBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {
+            int n = 0; for (var s : be.items) {
+                if (s.isEmpty() || n >= 4) continue; ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(CollectionNetBlock.FACING)); ps.translate(n % 2 == 0 ? 0.27 : 0.73, n < 2 ? 0.28 : 0.7, 0.5 + (n % 2 == 0 ? 0.07 : -0.07));
+                ps.mulPose(Axis.ZP.rotationDegrees(n * 67 + Mth.sin((be.getLevel().getGameTime() % 24000 + pt) * 0.08f + n * 2) * 7)); ps.scale(0.72f, 0.72f, 0.72f); items.renderStatic(s, net.minecraft.world.item.ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, ps, b, be.getLevel(), n); ps.popPose(); n++;
+            }
+        }
+    }
+
     public static class Core implements BlockEntityRenderer<RaftCoreBlockEntity> {
         private final Font font; public Core(BlockEntityRendererProvider.Context c) { font = c.getFont(); }
         @Override public void render(RaftCoreBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {
@@ -41,8 +52,9 @@ public final class BlockRenderers {
     public static class Sail implements BlockEntityRenderer<SailBlockEntity> {
         public Sail(BlockEntityRendererProvider.Context c) {}
         private static final String[] EMBLEM = {"sail", "sail_medium", "sail_large", "sail_grand"};
-        /** Per sail: height of its yard, how far it drops, half its width at the head and at the foot. */
-        private static final float[][][] RIG = {{{4.72f, 3.73f, 2.07f, 2.35f}}, {{8.7f, 3.0f, 2.3f, 2.9f}, {5.6f, 4.1f, 3.1f, 3.5f}}, {{13.7f, 3.2f, 2.8f, 3.7f}, {10.3f, 4.1f, 4.0f, 4.9f}, {6.0f, 4.4f, 5.1f, 5.6f}}, {{19.7f, 3.3f, 3.2f, 4.3f}, {16.2f, 4.0f, 4.7f, 5.9f}, {12.0f, 4.8f, 6.3f, 7.4f}, {7.0f, 5.2f, 7.7f, 8.4f}}};
+        /** Per sail: height of its yard, how far it drops, half its width at the head and at the foot. Above the small sail the lowest foot hangs 3, 4 and 5 blocks over the deck, so that people walk and look under it; the masts are as tall as ever. */
+        private static final float[][][] RIG = {{{4.72f, 3.73f, 2.07f, 2.35f}}, {{8.7f, 2.55f, 2.4f, 3.0f}, {5.85f, 2.7f, 3.15f, 3.5f}}, {{13.7f, 2.65f, 2.8f, 3.7f}, {10.85f, 2.9f, 4.0f, 4.8f}, {7.75f, 3.55f, 5.0f, 5.6f}}, {{19.7f, 2.95f, 3.2f, 4.3f}, {16.55f, 3.5f, 4.7f, 5.8f}, {12.85f, 3.8f, 6.2f, 7.3f}, {8.85f, 3.7f, 7.6f, 8.4f}}};
+        static float[][] rig(SailBlock.Size z) { return RIG[z.ordinal()]; }
         @Override public AABB getRenderBoundingBox(SailBlockEntity be) { SailBlock.Size z = be.size(); float[][] r = RIG[z.ordinal()]; float w = r[r.length - 1][3] + 1.5f; return new AABB(be.getBlockPos()).inflate(w, 0, w).expandTowards(0, z.height + 1, 0); }
         @Override public int getViewDistance() { return 256; }
         @Override public void render(SailBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {
@@ -69,15 +81,17 @@ public final class BlockRenderers {
 
     public static class Wheel implements BlockEntityRenderer<PartBlockEntity> {
         public Wheel(BlockEntityRendererProvider.Context c) {}
+        /** From the bird's-eye view of a big ship these are far off, but still seen. */
+        @Override public int getViewDistance() { return 192; }
         @Override public void render(PartBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {
             ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(ShipWheelBlock.FACING));
             ps.translate(0.5, 1.06, 0.2); ps.mulPose(Axis.ZP.rotationDegrees(CrewPoses.wheelTurn(be.getBlockPos(), pt))); ps.translate(-0.5, -0.5, -0.5);
             Parts.draw("wheel_rim", ps, b, light, ov); ps.popPose();
             var mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc.player == null || mc.getCameraEntity() != mc.player || !mc.options.getCameraType().isFirstPerson() || !be.getBlockPos().equals(CrewPoses.wheel(mc.player)) || mc.player.isInvisible() || !CrewPoses.inReach(mc.player, be.getBlockPos()) || !CrewPoses.looksAtWheel(mc.player, be.getBlockPos())) return;
+            if (mc.player == null || mc.getCameraEntity() != mc.player || !HelmCamera.ownEyes(mc) || IrisBridge.shadow() || CrewPoses.grasp(mc.player) <= 0 || !be.getBlockPos().equals(CrewPoses.handsAt(mc.player)) || mc.player.isInvisible() || !CrewPoses.inReach(mc.player, be.getBlockPos()) || !CrewPoses.looksAtWheel(mc.player, be.getBlockPos())) return;
             ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(ShipWheelBlock.FACING)); ps.translate(0.5, 0, 0.5 - CrewPoses.STAND);
             float turn = CrewPoses.wheelTurn(be.getBlockPos(), pt);
-            for (int s = -1; s <= 1; s += 2) Parts.arm(mc.player, s, CrewPoses.grip(s, turn, pt), ps, b, light);
+            for (int s = -1; s <= 1; s += 2) { double u = CrewPoses.grasp(mc.player, s); if (u > 0) Parts.arm(mc.player, s, CrewPoses.reach(s, u, CrewPoses.grip(s, turn, pt)), CrewPoses.fist(s, u, turn, pt), ps, b, light); }
             ps.popPose();
         }
         @Override public AABB getRenderBoundingBox(PartBlockEntity be) { return new AABB(be.getBlockPos()).inflate(1); }
@@ -85,6 +99,7 @@ public final class BlockRenderers {
 
     public static class Rudder implements BlockEntityRenderer<RudderBlockEntity> {
         public Rudder(BlockEntityRendererProvider.Context c) {}
+        @Override public int getViewDistance() { return 192; }
         @Override public void render(RudderBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {
             ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(RudderBlock.FACING));
             // the hinge is at the hull side, z = 14/16
@@ -96,6 +111,7 @@ public final class BlockRenderers {
 
     public static class Winch implements BlockEntityRenderer<AnchorWinchBlockEntity> {
         public Winch(BlockEntityRendererProvider.Context c) {}
+        @Override public int getViewDistance() { return 192; }
         @Override public AABB getRenderBoundingBox(AnchorWinchBlockEntity be) { return new AABB(be.getBlockPos()).inflate(24, 72, 24); }
         @Override public void render(AnchorWinchBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {
             ClientState.Seen seen = ClientState.at(be.getBlockPos()); float a = seen == null ? 0 : Mth.lerp(pt, seen.anchorOld, seen.anchor);
@@ -120,6 +136,7 @@ public final class BlockRenderers {
 
     public static class Weapon implements BlockEntityRenderer<WeaponBlockEntity> {
         public Weapon(BlockEntityRendererProvider.Context c) {}
+        @Override public int getViewDistance() { return 192; }
         @Override public AABB getRenderBoundingBox(WeaponBlockEntity be) { return new AABB(be.getBlockPos()).inflate(2); }
         @Override public void render(WeaponBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {
             if (Float.isNaN(be.shownYaw)) { be.shownYaw = be.yaw; be.shownPitch = be.pitch; }
