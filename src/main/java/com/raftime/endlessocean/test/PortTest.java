@@ -90,7 +90,7 @@ public final class PortTest {
         for (BlockPos p : BlockPos.betweenClosed(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ())) {
             BlockState t = w.getBlockState(p); if (t.isAir()) continue; String k = p.subtract(v.core).toShortString(); out.put(k, t.toString()); BlockEntity be = w.getBlockEntity(p); if (be == null) continue;
             IItemHandler h = w.getCapability(Capabilities.ItemHandler.BLOCK, p, null); if (h == null) for (Direction d : Direction.values()) if (h == null) h = w.getCapability(Capabilities.ItemHandler.BLOCK, p, d);
-            if (h != null) { Map<String, Integer> n = new TreeMap<>(); for (int i = 0; i < h.getSlots(); i++) if (!h.getStackInSlot(i).isEmpty()) n.merge(h.getStackInSlot(i).getItem() + " " + h.getStackInSlot(i).getComponentsPatch(), h.getStackInSlot(i).getCount(), Integer::sum); out.put(k + " holds", n.toString()); }
+            if (h != null) { Map<String, Integer> n = new TreeMap<>(); for (int i = 0; i < h.getSlots(); i++) if (!h.getStackInSlot(i).isEmpty()) n.merge(h.getStackInSlot(i).copyWithCount(1).save(w.registryAccess()).toString(), h.getStackInSlot(i).getCount(), Integer::sum); out.put(k + " holds", n.toString()); }
             if (BuiltInRegistries.BLOCK.getKey(t.getBlock()).getNamespace().equals("minecraft")) { CompoundTag q = be.saveWithFullMetadata(w.registryAccess()); if (!places) { q.remove("x"); q.remove("z"); } out.put(k + " data", q.toString()); }
         }
         return out;
@@ -114,7 +114,7 @@ public final class PortTest {
     private static int copies(UUID id) { int n = 0; for (ServerLevel w : srv.getAllLevels()) for (SubLevel s : SubLevelContainer.getContainer(w).getAllSubLevels()) if (s.getUniqueId().equals(id)) n++; return n; }
     private static String word(Component c) { return c == null ? "none" : c.getString(); }
     private static String key(Component c) { return c != null && c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : "none"; }
-    private static BooleanSupplier idle(UUID... ids) { return () -> { for (UUID i : ids) if (Port.busy(i)) return false; return true; }; }
+    private static BooleanSupplier idle(UUID... ids) { return () -> { if (ids.length == 0) return Port.idle(); for (UUID i : ids) if (Port.busy(i)) return false; return true; }; }
     private static void order(String n, ServerPlayer p, BlockPos at, UUID id, boolean summon) { Component no = Port.order(p, at, id, summon); check(n, no == null, word(no)); }
     private static void refused(String n, ServerPlayer p, BlockPos at, UUID id, boolean summon, String why) { Component no = Port.order(p, at, id, summon); check(n, key(no).equals("endlessocean.port." + why), word(no)); }
     private static void stand(ServerPlayer p, ServerLevel w, BlockPos at) { p.teleportTo(w, at.getX() + 0.5, at.getY() + 1, at.getZ() + 1.5, 0, 0); w.getChunkSource().move(p); }
@@ -189,7 +189,7 @@ public final class PortTest {
         when(4000, idle(), "none", () -> { check("finds no berth and leaves her where she is", v(sloop) != null && copies(sloop) == 1 && v(sloop).at.distanceTo(p1) < 6, "moved " + f(v(sloop).at.distanceTo(p1))); EOConfig.PORT_REACH.set(400); });
 
         // ---- the lava sea
-        step(1, "stone", () -> { hell = srv.getLevel(Level.NETHER); double r = home.radius * 1.6 + 200; stone = hull(l, new Vec3(home.x + Math.cos(0.5) * r, 63, home.z + Math.sin(0.5) * r), 9, 7, 3, 60, Blocks.BRICKS.defaultBlockState(), ben, "Ember"); });
+        step(1, "stone", () -> { hell = srv.getLevel(Level.NETHER); double r = home.radius + 75; stone = hull(l, new Vec3(home.x + Math.cos(0.75) * r, 63, home.z + Math.sin(0.75) * r), 9, 7, 3, 60, Blocks.BRICKS.defaultBlockState(), ben, "Ember"); });
         step(40, "nether", () -> { set(l, stone, 1, 1, 1, Blocks.CHEST.defaultBlockState()); ((Container) l.getBlockEntity(on(stone, 1, 1, 1))).setItem(2, new ItemStack(Items.GOLD_BLOCK, 9)); ItemFrame fr = new ItemFrame(l, on(stone, 2, 1, 1), Direction.UP); fr.setItem(new ItemStack(Items.COMPASS), false); l.addFreshEntity(fr); l.setBlock(on(stone, 0, 0, 1), Blocks.BRICKS.defaultBlockState(), 3);
             ShipDurability.damage(l, on(stone, 1, 0, 2), 11, ShipDurability.Cause.PLAYER); ben.setNoGravity(true); ben.teleportTo(hell, 8, 100, 8, 0, 0); hell.getChunkSource().move(ben); });
         step(620, "lava bench", () -> { BlockPos at = null; for (int x = -80; x < 96 && at == null; x += 4) for (int z = -80; z < 96 && at == null; z += 4) if (hell.getBlockState(new BlockPos(x, 31, z)).is(Blocks.LAVA) && hell.getBlockState(new BlockPos(x, 33, z)).isAir()) at = new BlockPos(x, 33, z); check("there is lava", at != null, at + ""); if (at == null) { below = null; return; } below = at; desk(hell, at); stand(ben, hell, at); });

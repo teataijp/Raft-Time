@@ -112,6 +112,8 @@ public final class ShipTest {
     private static void remove(Vessel v) { ServerPlayer p = HELM.remove(v); if (p != null) IDLE.add(p); ServerSubLevel s = v.sub(l); Fleet.of(l).close(l, v); if (s != null) { s.getPlot().destroyAllBlocks(); Shipyard.discard(l, s); } }
     /** Lean toward the ship's east side, in degrees. */
     private static double lean(Vessel v) { return -Math.toDegrees(Math.asin(Ships.dirToWorld(sub(v).logicalPose(), new Vec3(1, 0, 0)).y)); }
+    /** How far the middle of her floor lies under the surface. */
+    private static double depth(Vessel v) { Vec3 w = Crew.world(l, v.core); return Ocean.of(l).surface(l, w.x, w.z, 0) - w.y; }
     private static double ride(Vessel v) { return Crew.world(l, v.core).y - Ocean.of(l).surface(l, v.at.x, v.at.z, 0); }
 
     // ---------------------------------------------------------------- the first start
@@ -152,7 +154,10 @@ public final class ShipTest {
         step(1, "fleet", () -> { small = hull(sea.add(-115, 0, 0), 5, 3, 0, 15); mid = hull(sea.add(-25, 0, 0), 10, 5, 0, 50); big = hull(sea.add(15, 0, 0), 14, 7, 3, 180); giant = hull(sea.add(70, 0, 0), 26, 11, 5, 700); });
         step(5, "rig", () -> { mast(small, Reg.SAIL.get(), 0, 1); for (int z : new int[]{-3, 3}) for (int x : new int[]{-1, 1}) mast(mid, Reg.SAIL.get(), x, z); for (int z : new int[]{-3, 3}) mast(big, Reg.MEDIUM_SAIL.get(), 0, z); for (int z : new int[]{-6, 6}) mast(giant, Reg.LARGE_SAIL.get(), 0, z); });
         step(1, "stow badly", () -> { for (int z = -1; z <= 1; z++) set(small, 1, 1, z, Blocks.STONE.defaultBlockState()); });
-        step(120, "stowed badly", () -> { check("a small raft with a heavy load on one side sits level", Math.toDegrees(small.motion.tilt) < 3.5 && !small.sinking, "tilt " + f(Math.toDegrees(small.motion.tilt))); for (int z = -1; z <= 1; z++) set(small, 1, 1, z, Blocks.AIR.defaultBlockState()); });
+        // she rocks a little on the swell, so what counts is how she lies on the whole
+        step(100, "loaded raft", () -> { n1 = n2 = 0; bad = 0; });
+        during(120, () -> { n1 += lean(small); n2 = Math.max(n2, Math.toDegrees(small.motion.tilt)); bad++; });
+        step(1, "stowed badly", () -> { check("a small raft with a heavy load on one side sits level", Math.abs(n1 / bad) < 2 && n2 < 8 && !small.sinking, "leans " + f(n1 / bad) + " degrees on the whole, " + f(n2) + " at most"); for (int z = -1; z <= 1; z++) set(small, 1, 1, z, Blocks.AIR.defaultBlockState()); });
         step(120, "still", () -> { for (Vessel v : List.of(small, mid, big, giant)) { check("a hull of " + (int) v.size() + " lies level and quiet", Math.toDegrees(v.motion.tilt) < 3.5 && knots(v) < 1, "tilt " + f(Math.toDegrees(v.motion.tilt)) + " speed " + f(knots(v)) + " hold " + f(v.hold()) + " ride " + f(ride(v))); sails(v, true); } n3 = srv.getAverageTickTimeNanos() / 1e6; });
         step(900, "speeds", () -> {
             for (Vessel v : List.of(small, mid, big, giant)) { double want = Motion.cruise(v.size(), v.sailPower()); check("speed of " + (int) v.size() + " ship blocks under sail " + v.sailPower(), Math.abs(v.speed() - want) < want * .07 + .1, f(v.speed()) + " against " + f(want)); }
@@ -230,8 +235,12 @@ public final class ShipTest {
             check("a hole in the floor is found and lets water in", big.holes.size() == 1 && Crew.holes(big).contains(on(big, -2, 0, 4)) && big.water > 2, big.holes.size() + " holes, " + f(big.water) + " blocks of water"); HullProfile h = Ships.profile(sub(big)); check("water stands in the hold", h.flood > on(big, 0, 1, 0).getY() - .1, h.flood + "");
             n2 = big.water; ((ChestBlockEntity) l.getBlockEntity(on(big, 1, 1, 0))).setItem(8, new ItemStack(Items.OAK_PLANKS, 4)); check("crew patches it from the chest", Crew.patch(l, big, on(big, -2, 0, 4)), "");
         });
-        step(100, "patched", () -> { Fittings.fit(l, big, new ItemStack(Reg.NETHERITE_HULL.get())); check("patched, she is pumped dry", big.holes.isEmpty() && big.water < n2, f(n2) + " to " + f(big.water)); n1 = Ships.toWorld(sub(big).logicalPose(), spot(big)).y; for (int[] h : new int[][]{{-2, -4}, {2, -4}, {-2, 4}, {2, 4}, {0, 5}, {0, -5}}) l.destroyBlock(on(big, h[0], 0, h[1]), false); });
-        step(300, "settles", () -> { double y = Ships.toWorld(sub(big).logicalPose(), spot(big)).y; check("water aboard presses her down", y < n1 - .1 || big.sinking, f(n1) + " to " + f(y) + " with " + f(big.water) + " blocks"); });
+        step(100, "patched", () -> { Fittings.fit(l, big, new ItemStack(Reg.NETHERITE_HULL.get())); check("patched, she is pumped dry", big.holes.isEmpty() && big.water < n2, f(n2) + " to " + f(big.water)); n1 = n3 = 0; bad = 0; });
+        during(120, () -> { n1 += depth(big); bad++; });
+        step(1, "holed", () -> { n1 /= bad; bad = 0; for (int[] h : new int[][]{{-2, -4}, {2, -4}, {-2, 4}, {2, 4}, {0, 5}, {0, -5}}) l.destroyBlock(on(big, h[0], 0, h[1]), false); });
+        step(240, "fills", () -> n2 = big.water);
+        during(120, () -> { n3 += depth(big); bad++; });
+        step(1, "settles", () -> check("water aboard presses her down", n3 / bad > n1 + .15 || big.sinking, f(n1) + " to " + f(n3 / bad) + " under the surface with " + f(n2) + " to " + f(big.water) + " blocks of water"));
         step(2200, "sinks", () -> check("left alone with six holes she founders", big.sinking || Fleet.of(l).get(big.id) == null, "water " + f(big.water) + " of " + f(big.hold())));
         step(2000, "wreck", () -> {
             check("her record is closed", Fleet.of(l).get(big.id) == null && sub(big) == null, "at " + big.at); BlockPos w = Shipyard.LAST_WRECK; int planks = 0, em = 0, under = 0, plates = 0;
