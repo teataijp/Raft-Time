@@ -132,7 +132,7 @@ public final class ActionWheel {
         for (int i = 0; i < n; i++) {
             Choice c = last.get(i); float w = swell[i], a = i * step, m = (inner + outer) / 2 + 2 + 3 * w, x = Mth.sin(a) * m, y = -Mth.cos(a) * m, z = 1 + 0.18f * w; int ink = !c.live ? DIM : w > 0.5f ? 0xFFFFFF : PALE;
             ps.pushPose(); ps.translate(x, y - 8, 0); ps.scale(z, z, 1); g.setColor(1, 1, 1, k * (c.live ? 1 : 0.4f)); com.mojang.blaze3d.systems.RenderSystem.enableBlend(); g.blit(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "textures/gui/orders/" + c.icon + ".png"), -8, -8, 0, 0, 16, 16, 16, 16); g.setColor(1, 1, 1, 1); ps.popPose();
-            lines(g, f, Component.translatable(c.text), x, y + 9, (int) Math.min(58, m * step * 0.86f), ink, k);
+            lines(g, f, Component.translatable(c.text), x, y + 9, (int) Math.min(50, m * step * 0.86f), ink, k);
         }
         ps.popPose();
     }
