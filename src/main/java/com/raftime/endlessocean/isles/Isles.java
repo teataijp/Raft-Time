@@ -88,7 +88,8 @@ public final class Isles {
         if (a.sea.allSurface()) { Isle i = a.isle(cx, cz); if (i == null || g < a.sea.level() || i.type.group != 7 && Math.max(b.getXSpan(), b.getZSpan()) > i.radius * 1.05) return false; }
         if (!a.sea.allSurface()) if (b.maxY() < g - 4 || b.minY() > Math.max(g, a.sea.level()) + 24) return true;
         int dry = 0; for (int i = 0; i < 7; i++) for (int k = 0; k < 7; k++) if (a.ground(b.minX() + (b.maxX() - b.minX()) * i / 6, b.minZ() + (b.maxZ() - b.minZ()) * k / 6) > a.sea.level() - .5) dry++;
-        return dry >= (a.sea.allSurface() ? 15 : kind == Kind.SHORE ? 24 : 39); // a fortress is wider than most islands, and its piers may stand in the lava
+        boolean town = Math.max(b.getXSpan(), b.getZSpan()) >= 64; // villages and the big dungeons are wider than most level ground; their outskirts may reach the shore, their middle may not
+        return dry >= (a.sea.allSurface() ? 15 : kind == Kind.SHORE ? 24 : town ? 30 : 39) && (!town || a.sea.allSurface() || g > a.sea.level()); // a fortress is wider than most islands, and its piers may stand in the lava
     }
 
     /** The flat place in this chunk that is kept for a building, if any. */

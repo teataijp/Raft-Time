@@ -37,7 +37,7 @@ public final class OceanRenderer {
 
     /** Called from chunk building threads. */
     public static boolean replaces(int x, int y, int z, FluidState f) {
-        return y == WaveModel.WATER_BLOCK_Y && enabled && Ocean.client().active && Math.abs(x) < 15_000_000 && Math.abs(z) < 15_000_000 && f.is(FluidTags.WATER);
+        return LavaRenderer.replaces(y, f) || y == WaveModel.WATER_BLOCK_Y && enabled && Ocean.client().active && Math.abs(x) < 15_000_000 && Math.abs(z) < 15_000_000 && f.is(FluidTags.WATER);
     }
 
     public static void refreshEnabled() { boolean e = EOConfig.WAVES.get(); if (e != enabled) { enabled = e; if (Minecraft.getInstance().level != null) Minecraft.getInstance().levelRenderer.allChanged(); } }
@@ -95,12 +95,18 @@ public final class OceanRenderer {
     }
 
     /** The nearest ships get their hulls cut out of the sea and a wake; those beyond the fourth are far enough off not to miss it. */
-    private static void ships(float pt, Vec3 cam, double ox, double oz) {
-        java.util.List<ClientState.Seen> all = new java.util.ArrayList<>(); for (ClientState.Seen q : ClientState.FLEET.values()) if (q.sub() != null && Ships.profile(q.sub()).sizeX > 0) all.add(q);
+    private static void ships(float pt, Vec3 cam, double ox, double oz) { cut(shader, pt, cam, ox, oz); }
+    /** The same cuts for another surface. */
+    static void hulls(ShaderInstance other, float pt, Vec3 cam) { cut(other, pt, cam, cam.x, cam.z); }
+    private static ShaderInstance now;
+    private static void cut(ShaderInstance to, float pt, Vec3 cam, double ox, double oz) {
+        now = to; try {
+        java.util.List<ClientState.Seen> all = new java.util.ArrayList<>(); for (ClientState.Seen q : ClientState.FLEET.values()) if (q.sub() != null && q.drawn() && Ships.profile(q.sub()).sizeX > 0) all.add(q);
         all.sort(java.util.Comparator.comparingDouble(q -> { var p = q.sub().logicalPose().position(); return Mth.square(p.x - cam.x) + Mth.square(p.z - cam.z); }));
         if (none == null) none = new DynamicTexture(new NativeImage(1, 1, true));
-        for (int n = 0; n < HULLS; n++) { if (n < all.size()) ship(n, all.get(n), pt, cam, ox, oz); else { set("HullMap" + n, 0, 0, 0, 0); set("Wake" + n, 0, 0, 0, 0); set("WakeSpeed" + n, 0); shader.setSampler("Hull" + n, none); } }
+        for (int n = 0; n < HULLS; n++) { if (n < all.size()) ship(n, all.get(n), pt, cam, ox, oz); else { set("HullMap" + n, 0, 0, 0, 0); set("Wake" + n, 0, 0, 0, 0); set("WakeSpeed" + n, 0); to.setSampler("Hull" + n, none); } }
         MASKS.entrySet().removeIf(e -> { if (ClientState.FLEET.containsKey(e.getKey())) return false; e.getValue().picture.close(); return true; });
+        } finally { now = null; }
     }
 
     private static void ship(int n, ClientState.Seen q, float pt, Vec3 cam, double ox, double oz) {
@@ -115,11 +121,11 @@ public final class OceanRenderer {
             }
             DynamicTexture t = new DynamicTexture(img); t.setFilter(false, false); k = new Mask(h, base, t); MASKS.put(q.is.id(), k);
         }
-        shader.setSampler("Hull" + n, k.picture);
+        now.setSampler("Hull" + n, k.picture);
         Pose3dc p = sub.renderPose(pt); Vector3dc rp = p.rotationPoint();
         // plot coordinates are tens of millions of blocks out, so everything is shifted next to the hull before floats are used
         Matrix4d m = new Matrix4d().translate(p.position().x() - cam.x, p.position().y() - cam.y, p.position().z() - cam.z).rotate(new Quaterniond(p.orientation())).translate(-(rp.x() - h.minX), -(rp.y() - k.base), -(rp.z() - h.minZ)).invert();
-        shader.safeGetUniform("ShipInv" + n).set(new Matrix4f(m)); set("HullMap" + n, 0, 0, h.sizeX, h.sizeZ);
+        now.safeGetUniform("ShipInv" + n).set(new Matrix4f(m)); set("HullMap" + n, 0, 0, h.sizeX, h.sizeZ);
         double yaw = ShipPhysics.heading(p, q.facing()); Vec3 mid = Ships.toWorld(p, new Vec3(h.minX + h.sizeX / 2.0, k.base, h.minZ + h.sizeZ / 2.0));
         set("Wake" + n, (float) (mid.x - ox), (float) (mid.z - oz), (float) Math.sin(yaw), (float) Math.cos(yaw)); set("WakeSpeed" + n, Math.max(0, q.speed));
     }
@@ -136,7 +142,7 @@ public final class OceanRenderer {
     }
 
     private static void set(String n, float... v) {
-        var u = shader.safeGetUniform(n);
+        var u = (now == null ? shader : now).safeGetUniform(n);
         switch (v.length) { case 1 -> u.set(v[0]); case 2 -> u.set(v[0], v[1]); case 3 -> u.set(v[0], v[1], v[2]); default -> u.set(v[0], v[1], v[2], v[3]); }
     }
 }

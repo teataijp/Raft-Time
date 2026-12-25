@@ -36,6 +36,8 @@ public final class Ocean {
     // ---- what fills the seas of a dimension: water at 63, or in the Nether lava at 32
     public static boolean hot(Level l) { return l.dimensionType().ultraWarm(); }
     public static TagKey<Fluid> fluid(Level l) { return hot(l) ? FluidTags.LAVA : FluidTags.WATER; }
+    /** What flies up where something hits the surface. */
+    public static net.minecraft.core.particles.SimpleParticleType spray(Level l) { return hot(l) ? net.minecraft.core.particles.ParticleTypes.LAVA : net.minecraft.core.particles.ParticleTypes.SPLASH; }
     public static int seaLevel(Level l) { return hot(l) ? 32 : 63; }
     public static double rest(Level l) { return seaLevel(l) - 0.11; }
     /** How much a cubic block of it carries, compared with water. */

@@ -43,7 +43,9 @@ public final class CrewClient {
     private static UUID aimed(Minecraft mc) {
         Vec3 a = mc.player.getEyePosition(), b = a.add(mc.player.getViewVector(1).scale(REACH));
         BlockHitResult h = mc.level.clip(new net.minecraft.world.level.ClipContext(a, b, net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
-        if (h.getType() == HitResult.Type.BLOCK) {
+        // a rail or mast of the ship underfoot is only in the way where it can be picked; past that reach one points over it
+        boolean over = h.getType() == HitResult.Type.BLOCK && Ships.containing(mc.level, h.getBlockPos()) instanceof SubLevel own && own == Ships.under(mc.player) && Ships.worldCenter(mc.level, h.getBlockPos()).distanceTo(a) > mc.player.blockInteractionRange() + 1;
+        if (h.getType() == HitResult.Type.BLOCK && !over) {
             SubLevel s = Ships.containing(mc.level, h.getBlockPos()); if (s == null) return null; UUID id = s.getUniqueId(); if (sight.foes().contains(id)) return id;
             // the own ship calls the crew back, but only from afar: near blocks are for building
             return sight.mark().isPresent() && sight.own().contains(id) && Ships.worldCenter(mc.level, h.getBlockPos()).distanceTo(a) > mc.player.blockInteractionRange() + 4 && Ships.under(mc.player) != s ? id : null;
@@ -62,7 +64,9 @@ public final class CrewClient {
         double far = w.length(); if (far > 60) w = w.scale(60 / far); float k = (float) (0.025 * Math.max(1, Math.min(60, far) / 11)); float bob = (float) Math.sin((mc.level.getGameTime() % 40) * Math.PI / 20) * 2;
         PoseStack ps = new PoseStack(); ps.translate(w.x, w.y, w.z); ps.mulPose(e.getCamera().rotation()); ps.scale(k, -k, k);
         MultiBufferSource.BufferSource b = mc.renderBuffers().bufferSource(); Font f = mc.font; Component n = Component.empty().append(sight.name()).append(" " + (int) far + " m");
+        // the game lays the backing over the letters, so they are written once more on top
         f.drawInBatch(n, -f.width(n) / 2f, -10, 0xFFFFD9C8, false, ps.last().pose(), b, Font.DisplayMode.SEE_THROUGH, 0x60200000, LightTexture.FULL_BRIGHT);
+        b.endBatch(); f.drawInBatch(n, -f.width(n) / 2f, -10, 0xFFFFD9C8, false, ps.last().pose(), b, Font.DisplayMode.SEE_THROUGH, 0, LightTexture.FULL_BRIGHT);
         ps.scale(2, 2, 2); f.drawInBatch("▼", -f.width("▼") / 2f, 1 + bob * 0.5f, 0xFFFF5030, false, ps.last().pose(), b, Font.DisplayMode.SEE_THROUGH, 0, LightTexture.FULL_BRIGHT); b.endBatch();
     }
 }

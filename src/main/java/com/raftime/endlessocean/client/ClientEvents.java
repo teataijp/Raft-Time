@@ -48,16 +48,17 @@ public final class ClientEvents {
         bus.addListener((RegisterKeyMappingsEvent e) -> e.register(RETURN));
         bus.addListener((ModelEvent.RegisterAdditional e) -> { for (String s : Parts.ALL) e.register(Parts.id(s)); });
         bus.addListener(ClientEvents::setup); bus.addListener(ClientEvents::shaders); bus.addListener(ClientEvents::renderers); bus.addListener(ClientEvents::extensions);
-        NeoForge.EVENT_BUS.addListener(OceanRenderer::render); NeoForge.EVENT_BUS.addListener(HoldRenderer::render); NeoForge.EVENT_BUS.addListener(StormSky::render); NeoForge.EVENT_BUS.addListener(StormSky::dazzle);
+        NeoForge.EVENT_BUS.addListener(OceanRenderer::render); NeoForge.EVENT_BUS.addListener(LavaRenderer::render); NeoForge.EVENT_BUS.addListener(HoldRenderer::render); NeoForge.EVENT_BUS.addListener(StormSky::render); NeoForge.EVENT_BUS.addListener(StormSky::dazzle);
         NeoForge.EVENT_BUS.addListener(Muffle::started); bus.addListener((SoundEngineLoadEvent e) -> Muffle.engineLoaded());
         NeoForge.EVENT_BUS.addListener(ClientEvents::wash); NeoForge.EVENT_BUS.addListener(ClientEvents::tick); NeoForge.EVENT_BUS.addListener(ClientEvents::move); NeoForge.EVENT_BUS.addListener(ClientEvents::click); NeoForge.EVENT_BUS.addListener(ClientEvents::camera);
         NeoForge.EVENT_BUS.addListener(ClientEvents::hands); NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ClientEvents::fov); NeoForge.EVENT_BUS.addListener(ClientEvents::sound); NeoForge.EVENT_BUS.addListener(ClientEvents::sky);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { ClientState.reset(); Soundscape.reset(); com.raftime.endlessocean.entity.HookEntity.clearCast(); });
-        if (System.getProperty("endlessocean.clienttest") != null) NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::tick);
+        if (System.getProperty("endlessocean.clienttest") != null) { NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::tick); NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::before); NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::after); NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, com.raftime.endlessocean.test.ClientTest::chat); }
     }
 
     private static void shaders(RegisterShadersEvent e) {
-        try { e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "ocean"), DefaultVertexFormat.POSITION), s -> OceanRenderer.shader = s); }
+        try { e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "ocean"), DefaultVertexFormat.POSITION), s -> OceanRenderer.shader = s);
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "lava"), DefaultVertexFormat.POSITION), s -> LavaRenderer.shader = s); }
         catch (java.io.IOException x) { throw new RuntimeException("Endless Ocean water shader failed to load", x); }
     }
 
@@ -134,10 +135,19 @@ public final class ClientEvents {
     private static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
         while (RETURN.consumeClick()) if (mc.player != null) PacketDistributor.sendToServer(new Net.AcceptReturn());
-        Soundscape.tick(mc); StormSky.tick(mc);
+        Soundscape.tick(mc); StormSky.tick(mc); LavaRenderer.tick(mc);
         if (mc.level == null) return;
         if (mc.level.getGameTime() % 20 == 0) OceanRenderer.refreshEnabled();
-        ClientState.tick(); wake(mc);
+        aboard(mc); ClientState.tick(); wake(mc);
+    }
+
+    private static UUID deck; private static Vec3 spot;
+    /** The game does not move a player whose chunk has not arrived yet. The ship does move on, so it takes them along until they can walk again. */
+    private static void aboard(Minecraft mc) {
+        LocalPlayer p = mc.player; if (p == null || p.isSpectator() || p.isPassenger() || p.getAbilities().flying) { deck = null; return; }
+        if (mc.level.hasChunk(p.getBlockX() >> 4, p.getBlockZ() >> 4)) { SubLevel s = p.isInWater() ? null : Ships.under(p); deck = s == null ? null : s.getUniqueId(); if (s != null) spot = Ships.toLocal(s.logicalPose(), p.position()); return; }
+        if (deck == null || !(Ships.byId(mc.level, deck) instanceof SubLevel s)) return;
+        Vec3 w = Ships.toWorld(s.logicalPose(), spot); p.setPos(w.x, w.y, w.z); p.setDeltaMovement(Vec3.ZERO); p.fallDistance = 0;
     }
 
     private static void move(MovementInputUpdateEvent e) {
@@ -172,9 +182,10 @@ public final class ClientEvents {
         for (ClientState.Seen q : ClientState.FLEET.values()) {
             ClientSubLevel s = q.speed < 1 ? null : q.sub(); if (s == null || s.logicalPose().position().distanceSquared(mc.player.getX(), mc.player.getY(), mc.player.getZ()) > 90 * 90) continue;
             HullProfile h = Ships.profile(s); if (h.sizeX == 0) continue;
-            for (int i = 0; i < Math.min(6, 1 + q.speed); i++) {
+            boolean hot = Ocean.hot(mc.level); if (hot && r.nextInt(8) != 0) continue; // a few sparks will do
+            for (int i = 0; i < (hot ? 1 : Math.min(6, 1 + q.speed)); i++) {
                 Vec3 w = Ships.toWorld(s.logicalPose(), new Vec3(h.minX + r.nextInt(h.sizeX) + 0.5, h.minY + 1.4, h.minZ + r.nextInt(h.sizeZ) + 0.5));
-                mc.level.addParticle(ParticleTypes.SPLASH, w.x + r.nextGaussian(), Ocean.client().surfaceNear(mc.level, w.x, w.y, w.z) + 0.1, w.z + r.nextGaussian(), 0, 0.1, 0);
+                mc.level.addParticle(Ocean.spray(mc.level), w.x + r.nextGaussian(), Ocean.client().surfaceNear(mc.level, w.x, w.y, w.z) + 0.1, w.z + r.nextGaussian(), 0, 0.1, 0);
             }
         }
     }
