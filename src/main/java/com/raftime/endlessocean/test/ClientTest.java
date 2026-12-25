@@ -84,7 +84,7 @@ public final class ClientTest {
             com.mojang.blaze3d.platform.GlStateManager._glBindFramebuffer(org.lwjgl.opengl.GL30.GL_READ_FRAMEBUFFER, main.frameBufferId); org.lwjgl.opengl.GL11.glReadPixels(0, 0, w, h, org.lwjgl.opengl.GL11.GL_DEPTH_COMPONENT, org.lwjgl.opengl.GL11.GL_FLOAT, b);
             var in = new org.joml.Matrix4d(e.getProjectionMatrix()).mul(new org.joml.Matrix4d(e.getModelViewMatrix())).invert(); Vec3 c = e.getCamera().getPosition(); double sea = 62.89 - c.y, most = (mc.options.getEffectiveRenderDistance() - 1.5) * 16; int n = 0, bad = 0; String first = "";
             if (sea < -2) for (int y = 2; y < h; y += 4) for (int x = 2; x < w; x += 8) {
-                double nx = 2.0 * x / w - 1, ny = 2.0 * y / h - 1; var far = in.transformProject(new org.joml.Vector3d(nx, ny, .999)); if (far.y >= -1e-3) continue; double t = sea / far.y, px = far.x * t, pz = far.z * t; if (px * px + pz * pz > most * most) continue;
+                double nx = (2.0 * x + 1) / w - 1, ny = (2.0 * y + 1) / h - 1; var far = in.transformProject(new org.joml.Vector3d(nx, ny, .999)); if (far.y >= -1e-3) continue; double t = sea / far.y, px = far.x * t, pz = far.z * t; if (px * px + pz * pz > most * most) continue;
                 int bx = (int) Math.floor(px + c.x), bz = (int) Math.floor(pz + c.z); boolean there = true; for (int i = -1; i <= 1 && there; i++) for (int k = -1; k <= 1; k++) there &= l.getChunkSource().hasChunk((bx >> 4) + i, (bz >> 4) + k);
                 if (!there || !com.raftime.endlessocean.ocean.Ocean.isOpen(l, bx, bz) || !mc.levelRenderer.isSectionCompiled(new BlockPos(bx, 62, bz))) continue;
                 // at so flat an angle a line of sight at the edge of a chunk may as well meet the next one
