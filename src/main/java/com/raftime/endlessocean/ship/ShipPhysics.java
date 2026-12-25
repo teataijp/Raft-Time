@@ -7,7 +7,7 @@ import dev.ryanhcode.sable.api.physics.mass.MassData;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.neoforge.event.*;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
-import net.minecraft.core.Direction;
+import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 import org.joml.*;
@@ -52,6 +52,29 @@ public final class ShipPhysics {
         RigidBodyHandle h = RigidBodyHandle.of(s); if (h != null && h.isValid()) h.addLinearAndAngularVelocity(new Vector3d(dv.x, dv.y, dv.z), new Vector3d());
     }
 
+    /**
+     * People and animals on deck are only alive where the world around them is loaded and ticking. Where the game cannot make the sea
+     * fast enough, a ship would sail out from under them. So the way ahead is asked for early, and a ship with somebody aboard waits at its edge.
+     */
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> WAY = net.minecraft.server.level.TicketType.create("endlessocean_way", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 60);
+    /** Switched off only by the test that shows what happens without it. */
+    public static boolean waits = true;
+
+    /** Once a tick for ships under way. Keeps v.edge at how much of the ship's speed the loaded world allows, 0 to 1. */
+    static void lookout(ServerLevel l, Vessel v, ServerSubLevel s) {
+        double vx = v.motion.vx, vz = v.motion.vz, speed = Math.hypot(vx, vz); v.edge = 1;
+        if (!waits || v.emptyTicks > 0 && v.riders == 0 || speed < 0.3 && v.wasReady) return;
+        var b = s.boundingBox(); double hx = (b.maxX() - b.minX()) / 2, hz = (b.maxZ() - b.minZ()) / 2, cx = b.minX() + hx, cz = b.minZ() + hz, ux = speed < .01 ? 0 : vx / speed, uz = speed < .01 ? 0 : vz / speed;
+        if ((l.getGameTime() + v.id.hashCode()) % 20 == 0) for (int t = 0; t <= 9; t += 3) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + vx * t, 0, cz + vz * t)); l.getChunkSource().addRegionTicket(WAY, c, 3 + (int) (Math.max(hx, hz) / 16), c); }
+        // the hull itself, and as far ahead as she needs to lose her way
+        boolean here = true; for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, cx + hx * i, cz + hz * k);
+        double free = 0, most = speed * 2 + 8; if (here) for (free = 0; free < most; free += 4) { double d = Math.abs(ux) * hx + Math.abs(uz) * hz + free + 4; if (!alive(l, cx + ux * d, cz + uz * d)) break; }
+        // chunks that wait to be sent are not there yet for a player's own game, which stands still without them
+        for (net.minecraft.server.level.ServerPlayer p : v.crew) if (p.connection != null) for (int t = 0; t <= 1; t++) if (p.connection.chunkSender.isPending(net.minecraft.world.level.ChunkPos.asLong(BlockPos.containing(p.getX() + vx * t, 0, p.getZ() + vz * t)))) free = Math.min(free, t * 3);
+        v.wasReady = here; v.edge = here ? Math.min(1, free / most) : 0;
+    }
+    private static boolean alive(ServerLevel l, double x, double z) { return l.isPositionEntityTicking(BlockPos.containing(x, 0, z)); }
+
     private static void step(ServerLevel level, Vessel v, ServerSubLevel s, RigidBodyHandle h, double dt) {
         MassData md = s.getMassTracker(); if (md == null || md.isInvalid()) return;
         Motion m = v.motion; Motion.Hull hull = hull(v, s, md); if (hull.n == 0) return;
@@ -71,6 +94,7 @@ public final class ShipPhysics {
         Ocean o = Ocean.of(level); boolean waves = o.appliesTo(level) && Math.abs(py - Ocean.rest(level)) < 40;
         if (v.steppedAt != level.getGameTime()) { v.steppedAt = level.getGameTime(); own(level, v, hull, r, px, py, pz, waves ? Ocean.seaLevel(level) : Math.ceil(o.surfaceNear(level, px, py, pz)), lin, ang); }
 
+        if (v.edge < 1) { double most = Motion.TOP * v.edge, now = Math.hypot(m.vx, m.vz); if (now > most) { double k = Math.max(most / now, 1 - 6 * dt); m.vx *= k; m.vz *= k; } }
         for (Field f : FIELDS) { Vec3 a = f.at(level, px, pz); m.vx += a.x * dt; m.vy += a.y * dt; m.vz += a.z * dt; }
         m.water = v.water; m.lift = Ocean.density(level); m.sinking = v.sinking;
         double adrift = v.kind == Vessel.Kind.CREWED && v.crew.isEmpty() || v.holding ? 0 : 1; // a ship left alone stays where it was left

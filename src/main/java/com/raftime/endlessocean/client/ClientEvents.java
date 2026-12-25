@@ -138,7 +138,16 @@ public final class ClientEvents {
         Soundscape.tick(mc); StormSky.tick(mc); LavaRenderer.tick(mc);
         if (mc.level == null) return;
         if (mc.level.getGameTime() % 20 == 0) OceanRenderer.refreshEnabled();
-        ClientState.tick(); wake(mc);
+        aboard(mc); ClientState.tick(); wake(mc);
+    }
+
+    private static UUID deck; private static Vec3 spot;
+    /** The game does not move a player whose chunk has not arrived yet. The ship does move on, so it takes them along until they can walk again. */
+    private static void aboard(Minecraft mc) {
+        LocalPlayer p = mc.player; if (p == null || p.isSpectator() || p.isPassenger() || p.getAbilities().flying) { deck = null; return; }
+        if (mc.level.hasChunk(p.getBlockX() >> 4, p.getBlockZ() >> 4)) { SubLevel s = p.isInWater() ? null : Ships.under(p); deck = s == null ? null : s.getUniqueId(); if (s != null) spot = Ships.toLocal(s.logicalPose(), p.position()); return; }
+        if (deck == null || !(Ships.byId(mc.level, deck) instanceof SubLevel s)) return;
+        Vec3 w = Ships.toWorld(s.logicalPose(), spot); p.setPos(w.x, w.y, w.z); p.setDeltaMovement(Vec3.ZERO); p.fallDistance = 0;
     }
 
     private static void move(MovementInputUpdateEvent e) {

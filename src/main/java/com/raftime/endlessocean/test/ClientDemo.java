@@ -34,11 +34,13 @@ public final class ClientDemo {
     private ClientDemo() {}
     private static MinecraftServer srv; private static ServerLevel l; private static volatile long ticks; private static ServerPlayer me; private static Vec3 sea; private static int berths, failed, checks;
     private static final String SCENES = System.getProperty("endlessocean.scenes", "all"), PICTURES = System.getProperty("endlessocean.pictures", "client/screenshots");
+    /** Milliseconds each server tick takes longer, to see how a client fares with an overloaded server. */
+    private static volatile int lag;
     private interface Job { void run() throws Exception; }
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
-        ticks++; if (srv != null) return;
+        ticks++; if (lag > 0) try { Thread.sleep(lag); } catch (InterruptedException x) { lag = 0; } if (srv != null) return;
         srv = e.getServer(); l = srv.overworld(); Thread t = new Thread(ClientDemo::script, "client demo"); t.setDaemon(true); t.start();
     }
 
@@ -155,7 +157,7 @@ public final class ClientDemo {
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
             ticks(200); on(() -> sea = openSea(l)); say("open sea at " + f(sea)); order("far 7");
             scene("bay", ClientDemo::bay); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
-            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether);
+            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether);
         } catch (Throwable t) { check("script", false, t + ""); t.printStackTrace(); }
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
@@ -263,6 +265,17 @@ public final class ClientDemo {
             on(() -> { EOConfig.STORM_DAMAGE.set(0.0); storm(8); }); ticks(80); aboard(v, px, d, pz, GameType.SURVIVAL); ticks(20); a = feet(v); most = air = 0; for (int i = 0; i < 40; i++) { ticks(10); b = feet(v); most = Math.max(most, b.distanceTo(a)); if (!get(me::onGround)) air++; }
             check("standing through a storm of 8 blocks", here() && most < 4 && get(() -> Ships.under(me) == v.sub(l)), "moved " + f(most) + ", off the ground in " + (int) air + " of 40 looks, lean " + f(Math.toDegrees(v.motion.tilt))); shot("deck_storm_" + NAMES[k], 0);
             on(() -> { EOConfig.STORM_DAMAGE.set(1.0); calm(); }); ticks(5); on(() -> remove(v)); ticks(20);
+        }
+    }
+
+    /** The same on a server that manages ten ticks a second or fewer, now and then stands still, and has to make the sea as she sails. */
+    private static void lagging() throws Exception {
+        for (int k : new int[]{2, 0}) for (int ms : new int[]{100, 200}) {
+            lag = 0; Vessel v = size(k, berth(0)); aboard(v, k == 0 ? 1 : 2, new int[]{1, 3, 5}[k], k == 0 ? -1 : -3, GameType.SURVIVAL); on(() -> sails(l, v, true)); ticks(100); Vec3 a = feet(v), from = v.at; lag = ms; double most = 0, fast = 0; int air = 0, slow = 0, n = 40000 / ms;
+            // twice as fast as her sails allow, so that she runs into sea that is not there yet
+            for (int i = 0; i < n / 4; i++) { int q = i; on(() -> { v.motion.vx = Math.sin(v.yaw) * 11 * v.edge; v.motion.vz = Math.cos(v.yaw) * 11 * v.edge; if (q % 25 == 24) try { Thread.sleep(1500); } catch (InterruptedException x) { } }); ticks(4); Vec3 b = feet(v); if (b == null) break; most = Math.max(most, b.distanceTo(a)); fast = Math.max(fast, v.speed()); if (!get(me::onGround)) air++; if (v.edge < 1) slow++; }
+            lag = 0; ticks(40); Vec3 b = feet(v); double end = b == null ? 999 : b.distanceTo(a);
+            check("standing on the " + NAMES[k] + " ship, " + (50 + ms) + " ms a tick and pauses", here() && most < 2 && end < 1, "at most " + f(most) + " away, in the end " + f(end) + ", up to " + f(fast) + " blocks a second, " + f(v.at.subtract(from).horizontalDistance()) + " blocks sailed, off the ground in " + air + " and held back in " + slow + " of " + n / 4 + " looks"); shot("lag_" + NAMES[k] + "_" + ms, 0); on(() -> remove(v)); ticks(20);
         }
     }
 
