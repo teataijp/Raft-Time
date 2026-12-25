@@ -27,6 +27,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 ffmpeg >/dev/null
       - run: ./gradlew classes ${{ matrix.run.versions }} --console=plain | tail -5
+      - name: API look
+        if: matrix.run.name == 'sodium'
+        shell: bash
+        run: |
+          set +e; mkdir -p /tmp/out /tmp/x; J=$(find ~/.gradle -name 'sable-*mc1.21.1.jar' | head -1); cd /tmp/x; unzip -qo $J; find . -name '*.class' | grep -v '\$' | sort > /tmp/out/sable-classes.txt
+          javap -p -cp . $(grep -iE 'render|occlu|fluid|water|lava|ClientSubLevel' /tmp/out/sable-classes.txt | sed 's#^./##;s#/#.#g;s#.class$##') > /tmp/out/sable-api.txt 2>&1
+          javap -p -c -cp . $(grep -iE 'occlu' /tmp/out/sable-classes.txt | sed 's#^./##;s#/#.#g;s#.class$##') > /tmp/out/sable-occ.txt 2>&1
       - name: One server, one real client
         shell: bash
         run: |

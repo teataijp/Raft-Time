@@ -25,8 +25,8 @@ public final class Flooding {
         // every missing block is first taken for a hole; those that make no difference to the hold are forgotten
         int known = v.holes.size(); for (long g : gone) if (!l.getBlockState(BlockPos.of(g)).blocksMotion() && v.holes.size() < known + 48) v.holes.add(g);
         if (v.holes.isEmpty()) { Ships.invalidate(s); return; }
-        double whole = HullProfile.build(s, v.holes).hold;
-        for (long h : v.holes.toLongArray()) { v.holes.remove(h); if (whole - HullProfile.build(s, v.holes).hold >= 0.9) v.holes.add(h); }
+        HullProfile.Scan scan = new HullProfile.Scan(s); double whole = scan.with(v.holes).hold;
+        for (long h : v.holes.toLongArray()) { v.holes.remove(h); if (whole - scan.with(v.holes).hold >= 0.9) v.holes.add(h); }
         Ships.invalidate(s);
     }
 

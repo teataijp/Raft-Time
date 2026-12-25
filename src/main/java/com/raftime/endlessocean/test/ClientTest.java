@@ -41,7 +41,7 @@ public final class ClientTest {
     private static void order(Minecraft mc, String[] a) {
         switch (a[0]) {
             // shot NAME [settle seconds]: waits until the chunks in sight are built, at most that long
-            case "shot" -> { SHOTS.add(a); if (SHOTS.size() == 1) { waited = 0; asked = System.nanoTime(); } }
+            case "shot", "wait" -> { SHOTS.add(a); if (SHOTS.size() == 1) { waited = 0; asked = System.nanoTime(); } }
             case "cam" -> mc.options.setCameraType(CameraType.valueOf(a[1]));
             case "hud" -> mc.options.hideGui = a[1].equals("0");
             case "far" -> mc.options.renderDistance().set(Integer.parseInt(a[1]));
@@ -74,6 +74,8 @@ public final class ClientTest {
         double most = a.length > 2 ? Double.parseDouble(a[2]) : 0, age = (System.nanoTime() - asked) / 1e9; waited++;
         if (waited < 3 || most > 0 && age < most && (age < 2 || !mc.levelRenderer.hasRenderedAllSections())) return;
         SHOTS.poll(); waited = 0; asked = System.nanoTime();
+        // "wait" leaves an empty file instead of a picture
+        if (a[0].equals("wait")) { try { new File("screenshots", a[1] + ".ok").createNewFile(); } catch (java.io.IOException x) { say(x + ""); } say(String.format(Locale.ROOT, "chunks drawn after %.1f s, %s", age, mc.levelRenderer.getSectionStatistics())); return; }
         Screenshot.grab(new File("."), a[1] + ".png", mc.getMainRenderTarget(), x -> {});
         say(String.format(Locale.ROOT, "shot %s after %.1f s, %d frames a second, %s, at %.1f %.1f %.1f, wet %s", a[1], age, mc.getFps(), mc.levelRenderer.getSectionStatistics(), mc.gameRenderer.getMainCamera().getPosition().x, mc.gameRenderer.getMainCamera().getPosition().y, mc.gameRenderer.getMainCamera().getPosition().z, mc.gameRenderer.getMainCamera().getFluidInCamera()));
     }
