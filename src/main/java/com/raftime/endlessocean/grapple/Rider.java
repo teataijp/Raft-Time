@@ -2,6 +2,7 @@ package com.raftime.endlessocean.grapple;
 
 import com.raftime.endlessocean.entity.HookEntity;
 import dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.LivingEntityMovementExtension;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
@@ -77,7 +78,7 @@ public final class Rider {
         Vec3 to = a.subtract(p.position()).multiply(1, 0, 1), v = p.getDeltaMovement(); double d = to.length(); ledge = d < 0.05 ? Vec3.ZERO : to.scale(1 / d); over = 18; arrivals++;
         // as high as it takes to stand on the block that was bitten, whatever the hook's speed
         double hop = Math.max(0.46, 1.08 * Math.sqrt(2 * Swing.GRAVITY * Math.max(0, a.y + 1.1 - p.getY())));
-        p.setDeltaMovement(va.x + (v.x - va.x) * 0.5 + ledge.x * 0.1, Math.max(v.y, va.y + hop), va.z + (v.z - va.z) * 0.5 + ledge.z * 0.1); let();
+        p.setDeltaMovement(va.x + (v.x - va.x) * 0.5 + ledge.x * 0.1, Mth.clamp(v.y, va.y + hop, va.y + hop + 0.3), va.z + (v.z - va.z) * 0.5 + ledge.z * 0.1); let();
     }
 
     private void let() { if (hook == null) return; word.send(hook, s.length, true); done = hook; hook = null; free = true; flight = 0; }
