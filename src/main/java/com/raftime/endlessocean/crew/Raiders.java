@@ -73,7 +73,15 @@ public final class Raiders {
     /** When an enemy gunner last lit a fuse, for the tests. */
     public static long LAST_WARNING = -1;
     static Raider of(UUID ship) { return AFLOAT.get(ship); }
-    static void clear() { AFLOAT.clear(); COMING.clear(); REST.clear(); }
+    static void clear() { AFLOAT.clear(); COMING.clear(); REST.clear(); BATTLE.clear(); }
+    /** Players in a fight with pirates, and until when that lasts unless it is renewed. */
+    private static final Map<UUID, Long> BATTLE = new HashMap<>();
+    /** Whether a pirate ship is attacking this player or the ship they belong to. True from the horn until the last attacker has lost interest or her crew, or is going down, and five seconds more. */
+    public static boolean battling(ServerPlayer p) { Long t = BATTLE.get(p.getUUID()); return t != null && t > p.level().getGameTime(); }
+    private static void battle(ServerLevel l, Vessel v, Raider r) {
+        Vessel t = Fleet.of(l).get(r.prey); if (!r.hostile || r.beaten >= 0 || v.sinking || t == null || t.sinking) return; long until = l.getGameTime() + 100;
+        for (ServerPlayer p : l.players()) if (p.isAlive() && !p.isSpectator()) { Vessel on = Fleet.under(p); if (on == t || on == v || on == null && Diplomacy.owns(t, p.getUUID()) && p.position().distanceTo(t.at) < 60) BATTLE.put(p.getUUID(), until); }
+    }
     /** Level of an enemy ship, or 0. */
     public static int levelOf(UUID ship) { Raider r = AFLOAT.get(ship); return r == null ? 0 : r.level; }
     public static boolean hostile(UUID ship) { Raider r = AFLOAT.get(ship); return r != null && r.hostile; }
@@ -213,7 +221,7 @@ public final class Raiders {
     }
     /** She has seen somebody worth the powder. Everybody there hears it, and has time to turn or to load. */
     private static void provoke(ServerLevel l, Vessel v, Raider r, Vessel t) {
-        r.hostile = true; r.leaving = false; r.prey = t.id; r.bored = 0; r.side = 0; Crews.companyOf(v.id).holdFire = l.getGameTime() + CrewConfig.ENEMY_WARNING.get() * 20L;
+        r.hostile = true; r.leaving = false; r.prey = t.id; r.bored = 0; r.side = 0; battle(l, v, r); Crews.companyOf(v.id).holdFire = l.getGameTime() + CrewConfig.ENEMY_WARNING.get() * 20L;
         l.playSound(null, v.at.x, v.at.y + 4, v.at.z, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 6, 0.9f); for (ServerPlayer p : t.crew) { p.displayClientMessage(Component.translatable("endlessocean.enemy." + (r.type == Type.CARRIER ? "wary" : "attacks"), Component.translatable(key(r.type)), v.name, r.level), true); p.playNotifySound(SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1, 0.7f); }
         for (int i = 0; i < 20; i++) l.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, v.at.x, v.at.y + 5, v.at.z, 0, (l.random.nextDouble() - 0.5) * 0.1, 0.12, (l.random.nextDouble() - 0.5) * 0.1, 1);
     }
@@ -239,7 +247,7 @@ public final class Raiders {
 
     private static void watch(ServerLevel l, Fleet f, Vessel v, Raider r) {
         ServerSubLevel s = v.sub(l); if (!r.held && s != null) { SubLevelContainer.getContainer(l).addForceLoadTicket(s, TICKET, Unit.INSTANCE); r.held = true; }
-        Company c = Crews.companyOf(v.id); double near = 1e9; for (ServerPlayer p : l.players()) near = Math.min(near, p.position().distanceTo(v.at));
+        battle(l, v, r); Company c = Crews.companyOf(v.id); double near = 1e9; for (ServerPlayer p : l.players()) near = Math.min(near, p.position().distanceTo(v.at));
         // the sea under and ahead of her stays alive while anybody could see her
         if (near < 260) { ChunkPos m = new ChunkPos(BlockPos.containing(v.at.x + Math.sin(v.yaw) * 16, 63, v.at.z + Math.cos(v.yaw) * 16)); l.getChunkSource().addRegionTicket(SEA, m, 5, m); }
         if (v.sinking) { if (v.sinkTicks > 80) for (Sailor h : List.copyOf(c.hands.values())) fade(l, h); return; }

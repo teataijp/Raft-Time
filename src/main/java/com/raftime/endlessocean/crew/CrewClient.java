@@ -27,6 +27,9 @@ public final class CrewClient {
     static void receive(CrewNet.Sight s) { sight = s; }
     private static final double REACH = 170;
     private static Map<UUID, CrewNet.Enemy> enemies = Map.of(); private static CrewNet.Enemy looked; private static float shown, bar = 1;
+    private static boolean battle; static void receive(CrewNet.Battle b) { battle = b.on(); }
+    /** Whether pirates are attacking this player or their ship, for the music. */
+    public static boolean battle() { return battle; }
     static void receive(CrewNet.Enemies e) { Map<UUID, CrewNet.Enemy> m = new HashMap<>(); e.ships().forEach(x -> m.put(x.ship(), x)); enemies = m; if (looked != null && m.get(looked.ship()) != null) looked = m.get(looked.ship()); }
     /** For the tests: the ship whose label is up, or null. */
     public static String label() { return looked == null || shown < 0.5f ? null : EnemyYard.Type.values()[looked.type()] + " " + looked.level() + " " + looked.hull() + "% danger " + looked.danger(); }
@@ -36,7 +39,7 @@ public final class CrewClient {
         if (e != null) looked = e; if (looked == null) return; if (!enemies.containsKey(looked.ship())) shown = Math.min(shown, 0.5f); shown = Math.max(0, Math.min(1.6f, shown + (e != null ? 0.3f : -0.06f))); bar += (looked.hull() / 100f - bar) * 0.25f; if (shown <= 0) looked = null;
     }
 
-    @SubscribeEvent public static void out(ClientPlayerNetworkEvent.LoggingOut e) { sight = new CrewNet.Sight(List.of(), List.of(), Optional.empty(), Component.empty()); enemies = Map.of(); looked = null; shown = 0; }
+    @SubscribeEvent public static void out(ClientPlayerNetworkEvent.LoggingOut e) { sight = new CrewNet.Sight(List.of(), List.of(), Optional.empty(), Component.empty()); enemies = Map.of(); battle = false; looked = null; shown = 0; }
     // the press is taken before the game sees it, and only when an enemy ship is under the crosshair: any other pick block works as ever
     @SubscribeEvent public static void mouse(InputEvent.MouseButton.Pre e) { Minecraft mc = Minecraft.getInstance(); if (e.getAction() == GLFW.GLFW_PRESS && mc.options.keyPickItem.matchesMouse(e.getButton()) && point(mc)) e.setCanceled(true); }
     @SubscribeEvent public static void key(InputEvent.Key e) { Minecraft mc = Minecraft.getInstance(); if (e.getAction() == GLFW.GLFW_PRESS && mc.options.keyPickItem.getKey().getType() != InputConstants.Type.MOUSE && mc.options.keyPickItem.matches(e.getKey(), e.getScanCode())) keyed = point(mc); }

@@ -120,7 +120,7 @@ public final class Berths extends SavedData {
     public static void tick(ServerTickEvent.Post e) {
         MinecraftServer srv = e.getServer(); if (!LOANS.isEmpty()) loans(srv); boolean now = srv.getTickCount() % 10 == 0; if (!now && !hurry || srv.tickRateManager().isFrozen()) return;
         // whoever has just been given a berth is on deck in the next tick
-        hurry = false; if (now) CrewNet.helm(srv); Berths a = of(srv); if (!a.owed.isEmpty()) a.pay(srv); if (a.boards.isEmpty()) return;
+        hurry = false; if (now) { CrewNet.helm(srv); CrewNet.battles(srv); } Berths a = of(srv); if (!a.owed.isEmpty()) a.pay(srv); if (a.boards.isEmpty()) return;
         for (UUID id : List.copyOf(a.boards.keySet())) {
             Board b = a.boards.get(id); Place at = ship(srv, id);
             // a ship that is neither at sea nor stored has ended; a moment's grace while she changes worlds

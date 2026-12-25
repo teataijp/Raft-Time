@@ -94,7 +94,7 @@ public final class CrewNet {
     }
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("3"); r.playToClient(Enemies.TYPE, Enemies.CODEC, (p, c) -> CrewClient.receive(p)); r.playToClient(Helm.TYPE, Helm.CODEC, (p, c) -> ActionWheel.receive(p)); r.playToClient(Book.TYPE, Book.CODEC, (p, c) -> { if (c.player().containerMenu instanceof ShipMenu m && m.containerId == p.window()) m.book = p; });
+        var r = e.registrar("3"); r.playToClient(Battle.TYPE, Battle.CODEC, (p, c) -> CrewClient.receive(p)); r.playToClient(Enemies.TYPE, Enemies.CODEC, (p, c) -> CrewClient.receive(p)); r.playToClient(Helm.TYPE, Helm.CODEC, (p, c) -> ActionWheel.receive(p)); r.playToClient(Book.TYPE, Book.CODEC, (p, c) -> { if (c.player().containerMenu instanceof ShipMenu m && m.containerId == p.window()) m.book = p; });
         r.playToServer(Act.TYPE, Act.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer q) act(q, p.what()); }); r.playToServer(Name.TYPE, Name.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer q) name(q, p.name()); });
         r.playToClient(Sight.TYPE, Sight.CODEC, (p, c) -> CrewClient.receive(p)); r.playToServer(Point.TYPE, Point.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer s) Crews.point(s, p.ship()); });
     }
@@ -107,12 +107,20 @@ public final class CrewNet {
         public static final StreamCodec<RegistryFriendlyByteBuf, Enemies> CODEC = Enemy.CODEC.apply(ByteBufCodecs.list(64)).map(Enemies::new, Enemies::ships);
         @Override public Type<Enemies> type() { return TYPE; }
     }
+    /** Whether pirates are attacking this player right now. */
+    public record Battle(boolean on) implements CustomPacketPayload {
+        public static final Type<Battle> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "battle"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Battle> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Battle::on, Battle::new);
+        @Override public Type<Battle> type() { return TYPE; }
+    }
+    private static final Set<UUID> FIGHTING = new HashSet<>();
+    static void battles(net.minecraft.server.MinecraftServer s) { FIGHTING.removeIf(u -> s.getPlayerList().getPlayer(u) == null); for (ServerPlayer p : s.getPlayerList().getPlayers()) { boolean on = Raiders.battling(p); if (on == FIGHTING.contains(p.getUUID())) continue; if (on) FIGHTING.add(p.getUUID()); else FIGHTING.remove(p.getUUID()); PacketDistributor.sendToPlayer(p, new Battle(on)); } }
     private static final Map<UUID, Enemies> SHOWN = new HashMap<>();
     static void enemies(ServerLevel l, Fleet f) {
         for (ServerPlayer p : l.players()) { Enemies now = new Enemies(Raiders.seen(l, f, p)), was = SHOWN.get(p.getUUID()); if (now.equals(was) || was == null && now.ships.isEmpty()) continue; if (now.ships.isEmpty()) SHOWN.remove(p.getUUID()); else SHOWN.put(p.getUUID(), now); PacketDistributor.sendToPlayer(p, now); }
     }
     private static final Map<UUID, Sight> SENT = new HashMap<>();
-    static void clear() { SENT.clear(); TOLD.clear(); SHOWN.clear(); }
+    static void clear() { SENT.clear(); TOLD.clear(); SHOWN.clear(); FIGHTING.clear(); }
     static void sync(ServerLevel l, Fleet f) {
         SENT.keySet().removeIf(id -> l.getServer().getPlayerList().getPlayer(id) == null); SHOWN.keySet().removeIf(id -> l.getServer().getPlayerList().getPlayer(id) == null);
         for (ServerPlayer p : l.players()) {
