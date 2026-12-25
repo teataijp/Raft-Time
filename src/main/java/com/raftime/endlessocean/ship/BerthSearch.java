@@ -94,7 +94,7 @@ public final class BerthSearch {
     private boolean fits(Vec3 c, double h) {
         double ux = Math.sin(h), uz = Math.cos(h), a = half + CLEAR, b = across + CLEAR;
         for (AABB o : others()) if (touches(c, ux, uz, a, b, o)) return false;
-        for (Entity e : l.getEntities((Entity) null, new AABB(c.x - a, low, c.z - a, c.x + a, high, c.z + a), e -> (e instanceof Player p && !p.isSpectator() || e instanceof VehicleEntity) && Ships.under(e) == null)) { double x = e.getX() - c.x, z = e.getZ() - c.z; if (Math.abs(x * ux + z * uz) < half + 2 && Math.abs(x * uz - z * ux) < across + 2) return false; }
+        for (Entity e : l.getEntities((Entity) null, new AABB(c.x - a, low, c.z - a, c.x + a, high, c.z + a), e -> (e instanceof Player p && !p.isSpectator() || e instanceof net.minecraft.world.entity.vehicle.VehicleEntity) && Ships.under(e) == null)) { double x = e.getX() - c.x, z = e.getZ() - c.z; if (Math.abs(x * ux + z * uz) < half + 2 && Math.abs(x * uz - z * ux) < across + 2) return false; }
         for (double p = -a; p <= a + 5; p += 5) for (double q = -b; q <= b + 5; q += 5) if (!at(c, ux, uz, Math.min(a, p), Math.min(b, q)) && !missing) return false;
         if (missing) return false;
         for (double p = -a; p <= a; p += 0.7) for (double q = -b; q <= b; q += 0.7) if (!at(c, ux, uz, p, q)) return false;
