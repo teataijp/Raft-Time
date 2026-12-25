@@ -36,23 +36,24 @@ final class Company {
 
     void plan(ServerLevel l, Vessel v) {
         if (hands.isEmpty() && mark == null) return;
-        party(l, v);
+        boolean mend = v.kind == Vessel.Kind.CREWED && Berths.repairs(l, ship); if (mend) boarding = false; party(l, v);
         List<Sailor> free = new ArrayList<>(); for (Sailor s : hands.values()) if (s.here() && !s.leaping() && s.on.equals(ship)) free.add(s);
         if (free.isEmpty() || v.sinking) return; Deck d = Crews.deck(l, v); Set<BlockPos> taken = new HashSet<>();
 
         // ---- strangers aboard come first
         List<LivingEntity> foes = Crew.aboard(l, v, e -> Rules.foe(l, v, free.get(0).mob, e) && Sailor.onDeck(l, v, e));
-        if (!foes.isEmpty()) { for (Sailor s : free) fight(s, foes); return; }
+        // told to see to repairs, they turn to them only once there is nothing left to mend
+        if (!foes.isEmpty() && !mend) { for (Sailor s : free) fight(s, foes); return; }
 
         // ---- then holes, as long as there is something to close them with
         long now = l.getGameTime(); int hands = free.size();
         if (v.kind == Vessel.Kind.CREWED && !v.holes.isEmpty() && now > scarce) {
-            if (Crew.count(l, v, Company::closes) == 0) scarce = now + 100; else { int n = 0; for (BlockPos h : Crew.holes(v)) { if (n >= Math.max(1, (hands + 1) / 2) || free.isEmpty()) break; BlockPos at = d.near(h, 6, taken);
+            if (Crew.count(l, v, Company::closes) == 0) scarce = now + 100; else { int n = 0; for (BlockPos h : Crew.holes(v)) { if (n >= (mend ? hands : Math.max(1, (hands + 1) / 2)) || free.isEmpty()) break; BlockPos at = d.near(h, 6, taken);
                 // with water in the hold there may be no dry place close by, or none at all: then they work from where they are
                 if (at == null) at = d.near(h, 64, taken); if (at == null) at = BlockPos.containing(Ships.toLocal(v.sub(l).logicalPose(), free.get(0).mob.position()).add(0, 0.3, 0)); if (give(l, free, Sailor.Job.PATCH, h, at, taken)) n++; } }
         }
         // ---- the guns
-        List<Vessel> prey = prey(l, v);
+        List<Vessel> prey = mend ? List.of() : prey(l, v);
         if (!prey.isEmpty()) for (Crew.Weapon w : Crew.weapons(l, v)) {
             if (free.isEmpty()) break; Sailor mine = free.stream().filter(s -> s.job == Sailor.Job.GUN && w.pos().equals(s.spot)).findFirst().orElse(null); if (!w.free() && mine == null) continue;
             if (!(l.getBlockEntity(w.pos()) instanceof WeaponBlockEntity be) || !w.loaded() && v.kind != Vessel.Kind.GHOST && Crew.count(l, v, i -> i.getItem() instanceof AmmoItem a && a.type.weapon == w.kind()) == 0) continue;
@@ -63,7 +64,7 @@ final class Company {
         }
         // ---- and worn planks
         if (v.kind == Vessel.Kind.CREWED && !v.damage.isEmpty() && !free.isEmpty()) { int look = 0; for (Crew.Worn b : Crew.damaged(l, v)) { if (free.isEmpty() || ++look > 8) break; if (Crew.count(l, v, RepairHammerItem.material(l.getBlockState(b.pos()))) == 0) continue; BlockPos at = d.near(b.pos(), 5, taken); if (at != null) give(l, free, Sailor.Job.MEND, b.pos(), at, taken); } }
-        for (Sailor s : free) rest(l, s, d, taken);
+        for (Sailor s : free) if (foes.isEmpty()) rest(l, s, d, taken); else fight(s, foes);
     }
     private static boolean closes(ItemStack s) { return s.is(ItemTags.PLANKS) || s.is(com.raftime.endlessocean.Reg.FOUNDATION.asItem()) || s.is(com.raftime.endlessocean.Reg.REINFORCED_FOUNDATION.asItem()); }
     /** Whoever is at it already stays at it, otherwise the nearest goes, gunners last. */

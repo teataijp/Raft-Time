@@ -4,7 +4,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.*;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 
 import java.lang.reflect.Method;
@@ -65,4 +70,54 @@ public final class Echoes {
         try { Method f = method(TRIGGER, m, "triggerAnim", String.class, String.class); if (f != null) f.invoke(m, "action", a); } catch (ReflectiveOperationException | RuntimeException e) { warn(e); }
     }
     static List<EntityType<?>> kinds() { List<EntityType<?>> out = new ArrayList<>(); if (present()) for (var e : BuiltInRegistries.ENTITY_TYPE.entrySet()) { ResourceLocation k = e.getKey().location(); if (k.getNamespace().equals(MOD) && k.getPath().endsWith("_echo")) out.add(e.getValue()); } return out; }
+
+    // ---------------------------------------------------------------- summoners in the ship's berths
+
+    private static final String P = "com.yuriscat.echowarrior.compat.", ITEM = P + "item.EchoSummonerItem1211", BIND = P + "binding.EchoBindingSystem1211", MENU = P + "menu.SummonerMenu1211";
+    private static final Map<String, Optional<Method>> OPEN = new HashMap<>();
+    /** One of the mod's own public functions, found by name and by what it takes. Null when it is not there, or failed. */
+    private static Object ask(String cls, String name, Object... a) {
+        StringBuilder k = new StringBuilder(cls).append(name); for (Object o : a) k.append(o.getClass().getName());
+        Method m = OPEN.computeIfAbsent(k.toString(), x -> {
+            try { for (Method q : Class.forName(cls).getMethods()) { Class<?>[] t = q.getParameterTypes(); boolean fits = q.getName().equals(name) && java.lang.reflect.Modifier.isStatic(q.getModifiers()) && t.length == a.length; for (int i = 0; fits && i < t.length; i++) fits = t[i].isPrimitive() || t[i].isInstance(a[i]); if (fits) return Optional.of(q); } } catch (ReflectiveOperationException | LinkageError e) { warn(e); }
+            return Optional.empty();
+        }).orElse(null);
+        if (m == null) { warn(new NoSuchMethodException(cls + "." + name)); return null; }
+        try { return m.invoke(null, a); } catch (ReflectiveOperationException | RuntimeException e) { warn(e); return null; }
+    }
+    /** The thing an Echo is summoned with, which holds its relic, equipment, fuel and cooldowns. */
+    public static boolean summoner(ItemStack s) { return !s.isEmpty() && SUMMONER_ID.equals(BuiltInRegistries.ITEM.getKey(s.getItem())); }
+    private static final ResourceLocation SUMMONER_ID = ResourceLocation.fromNamespaceAndPath(MOD, "test_echo_summoner");
+    /** The lasting name of a summoner. It gets one when it has none yet. */
+    public static UUID id(ItemStack s) { return ask(ITEM, "getOrCreateSummonerId", s) instanceof UUID u ? u : null; }
+    /** A copy gets a name of its own, as the mod does with copies. */
+    static void rename(ItemStack s) { ask(ITEM, "replaceSummonerIdForDuplicate", s); }
+    /** The relic as the mod's own records know it; the one in the item is only a picture of it. */
+    static ItemStack relic(ServerLevel l, ItemStack s) { if (ask(BIND, "relic", l, id(s)) instanceof ItemStack r && !r.isEmpty()) return r; return ask(ITEM, "relicStack", s) instanceof ItemStack r ? r : ItemStack.EMPTY; }
+    public static boolean active(ServerLevel l, ItemStack s) { return ask(BIND, "isActive", l, id(s)) == Boolean.TRUE; }
+    /** Seconds until a fallen Echo can be called again. */
+    static int recovery(ServerLevel l, ItemStack s) { ItemStack r = relic(l, s); return !r.isEmpty() && ask(BIND, "respawnWait", r, l.getGameTime()) instanceof Integer n ? n : 0; }
+    /** The creature this summoner has called, if it is around. */
+    public static Mob called(ServerLevel l, ItemStack s) {
+        var d = s.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA); CompoundTag t = d == null ? null : d.copyTag(); if (t == null || !t.hasUUID("EchoWarriorSpiritId")) return null;
+        for (ServerLevel o : l.getServer().getAllLevels()) if (o.getEntity(t.getUUID("EchoWarriorSpiritId")) instanceof Mob m && m.isAlive() && real(m) && key(m).equals("s" + id(s))) return m; return null;
+    }
+    /**
+     * Calls an Echo as if its owner stood at a place of the ship's own blocks. The mod looks for firm ground around the player and knows
+     * nothing of ships, whose blocks lie elsewhere in the world; for this one call the player is counted as being there, and no client hears
+     * of it. The answer is the mod's own: SUMMONED, RECALLED, COOLDOWN, NO_RELIC, NOT_ENOUGH_FUEL, NO_SAFE_POSITION, LIMIT_REACHED, CREATE_FAILED.
+     */
+    static String call(ServerPlayer p, ItemStack s, Vec3 at) {
+        Vec3 was = p.position(); try { p.setPosRaw(at.x, at.y, at.z); return String.valueOf(ask(ITEM, "summonFromMenu", p, s)); } finally { p.setPosRaw(was.x, was.y, was.z); }
+    }
+    /** Sends the Echo home and brings the item up to date with all it carried. */
+    static void home(ServerLevel l, ItemStack s) { ask(BIND, "synchronize", l, s); ask(BIND, "dismiss", l, s); }
+    private static java.lang.reflect.Constructor<?> menu;
+    /** The mod's own window for a summoner that lies in a slot of the player's inventory, or is lent to it. */
+    static AbstractContainerMenu menu(int id, Inventory inv, int slot, ItemStack s) {
+        try { if (menu == null) menu = Class.forName(MENU).getConstructor(int.class, Inventory.class, int.class, ItemStack.class); return (AbstractContainerMenu) menu.newInstance(id, inv, slot, s); } catch (ReflectiveOperationException | RuntimeException e) { warn(e); return null; }
+    }
+    static final int DISMISSED = 2, NO_GROUND = 7;
+    /** The latest answer in that window: a running number and, in the lowest eight bits, what happened. */
+    static int answer(AbstractContainerMenu m) { try { return ((Number) m.getClass().getMethod("actionFeedbackValue").invoke(m)).intValue(); } catch (ReflectiveOperationException | RuntimeException e) { warn(e); return 0; } }
 }

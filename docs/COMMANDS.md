@@ -55,6 +55,12 @@ Collection net: hang it at the water line and sail. Each net catches fish, kelp,
 Rope and string: six kelp or vines make a rope, and a rope comes apart into three string.
 Tidal Heart: hold right-click to use it. It adds two hearts that survive death, up to 20 extra hearts per player.
 
+# Orders at the wheel
+
+* **Hold R at a ship's wheel** (key "Orders at the Ship's Wheel") for the action wheel: point with the mouse and let go, or tap R and click. The middle, the right button and Escape cancel. The ship is steered meanwhile. Only at the wheel does the key belong to this mod; whatever else uses R works everywhere else.
+* **Ship menu:** the state of the ship, one place for a Netherite Reinforced Hull, and with Echo Warrior a berth for each Echo Summoner. Putting a summoner in calls its Echo on deck and signs it on, at the usual cost in fuel; taking it out sends the Echo home. Right-click a berth for the Echo's own window. A fallen Echo returns by itself once Echo Warrior lets it, and Echoes come aboard only while their owner is there. Numbers in locked berths say how many blocks the ship needs.
+* Only the ship's owner and team change the crew, and only an Echo's owner takes its summoner. The ship's people can send somebody else's Echo home with a click. When a ship sinks or is taken apart, the summoners go back to their owners, at the next login if need be.
+* **Focus repairs:** all hands leave guns and boarding, close holes and mend. Only when nothing is left to mend, or no material, do they turn on intruders. **Free duties** ends it. Both appear when there are Echoes aboard, and the order is kept.
 # Floating crates
 * Every 20 to 30 minutes of sailing a crate two blocks wide drifts on the open sea ahead of your ship, a little beside your course. Look for circling gulls by day and a lantern by night. A ship at rest never gets one, and there are none near land.
 * It opens with a right click like a chest, for everybody at once. Whoever comes first gets the things: with Lootr too, one crate has one inventory.
