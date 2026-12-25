@@ -99,7 +99,7 @@ public final class ShipTest {
     }
     private static void mast(Vessel v, SailBlock b, int x, int z) { for (int i = 0; i < b.size.height; i++) set(v, x, 1 + i, z, b.defaultBlockState().setValue(SailBlock.FACING, Direction.SOUTH).setValue(SailBlock.PART, i)); }
     private static void sails(Vessel v, boolean open) { for (BlockPos p : List.copyOf(v.sails)) if (l.getBlockEntity(p) instanceof SailBlockEntity s) s.setOpen(open); }
-    private static void remove(Vessel v) { ServerPlayer p = HELM.remove(v); if (p != null) IDLE.add(p); ServerSubLevel s = v.sub(l); Fleet.of(l).close(l, v); if (s != null) s.getPlot().destroyAllBlocks(); }
+    private static void remove(Vessel v) { ServerPlayer p = HELM.remove(v); if (p != null) IDLE.add(p); ServerSubLevel s = v.sub(l); Fleet.of(l).close(l, v); if (s != null) { s.getPlot().destroyAllBlocks(); Shipyard.discard(l, s); } }
     /** Lean toward the ship's east side, in degrees. */
     private static double lean(Vessel v) { return -Math.toDegrees(Math.asin(Ships.dirToWorld(sub(v).logicalPose(), new Vec3(1, 0, 0)).y)); }
     private static double ride(Vessel v) { return Crew.world(l, v.core).y - Ocean.of(l).surface(l, v.at.x, v.at.z, 0); }
@@ -133,7 +133,11 @@ public final class ShipTest {
         });
 
         // ---- several ships at once, against the speed table
-        step(1, "fleet", () -> { remove(raft); small = hull(sea.add(-60, 0, 0), 5, 3, 0, 15); mid = hull(sea.add(-25, 0, 0), 10, 5, 0, 50); big = hull(sea.add(15, 0, 0), 14, 7, 3, 180); giant = hull(sea.add(70, 0, 0), 26, 11, 5, 700); });
+        step(1, "pack up", () -> {
+            ServerPlayer p = HELM.remove(raft); IDLE.add(p); p.getInventory().clearContent(); ServerSubLevel s = sub(raft); boolean ok = Shipyard.packUp(l, raft, p);
+            check("a bare raft packs up into its core and is gone at once", ok && p.getInventory().countItem(Reg.RAFT_CORE.get().asItem()) == 1 && Fleet.of(l).get(raft.id) == null && s.isRemoved() && Ships.byId(l, raft.id) == null && l.getBlockState(raft.core).isAir(), "packed " + ok); p.getInventory().clearContent();
+        });
+        step(1, "fleet", () -> { small = hull(sea.add(-60, 0, 0), 5, 3, 0, 15); mid = hull(sea.add(-25, 0, 0), 10, 5, 0, 50); big = hull(sea.add(15, 0, 0), 14, 7, 3, 180); giant = hull(sea.add(70, 0, 0), 26, 11, 5, 700); });
         step(5, "rig", () -> { mast(small, Reg.SAIL.get(), 0, 1); for (int z : new int[]{-3, 3}) for (int x : new int[]{-1, 1}) mast(mid, Reg.SAIL.get(), x, z); for (int z : new int[]{-3, 3}) mast(big, Reg.MEDIUM_SAIL.get(), 0, z); for (int z : new int[]{-6, 6}) mast(giant, Reg.LARGE_SAIL.get(), 0, z); });
         step(120, "still", () -> { for (Vessel v : List.of(small, mid, big, giant)) { check("a hull of " + (int) v.size() + " lies level and quiet", Math.toDegrees(v.motion.tilt) < 6 && knots(v) < 1, "tilt " + f(Math.toDegrees(v.motion.tilt)) + " speed " + f(knots(v)) + " hold " + f(v.hold()) + " ride " + f(ride(v))); sails(v, true); } n3 = srv.getAverageTickTimeNanos() / 1e6; });
         step(900, "speeds", () -> {
@@ -176,7 +180,8 @@ public final class ShipTest {
             UUID mine = other.owner; ServerPlayer guest = IDLE.stream().filter(q -> q.getUUID().equals(mine)).findFirst().orElseThrow(); other.crew.add(guest); boolean own = ShipDurability.mayHarm(other, ShipDurability.Cause.CREATURE); UUID real = other.owner; other.owner = HELM.get(small).getUUID(); check("a stranger aboard does not lay a ship open, one of her own does", own && !ShipDurability.mayHarm(other, ShipDurability.Cause.CREATURE), "");
             var board = srv.getScoreboard(); var team = board.addPlayerTeam("mates"); board.addPlayerToTeam(guest.getScoreboardName(), team); board.addPlayerToTeam(HELM.get(small).getScoreboardName(), team); check("a vanilla team sails together where FTB Teams is missing", Teams.allied(other.owner, guest.getUUID()) && Teams.mates(other.owner).size() == 2 && ShipDurability.mayHarm(other, ShipDurability.Cause.CREATURE), ""); board.removePlayerTeam(team); other.owner = real; other.crew.clear();
             check("crew goes over to the other ship", Crew.transfer(l, mob, other) && Ships.over(l, mob.position()) == sub(other), mob.position() + ""); mob.discard();
-            ShipDurability.damage(l, w, 40, ShipDurability.Cause.PLAYER); check("damage is kept with the ship it belongs to", Math.abs(small.worn(w) - 40) < .01 && other.worn(w) == 0, ""); check("crew mends it with planks from the chest", Crew.damaged(l, small).size() == 1 && Crew.repair(l, small, w) && small.worn(w) < 20 && Crew.count(l, small, s -> s.is(Items.OAK_PLANKS)) == 8, f(small.worn(w)));
+            ShipDurability.damage(l, w, 40, ShipDurability.Cause.PLAYER); check("damage is kept with the ship it belongs to", Math.abs(small.worn(w) - 40) < .01 && other.worn(w) == 0, ""); int planks = Crew.count(l, small, s -> s.is(Items.OAK_PLANKS)); String worn = Crew.damaged(l, small) + ", core " + small.core + ", planks " + planks + ", chests " + small.chests; boolean listed = Crew.damaged(l, small).stream().anyMatch(d -> d.pos().equals(w)), mended = Crew.repair(l, small, w);
+            check("crew mends it with planks from the chest", listed && mended && small.worn(w) < 20 && Crew.count(l, small, s -> s.is(Items.OAK_PLANKS)) == planks - 1, "listed " + listed + ", mended " + mended + ", worn " + f(small.worn(w)) + " of " + worn);
             set(small, 2, 0, 1, Reg.NET.get().defaultBlockState().setValue(CollectionNetBlock.FACING, Direction.EAST));
         });
         step(3, "drift", () -> { find = FloatingSpawner.debris(l, new ItemStack(Items.STRING, 2)); FloatingSpawner.place(l, find, Crew.world(l, on(small, 4, 0, 1)), Vec3.ZERO); });

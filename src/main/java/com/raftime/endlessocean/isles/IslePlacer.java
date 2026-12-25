@@ -37,6 +37,7 @@ public final class IslePlacer {
         BlockState fluid = a.sea.fluid() == Mat.LAVA ? Blocks.LAVA.defaultBlockState() : Blocks.WATER.defaultBlockState(); int lo = Math.max(a.sea.minY(), chunk.getMinBuildHeight()), hi = Math.min(a.sea.maxY(), chunk.getMaxBuildHeight() - 1);
         for (int x = p.getMinBlockX(); x <= p.getMaxBlockX(); x++) for (int z = p.getMinBlockZ(); z <= p.getMaxBlockZ(); z++) {
             Atlas.Drawn w = a.drawn(x, z); if (w == null) continue; isle = w.isle(); Baked k = b = w.b(); int c = w.col(), base = a.sea.level() - k.sea, X = x, Z = z;
+            if (k.top(c) <= k.sea) for (int q = k.sea; q < k.sea + 4; q++) if (k.code(c, q) == Baked.AIR) { at.set(x, base + q, z); if (!chunk.getBlockState(at).isAir()) chunk.setBlockState(at, AIR, false); } // the game sometimes walls off its aquifers right at the waterline; open water stays open
             k.runs(c, (from, to, code) -> {
                 if (code == Baked.AIR || code == Baked.ROCK || code == Baked.GUARDED) return;
                 for (int q = from; q <= to; q++) {

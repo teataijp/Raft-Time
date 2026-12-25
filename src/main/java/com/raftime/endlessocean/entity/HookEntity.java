@@ -25,7 +25,9 @@ public class HookEntity extends Entity {
     /** Client side: hooks in the air or water, by the network id of whoever threw them. */
     private static final Map<Integer, HookEntity> CAST = new HashMap<>();
     private int tier, idle;
-    private boolean landed;
+    private boolean landed, held;
+    /** Metal of the old temples: the only blocks a hook bites into. Reeling then pulls the thrower instead. */
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> HOLDS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("endlessocean", "hook_holds"));
 
     public HookEntity(EntityType<?> t, Level l) { super(t, l); }
     public static HookEntity of(Player p) {
@@ -65,13 +67,15 @@ public class HookEntity extends Entity {
             if (t == null || t.isRemoved() || t instanceof FloatingEntity n && n.isCaught()) { entityData.set(TARGET, -1); landed = true; }
             else { setPos(t.getX(), t.getY(0.6), t.getZ()); if (t instanceof FloatingEntity f) f.hooked = 5; return; }
         }
+        if (held) { setDeltaMovement(Vec3.ZERO); return; }
         Vec3 v = getDeltaMovement();
         Ocean o = Ocean.of(level());
         double surf = o.isSeaColumn(level(), getX(), getZ()) ? o.surface(level(), getX(), getZ(), 0) : -1000;
         if (getY() <= surf) { landed = true; v = new Vec3(v.x * 0.6, (surf - 0.05 - getY()) * 0.4, v.z * 0.6); }
         else v = v.scale(0.985).add(0, -0.045, 0);
         HitResult hit = level().clip(new ClipContext(position(), position().add(v), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        // terrain never holds the hook, it only stops it
+        if (hit instanceof BlockHitResult b && hit.getType() == HitResult.Type.BLOCK && level().getBlockState(b.getBlockPos()).is(HOLDS)) { held = landed = true; setPos(hit.getLocation()); setDeltaMovement(Vec3.ZERO); level().playSound(null, getX(), getY(), getZ(), Reg.SOUND_HOOK_HIT.get(), SoundSource.PLAYERS, 1, 1.3f); return; }
+        // other terrain never holds the hook, it only stops it
         if (hit.getType() != HitResult.Type.MISS && tickCount > 1) { v = Vec3.ZERO; landed = true; } else setPos(position().add(v));
         setDeltaMovement(v);
         grab(p, v);
@@ -98,6 +102,10 @@ public class HookEntity extends Entity {
         Vec3 to = p.position().add(0, 0.3, 0).subtract(t == null ? position() : t.position());
         double dist = to.length();
         if (tickCount % 8 == 0) level().playSound(null, p.blockPosition(), Reg.SOUND_REEL.get(), SoundSource.PLAYERS, 0.4f, 0.95f + random.nextFloat() * 0.1f);
+        if (held) {
+            if (dist < 2.4) { p.setDeltaMovement(p.getDeltaMovement().x * .4, .42, p.getDeltaMovement().z * .4); p.hurtMarked = true; discard(); return; } // a last hop over the edge
+            p.setDeltaMovement(p.getDeltaMovement().scale(.72).add(to.normalize().scale(-(.17 + .05 * tier)))); p.hurtMarked = true; p.fallDistance = 0; return;
+        }
         if (t == null) {
             if (dist < 1.7) { discard(); return; }
             setPos(position().add(to.normalize().scale(speed * 1.6)));
