@@ -16,7 +16,7 @@ public final class EOConfig {
     public static final ModConfigSpec.DoubleValue STORM_DAMAGE, SLAM_DAMAGE, SAIL_TEAR, BOLT_HEARTS, BOLT_HULL;
     public static final ModConfigSpec.IntValue SLAM_MIN, SLAM_MAX, GUST_MIN, GUST_MAX, BOLT_MIN, BOLT_MAX, ROD_RADIUS;
     // rescue
-    public static final ModConfigSpec.IntValue RESCUE_SECONDS; public static final ModConfigSpec.DoubleValue RESCUE_DISTANCE;
+    public static final ModConfigSpec.IntValue RESCUE_SECONDS, PORT_REACH, PORT_CALM; public static final ModConfigSpec.DoubleValue RESCUE_DISTANCE;
     // gathering
     public static final ModConfigSpec.IntValue FLOATING_MIN, FLOATING_MAX;
     // weapons
@@ -68,6 +68,9 @@ public final class EOConfig {
         ROD_RADIUS = b.comment("How far across the ship a lightning rod draws strikes to itself, in blocks").defineInRange("lightningRodRadius", 24, 0, 128);
         b.pop().push("rescue");
         RESCUE_SECONDS = b.defineInRange("strandedSeconds", 60, 1, 3600); RESCUE_DISTANCE = b.defineInRange("strandedDistance", 50.0, 1, 1000);
+        b.pop().push("port");
+        PORT_REACH = b.comment("How far from a Port Bench a free berth is looked for, in blocks").defineInRange("berthReach", 400, 50, 2000);
+        PORT_CALM = b.comment("Seconds after a fight before a ship can be stored or summoned").defineInRange("calmSeconds", 30, 0, 3600);
         b.pop().push("gathering");
         FLOATING_MIN = b.comment("Drifting items kept around the ship").defineInRange("floatingItemsMin", 5, 0, 200); FLOATING_MAX = b.defineInRange("floatingItemsMax", 7, 0, 200);
         b.pop().push("weapons");

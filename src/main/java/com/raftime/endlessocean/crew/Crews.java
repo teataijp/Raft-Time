@@ -123,12 +123,12 @@ public final class Crews {
         }
         if (now % 20 == 0) CrewNet.sync(l, f);
         if (now % 1200 == 0) {
-            Muster.of(l).keep(id -> f.get(id) != null); DECKS.values().removeIf(d -> now - d.made > 2400);
+            Muster.of(l).keep(id -> Port.known(l.getServer(), id)); DECKS.values().removeIf(d -> now - d.made > 2400);
             // crews of ships that are gone go back to being nobody's hands; other dimensions look after their own
             for (Company c : List.copyOf(COMPANIES.values())) if (gone(l, c.ship)) { for (Sailor s : List.copyOf(c.hands.values())) if (s.ghost) { HANDS.remove(s.id); s.mob.discard(); } else discharge(s.mob); COMPANIES.remove(c.ship); }
         }
     }
-    private static boolean gone(ServerLevel l, UUID ship) { for (ServerLevel o : l.getServer().getAllLevels()) if (Fleet.of(o).get(ship) != null) return false; return true; }
+    private static boolean gone(ServerLevel l, UUID ship) { return !Port.known(l.getServer(), ship); }
 
     @SubscribeEvent(priority = EventPriority.HIGH) public static void stopping(ServerStoppingEvent e) { for (ServerLevel l : e.getServer().getAllLevels()) Ghosts.clearAway(l); }
     @SubscribeEvent public static void stopped(ServerStoppedEvent e) { clear(); }

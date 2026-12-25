@@ -17,7 +17,7 @@ public final class EndlessOcean {
     public EndlessOcean(IEventBus bus, ModContainer mod) {
         Reg.init(bus);
         Fleet.init(); Ghosts.init();
-        bus.addListener(Net::register); bus.addListener(CrewNet::register); com.raftime.endlessocean.boss.TempleStorm.register(bus); com.raftime.endlessocean.boss.Temple.init();
+        bus.addListener(Net::register); bus.addListener(CrewNet::register); bus.addListener(com.raftime.endlessocean.net.PortNet::register); com.raftime.endlessocean.boss.TempleStorm.register(bus); com.raftime.endlessocean.boss.Temple.init();
         com.raftime.endlessocean.nether.NetherSea.init(); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.nether.NetherSea.class);
         mod.registerConfig(ModConfig.Type.COMMON, EOConfig.COMMON);
         mod.registerConfig(ModConfig.Type.CLIENT, EOConfig.CLIENT);

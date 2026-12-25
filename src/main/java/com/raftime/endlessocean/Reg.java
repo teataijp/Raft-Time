@@ -48,6 +48,7 @@ public final class Reg {
     public static final DeferredBlock<AnchorWinchBlock> ANCHOR_WINCH = block("anchor", () -> new AnchorWinchBlock(metal(2.5f)));
     public static final DeferredBlock<CollectionNetBlock> NET = block("collection_net", () -> new CollectionNetBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.8f).sound(SoundType.WOOL).noOcclusion()));
     public static final DeferredBlock<Block> ROPE_COIL = block("rope_coil", () -> new RopeCoilBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.5f).sound(SoundType.WOOL).noOcclusion()));
+    public static final DeferredBlock<PortBenchBlock> PORT_BENCH = block("port_bench", () -> new PortBenchBlock(wood(2.5f).noOcclusion()));
     public static final DeferredBlock<WeaponBlock> CANNON = block("cannon", () -> new WeaponBlock(metal(3), WeaponKind.CANNON));
     public static final DeferredBlock<WeaponBlock> HARPOON_LAUNCHER = block("harpoon_launcher", () -> new WeaponBlock(metal(3), WeaponKind.HARPOON));
     public static final DeferredBlock<WeaponBlock> BALLISTA = block("ballista", () -> new WeaponBlock(wood(2.5f).noOcclusion(), WeaponKind.BALLISTA));

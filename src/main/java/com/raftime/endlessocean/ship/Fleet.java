@@ -43,6 +43,11 @@ public final class Fleet extends SavedData {
         List<Vessel> out = new ArrayList<>(); for (Vessel v : ships.values()) if (v.at.distanceToSqr(p) < reach * reach && v.loaded(l)) out.add(v);
         out.sort(Comparator.comparingDouble(v -> v.at.distanceToSqr(p))); return out;
     }
+    /** A ship by its id in any dimension, or null. */
+    public static Vessel find(net.minecraft.server.MinecraftServer s, UUID id) { for (ServerLevel l : s.getAllLevels()) { Vessel v = of(l).get(id); if (v != null) return v; } return null; }
+    public static ServerLevel where(net.minecraft.server.MinecraftServer s, UUID id) { for (ServerLevel l : s.getAllLevels()) if (of(l).get(id) != null) return l; return null; }
+    void put(Vessel v) { ships.put(v.id, v); setDirty(); }
+    void drop(UUID id) { if (ships.remove(id) != null) setDirty(); }
     public List<Vessel> loaded(ServerLevel l) { List<Vessel> out = new ArrayList<>(); for (Vessel v : ships.values()) if (v.loaded(l)) out.add(v); return out; }
     /** Ships of a player or their team, wherever they lie. */
     public List<Vessel> ownedBy(UUID player) { List<Vessel> out = new ArrayList<>(); for (Vessel v : ships.values()) if (v.kind == Vessel.Kind.CREWED && Teams.allied(v.owner, player)) out.add(v); return out; }
@@ -77,6 +82,7 @@ public final class Fleet extends SavedData {
             if (ships.get(v.id) != v) continue; // settled on the seabed just now
             ShipControl.tick(l, v, s);
             if (l.getGameTime() % 200 == 0) ShipDurability.refresh(l, v);
+            if ((l.getGameTime() + v.id.hashCode()) % 200 == 0 && v.kind == Vessel.Kind.CREWED && v.lookOf != Ships.profile(s)) { v.lookOf = Ships.profile(s); v.look = Look.of(l, v, s); }
             if (l.getGameTime() % 1200 == 0) v.grudges.values().removeIf(t -> t < l.getGameTime());
         }
         setDirty(); spent(System.nanoTime() - began);
@@ -96,7 +102,7 @@ public final class Fleet extends SavedData {
         if (want && !v.ticketed) { SubLevelContainer.getContainer(l).addForceLoadTicket(s, TICKET, Unit.INSTANCE); v.ticketed = true; }
         else if (!want && v.ticketed) release(l, v, s);
     }
-    private static void release(ServerLevel l, Vessel v, ServerSubLevel s) { SubLevelContainer.getContainer(l).removeForceLoadTicket(s, TICKET, Unit.INSTANCE); v.ticketed = false; }
+    static void release(ServerLevel l, Vessel v, ServerSubLevel s) { SubLevelContainer.getContainer(l).removeForceLoadTicket(s, TICKET, Unit.INSTANCE); v.ticketed = false; }
 
     /** Loading tickets must not outlive the session: a saved one makes Sable reload the ship while the server unloads it. */
     public void letGo(ServerLevel l) { for (Vessel v : ships.values()) { ServerSubLevel s = v.sub(l); if (s != null) release(l, v, s); } setDirty(); }

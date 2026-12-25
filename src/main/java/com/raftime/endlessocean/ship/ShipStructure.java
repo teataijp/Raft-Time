@@ -51,6 +51,8 @@ public final class ShipStructure {
         }
         if (v.partsDirty) { v.partsDirty = false; scan(v, ship); }
     }
+    /** Finds sails, winches and the rest right now instead of on the next tick. */
+    static void survey(Vessel v, ServerSubLevel ship) { v.partsDirty = false; scan(v, ship); }
 
     private static void scan(Vessel v, SubLevel ship) {
         for (List<BlockPos> l : List.of(v.sails, v.rudders, v.winches, v.weapons, v.nets, v.chests)) l.clear();
