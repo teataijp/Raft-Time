@@ -228,7 +228,12 @@ public final class ClientDemo {
     private static void sail() throws Exception {
         // the sea is made beforehand and the whole view built, or there would be nothing yet where the fault would show
         order("far 16"); stand(l, sea.add(0, 9, 0), sea.add(0, 7, 40)); int cx = (int) sea.x >> 4, cz = (int) sea.z >> 4, made = 0; long t0 = System.currentTimeMillis();
-        for (int z = -17; z <= 50 && System.currentTimeMillis() - t0 < 600000; z++) { int q = z; on(() -> { for (int x = -17; x <= 17; x++) l.getChunk(cx + x, cz + q); }); made += 35; Thread.sleep(20); } say(made + " chunks made in " + (System.currentTimeMillis() - t0) / 1000 + " s");
+        for (int z = -17; z <= 46; z += 4) {
+            int q = z; on(() -> { for (int x = -17; x <= 17; x++) for (int k = 0; k < 4; k++) l.setChunkForced(cx + x, cz + q + k, true); }); long t1 = System.currentTimeMillis();
+            while (System.currentTimeMillis() - t1 < 60000 && !get(() -> { for (int x = -17; x <= 17; x++) for (int k = 0; k < 4; k++) if (l.getChunkSource().getChunkNow(cx + x, cz + q + k) == null) return false; return true; })) Thread.sleep(250);
+            made += 140; on(() -> { for (int x = -17; x <= 17; x++) for (int k = 0; k < 4; k++) l.setChunkForced(cx + x, cz + q + k, false); });
+        }
+        say(made + " chunks made in " + (System.currentTimeMillis() - t0) / 1000 + " s");
         for (int k = 0; k < 4; k++) { order("look " + k * 90 + " 10"); quiet(100); } order("gaps");
         // heading, height of the eye, pitch, milliseconds each server tick takes longer: at first the sea ahead only, so that what falls behind is rebuilt out of sight, then all round
         double[][] legs = {{12, 71, 5, 0}, {12, 104, 16, 0}, {-12, 71, 5, 40}, {-12, 140, 30, 0}, {12, 71, 5, 0}}; int n = 0;

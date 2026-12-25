@@ -117,14 +117,16 @@ public final class Atlas {
     double steep(int x, int z) { float[] h = tile(x, z).h; int i = ((x & 63) + 2) * 68 + (z & 63) + 2; return Math.max(Math.abs(h[i - 2] - h[i + 2]), Math.abs(h[i - 136] - h[i + 136])) / 4; }
 
     /** Density of the land alone, -1..1, more than 0 = rock. */
-    public double solid(int x, int y, int z) {
-        Tile t = tile(x, z); int c = t.col(x, z); if (c >= 0) { int d = t.b.depth(c, y - level + t.b.sea); return clamp((d > 0 ? d : d - 1) / 8., -1, 1); }
-        double g = ground(x, z), d = g - y; if (d > 14) return 1; if (d < -14) return -1; double s = steep(x, z);
+    public double solid(int x, int y, int z) { return solid(tile(x, z), x, y, z); }
+    // asked for every block of every chunk, so the patch of heights is looked up only once
+    private double solid(Tile t, int x, int y, int z) {
+        int c = t.col(x, z); if (c >= 0) { int d = t.b.depth(c, y - level + t.b.sea); return clamp((d > 0 ? d : d - 1) / 8., -1, 1); }
+        float[] h = t.h; int i = ((x & 63) + 2) * 68 + (z & 63) + 2; double d = (double) h[i] - y; if (d > 14) return 1; if (d < -14) return -1; double s = Math.max(Math.abs(h[i - 2] - h[i + 2]), Math.abs(h[i - 136] - h[i + 136])) / 4;
         // weather and waves eat into steep rock; gentle ground stays exactly as drawn
         if (s > 1.1 && y > level - 4 && t.b == null) d += Math.min(1, (s - 1.1) * .8) * 5 * three(x / 7.0, y / 5.0, z / 7.0, seed + 21); return clamp(d / 8, -1, 1);
     }
     /** Its density where rock of a drawn island must stay whole (arches, thin walls, shores), far below zero elsewhere. */
-    public double shield(int x, int y, int z) { return guarded(x, y, z) ? solid(x, y, z) : -64; }
+    public double shield(int x, int y, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c >= 0 && t.b.guarded(c, y - level + t.b.sea) ? solid(t, x, y, z) : -64; }
     /** Rock no cave may open. */
     public boolean guarded(int x, int y, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c >= 0 && t.b.guarded(c, y - level + t.b.sea); }
     /** Blocks the pack's trees, lakes, ores and buildings must leave alone. */

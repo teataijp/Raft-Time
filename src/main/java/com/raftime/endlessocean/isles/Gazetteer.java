@@ -40,19 +40,22 @@ public final class Gazetteer {
     /** The building promised for an island, unless it stands at another of its sites already; empty = none. The site that has it is told again, so a chunk always gets what its survey wrote down. */
     public String owed(Isle i, Isle.Site at) { String w = promised.get(i.id()); if (w == null) return ""; Page p = pages.get(i.id()); if (p != null) for (Spot s : p.spots.values()) if (s.what.equals(w) && (at == null || s.x != at.x() || s.z != at.z())) return ""; return w; }
 
+    private List<BlockPos> before = List.of(); private volatile long rested = System.nanoTime();
     /** One island per call at most, promised ones first, then those nearest to a player. */
     void survey(ServerLevel l, List<BlockPos> around) {
-        if (around.isEmpty() || busy.get() || l.getServer().getCurrentSmoothedTickTime() > 35) return; Isle next = null; double best = 1e18;
+        // drawing islands takes a processor for itself. While somebody travels it is needed for the chunks in front of them, and in between the thread rests three times as long as it works
+        boolean travels = false; for (BlockPos b : around) { boolean near = false; for (BlockPos o : before) near |= far(b, o) < 30; travels |= !near; } before = List.copyOf(around);
+        if (around.isEmpty() || travels || System.nanoTime() < rested || busy.get() || l.getServer().getCurrentSmoothedTickTime() > 35) return; Isle next = null; double best = 1e18;
         for (BlockPos b : around) for (Isle i : a.near(b.getX(), b.getZ(), REACH)) { if (i == a.start() || i == a.temple()) continue; Page p = pages.get(i.id()); if (p != null && p.whole) continue; double d = Math.hypot(i.x - b.getX(), i.z - b.getZ()) - (promised.containsKey(i.id()) ? 1e6 : 0); if (d < best) { best = d; next = i; } }
         if (next != null) survey(l, next);
     }
     /** Writes one island's page in the background. */
     public Future<?> survey(ServerLevel l, Isle i) {
         if (!busy.compareAndSet(false, true)) return CompletableFuture.completedFuture(null);
-        return SCRIBE.submit(() -> { try {
+        return SCRIBE.submit(() -> { long t0 = System.nanoTime(); try {
             for (Isle.Site s : i.sites(a)) { if (!l.getServer().isRunning()) return; Page p = pages.get(i.id()); if (p != null && p.spots.containsKey(key(s.x(), s.z()))) continue; try { lay(l, new ChunkPos(s.x() >> 4, s.z() >> 4)); } catch (Throwable t) { Isles.LOG.warn("[Isles] nothing can be laid out at {} {}: {}", s.x(), s.z(), t.toString()); note(i, s, 0, ""); } }
             pages.computeIfAbsent(i.id(), k -> new Page()).whole = true; if (!owed(i, null).isEmpty()) Isles.LOG.info("[Isles] {} has no room for {}", i, owed(i, null)); save();
-        } catch (Throwable t) { Isles.LOG.error("[Isles] could not survey {}", i, t); pages.computeIfAbsent(i.id(), k -> new Page()).whole = true; } finally { busy.set(false); } });
+        } catch (Throwable t) { Isles.LOG.error("[Isles] could not survey {}", i, t); pages.computeIfAbsent(i.id(), k -> new Page()).whole = true; } finally { rested = System.nanoTime() + 3 * (System.nanoTime() - t0); busy.set(false); } });
     }
     /** Lays a chunk's structures out in an empty chunk, through the game's own method and every mod's changes to it. No terrain, and the world's own chunk is not touched. */
     private static void lay(ServerLevel l, ChunkPos p) { ServerChunkCache cs = l.getChunkSource(); cs.getGenerator().createStructures(l.registryAccess(), cs.getGeneratorState(), l.structureManager(), new ProtoChunk(p, UpgradeData.EMPTY, l, l.registryAccess().registryOrThrow(Registries.BIOME), null), l.getStructureManager()); }
