@@ -13,8 +13,9 @@ public final class Guardian {
     private Guardian() {}
     private static final ResourceLocation MARK = ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "guardian");
 
+    private static EntityType<?> type; // asked for every creature drawn; without Cataclysm this is the pig, which never carries the mark
     /** Whether this is the guardian. Both sides. */
-    public static boolean is(Entity e) { if (!(e instanceof LivingEntity v) || !Encounter.LEVIATHAN.equals(EntityType.getKey(e.getType()))) return false; AttributeInstance a = v.getAttribute(Attributes.SCALE); return a != null && a.hasModifier(MARK); }
+    public static boolean is(Entity e) { if (!(e instanceof Mob v) || v.getType() != (type == null ? type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(Encounter.LEVIATHAN) : type)) return false; AttributeInstance a = v.getAttribute(Attributes.SCALE); return a != null && a.hasModifier(MARK); }
     /** Marks it and gives it its size; also for one that was saved by an older version or with another size set. */
     static void mark(Mob b) {
         AttributeInstance a = b.getAttribute(Attributes.SCALE); if (a == null) return; double more = EOConfig.LEVIATHAN_SIZE.get() - 1; AttributeModifier m = a.getModifier(MARK); if (m != null && m.amount() == more && a.getBaseValue() == 1) return;

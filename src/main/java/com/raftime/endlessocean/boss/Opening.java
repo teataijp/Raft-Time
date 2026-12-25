@@ -9,7 +9,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.*;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -22,7 +22,7 @@ import java.util.*;
  */
 final class Opening {
     private Opening() {}
-    static final int SIGNS = 110, FLIGHT = 58; private static final double SPAN = 38;
+    static final int SIGNS = 110, FLIGHT = 72; private static final double SPAN = 38;
     private record Way(Vec3 a, Vec3 b) {}
     /** Keeps the place of the leap alive for as long as it takes. */
     private static final TicketType<ChunkPos> TICKET = TicketType.create("endlessocean_leap", Comparator.comparingLong(ChunkPos::toLong), 400);
@@ -45,7 +45,8 @@ final class Opening {
         if (s != null) { HullProfile h = Ships.profile(s); len = Math.max(h.sizeX, h.sizeZ) / 2.; beam = Math.min(h.sizeX, h.sizeZ) / 2.; c = Encounter.core(l, s); f = new Vec3(Math.sin(v.yaw), 0, Math.cos(v.yaw)); run = new Vec3(v.motion.vx, 0, v.motion.vz).scale(lead); }
         else { double y = Math.toRadians(p.getYRot()); f = new Vec3(-Math.sin(y), 0, Math.cos(y)); }
         Vec3 r = new Vec3(-f.z, 0, f.x); double w = 4.5 + wide;
-        for (int deep : Waters.DEPTHS) {
+        for (int deep : Waters.DEPTHS) { // first of all ahead and to one side, coming across the bow: that is where whoever steers is looking, from the deck and from above
+            for (int k = -1; k < 2; k += 2) { Vec3 o = r.scale(k * side); Way q = way(l, c.add(f.scale(len + 9 + w)).add(o.scale(beam + 6)), o.scale(-.8).add(f.scale(.6)), run, w, deep); if (q != null) return q; }
             for (int k = -1; k < 2; k += 2) { Way q = way(l, c.add(f.scale(len + 13 + w)), r.scale(k * side), run, w, deep); if (q != null) return q; }
             for (int k = -1; k < 2; k += 2) { Way q = way(l, c.add(r.scale(k * side * (beam + 11 + w))).add(f.scale(5)), f, run, w, deep); if (q != null) return q; }
             for (double d = len + 14 + w; d < len + 50; d += 8) for (int i = 0; i < 16; i++) { double a = i * Math.PI / 8; Vec3 u = new Vec3(Math.cos(a), 0, Math.sin(a)); Way q = way(l, c.add(u.scale(d)), new Vec3(-u.z, 0, u.x), run, w, deep); if (q != null) return q; }
@@ -65,7 +66,7 @@ final class Opening {
         Vec3 c = s != null ? Encounter.core(l, s) : p != null && p.level() == l ? p.position() : last != null ? last : way.a; last = c; double tall = Encounter.tall(b), high = b.getBbHeight(); t++;
         b.setNoAi(true); b.setInvulnerable(true); b.noPhysics = true; b.fallDistance = 0; b.setSilent(true);
         if (launch == null) {
-            if (t == 1) for (ServerPlayer q : l.players()) if (q.position().distanceTo(c) < 260) { PacketDistributor.sendToPlayer(q, new TempleStorm.Gloom(SIGNS + FLIGHT)); Temple.say(q, "endlessocean.temple.stirs", "Something huge moves beneath the waves"); }
+            if (t == 1) for (ServerPlayer q : l.players()) if (q.position().distanceTo(c) < 260) { PacketDistributor.sendToPlayer(q, new TempleStorm.Gloom(SIGNS - 25)); Temple.say(q, "endlessocean.temple.stirs", "Something huge moves beneath the waves"); }
             if (t % 34 == 2) l.playSound(null, c.x, 50, c.z, Reg.SOUND_BOSS_CALL.get(), SoundSource.HOSTILE, 5, .5f + .06f * (t / 34)); if (t % 28 == 12) l.playSound(null, c.x, 55, c.z, Reg.SOUND_THUNDER_MID.get(), SoundSource.HOSTILE, 1.6f, .5f);
             // under the hull from the far side, then round to where it will rise; round the ship if there is no room below her
             double keel = s != null ? Math.min(Waters.SEA - 2, s.boundingBox().minY()) : Waters.SEA - 3, k = Math.min(1, t / (double) SIGNS); Vec3 far = c.subtract(way.a).multiply(1, 0, 1); far = far.lengthSqr() < 1 ? new Vec3(1, 0, 0) : far.normalize();
@@ -74,20 +75,25 @@ final class Opening {
             Encounter.place(b, new Vec3(q.x, Math.max(bed, y), q.z)); if (t % 2 == 0) Encounter.bubbles(l, new Vec3(q.x, 0, q.z), 16); if (k > .7 && t % 2 == 1) Encounter.bubbles(l, way.a, 26);
             if (s != null && t % 22 == 0) ShipPhysics.push(v, 0, .25, 0, (l.random.nextDouble() - .5) * .12, 0, (l.random.nextDouble() - .5) * .12); // she trembles
             if (t < SIGNS) return false;
-            Way now = p != null ? way(l, p, v, Encounter.wide(b), FLIGHT / 20.) : way; if (now == null) { if (late >= 100 && way.a.distanceTo(c) < 90 && Waters.clear(l, way.a, way.b, 8)) now = way; else if ((late += 5) < 600) { t = SIGNS - 5; return false; } else { LogUtils.getLogger().info("The guardian of the End temple found no room to leap near {}", c); return null; } }
-            way = now; launch = c; t = 0; d.portalPos = way.a; d.exitPos = way.b; d.setDirty(); com.raftime.endlessocean.session.Battles.leviathanLeaps(l, FLIGHT); Encounter.splash(l, way.a, 15); l.playSound(null, way.a.x, Waters.SEA, way.a.z, Reg.SOUND_WAVE_BREAK.get(), SoundSource.HOSTILE, 5, .7f); return false;
+            Way now = p != null ? way(l, p, v, Encounter.wide(b), FLIGHT / 20.) : way; if (now == null) { if (late >= 100 && way.a.distanceTo(c) < 90 && Waters.clear(l, way.a, way.b, 8)) now = way; else if ((late += 5) < 600) { if (late % 100 == 5) { StringBuilder o = new StringBuilder(); for (int i = 0; i < 8; i++) for (int r = 20; r < 90; r += 20) o.append(Waters.depth(l, c.x + Math.cos(i * .785) * r, c.z + Math.sin(i * .785) * r)).append(r > 70 ? " | " : " "); LogUtils.getLogger().info("The guardian waits for room beside {}, {} blocks a second, sea around: {}", c, v == null ? 0 : Math.hypot(v.motion.vx, v.motion.vz), o); } t = SIGNS - 5; return false; } else { LogUtils.getLogger().info("The guardian of the End temple found no room to leap near {}", c); return null; } }
+            way = now; launch = c; t = 0; d.portalPos = way.a; d.exitPos = way.b; d.setDirty(); com.raftime.endlessocean.session.Battles.leviathanLeaps(l, FLIGHT); Encounter.splash(l, way.a, 15); jets(l, new Vec3(way.a.x, Waters.SEA, way.a.z), 90, 5, 1.1); l.playSound(null, way.a.x, Waters.SEA, way.a.z, Reg.SOUND_WAVE_BREAK.get(), SoundSource.HOSTILE, 5, .7f); return false;
         }
         // it keeps pace with her, so a ship under way does not run into it, for as long as that leads over deep water
         Vec3 run = c.subtract(launch).multiply(1, 0, 1); if (run.length() < 60 && Waters.least(l, way.b.x + run.x, way.b.z + run.z, 7) >= Waters.DEPTHS[2]) drift = run;
-        double k = Math.min(1, t / (double) FLIGHT), y0 = Waters.SEA - 9 - tall; Vec3 q = way.a.lerp(way.b, k).add(drift); Encounter.place(b, new Vec3(q.x, y0 + 4 * (31 + 2 * tall) * k * (1 - k), q.z));
-        if (b.getY() > Waters.SEA) for (int i = 0; i < 3; i++) Encounter.spray(l, ParticleTypes.FALLING_WATER, b.position().add(0, high * .4, 0), 14, 2 + Encounter.wide(b), high * .4, 2 + Encounter.wide(b), 0);
+        double k = Math.min(1, t / (double) FLIGHT), y0 = Waters.SEA - 9 - tall; Vec3 q = way.a.lerp(way.b, k).add(drift); Encounter.place(b, new Vec3(q.x, y0 + 4 * (26 + 2 * tall) * k * (1 - k), q.z));
+        // water pours off it and a pale light clings to it, so it reads against a black sky; at its highest a bolt far behind shows the whole of it
+        if (b.getY() > Waters.SEA - high) { double wide = 2 + Encounter.wide(b); Vec3 m = b.position().add(0, high * .4, 0); Encounter.spray(l, ParticleTypes.FALLING_WATER, m, 40, wide, high * .4, wide, 0); Encounter.spray(l, ParticleTypes.CLOUD, m, 5, wide, high * .3, wide, .03); Encounter.spray(l, ParticleTypes.GLOW, m, 7, wide, high * .4, wide, .02); if (t % 2 == 0) Encounter.spray(l, ParticleTypes.END_ROD, m, 3, wide, high * .4, wide, .02); }
+        if (t < 26 && t % 3 == 0) jets(l, new Vec3(way.a.x + drift.x, Waters.SEA, way.a.z + drift.z), 16, 4, .8);
+        if (t == FLIGHT * 2 / 5) { Vec3 u = q.subtract(c).multiply(1, 0, 1).normalize(), at = q.add(u.scale(70)); LightningBolt e = EntityType.LIGHTNING_BOLT.create(l); if (e != null) { e.moveTo(at.x, Waters.SEA, at.z); e.setVisualOnly(true); l.addFreshEntity(e); } }
         if (t < FLIGHT) return false;
         land(l, d, b, q); return true;
     }
+    /** Water thrown up in a crown around a point, as high as a mast for a strength of 1. */
+    private static void jets(ServerLevel l, Vec3 p, int n, double r, double up) { for (int i = 0; i < n; i++) { double a = l.random.nextDouble() * Math.PI * 2, x = Math.cos(a), z = Math.sin(a), q = r * (.4 + .6 * l.random.nextDouble()), v = up * (.4 + .7 * l.random.nextDouble()); Encounter.spray(l, i % 3 == 0 ? ParticleTypes.POOF : ParticleTypes.CLOUD, new Vec3(p.x + x * q, p.y + .5, p.z + z * q), 0, x * .28 * up, v, z * .28 * up, 1); } }
     private static double ease(double x) { x = Mth.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 
     private static void land(ServerLevel l, SeaData d, Mob b, Vec3 at) {
-        wave = new Vec3(at.x, Waters.SEA, at.z); d.exitPos = new Vec3(at.x, Waters.SEA - 1, at.z); Encounter.splash(l, wave, 18); Encounter.splash(l, wave, 8); ripple = 1; way = null;
+        wave = new Vec3(at.x, Waters.SEA, at.z); d.exitPos = new Vec3(at.x, Waters.SEA - 1, at.z); Encounter.splash(l, wave, 18); Encounter.splash(l, wave, 8); jets(l, wave, 170, 8, 1.5); ripple = 1; way = null;
         for (Vessel v : Fleet.of(l).loaded(l)) { Vec3 u = v.at.subtract(wave).multiply(1, 0, 1); double m = u.length(), k = 1 - m / 90; if (k <= 0 || m < 1) continue; u = u.scale(1 / m); k = .35 + .65 * k; ShipPhysics.push(v, u.x * 2 * k, 1.1 * k, u.z * 2 * k, u.z * .55 * k, 0, -u.x * .55 * k); }
         for (ServerPlayer p : l.players()) { Vec3 u = p.position().subtract(wave).multiply(1, 0, 1); double m = u.length(); if (m > 45 || m < .1 || !p.isInWater() || Ships.under(p) != null) continue; u = u.scale(1 / m); p.push(u.x * .7, .3, u.z * .7); p.hurtMarked = true; }
     }

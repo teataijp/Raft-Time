@@ -543,8 +543,8 @@ public final class ClientDemo {
     /** The guardian of the End temple shows itself: once from the bird's-eye view at the wheel, once from the deck. The world runs slowly while it flies, for this machine draws few frames. */
     private static void guardian() throws Exception {
         order("far 10"); Atlas a = Isles.of(l); Isle i = a.temple(); double r = 205; Vec3 at = new Vec3(i.x + Math.cos(2.2) * r, 63, i.z + Math.sin(2.2) * r); stand(l, at.add(0, 20, -30), at); on(() -> com.raftime.endlessocean.boss.Temple.settle(l, true)); ticks(200); quiet(120); Vessel v = helmed(1, at); on(() -> EOConfig.STORM_DAMAGE.set(0.0));
-        for (int k = 0; k < 2; k++) {
-            String n = k == 0 ? "guardian_bird" : "guardian_deck"; if (k == 0) { take(v, 1, "", 0); ticks(200); } else { on(() -> ShipControl.leave(me)); ticks(60); aboard(v, 0, 3, 2, GameType.ADVENTURE); order("hud 1"); ticks(100); } quiet(60); shot(n + "_before", 0); on(() -> com.raftime.endlessocean.boss.Temple.settle(l, false));
+        for (int k = 0; k < 3; k++) {
+            String n = k == 0 ? "guardian_bird" : k == 1 ? "guardian_deck" : "guardian_night"; if (k == 2) on(() -> l.setDayTime(18000)); if (k != 1) { take(v, 1, "", 0); ticks(200); } else { on(() -> ShipControl.leave(me)); ticks(60); aboard(v, 1, 3, 5, GameType.ADVENTURE); order("hud 1"); ticks(100); } quiet(60); shot(n + "_before", 0); on(() -> com.raftime.endlessocean.boss.Temple.settle(l, false));
             for (int q = 0; q < 200 && get(() -> beast() == null); q++) ticks(2); check(n + ": it comes", get(() -> beast() != null), ""); on(() -> srv.tickRateManager().setTickRate(8));
             int m = 0; for (int q = 0; q < 200 && get(() -> beast() != null && beast().getY() < 58); q++) { if (q % 12 == 5 && m < 5) { see(k); shot(n + "_signs_" + m++, 0); } ticks(2); }
             on(() -> srv.tickRateManager().setTickRate(3)); for (int q = 0; q < 9; q++) { see(k); shot(n + "_leap_" + q, 0); say(n + " leap " + q + ": " + get(() -> beast() == null ? "gone" : f(beast().position())) + ", ship " + f(v.at)); ticks(6); }
@@ -553,7 +553,7 @@ public final class ClientDemo {
     }
     private static net.minecraft.world.entity.Entity beast() { UUID b = SeaData.get(srv).bossId; return b == null ? null : l.getEntity(b); }
     /** From the deck one looks at it. */
-    private static void see(int k) throws InterruptedException { if (k == 0) return; Vec3 d = get(() -> beast() == null ? null : beast().position().add(0, 2, 0).subtract(me.getEyePosition())); if (d == null) return; order("look " + f(Math.toDegrees(Math.atan2(-d.x, d.z))) + " " + f(-Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())))); ticks(1); }
+    private static void see(int k) throws InterruptedException { if (k != 1) return; Vec3 d = get(() -> beast() == null ? null : beast().position().add(0, 2, 0).subtract(me.getEyePosition())); if (d == null) return; order("look " + f(Math.toDegrees(Math.atan2(-d.x, d.z))) + " " + f(-Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())))); ticks(1); }
 
     private static Vec3 feet(Vessel v) { return get(() -> v.sub(l) == null ? null : Ships.toLocal(v.sub(l).logicalPose(), me.position()).subtract(Vec3.atLowerCornerOf(v.core))); }
     private static boolean here() { return get(() -> srv.getPlayerList().getPlayers().contains(me) && me.connection.isAcceptingMessages()); }
