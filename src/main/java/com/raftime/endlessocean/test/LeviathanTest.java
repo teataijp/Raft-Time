@@ -42,6 +42,7 @@ public final class LeviathanTest {
         for (ServerPlayer p : srv.getPlayerList().getPlayers()) if (p.connection != null) p.connection.resetPosition();
         HELM.forEach((v, p) -> { ServerSubLevel s = v.sub(l); if (s != null && v.core != null) { ShipSpots.put(p, s, new Vec3(v.core.getX() + 2.5, v.core.getY() + 5, v.core.getZ() + .5)); l.getChunkSource().move(p); } });
         if (swimmer != null) { swimmer.setDeltaMovement(Vec3.ZERO); swimmer.setAirSupply(300); if (spot != null && swimmer.distanceToSqr(mid.getX(), 63, mid.getZ()) < 500 * 500) swimmer.setPos(spot.x, 62, spot.z); l.getChunkSource().move(swimmer); }
+        for (Vessel x : HELM.keySet()) x.water = 0; // nobody mends or bails here, and the test needs her afloat for a quarter of an hour
         GOAL.forEach((v, g) -> { Vec3 d = g.subtract(v.at).multiply(1, 0, 1); double m = d.length(); d = d.scale(m < 3 ? 0 : 8 / m); ShipPhysics.push(v, (d.x - v.motion.vx) * .1, 0, (d.z - v.motion.vz) * .1, 0, 0, 0); });
         try { watch(); } catch (Throwable x) { x.printStackTrace(); }
         if (until != null) { if (!until.getAsBoolean() && --left > 0) return; until = null; } if (wait-- > 0) return;

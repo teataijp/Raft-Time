@@ -76,6 +76,7 @@ public final class Encounter {
     /** The guardian's entrance. One that was cut short by a restart begins again when it finds somebody. */
     private static void opening(ServerLevel l, SeaData d) {
         Mob b = boss(l, d); if (b == null && d.bossId == null) { b = spawnBoss(l, d, new Vec3(d.portalPos.x, Waters.SEA - 16, d.portalPos.z)); if (b != null) { b.setNoAi(true); b.setSilent(true); Opening.bar(b, false); } }
+        if (b == null && ++missing < 60) return; if (b != null) missing = 0; // its patch of sea may be out of the world for a moment
         Boolean done = b == null || b.isDeadOrDying() ? null : Opening.tick(l, d, b); if (done == null) { if (b != null) b.discard(); rest(l, d); return; } if (!done) return;
         b.noPhysics = false; b.setNoAi(false); b.setInvulnerable(false); b.setSilent(false); d.phase = Phase.COMBAT; d.phaseStart = d.activeTicks; d.setDirty(); nextMove = 200; retarget = 16; good = b.position();
     }

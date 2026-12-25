@@ -33,9 +33,13 @@ final class Opening {
     static boolean flying() { return launch != null; }
     /** Looks for a place near somebody and starts. False without room for it in the loaded sea around them. */
     static boolean begin(ServerLevel l, ServerPlayer p, double wide, double tall) {
+        if (!awake(l, p.position())) { ChunkPos c = p.chunkPosition(); l.getChunkSource().addRegionTicket(TICKET, c, 6, c); return false; } // a fast ship can be ahead of the world: that is made first, or the animal would vanish at its edge
         Vessel v = Fleet.under(p); Way w = way(l, p, v, wide, 5); if (w == null) { if (l.getGameTime() - told > 1200) { told = l.getGameTime(); LogUtils.getLogger().info("The guardian of the End temple finds no deep water near {} yet", p.blockPosition()); } return false; }
-        clear(); hero = p.getUUID(); ship = v == null ? null : v.id; way = w; side = l.random.nextBoolean() ? 1 : -1; ChunkPos c = new ChunkPos(net.minecraft.core.BlockPos.containing(w.a.lerp(w.b, .5))); l.getChunkSource().addRegionTicket(TICKET, c, 5, c); return true;
+        clear(); hero = p.getUUID(); ship = v == null ? null : v.id; way = w; side = l.random.nextBoolean() ? 1 : -1; ChunkPos c = new ChunkPos(net.minecraft.core.BlockPos.containing(w.a.lerp(w.b, .5))); l.getChunkSource().addRegionTicket(TICKET, c, 6, c); return true;
     }
+    /** Whether creatures live in the sea all around a point, as far out as it will swim. */
+    private static boolean awake(ServerLevel l, Vec3 c) { for (int i = 0; i < 9; i++) if (!lives(l, i == 8 ? c : c.add(Math.cos(i * Math.PI / 4) * 48, 0, Math.sin(i * Math.PI / 4) * 48))) return false; return true; }
+    private static boolean lives(ServerLevel l, Vec3 p) { return l.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(p)); }
 
     // ---------------------------------------------------------------- where
 
@@ -51,11 +55,11 @@ final class Opening {
             for (int k = -1; k < 2; k += 2) { Way q = way(l, c.add(r.scale(k * side * (beam + 11 + w))).add(f.scale(5)), f, run, w, deep); if (q != null) return q; }
             for (double d = len + 14 + w; d < len + 50; d += 8) for (int i = 0; i < 16; i++) { double a = i * Math.PI / 8; Vec3 u = new Vec3(Math.cos(a), 0, Math.sin(a)); Way q = way(l, c.add(u.scale(d)), new Vec3(-u.z, 0, u.x), run, w, deep); if (q != null) return q; }
         }
-        Vec3 q = Waters.find(l, c, len + 20, len + 80, 9); return q == null ? null : new Way(q, q.add(r.scale(4)));
+        Vec3 q = Waters.find(l, c, len + 20, len + 80, 9); return q == null || !lives(l, q) ? null : new Way(q, q.add(r.scale(4)));
     }
     private static Way way(ServerLevel l, Vec3 m, Vec3 u, Vec3 run, double w, int deep) {
         Vec3 a = new Vec3(m.x - u.x * SPAN / 2, Waters.SEA - 1, m.z - u.z * SPAN / 2), b = new Vec3(m.x + u.x * SPAN / 2, Waters.SEA - 1, m.z + u.z * SPAN / 2);
-        return Waters.least(l, a.x, a.z, 7) >= deep && Waters.least(l, b.x, b.z, 9) >= deep && Waters.least(l, b.x + run.x, b.z + run.z, 9) >= deep && Waters.open(l, a, b.add(run), 6) && Waters.clear(l, a, b, w + 5) ? new Way(a, b) : null;
+        return Waters.least(l, a.x, a.z, 7) >= deep && Waters.least(l, b.x, b.z, 9) >= deep && Waters.least(l, b.x + run.x, b.z + run.z, 9) >= deep && Waters.open(l, a, b.add(run), 6) && lives(l, a) && lives(l, b) && lives(l, b.add(run)) && Waters.clear(l, a, b, w + 5) ? new Way(a, b) : null;
     }
 
     // ---------------------------------------------------------------- what happens
@@ -72,7 +76,7 @@ final class Opening {
             double keel = s != null ? Math.min(Waters.SEA - 2, s.boundingBox().minY()) : Waters.SEA - 3, k = Math.min(1, t / (double) SIGNS); Vec3 far = c.subtract(way.a).multiply(1, 0, 1); far = far.lengthSqr() < 1 ? new Vec3(1, 0, 0) : far.normalize();
             Vec3 q = k < .7 ? c.add(far.scale(Mth.lerp(k / .7, 44, -14))) : c.add(far.scale(-14)).lerp(way.a, ease((k - .7) / .3)); double under = keel - 2.5 - high, y = Math.min(under, Waters.SEA - 5 - high) - (k > .7 ? 6 * (k - .7) / .3 : 0), bed = Waters.SEA - Waters.least(l, q.x, q.z, 3) + 1;
             if (bed > y && q.subtract(c).horizontalDistance() < 26) { q = c.add(new Vec3(-far.z, 0, far.x).scale(26 + Encounter.wide(b))).add(far.scale(Mth.lerp(Math.min(1, k / .7), 40, -14))); bed = Waters.SEA - Waters.least(l, q.x, q.z, 3) + 1; }
-            Encounter.place(b, new Vec3(q.x, Math.max(bed, y), q.z)); if (t % 2 == 0) Encounter.bubbles(l, new Vec3(q.x, 0, q.z), 16); if (k > .7 && t % 2 == 1) Encounter.bubbles(l, way.a, 26);
+            if (lives(l, q)) Encounter.place(b, new Vec3(q.x, Math.max(bed, y), q.z)); if (t % 2 == 0) Encounter.bubbles(l, new Vec3(q.x, 0, q.z), 16); if (k > .7 && t % 2 == 1) Encounter.bubbles(l, way.a, 26);
             if (s != null && t % 22 == 0) ShipPhysics.push(v, 0, .25, 0, (l.random.nextDouble() - .5) * .12, 0, (l.random.nextDouble() - .5) * .12); // she trembles
             if (t < SIGNS) return false;
             Way now = p != null ? way(l, p, v, Encounter.wide(b), FLIGHT / 20.) : way; if (now == null) { if (late >= 100 && way.a.distanceTo(c) < 90 && Waters.clear(l, way.a, way.b, 8)) now = way; else if ((late += 5) < 600) { if (late % 100 == 5) { StringBuilder o = new StringBuilder(); for (int i = 0; i < 8; i++) for (int r = 20; r < 90; r += 20) o.append(Waters.depth(l, c.x + Math.cos(i * .785) * r, c.z + Math.sin(i * .785) * r)).append(r > 70 ? " | " : " "); LogUtils.getLogger().info("The guardian waits for room beside {}, {} blocks a second, sea around: {}", c, v == null ? 0 : Math.hypot(v.motion.vx, v.motion.vz), o); } t = SIGNS - 5; return false; } else { LogUtils.getLogger().info("The guardian of the End temple found no room to leap near {}", c); return null; } }
@@ -80,7 +84,7 @@ final class Opening {
             way = now; launch = c; t = 0; d.portalPos = way.a; d.exitPos = way.b; d.setDirty(); Encounter.splash(l, way.a, 15); jets(l, new Vec3(way.a.x, Waters.SEA, way.a.z), 90, 5, 1.1); l.playSound(null, way.a.x, Waters.SEA, way.a.z, Reg.SOUND_WAVE_BREAK.get(), SoundSource.HOSTILE, 5, .7f); return false;
         }
         // it keeps pace with her, so a ship under way does not run into it, for as long as that leads over deep water
-        Vec3 run = c.subtract(launch).multiply(1, 0, 1); if (run.length() < 60 && Waters.least(l, way.b.x + run.x, way.b.z + run.z, 7) >= Waters.DEPTHS[2]) drift = run;
+        Vec3 run = c.subtract(launch).multiply(1, 0, 1); if (run.length() < 60 && Waters.least(l, way.b.x + run.x, way.b.z + run.z, 7) >= Waters.DEPTHS[2] && lives(l, way.b.add(run))) drift = run;
         double k = Math.min(1, t / (double) FLIGHT), y0 = Waters.SEA - 9 - tall; Vec3 q = way.a.lerp(way.b, k).add(drift); Encounter.place(b, new Vec3(q.x, y0 + 4 * (26 + 2 * tall) * k * (1 - k), q.z));
         // water pours off it and a pale light clings to it, so it reads against a black sky; at its highest a bolt far behind shows the whole of it
         if (b.getY() > Waters.SEA - high) { double wide = 2 + Encounter.wide(b); Vec3 m = b.position().add(0, high * .4, 0); Encounter.spray(l, ParticleTypes.FALLING_WATER, m, 40, wide, high * .4, wide, 0); Encounter.spray(l, ParticleTypes.CLOUD, m, 5, wide, high * .3, wide, .03); Encounter.spray(l, ParticleTypes.GLOW, m, 7, wide, high * .4, wide, .02); if (t % 2 == 0) Encounter.spray(l, ParticleTypes.END_ROD, m, 3, wide, high * .4, wide, .02); }
