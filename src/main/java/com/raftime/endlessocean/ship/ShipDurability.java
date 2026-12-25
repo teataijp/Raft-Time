@@ -49,7 +49,7 @@ public final class ShipDurability {
     public static boolean damage(ServerLevel level, BlockPos pos, float amount, Cause cause) {
         BlockState s = level.getBlockState(pos);
         if (s.isAir() || amount <= 0 || Float.isInfinite(maxHp(s))) return false;
-        Vessel v = Fleet.at(level, pos); if (v == null || v.sinking || !mayHarm(v, cause)) return false;
+        Vessel v = Fleet.at(level, pos); if (v == null || v.sinking || !mayHarm(v, cause) || (cause == Cause.WEATHER || cause == Cause.IMPACT) && Fittings.armoured(v)) return false;
         float total = v.worn(pos) + amount;
         Fleet.of(level).setDirty();
         if (total >= maxHp(s)) {
@@ -90,7 +90,8 @@ public final class ShipDurability {
         Cause cause = other != null && other.kind == Vessel.Kind.CREWED && !other.crew.isEmpty() ? Cause.PLAYER : other != null && other.kind == Vessel.Kind.GHOST ? Cause.CREATURE : Cause.IMPACT;
         if (cause == Cause.PLAYER) Diplomacy.wrong(level, v, other);
         double radius = Math.min(4.5, 2 + Math.sqrt(blow) / 25);
-        blast(level, ship, at, radius, (float) ((8 + 6 * Math.sqrt(blow)) * EOConfig.RAM_DAMAGE.get()), (int) Math.min(40, 5 + blow / 60), cause);
+        // netherite plates: the other side takes the blow, whoever it is
+        if (!Fittings.armoured(v)) blast(level, ship, at, radius, (float) ((8 + 6 * Math.sqrt(blow)) * EOConfig.RAM_DAMAGE.get()), (int) Math.min(40, 5 + blow / 60), cause);
         level.playSound(null, at.x, at.y, at.z, Reg.SOUND_CRASH.get(), SoundSource.BLOCKS, 2f, 0.9f);
     }
 

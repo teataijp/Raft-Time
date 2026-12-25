@@ -115,6 +115,6 @@ public final class Fleet extends SavedData {
         return switch (v.kind) { case GHOST -> Component.translatable("endlessocean.ship.ghost"); case DERELICT -> Component.translatable("endlessocean.ship.derelict"); default -> Component.translatable("endlessocean.ship.unnamed", v.ownerName); };
     }
 
-    @Override public CompoundTag save(CompoundTag t, HolderLookup.Provider p) { ListTag a = new ListTag(); for (Vessel v : ships.values()) a.add(v.save()); t.put("ships", a); return t; }
-    static Fleet load(CompoundTag t, HolderLookup.Provider p) { Fleet f = new Fleet(); for (Tag x : t.getList("ships", Tag.TAG_COMPOUND)) { Vessel v = Vessel.load((CompoundTag) x); f.ships.put(v.id, v); } return f; }
+    @Override public CompoundTag save(CompoundTag t, HolderLookup.Provider p) { ListTag a = new ListTag(); for (Vessel v : ships.values()) a.add(v.save(p)); t.put("ships", a); return t; }
+    static Fleet load(CompoundTag t, HolderLookup.Provider p) { Fleet f = new Fleet(); for (Tag x : t.getList("ships", Tag.TAG_COMPOUND)) { Vessel v = Vessel.load((CompoundTag) x, p); f.ships.put(v.id, v); } return f; }
 }

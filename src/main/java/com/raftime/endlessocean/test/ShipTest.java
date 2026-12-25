@@ -206,6 +206,14 @@ public final class ShipTest {
         during(400, () -> { if (small.damage.isEmpty() && blocks(small) >= 16) n1 = big.speed(); });
         step(1, "rammed", () -> { check("a ship under sail stoves in a raft", small.sinking || !small.damage.isEmpty() || blocks(small) < 16, small.damage.size() + " damaged, " + blocks(small) + " of 16 blocks left"); check("and hardly loses way herself", big.speed() > n1 * .6 && blocks(big) > n2 - 3, f(n1) + " to " + f(big.speed())); check("the raft was pushed along", small.at.subtract(p1).horizontalDistance() > 1, f(small.at.subtract(p1).horizontalDistance())); });
 
+        // ---- the same again with plates of netherite
+        step(1, "plated", () -> { remove(small); Vec3 at = big.at; small = hull(at.add(Math.sin(big.yaw) * 45, 0, Math.cos(big.yaw) * 45), 5, 3, 0, 15); p1 = small.at; ItemStack two = new ItemStack(Reg.NETHERITE_HULL.get()); two.grow(1); boolean no = Fittings.fit(l, small, new ItemStack(Items.NETHERITE_INGOT)), a = Fittings.fit(l, small, two), b = Fittings.fit(l, small, two);
+            var slot = Fittings.slot(l, small); check("one hull of netherite fits a ship, and nothing else", !no && a && !b && two.getCount() == 1 && Fittings.armoured(small) && slot.getItem(0).getCount() == 1 && !slot.canPlaceItem(0, new ItemStack(Items.DIAMOND)), "left in hand " + two.getCount()); small.struckTimes = 0; });
+        during(400, () -> {});
+        step(1, "unharmed", () -> { check("rammed, she is pushed but not scratched", small.struckTimes > 0 && small.damage.isEmpty() && blocks(small) == 16 && small.at.subtract(p1).horizontalDistance() > 1, small.struckTimes + " blows, " + small.damage.size() + " damaged, " + blocks(small) + " of 16 blocks, pushed " + f(small.at.subtract(p1).horizontalDistance()));
+            BlockPos p = on(small, 0, 0, 1); for (var c : new ShipDurability.Cause[]{ShipDurability.Cause.WEATHER, ShipDurability.Cause.IMPACT}) ShipDurability.damage(l, p, 20, c); float dry = small.worn(p); ShipDurability.damage(l, p, 5, ShipDurability.Cause.CREATURE); float bite = small.worn(p); ShipDurability.damage(l, p, 5, ShipDurability.Cause.PLAYER); check("waves and rocks do nothing, teeth and cannon still do", dry == 0 && bite == 5 && small.worn(p) == 10, dry + ", " + bite + ", " + small.worn(p));
+            var slot = Fittings.slot(l, small); ItemStack off = slot.removeItem(0, 1); check("taken off, it comes back and she is wood again", off.is(Reg.NETHERITE_HULL.get()) && !Fittings.armoured(small) && Fittings.strip(l, small).isEmpty(), off + ""); slot.setItem(0, off); check("and back through the slot", Fittings.armoured(small), ""); });
+
         // ---- storm
         step(1, "storm", () -> { ShipPhysics.waits = true; remove(small); sails(mid, true); mob = EntityType.COW.create(l); mob.goalSelector.removeAllGoals(g -> true); mob.moveTo(Crew.world(l, on(big, 0, 1, 1))); l.addFreshEntity(mob); EOConfig.STORM_DAMAGE.set(0.0); SeaData d = SeaData.get(srv); Weather.begin(d, l.random); d.stormHeight = 8; d.rogueAt = -1; d.stormStart = d.activeTicks - EOConfig.STORM_RAMP.get() * 20L; WaveState w = Ocean.of(l).state.copy(); w.storm = .8; w.waveHeight = 7; Ocean.of(l).state = w; });
         step(60, "settled", () -> { p1 = Ships.toLocal(sub(big).logicalPose(), mob.position()); n1 = n2 = n3 = 0; bad = 0; });
@@ -221,13 +229,13 @@ public final class ShipTest {
             check("a hole in the floor is found and lets water in", big.holes.size() == 1 && Crew.holes(big).contains(on(big, -2, 0, 4)) && big.water > 2, big.holes.size() + " holes, " + f(big.water) + " blocks of water"); HullProfile h = Ships.profile(sub(big)); check("water stands in the hold", h.flood > on(big, 0, 1, 0).getY() - .1, h.flood + "");
             n2 = big.water; ((ChestBlockEntity) l.getBlockEntity(on(big, 1, 1, 0))).setItem(8, new ItemStack(Items.OAK_PLANKS, 4)); check("crew patches it from the chest", Crew.patch(l, big, on(big, -2, 0, 4)), "");
         });
-        step(100, "patched", () -> { check("patched, she is pumped dry", big.holes.isEmpty() && big.water < n2, f(n2) + " to " + f(big.water)); n1 = Ships.toWorld(sub(big).logicalPose(), spot(big)).y; for (int[] h : new int[][]{{-2, -4}, {2, -4}, {-2, 4}, {2, 4}, {0, 5}, {0, -5}}) l.destroyBlock(on(big, h[0], 0, h[1]), false); });
+        step(100, "patched", () -> { Fittings.fit(l, big, new ItemStack(Reg.NETHERITE_HULL.get())); check("patched, she is pumped dry", big.holes.isEmpty() && big.water < n2, f(n2) + " to " + f(big.water)); n1 = Ships.toWorld(sub(big).logicalPose(), spot(big)).y; for (int[] h : new int[][]{{-2, -4}, {2, -4}, {-2, 4}, {2, 4}, {0, 5}, {0, -5}}) l.destroyBlock(on(big, h[0], 0, h[1]), false); });
         step(300, "settles", () -> { double y = Ships.toWorld(sub(big).logicalPose(), spot(big)).y; check("water aboard presses her down", y < n1 - .1 || big.sinking, f(n1) + " to " + f(y) + " with " + f(big.water) + " blocks"); });
         step(2200, "sinks", () -> check("left alone with six holes she founders", big.sinking || Fleet.of(l).get(big.id) == null, "water " + f(big.water) + " of " + f(big.hold())));
         step(2000, "wreck", () -> {
-            check("her record is closed", Fleet.of(l).get(big.id) == null && sub(big) == null, "at " + big.at); BlockPos w = Shipyard.LAST_WRECK; int planks = 0, em = 0, under = 0;
-            if (w != null) for (BlockPos p : BlockPos.betweenClosed(w.offset(-14, -9, -14), w.offset(14, 9, 14))) { if (l.getBlockState(p).is(Blocks.OAK_PLANKS)) { planks++; if (p.getY() < 55) under++; } if (l.getBlockEntity(p) instanceof ChestBlockEntity c) em += c.countItem(Items.EMERALD); }
-            check("she lies on the seabed as ordinary blocks", planks > 110 && under > 100, planks + " planks at " + w); check("with her cargo", em == 13, em + " emeralds"); HELM.remove(big);
+            check("her record is closed", Fleet.of(l).get(big.id) == null && sub(big) == null, "at " + big.at); BlockPos w = Shipyard.LAST_WRECK; int planks = 0, em = 0, under = 0, plates = 0;
+            if (w != null) for (BlockPos p : BlockPos.betweenClosed(w.offset(-14, -9, -14), w.offset(14, 9, 14))) { if (l.getBlockState(p).is(Blocks.OAK_PLANKS)) { planks++; if (p.getY() < 55) under++; } if (l.getBlockEntity(p) instanceof ChestBlockEntity c) { em += c.countItem(Items.EMERALD); plates += c.countItem(Reg.NETHERITE_HULL.get()); } }
+            check("she lies on the seabed as ordinary blocks", planks > 110 && under > 100, planks + " planks at " + w); check("with her cargo", em == 13, em + " emeralds"); check("and her netherite hull", plates == 1, plates + ""); HELM.remove(big);
         });
 
         // ---- a grand ship, a derelict, and what the restart will look at
@@ -250,7 +258,7 @@ public final class ShipTest {
 
         step(1, "save", () -> {
             check("the fleet knows its owners", Fleet.of(l).ownedBy(giant.owner).size() == 1, ""); ServerPlayer h = HELM.get(giant); BlockPos p = on(giant, 1, 0, 9); ShipDurability.damage(l, p, 30, ShipDurability.Cause.PLAYER); h.getInventory().clearContent(); h.getInventory().add(new ItemStack(Items.OAK_PLANKS, 2)); check("the hammer still repairs", RepairHammerItem.strike(l, h, p, new ItemStack(Reg.HAMMER.get())), "");
-            ShipDurability.damage(l, on(giant, 2, 0, 9), 20, ShipDurability.Cause.PLAYER); Fleet.rename(l, giant, "Second Wind"); l.destroyBlock(on(giant, 1, 0, 11), false); ShipControl.toggleAnchor(l, giant, on(giant, -5, 6, 0)); chest(giant, 1, 1, 0).setItem(3, new ItemStack(Items.DIAMOND, 21));
+            ShipDurability.damage(l, on(giant, 2, 0, 9), 20, ShipDurability.Cause.PLAYER); Fleet.rename(l, giant, "Second Wind"); Fittings.fit(l, giant, new ItemStack(Reg.NETHERITE_HULL.get())); l.destroyBlock(on(giant, 1, 0, 11), false); ShipControl.toggleAnchor(l, giant, on(giant, -5, 6, 0)); chest(giant, 1, 1, 0).setItem(3, new ItemStack(Items.DIAMOND, 21));
         });
         step(100, "last", () -> { check("one ship is ready for the restart", Fleet.of(l).get(giant.id) == giant && giant.holes.size() == 1 && giant.holding, giant.holes.size() + " holes, anchor " + giant.holding); for (Vessel v : List.copyOf(Fleet.of(l).all())) if (v != giant) remove(v); });
         step(60, "end", () -> {});
@@ -260,7 +268,7 @@ public final class ShipTest {
 
     private static void reload() {
         Vessel v = Fleet.of(l).all().iterator().next(); EOConfig.WIND_SHIFT.set(0.0);
-        check("the ship is on record after a restart", v.name.equals("Second Wind") && v.owner != null && v.core != null, v.name + " of " + v.ownerName + " at " + v.at); check("with her anchor, damage and hole", v.anchorDown && v.holding && !v.damage.isEmpty() && v.holes.size() == 1 && v.water > 0, v.damage.size() + " damaged, " + v.holes.size() + " holes, water " + f(v.water)); p1 = v.at;
+        check("the ship is on record after a restart", v.name.equals("Second Wind") && v.owner != null && v.core != null, v.name + " of " + v.ownerName + " at " + v.at); check("with her anchor, damage and hole", v.anchorDown && v.holding && !v.damage.isEmpty() && v.holes.size() == 1 && v.water > 0, v.damage.size() + " damaged, " + v.holes.size() + " holes, water " + f(v.water)); check("still fitted with netherite", Fittings.armoured(v), Fittings.fitted(v) + ""); p1 = v.at;
         step(5, "back", () -> { ServerPlayer p = mock(srv, v.ownerName); IDLE.add(p); if (p.position().distanceTo(v.at) > 60) p.teleportTo(l, v.at.x, v.at.y + 8, v.at.z, 0, 0); l.getChunkSource().move(p); });
         step(400, "loaded", () -> {
             check("she loads again", sub(v) != null, ""); if (sub(v) == null) return; check("close to where she lay", v.at.subtract(p1).horizontalDistance() < 20, f(v.at.subtract(p1).horizontalDistance())); check("afloat", !v.sinking && Math.abs(v.at.y - 63) < 8, v.at.y + "");

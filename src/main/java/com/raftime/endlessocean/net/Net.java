@@ -48,9 +48,9 @@ public final class Net {
     }
 
     /** What the renderers and sounds need to know about one ship. flood is the height of the water in its hold in its own blocks, or NaN. */
-    public record Ship(UUID id, BlockPos core, int facing, float rudder, float anchor, boolean down, boolean holding, double ironX, double ironZ, float speed, float flood, long[] holes) {
-        static void write(FriendlyByteBuf b, Ship s) { b.writeUUID(s.id); b.writeBlockPos(s.core); b.writeByte(s.facing); b.writeFloat(s.rudder); b.writeFloat(s.anchor); b.writeBoolean(s.down); b.writeBoolean(s.holding); b.writeDouble(s.ironX); b.writeDouble(s.ironZ); b.writeFloat(s.speed); b.writeFloat(s.flood); b.writeLongArray(s.holes); }
-        static Ship read(FriendlyByteBuf b) { return new Ship(b.readUUID(), b.readBlockPos(), b.readByte(), b.readFloat(), b.readFloat(), b.readBoolean(), b.readBoolean(), b.readDouble(), b.readDouble(), b.readFloat(), b.readFloat(), b.readLongArray()); }
+    public record Ship(UUID id, BlockPos core, int facing, float rudder, float anchor, boolean down, boolean holding, double ironX, double ironZ, float speed, float flood, long[] holes, boolean plated) {
+        static void write(FriendlyByteBuf b, Ship s) { b.writeUUID(s.id); b.writeBlockPos(s.core); b.writeByte(s.facing); b.writeFloat(s.rudder); b.writeFloat(s.anchor); b.writeBoolean(s.down); b.writeBoolean(s.holding); b.writeDouble(s.ironX); b.writeDouble(s.ironZ); b.writeFloat(s.speed); b.writeFloat(s.flood); b.writeLongArray(s.holes); b.writeBoolean(s.plated); }
+        static Ship read(FriendlyByteBuf b) { return new Ship(b.readUUID(), b.readBlockPos(), b.readByte(), b.readFloat(), b.readFloat(), b.readBoolean(), b.readBoolean(), b.readDouble(), b.readDouble(), b.readFloat(), b.readFloat(), b.readLongArray(), b.readBoolean()); }
     }
     /** Every ship in sight. Ships that are missing from it have gone. */
     public record InSight(java.util.List<Ship> ships) implements CustomPacketPayload {
@@ -101,7 +101,7 @@ public final class Net {
     }
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        PayloadRegistrar r = e.registrar("4");
+        PayloadRegistrar r = e.registrar("5");
         r.playToClient(Sea.TYPE, Sea.CODEC, (p, c) -> com.raftime.endlessocean.client.ClientState.receive(p));
         r.playToClient(Chart.TYPE, Chart.CODEC, (p, c) -> Ocean.client().chart(p.isles()));
         r.playToClient(InSight.TYPE, InSight.CODEC, (p, c) -> com.raftime.endlessocean.client.ClientState.receive(p));
@@ -139,7 +139,7 @@ public final class Net {
         java.util.List<Ship> all = new java.util.ArrayList<>(); java.util.List<Vessel> of = new java.util.ArrayList<>();
         for (Vessel v : f.all()) {
             var s = v.sub(l); if (s == null) continue; float flood = Ships.profile(s).flood;
-            all.add(new Ship(v.id, v.heart(s), v.facing.get3DDataValue(), (float) v.rudder, v.anchorProgress, v.anchorDown, v.holding, v.ironX, v.ironZ, (float) v.speed(), flood, v.holes.toLongArray())); of.add(v);
+            all.add(new Ship(v.id, v.heart(s), v.facing.get3DDataValue(), (float) v.rudder, v.anchorProgress, v.anchorDown, v.holding, v.ironX, v.ironZ, (float) v.speed(), flood, v.holes.toLongArray(), Fittings.armoured(v))); of.add(v);
         }
         for (ServerPlayer p : l.players()) {
             java.util.List<Ship> seen = new java.util.ArrayList<>(); for (int i = 0; i < all.size(); i++) if (of.get(i).at.distanceToSqr(p.position()) < SIGHT * SIGHT) seen.add(all.get(i));

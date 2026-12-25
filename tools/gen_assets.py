@@ -63,10 +63,14 @@ def chain(i,r):
             if on: v=112+int(r.integers(-10,24)); i[y,x]=(v,v+3,v+9,255)
 def fire(i,r): grain(i,r,8); i[4:12:3,:,:3]=(240,130,30)
 def band(i,r): metal(i,r); i[6:10,:,:3]=(170,34,28)
+def plate(i,r):
+    metal(i,r); grain(i,r,3); i[...,:3]+=r.normal(0,4,(4,4,1)).repeat(4,0).repeat(4,1); i[1:15,8,:3]-=16; i[8,1:15,:3]-=16
+    for (x,y) in ((2,2),(13,2),(2,13),(13,13),(6,6),(10,10)): i[y,x,:3]=(122,112,112); i[y+1,x,:3]-=18
 T={}
 T['wood']=tex('wood',(150,108,64),planks(4)); T['wood_dark']=tex('wood_dark',(92,62,38),planks(4)); T['wood_light']=tex('wood_light',(190,152,98),planks(8,24))
 T['iron']=tex('iron',(120,124,132),metal); T['iron_dark']=tex('iron_dark',(58,60,68),metal); T['brass']=tex('brass',(198,154,66),metal); T['rope']=tex('rope',(194,162,108),rope)
 T['cloth']=tex('cloth',(226,214,186),cloth); T['net']=tex('net',(0,0,0),net); T['hole']=tex('hole',(0,0,0),hole); T['diamond']=tex('diamond',(92,214,208),metal); T['fire']=tex('fire',(66,48,44),fire); T['band']=tex('band',(58,60,68),band)
+T['netherite']=tex('netherite',(66,60,64),plate)
 T['foundation']=tex('foundation',(156,112,66),lash); T['reinforced_foundation']=tex('reinforced_foundation',(128,92,56),reinf); T['core_side']=tex('core_side',(118,78,44),core); T['core_top']=tex('core_top',(134,90,50),core_top)
 def sail(i,r):
     n=i.shape[0]; grain(i,r,3)
@@ -134,6 +138,10 @@ M['item/paddle']=[b(7.2,-11,7.2,8.8,17,8.8,'wood'),b(5.4,-12.5,7,10.6,-10.5,9,'w
 M['item/paddle_in_use']=M['item/paddle']
 M['item/repair_hammer']=[b(7.2,-4,7.2,8.8,12,8.8,'wood'),b(4,11,6,12,15,10,'iron'),b(2.8,11.5,6.4,4,14.5,9.6,'iron_dark'),b(12,12,6.8,15,14,9.2,'iron_dark'),b(6.8,-3,6.8,9.2,1,9.2,'rope')]
 M['item/rope']=[b(3,6,7,13,8,9,'rope'),b(3,4,7,5,11,9,'rope'),b(11,4,7,13,11,9,'rope'),b(3,10,7,13,12,9,'rope'),b(5,7,6.4,7,14,9.6,'rope'),b(4,2,7.2,13,4,8.8,'rope')]
+# a piece of a ship's side: three frames, planks, plates that climb from the keel, a diamond wedge on each joint
+M['item/netherite_hull']=[b(1,1,6.5,15,3.6,11.5,'wood_dark'),b(2.2,3,6,4,14.6,8.4,'wood_dark'),b(7.1,3,6,8.9,14.6,8.4,'wood_dark'),b(12,3,6,13.8,14.6,8.4,'wood_dark'),b(1.2,13,5.6,14.8,15,8.8,'wood')]+[
+    b(1,3.4,8.2,8,7.4,10.6,'netherite'),b(8,3.4,8.2,15,7.4,10.6,'netherite'),b(1.6,7,7.9,14.4,10.4,10,'netherite'),b(1,10,7.6,8,13.4,9.4,'netherite'),b(8,10,7.6,15,13.4,9.4,'netherite'),b(1,1.8,10.4,15,3,12.2,'iron_dark'),
+    b(7.2,4.6,10.4,8.8,6.2,11.2,'diamond'),b(3.4,11,9.2,4.8,12.4,10,'diamond'),b(11.2,11,9.2,12.6,12.4,10,'diamond')]
 sc=[]
 for (x,y,z) in ((5,3,6),(9,3,6),(7,6.4,7),(5,3,9.5),(9,3,9.5)): sc.append(b(x,y,z,x+3.4,y+3.4,z+3.4,'iron_dark'))
 M['item/scatter_round']=sc+[b(4,2.4,5.4,13.2,3.4,13.4,'cloth')]
@@ -148,6 +156,7 @@ DISP_BALL=json.loads(json.dumps(DISP_TOOL)); DISP_BALL['gui']={'rotation':[25,35
 # these two are bigger than a ball and would spill over the edge of an inventory slot
 DISP_COIL=json.loads(json.dumps(DISP_BALL)); DISP_COIL['gui']={'rotation':[25,35,0],'translation':[0,.6,0],'scale':[1.2]*3}
 DISP_PILE=json.loads(json.dumps(DISP_BALL)); DISP_PILE['gui']={'rotation':[25,35,0],'translation':[-1.5,3.2,0],'scale':[1.2]*3}
+DISP_HULL=json.loads(json.dumps(DISP_BALL)); DISP_HULL['gui']={'rotation':[18,28,0],'translation':[0,0,0],'scale':[.94]*3}; DISP_HULL['firstperson_righthand']={'rotation':[0,20,0],'translation':[1,3,0],'scale':[.5]*3}; DISP_HULL['firstperson_lefthand']={'rotation':[0,-20,0],'translation':[1,3,0],'scale':[.5]*3}
 def mirror(d):
     for h in ('thirdperson','firstperson'):
         r=json.loads(json.dumps(d[h+'_righthand'])); r['rotation'][1]*=-1; r['rotation'][2]*=-1; d[h+'_lefthand']=r
@@ -227,7 +236,7 @@ def model(name,boxes,display=None,particle=None):
 for n,x in M.items():
     d=None
     if n.startswith('item/'):
-        k=n[5:]; d=DISP_PADDLE if k=='paddle' else DISP_PADDLING if k=='paddle_in_use' else DISP_ROD if 'harpoon' in k or 'bolt' in k else DISP_COIL if k=='rope' else DISP_PILE if k=='scatter_round' else DISP_BALL if 'round' in k or 'ball' in k else DISP_TOOL
+        k=n[5:]; d=DISP_PADDLE if k=='paddle' else DISP_PADDLING if k=='paddle_in_use' else DISP_ROD if 'harpoon' in k or 'bolt' in k else DISP_COIL if k=='rope' else DISP_PILE if k=='scatter_round' else DISP_HULL if k=='netherite_hull' else DISP_BALL if 'round' in k or 'ball' in k else DISP_TOOL
     model(n,x,d)
 f=f'{A}models/item/paddle.json'; p=json.load(open(f)); p['gui_light']='front'; p['overrides']=[{'predicate':{'endlessocean:paddling':1},'model':'endlessocean:item/paddle_in_use'}]; w(f,p)
 for h in ('wooden_hook','iron_hook','diamond_hook'): f=f'{A}models/item/{h}.json'; p=json.load(open(f)); p['overrides']=[{'predicate':{'endlessocean:cast':1},'model':'endlessocean:item/hook_cast'}]; w(f,p)
@@ -279,7 +288,7 @@ tex('tidal_heart',(0,0,0),heart,16,'item'); w(A+'models/item/tidal_heart.json',{
 # ---------------------------------------------------------------- language
 L={'itemGroup.endlessocean':'Endless Ocean','key.categories.endlessocean':'Endless Ocean','key.endlessocean.return':'Return to Ship',
 'block.endlessocean.raft_core':'Raft Core','block.endlessocean.foundation':'Foundation','block.endlessocean.reinforced_foundation':'Reinforced Foundation','block.endlessocean.sail':'Small Sail','block.endlessocean.medium_sail':'Medium Sail','block.endlessocean.large_sail':'Large Sail','block.endlessocean.grand_sail':'Grand Sail','block.endlessocean.ship_wheel':'Ship Wheel','block.endlessocean.rudder':'Rudder','block.endlessocean.anchor':'Anchor','block.endlessocean.collection_net':'Collection Net','block.endlessocean.rope_coil':'Coil of Rope','block.endlessocean.cannon':'Cannon','block.endlessocean.harpoon_launcher':'Harpoon Launcher','block.endlessocean.ballista':'Ballista',
-'item.endlessocean.wooden_hook':'Wooden Hook','item.endlessocean.iron_hook':'Iron Hook','item.endlessocean.diamond_hook':'Diamond Hook','item.endlessocean.paddle':'Paddle','item.endlessocean.repair_hammer':'Repair Hammer','item.endlessocean.rope':'Rope','item.endlessocean.tidal_heart':'Tidal Heart','item.endlessocean.tidal_heart.desc':'+%s hearts, forever','endlessocean.storm.coming':'A storm is coming: furl the sails and turn into the waves','endlessocean.storm.passed':'The storm has passed','endlessocean.place.no_edge':'This has to go at the edge of the ship','endlessocean.heart.gained':'The sea has made you stronger: +%s hearts','endlessocean.heart.full':'Your heart can hold no more of the sea','item.endlessocean.cannonball':'Cannonball','item.endlessocean.explosive_round':'Explosive Round','item.endlessocean.incendiary_round':'Incendiary Round','item.endlessocean.scatter_round':'Scatter Round','item.endlessocean.harpoon':'Harpoon','item.endlessocean.reinforced_harpoon':'Reinforced Harpoon','item.endlessocean.bolt':'Ballista Bolt','item.endlessocean.piercing_bolt':'Piercing Bolt','item.endlessocean.explosive_bolt':'Explosive Bolt',
+'item.endlessocean.wooden_hook':'Wooden Hook','item.endlessocean.iron_hook':'Iron Hook','item.endlessocean.diamond_hook':'Diamond Hook','item.endlessocean.paddle':'Paddle','item.endlessocean.repair_hammer':'Repair Hammer','item.endlessocean.rope':'Rope','item.endlessocean.netherite_hull':'Netherite Reinforced Hull','item.endlessocean.netherite_hull.desc':'Fits a whole ship. Running aground, ramming, waves and storms no longer damage her','item.endlessocean.tidal_heart':'Tidal Heart','item.endlessocean.tidal_heart.desc':'+%s hearts, forever','endlessocean.storm.coming':'A storm is coming: furl the sails and turn into the waves','endlessocean.storm.passed':'The storm has passed','endlessocean.place.no_edge':'This has to go at the edge of the ship','endlessocean.heart.gained':'The sea has made you stronger: +%s hearts','endlessocean.heart.full':'Your heart can hold no more of the sea','item.endlessocean.cannonball':'Cannonball','item.endlessocean.explosive_round':'Explosive Round','item.endlessocean.incendiary_round':'Incendiary Round','item.endlessocean.scatter_round':'Scatter Round','item.endlessocean.harpoon':'Harpoon','item.endlessocean.reinforced_harpoon':'Reinforced Harpoon','item.endlessocean.bolt':'Ballista Bolt','item.endlessocean.piercing_bolt':'Piercing Bolt','item.endlessocean.explosive_bolt':'Explosive Bolt',
 'entity.endlessocean.floating_container':'Floating Cargo','entity.endlessocean.barrel':'Floating Barrel','entity.endlessocean.chest':'Floating Chest','entity.endlessocean.crate':'Supply Crate','entity.endlessocean.debris':'Debris','entity.endlessocean.hook':'Hook','entity.endlessocean.ship_projectile':'Shot','entity.endlessocean.rift':'Rift',
 'death.attack.endlessocean.ship_weapon':'%1$s was blown out of the water by %2$s','death.attack.endlessocean.ship_weapon.item':'%1$s was blown out of the water by %2$s using %3$s','death.attack.endlessocean.ship_weapon.player':'%1$s was blown out of the water while fighting %2$s',
 'endlessocean.wheel.no_ship':'This wheel only answers aboard your own ship','endlessocean.station.busy':'Someone is already using this','endlessocean.weapon.no_ammo':'No ammunition','endlessocean.hammer.core':'The Raft Core cannot be damaged','endlessocean.hammer.no_material':'You need matching material to repair this',
@@ -347,6 +356,7 @@ shaped('anchor',['PCP','ICI','III'],{'P':P,'C':'chain','I':IR}); shaped('rope_co
 shaped('cannon',['III','IGI','PIP'],{'I':IR,'G':'gunpowder','P':P}); shaped('harpoon_launcher',['IBI','RIR','PIP'],{'I':IR,'B':'crossbow','R':RP,'P':P}); shaped('ballista',['BIB','SPS','PPP'],{'B':'crossbow','I':IR,'S':ST,'P':P})
 shapeless('cannonball',[(IR,3)],4); shapeless('explosive_round',[(E+'cannonball',4),('tnt',1)],4); shapeless('incendiary_round',[(E+'cannonball',4),('coal',2),('gunpowder',1)],4); shapeless('scatter_round',[('iron_nugget',6),('gunpowder',1),('paper',1)],4)
 shapeless('bolt',[(K,3),(IR,1),('feather',1)],6); shapeless('piercing_bolt',[(E+'bolt',6),('diamond',1)],6); shapeless('explosive_bolt',[(E+'bolt',4),('gunpowder',2)],4)
+shaped('netherite_hull',['LDL','DND','LDL'],{'L':'#minecraft:logs','D':'diamond_block','N':'netherite_block'})
 shapeless('harpoon',[(IR,2),(K,3),(RP,1)],3); shapeless('reinforced_harpoon',[(E+'harpoon',3),(IR,1),('chain',1)],3)
 
 # ---------------------------------------------------------------- loot

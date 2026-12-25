@@ -164,7 +164,7 @@ public final class ShipPhysics {
     private static void struck(ServerLevel level, Vessel v, ServerSubLevel s, Vec3 dir, double lost) {
         double blow = lost * (v.mass() + v.water);
         if (lost <= EOConfig.IMPACT_SPEED.get() && (lost < 0.7 || blow < 250) || level.getGameTime() - v.struckAt < 20 || v.sinking) return;
-        v.struckAt = level.getGameTime(); ShipDurability.collision(level, v, s, dir, lost, blow);
+        v.struckAt = level.getGameTime(); v.struckTimes++; ShipDurability.collision(level, v, s, dir, lost, blow);
     }
 
     /** Compass heading as atan2(x, z). Increasing values turn the bow to port (left). */

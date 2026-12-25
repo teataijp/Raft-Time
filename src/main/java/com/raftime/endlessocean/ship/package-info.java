@@ -25,6 +25,12 @@
  * close sails through their block entities ({@code vessel.sails}), and {@code ShipControl.toggleAnchor}. A ship needs a wet
  * rudder and way on to turn. {@code vessel.speed()} is the way through the water.
  *
+ * <h2>Fittings</h2>
+ * {@link com.raftime.endlessocean.ship.Fittings}: the one slot of the ship as a whole (Netherite Reinforced Hull).
+ * A menu puts {@code Fittings.slot(level, vessel)} behind a slot whose mayPlace asks {@code canPlaceItem}; without a menu:
+ * {@code fit}, {@code strip}, {@code fitted}, {@code armoured}. Ask {@code mayFit(vessel, player)} first. Clients see
+ * {@code Net.Ship.plated}.
+ *
  * <h2>Friend and foe</h2>
  * {@link com.raftime.endlessocean.ship.Diplomacy}: {@code owns} (the owner and their FTB team, or vanilla team without that mod), {@code friendly},
  * {@code hostile} (ghosts against all; players' ships that fired on or rammed each other within ten minutes),

@@ -33,6 +33,8 @@ public final class Vessel {
     public final Long2FloatOpenHashMap damage = new Long2FloatOpenHashMap();
     /** Hull blocks that are missing and let the sea in. */
     public final LongOpenHashSet holes = new LongOpenHashSet();
+    /** What the whole ship is fitted with; see Fittings. */
+    net.minecraft.world.item.ItemStack fitting = net.minecraft.world.item.ItemStack.EMPTY;
     public double water, lost; public boolean sinking; public int sinkTicks;
     // ---- people
     public final Map<UUID, Vec3> lastLocal = new HashMap<>();
@@ -43,7 +45,7 @@ public final class Vessel {
     public final Motion motion = new Motion(); Motion.Hull hull; HullProfile hullOf; final org.joml.Vector3d hullAt = new org.joml.Vector3d(); double hullMass;
     /** Share of the top speed the loaded world allows right now, whether the ground under the hull was alive at the last look, and creatures aboard. */
     public double edge = 1; boolean wasReady = true; int riders, waiting;
-    boolean stirred; long steppedAt = -1, struckAt = -100; 
+    boolean stirred; long steppedAt = -1, struckAt = -100; public int struckTimes;
     /** Sable's own flat-water push of this tick, straight and turning, and how the body moved right after the last step. */
     double bx, by, bz, bwx, bwy, bwz; final org.joml.Vector3d after = new org.joml.Vector3d(), afterSpin = new org.joml.Vector3d();
     /** Pushes from outside since the last step. */
@@ -79,7 +81,7 @@ public final class Vessel {
 
     void readFacing(BlockState s) { if (s.getBlock() instanceof RaftCoreBlock) facing = s.getValue(RaftCoreBlock.FACING); }
 
-    CompoundTag save() {
+    CompoundTag save(HolderLookup.Provider r) {
         CompoundTag t = new CompoundTag(); t.putUUID("id", id); t.putString("kind", kind.name()); if (core != null) t.putLong("core", core.asLong()); t.putInt("facing", facing.get3DDataValue());
         t.putString("name", name); if (owner != null) { t.putUUID("owner", owner); t.putString("ownerName", ownerName); }
         vec(t, "at", at); t.putDouble("yaw", yaw); t.putDouble("rudder", rudder); t.putBoolean("anchor", anchorDown); t.putBoolean("holding", holding); t.putFloat("progress", anchorProgress);
@@ -87,12 +89,13 @@ public final class Vessel {
         vec(t, "way", new Vec3(motion.vx, motion.vy, motion.vz)); t.putDouble("spin", motion.wy);
         long[] k = damage.keySet().toLongArray(); int[] v = new int[k.length]; for (int i = 0; i < k.length; i++) v[i] = Float.floatToIntBits(damage.get(k[i]));
         t.putLongArray("damagePos", k); t.putIntArray("damageVal", v); t.putLongArray("holes", holes.toLongArray()); t.putDouble("water", water); t.putDouble("lost", lost); t.putBoolean("sinking", sinking); t.putInt("sinkTicks", sinkTicks);
+        if (!fitting.isEmpty()) t.put("fitting", fitting.save(r));
         ListTag people = new ListTag(); lastLocal.forEach((u, p) -> { CompoundTag c = new CompoundTag(); c.putUUID("id", u); vec(c, "p", p); people.add(c); }); t.put("aboard", people);
         ListTag foes = new ListTag(); grudges.forEach((u, until) -> { CompoundTag c = new CompoundTag(); c.putUUID("id", u); c.putLong("until", until); foes.add(c); }); t.put("grudges", foes);
         return t;
     }
 
-    static Vessel load(CompoundTag t) {
+    static Vessel load(CompoundTag t, HolderLookup.Provider r) {
         Kind k; try { k = Kind.valueOf(t.getString("kind")); } catch (IllegalArgumentException e) { k = Kind.DERELICT; }
         Vessel s = new Vessel(t.getUUID("id"), k, t.contains("core") ? BlockPos.of(t.getLong("core")) : null); s.facing = Direction.from3DDataValue(t.getInt("facing"));
         s.name = t.getString("name"); if (t.hasUUID("owner")) { s.owner = t.getUUID("owner"); s.ownerName = t.getString("ownerName"); }
@@ -101,6 +104,7 @@ public final class Vessel {
         Vec3 way = vec(t, "way"); s.motion.vx = way.x; s.motion.vy = way.y; s.motion.vz = way.z; s.motion.wy = t.getDouble("spin");
         long[] p = t.getLongArray("damagePos"); int[] v = t.getIntArray("damageVal"); for (int i = 0; i < Math.min(p.length, v.length); i++) s.damage.put(p[i], Float.intBitsToFloat(v[i]));
         for (long h : t.getLongArray("holes")) s.holes.add(h); s.water = t.getDouble("water"); s.lost = t.getDouble("lost"); s.sinking = t.getBoolean("sinking"); s.sinkTicks = t.getInt("sinkTicks");
+        if (t.contains("fitting")) s.fitting = net.minecraft.world.item.ItemStack.parseOptional(r, t.getCompound("fitting"));
         for (Tag x : t.getList("aboard", Tag.TAG_COMPOUND)) { CompoundTag c = (CompoundTag) x; s.lastLocal.put(c.getUUID("id"), vec(c, "p")); }
         for (Tag x : t.getList("grudges", Tag.TAG_COMPOUND)) { CompoundTag c = (CompoundTag) x; s.grudges.put(c.getUUID("id"), c.getLong("until")); }
         return s;
