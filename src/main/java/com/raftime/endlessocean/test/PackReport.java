@@ -126,10 +126,10 @@ public final class PackReport {
         say("placements " + kinds);
         long end = now() + 420000; int sites = 0, filled = 0, broken = 0; Set<String> roots = new TreeSet<>();
         if (a != null) {
-            List<Isle> isles = new ArrayList<>(a.near(0, 0, 22000)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))); Map<String, int[]> perBiome = new TreeMap<>();
+            List<Isle> isles = new ArrayList<>(a.near(0, 0, 22000)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))); Map<String, int[]> perBiome = new TreeMap<>(); StringBuilder curve = new StringBuilder();
             for (Isle i : isles) { if (now() > end || i == a.start()) { if (i == a.start()) continue; break; }
                 for (Isle.Site s : i.sites(a)) {
-                    int g = (int) a.ground(s.x(), s.z()); Holder<Biome> b = bs.getNoiseBiome(s.x() >> 2, g >> 2, s.z() >> 2, sm); ChunkPos p = new ChunkPos(s.x() >> 4, s.z() >> 4); sites++;
+                    int g = (int) a.ground(s.x(), s.z()); Holder<Biome> b = bs.getNoiseBiome(s.x() >> 2, g >> 2, s.z() >> 2, sm); ChunkPos p = new ChunkPos(s.x() >> 4, s.z() >> 4); if (sites % 50 == 0) curve.append(sites).append(":").append(rows.values().stream().filter(r -> r.onSite > 0).count()).append(" "); sites++;
                     for (Row r : rows.values()) if (Isles.suits(r.h, b)) r.fit++;
                     for (var e : Isles.candidates(a, sets, b, s, RandomSource.create(s.x() * 31L + s.z()))) { Row r = rows.get(e.structure().value()); if (r != null) r.offered++; }
                     boolean any = false; try { for (StructureStart q : lay(l, p)) { Structure t = q.getStructure(); Row r = rows.get(t); if (r != null) { r.onSite++; any |= r.land; r.wide += Math.max(q.getBoundingBox().getXSpan(), q.getBoundingBox().getZSpan()); r.room += s.room(); SEEN.putIfAbsent(t, new BlockPos(s.x(), g, s.z())); } } } catch (Throwable t) { broken++; if (roots.add(t.toString())) t.printStackTrace(); }
@@ -137,6 +137,7 @@ public final class PackReport {
                 }
             }
             say("laid out " + sites + " island sites, " + filled + " have a building, " + broken + " failed " + roots);
+            say("kinds of buildings after so many sites: " + curve + sites + ":" + rows.values().stream().filter(r -> r.onSite > 0).count());
             try (PrintWriter f = file("ocean-sites.tsv")) { f.println("biome\tsites\tbuilt"); perBiome.forEach((k, v) -> f.println(k + "\t" + v[0] + "\t" + v[1])); }
             Isles.REFUSED.entrySet().stream().filter(e -> reg.getKey(e.getKey()).getNamespace().equals("cataclysm") || e.getValue()[2] > 90).sorted(Comparator.comparing(e -> reg.getKey(e.getKey()).toString())).forEach(e -> say("  footprint of " + reg.getKey(e.getKey()) + ": laid " + e.getValue()[0] + " times, driest " + e.getValue()[1] + " of 49, last " + e.getValue()[2] + " wide"));
             check("most island sites carry a building", filled * 10 > sites * 7, filled + " of " + sites); check("no structure fails while it is laid out", broken == 0, roots.toString());

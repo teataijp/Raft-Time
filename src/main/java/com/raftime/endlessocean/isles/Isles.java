@@ -100,7 +100,10 @@ public final class Isles {
     }
 
     /** Structures made for few biomes come first, or the many that stand anywhere would take every place. Villages and the dungeons of Cataclysm, whose bosses the pack's progress asks for, are favoured once more. */
-    private static double rare(Holder<Structure> h) { return Math.pow(60.0 / Math.max(1, h.value().biomes().size()), .6) * (h.is(StructureTags.VILLAGE) || h.unwrapKey().map(k -> k.location().getNamespace().equals("cataclysm")).orElse(false) ? 2.5 : 1); }
+    private static double rare(Holder<Structure> h) { return Math.pow(60.0 / Math.max(1, h.value().biomes().size()), .6) * (great(h) ? 2.5 : 1); }
+    static boolean dungeon(Holder<Structure> h) { return h.unwrapKey().map(k -> k.location().getNamespace().equals("cataclysm")).orElse(false); }
+    /** Buildings wider than the level ground of most islands. */
+    static boolean great(Holder<Structure> h) { return h.is(StructureTags.VILLAGE) || dungeon(h); }
 
     /**
      * Moog's structures ask for ground that is level to three blocks over five chunks, which no island has. A site is already known to be level where the
@@ -115,7 +118,7 @@ public final class Isles {
      * island sites their kin will do: badlands and savannas for the desert, any country with snow for the snow.
      */
     public static boolean suits(Holder<Structure> h, Holder<Biome> b) {
-        HolderSet<Biome> own = h.value().biomes(); if (own.contains(b)) return true; if (own.size() > 3 || !h.unwrapKey().map(k -> k.location().getNamespace().equals("cataclysm")).orElse(false)) return false;
+        HolderSet<Biome> own = h.value().biomes(); if (own.contains(b)) return true; if (own.size() > 3 || !dungeon(h)) return false;
         for (Holder<Biome> o : own) if (o.is(net.minecraft.world.level.biome.Biomes.DESERT)) return b.is(BiomeTags.IS_BADLANDS) || b.is(BiomeTags.IS_SAVANNA) || b.unwrapKey().map(k -> k.location().getPath().contains("desert") || k.location().getPath().contains("outback")).orElse(false);
             else if (o.is(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS)) return b.value().getBaseTemperature() < .15f && !b.is(BiomeTags.IS_OCEAN) && !b.is(BiomeTags.IS_RIVER);
         return false;
@@ -153,24 +156,6 @@ public final class Isles {
     /** Whether a structure is offered to the flat places of islands. */
     public static boolean land(Atlas a, Structure s) { Kind k = kind(a, s); return k == Kind.LAND || k == Kind.SHORE || k == Kind.DIG; }
 
-<<<<<<< HEAD
-    /** The nearest wanted building on an island site, or null. Only lays structures out, never terrain; islands nobody has drawn yet are left out, but the nearest of them are drawn in the background, so the next search knows them. */
-    public static Pair<BlockPos, Holder<Structure>> locate(ServerLevel l, HolderSet<Structure> wanted, BlockPos from, boolean unknownOnly) {
-        Atlas a = of(l); List<Holder<Structure>> want = a == null ? List.of() : wanted.stream().filter(h -> land(a, h.value())).toList(); if (want.isEmpty()) return null;
-        double best = 5000; long end = System.nanoTime() + 3_000_000_000L; Pair<BlockPos, Holder<Structure>> found = null;
-        List<Isle> isles = new ArrayList<>(a.near(from.getX(), from.getZ(), 5700)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius));
-        var biomes = l.getChunkSource().getGenerator().getBiomeSource(); var sampler = l.getChunkSource().randomState().sampler();
-        int asked = 0; for (Isle i : isles) {
-            if (Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius > best || System.nanoTime() > end) break; if (i == a.start()) continue; if (i.drawn() && i.peek() == null) { if (asked++ < 6) i.prepare(); continue; }
-            for (Isle.Site s : i.sites(a)) {
-                double d = Math.hypot(s.x() - from.getX(), s.z() - from.getZ()); if (d >= best) continue;
-                Holder<Biome> b = biomes.getNoiseBiome(s.x() >> 2, (int) a.ground(s.x(), s.z()) >> 2, s.z() >> 2, sampler); if (want.stream().noneMatch(h -> suits(h, b))) continue;
-                for (Holder<Structure> h : want) { StructureStart q = start(l, s.x(), s.z(), h.value()); if (q == null || unknownOnly && !q.canBeReferenced()) continue; best = d; found = Pair.of(new BlockPos(s.x(), 0, s.z()), h); break; }
-            }
-        }
-        return found;
-    }
-=======
     /** Whether the game also sets a structure by its own spacing, outside our sites: everything that is not meant for dry ground. */
     static boolean spread(Atlas a, Structure s) { Kind k = kind(a, s); return k != Kind.LAND && k != Kind.SHORE; }
 
@@ -179,7 +164,6 @@ public final class Isles {
     public static boolean anywhere() { return ANYWHERE.get() != null; }
     public static void anywhere(boolean on) { if (on) ANYWHERE.set(true); else ANYWHERE.remove(); }
 
->>>>>>> origin/atm10
     /** Searches of the game itself look at thousands of places on the server thread. Until when the current one may go on; 0 = none runs. Only that thread uses it. */
     private static long until; public static void searching(boolean on) { until = on ? System.nanoTime() + 40_000_000L : 0; }
     /** Whether laying out a structure can be skipped: a land building asked for from the server thread where the chart shows no island or one that is not drawn yet, or a search that has run too long. */
