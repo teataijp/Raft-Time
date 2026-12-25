@@ -200,7 +200,7 @@ public final class ShipControl {
             if (p.getY() - y < 1.7 && p.getY() - y > -1.2) blade = new Vec3(c.x, y, c.z);
         }
         if (blade == null) return false;
-        level.sendParticles(ParticleTypes.SPLASH, blade.x, blade.y + 0.1, blade.z, 14, 0.25, 0.05, 0.25, 0.1);
+        level.sendParticles(Ocean.spray(level), blade.x, blade.y + 0.1, blade.z, 14, 0.25, 0.05, 0.25, 0.1);
         level.sendParticles(ParticleTypes.BUBBLE, blade.x, blade.y - 0.2, blade.z, 6, 0.2, 0.1, 0.2, 0.02);
         level.playSound(null, blade.x, blade.y, blade.z, Reg.SOUND_PADDLE.get(), SoundSource.PLAYERS, 0.8f, 0.9f + level.random.nextFloat() * 0.2f);
         Vec3 ll = Ships.dirToLocal(ship.logicalPose(), look); Direction f = v.facing, r = f.getClockWise();

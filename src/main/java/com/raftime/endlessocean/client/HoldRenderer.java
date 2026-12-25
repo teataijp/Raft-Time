@@ -33,10 +33,12 @@ public final class HoldRenderer {
                 int i = x * h.sizeZ + z; if (h.bottom[i] == Float.MAX_VALUE || h.rim[i] <= h.floor[i]) continue;
                 double lx = h.minX + x, lz = h.minZ + z, mid = h.flood - kx * (lx + 0.5 - mx) - kz * (lz + 0.5 - mz); if (mid <= h.floor[i] + 0.02) continue;
                 int light = lava ? LightTexture.FULL_BRIGHT : LevelRenderer.getLightColor(mc.level, BlockPos.containing(lx, Math.min(h.rim[i], mid) + 0.2, lz));
-                for (int k = 0; k < 4; k++) {
+                // seen from above and, by whoever stands in it, from below
+                for (int j = 0; j < 8; j++) {
+                    int k = j < 4 ? j : 7 - j;
                     double cx = lx + (k == 2 || k == 3 ? 1 : 0), cz = lz + (k == 1 || k == 2 ? 1 : 0), y = Math.max(h.floor[i] + 0.01, Math.min(h.rim[i], h.flood - kx * (cx - mx) - kz * (cz - mz)));
                     Vec3 w = Ships.toWorld(pose, new Vec3(cx, y, cz)).subtract(cam);
-                    v.addVertex((float) w.x, (float) w.y, (float) w.z).setColor(color).setUv(k == 2 || k == 3 ? t.getU1() : t.getU0(), k == 1 || k == 2 ? t.getV1() : t.getV0()).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 1, 0);
+                    v.addVertex((float) w.x, (float) w.y, (float) w.z).setColor(color).setUv(k == 2 || k == 3 ? t.getU1() : t.getU0(), k == 1 || k == 2 ? t.getV1() : t.getV0()).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, j < 4 ? 1 : -1, 0);
                 }
             }
         }

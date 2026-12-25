@@ -7,7 +7,7 @@ import dev.ryanhcode.sable.api.physics.mass.MassData;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.neoforge.event.*;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
-import net.minecraft.core.Direction;
+import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 import org.joml.*;
@@ -34,11 +34,15 @@ public final class ShipPhysics {
     }
 
     /** A push from outside in blocks per second: recoil, a gust, a blow. */
-    public static void shove(Vessel v, double x, double z, double spin) { v.motion.vx += x; v.motion.vz += z; v.motion.wy += spin; }
+    public static void shove(Vessel v, double x, double z, double spin) { push(v, x, 0, z, 0, spin, 0); }
     /** The same as an impulse at a point of the world, felt by weight: a raft jumps, a galleon shrugs. */
     public static void impulse(Vessel v, Vec3 at, Vec3 j) {
         Motion.Hull h = v.hull; if (h == null) return; Vec3 r = at.subtract(v.at); double m = h.mass + v.water;
-        v.motion.vx += j.x / m; v.motion.vz += j.z / m; v.motion.wx += Motion.clamp((r.y * j.z - r.z * j.y) / (h.ix * 2 + 4), 0.25); v.motion.wz += Motion.clamp((r.x * j.y - r.y * j.x) / (h.iz * 2 + 4), 0.25); v.motion.wy += Motion.clamp((r.z * j.x - r.x * j.z) / (h.iy * 2 + 4), 0.3);
+        push(v, j.x / m, 0, j.z / m, Motion.clamp((r.y * j.z - r.z * j.y) / (h.ix * 2 + 4), 0.25), Motion.clamp((r.z * j.x - r.x * j.z) / (h.iy * 2 + 4), 0.3), Motion.clamp((r.x * j.y - r.y * j.x) / (h.iz * 2 + 4), 0.25));
+    }
+    /** Every change from outside goes through here and is noted, or the next step would take it for a collision, undo it and damage the hull. */
+    public static void push(Vessel v, double x, double y, double z, double wx, double wy, double wz) {
+        Motion m = v.motion; m.vx += x; m.vy += y; m.vz += z; m.wx += wx; m.wy += wy; m.wz += wz; v.pushed.add(x, y, z); v.spun.add(wx, wy, wz);
     }
 
     /** Standing currents and winds that push every ship: an acceleration in blocks per second squared by position, zero nearly everywhere. */
@@ -48,9 +52,32 @@ public final class ShipPhysics {
 
     /** Changes the speed of any structure by this much, ship or not. */
     public static void push(ServerSubLevel s, Vec3 dv) {
-        Vessel v = Fleet.of(s); if (v != null) { v.motion.vx += dv.x; v.motion.vy += dv.y; v.motion.vz += dv.z; return; }
+        Vessel v = Fleet.of(s); if (v != null) { push(v, dv.x, dv.y, dv.z, 0, 0, 0); return; }
         RigidBodyHandle h = RigidBodyHandle.of(s); if (h != null && h.isValid()) h.addLinearAndAngularVelocity(new Vector3d(dv.x, dv.y, dv.z), new Vector3d());
     }
+
+    /**
+     * People and animals on deck are only alive where the world around them is loaded and ticking. Where the game cannot make the sea
+     * fast enough, a ship would sail out from under them. So the way ahead is asked for early, and a ship with somebody aboard waits at its edge.
+     */
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> WAY = net.minecraft.server.level.TicketType.create("endlessocean_way", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 60);
+    /** Switched off only by the test that shows what happens without it. */
+    public static boolean waits = true;
+
+    /** Once a tick for ships under way. Keeps v.edge at how much of her speed the loaded world allows, 0 to 1. */
+    static void lookout(ServerLevel l, Vessel v, ServerSubLevel s) {
+        double speed = Math.hypot(v.motion.vx, v.motion.vz); v.edge = 1;
+        if (!waits || v.emptyTicks > 0 && v.riders == 0 || speed < 0.3 && v.power <= 0 && v.wasReady) return;
+        // at rest under sail she is about to move the way her bow points
+        double ux = speed < 0.3 ? Math.sin(v.yaw) : v.motion.vx / speed, uz = speed < 0.3 ? Math.cos(v.yaw) : v.motion.vz / speed; var b = s.boundingBox(); double hx = (b.maxX() - b.minX()) / 2, hz = (b.maxZ() - b.minZ()) / 2, cx = b.minX() + hx, cz = b.minZ() + hz, bow = Math.abs(ux) * hx + Math.abs(uz) * hz;
+        // the way of the next eight seconds is asked for first, in a narrow lane: every ticket makes work around it
+        if ((l.getGameTime() + v.id.hashCode()) % 20 == 0) for (double d = 0; d <= bow + Math.max(4, speed) * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
+        // the ground under the hull itself, and as far ahead as she needs to lose her way
+        boolean here = true; for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, cx + hx * i, cz + hz * k);
+        double free = 0, most = speed + 2; if (here) while (free < most && alive(l, cx + ux * (bow + free + 2), cz + uz * (bow + free + 2))) free += 2;
+        v.wasReady = here; v.edge = here ? Math.min(1, free / most) : 0;
+    }
+    private static boolean alive(ServerLevel l, double x, double z) { return l.isPositionEntityTicking(BlockPos.containing(x, 0, z)); }
 
     private static void step(ServerLevel level, Vessel v, ServerSubLevel s, RigidBodyHandle h, double dt) {
         MassData md = s.getMassTracker(); if (md == null || md.isInvalid()) return;
@@ -59,18 +86,20 @@ public final class ShipPhysics {
         Matrix3d t = new Matrix3d().rotation(new Quaterniond(pose.orientation())); double[] r = {t.m00, t.m10, t.m20, t.m01, t.m11, t.m21, t.m02, t.m12, t.m22};
         Vector3d lin = h.getLinearVelocity(new Vector3d()), ang = h.getAngularVelocity(new Vector3d());
         if (v.stirred) {
-            double dx = v.after.x - m.vx, dy = v.after.y - m.vy, dz = v.after.z - m.vz, lost = Math.hypot(dx, dz);
+            double dx = v.after.x - m.vx + v.pushed.x, dy = v.after.y - m.vy + v.pushed.y, dz = v.after.z - m.vz + v.pushed.z, lost = Math.hypot(dx, dz);
             boolean hit = lost > 0.2 + 0.25 * dt * Math.hypot(v.bx, v.bz);
             if (hit || Math.abs(dy) > 0.45) {
-                m.vx = v.after.x; m.vy = v.after.y; m.vz = v.after.z; m.wx = v.afterSpin.x; m.wy = v.afterSpin.y; m.wz = v.afterSpin.z;
+                m.vx = v.after.x + v.pushed.x; m.vy = v.after.y + v.pushed.y; m.vz = v.after.z + v.pushed.z; m.wx = v.afterSpin.x + v.spun.x; m.wy = v.afterSpin.y + v.spun.y; m.wz = v.afterSpin.z + v.spun.z;
                 if (hit) struck(level, v, s, new Vec3(-dx / lost, 0, -dz / lost), lost);
             }
             // engines, propellers and other machines push between two steps
             m.vx += lin.x - v.after.x; m.vy += lin.y - v.after.y; m.vz += lin.z - v.after.z; m.wx += ang.x - v.afterSpin.x; m.wy += ang.y - v.afterSpin.y; m.wz += ang.z - v.afterSpin.z;
         }
+        v.pushed.zero(); v.spun.zero();
         Ocean o = Ocean.of(level); boolean waves = o.appliesTo(level) && Math.abs(py - Ocean.rest(level)) < 40;
         if (v.steppedAt != level.getGameTime()) { v.steppedAt = level.getGameTime(); own(level, v, hull, r, px, py, pz, waves ? Ocean.seaLevel(level) : Math.ceil(o.surfaceNear(level, px, py, pz)), lin, ang); }
 
+        if (v.edge < 1) { double most = Motion.TOP * v.edge, now = Math.hypot(m.vx, m.vz); if (now > most) { double k = Math.max(most / now, 1 - 6 * dt); m.vx *= k; m.vz *= k; } }
         for (Field f : FIELDS) { Vec3 a = f.at(level, px, pz); m.vx += a.x * dt; m.vy += a.y * dt; m.vz += a.z * dt; }
         m.water = v.water; m.lift = Ocean.density(level); m.sinking = v.sinking;
         double adrift = v.kind == Vessel.Kind.CREWED && v.crew.isEmpty() || v.holding ? 0 : 1; // a ship left alone stays where it was left

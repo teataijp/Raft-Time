@@ -1,42 +1,60 @@
+# Real clients without a graphics card: each entry of .github/client-run starts a server with a new world and one client that joins it,
+# plays the scenes of test/ClientDemo and saves pictures, logs and (with "wave") the sound. Change that file to start a run.
+# "mods" are fetched from the pack's list for this run only and never published. Output: branches out-client-NAME.
 name: client
 on:
   workflow_dispatch:
-  push: { branches: [main], paths: ['.github/client-run'] }
-concurrency: { group: client, cancel-in-progress: true }
+  push: { branches: ['atm10-client', 'atm10'], paths: ['.github/client-run'] }
+concurrency: { group: "client-${{ github.ref }}", cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { runs: "${{ steps.p.outputs.runs }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "runs=$(jq -c . .github/client-run)" >> "$GITHUB_OUTPUT"
   client:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { run: "${{ fromJSON(needs.plan.outputs.runs) }}" } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 >/dev/null
-      - run: ./gradlew classes --console=plain | tail -3
-      - name: Server and two real clients
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 ffmpeg >/dev/null
+      - run: ./gradlew classes ${{ matrix.run.versions }} --console=plain | tail -5
+      - name: One server, one real client
         shell: bash
         run: |
-          set +e
-          mkdir -p run/client2
-          echo eula=true > run/eula.txt
-          printf 'online-mode=false\nlevel-type=endlessocean\\:endless_ocean\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=9\nsimulation-distance=8\nspawn-protection=0\n' > run/server.properties
-          printf 'renderDistance:9\nsimulationDistance:8\nmaxFps:20\ngraphicsMode:0\nao:false\nparticles:1\nenableVsync:false\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nguiScale:2\nmipmapLevels:0\nsoundCategory_master:0.0\n' | tee run/options.txt > run/client2/options.txt
-          ./gradlew runServer -Ddemo=true --console=plain > server.log 2>&1 &
-          for i in $(seq 1 90); do grep -q 'Done (' server.log && break; sleep 3; done
-          export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.5 MESA_GLSL_VERSION_OVERRIDE=450 LP_NUM_THREADS=1
-          xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient -Dclienttest=true --console=plain > client1.log 2>&1 &
-          sleep 45
-          xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient2 -Dclienttest=true --console=plain > client2.log 2>&1 &
-          for i in $(seq 1 270); do sleep 8; pgrep -f runServer >/dev/null || break; grep -qE 'BUILD (SUCCESSFUL|FAILED)' server.log && break; done
-          pkill -f runClient; sleep 3
-          grep -aE 'DEMO' server.log | cut -c1-260 | tail -120
-          for c in client1 client2; do echo "== $c"; grep -a CLIENTTEST $c.log | cut -c1-260 | awk 'NR%2==0' | head -150; grep -aE 'ERROR|Exception|Caused by|FATAL|at com.raftime' $c.log | sort | uniq -c | sort -rn | cut -c1-260 | head -25; done
-          echo "== server errors"; grep -aE 'ERROR|Exception|Caused by|at com.raftime' server.log | sort | uniq -c | sort -rn | cut -c1-260 | head -25
-          ls run/screenshots run/client2/screenshots | wc -l
-      - name: Publish screenshots
+          set +e; mkdir -p run/client/mods; echo eula=true > run/eula.txt; V="${{ matrix.run.versions }}"
+          [ -n "${{ matrix.run.echo }}" ] && python3 ci/fetch_echo.py echo-warrior.jar
+          [ -n "${{ matrix.run.mods }}" ] && python3 ci/fetch_pack.py run/client/mods "${{ matrix.run.mods }}"
+          printf 'online-mode=false\nlevel-type=minecraft\\:normal\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=18\nsimulation-distance=8\nspawn-protection=0\nallow-flight=false\n' > run/server.properties
+          printf 'renderDistance:10\nsimulationDistance:8\nmaxFps:30\ngraphicsMode:1\nao:true\nparticles:0\nenableVsync:false\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nguiScale:2\nmipmapLevels:4\nsoundCategory_master:1.0\nsoundCategory_music:0.0\n' > run/client/options.txt
+          printf '[general]\nfrequency = 44100\nchannels = stereo\nstereo-mode = speakers\n[wave]\nfile = /tmp/game.wav\n' > /tmp/alsoft.conf
+          if [ -n "${{ matrix.run.single }}" ]; then
+            # single player: a server only makes the world, then the client opens it by itself and runs the scenes on its own inner server
+            ./gradlew runServer $V --console=plain > server.log 2>&1 & for i in $(seq 1 120); do grep -q 'Done (' server.log && break; sleep 3; done; sleep 10; pkill -TERM -f DevLaunch; sleep 25; mkdir -p run/client/saves; cp -r run/world run/client/saves/world; rm -f run/client/saves/world/session.lock
+            export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 MESA_GLSL_VERSION_OVERRIDE=460 LP_NUM_THREADS=2 ALSOFT_DRIVERS=null
+            xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient $V -Dclienttest=single -Dt.scenes=${{ matrix.run.scenes }} -Dt.pictures=screenshots --console=plain > client.log 2>&1 &
+            for i in $(seq 1 400); do sleep 5; grep -qE 'XTEST\] DONE|BUILD FAILED' client.log && break; done; sleep 20; pkill -9 -f DevLaunch; grep -ahE 'XTEST\] (FAIL|DONE)' client.log; exit 0
+          fi
+          ./gradlew runServer $V -Dt.scenes=${{ matrix.run.scenes }} --console=plain > server.log 2>&1 &
+          for i in $(seq 1 120); do grep -q 'Done (' server.log && break; sleep 3; done
+          export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 MESA_GLSL_VERSION_OVERRIDE=460 LP_NUM_THREADS=2 ALSOFT_CONF=/tmp/alsoft.conf ALSOFT_DRIVERS=${{ matrix.run.wave && 'wave' || 'null' }}
+          xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient $V -Dclienttest=true --console=plain > client.log 2>&1 &
+          for i in $(seq 1 640); do sleep 5; grep -qE 'BUILD (SUCCESSFUL|FAILED)' server.log && break; grep -q 'BUILD FAILED' client.log && { echo "the client died"; sleep 5; break; }; done
+          pkill -f runClient; pkill -9 -f DevLaunch; sleep 3
+          grep -ahE 'XTEST\] (FAIL|DONE|note)' server.log client.log; ls run/client/screenshots | wc -l
+      - name: Publish pictures and logs
         if: always()
+        shell: bash
         run: |
-          mkdir -p /tmp/out && cp run/screenshots/*.png run/client2/screenshots/*.png server.log client1.log client2.log /tmp/out/ 2>/dev/null || true
-          cd /tmp/out && git init -q && git checkout -q -b client-output && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Client run for $GITHUB_SHA" && git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} client-output
+          set +e; mkdir -p /tmp/out; cp run/client/screenshots/*.png server.log client.log /tmp/out/ 2>/dev/null; cp run/client/crash-reports/* /tmp/out/ 2>/dev/null
+          [ -s /tmp/game.wav ] && timeout 200 ffmpeg -nostdin -loglevel error -y -ignore_length 1 -i /tmp/game.wav -c:a libvorbis -q:a 5 /tmp/out/game.ogg
+          cd /tmp/out; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-client-${{ matrix.run.name }}"
+          git init -q -b "$B"; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Client run of $GITHUB_SHA"; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} "$B"

@@ -108,7 +108,7 @@ public final class ShipTest {
 
     private static void script() {
         step(0, "world", () -> {
-            Atlas a = Isles.of(l); check("this world is an ocean and its waves run", a != null && Ocean.of(l).active, ""); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0);
+            Atlas a = Isles.of(l); check("this world is an ocean and its waves run", a != null && Ocean.of(l).active, ""); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); ShipPhysics.waits = false; /* this test measures hulls at five times the usual pace, not how fast the sea is made; DeckTest does that */
             search: for (int r = 700; r < 8000; r += 100) for (int k = 0; k < 24; k++) {
                 int x = (int) (Math.cos(k * .2618) * r), z = (int) (Math.sin(k * .2618) * r); if (Ocean.chart(l, x, z + 200, 700).length > 0) continue;
                 boolean deep = true; for (int q = -100; q <= 500 && deep; q += 20) for (int w = -160; w <= 160 && deep; w += 40) deep = a.ground(x + w, z + q) < 50;
@@ -128,11 +128,12 @@ public final class ShipTest {
         step(100, "afloat", () -> {
             check("the raft rides the surface", Math.abs(ride(raft)) < .6, "core " + f(ride(raft)) + " from the surface"); check("its owner counts as aboard", raft.crew.size() == 1, raft.crew.size() + "");
             ServerPlayer p = HELM.get(raft); Direction port = raft.facing.getCounterClockWise(); Vec3 left = Ships.dirToWorld(sub(raft).logicalPose(), new Vec3(port.getStepX(), 0, port.getStepZ()));
-            p.setPos(Ships.toWorld(sub(raft).logicalPose(), spot(raft).add(port.getStepX() * 1.1, 0, port.getStepZ() * 1.1))); p.setYRot((float) Math.toDegrees(Math.atan2(-left.x, left.z))); n1 = raft.motion.wy; n2 = raft.motion.vx * Math.sin(raft.yaw) + raft.motion.vz * Math.cos(raft.yaw); boolean ok = ShipControl.stroke(l, p);
+            p.setPos(Ships.toWorld(sub(raft).logicalPose(), spot(raft).add(port.getStepX() * 1.1, 0, port.getStepZ() * 1.1))); p.setYRot((float) Math.toDegrees(Math.atan2(-left.x, left.z))); n3 = raft.speed(); n1 = raft.motion.wy; n2 = raft.motion.vx * Math.sin(raft.yaw) + raft.motion.vz * Math.cos(raft.yaw); boolean ok = ShipControl.stroke(l, p);
             check("a stroke on the port side moves the raft on and its bow to starboard", ok && raft.motion.wy < n1 && raft.motion.vx * Math.sin(raft.yaw) + raft.motion.vz * Math.cos(raft.yaw) > n2 + .3, "stroke " + ok + " spin " + f(raft.motion.wy));
         });
 
         // ---- several ships at once, against the speed table
+        step(6, "stroke lasts", () -> check("the stroke still drives the raft six ticks later and has not hurt her", raft.speed() > n3 + .3 && raft.motion.wy < -.05 && raft.damage.isEmpty(), "speed through the water " + f(n3) + " to " + f(raft.speed()) + ", spin " + f(raft.motion.wy) + ", " + raft.damage.size() + " damaged"));
         step(1, "pack up", () -> {
             ServerPlayer p = HELM.remove(raft); IDLE.add(p); p.getInventory().clearContent(); ServerSubLevel s = sub(raft); boolean ok = Shipyard.packUp(l, raft, p);
             check("a bare raft packs up into its core and is gone at once", ok && p.getInventory().countItem(Reg.RAFT_CORE.get().asItem()) == 1 && Fleet.of(l).get(raft.id) == null && s.isRemoved() && Ships.byId(l, raft.id) == null && l.getBlockState(raft.core).isAir(), "packed " + ok); p.getInventory().clearContent();
@@ -174,7 +175,8 @@ public final class ShipTest {
             check("not ready before its reload time", !Crew.fire(l, g, mob, Crew.aimAt(l, other)), ""); check("strangers are not at war", !Diplomacy.hostile(l, small, other), ""); check("deck has room", Crew.deck(l, small, small.at, 20).size() > 3, Crew.deck(l, small, small.at, 20).size() + "");
         });
         step(105, "fire", () -> { BlockPos g = on(small, 1, 1, 0); Vec3 t = Crew.aimAt(l, other); n1 = small.motion.vx; n2 = blocks(other); boolean ok = Crew.covers(l, g, t) && Crew.fire(l, g, mob, t); check("crew fires at a ship", ok, "range " + f(t.distanceTo(Crew.world(l, g)))); check("the gun kicks the light ship back", small.motion.vx < n1 - .3, f(n1) + " to " + f(small.motion.vx)); });
-        step(40, "hit", () -> {
+        step(5, "recoil lasts", () -> check("she still runs back five ticks later, unhurt by it", small.motion.vx < n1 - .25 && small.damage.isEmpty(), f(n1) + " to " + f(small.motion.vx) + ", " + small.damage.size() + " damaged"));
+        step(35, "hit", () -> {
             check("the shot harms a ship nobody is aboard, as only players' may", !other.damage.isEmpty() || blocks(other) < n2, other.damage.size() + " damaged, " + blocks(other) + " of " + (int) n2 + " blocks left"); check("which starts a war", Diplomacy.hostile(l, small, other) && Crew.enemies(l, small, 80).contains(other), "");
             BlockPos p = on(other, 0, 0, 1), w = on(small, 0, 0, 1); n1 = other.worn(p); ShipDurability.damage(l, p, 5, ShipDurability.Cause.WEATHER); ShipDurability.damage(l, p, 5, ShipDurability.Cause.CREATURE); check("weather and creatures leave a ship without people alone", other.worn(p) == n1, "");
             UUID mine = other.owner; ServerPlayer guest = IDLE.stream().filter(q -> q.getUUID().equals(mine)).findFirst().orElseThrow(); other.crew.add(guest); boolean own = ShipDurability.mayHarm(other, ShipDurability.Cause.CREATURE); UUID real = other.owner; other.owner = HELM.get(small).getUUID(); check("a stranger aboard does not lay a ship open, one of her own does", own && !ShipDurability.mayHarm(other, ShipDurability.Cause.CREATURE), "");
@@ -193,10 +195,10 @@ public final class ShipTest {
         step(1, "rammed", () -> { check("a ship under sail stoves in a raft", small.sinking || !small.damage.isEmpty() || blocks(small) < 16, small.damage.size() + " damaged, " + blocks(small) + " of 16 blocks left"); check("and hardly loses way herself", big.speed() > n1 * .6 && blocks(big) > n2 - 3, f(n1) + " to " + f(big.speed())); check("the raft was pushed along", small.at.subtract(p1).horizontalDistance() > 1, f(small.at.subtract(p1).horizontalDistance())); });
 
         // ---- storm
-        step(1, "storm", () -> { remove(small); sails(mid, true); mob = EntityType.COW.create(l); mob.goalSelector.removeAllGoals(g -> true); mob.moveTo(Crew.world(l, on(big, 0, 1, 1))); l.addFreshEntity(mob); EOConfig.STORM_DAMAGE.set(0.0); SeaData d = SeaData.get(srv); Weather.begin(d, l.random); d.stormHeight = 8; d.rogueAt = -1; d.stormStart = d.activeTicks - EOConfig.STORM_RAMP.get() * 20L; WaveState w = Ocean.of(l).state.copy(); w.storm = .8; w.waveHeight = 7; Ocean.of(l).state = w; });
+        step(1, "storm", () -> { ShipPhysics.waits = true; remove(small); sails(mid, true); mob = EntityType.COW.create(l); mob.goalSelector.removeAllGoals(g -> true); mob.moveTo(Crew.world(l, on(big, 0, 1, 1))); l.addFreshEntity(mob); EOConfig.STORM_DAMAGE.set(0.0); SeaData d = SeaData.get(srv); Weather.begin(d, l.random); d.stormHeight = 8; d.rogueAt = -1; d.stormStart = d.activeTicks - EOConfig.STORM_RAMP.get() * 20L; WaveState w = Ocean.of(l).state.copy(); w.storm = .8; w.waveHeight = 7; Ocean.of(l).state = w; });
         step(60, "settled", () -> { p1 = Ships.toLocal(sub(big).logicalPose(), mob.position()); n1 = n2 = n3 = 0; bad = 0; });
         during(400, () -> { n1 = Math.max(n1, Math.toDegrees(big.motion.tilt)); n2 = Math.max(n2, Math.toDegrees(mid.motion.tilt)); n3 = Math.max(n3, Math.abs(ride(mid))); if (!mob.onGround()) bad++; });
-        step(1, "weathered", () -> {
+        step(1, "weathered", () -> { ShipPhysics.waits = false;
             check("ships follow storm waves without standing on end", n1 < 32 && n2 < 36 && n3 < 4, "tilt " + f(n1) + " and " + f(n2) + ", off the surface " + f(n3)); double slid = Ships.toLocal(sub(big).logicalPose(), mob.position()).distanceTo(p1); check("a cow keeps its feet on the deck", slid < 4 && mob.isAlive() && bad < 60, "moved " + f(slid) + ", in the air for " + bad + " of 400 ticks");
             mob.discard(); SeaData d = SeaData.get(srv); Weather.end(d, l.random); d.nextStorm = Long.MAX_VALUE / 2; WaveState w = Ocean.of(l).state.copy(); w.storm = 0; w.waveHeight = .4; Ocean.of(l).state = w; EOConfig.STORM_DAMAGE.set(1.0); sails(big, false); sails(mid, false);
         });

@@ -27,6 +27,8 @@ public final class Crews {
     private static final Map<UUID, Company> COMPANIES = new HashMap<>(); private static final Map<UUID, Sailor> HANDS = new HashMap<>(); private static final Map<UUID, Deck> DECKS = new HashMap<>();
     private static final Map<UUID, long[]> HINTS = new HashMap<>();
 
+    /** The ship this ship's crew has been pointed at, or null. */
+    public static UUID marked(UUID ship) { Company c = COMPANIES.get(ship); return c == null ? null : c.mark; }
     static Company company(UUID ship) { return COMPANIES.get(ship); }
     static Company companyOf(UUID ship) { return COMPANIES.computeIfAbsent(ship, Company::new); }
     static Sailor sailor(Entity e) { return HANDS.get(e.getUUID()); }

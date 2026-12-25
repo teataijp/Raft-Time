@@ -33,7 +33,7 @@ public class RaftCoreItem extends BlockItem {
         BlockPos berth = Shipyard.berth(l, at); if (berth == null) return no(sp, Ocean.hot(l) ? "endlessocean.core.no_lava" : "endlessocean.core.no_water");
         Vessel v = Shipyard.launch(l, berth, p.getDirection(), sp); if (v == null) return no(sp, "endlessocean.core.no_water");
         s.consume(1, p); p.awardStat(Stats.ITEM_USED.get(this));
-        l.playSound(null, berth, Reg.SOUND_HAMMER.get(), SoundSource.BLOCKS, 1, 0.8f); l.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, berth.getX() + 0.5, berth.getY() + 1, berth.getZ() + 0.5, 60, 1.4, 0.2, 1.4, 0.2);
+        l.playSound(null, berth, Reg.SOUND_HAMMER.get(), SoundSource.BLOCKS, 1, 0.8f); l.sendParticles(Ocean.spray(l), berth.getX() + 0.5, berth.getY() + 1, berth.getZ() + 0.5, 60, 1.4, 0.2, 1.4, 0.2);
         sp.displayClientMessage(Component.translatable("endlessocean.core.launched"), true);
         return InteractionResult.CONSUME;
     }

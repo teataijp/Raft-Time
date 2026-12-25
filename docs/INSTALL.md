@@ -1,25 +1,54 @@
-# Installation
-Every player **and** the server need the same files in `mods`.
+# Installing Endless Ocean 2 in ATM10 Aeronautics
+Endless Ocean 2 turns the overworld of **new** worlds in All the Mods 10: Aeronautics (ATM10A, tested against 0.8.0) into an ocean of islands with ships. It replaces Endless Ocean 1.x, which was a mod of its own with a fixed adventure.
 
-| File | Version tested | Where |
+**Good to know first**
+* Only new worlds become an ocean. Worlds you already have open as before and are left alone.
+* Worlds made with Endless Ocean 1.x do not work with 2.x. Keep the old jar and a separate instance if you still want to play them.
+* Everybody who plays together needs the same files: every player, and the server.
+
+## What to add
+The pack already has everything else. You add two files to its `mods` folder:
+
+| File | From |
+|---|---|
+| `endlessocean-atm10a-1.21.1-2.x.jar` | this project |
+| Ben's Sharks for NeoForge 1.21.1, version 1.2.6 or newer | modrinth.com/mod/bens-sharks |
+
+These are needed too, and **ship with ATM10A 0.8.0**, so do not download them again:
+
+| Mod | Version in the pack | Oldest that works |
 |---|---|---|
-| NeoForge | 21.1.267 (21.1.228 or newer needed) | neoforged.net |
-| endlessocean-neoforge-1.21.1-1.4.0.jar | 1.4.0 | this project |
-| Sable | 2.0.7 | modrinth.com/mod/sable |
-| L_Ender's Cataclysm | 3.33 | supplied |
-| Ben's Sharks | 1.2.6 | supplied |
-| GeckoLib | 4.9.6 | modrinth.com/mod/geckolib |
-| Curios API | 9.6.1 | modrinth.com/mod/curios |
-| Lionfish API | 3.1 | modrinth.com/mod/lionfish-api |
+| NeoForge | 21.1.250 | 21.1.228 |
+| Sable | 2.0.6 | 2.0.5 |
+| L_Ender's Cataclysm | 3.33 | 3.33 |
+| GeckoLib | 4.9.3 | 4.7 |
+| Lionfish API, Curios (Cataclysm needs them) | 3.1, 9.5.1 | |
 
-**Single player or LAN:** Create New World, World tab, World Type **Endless Ocean**, cheats on.
-**Dedicated server:** set `level-type=endlessocean\:endless_ocean` in `server.properties` before the first start, and op the moderator.
-Everyone waits on the platform. The moderator runs `/raft start`.
+## Single player, step by step
+1. In your launcher, open the ATM10A profile and choose **Open Folder**. Go into `mods`.
+2. If a file called `endlessocean-neoforge-1.21.1-1...jar` is there, delete it. If `config/endlessocean-common.toml` is left from 1.x, delete that too; it is written anew.
+3. Put the two files from the first table into `mods`.
+4. Start the game. Choose **Singleplayer**, then **Create New World**. Leave the world type as the pack sets it and choose no special ocean type: the ocean comes by itself. The first start takes longer than usual.
+5. You stand on the beach of Crescent Bay, in the middle of the map. Craft a **Raft Core**, use it on open water, and build outward from it.
 
-**Updating from 1.0.0 or 1.1.0:** replace the old jar on the server and for every player at the same time; versions cannot be mixed. Existing worlds keep their run, ship and inventories.
-Settings renamed since then start at their new defaults: sail speeds and `impactDamageSpeed` in 1.2, `floatingItemsMin`, `floatingItemsMax` and `islandSpacing` in 1.1.
-Island spacing changed after 1.0.0. To keep islands whole at the edge of the explored area in a world made with 1.0.0, set `islandSpacing` to 430 (or your old `islandCell` value) before opening it.
+To play with friends over LAN or with a world-sharing mod, they add the same two files.
 
-Gameplay settings: `config/endlessocean-common.toml`. The server's file decides, except `boatSpeed` and `rudderDegrees`, which each player's own file sets. Lists need decimal points (`45.0`, not `45`).
-Sound volumes and graphics: Mods, Endless Ocean, Config. The ship no longer creaks; the "Ship damage" volume covers crashes and hits.
-If Sodium is installed, Sable requires 0.8.14-beta.3 or newer. Shader packs replace the water pipeline and are not supported; set `renderWaves` to false when using one.
+## Server
+1. Stop the server and put the same two files into its `mods` folder.
+2. The ocean needs a new world. Move the old `world` folder away, or give `level-name` in `server.properties` a new name. Leave `level-type` as the pack has it; `endlessocean\:endless_ocean` from 1.x no longer exists.
+3. Start it. Every player adds the two files to their own game as well.
+
+`allow-flight` may stay `false`: people standing on moving ships are not thrown out for flying.
+
+## Did it work?
+* The server log, or `logs/latest.log`, says `[Isles] the overworld is an ocean of islands`.
+* If it says `this world already existed without islands`, you opened an old world. Create a new one.
+* If the game stops with a list of missing mods, Ben's Sharks is most likely the one: see the first table.
+
+## Settings
+* Rules of the game: `config/endlessocean-common.toml`. On a server, the server's file decides, except `rudderDegrees`, which only changes how the rudder looks on your own screen. Numbers with decimals need the point (`45.0`, not `45`).
+* Sound volumes and graphics: **Mods**, **Endless Ocean**, **Config**.
+* The moving sea has its own water. Shader packs replace that part of the game, so with a shader pack switched on set `renderWaves` to off if the water looks wrong. Ships still ride the waves.
+
+## Updating from one 2.x to the next
+Replace the jar for the server and all players at the same time; versions cannot be mixed. Make a copy of your world first.
