@@ -132,14 +132,14 @@ public final class Isles {
     /** Whether a structure is offered to the flat places of islands. */
     public static boolean land(Atlas a, Structure s) { Kind k = kind(a, s); return k == Kind.LAND || k == Kind.SHORE || k == Kind.DIG; }
 
-    /** The nearest wanted building on an island site, or null. Only lays structures out, never terrain; islands nobody has seen are drawn for it, so it gives up after three seconds. */
+    /** The nearest wanted building on an island site, or null. Only lays structures out, never terrain; islands nobody has drawn yet are left out, but the nearest of them are drawn in the background, so the next search knows them. */
     public static Pair<BlockPos, Holder<Structure>> locate(ServerLevel l, HolderSet<Structure> wanted, BlockPos from, boolean unknownOnly) {
         Atlas a = of(l); List<Holder<Structure>> want = a == null ? List.of() : wanted.stream().filter(h -> land(a, h.value())).toList(); if (want.isEmpty()) return null;
         double best = 5000; long end = System.nanoTime() + 3_000_000_000L; Pair<BlockPos, Holder<Structure>> found = null;
         List<Isle> isles = new ArrayList<>(a.near(from.getX(), from.getZ(), 5700)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius));
         var biomes = l.getChunkSource().getGenerator().getBiomeSource(); var sampler = l.getChunkSource().randomState().sampler();
-        for (Isle i : isles) {
-            if (Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius > best || System.nanoTime() > end) break; if (i == a.start()) continue;
+        int asked = 0; for (Isle i : isles) {
+            if (Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius > best || System.nanoTime() > end) break; if (i == a.start()) continue; if (i.drawn() && i.peek() == null) { if (asked++ < 6) i.prepare(); continue; }
             for (Isle.Site s : i.sites(a)) {
                 double d = Math.hypot(s.x() - from.getX(), s.z() - from.getZ()); if (d >= best) continue;
                 Holder<Biome> b = biomes.getNoiseBiome(s.x() >> 2, (int) a.ground(s.x(), s.z()) >> 2, s.z() >> 2, sampler); if (want.stream().noneMatch(h -> h.value().biomes().contains(b))) continue;
@@ -147,6 +147,13 @@ public final class Isles {
             }
         }
         return found;
+    }
+    /** Searches of the game itself look at thousands of places on the server thread. Until when the current one may go on; 0 = none runs. Only that thread uses it. */
+    private static long until; public static void searching(boolean on) { until = on ? System.nanoTime() + 4_000_000_000L : 0; }
+    /** Whether laying out a structure can be skipped: a land building asked for from the server thread where the chart shows no island or one that is not drawn yet, or a search that has run too long. */
+    public static boolean hopeless(RandomState r, Structure s, ChunkPos p) {
+        Atlas a = of(r); if (a == null || !a.serving()) return false; if (until != 0 && System.nanoTime() > until) return true; Kind k = kind(a, s); if (k != Kind.LAND && k != Kind.SHORE) return false;
+        int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ(); for (Isle i : a.near(x, z, 960)) if (Math.max(Math.abs(i.x - x), Math.abs(i.z - z)) < i.radius * 1.1 + 48) return i.drawn() && i.peek() == null; return true; // on an island that is not drawn yet the answer would have to wait for it
     }
     private static StructureStart start(ServerLevel l, int x, int z, Structure s) { StructureStart q = l.getChunk(x >> 4, z >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getStartForStructure(s); return q != null && q.isValid() ? q : null; }
     /** Remembers that a map already points here, as the game does for the buildings it finds itself. */

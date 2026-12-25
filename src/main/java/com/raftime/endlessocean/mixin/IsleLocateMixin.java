@@ -15,6 +15,10 @@ import org.spongepowered.asm.mixin.Mixin;
 public abstract class IsleLocateMixin {
     @WrapMethod(method = "findNearestMapStructure")
     private Pair<BlockPos, Holder<Structure>> eo$islandsToo(ServerLevel l, HolderSet<Structure> wanted, BlockPos from, int radius, boolean unknownOnly, Operation<Pair<BlockPos, Holder<Structure>>> op) {
+        Isles.searching(true);
+        try { return eo$search(l, wanted, from, radius, unknownOnly, op); } finally { Isles.searching(false); }
+    }
+    private static Pair<BlockPos, Holder<Structure>> eo$search(ServerLevel l, HolderSet<Structure> wanted, BlockPos from, int radius, boolean unknownOnly, Operation<Pair<BlockPos, Holder<Structure>>> op) {
         Pair<BlockPos, Holder<Structure>> isle = Isles.locate(l, wanted, from, unknownOnly); if (isle == null) return op.call(l, wanted, from, radius, unknownOnly);
         // the radius counts grid cells of 20 chunks or more: no need to search the open sea beyond what we already have
         double d = eo$far(isle, from); Pair<BlockPos, Holder<Structure>> wild = op.call(l, wanted, from, Math.min(radius, (int) (d / 320) + 1), unknownOnly);

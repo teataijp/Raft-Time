@@ -80,7 +80,7 @@ public final class Atlas {
             for (int i = 0; i < 68; i++) for (int k = 0; k < 68; k++) { int x = tx * 64 + i - 2, z = tz * 64 + k - 2; h[i * 68 + k] = (float) (level + height(x, z)); }
         }
         private double height(int x, int z) {
-            double v = bed(x, z); if (b != null) { int c = b.col(x - own.x, z - own.z); if (c >= 0) { double t = b.top(c) - b.sea; if (!b.ring(c)) return t; double e = b.edge(c); return Math.max(t - e * 1.5, v); } }
+            double v = bed(x, z); if (b != null) { int c = b.col(x - own.x, z - own.z); if (c >= 0) { double t = b.top(c) - b.sea; if (!b.ring(c)) return t; double e = Math.max(0, b.edge(c) + 7 * fbm(x / 15., z / 15., seed + 41, 2) * smooth(0, 6, b.edge(c))); return Math.max(t - e * 1.5, v - 9 * (1 - smooth(0, 13, e))); } }
             for (Isle s : isles) if (!s.drawn()) { if (s.far(x, z) < 1.35) return s.height(x, z, v); } else if (b == null && s.covers(x, z)) return sketch(s, x, z, v); return v;
         }
         /** Column of the drawn island's body, or -1 where the plain height field rules. */

@@ -88,7 +88,9 @@ public final class TempleTest {
     private static ItemStack fished() { return t.fished(f); }
     private static void bastion(String n) {
         l.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true); stand(hook("court")); run(41); List<Mob> m = men(); check(n + " garrison rises", m.size() >= 6, m.size() + " " + t.state()); run(60); check(n + " captain waits for the garrison", men().stream().noneMatch(x -> x.getTags().contains("eo_captain")), "");
-        for (Mob x : m.subList(0, Math.max(0, m.size() - 1))) x.hurt(l.damageSources().genericKill(), 1e9f); run(41); Mob c = men().stream().filter(x -> x.getTags().contains("eo_captain")).findFirst().orElse(null); check(n + " captain comes out", c != null, t.state()); if (c != null) { check(n + " captain is on its feet in the keep", l.noCollision(c), c.position()); c.hurt(l.damageSources().genericKill(), 1e9f); }
+        ServerPlayer hand = ShipTest.mock(l.getServer(), "Stormer"); hand.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); hand.setInvulnerable(false); StringBuilder w = new StringBuilder();
+        for (Mob x : m.subList(0, Math.max(0, m.size() - 1))) { boolean by = x.hurt(l.damageSources().playerAttack(hand), 1000); String s = net.minecraft.world.entity.EntityType.getKey(x.getType()).getPath() + " blow " + by + " leaves " + x.getHealth(); if (x.isAlive()) { boolean gone = x.hurt(l.damageSources().genericKill(), 1e9f); s += ", the void " + gone + " leaves " + x.getHealth() + (x.isAlive() ? " and it lives" : ""); } w.append(s).append("; "); }
+        System.out.println("[TEMPLETEST] " + n + " garrison struck: " + w); run(41); Mob c = men().stream().filter(x -> x.getTags().contains("eo_captain")).findFirst().orElse(null); check(n + " captain comes out", c != null, t.state()); if (c != null) { check(n + " captain is on its feet in the keep", l.noCollision(c), c.position()); c.hurt(l.damageSources().genericKill(), 1e9f); }
     }
     private static List<Mob> men() { return l.getEntitiesOfClass(Mob.class, new AABB(new BlockPos(isle.x, 70, isle.z)).inflate(130), x -> x.isAlive() && x.getTags().stream().anyMatch(s -> s.startsWith("eo_temple."))); }
 }

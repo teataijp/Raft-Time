@@ -54,7 +54,7 @@ public final class NetherTest {
     private static String hung = "";
     private static void sea() {
         Atlas a = Isles.of(hell); check("the Nether is an ocean", a != null, ""); if (a == null) return; int n = 0, ok = 0, roof = 0, floor = 0, low = 999; Map<String, Integer> ore = new TreeMap<>();
-        for (int x = -2600; x <= 2600 && n < 12; x += 433) { int z = 1900 - x / 3; int X = x; if (a.near(x, z, 700).stream().anyMatch(i -> Math.max(Math.abs(i.x - X), Math.abs(i.z - z)) < i.type.size / 2 + 40)) continue; n++; LevelChunk c = hell.getChunk(x >> 4, z >> 4); int gap = 0;
+        for (int x = -2600; x <= 2600 && n < 12; x += 101) { int z = 1900 - x / 3; int X = x; if (a.near(x, z, 700).stream().anyMatch(i -> Math.max(Math.abs(i.x - X), Math.abs(i.z - z)) < i.type.size / 2 + 40)) continue; n++; LevelChunk c = hell.getChunk(x >> 4, z >> 4); int gap = 0;
             for (int i = 0; i < 16; i++) for (int k = 0; k < 16; k++) { BlockPos p = c.getPos().getWorldPosition().offset(i, 0, k); boolean lava = c.getBlockState(p.atY(31)).is(Blocks.LAVA), air = c.getBlockState(p.atY(32)).isAir() && c.getBlockState(p.atY(70)).isAir() && c.getBlockState(p.atY(110)).isAir(); if (lava && air) gap++; if (c.getBlockState(p.atY(127)).is(Blocks.BEDROCK)) roof++; if (c.getBlockState(p).is(Blocks.BEDROCK)) floor++;
                 for (int y = 1; y < 128; y++) { BlockState s = c.getBlockState(p.atY(y)); if (y > 60 && y < low && !s.getCollisionShape(hell, p.atY(y)).isEmpty()) { low = y; hung = s.getBlock() + " at " + p.atY(y).toShortString(); } String id = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath(); if (id.contains("ore") || id.equals("ancient_debris")) ore.merge(id, 1, Integer::sum); } }
             if (gap > 240) ok++; }
