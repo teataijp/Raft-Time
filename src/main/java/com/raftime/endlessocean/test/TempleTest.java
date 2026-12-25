@@ -25,7 +25,7 @@ import java.util.function.BooleanSupplier;
 public final class TempleTest {
     private static int checks, failed; private static long time = 1000;
     private static void check(String n, boolean ok, Object d) { checks++; if (!ok) failed++; System.out.println("[TEMPLETEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
-    private static final Map<String, Set<String>> FINDS = Map.of("HEART_OF_THE_TIDE", Set.of("tidal_heart"), "STORMSPIRE", Set.of("stormcaller", "gale"), "DROWNED_FOUNDRY", Set.of("hull_plate", "mastfeller"), "DIVERS_WELL", Set.of("divers_crown", "undertow"), "CAUSEWAY", Set.of("wavewalkers", "long_arm"), "REEF_VAULT", Set.of("reefsplitter", "old_faithful"), "BROADSIDE_BASTION", Set.of("broadside", "tidebreaker"));
+    static final Map<String, Set<String>> FINDS = Map.of("HEART_OF_THE_TIDE", Set.of("tidal_heart"), "STORMSPIRE", Set.of("stormcaller", "gale"), "DROWNED_FOUNDRY", Set.of("hull_plate", "mastfeller"), "DIVERS_WELL", Set.of("divers_crown", "undertow"), "CAUSEWAY", Set.of("wavewalkers", "long_arm"), "REEF_VAULT", Set.of("reefsplitter", "old_faithful"), "BROADSIDE_BASTION", Set.of("broadside", "tidebreaker"));
 
     @SubscribeEvent
     public static void started(ServerStartedEvent e) {
@@ -60,8 +60,8 @@ public final class TempleTest {
     }
     private static void loot(String n, BlockPos p) {
         if (!(l.getBlockEntity(p) instanceof ChestBlockEntity c) || c.getLootTable() == null) { check(n + " chest", false, l.getBlockState(p) + " at " + p); return; } check(n + " chest can be opened", !l.getBlockState(p.above()).isRedstoneConductor(l, p.above()), l.getBlockState(p.above())); List<ItemStack> in = new ArrayList<>(); Set<String> got = new TreeSet<>();
-        if (net.neoforged.fml.ModList.get().isLoaded("lootr")) { List<ItemStack> seen = LootTest.look(l, ShipTest.mock(l.getServer(), "Finder" + p.getX()), p, false); if (seen != null) in.addAll(seen); } // Lootr fills a chest for the player who opens it
-        else { c.unpackLootTable(f); for (int i = 0; i < c.getContainerSize(); i++) in.add(c.getItem(i)); }
+        if (net.neoforged.fml.ModList.get().isLoaded("lootr")) { System.out.println("[TEMPLETEST] " + n + ": Lootr fills chests for the player who opens them, see the loot test"); return; }
+        { c.unpackLootTable(f); for (int i = 0; i < c.getContainerSize(); i++) in.add(c.getItem(i)); }
         for (ItemStack s : in) { if (s.isEmpty()) continue; got.add(BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()); var q = s.get(DataComponents.ITEM_NAME); if (q != null && q.getContents() instanceof TranslatableContents x && x.getKey().startsWith("endlessocean.legend.")) got.add(x.getKey().substring(20)); } check(n + " chest holds its finds", got.containsAll(FINDS.get(n)), got);
     }
 

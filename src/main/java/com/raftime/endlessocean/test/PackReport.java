@@ -172,7 +172,7 @@ public final class PackReport {
             t = now() - t; if (k > 0) { long[] v = time.computeIfAbsent(kind, q -> new long[2]); v[0] += t; v[1] += 49; } say("patch " + k + " " + kind + " at " + m.getMinBlockX() + " " + m.getMinBlockZ() + ": 49 chunks in " + t + " ms" + (k == 0 ? " (warm up, not counted)" : ""));
             for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) { LevelChunk c = l.getChunk(m.x + x, m.z + z); LevelChunkSection[] ss = c.getSections();
                 for (int i = 0; i < ss.length; i++) { if (ss[i].hasOnlyAir()) continue; int band = c.getSectionYFromSectionIndex(i) < 0 ? 0 : 1; ss[i].getStates().count((st, n) -> { census.computeIfAbsent(kind, q -> new TreeMap<>()).computeIfAbsent(String.valueOf(reg.getKey(st.getBlock())), q -> new long[2])[band] += n; if (st.is(BlockTags.BASE_STONE_OVERWORLD)) stone.computeIfAbsent(kind, q -> new long[2])[band] += n; if (st.is(ORES)) ore.computeIfAbsent(kind, q -> new long[2])[band] += n; }); } }
-            if (a != null && k < 4) shape(l, a, m);
+            if (a != null && k < 9 && (a.isle(m.getMiddleBlockX(), m.getMiddleBlockZ()) == null || !a.isle(m.getMiddleBlockX(), m.getMiddleBlockZ()).drawn())) shape(l, a, m); // drawn islands are compared block by block in the island test
             l.getChunkSource().tick(() -> true, false);
         }
         for (String kind : census.keySet()) { long[] s = stone.get(kind), o = ore.getOrDefault(kind, new long[2]), t = time.getOrDefault(kind, new long[]{0, 1}); say(String.format(Locale.ROOT, "%s: %.2f ores per 1000 stone below zero, %.2f above, %d ms per chunk, stone %d", kind, 1000.0 * o[0] / (s[0] + o[0]), 1000.0 * o[1] / Math.max(1, s[1] + o[1]), t[0] / t[1], s[0] + s[1])); }
