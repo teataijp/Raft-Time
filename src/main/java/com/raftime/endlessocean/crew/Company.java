@@ -20,7 +20,7 @@ final class Company {
     UUID mark; private long markUntil; private boolean boarding; private int calm;
     /** Players who struck somebody of this ship, until when. */
     private final Map<UUID, Long> angry = new HashMap<>();
-    /** Ghost gunners wait until this time before the first shot. */
+    /** Enemy gunners wait until this time before the first shot. */
     long holdFire; private long scarce;
 
     Company(UUID ship) { this.ship = ship; }
@@ -87,7 +87,7 @@ final class Company {
 
     private List<Vessel> prey(ServerLevel l, Vessel v) {
         if (v.weapons.isEmpty()) return List.of(); List<Vessel> out = new ArrayList<>();
-        if (v.kind == Vessel.Kind.GHOST) { Ghosts.Ghost g = Ghosts.of(v.id); Vessel t = g == null ? null : Fleet.of(l).get(g.prey); if (t != null && t.loaded(l) && Rules.mayFire(l, v, t, true)) out.add(t); return out; }
+        if (v.kind == Vessel.Kind.GHOST) { Raiders.Raider g = Raiders.of(v.id); Vessel t = g == null || !g.hostile ? null : Fleet.of(l).get(g.prey); if (t != null && t.loaded(l) && Rules.mayFire(l, v, t, true)) out.add(t); return out; }
         for (Vessel o : Fleet.of(l).near(l, v.at, 125)) if (o != v && Rules.mayFire(l, v, o, boards(o.id))) out.add(o);
         out.sort(Comparator.comparing((Vessel o) -> !boards(o.id))); return out;
     }

@@ -88,7 +88,7 @@ public final class WheelTest {
 
     private static void script() {
         step(0, "world", () -> {
-            Atlas t = Isles.of(l); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); CrewConfig.GHOSTS.set(false);
+            Atlas t = Isles.of(l); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); CrewConfig.ENEMIES.set(false);
             search: for (int r = 2200; r < 9000; r += 100) for (int k = 0; k < 24; k++) { int x = (int) (Math.cos(k * .2618) * r), z = (int) (Math.sin(k * .2618) * r); if (Ocean.chart(l, x, z, 500).length > 0) continue; boolean deep = true; for (int q = -120; q <= 120 && deep; q += 24) for (int w = -120; w <= 120 && deep; w += 24) deep = t.ground(x + w, z + q) < 50; if (deep) { sea = new Vec3(x, 63, z); break search; } }
             check("open water found", sea != null, sea + ", Echo Warrior present: " + real); alice = ShipTest.mock(srv, "Alice"); bob = ShipTest.mock(srv, "Bob"); for (ServerPlayer p : List.of(alice, bob)) { p.setGameMode(GameType.SURVIVAL); p.setInvulnerable(true); p.setNoGravity(true); p.teleportTo(l, sea.x, 90, sea.z, 0, 0); l.getChunkSource().move(p); }
         });

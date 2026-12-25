@@ -103,7 +103,7 @@ public final class Crews {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void tick(ServerTickEvent.Post e) {
         if (e.getServer().tickRateManager().isFrozen()) return; long t = System.nanoTime();
-        for (ServerLevel l : e.getServer().getAllLevels()) { if (l.players().isEmpty()) continue; Fleet f = Fleet.of(l); if (!f.all().isEmpty()) tick(l, f); Ghosts.tick(l, f); }
+        for (ServerLevel l : e.getServer().getAllLevels()) { if (l.players().isEmpty()) continue; Fleet f = Fleet.of(l); if (!f.all().isEmpty()) tick(l, f); Raiders.tick(l, f); }
         cost += System.nanoTime() - t;
     }
     /** Time spent in here since somebody last set it to 0, in nanoseconds. */
@@ -122,7 +122,7 @@ public final class Crews {
             if (v.kind == Vessel.Kind.CREWED && !v.crew.isEmpty() && !v.sinking && Echoes.possible()) muster(l, v);
             if (c != null) c.plan(l, v);
         }
-        if (now % 20 == 0) CrewNet.sync(l, f);
+        if (now % 20 == 0) CrewNet.sync(l, f); if (now % 10 == 0) CrewNet.enemies(l, f);
         if (now % 1200 == 0) {
             Muster.of(l).keep(id -> Port.known(l.getServer(), id)); DECKS.values().removeIf(d -> now - d.made > 2400);
             // crews of ships that are gone go back to being nobody's hands; other dimensions look after their own
@@ -131,10 +131,10 @@ public final class Crews {
     }
     private static boolean gone(ServerLevel l, UUID ship) { return !Port.known(l.getServer(), ship); }
 
-    @SubscribeEvent(priority = EventPriority.HIGH) public static void stopping(ServerStoppingEvent e) { for (ServerLevel l : e.getServer().getAllLevels()) Ghosts.clearAway(l); }
+    @SubscribeEvent(priority = EventPriority.HIGH) public static void stopping(ServerStoppingEvent e) { for (ServerLevel l : e.getServer().getAllLevels()) Raiders.clearAway(l); }
     @SubscribeEvent public static void stopped(ServerStoppedEvent e) { clear(); }
     @SubscribeEvent public static void starting(ServerAboutToStartEvent e) { clear(); }
-    private static void clear() { COMPANIES.clear(); HANDS.clear(); DECKS.clear(); HINTS.clear(); Ghosts.clear(); CrewNet.clear(); }
+    private static void clear() { COMPANIES.clear(); HANDS.clear(); DECKS.clear(); HINTS.clear(); Raiders.clear(); CrewNet.clear(); }
 
     // ---------------------------------------------------------------- creatures
 
@@ -143,7 +143,7 @@ public final class Crews {
     public static void join(EntityJoinLevelEvent e) {
         if (e.getLevel().isClientSide || !(e.getEntity() instanceof Mob m) || !m.getPersistentData().hasUUID(Sailor.TAG)) return;
         Sailor s = HANDS.get(m.getUUID()); if (s != null) { if (s.mob != m) s.bind(m); return; }
-        if (m.getPersistentData().getBoolean(Ghosts.TAG)) e.setCanceled(true);
+        if (m.getPersistentData().getBoolean(Raiders.TAG)) e.setCanceled(true);
     }
     @SubscribeEvent public static void drops(LivingDropsEvent e) { if (ghostly(e.getEntity())) e.setCanceled(true); }
 
@@ -156,7 +156,7 @@ public final class Crews {
             UUID who = x instanceof Player ? x.getUUID() : Echoes.is(x) ? Echoes.owner(x) : null;
             if (by.kind == Vessel.Kind.GHOST ? ghostly(x) : who != null && (Diplomacy.owns(by, who) && !(x instanceof Player && e.getSource().getEntity() == x) || !Rules.pvp(l))) { e.setCanceled(true); return; }
             // guns are made to break hulls; from a ghost a direct hit wounds people badly, but does not kill a healthy one
-            if (by.kind == Vessel.Kind.GHOST) e.setAmount(Math.min(e.getAmount(), 12));
+            if (by.kind == Vessel.Kind.GHOST) e.setAmount(Math.min(e.getAmount() * Raiders.force(by), Raiders.worst(by)));
         }
         if (!(e.getSource().getEntity() instanceof ServerPlayer p)) return;
         Vessel v = s != null && !s.ghost ? Fleet.of(l).get(s.home) : x instanceof ServerPlayer ? Fleet.under(x) : null;
@@ -173,9 +173,12 @@ public final class Crews {
                 List<Mob> h = hands(v.id); StringBuilder b = new StringBuilder(h.size() + " of " + berths(p.serverLevel(), v) + " berths taken"); for (Mob m : h) b.append("\n").append(m.getDisplayName().getString()).append(": ").append(duty(m).toLowerCase(Locale.ROOT)); c.getSource().sendSuccess(() -> Component.literal(b.toString()), false); return 1;
             }))
             .then(Commands.literal("recall").executes(c -> { ServerPlayer p = c.getSource().getPlayerOrException(); Vessel v = command(p.serverLevel(), p); if (v == null) return 0; companyOf(v.id).recall(p.serverLevel()); say(p, "endlessocean.crew.recalled"); return 1; }))
-            .then(Commands.literal("ghost").requires(s -> s.hasPermission(2)).then(Commands.argument("size", IntegerArgumentType.integer(0, 2)).executes(c -> {
-                ServerPlayer p = c.getSource().getPlayerOrException(); Vessel t = command(p.serverLevel(), p); if (t == null) { c.getSource().sendFailure(Component.translatable("endlessocean.crew.no_ship")); return 0; }
-                Vessel g = Ghosts.spawn(p.serverLevel(), t, IntegerArgumentType.getInteger(c, "size")); if (g == null) { c.getSource().sendFailure(Component.literal("No open water for a ghost ship near by.")); return 0; } c.getSource().sendSuccess(() -> Component.literal(g.name + " comes for you."), false); return 1;
-            }))));
+            .then(Commands.literal("enemy").requires(s -> s.hasPermission(2)).then(Commands.argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word()).suggests((c, b) -> { for (EnemyYard.Type t : EnemyYard.Type.values()) b.suggest(t.name().toLowerCase(Locale.ROOT)); return b.buildFuture(); }).executes(c -> enemy(c, 0)).then(Commands.argument("level", IntegerArgumentType.integer(1, Raiders.TOP)).executes(c -> enemy(c, IntegerArgumentType.getInteger(c, "level")))))));
+    }
+    private static int enemy(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, int level) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException(); Vessel t = command(p.serverLevel(), p); if (t == null) { c.getSource().sendFailure(Component.translatable("endlessocean.crew.no_ship")); return 0; }
+        EnemyYard.Type k; try { k = EnemyYard.Type.valueOf(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "kind").toUpperCase(Locale.ROOT)); } catch (IllegalArgumentException e) { c.getSource().sendFailure(Component.literal("There are carrier, warship and fighter.")); return 0; }
+        var s = p.serverLevel().getSharedSpawnPos(); int at = level > 0 ? level : Raiders.level(Math.hypot(p.getX() - s.getX(), p.getZ() - s.getZ())); if (!Raiders.send(p.serverLevel(), t, k, at)) { c.getSource().sendFailure(Component.literal("No open water for an enemy ship near by, or too close to the start island.")); return 0; }
+        c.getSource().sendSuccess(() -> Component.literal("A " + k.name().toLowerCase(Locale.ROOT) + " of level " + at + " will come in sight in a few seconds."), false); return 1;
     }
 }

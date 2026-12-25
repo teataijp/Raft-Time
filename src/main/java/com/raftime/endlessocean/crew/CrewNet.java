@@ -94,14 +94,27 @@ public final class CrewNet {
     }
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("2"); r.playToClient(Helm.TYPE, Helm.CODEC, (p, c) -> ActionWheel.receive(p)); r.playToClient(Book.TYPE, Book.CODEC, (p, c) -> { if (c.player().containerMenu instanceof ShipMenu m && m.containerId == p.window()) m.book = p; });
+        var r = e.registrar("3"); r.playToClient(Enemies.TYPE, Enemies.CODEC, (p, c) -> CrewClient.receive(p)); r.playToClient(Helm.TYPE, Helm.CODEC, (p, c) -> ActionWheel.receive(p)); r.playToClient(Book.TYPE, Book.CODEC, (p, c) -> { if (c.player().containerMenu instanceof ShipMenu m && m.containerId == p.window()) m.book = p; });
         r.playToServer(Act.TYPE, Act.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer q) act(q, p.what()); }); r.playToServer(Name.TYPE, Name.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer q) name(q, p.name()); });
         r.playToClient(Sight.TYPE, Sight.CODEC, (p, c) -> CrewClient.receive(p)); r.playToServer(Point.TYPE, Point.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer s) Crews.point(s, p.ship()); });
     }
+    /** An enemy ship near by, as her label shows her: class, level, what is left of the hull in percent, how dangerous she is for this player (0 to 3), and whether she is after somebody. */
+    public record Enemy(UUID ship, int type, int level, int hull, int danger, boolean hostile, String name) {
+        static final StreamCodec<RegistryFriendlyByteBuf, Enemy> CODEC = StreamCodec.of((b, e) -> { b.writeUUID(e.ship); b.writeByte(e.type); b.writeByte(e.level); b.writeByte(e.hull); b.writeByte(e.danger); b.writeBoolean(e.hostile); b.writeUtf(e.name, 64); }, b -> new Enemy(b.readUUID(), b.readByte(), b.readByte(), b.readByte(), b.readByte(), b.readBoolean(), b.readUtf(64)));
+    }
+    public record Enemies(List<Enemy> ships) implements CustomPacketPayload {
+        public static final Type<Enemies> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "enemies"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Enemies> CODEC = Enemy.CODEC.apply(ByteBufCodecs.list(64)).map(Enemies::new, Enemies::ships);
+        @Override public Type<Enemies> type() { return TYPE; }
+    }
+    private static final Map<UUID, Enemies> SHOWN = new HashMap<>();
+    static void enemies(ServerLevel l, Fleet f) {
+        for (ServerPlayer p : l.players()) { Enemies now = new Enemies(Raiders.seen(l, f, p)), was = SHOWN.get(p.getUUID()); if (now.equals(was) || was == null && now.ships.isEmpty()) continue; if (now.ships.isEmpty()) SHOWN.remove(p.getUUID()); else SHOWN.put(p.getUUID(), now); PacketDistributor.sendToPlayer(p, now); }
+    }
     private static final Map<UUID, Sight> SENT = new HashMap<>();
-    static void clear() { SENT.clear(); TOLD.clear(); }
+    static void clear() { SENT.clear(); TOLD.clear(); SHOWN.clear(); }
     static void sync(ServerLevel l, Fleet f) {
-        SENT.keySet().removeIf(id -> l.getServer().getPlayerList().getPlayer(id) == null);
+        SENT.keySet().removeIf(id -> l.getServer().getPlayerList().getPlayer(id) == null); SHOWN.keySet().removeIf(id -> l.getServer().getPlayerList().getPlayer(id) == null);
         for (ServerPlayer p : l.players()) {
             List<UUID> foes = new ArrayList<>(), own = new ArrayList<>(); UUID mark = null;
             for (Vessel v : f.all()) { if (foes.size() + own.size() > 250) break; if (v.at.distanceToSqr(p.position()) > 180 * 180 || !v.loaded(l)) continue; if (Rules.target(l, p.getUUID(), v)) foes.add(v.id); else if (Diplomacy.owns(v, p.getUUID())) { own.add(v.id); Company c = Crews.company(v.id); if (c != null && c.mark != null) mark = c.mark; } }
