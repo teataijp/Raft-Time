@@ -102,7 +102,7 @@ final class Trials {
         }
         @Override public boolean use(ServerPlayer p, BlockPos b, ItemStack held) {
             if (b.equals(at("sluice"))) { if (!hot()) { s.putBoolean("hot", true); save(); bulb(b, true); pour(); for (ServerPlayer q : l.players()) if (flat(q, b) < 120) tell(q, "hot"); } return true; }
-            int i = hammers.indexOf(b); if (i < 0) return false; if (won() || lit(i)) return true; if (!hot()) { tell(p, "cold"); return true; } if (up[i] == 0) return true;
+            int i = hammers.indexOf(b); if (i < 0) return false; if (won() || lit(i)) return true; if (!hot()) { tell(p, "cold"); return true; } if (up[i] != 1) return true;
             light(i, b); if (Integer.bitCount(lit()) == hammers.size()) win(); else tell(p, "struck", Integer.bitCount(lit()), hammers.size()); return true;
         }
         /** The gate falls and lava runs down the trough into the crucible, and out through the yard to the sea. */
