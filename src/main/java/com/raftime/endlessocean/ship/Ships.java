@@ -88,7 +88,8 @@ public final class Ships {
     /** The structure an entity stands on or rides, falling back to one whose hull covers it. */
     public static SubLevel under(Entity e) {
         SubLevel s = Sable.HELPER.getTrackingOrVehicleSubLevel(e);
-        return s != null ? s : over(e.level(), e.position());
+        // whoever slept while the ship was put away and brought back may still hold on to the structure as it was
+        return s != null && !s.isRemoved() ? s : over(e.level(), e.position());
     }
 
     /** True for the far-off coordinates where vessels keep their blocks. */

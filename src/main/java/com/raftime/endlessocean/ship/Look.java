@@ -30,7 +30,7 @@ public record Look(int w, int h, byte[] px, int blocks, double length, double be
             for (int c = 0; c < wide; c++) {
                 BlockState t = l.getBlockState(m.set(b.minX() + (alongX ? along : c), b.minY() + y, b.minZ() + (alongX ? c : along))); if (t.isAir()) continue;
                 if (px[i] == 0) { MapColor k = t.getMapColor(l, m); px[i] = (byte) (k == MapColor.NONE ? MapColor.STONE.id : k.id); }
-                burns |= y < 4 && t.ignitedByLava();
+                burns = burns || y < 4 && t.ignitedByLava() && outside(p, m.getX(), m.getY(), m.getZ());
                 // a yard is drawn as cloth: the sail hangs before the mast
                 if (t.getBlock() instanceof SailBlock && y > 1 && a + step < len) { int q = i + 1; if (q / w == i / w && px[q] == 0) px[q] = (byte) MapColor.WOOL.id; }
             }
@@ -38,6 +38,12 @@ public record Look(int w, int h, byte[] px, int blocks, double length, double be
         for (float d : v.damage.values()) sum += d / 60; double mass = s.getMassTracker().getMass() + v.water;
         int whole = (int) Math.round(100 * (1 - Math.min(1, (sum + v.holes.size() * 2 + v.lost * 2) / Math.max(1, p.blocks))));
         return new Look(w, h, px, p.blocks, len, wide, sy, Shipyard.draught(p, mass, 1), burns ? Double.NaN : Shipyard.draught(p, mass, 2.6), Math.max(0, whole));
+    }
+
+    /** Whether what lies around the ship can touch this block: the underside, and whatever stands at the edge. A chest in the hold is safe. */
+    private static boolean outside(HullProfile p, int x, int y, int z) {
+        if (Float.isNaN(p.bottomAt(x + 0.5, z + 0.5)) || y <= p.bottomAt(x + 0.5, z + 0.5)) return true;
+        for (Direction d : Direction.Plane.HORIZONTAL) if (Float.isNaN(p.bottomAt(x + d.getStepX() + 0.5, z + d.getStepZ() + 0.5))) return true; return false;
     }
 
     CompoundTag save() {
