@@ -157,7 +157,7 @@ public final class ClientDemo {
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
             ticks(200); on(() -> sea = openSea(l)); say("open sea at " + f(sea)); order("far 7");
             scene("bay", ClientDemo::bay); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
-            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_cliff", ClientDemo::cliffs);
+            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs);
         } catch (Throwable t) { check("script", false, t + ""); t.printStackTrace(); }
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
@@ -254,19 +254,27 @@ public final class ClientDemo {
         on(() -> { if (k == 0) mast(v, Reg.SAIL.get(), 0, d, 1); else if (k == 1) mast(v, Reg.MEDIUM_SAIL.get(), 0, d, 3); else for (int z : new int[]{-18, -2, 16}) mast(v, Reg.GRAND_SAIL.get(), 0, d, z); set(v, 0, d, SPOT[k][1], wheel()); if (k > 0) set(v, k == 1 ? -3 : -9, d + 1, 0, winch()); }); ticks(90); quiet(60); return v;
     }
     /** Takes the wheel with a real right click and films hands and camera on their way. */
-    private static void take(Vessel v, int k, String n, int pictures) throws InterruptedException {
-        BlockPos w = on(v, 0, SPOT[k][0], SPOT[k][1]); hold(ItemStack.EMPTY); aboard(v, 0, SPOT[k][0], SPOT[k][1] - 1, GameType.ADVENTURE); ticks(20); order("hud 1"); double yaw = -Math.toDegrees(v.yaw); order("look " + f(yaw) + " 42"); ticks(6);
-        if (pictures > 0) { order("pace 0.1"); order("film " + n + " " + pictures + " 2"); } order("key use 1"); ticks(20); order("key use 0"); for (int i = 0; i < 60 && get(() -> ShipControl.station(me) == null); i++) ticks(5); boolean has = get(() -> ShipControl.operator(l, w) == me); if (pictures > 0) check("a right click takes the wheel of the " + HELMS[k], has, ""); if (!has) check("the wheel is held", get(() -> ShipControl.operate(me, w)), ""); ticks(pictures > 0 ? 40 * pictures / 2 : 100); order("pace 0");
+    private static void take(Vessel v, int k, String n, int pictures) throws InterruptedException { take(v, HELMS[k], SPOT[k][0], SPOT[k][1], n, pictures); }
+    private static void take(Vessel v, String ship, int y, int z, String n, int pictures) throws InterruptedException {
+        BlockPos w = on(v, 0, y, z); hold(ItemStack.EMPTY); aboard(v, 0, y, z - 1, GameType.ADVENTURE); ticks(20); order("hud 1"); double yaw = -Math.toDegrees(v.yaw); order("look " + f(yaw) + " 42"); ticks(6);
+        if (pictures > 0) { order("pace 0.1"); order("film " + n + " " + pictures + " 2"); } order("key use 1"); ticks(20); order("key use 0"); for (int i = 0; i < 60 && get(() -> ShipControl.station(me) == null); i++) ticks(5); boolean has = get(() -> ShipControl.operator(l, w) == me); if (pictures > 0) check("a right click takes the wheel of the " + ship, has, ""); if (!has) check("the wheel is held", get(() -> ShipControl.operate(me, w)), ""); ticks(pictures > 0 ? 40 * pictures / 2 : 100); order("pace 0");
     }
     private static void helm(int k) throws Exception {
         String n = "helm_" + HELMS[k]; order("far " + (k == 2 ? 12 : 8)); Vessel v = helmed(k, berth(0)); take(v, k, n + "_take", 15); ticks(60); quiet(40); shot(n + "_furled", 0); order("bird " + n + "_furled");
         on(() -> sails(l, v, true)); ticks(200); shot(n + "_set", 0); order("bird " + n + "_set"); ticks(80); shot(n + "_speed", 0); order("bird " + n + "_speed"); say(n + " sails at " + f(v.speed()));
         order("key right 1"); ticks(70); shot(n + "_turn", 0); order("bird " + n + "_turn"); double before = v.yaw; order("key right 0"); ticks(40); check("she turns under the helm, " + n, v.rudder > .3 || Math.abs(v.yaw - before) > .02, f(v.rudder));
         order("key left 1"); ticks(40); order("key left 0"); ticks(40); double was = v.rudder; order("orbit 100 0"); ticks(20); shot(n + "_side", 0); order("bird " + n + "_side"); order("orbit 80 -15"); ticks(20); shot(n + "_front_low", 0); order("bird " + n + "_front_low"); check("looking round does not steer, " + n, Math.abs(v.rudder - was) < .06, f(was) + " to " + f(v.rudder)); order("orbit 180 70"); ticks(20); shot(n + "_down", 0); order("orbit 0 -55"); ticks(20);
-        for (int i = 0; i < 12; i++) order("scroll 1"); ticks(40); shot(n + "_close", 0); for (int i = 0; i < 20; i++) order("scroll -1"); ticks(40); shot(n + "_far", 0); for (int i = 0; i < 6; i++) order("scroll 1"); order("scroll 0.15"); ticks(30);
+        for (int i = 0; i < 5; i++) order("scroll 1"); ticks(80); shot(n + "_nearer", 0); for (int i = 0; i < 5; i++) order("scroll 1"); ticks(100); shot(n + "_close", 0); order("scroll 1"); ticks(200); order("eyes " + n + "_scrolled_in"); order("scroll -1"); ticks(200); for (int i = 0; i < 20; i++) order("scroll -1"); ticks(100); shot(n + "_far", 0); for (int i = 0; i < 10; i++) order("scroll 1"); ticks(80); check("the hotbar stays, " + n, get(() -> me.getInventory().selected) == 0, "");
         order("perspective"); ticks(300); order("eyes " + n + "_f5"); shot(n + "_own_eyes", 0); order("perspective"); ticks(300); order("bird " + n + "_f5_again");
         on(() -> { EOConfig.STORM_DAMAGE.set(0.0); storm(9); }); ticks(120); for (int i = 0; i < 4; i++) { ticks(35); shot(n + "_storm_" + i, 0); order("bird " + n + "_storm_" + i); }
         on(() -> { calm(); sails(l, v, false); }); ticks(100); order("pace 0.1"); order("film " + n + "_leave 9 2"); on(() -> ShipControl.leave(me)); ticks(260); order("pace 0"); order("eyes " + n + "_left"); shot(n + "_left", 0); on(() -> EOConfig.STORM_DAMAGE.set(1.0));
+    }
+    /** All four sails, from the wheel, from right behind it, from the chase view and from the side; set and furled. */
+    private static void sailing() throws Exception {
+        order("far 8"); for (int k = 0; k < 4; k++) {
+            Vessel v = k == 0 ? helmed(0, berth(0)) : size(k, berth(0)); int[] w = new int[][]{SPOT[0], {3, -5}, {5, -11}, {8, -21}}[k]; String n = "sail_" + NAMES[k]; take(v, NAMES[k], w[0], w[1], "", 0); shot(n + "_furled", 0); on(() -> sails(l, v, true)); ticks(150); quiet(30); shot(n + "_chase", 0); order("bird " + n);
+            for (int i = 0; i < 10; i++) order("scroll 1"); ticks(100); shot(n + "_close", 0); order("scroll 1"); ticks(160); shot(n + "_eyes", 0); double s = SPAN[k], t = TALL[k]; follow(v, s, t * .5, s * .15, 0, t * .75, 0); order("hud 0"); shot(n + "_side", 20); follow(v, 2.5, w[0] + 1.6, -SPAN[k] * .28, 0, w[0] + 2.4, SPAN[k] * .3); shot(n + "_under", 0); order("free"); order("scroll -1"); on(() -> remove(v)); ticks(10);
+        }
     }
     /** Rock astern, over the ship and beside it, and everything that ends the view. */
     private static void cliffs() throws Exception {
