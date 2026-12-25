@@ -73,7 +73,7 @@ final class Opening {
             Encounter.place(b, new Vec3(q.x, Math.max(bed, y), q.z)); if (t % 2 == 0) Encounter.bubbles(l, new Vec3(q.x, 0, q.z), 16); if (k > .7 && t % 2 == 1) Encounter.bubbles(l, way.a, 26);
             if (s != null && t % 22 == 0) ShipPhysics.push(v, 0, .25, 0, (l.random.nextDouble() - .5) * .12, 0, (l.random.nextDouble() - .5) * .12); // she trembles
             if (t < SIGNS) return false;
-            Way now = p != null ? way(l, p, v, Encounter.wide(b), FLIGHT / 20.) : way; if (now == null) { if ((late += 5) < 100) { t = SIGNS - 5; return false; } if (!Waters.clear(l, way.a, way.b, 8)) return null; now = way; }
+            Way now = p != null ? way(l, p, v, Encounter.wide(b), FLIGHT / 20.) : way; if (now == null) { if (late >= 100 && way.a.distanceTo(c) < 90 && Waters.clear(l, way.a, way.b, 8)) now = way; else if ((late += 5) < 600) { t = SIGNS - 5; return false; } else { LogUtils.getLogger().info("The guardian of the End temple found no room to leap near {}", c); return null; } }
             way = now; launch = c; t = 0; d.portalPos = way.a; d.exitPos = way.b; d.setDirty(); Encounter.splash(l, way.a, 15); l.playSound(null, way.a.x, Waters.SEA, way.a.z, Reg.SOUND_WAVE_BREAK.get(), SoundSource.HOSTILE, 5, .7f); return false;
         }
         // it keeps pace with her, so a ship under way does not run into it, for as long as that leads over deep water

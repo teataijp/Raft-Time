@@ -157,7 +157,7 @@ public final class ClientDemo {
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
             ticks(200); on(() -> sea = openSea(l)); say("open sea at " + f(sea)); order("far 7");
             scene("bay", ClientDemo::bay); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
-            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("port", ClientDemo::port); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs); scene("orders", ClientDemo::orders);
+            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("guardian", ClientDemo::guardian); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("port", ClientDemo::port); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs); scene("orders", ClientDemo::orders);
         } catch (Throwable t) { check("script", false, t + ""); t.printStackTrace(); }
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
@@ -470,6 +470,21 @@ public final class ClientDemo {
             for (int k = 0; k < 2; k++) { double q = .7 + k * 2.4; stand(l, new Vec3(i.x + Math.cos(q) * (r + 25), 76, i.z + Math.sin(q) * (r + 25)), new Vec3(i.x, 92, i.z)); ticks(200); quiet(100); shot("temple_" + n + "_" + k, 0); }
         }
     }
+
+    /** The guardian of the End temple shows itself: once from the bird's-eye view at the wheel, once from the deck. The world runs slowly while it flies, for this machine draws few frames. */
+    private static void guardian() throws Exception {
+        order("far 10"); Atlas a = Isles.of(l); Isle i = a.temple(); double r = 270; Vec3 at = new Vec3(i.x + Math.cos(2.2) * r, 63, i.z + Math.sin(2.2) * r); stand(l, at.add(0, 20, -30), at); on(() -> com.raftime.endlessocean.boss.Temple.settle(l, true)); ticks(200); quiet(120); Vessel v = helmed(1, at); on(() -> EOConfig.STORM_DAMAGE.set(0.0));
+        for (int k = 0; k < 2; k++) {
+            String n = k == 0 ? "guardian_bird" : "guardian_deck"; if (k == 0) { take(v, 1, "", 0); ticks(200); } else { on(() -> ShipControl.leave(me)); ticks(60); aboard(v, 0, 3, 2, GameType.ADVENTURE); order("hud 1"); ticks(100); } quiet(60); shot(n + "_before", 0); on(() -> com.raftime.endlessocean.boss.Temple.settle(l, false));
+            for (int q = 0; q < 200 && get(() -> beast() == null); q++) ticks(2); check(n + ": it comes", get(() -> beast() != null), ""); on(() -> srv.tickRateManager().setTickRate(8));
+            int m = 0; for (int q = 0; q < 200 && get(() -> beast() != null && beast().getY() < 58); q++) { if (q % 12 == 5 && m < 5) { see(k); shot(n + "_signs_" + m++, 0); } ticks(2); }
+            on(() -> srv.tickRateManager().setTickRate(3)); for (int q = 0; q < 9; q++) { see(k); shot(n + "_leap_" + q, 0); say(n + " leap " + q + ": " + get(() -> beast() == null ? "gone" : f(beast().position())) + ", ship " + f(v.at)); ticks(6); }
+            on(() -> srv.tickRateManager().setTickRate(20)); ticks(40); see(k); shot(n + "_roar", 0); ticks(200); see(k); shot(n + "_fight", 0); on(() -> { com.raftime.endlessocean.boss.Encounter.dismiss(l, SeaData.get(srv)); com.raftime.endlessocean.boss.Temple.settle(l, true); }); ticks(100);
+        }
+    }
+    private static net.minecraft.world.entity.Entity beast() { UUID b = SeaData.get(srv).bossId; return b == null ? null : l.getEntity(b); }
+    /** From the deck one looks at it. */
+    private static void see(int k) throws InterruptedException { if (k == 0) return; Vec3 d = get(() -> beast() == null ? null : beast().position().add(0, 2, 0).subtract(me.getEyePosition())); if (d == null) return; order("look " + f(Math.toDegrees(Math.atan2(-d.x, d.z))) + " " + f(-Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())))); ticks(1); }
 
     private static Vec3 feet(Vessel v) { return get(() -> v.sub(l) == null ? null : Ships.toLocal(v.sub(l).logicalPose(), me.position()).subtract(Vec3.atLowerCornerOf(v.core))); }
     private static boolean here() { return get(() -> srv.getPlayerList().getPlayers().contains(me) && me.connection.isAcceptingMessages()); }
