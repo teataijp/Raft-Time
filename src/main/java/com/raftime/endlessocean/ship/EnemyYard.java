@@ -98,7 +98,7 @@ public final class EnemyYard {
                 begun.building = true; begun.plan = plan; begun.toughness = toughness(plan.posts.level); hold(null); return false;
             }
             ServerSubLevel s = begun.sub(l); if (s == null) { cancel(); return true; }
-            for (int n = 0; placed < plan.places.length; n++) { if ((n & 7) == 7 && System.nanoTime() > until) { hold(null); return false; } int i = placed++; if (i != plan.core) l.setBlock(begun.core.offset(plan.places[i]), plan.states[i], 2 | 16); }
+            for (int n = 0; placed < plan.places.length; n++) { if ((n & 7) == 7 && System.nanoTime() > until) { hold(null); return false; } int i = placed++; if (i == plan.core) continue; BlockPos q = begun.core.offset(plan.places[i]); /* a structure grows only from its edge, and the first layer reaches far beyond it */ s.getPlot().expandIfNecessary(q); if (!l.setBlock(q, plan.states[i], 2 | 16)) { cancel(); return true; } }
             for (int n = 0; joined < plan.places.length; n++) {
                 if ((n & 7) == 7 && System.nanoTime() > until) { hold(null); return false; } int i = joined++; if (!(plan.states[i].getBlock() instanceof CrossCollisionBlock)) continue;
                 BlockPos q = begun.core.offset(plan.places[i]); l.setBlock(q, Block.updateFromNeighbourShapes(plan.states[i], l, q), 2 | 16);

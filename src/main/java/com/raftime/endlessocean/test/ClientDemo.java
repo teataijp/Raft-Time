@@ -157,9 +157,27 @@ public final class ClientDemo {
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
             ticks(200); on(() -> sea = openSea(l)); say("open sea at " + f(sea)); order("far 7");
             scene("bay", ClientDemo::bay); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
-            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("port", ClientDemo::port); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs); scene("orders", ClientDemo::orders);
+            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("port", ClientDemo::port); scene("enemies", ClientDemo::enemies); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs); scene("orders", ClientDemo::orders);
         } catch (Throwable t) { check("script", false, t + ""); t.printStackTrace(); }
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
+    }
+
+    /** The three enemy ships: together, one by one from the bow, the side and the stern, on deck and below, at two levels, in calm and in a storm. */
+    private static void enemies() throws Exception {
+        Vec3 at = berth(0); EnemyYard.Type[] all = EnemyYard.Type.values(); Vessel[] v = new Vessel[3]; int[] off = {-34, 0, 26};
+        for (int k = 0; k < 2; k++) {
+            int level = k == 0 ? 2 : 14, round = k; String n = "enemy_" + (k == 0 ? "low" : "high"); order("free"); on(() -> { calm(); for (int i = 0; i < 3; i++) v[i] = EnemyYard.build(l, at.add(off[i], 0, i * 6), all[i], level, 7 + i * 4 + round); }); ticks(40); check("three ships at sea", v[0] != null && v[1] != null && v[2] != null, ""); on(() -> { for (Vessel q : v) sails(l, q, true); }); ticks(40);
+            follow(v[1], -62, 20, 52, 0, 6, 0); ticks(60); quiet(90); shot(n + "_fleet", 0);
+            for (int i = 0; i < 3; i++) {
+                Vessel q = v[i]; String m = n + "_" + all[i].name().toLowerCase(Locale.ROOT); double big = i == 2 ? .62 : 1; int j = i; on(() -> { for (int o = 0; o < 3; o++) if (o != j) { v[o].motion.vx = 0; v[o].motion.vz = 0; sails(l, v[o], false); } sails(l, v[j], true); }); ticks(120);
+                follow(q, 24 * big, 9 * big, 34 * big, 0, 7, 0); ticks(30); quiet(60); shot(m + "_bow", 0); follow(q, 40 * big, 8 * big, 0, 0, 8 * big, 0); ticks(30); shot(m + "_side", 0); follow(q, -16 * big, 13 * big, -36 * big, 0, 7, 0); ticks(30); shot(m + "_stern", 0);
+                EnemyYard.Posts o = EnemyYard.posts(q); BlockPos h = o.helmStand(); aboard(q, h.getX() - q.core.getX(), h.getY() - q.core.getY(), h.getZ() - q.core.getZ() - 1, GameType.ADVENTURE); order("look " + f(-Math.toDegrees(q.yaw)) + " 18"); ticks(10); shot(m + "_deck", 0);
+                if (i < 2) { aboard(q, 1, i == 0 ? 2 : 2, 7, GameType.ADVENTURE); order("look " + f(180 - Math.toDegrees(q.yaw)) + " 8"); ticks(10); shot(m + "_hold", 0); } spectate();
+            }
+            if (k == 0) for (Vessel q : v) on(() -> Shipyard.dissolve(l, q)); ticks(20);
+        }
+        on(() -> { storm(9); for (Vessel q : v) sails(l, q, true); }); ticks(160); for (int i = 0; i < 3; i++) { double big = i == 2 ? .7 : 1; follow(v[i], 32 * big, 8, 24 * big, 0, 7, 0); ticks(60); shot("enemy_storm_" + all[i].name().toLowerCase(Locale.ROOT), 0); check(all[i] + " rides the storm", !v[i].sinking && v[i].flooded() < .5, f(Math.toDegrees(v[i].motion.tilt)) + " degrees"); }
+        on(() -> { calm(); l.setDayTime(12800); }); ticks(80); follow(v[1], -18, 10, -34, 0, 6, 0); ticks(40); shot("enemy_dusk", 0); on(() -> { for (Vessel q : v) Shipyard.dissolve(l, q); l.setDayTime(3500); });
     }
 
     /** The Port Bench, its ledger, a ship that is called with the light over her, and the plates of a netherite hull. */
