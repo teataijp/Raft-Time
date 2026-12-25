@@ -1,7 +1,17 @@
 # Test matrix and known issues
 ## Version 2.x, ships
 `ci/tests.txt` starts a server in the ocean world, runs `test/ShipTest`, and starts it again on the same world. Covered: launching on sea, lake and lava, speeds of ships from 20 to 2,742 blocks against the table, rudder, anchors (halt, swing, drag, release), lean, guns and recoil, crew work, nets, ramming, storm waves, holes, patching, sinking, the wreck and its cargo, ownership, derelicts, and everything saved.
-Not covered: anything a client draws or plays, movement of real players on deck, FTB Teams, storm damage, rescue and coming back aboard after a ship has moved, the Leviathan.
+Not covered there: FTB Teams, storm damage, rescue and coming back aboard after a ship has moved, the Leviathan.
+
+## Version 2.x, a real client
+`.github/client-run` lists the runs, `test/ClientDemo` holds the scenes. A server with `allow-flight=false` and one real client, drawn without a graphics card at 1 to 6 frames a second; pictures were looked at one by one.
+* Looked at: Crescent Bay, Hanging Isles, ships under all four sails, anchor thrown and ship swinging round it, five open hulls side by side, a hold filling, sinking, the wreck, storm and rogue wave, paddle, hooks, hands on the wheel, hammer, a leaning deck, a hulled ship on lava. The same with Sodium and Iris (no shader pack) at the pack's versions and Sable 2.0.6.
+* A survival player on ships of 39, 261 and 820 blocks under way: no kick; 0.02 blocks of drift in 30 seconds, 0.03 while an anchor swings the ship round, 0.17 in a storm of 8 blocks. Jumping and walking work.
+* 410 models and textures, 42 sound events with 107 files and all names: none missing. The sound layers follow calm, sailing, storm, diving and the beach with four ships about. The recording has no square waves (peak at least 5 times the average level in every file) and there is no creaking.
+* Cost on the test machine per tick, one ship: 94 blocks 0.1 ms ours and 3 ms Sable and the game; 965 blocks 0.1 and 5; 2,701 blocks 0.15 and 14. A dozen holes at once cost a single tick of 10 to 20 ms.
+* Not run: a real graphics card and its frame rate, more than one real client, bad connections, shader packs, the whole pack with a client, the Leviathan and ghost ships on screen, listening by a person.
+* On a very slow computer a ship can stay unseen for some seconds after it comes into sight, because the game builds chunks in the order they came.
+
 The sections below describe the 1.x adventure and its old tests.
 
 ## Version 1.4.0
@@ -79,6 +89,5 @@ None on the tested jar.
 * Sable updates may break this mod. Keep 2.0.7.
 
 ## Reproducing
-`./gradlew runServer -Dselftest=true` runs the checks (a second run on the same world runs the restart checks). On GitHub, changing
-`.github/stress-run` or `.github/client-run` starts the eight-seed run or the two-client run.
+`./gradlew runServer -Dselftest=true` runs the checks (a second run on the same world runs the restart checks). (Both belong to 1.x and are gone.)
 If something goes wrong in play, keep `logs/latest.log` and the world folder, and note the last `/raft` command used.
