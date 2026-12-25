@@ -12,5 +12,5 @@ import java.util.Optional;
 @Mixin(Structure.class)
 public abstract class IsleSearchMixin {
     @Inject(method = "findValidGenerationPoint", at = @At("HEAD"), cancellable = true)
-    private void eo$skip(Structure.GenerationContext c, CallbackInfoReturnable<Optional<Structure.GenerationPoint>> ci) { if (Isles.hopeless(c.randomState(), (Structure) (Object) this, c.chunkPos())) ci.setReturnValue(Optional.empty()); }
+    private void eo$skip(Structure.GenerationContext c, CallbackInfoReturnable<Optional<Structure.GenerationStub>> ci) { if (Isles.hopeless(c.randomState(), (Structure) (Object) this, c.chunkPos())) ci.setReturnValue(Optional.empty()); }
 }
