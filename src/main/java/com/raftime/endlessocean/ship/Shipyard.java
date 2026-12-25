@@ -86,8 +86,17 @@ public final class Shipyard {
         Vec3 w = v.at; List<BlockPos> all = blocks(l, s); Fleet.of(l).close(l, v);
         for (BlockPos b : all) { if (!b.equals(v.core)) Block.dropResources(l.getBlockState(b), l, BlockPos.containing(w), l.getBlockEntity(b)); }
         for (BlockPos b : all) { net.minecraft.world.Clearable.tryClear(l.getBlockEntity(b)); l.setBlock(b, Blocks.AIR.defaultBlockState(), 2); }
+        discard(l, s);
         net.minecraft.world.item.ItemStack core = new net.minecraft.world.item.ItemStack(Reg.RAFT_CORE.get()); if (!p.getInventory().add(core)) p.drop(core, false);
         return true;
+    }
+
+    /**
+     * Takes an emptied structure out of the world at once. Left to Sable it stays until the next tick, and in between its queued
+     * splits or a stopping server's save would trip over it. Never call this while Sable walks through its structures.
+     */
+    public static void discard(ServerLevel l, ServerSubLevel s) {
+        var c = SubLevelContainer.getContainer(l); if (c.getSubLevel(s.getUniqueId()) == s) c.removeSubLevel(s, dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);
     }
 
     static List<BlockPos> blocks(ServerLevel l, SubLevel s) {
@@ -98,7 +107,7 @@ public final class Shipyard {
 
     /** A sunk ship becomes part of the seabed: its blocks go into the world where it lies, chests and all, and its record ends. */
     public static void settle(ServerLevel l, Vessel v, ServerSubLevel s) {
-        List<BlockPos> all = blocks(l, s); if (all.isEmpty()) { Fleet.of(l).close(l, v); return; }
+        List<BlockPos> all = blocks(l, s); if (all.isEmpty()) { Fleet.of(l).close(l, v); discard(l, s); return; }
         if (v.core != null) l.setBlock(v.core, (Ocean.hot(l) ? Blocks.OBSIDIAN : Reg.FOUNDATION.get()).defaultBlockState(), 2);
         BlockPos heart = v.heart(s); Vec3 w = Ships.toWorld(s.logicalPose(), heart.getCenter());
         int turn = Math.floorMod((int) Math.round(ShipPhysics.heading(s.logicalPose(), Direction.SOUTH) / (Math.PI / 2)), 4);
@@ -115,6 +124,7 @@ public final class Shipyard {
         Fleet.of(l).close(l, v);
         SubLevelAssemblyHelper.moveBlocks(l, t, all);
         for (BlockPos p : blocks(l, s)) l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+        discard(l, s);
         LAST_WRECK = t.apply(heart);
     }
     /** Where the latest wreck came to rest, for the log and the tests. */
