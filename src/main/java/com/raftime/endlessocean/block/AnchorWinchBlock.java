@@ -1,9 +1,7 @@
 package com.raftime.endlessocean.block;
 
 import com.mojang.serialization.MapCodec;
-import com.raftime.endlessocean.session.AdventureData;
 import com.raftime.endlessocean.ship.*;
-import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
@@ -39,8 +37,8 @@ public class AnchorWinchBlock extends HorizontalDirectionalBlock implements Enti
     @Override
     protected InteractionResult useWithoutItem(BlockState s, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel sl) {
-            SubLevel ship = Ships.containing(level, pos);
-            if (ship != null && ship.getUniqueId().equals(AdventureData.get(sl.getServer()).shipId)) ShipControl.toggleAnchor(sl, pos);
+            Vessel v = Fleet.at(sl, pos);
+            if (v != null && v.core != null && ShipControl.allowed(sl, pos, player)) ShipControl.toggleAnchor(sl, v, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

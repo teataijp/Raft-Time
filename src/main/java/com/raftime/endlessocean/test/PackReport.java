@@ -48,7 +48,7 @@ public final class PackReport {
         say("world " + w + ", generator " + gen.getClass().getName() + ", biome source " + gen.getBiomeSource().getClass().getName() + ", possible biomes " + gen.getBiomeSource().possibleBiomes().size() + ", structure sets " + l.getChunkSource().getGeneratorState().possibleStructureSets().size());
         check(a == null ? "a world that was there before is left alone" : "a new world becomes an ocean", chart == (a != null), "chart file " + chart);
         if (Boolean.getBoolean("endlessocean.packreport.again")) { check("the ocean is still one after a restart", a != null, ""); if (a != null) shape(l, a, new ChunkPos(a.start().x >> 4, a.start().z >> 4)); return; }
-        step("climate points", () -> points(gen)); step("biomes", () -> biomes(l, a, w)); step("structures", () -> structures(l, a, w)); step("ores", () -> ores(l, a, w)); if (a != null) step("locate", () -> locate(l, a));
+        step("climate points", () -> points(gen)); step("biomes", () -> biomes(l, a, w)); step("structures", () -> structures(l, a, w)); step("ores", () -> ores(l, a, w)); if (a != null) { step("locate", () -> locate(l, a)); step("plants", () -> plants(l, a)); }
     }
     private interface Part { void run() throws Exception; }
     private static void step(String n, Part p) { long t = now(); try { p.run(); } catch (Throwable x) { x.printStackTrace(); check(n + " finished", false, x.toString()); } Runtime r = Runtime.getRuntime(); say(n + " took " + (now() - t) + " ms, heap " + (r.totalMemory() - r.freeMemory() >> 20) + " MB"); }
@@ -81,14 +81,14 @@ public final class PackReport {
         BiomeSource bs = l.getChunkSource().getGenerator().getBiomeSource(); Climate.Sampler sm = l.getChunkSource().randomState().sampler(); RandomSource r = RandomSource.create(5);
         Map<String, long[]> n = new TreeMap<>(); for (Holder<Biome> b : bs.possibleBiomes()) n.put(id(b), new long[4]); long[] all = new long[4];
         if (a != null) {
-            List<Isle> isles = new ArrayList<>(a.near(0, 0, 26000)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))); long end = now() + 150000; int used = 0;
+            List<Isle> isles = new ArrayList<>(a.near(0, 0, 26000)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))); long end = now() + 240000; int used = 0;
             for (Isle i : isles) { if (now() > end) break; used++; int spots = i.radius > 300 ? 40 : 8; for (int k = 0; k < spots; k++) {
                 double q = Math.sqrt(r.nextDouble()) * i.radius, t = r.nextDouble() * 6.283; int x = i.x + (int) (q * Math.cos(t)), z = i.z + (int) (q * Math.sin(t));
                 for (int d = 0; d < 4; d++) { int xx = x + d * 7, zz = z + d * 5, g = (int) Math.floor(a.ground(xx, zz)); add(n, all, bs, sm, xx, g, zz, g >= Atlas.SEA - 1 ? 0 : 1); }
                 add(n, all, bs, sm, x, -40 + r.nextInt(80), z, 2);
             } }
             say("sampled " + used + " of " + isles.size() + " islands");
-            for (int k = 0; k < 12000; k++) { int x = r.nextInt(50000) - 25000, z = r.nextInt(50000) - 25000, g = (int) a.ground(x, z); add(n, all, bs, sm, x, g, z, g >= Atlas.SEA - 1 ? 0 : 1); for (int y : new int[]{20, -10, -45}) if (y < g - 12) add(n, all, bs, sm, x, y, z, y > -30 ? 2 : 3); }
+            for (int k = 0; k < 12000; k++) { int x = r.nextInt(50000) - 25000, z = r.nextInt(50000) - 25000; if (a.near(x, z, 460).stream().anyMatch(i -> i.drawn() && i.peek() == null)) continue; int g = (int) a.ground(x, z); add(n, all, bs, sm, x, g, z, g >= Atlas.SEA - 1 ? 0 : 1); for (int y : new int[]{20, -10, -45}) if (y < g - 12) add(n, all, bs, sm, x, y, z, y > -30 ? 2 : 3); }
         } else for (int k = 0; k < 60000; k++) { int x = r.nextInt(50000) - 25000, z = r.nextInt(50000) - 25000; add(n, all, bs, sm, x, 80, z, 0); add(n, all, bs, sm, x, r.nextInt(50) - 10, z, 2); add(n, all, bs, sm, x, -45, z, 3); }
         int miss = 0; List<String> gone = new ArrayList<>();
         try (PrintWriter f = file(w + "-biomes.tsv")) { f.println("biome\tland\tseabed\tcaves\tdeep"); for (var e : n.entrySet()) { long[] v = e.getValue(); if (v[0] + v[1] + v[2] + v[3] == 0) { miss++; gone.add(e.getKey()); } f.println(e.getKey() + "\t" + v[0] + "\t" + v[1] + "\t" + v[2] + "\t" + v[3]); } f.println("ALL\t" + all[0] + "\t" + all[1] + "\t" + all[2] + "\t" + all[3]); }
@@ -114,7 +114,7 @@ public final class PackReport {
         ServerChunkCache cs = l.getChunkSource(); BiomeSource bs = cs.getGenerator().getBiomeSource(); Climate.Sampler sm = cs.randomState().sampler(); Registry<Structure> reg = l.registryAccess().registryOrThrow(Registries.STRUCTURE);
         List<Holder<StructureSet>> sets = cs.getGeneratorState().possibleStructureSets(); Map<Structure, Row> rows = new IdentityHashMap<>(); Map<String, Integer> kinds = new TreeMap<>();
         for (Holder<StructureSet> h : sets) { StructurePlacement pl = h.value().placement(); kinds.merge(pl.getClass().getName() + (pl instanceof RandomSpreadStructurePlacement ? " (random spread)" : ""), 1, Integer::sum);
-            for (var e : h.value().structures()) rows.computeIfAbsent(e.structure().value(), k -> { Row r = new Row(); r.s = k; r.h = e.structure(); r.set = id(h); r.place = pl.getClass().getSimpleName(); r.spacing = pl instanceof RandomSpreadStructurePlacement q ? q.spacing() : -1; r.biomes = (int) bs.possibleBiomes().stream().filter(k.biomes()::contains).count(); r.land = Isles.land(k); return r; }); }
+            for (var e : h.value().structures()) rows.computeIfAbsent(e.structure().value(), k -> { Row r = new Row(); r.s = k; r.h = e.structure(); r.set = id(h); r.place = pl.getClass().getSimpleName(); r.spacing = pl instanceof RandomSpreadStructurePlacement q ? q.spacing() : -1; r.biomes = (int) bs.possibleBiomes().stream().filter(k.biomes()::contains).count(); r.land = Isles.land(a, k); return r; }); }
         say("placements " + kinds);
         long end = now() + 420000; int sites = 0, filled = 0, broken = 0; Set<String> roots = new TreeSet<>();
         if (a != null) {
@@ -123,7 +123,7 @@ public final class PackReport {
                 for (Isle.Site s : i.sites(a)) {
                     int g = (int) a.ground(s.x(), s.z()); Holder<Biome> b = bs.getNoiseBiome(s.x() >> 2, g >> 2, s.z() >> 2, sm); ChunkPos p = new ChunkPos(s.x() >> 4, s.z() >> 4); sites++;
                     for (Row r : rows.values()) if (r.s.biomes().contains(b)) r.fit++;
-                    for (var e : Isles.candidates(sets, b, s, RandomSource.create(s.x() * 31L + s.z()))) { Row r = rows.get(e.structure().value()); if (r != null) r.offered++; }
+                    for (var e : Isles.candidates(a, sets, b, s, RandomSource.create(s.x() * 31L + s.z()))) { Row r = rows.get(e.structure().value()); if (r != null) r.offered++; }
                     boolean any = false; try { for (StructureStart q : lay(l, p)) { Structure t = q.getStructure(); Row r = rows.get(t); if (r != null) { r.onSite++; any |= r.land; r.wide += Math.max(q.getBoundingBox().getXSpan(), q.getBoundingBox().getZSpan()); r.room += s.room(); SEEN.putIfAbsent(t, new BlockPos(s.x(), g, s.z())); } } } catch (Throwable t) { broken++; if (roots.add(t.toString())) t.printStackTrace(); }
                     int[] v = perBiome.computeIfAbsent(id(b), k -> new int[2]); v[0]++; if (any) { v[1]++; filled++; }
                 }
@@ -187,10 +187,35 @@ public final class PackReport {
 
     private static void locate(ServerLevel l, Atlas a) {
         int tried = 0, right = 0; long worst = 0; StringBuilder wrong = new StringBuilder(); Registry<Structure> reg = l.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        for (var e : SEEN.entrySet()) { if (tried >= 12) break; if (!Isles.land(e.getKey())) continue; BlockPos at = e.getValue(); if (Math.hypot(at.getX(), at.getZ()) > 9000) continue; tried++; long t = now();
+        for (var e : SEEN.entrySet()) { if (tried >= 12) break; if (!Isles.land(a, e.getKey())) continue; BlockPos at = e.getValue(); if (Math.hypot(at.getX(), at.getZ()) > 9000) continue; tried++; long t = now();
             Pair<BlockPos, Holder<Structure>> got = l.getChunkSource().getGenerator().findNearestMapStructure(l, HolderSet.direct(reg.wrapAsHolder(e.getKey())), at.offset(300, 0, 200), 100, false); t = now() - t; worst = Math.max(worst, t);
             if (got != null && Math.hypot(got.getFirst().getX() - at.getX(), got.getFirst().getZ() - at.getZ()) < 800) right++; else wrong.append(' ').append(reg.getKey(e.getKey())).append(" at ").append(at.toShortString()).append(" got ").append(got == null ? "nothing" : got.getFirst().toShortString()); }
         long t0 = now(); var none = l.getChunkSource().getGenerator().findNearestMapStructure(l, HolderSet.direct(reg.wrapAsHolder(reg.get(ResourceLocation.withDefaultNamespace("ancient_city")))), BlockPos.ZERO, 100, false); say("/locate ancient_city: " + (none == null ? "nothing" : none.getFirst().toShortString()) + " in " + (now() - t0) + " ms");
         check("/locate finds buildings on islands", tried > 0 && right == tried, right + " of " + tried + ", slowest " + worst + " ms" + wrong);
     }
+
+    // ------------------------------------------------------------ plants
+
+    /** What grows on drawn islands and round them once the pack has decorated them, counted and drawn from above (one picture a type). */
+    private static void plants(ServerLevel l, Atlas a) throws Exception {
+        for (String n : System.getProperty("endlessocean.packreport.plants", "CORAL_ATOLL,TIDELANDS,MANGROVE_MAZE,CRESCENT_BAY,HANGING_ISLES").split(",")) {
+            Isle i = a.near(0, 0, 12000).stream().filter(q -> q.drawn() && q.type.name().equals(n)).min(Comparator.comparingDouble(q -> Math.hypot(q.x, q.z))).orElse(null); if (i == null) { say("no " + n); continue; }
+            int half = Math.min(208, (int) (i.radius * 1.4) + 8), size = half * 2; long t = now(); Map<String, int[]> wet = new TreeMap<>(), dry = new TreeMap<>(); Map<String, Integer> biomes = new TreeMap<>(); int sea = 0, land = 0;
+            var img = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_RGB); BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+            for (int x = 0; x < size; x++) { int up = 0; for (int z = 0; z < size; z++) {
+                int bx = i.x - half + x, bz = i.z - half + z; LevelChunk c = l.getChunk(bx >> 4, bz >> 4); int top = c.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, bx & 15, bz & 15), y = top, deep = 0, rgb = 0; boolean seen = false; Set<String> here = new HashSet<>();
+                for (; y > top - 70 && y > l.getMinBuildHeight(); y--) {
+                    p.set(bx, y, bz); var st = c.getBlockState(p); if (st.isAir()) continue; boolean water = st.getFluidState().is(FluidTags.WATER), plant = st.getCollisionShape(l, p).isEmpty() || st.is(BlockTags.LEAVES), plain = st.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock; String id = BuiltInRegistries.BLOCK.getKey(st.getBlock()).toString();
+                    if (!plain && plant && here.add(id)) (water ? wet : dry).computeIfAbsent(id, k -> new int[1])[0]++;
+                    if (!seen && !plain) { int col = id.contains("seagrass") ? 0x3FBF4F : id.contains("kelp") ? 0x1E6B2C : st.getMapColor(l, p).col; if (col != 0) { rgb = col; seen = true; } }
+                    if (water && !seen) deep++; if (!plant && !plain) break;
+                }
+                if (y >= Atlas.SEA - 1) land++; else sea++; if ((x & 7) == 0 && (z & 7) == 0) biomes.merge(id(l.getBiome(p.set(bx, Math.max(y, Atlas.SEA), bz))), 1, Integer::sum);
+                double k = 1 + Math.max(-.25, Math.min(.25, (y - up) * .07)), w = deep > 0 ? Math.min(.8, .12 + deep * .045) : 0; up = y; int[] blue = {30, 90, 170}; int out = 0; for (int q = 0; q < 3; q++) out = out << 8 | (int) Math.max(0, Math.min(255, ((rgb >> 16 - 8 * q & 255) * (1 - w) + blue[q] * w) * k)); img.setRGB(x, z, out);
+            } }
+            Files.createDirectories(OUT); javax.imageio.ImageIO.write(img, "png", OUT.resolve("plants-" + n + ".png").toFile());
+            say("plants of " + i + " (" + (now() - t) + " ms), share of columns in percent, biomes " + biomes); say("  " + n + " in the water: " + share(wet, sea)); say("  " + n + " on land: " + share(dry, land)); l.getChunkSource().tick(() -> true, false);
+        }
+    }
+    private static String share(Map<String, int[]> m, int of) { return String.join(", ", m.entrySet().stream().sorted((x, y) -> y.getValue()[0] - x.getValue()[0]).limit(26).map(q -> q.getKey().replace("minecraft:", "") + " " + String.format(Locale.ROOT, "%.1f", 100.0 * q.getValue()[0] / Math.max(1, of))).toList()); }
 }

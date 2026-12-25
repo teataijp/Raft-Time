@@ -1,20 +1,35 @@
-# Commands (operators only)
+# Commands
+`/ship` speaks about the ship you stand on, or the nearest one within 200 blocks. Lines marked * need operator rights.
+
 | Command | Effect |
 |---|---|
-| `/raft start` | Starts the run: clears inventories, builds the raft. Refused, without clearing, if a run exists |
-| `/raft stop`, `/raft resume` | Pauses and continues the run. Nothing is lost |
-| `/raft return [players]` | Puts you or others back aboard |
-| `/raft storm`, `/raft calm` | Starts or ends a natural storm |
-| `/raft wave [height]` | Rogue wave of 2 to 25 blocks (16 if left out), only during a natural storm |
-| `/raft lightning` | A strike aimed at the ship, with its 2.5 second warning |
-| `/raft gust` | One gust of wind |
-| `/raft repair` | Restores all damaged ship blocks |
-| `/raft spawnwreck`, `/raft spawnship` | Sunken wreck or drifting derelict ahead of you |
-| `/raft boss` | Starts the encounter without a ring |
-| `/raft victory` | Records victory and opens the gate |
-| `/raft debug` | Position, sea, schedule, phase and tick time |
+| `/ship info` | Weight, sails, speed now and possible, lean, water, holes, damage, anchor |
+| `/ship list` | Your ships and those of your team; operators see all |
+| `/ship name <name>` | Names your ship. A name tag used on the raft core does the same |
+| `/ship launch` * | A new raft beside you |
+| `/ship hole` * | Knocks out the ship block you stand on |
+| `/ship flood <0 to 1>` * | Fills that share of the hold |
+| `/ship sink` * | Sends the ship down |
+| `/ship repair` * | Mends all damaged blocks and pumps the hold dry. Missing blocks stay missing |
+| `/ship give <player>` * | Changes the owner |
+| `/ship board` * | Puts you on deck |
+| `/ship derelict` * | A drifting derelict ahead of you |
+| `/raft storm`, `/raft calm` * | Starts or ends a natural storm |
+| `/raft wave [height]` * | Rogue wave of 2 to 25 blocks (16 if left out), only during a natural storm |
+| `/raft lightning`, `/raft gust` * | A strike aimed at the ship, with its warning; one gust of wind |
+| `/raft boss`, `/raft boss end` * | Starts or ends the Leviathan fight |
+| `/raft debug` * | Sea, wind, schedule, number of ships, tick time and the ships' share of it |
+
+# Ships
+* **Launch:** use a raft core on open water, or on the shore beside it. It needs a patch three blocks wide. The bow points where you look. Build outward with foundations or any other blocks. Crouch and click the core with an empty hand to take a bare raft of nine blocks out again.
+* **Owner:** whoever launched it, with their FTB team, or their vanilla team where that mod is missing. Others cannot use its wheel, sails, anchor and weapons.
+* **Sails:** small (5 high, pull 1), medium (9, 3.5), large (14, 9), grand (20, 20). Every block counts by its weight; a plank weighs 0.5. Nothing sails faster than 12 blocks per second.
+* **Lean:** weight on one side and wind in tall sails lean the ship. Heavy cargo belongs low and in the middle.
+* **Anchor:** it flies to the side the wheel is turned to. Furl the sails to stop. Let it go at speed to swing round it, and raise it during the swing to leave in a new direction. A ship too heavy for one anchor drags it; up to four winches add up.
+* **Holes** below the water line let the sea in until they are closed with a block. Then the hold empties by itself, faster with more people aboard. A full ship sinks and stays on the seabed as a wreck, with its chests.
+* **Nobody aboard:** sails furl and the ship stays where it is. Weather and creatures do no damage unless one of its own people is aboard. Other players always can.
 
 # Controls
-Sails: 2.8, 3.6, 4.0 and 4.4 blocks per second with one, two, three and four or more open. Hook: hold to charge, release to throw, hold to reel, release to pause, sneak and right-click to retract. Paddle: hold right-click beside the water. Wheel and weapons: right-click to take, A/D or mouse to aim, left-click to fire, Shift to leave. B accepts the return offer after 60 seconds adrift, more than 50 blocks from the ship.
+Hook: hold to charge, release to throw, hold to reel, release to pause, sneak and right-click to retract. Paddle: hold right-click beside the water. Wheel and weapons: right-click to take, A/D or mouse to aim, left-click to fire, Shift to leave. B accepts the return offer after 60 seconds adrift, more than 50 blocks from the ship.
 Collection net: finds drifting within about 2.6 blocks are drawn in. Each net holds one barrel, crate or chest and four loose finds. Right-click the net to take everything.
 Tidal Heart: hold right-click to use it. It adds two hearts that survive death, up to 20 extra hearts per player.

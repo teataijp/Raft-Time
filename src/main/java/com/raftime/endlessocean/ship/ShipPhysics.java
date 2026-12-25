@@ -1,218 +1,135 @@
 package com.raftime.endlessocean.ship;
 
 import com.raftime.endlessocean.EOConfig;
-import com.raftime.endlessocean.block.RaftCoreBlock;
-import com.raftime.endlessocean.ocean.*;
-import com.raftime.endlessocean.session.AdventureData;
+import com.raftime.endlessocean.ocean.Ocean;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
-import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
-import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
+import dev.ryanhcode.sable.api.physics.mass.MassData;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
-import dev.ryanhcode.sable.neoforge.event.ForgeSablePrePhysicsTickEvent;
+import dev.ryanhcode.sable.neoforge.event.*;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
-import dev.ryanhcode.sable.sublevel.SubLevel;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaterniond;
-import org.joml.Vector3d;
+import org.joml.*;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.lang.Math;
 
 /**
- * Arcade boat handling on top of Sable's rigid bodies. Every physics substep the vessel is given the velocity it should
- * have; Sable still resolves contacts, so shores stop or deflect it. Mass and size never enter the handling maths.
+ * Hands the forces of Motion to Sable. Motion owns the velocity of a hull and Sable resolves contacts: whatever a step leaves
+ * different from what was asked for was a shore, a dock or another ship, and is taken over with the momentum it carried.
+ * Sable also floats and slows every structure in flat water by itself; that share is worked out here and taken back.
  */
 public final class ShipPhysics {
-    public static final String WATERLINE = "eo_waterline";
-    private static final double GRAVITY = 11.0;
-
-    /** Per-vessel values that only matter while it is loaded. */
-    private static final class Body { Vector3d commanded; double slipX, slipZ, sink, pinned, vy; final Vector3d spin = new Vector3d(); int impactCooldown; long lastTick; }
-    private static final Map<UUID, Body> BODIES = new HashMap<>();
-
     private ShipPhysics() {}
-    public static void clear() { BODIES.clear(); com.raftime.endlessocean.session.StormDanger.clear(); }
-
-    /** A gust leans on a vessel: a sideways slip in blocks per second that fades over a couple of seconds. */
-    public static void shove(UUID id, double x, double z) { Body b = BODIES.computeIfAbsent(id, k -> new Body()); b.slipX = clamp(b.slipX + x, 2); b.slipZ = clamp(b.slipZ + z, 2); }
 
     public static void onPhysics(ForgeSablePrePhysicsTickEvent e) {
-        ServerLevel level = e.getPhysicsSystem().getLevel();
-        if (level.getServer().overworld() == null) return;
-        if (level.dimension() != Level.OVERWORLD || !Ocean.of(level).active) return;
-        AdventureData data = AdventureData.get(level.getServer());
-        SubLevelContainer c = SubLevelContainer.getContainer((Level) level);
-        if (c == null) return;
-        ServerSubLevel ship = (ServerSubLevel) Ships.byId(level, data.shipId);
-        if (ship != null && !ship.isRemoved()) stepShip(level, data, ship, e);
-        for (UUID id : data.derelicts) {
-            ServerSubLevel d = (ServerSubLevel) Ships.byId(level, id);
-            if (d != null && !d.isRemoved() && d != ship) stepDerelict(level, data, d, ship, e);
-        }
+        ServerLevel level = e.getPhysicsSystem().getLevel(); if (!Fleet.ready(level)) return;
+        long began = System.nanoTime();
+        for (Vessel v : Fleet.of(level).all()) { ServerSubLevel s = v.sub(level); if (s != null) step(level, v, s, e.getPhysicsSystem().getPhysicsHandle(s), e.getTimeStep()); }
+        Fleet.spent(System.nanoTime() - began);
+    }
+    public static void afterPhysics(ForgeSablePostPhysicsTickEvent e) {
+        ServerLevel level = e.getPhysicsSystem().getLevel(); if (!Fleet.ready(level)) return;
+        for (Vessel v : Fleet.of(level).all()) if (v.stirred) { ServerSubLevel s = v.sub(level); if (s == null) continue; RigidBodyHandle h = e.getPhysicsSystem().getPhysicsHandle(s); h.getLinearVelocity(v.after); h.getAngularVelocity(v.afterSpin); }
     }
 
-    private static void stepShip(ServerLevel level, AdventureData data, ServerSubLevel ship, ForgeSablePrePhysicsTickEvent e) {
-        BlockState core = level.getBlockState(data.corePos);
-        if (!(core.getBlock() instanceof RaftCoreBlock)) return;
-        Direction f = core.getValue(RaftCoreBlock.FACING);
-        Vec3 ref = new Vec3(data.corePos.getX() + 0.5, data.corePos.getY() + 0.5, data.corePos.getZ() + 0.5);
-        RigidBodyHandle h = e.getPhysicsSystem().getPhysicsHandle(ship);
-        Body b = BODIES.computeIfAbsent(ship.getUniqueId(), k -> new Body());
-        double yaw = heading(ship.logicalPose(), f);
+    /** A push from outside in blocks per second: recoil, a gust, a blow. */
+    public static void shove(Vessel v, double x, double z, double spin) { v.motion.vx += x; v.motion.vz += z; v.motion.wy += spin; }
+    /** The same as an impulse at a point of the world, felt by weight: a raft jumps, a galleon shrugs. */
+    public static void impulse(Vessel v, Vec3 at, Vec3 j) {
+        Motion.Hull h = v.hull; if (h == null) return; Vec3 r = at.subtract(v.at); double m = h.mass + v.water;
+        v.motion.vx += j.x / m; v.motion.vz += j.z / m; v.motion.wx += Motion.clamp((r.y * j.z - r.z * j.y) / (h.ix * 2 + 4), 0.25); v.motion.wz += Motion.clamp((r.x * j.y - r.y * j.x) / (h.iz * 2 + 4), 0.25); v.motion.wy += Motion.clamp((r.z * j.x - r.x * j.z) / (h.iy * 2 + 4), 0.3);
+    }
 
-        // what did contacts do to the velocity we asked for last substep?
-        if (b.commanded != null) {
-            Vector3d v = h.getLinearVelocity(new Vector3d());
-            double dx = b.commanded.x - v.x, dz = b.commanded.z - v.z, lost = Math.sqrt(dx * dx + dz * dz);
-            if (lost > 0.6) {
-                double fx = Math.sin(yaw), fz = Math.cos(yaw);
-                double along = dx * fx + dz * fz;
-                if (Math.signum(along) == Math.signum(data.speed)) data.speed -= Math.signum(data.speed) * Math.min(Math.abs(data.speed), Math.abs(along) * 0.6);
-                if (lost > EOConfig.IMPACT_SPEED.get() && level.getGameTime() - b.lastTick > 20) {
-                    b.lastTick = level.getGameTime();
-                    ShipDurability.collision(level, ship, new Vec3(dx / lost, 0, dz / lost), lost);
-                }
-                data.setDirty();
+    /** Standing currents and winds that push every ship: an acceleration in blocks per second squared by position, zero nearly everywhere. */
+    public interface Field { Vec3 at(ServerLevel l, double x, double z); }
+    private static final java.util.List<Field> FIELDS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    public static void addField(Field f) { FIELDS.add(f); }
+
+    /** Changes the speed of any structure by this much, ship or not. */
+    public static void push(ServerSubLevel s, Vec3 dv) {
+        Vessel v = Fleet.of(s); if (v != null) { v.motion.vx += dv.x; v.motion.vy += dv.y; v.motion.vz += dv.z; return; }
+        RigidBodyHandle h = RigidBodyHandle.of(s); if (h != null && h.isValid()) h.addLinearAndAngularVelocity(new Vector3d(dv.x, dv.y, dv.z), new Vector3d());
+    }
+
+    private static void step(ServerLevel level, Vessel v, ServerSubLevel s, RigidBodyHandle h, double dt) {
+        MassData md = s.getMassTracker(); if (md == null || md.isInvalid()) return;
+        Motion m = v.motion; Motion.Hull hull = hull(v, s, md); if (hull.n == 0) return;
+        Pose3dc pose = s.logicalPose(); double px = pose.position().x(), py = pose.position().y(), pz = pose.position().z();
+        Matrix3d t = new Matrix3d().rotation(new Quaterniond(pose.orientation())); double[] r = {t.m00, t.m10, t.m20, t.m01, t.m11, t.m21, t.m02, t.m12, t.m22};
+        Vector3d lin = h.getLinearVelocity(new Vector3d()), ang = h.getAngularVelocity(new Vector3d());
+        if (v.stirred) {
+            double dx = v.after.x - m.vx, dy = v.after.y - m.vy, dz = v.after.z - m.vz, lost = Math.hypot(dx, dz);
+            boolean hit = lost > 0.2 + 0.25 * dt * Math.hypot(v.bx, v.bz);
+            if (hit || Math.abs(dy) > 0.45) {
+                m.vx = v.after.x; m.vy = v.after.y; m.vz = v.after.z; m.wx = v.afterSpin.x; m.wy = v.afterSpin.y; m.wz = v.afterSpin.z;
+                if (hit) struck(level, v, s, new Vec3(-dx / lost, 0, -dz / lost), lost);
             }
+            // engines, propellers and other machines push between two steps
+            m.vx += lin.x - v.after.x; m.vy += lin.y - v.after.y; m.vz += lin.z - v.after.z; m.wx += ang.x - v.afterSpin.x; m.wy += ang.y - v.afterSpin.y; m.wz += ang.z - v.afterSpin.z;
         }
+        Ocean o = Ocean.of(level); boolean waves = o.appliesTo(level) && Math.abs(py - Ocean.rest(level)) < 40;
+        if (v.steppedAt != level.getGameTime()) { v.steppedAt = level.getGameTime(); own(level, v, hull, r, px, py, pz, waves ? Ocean.seaLevel(level) : Math.ceil(o.surfaceNear(level, px, py, pz)), lin, ang); }
 
-        Ocean o = Ocean.of(level);
-        double vx, vz, turn, ease = Math.pow(0.45, e.getTimeStep());
-        b.slipX *= ease; b.slipZ *= ease;
-        if (data.anchorDown && data.anchorProgress >= 1) {
-            Vec3 w = Ships.toWorld(ship.logicalPose(), ref);
-            vx = clamp((data.anchorX - w.x) * 2, 4); vz = clamp((data.anchorZ - w.z) * 2, 4);
-            turn = clamp(wrap(data.anchorYaw - yaw) * 2, 1);
-        } else {
-            vx = Math.sin(yaw) * data.speed + o.state.currentX + b.slipX;
-            vz = Math.cos(yaw) * data.speed + o.state.currentZ + b.slipZ;
-            turn = data.yawRate;
-        }
-        drive(level, ship, h, b, ref, f, yaw, vx, vz, turn, Math.toRadians(9 + (data.bossStorm ? 7 : 13) * o.state.storm), e.getTimeStep(), 0);
+        for (Field f : FIELDS) { Vec3 a = f.at(level, px, pz); m.vx += a.x * dt; m.vy += a.y * dt; m.vz += a.z * dt; }
+        m.water = v.water; m.lift = Ocean.density(level); m.sinking = v.sinking;
+        double adrift = v.kind == Vessel.Kind.CREWED && v.crew.isEmpty() || v.holding ? 0 : 1; // a ship left alone stays where it was left
+        m.currentX = waves ? o.state.currentX * adrift : 0; m.currentZ = waves ? o.state.currentZ * adrift : 0;
+        m.cable = v.holding && v.winch != null; m.ironX = v.ironX; m.ironZ = v.ironZ; m.length = v.cable; m.grip = EOConfig.ANCHOR_HOLD.get() * Math.max(1, Math.min(4, v.winches.size()));
+        if (m.cable) { var c = md.getCenterOfMass(); m.winchX = v.winch.getX() + 0.5 - c.x(); m.winchY = v.winch.getY() + 0.5 - c.y(); m.winchZ = v.winch.getZ() + 0.5 - c.z(); }
+        m.step(hull, px, py, pz, r, (x, z) -> o.surfaceNear(level, x, py, z), Math.tan(Math.toRadians(waves ? 8 + 9 * o.state.storm : 8)), dt);
+        if (m.cable) { v.ironX = m.ironX; v.ironZ = m.ironZ; }
+
+        // ask for the new motion, with gravity and Sable's own water already taken back
+        Vector3d dv = new Vector3d(m.vx - v.bx * dt, m.vy - v.by * dt + Motion.G * dt, m.vz - v.bz * dt).sub(lin), dw = new Vector3d(m.wx - v.bwx * dt, m.wy - v.bwy * dt, m.wz - v.bwz * dt).sub(ang);
+        if (Double.isFinite(dv.lengthSquared()) && Double.isFinite(dw.lengthSquared())) { h.addLinearAndAngularVelocity(dv, dw); v.stirred = true; }
+        machines(s, m, hull, t); v.after.set(m.vx, m.vy, m.vz); v.afterSpin.set(m.wx, m.wy, m.wz);
     }
 
-    private static void stepDerelict(ServerLevel level, AdventureData data, ServerSubLevel d, ServerSubLevel ship, ForgeSablePrePhysicsTickEvent e) {
-        CompoundTag tag = d.getUserDataTag();
-        BoundingBox3ic bb = d.getPlot().getBoundingBox();
-        if (bb == null || bb.maxX() < bb.minX()) return;
-        double line = tag != null && tag.contains(WATERLINE) ? tag.getDouble(WATERLINE) : bb.minY() + 1.4;
-        Vec3 ref = new Vec3((bb.minX() + bb.maxX() + 1) / 2.0, line, (bb.minZ() + bb.maxZ() + 1) / 2.0);
-        Body b = BODIES.computeIfAbsent(d.getUniqueId(), k -> new Body());
-        RigidBodyHandle h = e.getPhysicsSystem().getPhysicsHandle(d);
-        if (b.commanded != null) {
-            // being shoved by the crew's ship leaves a slip that fades, so wrecks drift when pushed
-            Vector3d v = h.getLinearVelocity(new Vector3d());
-            b.slipX += clamp(v.x - b.commanded.x, 3) * 0.5; b.slipZ += clamp(v.z - b.commanded.z, 3) * 0.5;
-        }
-        double fade = Math.pow(0.6, e.getTimeStep());
-        b.slipX = clamp(b.slipX * fade, 4); b.slipZ = clamp(b.slipZ * fade, 4);
-        Ocean o = Ocean.of(level);
-        double yaw = heading(d.logicalPose(), Direction.SOUTH), dt = e.getTimeStep(), px = 0, pz = 0;
-        int[] touch = ship == null ? new int[2] : touching(d, ship);
-        boolean moving = Math.abs(data.speed) > 1.5;
-        // a crew that moored alongside to search it is left in peace
-        boolean visited = !moving && level.players().stream().anyMatch(p -> Ships.under(p) == d);
-        boolean contact = touch[0] > 0 && (!visited || touch[1] > 0);
-        if (contact) {
-            Vec3 at = Ships.toWorld(d.logicalPose(), ref), core = Ships.toWorld(ship.logicalPose(), centre(ship)), out = at.subtract(core).multiply(1, 0, 1);
-            if (moving) {
-                double y = shipHeading(level, data, ship); Vec3 f = new Vec3(Math.sin(y), 0, Math.cos(y)), across = new Vec3(-f.z, 0, f.x);
-                double k = out.dot(across) < 0 ? -1 : 1;
-                out = across.scale(k); px = f.x * data.speed * 0.4; pz = f.z * data.speed * 0.4;
-            }
-            out = out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize();
-            double push = touch[1] > 0 ? 4 : 2; px += out.x * push; pz += out.z * push;
-            // keep a little way on afterwards, so it does not settle back against the hull
-            b.slipX += (out.x * 1.6 - b.slipX) * Math.min(1, dt * 2); b.slipZ += (out.z * 1.6 - b.slipZ) * Math.min(1, dt * 2);
-            b.pinned += dt;
-        } else b.pinned = Math.max(0, b.pinned - dt * 2);
-        // still caught after a second of being pushed aside: let the hull ride over it
-        boolean above = contact && Ships.toWorld(d.logicalPose(), new Vec3(ref.x, bb.minY(), ref.z)).y > Ships.worldCenter(level, data.corePos).y;
-        if (contact && b.pinned > 1 && !above) {
-            double limit = Math.max(0, bb.maxY() + 1 - line) + 3, floor = depth(level, Ships.toWorld(d.logicalPose(), ref)) - (line - bb.minY()) - 0.5;
-            b.sink = Math.min(b.sink + 4 * dt, Math.max(0, Math.min(limit, floor)));
-        } else if (!contact) b.sink = Math.max(0, b.sink - 1.5 * dt);
-        drive(level, d, h, b, ref, Direction.SOUTH, yaw, o.state.currentX + b.slipX + px, o.state.currentZ + b.slipZ + pz, 0, Math.toRadians(8), dt, b.sink);
+    /** Forces other mods have queued for this step are added by Sable after us. They are real, so they belong to the ship's motion. */
+    private static void machines(ServerSubLevel s, Motion m, Motion.Hull h, Matrix3d t) {
+        var all = s.getQueuedForceGroups(); if (all == null) return;
+        Vector3d f = new Vector3d(), q = new Vector3d(); for (var g : all.values()) { f.add(g.getForceTotal().getLocalForce()); q.add(g.getForceTotal().getLocalTorque()); }
+        if (f.lengthSquared() + q.lengthSquared() < 1e-12) return;
+        t.transform(f.div(h.mass)); t.transform(q.set(q.x / h.ix, q.y / h.iy, q.z / h.iz)); m.vx += f.x; m.vy += f.y; m.vz += f.z; m.wx += q.x; m.wy += q.y; m.wz += q.z;
     }
 
-    private static Vec3 centre(ServerSubLevel s) { BoundingBox3ic b = s.getPlot().getBoundingBox(); return new Vec3((b.minX() + b.maxX() + 1) / 2.0, b.minY(), (b.minZ() + b.maxZ() + 1) / 2.0); }
-
-    private static double depth(ServerLevel l, Vec3 at) {
-        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(); int n = 0;
-        while (n < 40 && l.getBlockState(p.set(Math.floor(at.x), 62 - n, Math.floor(at.z))).getFluidState().is(net.minecraft.tags.FluidTags.WATER)) n++;
-        return n;
+    /** The hull in the form Motion wants it, rebuilt when blocks or weights have changed. */
+    private static Motion.Hull hull(Vessel v, ServerSubLevel s, MassData md) {
+        HullProfile p = Ships.profile(s); double mass = md.getMass();
+        if (v.hull != null && v.hullOf == p && Math.abs(v.hullMass - mass) < 1e-3) return v.hull;
+        Motion.Hull h = new Motion.Hull(); var c = md.getCenterOfMass(); var in = md.getInertiaTensor(); int all = p.rim.length;
+        h.mass = mass; h.ix = Math.max(mass / 3, in.m00()); h.iy = Math.max(mass / 3, in.m11()); h.iz = Math.max(mass / 3, in.m22());
+        h.x = new float[all]; h.z = new float[all]; h.low = new float[all]; h.high = new float[all]; h.solid = new float[all];
+        double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+        for (int x = 0; x < p.sizeX; x++) for (int z = 0; z < p.sizeZ; z++) {
+            int i = x * p.sizeZ + z; if (p.bottom[i] == Float.MAX_VALUE) continue; int n = h.n++;
+            h.x[n] = (float) (p.minX + x + 0.5 - c.x()); h.z[n] = (float) (p.minZ + z + 0.5 - c.z()); h.low[n] = (float) (p.bottom[i] - c.y()); h.solid[n] = p.floor[i] - p.bottom[i]; h.high[n] = p.rim[i] - p.bottom[i];
+            double room = p.rim[i] - p.floor[i]; h.hold += room; h.holdX += room * h.x[n]; h.holdZ += room * h.z[n];
+            x0 = Math.min(x0, h.x[n]); x1 = Math.max(x1, h.x[n]); z0 = Math.min(z0, h.z[n]); z1 = Math.max(z1, h.z[n]);
+        }
+        if (h.hold > 0) { h.holdX /= h.hold; h.holdZ /= h.hold; }
+        if (h.n > 0) { double w = x1 - x0 + 1, l = z1 - z0 + 1; boolean along = v.facing.getAxis() == Direction.Axis.Z; h.length = along ? l : w; h.beam = along ? w : l; h.reach = Math.max(1.5, Math.hypot(Math.max(-x0, x1), Math.max(-z0, z1))); }
+        h.fx = v.facing.getStepX(); h.fz = v.facing.getStepZ();
+        v.hull = h; v.hullOf = p; v.hullMass = mass; return h;
     }
 
-    /** Columns of a derelict that are within a block of the ship, and columns that overlap it outright. */
-    public static int[] touching(ServerSubLevel d, ServerSubLevel ship) {
-        int[] n = new int[2];
-        var x = d.boundingBox(); var y = ship.boundingBox();
-        if (x.maxX() + 1.5 < y.minX() || y.maxX() + 1.5 < x.minX() || x.maxZ() + 1.5 < y.minZ() || y.maxZ() + 1.5 < x.minZ()) return n;
-        HullProfile a = Ships.profile(d), b = Ships.profile(ship);
-        double line = d.getPlot().getBoundingBox().minY();
-        for (int i = 0; i < a.sizeX; i++) for (int k = 0; k < a.sizeZ; k++) {
-            double lx = a.minX + i + 0.5, lz = a.minZ + k + 0.5;
-            if (!a.covers(lx, lz)) continue;
-            Vec3 c = Ships.toLocal(ship.logicalPose(), Ships.toWorld(d.logicalPose(), new Vec3(lx, line, lz)));
-            if (b.covers(c.x, c.z)) { n[0]++; n[1]++; } else if (b.covers(c.x + 1, c.z) || b.covers(c.x - 1, c.z) || b.covers(c.x, c.z + 1) || b.covers(c.x, c.z - 1)) n[0]++;
+    /** What Sable adds by itself during this tick: 10.5 of lift per solid block under the flat water line, and a drag of 1.7 per block. */
+    private static void own(ServerLevel level, Vessel v, Motion.Hull h, double[] r, double px, double py, double pz, double top, Vector3d lin, Vector3d ang) {
+        double sunk = 0, tx = 0, tz = 0, k = 0;
+        if (top > -1e6) for (int i = 0; i < h.n; i++) {
+            double d = Math.max(0, Math.min(h.solid[i], top - py - r[3] * h.x[i] - r[4] * h.low[i] - r[5] * h.z[i])); if (d <= 0) continue;
+            sunk += d; tx -= h.z[i] * d; tz += h.x[i] * d; k += d * (h.x[i] * h.x[i] + h.z[i] * h.z[i]);
         }
-        return n;
+        double drag = 1.7 * sunk / h.mass, spin = 1.7 * k / h.iy, lx = 10.5 * tx / h.ix, lz = 10.5 * tz / h.iz;
+        v.bx = -drag * lin.x; v.by = 10.5 * sunk / h.mass - drag * lin.y; v.bz = -drag * lin.z;
+        v.bwx = r[0] * lx + r[2] * lz - spin * ang.x; v.bwy = -spin * ang.y; v.bwz = r[6] * lx + r[8] * lz - spin * ang.z;
     }
 
-    private static void drive(ServerLevel level, ServerSubLevel sub, RigidBodyHandle h, Body body, Vec3 ref, Direction f, double yaw,
-                              double vx, double vz, double turn, double maxTilt, double dt, double sink) {
-        Pose3dc pose = sub.logicalPose();
-        Vec3 w = Ships.toWorld(pose, ref);
-        BoundingBox3ic bb = sub.getPlot().getBoundingBox();
-        double theta = yaw - Math.atan2(f.getStepX(), f.getStepZ());
-        double cos = Math.cos(theta), sin = Math.sin(theta);
-        double x0 = Math.min(bb.minX() - ref.x, -1.5), x1 = Math.max(bb.maxX() + 1 - ref.x, 1.5);
-        double z0 = Math.min(bb.minZ() - ref.z, -1.5), z1 = Math.max(bb.maxZ() + 1 - ref.z, 1.5);
-        Ocean ocean = Ocean.of(level);
-        int n = 5;
-        double mean = 0, sx = 0, sz = 0, sxx = 0, szz = 0, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-        for (int i = 0; i < n; i++) for (int k = 0; k < n; k++) {
-            double lx = x0 + (x1 - x0) * i / (n - 1), lz = z0 + (z1 - z0) * k / (n - 1);
-            double s = ocean.surface(level, w.x + lx * cos + lz * sin, w.z - lx * sin + lz * cos, 0);
-            mean += s; sx += s * (lx - mx); sz += s * (lz - mz); sxx += (lx - mx) * (lx - mx); szz += (lz - mz) * (lz - mz);
-        }
-        mean /= n * n; sx /= sxx; sz /= szz;
-        // the fitted plane evaluated at the core
-        double targetY = mean - sx * mx - sz * mz;
-        double slope = Math.sqrt(sx * sx + sz * sz), limit = Math.tan(maxTilt);
-        if (slope > limit) { sx *= limit / slope; sz *= limit / slope; targetY = mean - sx * mx - sz * mz; }
-        // a deep trough over shallow ground must not set the keel down on the bed
-        if (targetY < WaveModel.SEA_SURFACE - 3) targetY = Math.max(targetY, Math.min(WaveModel.SEA_SURFACE - 3, 63 - depth(level, w) + ref.y - bb.minY() + 0.6));
-        Vector3d normal = new Vector3d(-sx, 1, -sz).normalize();
-        Quaterniond want = new Quaterniond().rotateY(theta).mul(new Quaterniond().rotationTo(new Vector3d(0, 1, 0), normal));
-        Quaterniond err = want.mul(new Quaterniond(pose.orientation()).conjugate(), new Quaterniond()).normalize();
-        if (err.w < 0) err.set(-err.x, -err.y, -err.z, -err.w);
-        double half = Math.acos(Math.min(1, err.w)), sinHalf = Math.sin(half);
-        // No part of the deck may drop away faster than people fall (32 blocks/s2), or a steep crest throws them off.
-        // So heave and tilt both gather speed gradually, and tilt slows down in time instead of overshooting.
-        double gain = Math.max(0.5, 10 / Math.hypot(Math.max(-x0, x1), Math.max(-z0, z1))), rate = Math.min(8 * half, 0.8 * Math.sqrt(4 * gain * half));
-        Vector3d tip = sinHalf < 1e-6 ? new Vector3d() : new Vector3d(err.x, err.y, err.z).mul(rate / sinHalf);
-        tip.sub(body.spin); double step = tip.length(), most = gain * dt; if (step > most) tip.mul(most / step);
-        body.spin.add(tip); if (!Double.isFinite(body.spin.lengthSquared())) body.spin.zero();
-        Vector3d spin = new Vector3d(body.spin);
-        spin.y += turn;
-        double vy = Math.max(body.vy - 20 * dt, Math.min(body.vy + 45 * dt, clamp((targetY - sink - w.y) * 5.0, 14)));
-        if (!Double.isFinite(vy)) vy = 0;
-        body.vy = vy;
-        Vector3d v = new Vector3d(vx, vy, vz);
-        Vector3d arm = new Vector3d(pose.position()).sub(w.x, w.y, w.z);
-        v.add(spin.cross(arm, new Vector3d()));
-        body.commanded = new Vector3d(v);
-        Vector3d dv = v.sub(h.getLinearVelocity(new Vector3d()), new Vector3d()).add(0, GRAVITY * dt, 0);
-        Vector3d dw = spin.sub(h.getAngularVelocity(new Vector3d()), new Vector3d());
-        if (Double.isFinite(dv.lengthSquared()) && Double.isFinite(dw.lengthSquared())) h.addLinearAndAngularVelocity(dv, dw);
+    private static void struck(ServerLevel level, Vessel v, ServerSubLevel s, Vec3 dir, double lost) {
+        double blow = lost * (v.mass() + v.water);
+        if (lost <= EOConfig.IMPACT_SPEED.get() && (lost < 0.7 || blow < 250) || level.getGameTime() - v.struckAt < 20 || v.sinking) return;
+        v.struckAt = level.getGameTime(); ShipDurability.collision(level, v, s, dir, lost, blow);
     }
 
     /** Compass heading as atan2(x, z). Increasing values turn the bow to port (left). */
@@ -220,12 +137,5 @@ public final class ShipPhysics {
         Vec3 d = Ships.dirToWorld(pose, new Vec3(f.getStepX(), 0, f.getStepZ()));
         return Math.atan2(d.x, d.z);
     }
-
-    public static double shipHeading(Level level, AdventureData data, SubLevel ship) {
-        BlockState core = level.getBlockState(data.corePos);
-        return heading(ship.logicalPose(), core.getBlock() instanceof RaftCoreBlock ? core.getValue(RaftCoreBlock.FACING) : Direction.SOUTH);
-    }
-
-    static double clamp(double v, double m) { return Math.max(-m, Math.min(m, v)); }
     public static double wrap(double a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
 }

@@ -7,7 +7,7 @@ permissions: { contents: write }
 jobs:
   pack:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 170
     env: { S: /tmp/srv, O: /tmp/o }
     steps:
       - uses: actions/checkout@v4
@@ -32,18 +32,20 @@ jobs:
       - name: Runs
         shell: bash
         run: |
-          . .github/pack-run; R="python3 $PWD/ci/pack_run.py"; J=$(ls $PWD/build/libs/endlessocean-atm10a-*.jar | head -1); cd $S; mkdir -p dump/packreport
-          args() { printf -- '-Xms1500m -Xmx%s -XX:+UseG1GC -XX:MaxMetaspaceSize=1500m -Djava.awt.headless=true %s\n' "${HEAP:-5000m}" "$*" > user_jvm_args.txt; }
-          # 1: the pack alone makes a world. 2: our jar joins and must leave that world alone, which also measures the unmodified pack. 3: a new world, the ocean. 4: the ocean again.
-          if [ "$BASE" = 1 ]; then
-            args; $R boot $S $O/1-pack-alone.log 1500 stop; (cd world 2>/dev/null && find . -name '*.mca' | xargs -r md5sum | sort -k2) > $O/regions-before.txt
-            cp $J mods/; args -Dendlessocean.packreport=true $EXTRA; $R boot $S $O/2-existing-world.log 2400 || true; ls world | tee $O/existing-world-files.txt; rm -rf world
-          else cp $J mods/; fi
-          $R mixins $S $O/mixins.tsv || true
-          args -Dendlessocean.packreport=true $EXTRA; $R boot $S $O/3-ocean.log ${OCEANSECS:-2700} || true
-          if [ "$AGAIN" = 1 ]; then args -Dendlessocean.packreport=true -Dendlessocean.packreport.again=true $EXTRA; $R boot $S $O/4-ocean-again.log 1200 || true; fi
-          ls mods | sort > $O/mods-used.txt; ls aside > $O/mods-set-aside.txt 2>/dev/null || true; cp dump/packreport/* $O/ 2>/dev/null || true; $R compare $O || true; cp crash-reports/*.txt $O/ 2>/dev/null || true; free -m >> $O/machine.txt
-          for f in $O/[1-4]-*.log; do grep -aiE 'endlessocean|raftime|\[Isles\]' $f | grep -vE 'TEST\]|PACKREPORT' | cut -c1-400 | awk '!s[$0]++' > $f.ours || true; grep -aE '/(ERROR|WARN)\]' $f | sed -E 's/^\[[^]]*\] *//' | cut -c1-260 | sort | uniq -c | sort -rn | head -300 > $f.problems || true; done
+          set +e; . .github/pack-run; R="python3 $PWD/ci/pack_run.py"; cp ci/base-*.tsv $O/ 2>/dev/null; J=$(ls $PWD/build/libs/endlessocean-atm10a-*.jar | head -1); cd $S; mkdir -p dump/packreport; E=-Dendlessocean
+          boot() { log=$1; secs=$2; shift 2; printf -- '-Xms1500m -Xmx%s -XX:+UseG1GC -XX:MaxMetaspaceSize=1500m -Djava.awt.headless=true %s\n' "${HEAP:-5000m}" "$*" > user_jvm_args.txt; $R boot $S $O/$log $secs $STOP; STOP=; }
+          for r in $RUNS; do case $r in
+            base) # the pack alone makes a world, then our jar joins: that world must be left alone, and it is what the ocean is measured against
+              rm -rf world mods/endlessocean*.jar; STOP=stop; boot 1-pack-alone.log 1500; cp $J mods/; boot 2-existing-world.log 2700 $E.packreport=true; ls world > $O/existing-world-files.txt;;
+            isles) cp $J mods/; rm -rf world; boot 3-isles.log 2400 $E.isletest=true $E.isletest.types=$ISLES;;
+            loot) cp $J mods/; rm -rf world; boot 4-loot.log 900 $E.loottest=true;;
+            ships) cp $J mods/; rm -rf world; boot 5-ships.log 1500 $E.shiptest=true; boot 6-ships-again.log 700 $E.shiptest=true;;
+            report) cp $J mods/; rm -rf world; boot 7-report.log 3000 $E.packreport=true;;
+            again) boot 8-ocean-again.log 900 $E.packreport=true $E.packreport.again=true;;
+          esac; done
+          $R mixins $S $O/mixins.tsv; ls mods | sort > $O/mods-used.txt; ls aside > $O/mods-set-aside.txt 2>/dev/null; cp -r dump/packreport/* $O/; cp dump/*.vol $O/; cp crash-reports/*.txt $O/; free -m >> $O/machine.txt
+          for f in $O/[1-9]-*.log; do grep -aE '/(ERROR|WARN)\]' $f | sed -E 's/^\[[^]]*\] *//' | cut -c1-260 | sort | uniq -c | sort -rn | head -300 > $f.problems; done
+          $R compare $O; $R summary $O; head -c 60000 $O/summary.txt; ! grep -qE 'TEST\] FAIL|NO RESULT' $O/summary.txt
       - name: Publish logs and reports
         if: always()
         shell: bash

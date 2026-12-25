@@ -1,0 +1,47 @@
+package com.raftime.endlessocean.isles.build;
+
+import java.util.*;
+import static com.raftime.endlessocean.isles.build.Grid.*;
+
+/** Can a player walk (one-block steps, swimming allowed) and can a raft sail where the design says so? */
+public final class Check {
+    private Check() {}
+    /** Names of the routes that are blocked; empty when the island is good. */
+    public static List<String> problems(Volume v) {
+        List<String> bad = new ArrayList<>(); boolean[] sea = null; Map<Long, BitSet> walks = new HashMap<>();
+        for (Volume.Need n : v.needs) {
+            if (n.sail()) { if (sea == null) sea = sail(v, 7, 9); if (!near(v, sea, n.bx(), n.bz(), n.r())) bad.add("sail: " + n.name()); }
+            else { BitSet w = walks.computeIfAbsent(Double.doubleToLongBits(n.ax()) * 31 + Double.doubleToLongBits(n.az()), k -> walk(v, n.ax(), n.az(), 5)); if (!(n.by() == n.by() ? reachedAt(v, w, n.bx(), n.by(), n.bz(), n.r()) : reached(v, w, n.bx(), n.bz(), n.r()))) bad.add("walk: " + n.name()); }
+        }
+        return bad;
+    }
+    /** Columns a raft of the given width and mast height can reach from the open sea. */
+    public static boolean[] sail(Volume v, int width, int mast) {
+        double[] ok = new double[v.n2]; for (int c = 0; c < v.n2; c++) { boolean g = floats(v, v.get(c, v.sea - 1)) && floats(v, v.get(c, v.sea - 2)); for (int y = v.sea; g && y < Math.min(v.ny, v.sea + mast); y++) { int k = Mat.KIND[v.get(c, y)]; if (k == 1 || k == 3) { int t = v.tag[c * v.ny + y]; g = t == Volume.WILD; } } ok[c] = g ? 1 : 0; }
+        ok = v.minimum(ok, width | 1); boolean[] m = new boolean[v.n2]; for (int c = 0; c < v.n2; c++) m[c] = ok[c] > 0; int[] l = Grid.label(m, v.nx, v.nz, false, null); boolean[] open = new boolean[v.n2 + 1];
+        for (int c = 0; c < v.n2; c++) { int x = c % v.nx, z = c / v.nx; if (x < 2 || z < 2 || x >= v.nx - 2 || z >= v.nz - 2) open[l[c]] = true; } open[0] = false; for (int c = 0; c < v.n2; c++) m[c] = open[l[c]]; return Grid.dilate(m, v.nx, v.nz, width | 1);
+    }
+    /** Kelp and seagrass stand in water; a hull passes over them. */
+    private static boolean floats(Volume v, int m) { return m == v.fluid.id || m == Mat.KELP.id; }
+    public static boolean near(Volume v, boolean[] m, double x, double z, double r) { for (int c = 0; c < v.n2; c++) if (m[c] && hypot(v.X[c] - x, v.Z[c] - z) <= r) return true; return false; }
+    private static boolean hard(int k) { return k == 1 || k == 3; }
+    private static boolean stands(Volume v, int i) { // i = feet block
+        int y = i % v.ny; if (y < 1 || y >= v.ny - 1) return false; int a = Mat.KIND[v.v[i]], b = Mat.KIND[v.v[i + 1]], u = Mat.KIND[v.v[i - 1]]; boolean wild = v.tag[i] == Volume.WILD, wildUp = v.tag[i + 1] == Volume.WILD;
+        return (!hard(a) && a != 2 || wild) && (!hard(b) || wildUp) && (hard(u) || u == 2);
+    }
+    /** Every place a player can get to from a point: indices of the block the feet are in. */
+    public static BitSet walk(Volume v, double x, double z, double r) {
+        BitSet seen = new BitSet(v.v.length); int[] q = new int[1 << 16]; int a = 0, b = 0, y0 = Math.max(v.at(x, z), 0) + v.sea;
+        for (int c = 0; c < v.n2; c++) if (hypot(v.X[c] - x, v.Z[c] - z) <= r) for (int y = Math.max(1, y0 - 3); y <= Math.min(v.ny - 2, y0 + 3); y++) if (stands(v, c * v.ny + y)) { seen.set(c * v.ny + y); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = c * v.ny + y; }
+        int[] D = {1, -1, v.nx, -v.nx};
+        while (a < b) {
+            int i = q[a++], c = i / v.ny, y = i % v.ny, cx = c % v.nx, cz = c / v.nx;
+            for (int d = 0; d < 4; d++) { if (d == 0 && cx == v.nx - 1 || d == 1 && cx == 0 || d == 2 && cz == v.nz - 1 || d == 3 && cz == 0) continue; int e = c + D[d];
+                for (int dy = 1; dy >= -3; dy--) { int j = e * v.ny + y + dy; if (y + dy < 1 || y + dy >= v.ny - 1 || seen.get(j) || !stands(v, j)) continue; if (b == q.length) q = Arrays.copyOf(q, b * 2); seen.set(j); q[b++] = j; } }
+        }
+        return seen;
+    }
+    /** Standing on top of the ground of any column within r of a point. */
+    public static boolean reached(Volume v, BitSet w, double x, double z, double r) { for (int c = 0; c < v.n2; c++) if (hypot(v.X[c] - x, v.Z[c] - z) <= r && w.get(c * v.ny + v.floor(c) + 1)) return true; return false; }
+    public static boolean reachedAt(Volume v, BitSet w, double x, double y, double z, double r) { int t = (int) y + v.sea; for (int c = 0; c < v.n2; c++) if (hypot(v.X[c] - x, v.Z[c] - z) <= r) for (int k = Math.max(1, t - 3); k <= Math.min(v.ny - 2, t + 3); k++) if (w.get(c * v.ny + k)) return true; return false; }
+}

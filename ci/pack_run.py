@@ -2,18 +2,29 @@
 
 pack_run.py boot DIR LOG SECONDS [stop]   one boot; with 'stop' the server is asked to stop once it is up. Mods that turn out to be client only are set aside and the boot is tried again.
 pack_run.py mixins DIR OUT                which of the pack's mixins touch the classes ours touch
+pack_run.py summary DIR                   one page with everything that matters, summary.txt
 pack_run.py compare DIR                   the ocean's tables beside the plain pack's, as gaps.txt
 """
 import glob, json, os, re, shutil, subprocess, sys, threading, time, zipfile
 
+def say(*a):
+    print(*a, flush=True); print(*a, file=open('/tmp/o/boots.txt', 'a'))
+
 def once(d, log, secs, stop):
     t0 = time.time(); p = subprocess.Popen(['./run.sh', 'nogui'], cwd=d, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
-    st = {'up': None}; end = t0 + secs
+    st = {'up': None, 'mem': 0}; end = t0 + secs
+    def rss():
+        n = 0
+        for q in subprocess.run(['pgrep', '-g', str(p.pid), 'java'], capture_output=True, text=True).stdout.split():
+            try: n += sum(int(x) for x in re.findall(r'Vm(?:RSS|Swap):\s+(\d+)', open(f'/proc/{q}/status').read()))
+            except OSError: pass
+        return n >> 10
     def dump():
         for q in subprocess.run(['pgrep', '-f', 'java.*nogui'], capture_output=True, text=True).stdout.split():
             with open(log + '.jstack', 'ab') as f: subprocess.run(['jstack', q], stdout=f, stderr=subprocess.DEVNULL)
     def watch():
         while p.poll() is None:
+            st['mem'] = max(st['mem'], rss())
             if time.time() > end - 25 and not st.get('d'): st['d'] = 1; dump()
             if time.time() > end: print('TIMEOUT', log, flush=True); os.killpg(p.pid, 9); return
             time.sleep(3)
@@ -25,7 +36,7 @@ def once(d, log, secs, stop):
                 st['up'] = time.time() - t0; print(f'up after {st["up"]:.0f} s', flush=True)
                 if stop: p.stdin.write(b'stop\n'); p.stdin.flush()
             if re.search(rb'TEST\] (FAIL|DONE)', l): print(l.decode('utf8', 'replace').strip()[-400:], flush=True)
-    p.wait(); print(os.path.basename(log), 'exit', p.returncode, f'after {time.time() - t0:.0f} s', flush=True); return st['up'] is not None
+    p.wait(); say(os.path.basename(log), 'exit', p.returncode, f'after {time.time() - t0:.0f} s, up after {st["up"] or -1:.0f} s, at most {st["mem"]} MB of memory'); return st['up'] is not None
 
 def culprit(d, log):
     """Jars to set aside: those that the loader blames for touching the client's classes."""
@@ -103,7 +114,24 @@ def compare(d):
         if r['ore'] == 'true': Z.setdefault(r['block'], {})[r['kind']] = tuple(round(1e6 * i(r[c]) / max(1, i(r['stone' + c[0].upper() + c[1:]]))) for c in ('below0', 'above0'))
     for k in sorted(Z): w(f'{k:55}', *(f"{n} {Z[k].get(n, (0, 0))[0]:6} {Z[k].get(n, (0, 0))[1]:6} |" for n in ('island', 'seabed', 'plain')))
 
+def summary(d):
+    o = open(d + '/summary.txt', 'w'); w = lambda *a: print(*a, file=o); rd = lambda n: open(d + '/' + n, errors='replace').read() if os.path.exists(d + '/' + n) else ''
+    w(rd('boots.txt')); w('mods set aside as client only:', ' '.join(rd('mods-set-aside.txt').split()) or 'none')
+    for f in sorted(glob.glob(d + '/[0-9]*-*.log')):
+        t = open(f, errors='replace').read(); w('\n=====', os.path.basename(f))
+        for l in t.splitlines():
+            if re.search(r'TEST\]|PACKREPORT\]', l) and 'patch' not in l: w(re.sub(r'^.*?(\[[A-Z]+(TEST|REPORT)\])', r'\1', l)[:1800])
+        ms = [(int(m[2]), m[1], int(m[3])) for m in re.finditer(r'drew (\w+) at .*? in (\d+) ms, (\d+) KB', t)]
+        if ms:
+            w(f'islands drawn: {len(ms)}, {sum(m[0] for m in ms) / len(ms):.0f} ms each, slowest {max(ms)}, {sum(m[2] for m in ms) / len(ms):.0f} KB each')
+            for k in sorted({m[1] for m in ms}): v = [m[0] for m in ms if m[1] == k]; w('  ', k, len(v), 'drawn,', sum(v) // len(v), 'ms')
+        bad = [l for l in t.splitlines() if re.search(r'raftime|endlessocean|Isles\]|eo\$', l) and re.search(r'ERROR|WARN|FATAL|Exception|^\s+at ', l)]
+        w('lines of trouble that name us:', len(bad)); [w('  ', l[:260]) for l in list(dict.fromkeys(bad))[:14]]
+        if not re.search(r'TEST\] DONE', t) and '-pack-alone' not in f: w('NO RESULT; last error lines:'); [w('  ', l[:260]) for l in [l for l in t.splitlines() if re.search(r'ERROR|FATAL|Exception|Caused by|Mixin', l)][-25:]]
+    g = rd('gaps.txt'); w('\n===== gaps (whole list in gaps.txt)'); w(g[g.find('STRUCTURES'):g.find('BLOCKS')]); w('\n'.join(l for l in g.splitlines() if l.endswith('MISSING')))
+
 a = sys.argv
 if a[1] == 'boot': sys.exit(boot(a[2], a[3], int(a[4]), 'stop' in a[5:]))
 elif a[1] == 'mixins': mixins(a[2], a[3])
 elif a[1] == 'compare': compare(a[2])
+elif a[1] == 'summary': summary(a[2])

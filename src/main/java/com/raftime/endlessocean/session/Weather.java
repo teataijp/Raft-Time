@@ -17,12 +17,12 @@ import net.minecraft.world.level.ClipContext;
 public final class Weather {
     private Weather() {}
 
-    public static void schedule(AdventureData d, RandomSource r) {
+    public static void schedule(SeaData d, RandomSource r) {
         d.nextStorm = d.activeTicks + Mth.nextInt(r, EOConfig.STORM_MIN.get(), Math.max(EOConfig.STORM_MIN.get(), EOConfig.STORM_MAX.get())) * 1200L;
         d.setDirty();
     }
 
-    public static void begin(AdventureData d, RandomSource r) {
+    public static void begin(SeaData d, RandomSource r) {
         d.stormStart = d.activeTicks;
         d.stormPeak = Mth.nextInt(r, EOConfig.PEAK_MIN.get(), Math.max(EOConfig.PEAK_MIN.get(), EOConfig.PEAK_MAX.get())) * 20;
         d.stormHeight = Mth.nextDouble(r, EOConfig.STORM_SEA_MIN.get(), Math.max(EOConfig.STORM_SEA_MIN.get(), EOConfig.STORM_SEA_MAX.get()));
@@ -30,15 +30,15 @@ public final class Weather {
         d.setDirty();
     }
 
-    public static void end(AdventureData d, RandomSource r) { d.stormStart = -1; d.bossStorm = false; d.rogueAt = -1; schedule(d, r); }
+    public static void end(SeaData d, RandomSource r) { d.stormStart = -1; d.bossStorm = false; d.rogueAt = -1; schedule(d, r); }
 
-    public static boolean naturalStorm(AdventureData d) { return d.stormStart >= 0 && !d.bossStorm; }
+    public static boolean naturalStorm(SeaData d) { return d.stormStart >= 0 && !d.bossStorm; }
 
     /** Between building up and dying down: the only time gusts and lightning come. */
-    public static boolean peak(AdventureData d) { long t = d.activeTicks - d.stormStart, ramp = EOConfig.STORM_RAMP.get() * 20L; return naturalStorm(d) && t >= ramp && t < ramp + d.stormPeak; }
+    public static boolean peak(SeaData d) { long t = d.activeTicks - d.stormStart, ramp = EOConfig.STORM_RAMP.get() * 20L; return naturalStorm(d) && t >= ramp && t < ramp + d.stormPeak; }
 
     /** Storm strength from the schedule, 0 to 1. Within the peak it swells and eases about every 70 seconds, each swell worse than the last. */
-    public static double target(AdventureData d) {
+    public static double target(SeaData d) {
         if (d.bossStorm) return 1;
         if (d.stormStart < 0) return 0;
         double t = d.activeTicks - d.stormStart, ramp = EOConfig.STORM_RAMP.get() * 20.0;
@@ -51,7 +51,7 @@ public final class Weather {
     }
     private static double smooth(double x) { x = Mth.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 
-    public static void tick(ServerLevel l, AdventureData d) {
+    public static void tick(ServerLevel l, SeaData d) {
         Ocean o = Ocean.of(l);
         WaveState s = o.state.copy();
         RandomSource r = l.random;
@@ -66,7 +66,7 @@ public final class Weather {
         double height = Mth.lerp(s.storm, calm, d.bossStorm ? EOConfig.BOSS_SEA.get() : d.stormHeight);
         s.waveHeight += Mth.clamp(height - s.waveHeight, -0.02, 0.02);
         // currents turn slowly with position in time and strengthen with the weather
-        double a = Math.sin(d.activeTicks / 24000.0 * 1.7) * 2.4 + d.spawnX * 0.001, c = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(d.activeTicks / 9000.0)) + 0.9 * s.storm;
+        double a = Math.sin(d.activeTicks / 24000.0 * 1.7) * 2.4, c = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(d.activeTicks / 9000.0)) + 0.9 * s.storm;
         s.currentX = Math.cos(a) * c; s.currentZ = Math.sin(a) * c;
 
         if (d.rogueAt > 0 && d.activeTicks >= d.rogueAt && naturalStorm(d) && !s.rogueActive) { d.rogueAt = -1; rogue(l, d, s, Mth.nextDouble(r, EOConfig.ROGUE_MIN.get(), Math.max(EOConfig.ROGUE_MIN.get(), EOConfig.ROGUE_MAX.get()))); }
@@ -84,15 +84,22 @@ public final class Weather {
         o.state = s;
         announce(l, d, s);
         StormDanger.tick(l, d);
-        boolean rain = s.storm > 0.2;
-        if (rain != l.isRaining()) l.setWeatherParameters(rain ? 0 : 1_000_000, rain ? 1_000_000 : 0, rain, rain);
+        // a storm brings its rain and takes it away again; between storms the sky keeps its own weather
+        boolean rain = s.storm > 0.2; if (rain ? !l.isRaining() || !l.isThundering() : raining) l.setWeatherParameters(rain ? 0 : 12000, rain ? 1200 : 0, rain, rain); raining = rain;
         sweep(l);
+    }
+
+    private static boolean raining;
+    /** The wind over a level: a direction that wanders over minutes, with its strength as length (0.35 to 1). It is the same for every ship, also far from our seas. */
+    public static Vec3 wind(net.minecraft.world.level.Level l) {
+        double t = l.getGameTime() / 20.0, a = 1.9 * Math.sin(t / 410) + 1.3 * Math.sin(t / 173 + 2) + t / 1500, power = 0.55 + 0.2 * Math.sin(t / 97) + 0.25 * (Ocean.of(l).appliesTo(l) ? Ocean.of(l).state.storm : 0);
+        return new Vec3(Math.cos(a), 0, Math.sin(a)).scale(power);
     }
 
     private static final java.util.Set<java.util.UUID> HEARD = new java.util.HashSet<>();
 
     /** Tells the crew once as a storm builds and once when it has blown over. */
-    private static void announce(ServerLevel l, AdventureData d, WaveState s) {
+    private static void announce(ServerLevel l, SeaData d, WaveState s) {
         if (naturalStorm(d)) {
             if (d.stormCalled) return;
             d.stormCalled = true;
@@ -101,8 +108,10 @@ public final class Weather {
     }
     private static void say(ServerLevel l, String key) { for (ServerPlayer p : l.players()) p.displayClientMessage(Component.translatable(key), true); }
 
-    public static void rogue(ServerLevel l, AdventureData d, WaveState s, double height) {
-        Vec3 c = d.shipId != null && Ships.byId(l, d.shipId) != null ? Ships.worldCenter(l, d.corePos) : l.players().isEmpty() ? Vec3.ZERO : l.players().get(0).position();
+    public static void rogue(ServerLevel l, SeaData d, WaveState s, double height) {
+        Vec3 c = l.players().isEmpty() ? Vec3.ZERO : l.players().get(l.random.nextInt(l.players().size())).position();
+        // it runs through the ships at sea, not through whoever is ashore
+        var out = Fleet.of(l).loaded(l).stream().filter(v -> !v.crew.isEmpty() && Ocean.of(l).damping(l, v.at.x, v.at.z) > 0.5).toList(); if (!out.isEmpty()) c = out.get(l.random.nextInt(out.size())).at;
         double a = l.random.nextDouble() * Math.PI * 2;
         s.rogueActive = true; s.rogueDirX = Math.cos(a); s.rogueDirZ = Math.sin(a);
         s.rogueX = c.x - s.rogueDirX * 260; s.rogueZ = c.z - s.rogueDirZ * 260;
