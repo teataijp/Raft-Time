@@ -65,7 +65,10 @@ public final class EntityRenderers2 {
         int s = (pl.getMainArm() == HumanoidArm.RIGHT) == (pl.getMainHandItem().getItem() instanceof com.raftime.endlessocean.item.HookItem) ? 1 : -1;
         float c = CrewPoses.reelCycle(pl, pt), wide = mc.getWindow().getWidth() / (float) mc.getWindow().getHeight();
         double fov = mc.options.fov().get(); float k = ClientEvents.handScale(fov);
-        return pl.getEyePosition(pt).add(mc.gameRenderer.getMainCamera().getNearPlane().getPointOnPlane(s * (1.005f + 0.05f * Mth.cos(c)) * k / wide, (-0.68f - 0.034f * Mth.cos(c) + 0.062f * Mth.sin(c)) * k).scale(960 / fov));
+        Vec3 eye = pl.getEyePosition(pt), at = eye.add(mc.gameRenderer.getMainCamera().getNearPlane().getPointOnPlane(s * (1.005f + 0.05f * Mth.cos(c)) * k / wide, (-0.68f - 0.034f * Mth.cos(c) + 0.062f * Mth.sin(c)) * k).scale(960 / fov));
+        // face to face with a wall the spot would be inside it; nearer on the same line of sight it looks the same
+        var wall = pl.level().clip(new net.minecraft.world.level.ClipContext(eye, at, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, pl)); if (wall.getType() == HitResult.Type.MISS) return at;
+        var s2 = Ships.containing(pl.level(), wall.getBlockPos()); Vec3 w = s2 == null ? wall.getLocation() : Ships.toWorld(s2.logicalPose(), wall.getLocation()); return eye.add(at.subtract(eye).scale(Math.max(0.1, w.distanceTo(eye) * 0.8 / at.distanceTo(eye))));
     }
 
     /** Light for a line between two places: the brighter end, so that one end under water does not blacken all of it. */

@@ -67,7 +67,7 @@ public class HookEntity extends Entity {
     public boolean held() { return entityData.get(BLOCK).isPresent(); }
     public Swing.Rig rig() { Vector3f r = entityData.get(RIG); return new Swing.Rig(r.x, r.y, r.z); }
     /** How far the rope hangs through for a line this long. */
-    public double sag(double line) { double l = mine >= 0 ? mine : entityData.get(ROPE); return l <= line ? 0.02 : Math.min(3, Math.sqrt(3 * line * (l - line) / 8)); }
+    public double sag(double line) { double l = (mine >= 0 ? mine : entityData.get(ROPE)) - 0.9; /* measured from the chest, drawn from the hand */ return l <= line ? 0.02 : Math.min(3, Math.sqrt(3 * line * (l - line) / 8)); }
     /** The ship it holds on to, or null. */
     public SubLevel ship() { return entityData.get(SHIP).map(id -> Ships.byId(level(), id)).orElse(null); }
     /** The hold in the ship's own blocks, or in the world. Null while nothing is bitten. */
@@ -165,7 +165,7 @@ public class HookEntity extends Entity {
     }
     /** Word from the thrower's game. */
     public void told(ServerPlayer p, float length, boolean over) {
-        if (!held() || !Float.isFinite(length)) return; if (over) discard(); else entityData.set(ROPE, (float) Mth.clamp(length, 0.5, rig().reach() + 2));
+        if (!held() || !Float.isFinite(length)) return; if (over) discard(); else entityData.set(ROPE, (float) Mth.clamp(length, 0, rig().reach() + 2));
     }
 
     /** One tick of winding in. */

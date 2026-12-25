@@ -9,10 +9,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 import java.util.*;
@@ -48,16 +50,25 @@ public final class Grapple {
 
     /** Ticks after letting go in which a landing still counts as part of the swing. */
     private static final int SOFT = 60;
-    private static final Map<UUID, Long> LANDING = new HashMap<>();
-    public static void soften(ServerPlayer p) { LANDING.put(p.getUUID(), p.serverLevel().getGameTime() + SOFT); }
+    private record Leap(long at, Vec3 from) {}
+    private static final Map<UUID, Leap> LEAPS = new HashMap<>();
+    public static void soften(ServerPlayer p) { LEAPS.put(p.getUUID(), new Leap(p.serverLevel().getGameTime(), p.position())); }
+    private static long since(ServerPlayer p) { Leap f = LEAPS.get(p.getUUID()); return f == null ? 1 << 30 : p.serverLevel().getGameTime() - f.at; }
+    /** Whether a rope, or the leap from it, can have taken this player there. */
+    public static boolean allows(ServerPlayer p, double x, double y, double z) {
+        HookEntity h = HookEntity.of(p); Vec3 a = h == null || !h.held() ? null : h.anchor(); if (a != null) return a.distanceToSqr(x, y, z) < Math.pow(h.rig().reach() + 12, 2);
+        long t = since(p); return t >= 0 && t <= SOFT && LEAPS.get(p.getUUID()).from.distanceToSqr(x, y, z) < Math.pow(2.5 * (t + 10), 2);
+    }
 
     @EventBusSubscriber(modid = EndlessOcean.ID)
     public static final class Falls {
         /** Half the fall on the rope and for three seconds after it. HookEntity has counted only the speed they really had. */
         @SubscribeEvent public static void land(LivingFallEvent e) {
-            if (!(e.getEntity() instanceof ServerPlayer p)) return; HookEntity h = HookEntity.of(p); Long until = LANDING.remove(p.getUUID());
-            if (h != null && h.held() || until != null && p.serverLevel().getGameTime() <= until) e.setDistance(e.getDistance() * 0.5f);
+            if (!(e.getEntity() instanceof ServerPlayer p)) return; HookEntity h = HookEntity.of(p); long t = since(p); LEAPS.remove(p.getUUID());
+            if (h != null && h.held() || t >= 0 && t <= SOFT) e.setDistance(e.getDistance() * 0.5f);
         }
-        @SubscribeEvent public static void gone(PlayerEvent.PlayerLoggedOutEvent e) { LANDING.remove(e.getEntity().getUUID()); }
+        @SubscribeEvent public static void gone(PlayerEvent.PlayerLoggedOutEvent e) { LEAPS.remove(e.getEntity().getUUID()); }
+        /** On the way up from a leap one looks like a flier; a game that hangs just then must not get its player thrown out. */
+        @SubscribeEvent public static void up(PlayerTickEvent.Post e) { if (!LEAPS.isEmpty() && e.getEntity() instanceof ServerPlayer p && p.connection != null) { long t = since(p); if (t >= 0 && t <= SOFT) p.connection.clientIsFloating = false; } }
     }
 }

@@ -81,7 +81,8 @@ public final class Rider {
     }
 
     private void let() { if (hook == null) return; word.send(hook, s.length, true); done = hook; hook = null; free = true; flight = 0; }
-    private void tell() { hook.mine = s.taut ? 0 : s.length; if (Math.abs(told - s.length) > 0.2 || since % 20 == 0) { told = s.length; word.send(hook, s.length, false); } }
+    /** A tight rope is told as one of no length: how far it hangs through is all that others need to know. */
+    private void tell() { double l = hook.mine = s.taut || s.length - 0.3 < grip().distanceTo(was) ? 0 : s.length; if (Math.abs(told - l) > 0.2 || since % 20 == 0) { told = l; word.send(hook, l, false); } }
 
     private boolean fly() {
         double h = p.getDeltaMovement().horizontalDistance(); flight++;
