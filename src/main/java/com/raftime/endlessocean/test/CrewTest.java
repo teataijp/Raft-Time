@@ -100,9 +100,18 @@ public final class CrewTest {
     private static boolean aboard(Mob m, Vessel v) { return m.isAlive() && Ships.under(m) == v.sub(l) && Ships.over(l, m.position()) == v.sub(l); }
     private static List<ServerPlayer> players() { return List.of(alice, bob); }
     private static void sails(Vessel v, boolean open) { for (BlockPos p : List.copyOf(v.sails)) if (l.getBlockEntity(p) instanceof SailBlockEntity s) s.setOpen(open); }
-    private static void away(ServerPlayer p, double x) { HELM.values().remove(p); p.setNoGravity(true); p.teleportTo(l, sea.x + x, 90, sea.z - 40, 0, 0); l.getChunkSource().move(p); }
+    private static void away(ServerPlayer p, double x) { HELM.values().remove(p); p.setNoGravity(true); p.teleportTo(l, sea.x + x, 90, a.at.z - 40, 0, 0); l.getChunkSource().move(p); }
 
-    private static int tries;
+    private static int tries; private static long since;
+    /**
+     * Makes the sea of the test before anything happens on it, as wide as ghosts come from and ships sail to. Without this a slow machine
+     * tests how fast it makes the world. Afterwards only what lies around the players is alive, as in play.
+     */
+    private static void ready() {
+        final int R = 15; step(20, "sea", () -> { since = System.nanoTime(); area(R, true); });
+        for (int i = 0; i < 600; i++) step(20, "sea made", () -> { int n = 0, all = (2 * R + 1) * (2 * R + 1); for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) if (l.hasChunk(((int) sea.x >> 4) + x, ((int) sea.z >> 4) + z)) n++; if (n == all || STEPS.isEmpty() || !STEPS.peek()[1].equals("sea made")) { note(n + " of " + all + " chunks of sea ready after " + f((System.nanoTime() - since) / 1e9) + " s"); area(R, false); while (STEPS.peek()[1].equals("sea made")) STEPS.poll(); } });
+    }
+    private static void area(int R, boolean on) { for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) l.setChunkForced(((int) sea.x >> 4) + x, ((int) sea.z >> 4) + z, on); }
     /** Calls a ghost ship and waits up to a minute for it: the sea a hundred blocks away has to be loaded first, as it has in play. */
     private static void call(int size) { step(20, "call", () -> g = null); recall(size); }
     private static void recall(int size) {
@@ -119,7 +128,8 @@ public final class CrewTest {
             check("open water found", sea != null, sea + " Echo Warrior present: " + real);
             alice = ShipTest.mock(srv, "Alice"); bob = ShipTest.mock(srv, "Bob"); carol = ShipTest.mock(srv, "Carol"); for (ServerPlayer p : List.of(alice, bob, carol)) { p.setNoGravity(true); p.teleportTo(l, sea.x, 90, sea.z, 0, 0); l.getChunkSource().move(p); }
         });
-        step(250, "launch", () -> { a = hull(sea, alice); });
+        ready();
+        step(100, "launch", () -> { a = hull(sea, alice); });
 
         // ---- signing on
         step(60, "sign", () -> {
@@ -169,7 +179,7 @@ public final class CrewTest {
         });
 
         // ---- nobody of the owner's team aboard
-        step(1, "leave", () -> { away(alice, 40); a.damage.clear(); chest(a).clearContent(); });
+        step(1, "leave", () -> { away(alice, a.at.x - sea.x + 40); a.damage.clear(); chest(a).clearContent(); });
         step(260, "alone", () -> { check("a ghost ship may not harm a ship whose people are away", !Rules.mayHit(l, g, a) && Rules.mayHit(l, a, g), ""); a.damage.clear(); n1 = Ships.profile(a.sub(l)).blocks; shots = 0; });
         step(500, "spared", () -> check("and leaves it in peace", a.damage.isEmpty() && Ships.profile(a.sub(l)).blocks == n1 && shots == 0, a.damage.size() + " damaged, " + shots + " shots"));
 
@@ -181,8 +191,8 @@ public final class CrewTest {
         during(300, () -> { int n = 0, k = 0; for (Mob m : crew) if (g.id.equals(Crews.place(m))) n++; for (Mob m : Crews.hands(g.id)) if (a.id.equals(Crews.place(m))) k++; over = Math.max(over, n); n2 = Math.max(n2, k); for (Mob m : Crews.hands(g.id)) theirs = Math.min(theirs, m.getHealth() / m.getMaxHealth()); });
         step(1, "melee", () -> { check("our crew boards a ghost ship that lies alongside", over > 0, over + " over at once"); check("ghosts come over the rail too", n2 > 0, n2 + " over at once"); check("both sides wound each other", life(crew) < d1 && theirs < 1, "ours " + f(d1) + " to " + f(life(crew)) + ", theirs left " + f(life(Crews.hands(g.id))) + " of " + Crews.hands(g.id).size() + " hands, worst wound left " + f(theirs)); });
         step(1, "slain", () -> p1 = g.at);
-        // more than once: a samurai Echo dodges single blows
-        during(80, () -> { for (Mob m : Crews.hands(g.id)) if (l.getGameTime() % 11 == 0) { boolean by = m.hurt(l.damageSources().playerAttack(alice), 1e6f); if (m.isAlive()) note("blow " + by + " leaves " + who(g) + " invulnerable for " + m.invulnerableTime); } });
+        // in somebody's name, or an Echo without an owner shrugs it off, and of a kind that a samurai does not dodge, which he does up to four times in five
+        during(80, () -> { for (Mob m : Crews.hands(g.id)) if (l.getGameTime() % 11 == 0) { boolean by = m.hurt(new net.minecraft.world.damagesource.DamageSource(l.damageSources().genericKill().typeHolder(), alice), 1e6f); if (m.isAlive()) note("blow " + by + " leaves " + who(g) + " invulnerable for " + m.invulnerableTime); } });
         step(200, "beaten", () -> { check("a ship without her crew goes down", g.sinking || Fleet.of(l).get(g.id) == null, "sinking " + g.sinking + ", hands " + Crews.hands(g.id).stream().map(m -> m + " " + m.getHealth()).toList()); alice.teleportTo(l, g.at.x, 80, g.at.z, 0, 0); HELM.values().remove(alice); });
         during(3000, () -> { if (Fleet.of(l).get(g.id) != null) alice.setPos(g.at.x, 80, g.at.z); });
         step(1, "wreck", () -> { BlockPos w = Shipyard.LAST_WRECK; int planks = 0, loot = 0; if (w != null) for (BlockPos p : BlockPos.betweenClosed(w.offset(-14, -9, -14), w.offset(14, 14, 14))) { if (l.getBlockState(p).is(Blocks.DARK_OAK_PLANKS)) planks++; if (l.getBlockEntity(p) instanceof RandomizableContainer c && c.getLootTable() != null) loot++; } check("the wreck lies on the seabed with its chests", Fleet.of(l).get(g.id) == null && planks > 60 && loot >= 2, planks + " planks, " + loot + " chests at " + w); });
@@ -208,7 +218,7 @@ public final class CrewTest {
         step(1, "mark", () -> { Crews.point(alice, b.id); over = 0; });
         during(600, () -> { int n = 0; for (Mob m : crew) if (b.id.equals(Crews.place(m)) && aboard(m, b)) n++; over = Math.max(over, n); });
         step(1, "fight", () -> { check("the party jumps across", over >= 2, over + " aboard her at once, gap " + f(Crew.gap(l, a, b))); check("and fights her crew", other.stream().anyMatch(m -> !m.isAlive() || m.getHealth() < m.getMaxHealth()), other.stream().map(m -> m.isAlive() ? f(m.getHealth()) : "fell").toList() + ""); Crews.point(alice, b.id); });
-        step(120, "recalled", () -> { check("a second mark calls everybody home", crew.stream().filter(Mob::isAlive).allMatch(m -> aboard(m, a)), crew.stream().map(m -> m.isAlive() ? Crews.duty(m) + (aboard(m, a) ? "" : " missing") : "fell").toList() + ""); other.removeIf(m -> { m.discard(); return true; }); Crews.point(alice, b.id); });
+        step(120, "recalled", () -> { check("a second mark calls everybody home", crew.stream().filter(Mob::isAlive).allMatch(m -> aboard(m, a)), crew.stream().map(m -> m.isAlive() ? Crews.duty(m) + (aboard(m, a) ? "" : " missing at " + m.position().subtract(a.at) + " placed on " + (a.id.equals(Crews.place(m)) ? "ours" : "theirs")) : "fell").toList() + ""); other.removeIf(m -> { m.discard(); return true; }); Crews.point(alice, b.id); });
         step(140, "again", () -> { check("they go for the owner too", crew.stream().anyMatch(m -> b.id.equals(Crews.place(m))), ""); HELM.remove(b); away(bob, 60); });
         step(260, "clear", () -> { check("when nobody is left to fight they come back by themselves", crew.stream().filter(Mob::isAlive).allMatch(m -> aboard(m, a)), ""); HELM.put(b, bob); });
         step(60, "third time", () -> { Crews.point(alice, b.id); Crews.point(alice, b.id); });
