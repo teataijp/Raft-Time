@@ -77,6 +77,12 @@ public final class PackReport {
         for (Class<?> k = o.getClass(); k != null && k != Object.class; k = k.getSuperclass()) for (var d : k.getDeclaredFields()) { if (java.lang.reflect.Modifier.isStatic(d.getModifiers()) || d.getType().isPrimitive()) continue; try { d.setAccessible(true); dig(d.get(o), path + "." + d.getName(), depth + 1, seen, f, n); } catch (Throwable t) { } }
     }
 
+    /** Makes the sea around a place beforehand (-Dendlessocean.pregen=chunks), so that ship tests at five times normal speed measure ships and not how fast the machine makes chunks. */
+    static void ready(ServerLevel l, net.minecraft.world.phys.Vec3 at) {
+        int r = Integer.getInteger("endlessocean.pregen", 0); if (r <= 0 || at == null) return; long t = now(); int cx = (int) Math.floor(at.x) >> 4, cz = (int) Math.floor(at.z) >> 4;
+        for (int x = -r; x <= r; x++) { for (int z = -r; z <= r; z++) l.getChunk(cx + x, cz + z); l.getChunkSource().tick(() -> true, false); } say("sea made ready: " + (2 * r + 1) * (2 * r + 1) + " chunks in " + (now() - t) + " ms");
+    }
+
     // ------------------------------------------------------------ biomes
 
     private static void biomes(ServerLevel l, Atlas a, String w) throws Exception {
@@ -118,7 +124,7 @@ public final class PackReport {
         for (Holder<StructureSet> h : sets) { StructurePlacement pl = h.value().placement(); kinds.merge(pl.getClass().getName() + (pl instanceof RandomSpreadStructurePlacement ? " (random spread)" : ""), 1, Integer::sum);
             for (var e : h.value().structures()) rows.computeIfAbsent(e.structure().value(), k -> { Row r = new Row(); r.s = k; r.h = e.structure(); r.set = id(h); r.place = pl.getClass().getSimpleName(); r.spacing = pl instanceof RandomSpreadStructurePlacement q ? q.spacing() : -1; r.biomes = (int) bs.possibleBiomes().stream().filter(k.biomes()::contains).count(); r.land = Isles.land(a, k); return r; }); }
         say("placements " + kinds);
-        long end = now() + 200000; int sites = 0, filled = 0, broken = 0; Set<String> roots = new TreeSet<>();
+        long end = now() + 420000; int sites = 0, filled = 0, broken = 0; Set<String> roots = new TreeSet<>();
         if (a != null) {
             List<Isle> isles = new ArrayList<>(a.near(0, 0, 22000)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))); Map<String, int[]> perBiome = new TreeMap<>();
             for (Isle i : isles) { if (now() > end || i == a.start()) { if (i == a.start()) continue; break; }
@@ -189,7 +195,7 @@ public final class PackReport {
 
     private static void locate(ServerLevel l, Atlas a) {
         int tried = 0, right = 0; long worst = 0; StringBuilder wrong = new StringBuilder(); Registry<Structure> reg = l.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        for (var e : SEEN.entrySet()) { if (tried >= 12) break; if (!Isles.land(a, e.getKey())) continue; BlockPos at = e.getValue(); if (Math.hypot(at.getX(), at.getZ()) > 9000) continue; tried++; long t = now();
+        for (var e : SEEN.entrySet()) { if (tried >= 12) break; if (!Isles.land(a, e.getKey())) continue; BlockPos at = e.getValue(); if (Math.hypot(at.getX(), at.getZ()) > 9000) continue; tried++; for (Isle i : a.near(at.getX(), at.getZ(), 900)) i.baked(); /* the search only knows islands that are at hand */ long t = now();
             Pair<BlockPos, Holder<Structure>> got = l.getChunkSource().getGenerator().findNearestMapStructure(l, HolderSet.direct(reg.wrapAsHolder(e.getKey())), at.offset(300, 0, 200), 100, false); t = now() - t; worst = Math.max(worst, t);
             if (got != null && Math.hypot(got.getFirst().getX() - at.getX(), got.getFirst().getZ() - at.getZ()) < 800) right++; else wrong.append(' ').append(reg.getKey(e.getKey())).append(" at ").append(at.toShortString()).append(" got ").append(got == null ? "nothing" : got.getFirst().toShortString()).append(" in ").append(t).append(" ms; laid out again ").append(lay(l, new ChunkPos(at)).stream().map(q -> String.valueOf(reg.getKey(q.getStructure()))).toList()).append(", in the world ").append(l.getChunk(at.getX() >> 4, at.getZ() >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getAllStarts().values().stream().filter(StructureStart::isValid).map(q -> String.valueOf(reg.getKey(q.getStructure()))).toList()); }
         long t0 = now(); var none = l.getChunkSource().getGenerator().findNearestMapStructure(l, HolderSet.direct(reg.wrapAsHolder(reg.get(ResourceLocation.withDefaultNamespace("ancient_city")))), BlockPos.ZERO, 100, false); say("/locate ancient_city: " + (none == null ? "nothing" : none.getFirst().toShortString()) + " in " + (now() - t0) + " ms");
