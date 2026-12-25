@@ -34,7 +34,7 @@ public final class Ghosts {
     /** Loads this class early: Sable reads saved loading tickets before any event reaches us. */
     public static void init() {}
 
-    static final class Ghost { final UUID id; UUID prey; final int size; final long born; int crew; long beaten = -1, alone; int side; boolean leaving, held; Ghost(UUID id, UUID prey, int size, long born) { this.id = id; this.prey = prey; this.size = size; this.born = born; crew = GhostYard.CREW[size]; } }
+    static final class Ghost { final UUID id; UUID prey; final int size; final long born; int crew; long beaten = -1, alone, stopped; int side; boolean leaving, held; Ghost(UUID id, UUID prey, int size, long born) { this.id = id; this.prey = prey; this.size = size; this.born = born; crew = GhostYard.CREW[size]; } }
     private static final Map<UUID, Ghost> AFLOAT = new HashMap<>(); private static final Map<UUID, Long> REST = new HashMap<>();
     /** When a ghost gunner last lit a fuse, for the tests. */
     public static long LAST_WARNING = -1;
@@ -76,9 +76,10 @@ public final class Ghosts {
     }
     /** Sets a ghost ship on the horizon of another ship. Null when there is no open water there. */
     public static Vessel spawn(ServerLevel l, Vessel prey, int size) {
-        for (int i = 0; i < 12; i++) {
+        for (int i = 0; i < 24; i++) {
+            // as far out as the world is alive: creatures only move there, and a ship with people aboard waits where it ends
             // built with the bow to the south, so it starts out north of its prey and has it ahead
-            double a = (l.random.nextDouble() - 0.5) * 2.4, r = 105 + l.random.nextInt(15); Vec3 at = prey.at.add(Math.sin(a) * r, 0, -Math.cos(a) * r); if (!open(l, at)) continue;
+            double a = (l.random.nextDouble() - 0.5) * 2.4, r = 118 - i * 2.4; Vec3 at = prey.at.add(Math.sin(a) * r, 0, -Math.cos(a) * r); if (!open(l, at)) continue;
             Vessel v = GhostYard.build(l, at, size, l.random); if (v == null) continue; Ghost g = new Ghost(v.id, prey.id, size, l.getGameTime()); AFLOAT.put(v.id, g); v.name = NAMES[l.random.nextInt(NAMES.length)];
             Crews.companyOf(v.id).holdFire = l.getGameTime() + CrewConfig.GHOST_WARNING.get() * 20L;
             for (ServerPlayer p : l.players()) if (p.position().distanceTo(prey.at) < 160) { p.displayClientMessage(Component.translatable("endlessocean.ghost.sighted", v.name), true); p.playNotifySound(SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 2, 0.5f); }
@@ -88,7 +89,7 @@ public final class Ghosts {
     }
     private static boolean open(ServerLevel l, Vec3 at) {
         if (safe(l, at)) return false; int bx = Mth.floor(at.x), bz = Mth.floor(at.z); Ocean o = Ocean.of(l);
-        for (int x = -20; x <= 20; x += 10) for (int z = -20; z <= 20; z += 10) if (!l.hasChunk(bx + x >> 4, bz + z >> 4) || o.cell(l, Math.floorDiv(bx + x, 4), Math.floorDiv(bz + z, 4)) < 0.9) return false;
+        for (int x = -20; x <= 20; x += 10) for (int z = -20; z <= 20; z += 10) if (!l.isPositionEntityTicking(new BlockPos(bx + x, 63, bz + z)) || o.cell(l, Math.floorDiv(bx + x, 4), Math.floorDiv(bz + z, 4)) < 0.9) return false;
         for (Vessel v : Fleet.of(l).all()) if (v.at.distanceTo(at) < 60) return false; return true;
     }
 
@@ -142,7 +143,9 @@ public final class Ghosts {
         ServerSubLevel s = v.sub(l); if (!g.held && s != null) { SubLevelContainer.getContainer(l).addForceLoadTicket(s, TICKET, Unit.INSTANCE); g.held = true; }
         Company c = Crews.companyOf(v.id); double near = 1e9; for (ServerPlayer p : l.players()) near = Math.min(near, p.position().distanceTo(v.at));
         if (v.sinking) { if (v.sinkTicks > 80) for (Sailor h : List.copyOf(c.hands.values())) fade(l, h); return; }
-        g.alone = near > (g.leaving ? 140 : 210) ? g.alone + 20 : 0; if (g.alone >= 200 || near > 320) { scuttle(l, v); return; }
+        g.alone = near > (g.leaving ? 140 : 210) ? g.alone + 20 : 0;
+        // held at the end of the loaded world, where she can neither fight nor leave
+        g.stopped = v.edge <= 0 && near > 70 ? g.stopped + 20 : 0; if (g.alone >= 200 || g.stopped >= (g.leaving ? 200 : 600) || near > 320) { scuttle(l, v); return; }
         if (g.crew > 0) return; boolean any = false; for (Sailor h : c.hands.values()) any |= !h.dead();
         if (!any && g.beaten < 0) { g.beaten = l.getGameTime(); for (ServerPlayer p : l.players()) if (p.position().distanceTo(v.at) < 120) p.displayClientMessage(Component.translatable("endlessocean.ghost.beaten", Fleet.title(v), CrewConfig.GHOST_SINK.get()), true); }
         if (g.beaten >= 0 && l.getGameTime() - g.beaten >= CrewConfig.GHOST_SINK.get() * 20L) Flooding.founder(l, v, s);
