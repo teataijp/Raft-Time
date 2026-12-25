@@ -199,7 +199,7 @@ public final class Raiders {
         long now = l.getGameTime(); Vessel t = f.get(r.prey); double far = t == null ? 1e9 : v.at.distanceTo(t.at), want; int sails = 99; Company c = Crews.companyOf(v.id); boolean fit = t != null && !t.sinking && t.loaded(l) && (Rules.attended(t) || stormed(v, t)) && !safe(l, t.at);
         if (r.hostile) {
             // enough of it when the other one is out of reach for a while, or has nobody left aboard
-            r.bored = !fit || far > range(r.type) * 1.6 + 25 ? r.bored + 5 : 0; if (r.bored >= (fit ? 300 : 60)) calm(l, v, r, c, now + 1200);
+            r.bored = !fit || far > range(r.type) * 1.2 + 15 ? r.bored + 5 : 0; if (r.bored >= (fit ? 200 : 60)) calm(l, v, r, c, now + 1200);
         } else if (!r.leaving && now >= r.calmUntil && now - r.born > 60) {
             Vessel n = fit && far < range(r.type) ? t : null; if (n == null && now % 20 == 0) for (Vessel o : f.near(l, v.at, range(r.type))) if (o.kind == Vessel.Kind.CREWED && !o.sinking && Rules.attended(o) && !safe(l, o.at)) { n = o; break; }
             if (n != null) { provoke(l, v, r, n); t = n; far = v.at.distanceTo(t.at); }
@@ -257,6 +257,8 @@ public final class Raiders {
         if (v.sinking) { if (v.sinkTicks > 80) for (Sailor h : List.copyOf(c.hands.values())) fade(l, h); return; }
         r.alone = near > (r.hostile ? 260 : 190) ? r.alone + 20 : 0; if (r.alone >= 160 || near > 330 || l.getGameTime() - r.born > 24000 && !r.hostile && near > 120) { scuttle(l, v); return; }
         if (!r.hostile && r.near && near > 150) r.leaving = true;
+        // what the bar says is what happens: with nothing left of it she breaks up
+        if (hull(l, v) <= 0) { Flooding.founder(l, v, s); return; }
         if (r.crew > 0) return; boolean any = false; for (Sailor h : c.hands.values()) any |= !h.dead();
         if (!any && r.beaten < 0) { r.beaten = l.getGameTime(); for (ServerPlayer p : l.players()) if (p.position().distanceTo(v.at) < 120) p.displayClientMessage(Component.translatable("endlessocean.enemy.beaten", Fleet.title(v), CrewConfig.ENEMY_SINK.get()), true); }
         if (r.beaten >= 0 && l.getGameTime() - r.beaten >= CrewConfig.ENEMY_SINK.get() * 20L) Flooding.founder(l, v, s);
@@ -268,7 +270,7 @@ public final class Raiders {
     public static float hull(ServerLevel l, Vessel v) {
         EnemyYard.Posts p = EnemyYard.posts(v); if (v.sinking) return 0; if (p == null || v.sub(l) == null) return 1; double worn = 0; for (long k : v.damage.keySet()) { var b = l.getBlockState(BlockPos.of(k)); if (!b.isAir()) worn += Math.min(1, v.damage.get(k) / ShipDurability.maxHp(v, b)); }
         // a hull that has lost a sixth of its blocks is a wreck in all but name
-        double gone = (v.lost / 0.5 + worn * 0.5) / Math.max(20, p.blocks() / 6.0); return (float) Mth.clamp(1 - Math.max(gone * 0.9, v.flooded()), 0.02, 1);
+        double gone = (v.lost / 0.5 + worn * 0.5) / Math.max(20, p.blocks() / 6.0); return (float) Mth.clamp(1 - Math.max(gone, v.flooded()), 0, 1);
     }
 
     /** For the tests. */

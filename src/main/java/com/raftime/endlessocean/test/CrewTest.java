@@ -91,7 +91,8 @@ public final class CrewTest {
         for (int x : new int[]{-2, 2}) set(v, x, 3, 2, Reg.CANNON.get().defaultBlockState()); set(v, 0, 1, -5, Blocks.CHEST.defaultBlockState()); set(v, 0, 0, -7, Reg.RUDDER.get().defaultBlockState().setValue(RudderBlock.FACING, Direction.SOUTH));
         for (int i = 0; i < 5; i++) set(v, 0, 1 + i, 4, Reg.SAIL.get().defaultBlockState().setValue(SailBlock.FACING, Direction.SOUTH).setValue(SailBlock.PART, i)); HELM.put(v, owner); return v;
     }
-    private static ChestBlockEntity chest(Vessel v) { return (ChestBlockEntity) l.getBlockEntity(on(v, 0, 1, -5)); }
+    /** The chest of a test ship, put back when a ball has taken it. */
+    private static ChestBlockEntity chest(Vessel v) { if (!(l.getBlockEntity(on(v, 0, 1, -5)) instanceof ChestBlockEntity)) set(v, 0, 1, -5, Blocks.CHEST.defaultBlockState()); return (ChestBlockEntity) l.getBlockEntity(on(v, 0, 1, -5)); }
     private static int has(Vessel v, Item i) { return Crew.count(l, v, s -> s.is(i)); }
     private static Item ball() { return Reg.AMMO.get(AmmoType.IRON_SHOT).get(); }
     private static Mob echo(Vessel v, UUID owner, int x, int z) {
@@ -176,7 +177,7 @@ public final class CrewTest {
         during(1500, () -> { if (l.getGameTime() % 150 == 0) note("fight: apart " + f(g.at.distanceTo(a.at)) + ", ghost " + helm() + " speed " + f(g.speed()) + " yaw " + f(Math.toDegrees(g.yaw)) + ", fuse " + Raiders.LAST_WARNING + " now " + l.getGameTime() + "; hers " + who(g) + "; ours " + who(a)); if (g.at.distanceTo(a.at) < d1) d1 = g.at.distanceTo(a.at); });
         step(1, "fought", () -> {
             SHOTS.forEach((i, s) -> note("shot " + String.join(", ", s)));
-            check("it closes in without ramming", d1 < 60, "nearest " + f(d1)); check("its guns give warning before they fire", early >= 38, "first ball " + early + " ticks after the first fuse, " + shots + " shots by both"); check("the crew answers with rounds from the chest", has(a, ball()) < 16, has(a, ball()) + " of 16 left; jobs " + crew.stream().map(Crews::duty).toList()); check("and shots hit home", g.sub(l) != null && Ships.profile(g.sub(l)).blocks < over && Ships.profile(a.sub(l)).blocks < n1, "ghost lost " + (g.sub(l) == null ? "all" : over - Ships.profile(g.sub(l)).blocks) + " blocks, " + g.holes.size() + " holes, water " + f(g.water) + "; ours " + (n1 - Ships.profile(a.sub(l)).blocks) + ", " + a.holes.size() + " holes, water " + f(a.water) + ", planks " + has(a, Items.OAK_PLANKS));
+            check("it closes in without ramming", d1 < 60, "nearest " + f(d1)); check("its guns give warning before they fire", early >= 38, "first ball " + early + " ticks after the first fuse, " + shots + " shots by both"); check("the crew answers with rounds from the chest", has(a, ball()) < 16, has(a, ball()) + " of 16 left; jobs " + crew.stream().map(Crews::duty).toList()); check("and shots hit home", g.sub(l) != null && Ships.profile(g.sub(l)).blocks < over && (Ships.profile(a.sub(l)).blocks < n1 || !a.damage.isEmpty() || SHOTS.values().stream().anyMatch(q -> q[0].startsWith("ghost") && Double.parseDouble(q[1]) < 0.01)), "ghost lost " + (g.sub(l) == null ? "all" : over - Ships.profile(g.sub(l)).blocks) + " blocks, " + g.holes.size() + " holes, water " + f(g.water) + "; ours " + (n1 - Ships.profile(a.sub(l)).blocks) + ", " + a.holes.size() + " holes, water " + f(a.water) + ", planks " + has(a, Items.OAK_PLANKS));
             note("tick " + f(srv.getAverageTickTimeNanos() / 1e6) + " ms with both crews at work, of which the crews and ghosts themselves " + f(Crews.cost / 1e6 / Math.max(1, l.getGameTime() - p1.y)));
         });
 

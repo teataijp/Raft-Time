@@ -65,7 +65,7 @@ public final class RaiderTest {
     private static void script() {
         step(0, "world", () -> {
             for (int d : new int[]{0, 500, 1200, 3300, 7500, 20000}) note("level at " + d + " blocks: " + Raiders.level(d)); check("levels rise with the distance from the start", Raiders.level(400) == 1 && Raiders.level(1300) == 2 && Raiders.level(14000) == 20 && Raiders.level(100000) == 20, "");
-            Atlas t = Isles.of(l); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); CrewConfig.ENEMIES.set(false); srv.setDifficulty(Difficulty.NORMAL, true);
+            Atlas t = Isles.of(l); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); CrewConfig.ENEMIES.set(false); srv.setDifficulty(Difficulty.NORMAL, true); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv);
             search: for (int r = 2200; r < 9000; r += 100) for (int k = 0; k < 24; k++) { int x = (int) (Math.cos(k * .2618) * r), z = (int) (Math.sin(k * .2618) * r); if (Ocean.chart(l, x, z, 700).length > 0) continue; boolean deep = true; for (int q = -240; q <= 240 && deep; q += 24) for (int w = -240; w <= 240 && deep; w += 24) deep = t.ground(x + w, z + q) < 50; if (deep) { sea = new Vec3(x, 63, z); break search; } }
             check("open water found", sea != null, sea + ""); alice = ShipTest.mock(srv, "Alice"); alice.setGameMode(GameType.SURVIVAL); alice.setInvulnerable(false); alice.setNoGravity(true); alice.teleportTo(l, sea.x, 90, sea.z, 0, 0); l.getChunkSource().move(alice); for (int x = -13; x <= 13; x++) for (int z = -13; z <= 13; z++) l.setChunkForced(((int) sea.x >> 4) + x, ((int) sea.z >> 4) + z, true);
         });
@@ -91,10 +91,11 @@ public final class RaiderTest {
         fight("raft with one cannon", 5, 5, 0, 1, Type.FIGHTER, 1); fight("raft with one cannon", 5, 5, 0, 1, Type.CARRIER, 1); fight("raft with one cannon", 5, 5, 0, 1, Type.WARSHIP, 1);
         if (trips > 2) fight("sloop with two cannons", 15, 7, 3, 2, Type.FIGHTER, 5); fight("sloop with four cannons", 15, 7, 3, 4, Type.WARSHIP, 5); fight("sloop with four cannons", 15, 7, 3, 4, Type.CARRIER, 7); fight("ship with six cannons", 27, 11, 5, 6, Type.WARSHIP, 10); fight("ship with six cannons", 27, 11, 5, 6, Type.FIGHTER, 15); fight("ship with six cannons", 27, 11, 5, 6, Type.WARSHIP, 20);
         // ---- what they cost: three afloat and fighting, against the same sea without them
-        step(60, "alone", () -> { Fleet.spentSoFar(); Crews.cost = 0; t0 = l.getGameTime(); });
-        step(600, "cost alone", () -> { long n = l.getGameTime() - t0; note("COST without pirates: ships " + f(Fleet.spentSoFar() / n) + " ms a tick, crews and pirates " + f(Crews.cost / 1e6 / n) + ", whole tick " + f(srv.getAverageTickTimeNanos() / 1e6)); for (int i = 0; i < 3; i++) Raiders.spawn(l, a, Type.values()[i], 6, a.at.add(i * 60 - 60, 0, 66)); });
+        step(30, "last", () -> { at = new Vec3(alice.getX(), 63, alice.getZ()); remove(a); a = null; }); step(5, "quiet ship", () -> a = ship(27, 11, 5, 0, false));
+        step(200, "alone", () -> { Fleet.spentSoFar(); Crews.cost = 0; t0 = l.getGameTime(); });
+        step(600, "cost alone", () -> { long n = l.getGameTime() - t0; note("COST without pirates: ships " + f(Fleet.spentSoFar() / n) + " ms a tick, crews and pirates " + f(Crews.cost / 1e6 / n) + ", whole tick " + f(srv.getAverageTickTimeNanos() / 1e6)); for (int i = 0; i < 3; i++) if (Raiders.spawn(l, a, Type.values()[i], 6, a.at.add(i * 60 - 60, 0, 66)) == null) note("one was not built"); });
         step(200, "three", () -> { Fleet.spentSoFar(); Crews.cost = 0; t0 = l.getGameTime(); });
-        step(800, "cost", () -> { long n = l.getGameTime() - t0; double c = Crews.cost / 1e6 / n; note("COST with " + (Fleet.of(l).all().size() - 1) + " pirates: ships " + f(Fleet.spentSoFar() / n) + " ms a tick, crews and pirates " + f(c) + ", whole tick " + f(srv.getAverageTickTimeNanos() / 1e6)); check("crews and courses of three pirates cost little", c < 3, f(c) + " ms a tick"); });
+        step(800, "cost", () -> { long n = l.getGameTime() - t0; double c = Crews.cost / 1e6 / n; n1 = (int) Fleet.of(l).all().stream().filter(v -> Raiders.levelOf(v.id) > 0).count(); note("COST with " + n1 + " pirates: ships " + f(Fleet.spentSoFar() / n) + " ms a tick, crews and pirates " + f(c) + ", whole tick " + f(srv.getAverageTickTimeNanos() / 1e6)); check("crews and courses of three pirates cost little", n1 == 3 && c < 3, f(c) + " ms a tick"); });
         step(20, "end", () -> {});
     }
     private static long down, lost;
