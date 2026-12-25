@@ -49,9 +49,13 @@ public final class SeaRenderer {
             if (water && !shadow) lids(mc, l, new Vec3(x, y, z), view, projection);
         } catch (RuntimeException e) { SeaChunks.broken = true; com.mojang.logging.LogUtils.getLogger().error("The moving sea could not be drawn; still water takes its place", e); }
     }
+    /** Milliseconds one frame of the sea takes here, once the machine has warmed up. */
+    public static double bench() { Minecraft mc = Minecraft.getInstance(); Vec3 c = mc.gameRenderer.getMainCamera().getPosition(); long t = 0; for (int i = 0; i < 400; i++) { if (i == 200) t = System.nanoTime(); water(mc, mc.level, c); } return (System.nanoTime() - t) / 200e6; }
     private static void draw(RenderType type, VertexBuffer b, Matrix4f view, Matrix4f projection, double x, double y, double z) {
-        type.setupRenderState(); ShaderInstance s = RenderSystem.getShader(); if (s.CHUNK_OFFSET != null) s.CHUNK_OFFSET.set(0f, 0f, 0f);
-        b.bind(); b.drawWithShader(new Matrix4f(view).translate((float) (ox - x), (float) (WaveModel.WATER_BLOCK_Y - y), (float) (oz - z)), projection, s); VertexBuffer.unbind(); type.clearRenderState();
+        type.setupRenderState(); ShaderInstance s = RenderSystem.getShader(); float dx = (float) (ox - x), dy = (float) (WaveModel.WATER_BLOCK_Y - y), dz = (float) (oz - z);
+        // the game's own shader measures fog from the offset position; a pack measures it itself
+        boolean offset = !IrisBridge.pack() && s.CHUNK_OFFSET != null; if (s.CHUNK_OFFSET != null) s.CHUNK_OFFSET.set(offset ? dx : 0, offset ? dy : 0, offset ? dz : 0);
+        b.bind(); b.drawWithShader(offset ? view : new Matrix4f(view).translate(dx, dy, dz), projection, s); if (offset) s.CHUNK_OFFSET.set(0f, 0f, 0f); VertexBuffer.unbind(); type.clearRenderState();
     }
     private static VertexBuffer upload(VertexBuffer to, BufferBuilder b) {
         MeshData d = b.build(); if (d == null) return null; if (to == null) to = new VertexBuffer(VertexBuffer.Usage.DYNAMIC); to.bind(); to.upload(d); VertexBuffer.unbind(); return to;

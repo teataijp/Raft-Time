@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class SeaChunks {
     private SeaChunks() {}
     static final int CELL = Ocean.CELL; private static final short[] NONE = new short[16];
-    private static final long LINGER = 300_000_000L;
+    private static final long LINGER = 500_000_000L;
 
     /** One chunk. Rows of 16 bits, one row per x, one bit per z. */
     static final class Patch {
@@ -36,19 +36,22 @@ public final class SeaChunks {
         private final short[] left = new short[16], kept = new short[16]; private long changed; private boolean moved;
         short[] drawn = NONE; byte[] light; int[] tint; long tinted;
         private synchronized void note(int x, int z, boolean out) { int b = 1 << z; boolean was = (left[x] & b) != 0; if (out) { left[x] |= (short) b; kept[x] &= (short) ~b; } else { left[x] &= (short) ~b; kept[x] |= (short) b; } if (was != out) { changed = System.nanoTime(); moved = true; } }
-        /** Water that a build no longer leaves out is drawn a moment longer, until that build is on the screen. */
+        /** What is ours is always drawn, even while an older build of the chunk still shows it too, and what a build no longer leaves out stays until that build is on the screen: for a moment there may be two still surfaces in one place, but never none. */
         private synchronized void settle() {
-            if (!moved && wet == seen) return; boolean linger = System.nanoTime() - changed < LINGER; short[] d = new short[16]; boolean all = true; seen = wet;
-            for (int x = 0; x < 16; x++) { d[x] = (short) ((left[x] | (linger ? drawn[x] : 0)) & wet[x]); all &= d[x] == -1; } drawn = d; whole = all; if (!linger) moved = false;
+            short[] o = own; if (!moved && wet == seen && o == claimed) return; boolean linger = System.nanoTime() - changed < LINGER; short[] d = new short[16]; boolean all = true; seen = wet; claimed = o;
+            for (int x = 0; x < 16; x++) { d[x] = (short) ((o[x] | left[x] | (linger ? drawn[x] : 0)) & wet[x]); all &= d[x] == -1; } drawn = d; whole = all; if (!linger) moved = false;
         }
-        private short[] seen;
+        private short[] seen, claimed;
+        /** Water in a finished chunk that neither the game nor the sea draws; for the tests. */
+        synchronized int holes() { int n = 0; for (int x = 0; x < 16; x++) n += Integer.bitCount(left[x] & wet[x] & ~drawn[x] & 0xffff); return n; }
+        synchronized String of(int x, int z) { int b = 1 << z; return "wet " + ((wet[x] & b) != 0) + ", open " + ((base[x] & b) != 0) + ", ours " + ((own[x] & b) != 0) + ", left out " + ((left[x] & b) != 0) + ", kept " + ((kept[x] & b) != 0) + ", drawn " + ((drawn[x] & b) != 0); }
         /** False while the game still draws water here that should be moving. */
         private synchronized boolean ready() { if (!inRange) return false; short[] o = own; for (int x = 0; x < 16; x++) if ((kept[x] & o[x]) != 0) return false; return true; }
         boolean any() { for (short s : drawn) if (s != 0) return true; return false; }
         boolean has(int x, int z) { return (drawn[x] >> z & 1) != 0; }
     }
     static final ConcurrentHashMap<Long, Patch> ALL = new ConcurrentHashMap<>();
-    private static ClientLevel of; private static volatile boolean on; private static volatile int layer = WaveModel.WATER_BLOCK_Y; static boolean hot, broken; private static int next, ticks;
+    private static ClientLevel of; private static volatile boolean on; private static volatile int layer = WaveModel.WATER_BLOCK_Y; static boolean hot, broken; private static int next, ticks; public static int rebuilds;
     static boolean on() { return on; }
     static Patch at(int cx, int cz) { return ALL.get(ChunkPos.asLong(cx, cz)); }
     static boolean drawn(int x, int z) { Patch p = at(x >> 4, z >> 4); return p != null && p.has(x & 15, z & 15); }
@@ -59,6 +62,8 @@ public final class SeaChunks {
         boolean out = on && f.isSource() && (p.own[x & 15] >> (z & 15) & 1) != 0; p.note(x & 15, z & 15, out); return out;
     }
 
+    public static int holes() { int n = 0; for (Patch p : ALL.values()) n += p.holes(); return n; }
+    public static String who(int x, int z) { Patch p = at(x >> 4, z >> 4); return p == null ? "unknown chunk" : p.of(x & 15, z & 15); }
     /** How far from the camera the swell is drawn. */
     static int reach() { return Math.min(EOConfig.WAVE_RANGE.get(), Minecraft.getInstance().options.getEffectiveRenderDistance()) * 16; }
 
@@ -114,7 +119,7 @@ public final class SeaChunks {
                 own[x] = (short) row;
             }
         }
-        if (Arrays.equals(own, p.own)) return; p.own = own; Minecraft.getInstance().levelRenderer.setSectionDirty(p.cx, layer >> 4, p.cz);
+        if (Arrays.equals(own, p.own)) return; p.own = own; rebuilds++; Minecraft.getInstance().levelRenderer.setSectionDirty(p.cx, layer >> 4, p.cz);
     }
     private static int open(Patch p, int x) { return open(p, p.cx, p.cz, x); }
     /** A row and its two neighbours are open where the result has a bit; shifted by one, bit 0 being the column before the chunk. */
