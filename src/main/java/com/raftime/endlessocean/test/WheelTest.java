@@ -31,6 +31,7 @@ import java.util.*;
 public final class WheelTest {
     private WheelTest() {}
     private static int checks, failed, wait = 40; private static boolean built, real; private static final ArrayDeque<Object[]> STEPS = new ArrayDeque<>(); private static MinecraftServer srv; private static ServerLevel l;
+    private static BlockPos port; private static UUID ship; private static boolean repairs;
     private static final Map<Vessel, ServerPlayer> HELM = new LinkedHashMap<>(); private static Vec3 sea; private static Vessel a, b; private static ServerPlayer alice, bob; private static UUID id, id2; private static int n1; private static Entity old;
 
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
@@ -74,7 +75,7 @@ public final class WheelTest {
     /** Every place a summoner of this name could be in: pockets, hands, berths and the open sea. */
     private static int copies(UUID who) {
         int n = 0; for (ServerPlayer p : srv.getPlayerList().getPlayers()) { for (ItemStack s : p.getInventory().items) if (is(s, who)) n++; for (ItemStack s : p.getInventory().offhand) if (is(s, who)) n++; if (is(p.containerMenu.getCarried(), who)) n++; }
-        for (Vessel v : Fleet.of(l).all()) for (int i = 0; i < Berths.MOST; i++) if (is(berths().in(v.id, i), who)) n++; for (Entity e : l.getAllEntities()) if (e instanceof net.minecraft.world.entity.item.ItemEntity x && is(x.getItem(), who)) n++; return n;
+        for (Vessel v : Fleet.of(l).all()) for (int i = 0; i < Berths.MOST; i++) if (is(berths().in(v.id, i), who)) n++; if (ship != null && Port.stored(ship)) for (int i = 0; i < Berths.MOST; i++) if (is(berths().in(ship, i), who)) n++; for (Entity e : l.getAllEntities()) if (e instanceof net.minecraft.world.entity.item.ItemEntity x && is(x.getItem(), who)) n++; return n;
     }
     private static boolean is(ItemStack s, UUID who) { return Echoes.summoner(s) && who.equals(Echoes.id(s)); }
     private static List<Entity> echoes(UUID owner) { List<Entity> out = new ArrayList<>(); for (Entity e : l.getAllEntities()) if (Echoes.real(e) && e.isAlive() && owner.equals(Echoes.owner(e))) out.add(e); return out; }
@@ -187,6 +188,20 @@ public final class WheelTest {
         // ---- put away and called back, as the Port Bench does
         step(5, "stow", () -> Berths.stow(l, a.id)); step(1, "stowed", () -> { check("a ship that is put away sends her Echoes home and keeps their summoners", echoes(alice.getUUID()).isEmpty() && copies(id) == 1 && is(berths().in(a.id, 1), id), how()); Berths.launch(l, a.id); });
         until(600, "launched", () -> berths().state(a.id, 1) == Berths.ABOARD); step(5, "relaunched", () -> check("and has them back when she is launched", echoes(alice.getUUID()).size() == 2 && Crews.hands(a.id).size() == 2, how()));
+        // ---- the same at a real bench, with a hull put in through the menu: stored, looked for, summoned, and summoned once more from the sea
+        step(5, "plates", () -> { menu(alice); int bar = alice.containerMenu.slots.size() - 9, i = 0; while (!alice.getInventory().getItem(i).isEmpty()) i++; alice.getInventory().setItem(i, new ItemStack(Reg.NETHERITE_HULL.get())); click(alice, i < 9 ? bar + i : bar - 27 + i - 9, 0, ClickType.QUICK_MOVE); alice.closeContainer(); check("the hull goes in through the menu", Fittings.armoured(a), Fittings.fitted(a) + "");
+            BlockPos c = BlockPos.containing(a.at.x, 64, a.at.z - 34); for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) for (int y = -2; y <= 0; y++) l.setBlock(c.offset(x, y, z), Blocks.STONE.defaultBlockState(), 3); port = c.above(); l.setBlock(port, Reg.PORT_BENCH.get().defaultBlockState(), 3); });
+        step(40, "order", () -> { held(alice); CrewNet.act(alice, CrewNet.Act.REPAIRS); repairs = Berths.repairs(l, a.id); HELM.remove(a); ShipControl.leave(alice); alice.teleportTo(l, port.getX() + .5, port.getY(), port.getZ() + 1.5, 0, 0); });
+        step(5, "store", () -> { ship = a.id; var no = Port.order(alice, port, ship, false); check("she is stored at a bench", no == null, no == null ? "" : no.getString()); });
+        step(40, "is stored", () -> { check("her Echoes have gone home and both summoners lie with her, once", Port.stored(ship) && echoes(alice.getUUID()).isEmpty() && copies(id) == 1 && Echoes.summoner(berths().in(ship, 0)) && is(berths().in(ship, 1), id), "stored " + Port.stored(ship) + ", copies " + copies(id)); check("the hull too", Fittings.armoured(Port.record(ship)) && alice.getInventory().countItem(Reg.NETHERITE_HULL.get()) == 0, ""); });
+        // longer than the menu waits before it gives up on a ship that has ended
+        step(700, "summon", () -> { check("nothing was handed back meanwhile", berths().owed(alice.getUUID()) == 0 && copies(id) == 1, copies(id) + ""); var no = Port.order(alice, port, ship, true); check("she is summoned", no == null, no == null ? "" : no.getString()); });
+        until(4000, "comes", () -> !Port.busy(ship)); step(5, "came", () -> { Vessel v = Fleet.find(srv, ship); check("she is there with summoners, hull and orders", v != null && Fittings.armoured(v) && copies(id) == 1 && Berths.repairs(l, ship) == repairs, "orders " + repairs + ", copies " + copies(id)); if (v != null) { a = v; HELM.put(a, alice); } });
+        until(1200, "crew again", () -> Crews.hands(a.id).size() == 2 && berths().state(a.id, 1) == Berths.ABOARD); step(5, "crew is back", () -> check("the same two Echoes come back once their owner is aboard", echoes(alice.getUUID()).size() == 2 && Crews.hands(a.id).size() == 2 && echoes(alice.getUUID()).stream().allMatch(e -> aboard(e, a)), how()));
+        step(5, "sail off", () -> { HELM.remove(a); ShipControl.leave(alice); List<Entity> with = echoes(alice.getUUID()); List<Vec3> at = with.stream().map(e -> Ships.toLocal(a.sub(l).logicalPose(), e.position())).toList(); a.anchorDown = a.holding = false; Shipyard.afloat(l, a, new Vec3(sea.x + 90, 63, sea.z + 60)); for (int i = 0; i < with.size(); i++) { Vec3 w = Ships.toWorld(a.sub(l).logicalPose(), at.get(i)); with.get(i).teleportTo(w.x, w.y + .1, w.z); } alice.teleportTo(l, port.getX() + .5, port.getY(), port.getZ() + 1.5, 0, 0); });
+        step(80, "call", () -> { var no = Port.order(alice, port, ship, true); check("called while at sea with her crew aboard", no == null, no == null ? "" : no.getString()); });
+        until(4000, "moves", () -> !Port.busy(ship)); step(5, "moved", () -> { check("she comes with the crew on deck, the same two", Fleet.find(srv, ship) == a && Crews.hands(a.id).size() == 2 && echoes(alice.getUUID()).size() == 2 && echoes(alice.getUUID()).stream().allMatch(e -> aboard(e, a)) && copies(id) == 1, how()); HELM.put(a, alice); if (repairs) { held(alice); CrewNet.act(alice, CrewNet.Act.FREE); } });
+        until(600, "settled in", () -> berths().state(a.id, 0) == Berths.ABOARD && berths().state(a.id, 1) == Berths.ABOARD);
 
         // ---- out of the loaded world and back
         step(5, "leave", () -> { HELM.clear(); for (ServerPlayer p : List.of(alice, bob)) { ShipControl.leave(p); p.teleportTo(l, sea.x + 1500, 120, sea.z, 0, 0); l.getChunkSource().move(p); } });
