@@ -39,7 +39,7 @@ jobs:
           r=$(curl -sL -A raft-time-ci https://api.modrinth.com/v2/version/Uq7Y2azw | jq -r '.files[0]|.url+" "+.hashes.sha1'); curl -sL -o $S/mods/benssharks.jar "${r% *}"; echo "${r#* }  $S/mods/benssharks.jar" | sha1sum -c
           python3 ci/fetch_echo.py $S/mods/echo-warrior.jar | tee $O/echo.txt
           cd $S; curl -sL -o /tmp/inst.jar https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.250/neoforge-21.1.250-installer.jar; java -jar /tmp/inst.jar --installServer > $O/install.log 2>&1; tail -1 $O/install.log
-          echo eula=true > eula.txt; printf 'online-mode=false\nlevel-type=minecraft\\:normal\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=6\nsimulation-distance=5\nspawn-protection=0\nsync-chunk-writes=false\n' > server.properties
+          echo eula=true > eula.txt; printf 'online-mode=false\nlevel-type=minecraft\\:normal\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nspawn-protection=0\nsync-chunk-writes=false\n' > server.properties
           df -h / | tail -1 | tee -a $O/machine.txt
       - name: Runs
         shell: bash
