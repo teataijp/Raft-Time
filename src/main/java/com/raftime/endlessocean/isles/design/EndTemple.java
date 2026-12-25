@@ -36,7 +36,7 @@ public final class EndTemple implements Blueprint {
         final int n = 260, S = SEA; NetherKit I = new NetherKit(n, HIGH, seed, S, WATER, DEEPSLATE); I.light = "storm"; I.face = -Math.PI / 2; I.axes(); Rng r = I.r; P A = PAL[mod((int) seed - 1, 3)]; I.pal = A.n; double[] R = I.field((x, z, c) -> hypot(x, z)); final double F = FLOOR;
         NetherKit.Cells V = I.vor(5, 0); double[] rd = V.rd(); double ri = r.uniform(60, 66);
         double[] h = I.field((x, z, c) -> {
-            double cx = V.x()[c], cz = V.z()[c], cr = hypot(cx, cz), lift = fbm(cx / 22, cz / 22, seed + 3, 3), sk = sm(ri + 4, 41, cr + 9 * lift), v = Math.max(-33, cr < ri + 8 + 8 * lift ? Math.rint(-14 + (F + 14) * sk + (rd[c] - .5) * 7 * sm(.02, .3, sk) * sm(1, .8, sk)) : -33 + 20 * sm(ri + 26, ri + 4, cr));
+            double cx = V.x()[c], cz = V.z()[c], cr = hypot(cx, cz), lift = fbm(cx / 22, cz / 22, seed + 3, 3), sk = sm(ri + 4, 41, cr + 9 * lift), v = Math.max(-33, cr < ri + 8 + 8 * lift ? Math.rint(-14 + (F + 14) * sk + (rd[c] - .5) * 7 * sm(.02, .3, sk) * sm(1, .8, sk)) : -33 + 18 * sm(ri + 17, ri + 2, cr));
             if (-cz > 30 && -cz < 100) { double sp = Math.max(Math.abs(cx) - 23 - 5 * lift, 0) / 11; v = Math.max(v, Math.rint(interp(-cz, new double[]{36, 86, 98}, new double[]{F - 1, 3, -6}) - 26 * Math.pow(sp, 1.3) + (sp > 0 ? (rd[c] - .5) * 4 : 0))); } return v; });
         I.ground(h, A.a); int N = r.choice(7, 7, 9); double tw = r.choice(-1, 1) * r.uniform(.28, .5); double[] Ho = r.uniform(100, 116, N); int kt = r.integers(2, N - 2); Ho[kt] = r.uniform(124, 130); Ho[0] = r.uniform(100, 110); Ho[N - 1] = r.uniform(100, 110); double R0 = r.uniform(33, 36); Bud B = new Bud(N, tw, R0, Ho, r.uniform(3, 13, N), seed + 60);
         for (int i = 66; i < 195; i++) for (int j = 66; j < 195; j++) { double x = j - n / 2. + .5, z = i - n / 2. + .5; int c = i * n + j; if (hypot(x, z) > 72) continue;
@@ -46,21 +46,21 @@ public final class EndTemple implements Blueprint {
                 if (m != was) I.set(c, k, Mat.of(m)); } }
         // vertical ribs of three dark rocks, no bands
         double[] ra = I.field((x, z, c) -> { double ph = Math.atan2(x, -z); return fbm(Math.sin(ph) * 9, Math.cos(ph) * 9, seed + 9, 3); }); I.paint((c, y, m) -> m != A.a.id ? null : ra[c] > .28 ? A.c : ra[c] > -.05 ? A.b : null); I.clean();
-        // outer reef: broken teeth leaning over the ring sea, thickest to windward, open toward the stair
+        // broken teeth at the foot of the rock, thickest to windward, open toward the stair. None stand further out: the sea around it belongs to its guardian, deep and open
         double wind = r.uniform(-.9, .9) + Math.PI; int nt = r.integers(46, 60); Mat[] rk = {A.a, A.b, A.c};
         for (int i = 0; i < nt; i++) {
             double a = (i + r.uniform(-.4, .4)) / nt * TAU, da = Math.abs(mod(a + Math.PI, TAU) - Math.PI), lw = Math.cos(a - wind) * .5 + .5; if (da < .30 || r.random() < .30 * (1 - lw) + (Math.sin(a * 3 + seed) > .4 ? .10 : 0)) continue;
-            double rad = 109 + 7 * Math.sin(a * 2 + seed) + r.uniform(-5, 5), H = (10 + 34 * Math.pow(lw, 1.3)) * r.uniform(.4, 1.15), w = r.uniform(4, 7.5) * (.7 + .5 * lw), x = Math.sin(a) * rad, z = -Math.cos(a) * rad, tx = Math.sin(a + r.uniform(-.06, .06)) * (rad - H * .45), tz = -Math.cos(a) * (rad - H * .45);
-            I.tube(new double[][]{{x * 1.05, -34, z * 1.05}, {x, -3, z}, {x * .6 + tx * .4, H * .55, z * .6 + tz * .4}, {tx, H, tz}}, new double[]{w * 1.9, w * 1.15, w * .75, .8}, rk[r.integers(0, 3)]);
+            double rad = 79 + 3 * Math.sin(a * 2 + seed) + r.uniform(-3, 3), H = (10 + 34 * Math.pow(lw, 1.3)) * r.uniform(.4, 1.15), w = r.uniform(3, 5.2) * (.7 + .5 * lw), x = Math.sin(a) * rad, z = -Math.cos(a) * rad, tx = Math.sin(a + r.uniform(-.06, .06)) * (rad - H * .45), tz = -Math.cos(a) * (rad - H * .45);
+            I.tube(new double[][]{{x * 1.02, -34, z * 1.02}, {x, -3, z}, {x * .6 + tx * .4, H * .55, z * .6 + tz * .4}, {tx, H, tz}}, new double[]{w * 1.4, w * 1.1, w * .75, .8}, rk[r.integers(0, 3)]);
         }
         double[] n1 = I.noise(9, seed + 12, 3); I.skin(I.lay(I.lay(I.ids(A.b), A.c, (x, z, c) -> n1[c] > .15), GRAVEL, (x, z, c) -> n1[c] < -.45), I.skinned(PRISMARINE_DARK).under(A.a).depth(1).where((x, z, c) -> R[c] > 40 ? 1 : 0).beach(A.b).beachH(2).bed(GRAVEL).slope(1.6));
         I.built(() -> stair(I, A)); I.built(() -> gate(I, A)); I.built(() -> hall(I, A, B));
         // secret: a drowned postern, a flooded stair from the lee shore up to a vault beneath the dais (never into the hall)
         double a = Math.PI + r.choice(-1, 1) * r.uniform(.5, 1.1); double[][] q = {{66, -7}, {48, -5}, {32, 4}, {18, 15}, {6, 19}}, px = new double[5][]; for (int i = 0; i < 5; i++) px[i] = new double[]{Math.sin(a) * q[i][0], q[i][1], -Math.cos(a) * q[i][0]};
         I.built(() -> { I.tube(px, new double[]{3.4, 2.6, 2.6, 2.6, 5.5}, null); I.sdf((x, y, z) -> Math.max(hypot(x - px[4][0], z - px[4][2]) - 4.5, Math.abs(y - 14.5) - .6), A.glow, -12, 12, 13, 16, -12, 12); }); I.chest(px[4][0] + 3, 15, px[4][2], "secret"); I.secret(px[4][0], 15, px[4][2]);
-        I.flood(); I.label(0, -112, "Gap in the reef", 0); I.label(0, -88, "Quay", 2); I.label(0, -62, "Monumental stair, three flights", 22); I.label(0, -41, "Sealed gate", 60); I.label(0, 0, "End portal hall", 120); I.label(px[0][0], px[0][2], "Secret: drowned postern", 0);
+        I.flood(); I.label(0, -112, "The guardian's sea", 0); I.label(0, -88, "Quay", 2); I.label(0, -62, "Monumental stair, three flights", 22); I.label(0, -41, "Sealed gate", 60); I.label(0, 0, "End portal hall", 120); I.label(px[0][0], px[0][2], "Secret: drowned postern", 0);
         I.hook("gate", .5, FLOOR + 1, GATE_Z + .5, 9); I.hook("hall", .5, FLOOR + 1, .5, 30); I.hook("portal", .5, FLOOR + 7, .5, 2); I.hook("quay", .5, 2, -87.5, 8); I.landing(.5, -87.5, 10); I.protect(-66, -34, -96, 66, 137, 66);
-        I.mustWalk("quay to the gate", .5, -87.5, .5, FLOOR + 1, -46.5, 4); I.mustSail("through the reef to the quay", .5, -98, 8);
+        I.mustWalk("quay to the gate", .5, -87.5, .5, FLOOR + 1, -46.5, 4); I.mustSail("over the open sea to the quay", .5, -98, 8);
         int k = seed > 1 ? r.integers(0, 4) : 0; I.turn(k); I.hook("turn", 0, 0, 0, k); light(I); frames(I, k); return I;
     }
     /** The blocks of the doors with their locks, in the unturned drawing: across from the middle, up from the floor, along the way in. The game clears them when the guardian is dead. */
