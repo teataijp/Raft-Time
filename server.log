@@ -1,0 +1,83 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+
+> Task :compileJava
+/home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/grapple/Grapple.java:46: warning: [removal] bus() in EventBusSubscriber has been deprecated and marked for removal
+    @EventBusSubscriber(modid = EndlessOcean.ID, bus = EventBusSubscriber.Bus.MOD)
+                                                 ^
+/home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/grapple/Grapple.java:46: warning: [removal] Bus in EventBusSubscriber has been deprecated and marked for removal
+    @EventBusSubscriber(modid = EndlessOcean.ID, bus = EventBusSubscriber.Bus.MOD)
+                                                                         ^
+/home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/crew/ActionWheel.java:39: warning: [removal] bus() in EventBusSubscriber has been deprecated and marked for removal
+    @EventBusSubscriber(modid = EndlessOcean.ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+                                                                      ^
+/home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/crew/ActionWheel.java:39: warning: [removal] Bus in EventBusSubscriber has been deprecated and marked for removal
+    @EventBusSubscriber(modid = EndlessOcean.ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+                                                                                              ^
+/home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/test/LeviathanTest.java:42: error: cannot find symbol
+        HELM.forEach((v, p) -> { ServerSubLevel s = v.sub(l); if (s != null && v.core != null) { ShipSpots.put(p, s, new Vec3(v.core.getX() + 2.5, v.core.getY() + 5, v.core.getZ() + .5)); l.getChunkSource().move(p); } });
+                                 ^
+  symbol:   class ServerSubLevel
+  location: class LeviathanTest
+/home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/test/LeviathanTest.java:56: error: cannot find symbol
+        top = Math.max(top, b.getY()); if (!b.isInWater()) air++; ServerSubLevel s = v.sub(l); if (s == null) return; var q = s.boundingBox(); AABB a = b.getBoundingBox();
+                                                                  ^
+  symbol:   class ServerSubLevel
+  location: class LeviathanTest
+/home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/test/LeviathanTest.java:61: error: cannot find symbol
+    private static void remove(Vessel v) { ServerPlayer p = HELM.remove(v); GOAL.remove(v); if (p != null) { p.teleportTo(l, 0, 90, 0, 0, 0); p.setNoGravity(true); srv.getPlayerList().remove(p); } ServerSubLevel s = v.sub(l); Fleet.of(l).close(l, v); if (s != null) { s.getPlot().destroyAllBlocks(); Shipyard.discard(l, s); } }
+                                                                                                                                                                                                     ^
+  symbol:   class ServerSubLevel
+  location: class LeviathanTest
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+3 errors
+4 warnings
+
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798230311751.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/Raft-Time/Raft-Time/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  Note: Recompile with -Xlint:deprecation for details.
+  /home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/test/LeviathanTest.java:42: error: cannot find symbol
+          HELM.forEach((v, p) -> { ServerSubLevel s = v.sub(l); if (s != null && v.core != null) { ShipSpots.put(p, s, new Vec3(v.core.getX() + 2.5, v.core.getY() + 5, v.core.getZ() + .5)); l.getChunkSource().move(p); } });
+                                   ^
+    symbol:   class ServerSubLevel
+    location: class LeviathanTest
+  /home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/test/LeviathanTest.java:56: error: cannot find symbol
+          top = Math.max(top, b.getY()); if (!b.isInWater()) air++; ServerSubLevel s = v.sub(l); if (s == null) return; var q = s.boundingBox(); AABB a = b.getBoundingBox();
+                                                                    ^
+    symbol:   class ServerSubLevel
+    location: class LeviathanTest
+  /home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/test/LeviathanTest.java:61: error: cannot find symbol
+      private static void remove(Vessel v) { ServerPlayer p = HELM.remove(v); GOAL.remove(v); if (p != null) { p.teleportTo(l, 0, 90, 0, 0, 0); p.setNoGravity(true); srv.getPlayerList().remove(p); } ServerSubLevel s = v.sub(l); Fleet.of(l).close(l, v); if (s != null) { s.getPlot().destroyAllBlocks(); Shipyard.discard(l, s); } }
+                                                                                                                                                                                                       ^
+    symbol:   class ServerSubLevel
+    location: class LeviathanTest
+  Note: Some input files use or override a deprecated API.
+  /home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/grapple/Grapple.java:46: warning: [removal] bus() in EventBusSubscriber has been deprecated and marked for removal
+      @EventBusSubscriber(modid = EndlessOcean.ID, bus = EventBusSubscriber.Bus.MOD)
+                                                   ^
+  /home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/grapple/Grapple.java:46: warning: [removal] Bus in EventBusSubscriber has been deprecated and marked for removal
+      @EventBusSubscriber(modid = EndlessOcean.ID, bus = EventBusSubscriber.Bus.MOD)
+                                                                           ^
+  /home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/crew/ActionWheel.java:39: warning: [removal] bus() in EventBusSubscriber has been deprecated and marked for removal
+      @EventBusSubscriber(modid = EndlessOcean.ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+                                                                        ^
+  /home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/crew/ActionWheel.java:39: warning: [removal] Bus in EventBusSubscriber has been deprecated and marked for removal
+      @EventBusSubscriber(modid = EndlessOcean.ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+                                                                                                ^
+  3 errors
+  4 warnings
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights.
+
+BUILD FAILED in 5s
+2 actionable tasks: 1 executed, 1 up-to-date
