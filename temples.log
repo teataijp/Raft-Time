@@ -1,0 +1,266 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :downloadAssets UP-TO-DATE
+> Task :writeServerLegacyClasspath UP-TO-DATE
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[10:58:44] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --nogui]
+[10:58:44] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[10:58:44] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[10:58:45] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[10:58:45] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[10:58:45] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[10:58:45] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Endless Ocean 2.0.0-beta.3 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+[10:58:46] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[10:58:46] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[10:58:46] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[10:58:46] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[10:58:46] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[10:58:46] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[10:58:46] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[10:58:46] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[10:58:46] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[10:58:49] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[10:58:58] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[10:58:58] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[10:58:58] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[10:58:58] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[10:58:58] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[10:58:58] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[10:58:58] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[10:58:59] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[10:59:01] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[10:59:01] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[10:59:01] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[10:59:02] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[10:59:03] [main/INFO] [minecraft/RecipeManager]: Loaded 1573 recipes
+[10:59:03] [main/INFO] [minecraft/AdvancementTree]: Loaded 1456 advancements
+[10:59:03] [main/INFO] [Curios API/]: Loaded 14 curio slots
+[10:59:03] [main/WARN] [minecraft/MappedRegistry]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: cataclysm:needs_black_steel_tool, cataclysm:needs_monstrosity_tool
+[10:59:04] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[10:59:04] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[10:59:04] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[10:59:04] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[10:59:04] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[10:59:04] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[10:59:04] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[10:59:04] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[10:59:04] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[10:59:04] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[10:59:04] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[10:59:04] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[10:59:04] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[10:59:04] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[10:59:04] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[10:59:04] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Raft-Time/Raft-Time/run/.sable/natives
+[2026-12-25T10:59:04.759816914Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[10:59:04] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[10:59:04] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the overworld is an ocean of islands
+[10:59:08] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRESCENT_BAY at 0 0 (cherry blossom) in 3493 ms, 899 KB
+[10:59:08] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] spawn on the beach at BlockPos{x=-1, y=65, z=8}
+[10:59:08] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-25T10:59:08.635135583Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[10:59:08] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[10:59:12] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew END_TEMPLE at 3002 208 (Black rock, green light) in 4364 ms, 1602 KB
+[10:59:13] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-25T10:59:13.344598364Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[10:59:13] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[10:59:13] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the Nether is a lava ocean
+[10:59:13] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[10:59:13] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:13] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:14] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:15] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:15] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SOUL_TERRACES at 0 0 (Soul sand and basalt) in 2487 ms, 1169 KB
+[10:59:15] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:15] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:16] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:18] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:18] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:18] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:18] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:18] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:20] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:20] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:21] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:21] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:22] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:22] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:23] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:23] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:24] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:24] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:25] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[10:59:26] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[10:59:26] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[10:59:26] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[10:59:27] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[10:59:28] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[10:59:28] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[10:59:28] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[10:59:29] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 15772 ms
+[10:59:29] [Server thread/INFO] [minecraft/DedicatedServer]: Done (24.640s)! For help, type "help"
+[10:59:29] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[10:59:29] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[10:59:29] [Server thread/WARN] [ne.ne.ne.co.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[TEMPLETEST] ok   each temple lies within 6,000 blocks on 20 charts: 0 charts lack one 
+[TEMPLETEST] ok   no rare temple within 1,000 blocks: 0
+[TEMPLETEST] ok   Hearts are about one island in ten: 316 of 3304
+[10:59:30] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] HEART_OF_THE_TIDE seed 24753 drawn again, blocked: [walk: aqueduct head]
+[10:59:31] [Server thread/WARN] [co.ra.en.is.Isles/]: [Isles] HEART_OF_THE_TIDE at -5108 -2037: 80 blocks of built dry air touch still water and will flood
+[10:59:31] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew HEART_OF_THE_TIDE at -5108 -2037 (cherry grove) in 2576 ms, 819 KB
+[TEMPLETEST] HEART_OF_THE_TIDE at -5108 -2037: chunks in 17500 ms
+[TEMPLETEST] ok   HEART_OF_THE_TIDE wakes: HEART_OF_THE_TIDE at -5108 -2037
+[TEMPLETEST] ok   HEART_OF_THE_TIDE inscriptions are written: 3 signs, 0 blank
+[TEMPLETEST] ok   HEART_OF_THE_TIDE low seal sleeps while the water is up: seals 0 of 3, water 4 of 9
+[TEMPLETEST] ok   HEART_OF_THE_TIDE seal 1 lights at its tide: seals 1 of 3, water 0 of 9
+[TEMPLETEST] ok   HEART_OF_THE_TIDE gallery drains at low water: Block{minecraft:air}
+[TEMPLETEST] ok   HEART_OF_THE_TIDE seal 2 lights at its tide: seals 2 of 3, water 4 of 9
+[TEMPLETEST] ok   HEART_OF_THE_TIDE seal 3 lights at its tide: seals 3 of 3, water 9 of 9
+[TEMPLETEST] ok   HEART_OF_THE_TIDE gallery drowns at high water: Block{minecraft:water}[level=0]
+[TEMPLETEST] ok   HEART_OF_THE_TIDE the well fills without holes: 0 pockets
+[TEMPLETEST] ok   HEART_OF_THE_TIDE is won: seals 3 of 3, water 9 of 9
+[TEMPLETEST] ok   HEART_OF_THE_TIDE chest can be opened: Block{minecraft:air}
+[TEMPLETEST] ok   HEART_OF_THE_TIDE chest holds its finds: [blaze_rod, lapis_lazuli, obsidian, tidal_heart]
+[TEMPLETEST] ok   HEART_OF_THE_TIDE is remembered: {lit:7,step:1,tide:64,won:1b}
+[10:59:50] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] STORMSPIRE seed 84492 drawn again, blocked: [walk: tower floor, walk: hoop 1, walk: hoop 2, walk: hoop 3, walk: altar, walk: hermit cave]
+[10:59:50] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] STORMSPIRE seed 92411 drawn again, blocked: [walk: tower floor, walk: hoop 1, walk: hoop 2, walk: hoop 3, walk: altar, walk: hermit cave]
+[10:59:51] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] STORMSPIRE seed 100330 drawn again, blocked: [walk: tower floor, walk: hoop 1, walk: hoop 2, walk: hoop 3, walk: hoop 4, walk: altar, walk: hermit cave]
+[10:59:52] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew STORMSPIRE at 3953 1840 (storm heath) in 2608 ms, 578 KB
+[TEMPLETEST] STORMSPIRE at 3953 1840: chunks in 12066 ms
+[TEMPLETEST] ok   STORMSPIRE wakes: STORMSPIRE at 3953 1840
+[TEMPLETEST] ok   STORMSPIRE inscriptions are written: 2 signs, 0 blank
+[TEMPLETEST] ok   STORMSPIRE has bells: 4
+[TEMPLETEST] ok   STORMSPIRE upper hoop stays silent first: bells 0 of 4
+[TEMPLETEST] ok   STORMSPIRE lightning finds who stands outside: 2 strikes, 4 balconies under the sky
+[TEMPLETEST] ok   STORMSPIRE is won: bells 4 of 4
+[TEMPLETEST] ok   STORMSPIRE chest can be opened: Block{minecraft:air}
+[TEMPLETEST] ok   STORMSPIRE chest holds its finds: [bow, chain, gale, golden_apple, iron_ingot, stormcaller, trident]
+[TEMPLETEST] ok   STORMSPIRE is remembered: {lit:4,won:1b}
+[11:00:05] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew DROWNED_FOUNDRY at 845 4191 (snowy pines) in 1046 ms, 733 KB
+[TEMPLETEST] DROWNED_FOUNDRY at 845 4191: chunks in 12809 ms
+[TEMPLETEST] ok   DROWNED_FOUNDRY wakes: DROWNED_FOUNDRY at 845 4191
+[TEMPLETEST] ok   DROWNED_FOUNDRY inscriptions are written: 3 signs, 0 blank
+[TEMPLETEST] ok   DROWNED_FOUNDRY cold hammers do nothing: sluice shut, hammers 0 of 2
+[TEMPLETEST] ok   DROWNED_FOUNDRY lava reaches the crucible: lava runs, hammers 0 of 2
+[TEMPLETEST] ok   DROWNED_FOUNDRY gate is gone: Block{minecraft:air}
+[TEMPLETEST] ok   DROWNED_FOUNDRY a hammer falls: 
+[TEMPLETEST] ok   DROWNED_FOUNDRY a lamp under the iron cannot be lit: 
+[TEMPLETEST] ok   DROWNED_FOUNDRY hammer lamp: BlockPos{x=836, y=68, z=4192}
+[TEMPLETEST] ok   DROWNED_FOUNDRY hammer lamp: BlockPos{x=836, y=68, z=4180}
+[TEMPLETEST] ok   DROWNED_FOUNDRY is won: lava runs, hammers 2 of 2
+[TEMPLETEST] ok   DROWNED_FOUNDRY chest can be opened: Block{minecraft:air}
+[TEMPLETEST] ok   DROWNED_FOUNDRY chest holds its finds: [chain, diamond_axe, diamond_chestplate, diamond_pickaxe, hull_plate, iron_ingot, iron_leggings, mastfeller]
+[TEMPLETEST] ok   DROWNED_FOUNDRY is remembered: {hot:1b,lit:3,won:1b}
+[11:00:18] [Server thread/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1604 -697: 319 blocks of built dry air touch still water and will flood
+[11:00:18] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew DIVERS_WELL at 1604 -697 (forest) in 645 ms, 663 KB
+[TEMPLETEST] DIVERS_WELL at 1604 -697: chunks in 12960 ms
+[TEMPLETEST] ok   DIVERS_WELL wakes: DIVERS_WELL at 1604 -697
+[TEMPLETEST] ok   DIVERS_WELL inscriptions are written: 3 signs, 0 blank
+[TEMPLETEST] ok   DIVERS_WELL has three bells of air: [BlockPos{x=1596, y=26, z=-705}, BlockPos{x=1612, y=26, z=-705}, BlockPos{x=1612, y=26, z=-689}]
+[TEMPLETEST] ok   DIVERS_WELL lamp lights for a diver: lamps 1 of 3
+[TEMPLETEST] ok   DIVERS_WELL lamp lights for a diver: lamps 2 of 3
+[TEMPLETEST] ok   DIVERS_WELL lamp lights for a diver: lamps 3 of 3
+[TEMPLETEST] ok   DIVERS_WELL is won: lamps 3 of 3
+[TEMPLETEST] ok   DIVERS_WELL chest can be opened: Block{minecraft:water}[level=0]
+[TEMPLETEST] ok   DIVERS_WELL chest holds its finds: [diamond_helmet, diamond_leggings, divers_crown, gunpowder, iron_boots, iron_ingot, undertow]
+[TEMPLETEST] ok   DIVERS_WELL is remembered: {lit:7,up:15,won:1b}
+[11:00:33] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew CAUSEWAY at -2772 2773 (desert) in 1457 ms, 948 KB
+[TEMPLETEST] CAUSEWAY at -2772 2773: chunks in 16204 ms
+[TEMPLETEST] ok   CAUSEWAY wakes: CAUSEWAY at -2772 2773
+[TEMPLETEST] ok   CAUSEWAY inscriptions are written: 3 signs, 0 blank
+[TEMPLETEST] ok   CAUSEWAY towers cannot be skipped: towers 0 of 6
+[TEMPLETEST] ok   CAUSEWAY tower has room to stand: Block{minecraft:air}
+[TEMPLETEST] ok   CAUSEWAY tower lights: towers 1 of 6
+[TEMPLETEST] ok   CAUSEWAY tower has room to stand: Block{minecraft:air}
+[TEMPLETEST] ok   CAUSEWAY tower lights: towers 2 of 6
+[TEMPLETEST] ok   CAUSEWAY tower has room to stand: Block{minecraft:air}
+[TEMPLETEST] ok   CAUSEWAY tower lights: towers 3 of 6
+[TEMPLETEST] ok   CAUSEWAY tower has room to stand: Block{minecraft:air}
+[TEMPLETEST] ok   CAUSEWAY tower lights: towers 4 of 6
+[TEMPLETEST] ok   CAUSEWAY tower has room to stand: Block{minecraft:air}
+[TEMPLETEST] ok   CAUSEWAY tower lights: towers 5 of 6
+[TEMPLETEST] ok   CAUSEWAY tower has room to stand: Block{minecraft:air}
+[TEMPLETEST] ok   CAUSEWAY tower lights: towers 6 of 6
+[TEMPLETEST] ok   CAUSEWAY is won: towers 6 of 6
+[TEMPLETEST] ok   CAUSEWAY chest can be opened: Block{minecraft:air}
+[TEMPLETEST] ok   CAUSEWAY chest holds its finds: [chain, diamond_boots, diamond_hook, gunpowder, iron_ingot, lantern, long_arm, wavewalkers]
+[TEMPLETEST] ok   CAUSEWAY is remembered: {lit:63,won:1b}
+[11:00:50] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew REEF_VAULT at -3061 -3229 (jungle) in 850 ms, 897 KB
+[TEMPLETEST] REEF_VAULT at -3061 -3229: chunks in 14651 ms
+[TEMPLETEST] ok   REEF_VAULT wakes: REEF_VAULT at -3061 -3229
+[TEMPLETEST] ok   REEF_VAULT inscriptions are written: 3 signs, 0 blank
+[TEMPLETEST] ok   REEF_VAULT hatch is open at low water: Block{minecraft:air}
+[TEMPLETEST] ok   REEF_VAULT hatch shuts when the water rises: locked, water 1 of 7
+[TEMPLETEST] ok   REEF_VAULT lock wants a key: 
+[TEMPLETEST] ok   REEF_VAULT latch lets you out: 
+[TEMPLETEST] ok   REEF_VAULT hatch opens again at low water: locked, water 0 of 7
+[TEMPLETEST] ok   REEF_VAULT the lagoon gives up a key: 8 casts
+[TEMPLETEST] ok   REEF_VAULT the key is used up: 0 minecraft:air
+[TEMPLETEST] ok   REEF_VAULT is won: unlocked, water 0 of 7
+[TEMPLETEST] ok   REEF_VAULT chest can be opened: Block{minecraft:air}
+[TEMPLETEST] ok   REEF_VAULT chest holds its finds: [diamond_pickaxe, experience_bottle, fishing_rod, gold_ingot, gunpowder, iron_ingot, old_faithful, reefsplitter]
+[TEMPLETEST] ok   REEF_VAULT is remembered: {casts:0,cells:[I;102,103,117,118,119,120,133,134,135,136,137,150,151,152,153,167,168,169],lit:1,step:0,tide:55,won:1b}
+[11:01:06] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew BROADSIDE_BASTION at 568 -4143 (savanna) in 1261 ms, 865 KB
+[TEMPLETEST] BROADSIDE_BASTION at 568 -4143: chunks in 20010 ms
+[TEMPLETEST] ok   BROADSIDE_BASTION wakes: BROADSIDE_BASTION at 568 -4143
+[TEMPLETEST] ok   BROADSIDE_BASTION inscriptions are written: 3 signs, 0 blank
+[TEMPLETEST] ok   BROADSIDE_BASTION garrison rises: 11 garrison up, 11 standing
+[TEMPLETEST] ok   BROADSIDE_BASTION captain waits for the garrison: 
+[11:01:26] [Server thread/INFO] [minecraft/PlayerList]: Stormer[embedded] logged in with entity id 126 at (1.5, 64.0, 6.5)
+[11:01:26] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Stormer
+[11:01:26] [Server thread/INFO] [minecraft/MinecraftServer]: Stormer joined the game
+[11:01:26] [Server thread/INFO] [minecraft/MinecraftServer]: Stormer has made the advancement [Monster Hunter]
+[TEMPLETEST] BROADSIDE_BASTION garrison struck: pillager blow true leaves 0.0; vindicator blow true leaves 0.0; pillager blow true leaves 0.0; vindicator blow true leaves 0.0; vindicator blow true leaves 0.0; vindicator blow true leaves 0.0; vindicator blow true leaves 0.0; vindicator blow true leaves 0.0; pillager blow true leaves 0.0; pillager blow true leaves 0.0; 
+[TEMPLETEST] ok   BROADSIDE_BASTION captain comes out: captain out, 2 standing
+[TEMPLETEST] ok   BROADSIDE_BASTION captain is on its feet in the keep: (552.5, 72.05, -4142.5)
+[11:01:26] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Vindicator['Captain of the Bastion'/145, l='ServerLevel[world]', x=552.50, y=72.05, z=-4142.50] died: Captain of the Bastion was slain by Stormer
+[TEMPLETEST] ok   BROADSIDE_BASTION is won: captain out, 1 standing
+[TEMPLETEST] ok   BROADSIDE_BASTION chest can be opened: Block{minecraft:air}
+[TEMPLETEST] ok   BROADSIDE_BASTION chest holds its finds: [book, bow, broadside, crossbow, diamond_sword, iron_boots, tidebreaker]
+[TEMPLETEST] ok   BROADSIDE_BASTION is remembered: {phase:2,won:1b}
+[TEMPLETEST] DONE 90 checks, 0 failed
+[11:01:26] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[11:01:26] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[11:01:26] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Stormer lost connection: Server closed
+[11:01:26] [Server thread/INFO] [minecraft/MinecraftServer]: Stormer left the game
+[11:01:26] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[11:01:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[11:01:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[11:01:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[11:01:40] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[11:01:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[11:01:40] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[11:01:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[11:01:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[11:01:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[11:01:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798196322752.json
+
+BUILD SUCCESSFUL in 2m 59s
+7 actionable tasks: 2 executed, 5 up-to-date
