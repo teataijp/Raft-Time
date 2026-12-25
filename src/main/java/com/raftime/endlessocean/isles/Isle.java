@@ -51,6 +51,8 @@ public final class Isle {
     @Override public String toString() { return type + " at " + x + " " + z; }
     /** The finished island, or null for height-map islands. Builds it or waits for it when nobody has yet: a second or two. */
     public Baked baked() { Baked b = baked; return b != null || type.design == null ? b : store.get(this); }
+    /** Whether anybody ever drew it, now or before the last restart: then chunks may stand there. */
+    boolean begun() { java.nio.file.Path d = store.dir; return baked != null || d != null && java.nio.file.Files.exists(d.resolve(id() + ".isle")); }
     /** The finished island if it is at hand; never waits. */
     public Baked peek() { return baked; }
     public void prepare() { if (type.design != null && baked == null) store.ahead(this); }

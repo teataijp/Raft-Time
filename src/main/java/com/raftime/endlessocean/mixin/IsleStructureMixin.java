@@ -35,11 +35,19 @@ public abstract class IsleStructureMixin {
     private void eo$settleIslands(RegistryAccess reg, ChunkGeneratorStructureState state, StructureManager m, ChunkAccess c, StructureTemplateManager t, CallbackInfo ci) {
         Atlas a = Isles.of(state.randomState()); if (a == null) return;
         ChunkPos p = c.getPos(); Isle.Site site = Isles.site(a, p); if (site == null) return;
+        Isle isle = a.isle(site.x(), site.z()); int y = (int) a.ground(site.x(), site.z()); String stands = ""; if (isle == null) return;
         SectionPos sp = SectionPos.bottomOf(c); // ask the chunk itself: the structure manager would wait for this very chunk
-        for (StructureStart s : c.getAllStarts().values()) if (s.isValid() && s.getBoundingBox().maxY() > a.ground(site.x(), site.z()) - 4) return;
+        for (StructureStart s : c.getAllStarts().values()) if (s.isValid() && s.getBoundingBox().maxY() > y - 4) { a.book.note(isle, site, y, eo$name(reg, s.getStructure())); return; }
         RandomSource r = RandomSource.create(state.getLevelSeed() ^ p.toLong() * 0x9E3779B97F4A7C15L);
-        Holder<Biome> b = biomeSource.getNoiseBiome(QuartPos.fromBlock(site.x()), QuartPos.fromBlock((int) a.ground(site.x(), site.z())), QuartPos.fromBlock(site.z()), state.randomState().sampler());
-        try { for (StructureSet.StructureSelectionEntry e : Isles.candidates(a, state.possibleStructureSets(), b, site, r)) { Isles.settle(e.structure().value(), site); if (tryGenerateStructure(e, m, reg, state.randomState(), t, state.getLevelSeed(), c, p, sp)) return; } }
-        finally { Isles.settle(null, null); }
+        Holder<Biome> b = biomeSource.getNoiseBiome(QuartPos.fromBlock(site.x()), QuartPos.fromBlock(y), QuartPos.fromBlock(site.z()), state.randomState().sampler()); String owed = a.book.owed(isle);
+        try {
+            if (!owed.isEmpty()) { Holder<Structure> h = reg.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getHolder(net.minecraft.resources.ResourceLocation.parse(owed)).orElse(null); if (h != null) { Isles.settle(h.value(), site); Isles.anywhere(true); try { if (tryGenerateStructure(new StructureSet.StructureSelectionEntry(h, 1), m, reg, state.randomState(), t, state.getLevelSeed(), c, p, sp)) { stands = owed; return; } } finally { Isles.anywhere(false); } } }
+            for (StructureSet.StructureSelectionEntry e : Isles.candidates(a, state.possibleStructureSets(), b, site, r)) { Isles.settle(e.structure().value(), site); if (tryGenerateStructure(e, m, reg, state.randomState(), t, state.getLevelSeed(), c, p, sp)) { stands = eo$name(reg, e.structure().value()); return; } }
+        }
+        finally { Isles.settle(null, null); a.book.note(isle, site, y, stands); }
     }
+    private static String eo$name(RegistryAccess reg, Structure s) { return String.valueOf(reg.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getKey(s)); }
+
+    @ModifyArg(method = "tryGenerateStructure", index = 9, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/structure/Structure;generate(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/level/biome/BiomeSource;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateManager;JLnet/minecraft/world/level/ChunkPos;ILnet/minecraft/world/level/LevelHeightAccessor;Ljava/util/function/Predicate;)Lnet/minecraft/world/level/levelgen/structure/StructureStart;"))
+    private java.util.function.Predicate<Holder<Biome>> eo$promised(java.util.function.Predicate<Holder<Biome>> p) { return Isles.anywhere() ? b -> true : p; }
 }

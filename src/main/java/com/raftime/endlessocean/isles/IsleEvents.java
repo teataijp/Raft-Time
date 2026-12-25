@@ -35,5 +35,6 @@ public final class IsleEvents {
     public static void ahead(LevelTickEvent.Post e) {
         if (!(e.getLevel() instanceof ServerLevel l) || l.getGameTime() % 100 != 0 || l.players().isEmpty()) return; Atlas a = Isles.of(l); if (a == null) return;
         for (ServerPlayer p : l.players()) { BlockPos b = p.blockPosition(); for (Isle i : a.near(b.getX(), b.getZ(), 1500)) i.prepare(); }
+        a.book.survey(l, l.players().stream().map(ServerPlayer::blockPosition).toList());
     }
 }
