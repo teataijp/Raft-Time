@@ -49,7 +49,7 @@ final class Company {
         if (v.kind == Vessel.Kind.CREWED && !v.holes.isEmpty() && now > scarce) {
             if (Crew.count(l, v, Company::closes) == 0) scarce = now + 100; else { int n = 0; for (BlockPos h : Crew.holes(v)) { if (n >= Math.max(1, (hands + 1) / 2) || free.isEmpty()) break; BlockPos at = d.near(h, 6, taken);
                 // with water in the hold there may be no dry place close by, or none at all: then they work from where they are
-                if (at == null) at = d.near(h, 64, taken); if (at == null) at = BlockPos.containing(Ships.toLocal(v.sub(l).logicalPose(), free.get(0).mob.position()).add(0, 0.3, 0)); if (give(free, Sailor.Job.PATCH, h, at, taken)) n++; } }
+                if (at == null) at = d.near(h, 64, taken); if (at == null) at = BlockPos.containing(Ships.toLocal(v.sub(l).logicalPose(), free.get(0).mob.position()).add(0, 0.3, 0)); if (give(l, free, Sailor.Job.PATCH, h, at, taken)) n++; } }
         }
         // ---- the guns
         List<Vessel> prey = prey(l, v);
@@ -62,13 +62,13 @@ final class Company {
             Sailor s = closest(l, free, w.pos()); s.prey = t; taken.add(at); s.order(Sailor.Job.GUN, w.pos(), at, null); free.remove(s);
         }
         // ---- and worn planks
-        if (v.kind == Vessel.Kind.CREWED && !v.damage.isEmpty() && !free.isEmpty()) { int look = 0; for (Crew.Worn b : Crew.damaged(l, v)) { if (free.isEmpty() || ++look > 8) break; if (Crew.count(l, v, RepairHammerItem.material(l.getBlockState(b.pos()))) == 0) continue; BlockPos at = d.near(b.pos(), 5, taken); if (at != null) give(free, Sailor.Job.MEND, b.pos(), at, taken); } }
+        if (v.kind == Vessel.Kind.CREWED && !v.damage.isEmpty() && !free.isEmpty()) { int look = 0; for (Crew.Worn b : Crew.damaged(l, v)) { if (free.isEmpty() || ++look > 8) break; if (Crew.count(l, v, RepairHammerItem.material(l.getBlockState(b.pos()))) == 0) continue; BlockPos at = d.near(b.pos(), 5, taken); if (at != null) give(l, free, Sailor.Job.MEND, b.pos(), at, taken); } }
         for (Sailor s : free) rest(l, s, d, taken);
     }
     private static boolean closes(ItemStack s) { return s.is(ItemTags.PLANKS) || s.is(com.raftime.endlessocean.Reg.FOUNDATION.asItem()) || s.is(com.raftime.endlessocean.Reg.REINFORCED_FOUNDATION.asItem()); }
-    /** Whoever is at it already stays at it, otherwise the first who is free goes. */
-    private static boolean give(List<Sailor> free, Sailor.Job j, BlockPos spot, BlockPos at, Set<BlockPos> taken) {
-        Sailor s = null; for (Sailor q : free) if (q.job == j && spot.equals(q.spot)) s = q; if (s == null) for (Sailor q : free) if (s == null || s.job == Sailor.Job.GUN && q.job != Sailor.Job.GUN) s = q;
+    /** Whoever is at it already stays at it, otherwise the nearest goes, gunners last. */
+    private static boolean give(ServerLevel l, List<Sailor> free, Sailor.Job j, BlockPos spot, BlockPos at, Set<BlockPos> taken) {
+        Sailor s = null; for (Sailor q : free) if (q.job == j && spot.equals(q.spot)) s = q; if (s == null) { List<Sailor> idle = free.stream().filter(q -> q.job != Sailor.Job.GUN).toList(); s = closest(l, idle.isEmpty() ? free : idle, spot); }
         if (s.job == j && spot.equals(s.spot) && s.stand != null && !taken.contains(s.stand)) at = s.stand; taken.add(at); s.order(j, spot, at, null); free.remove(s); return true;
     }
     private static Sailor closest(ServerLevel l, List<Sailor> of, BlockPos p) { var w = Crew.world(l, p); return of.stream().min(Comparator.comparingDouble(s -> s.mob.position().distanceToSqr(w))).orElseThrow(); }
