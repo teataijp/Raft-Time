@@ -41,6 +41,8 @@ public class HookEntity extends Entity {
     private static final Map<UUID, HookEntity> ACTIVE = new HashMap<>();
     /** Client side: hooks in the air or water, by the network id of whoever threw them. */
     private static final Map<Integer, HookEntity> CAST = new HashMap<>();
+    /** Why a hold last came to an end, for the tests. */
+    public static String why = "";
     private int tier, idle, blocked, high, rushed;
     private boolean landed, wasAbove; private Vec3 last, lastHold; private double falling;
     /** On the thrower's own game: rope out while it hangs loose, else 0. */
@@ -148,16 +150,16 @@ public class HookEntity extends Entity {
 
     /** One tick with somebody on the rope. Their own game moves them; here is what a rope cannot do. */
     private void hang(ServerPlayer p) {
-        Vec3 a = anchor(); BlockPos b = entityData.get(BLOCK).orElseThrow(); if (a == null || p.isPassenger() || p.isSleeping() || p.isSpectator() || ShipControl.station(p) != null || !level().isLoaded(b) || level().getBlockState(b).getCollisionShape(level(), b).isEmpty() || Temple.guards(level(), b)) { discard(); return; }
+        Vec3 a = anchor(); BlockPos b = entityData.get(BLOCK).orElseThrow(); if (a == null || p.isPassenger() || p.isSleeping() || p.isSpectator() || ShipControl.station(p) != null || !level().isLoaded(b) || level().getBlockState(b).getCollisionShape(level(), b).isEmpty() || Temple.guards(level(), b)) { why = "nothing to hold on to"; discard(); return; }
         setPos(a); Vec3 g = p.position().add(0, 1.2, 0), way = p.position().subtract(last), rel = way.subtract(a.subtract(lastHold)); double d = g.distanceTo(a); last = p.position(); lastHold = a;
         // some room for a bad connection: a fast ship is a few blocks further on by the time word comes back
-        if (d > rig().reach() + 9) { discard(); return; }
+        if (d > rig().reach() + 9) { why = "too far, " + d; discard(); return; }
         if (tickCount % 4 == 0) {
             BlockHitResult h = level().clip(new ClipContext(p.getEyePosition(), a, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)); boolean shut = false;
             if (h.getType() == HitResult.Type.BLOCK && !h.getBlockPos().equals(b)) { SubLevel s = Ships.containing(level(), h.getBlockPos()); shut = (s == null ? h.getLocation() : Ships.toWorld(s.logicalPose(), h.getLocation())).distanceTo(a) > 1.3; }
-            blocked = shut ? blocked + 1 : 0; if (blocked > 4) { discard(); return; }
+            blocked = shut ? blocked + 1 : 0; if (blocked > 4) { why = "line cut off by " + level().getBlockState(h.getBlockPos()); discard(); return; }
         }
-        rushed = rel.length() > rig().top() * 1.6 + 1 ? rushed + 1 : Math.max(0, rushed - 1); if (rushed > 8) { discard(); return; }
+        rushed = rel.length() > rig().top() * 1.6 + 1 ? rushed + 1 : Math.max(0, rushed - 1); if (rushed > 8) { why = "too fast, " + rel; discard(); return; }
         // nobody stands in the air above the hook for long; anywhere else a rope is reason enough to be there
         high = !p.onGround() && g.y > a.y + 2.5 && way.y > -0.04 ? high + 1 : Math.max(0, high - 2); if (high < 40) p.connection.clientIsFloating = false;
         // a landing is worth the speed it is made with, not the height of the whole swing
@@ -165,7 +167,7 @@ public class HookEntity extends Entity {
     }
     /** Word from the thrower's game. */
     public void told(ServerPlayer p, float length, boolean over) {
-        if (!held() || !Float.isFinite(length)) return; if (over) discard(); else entityData.set(ROPE, (float) Mth.clamp(length, 0, rig().reach() + 2));
+        if (!held() || !Float.isFinite(length)) return; if (over) { why = "let go by the thrower " + position().distanceTo(p.position()) + " blocks away"; discard(); } else entityData.set(ROPE, (float) Mth.clamp(length, 0, rig().reach() + 2));
     }
 
     /** One tick of winding in. */
