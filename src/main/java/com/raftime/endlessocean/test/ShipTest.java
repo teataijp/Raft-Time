@@ -117,6 +117,7 @@ public final class ShipTest {
     // ---------------------------------------------------------------- the first start
 
     private static void script() {
+        step(0, "helm", () -> { String r = HelmCheck.all(); System.out.print(r); check("the helm's camera, by numbers", HelmCheck.failures() == 0, HelmCheck.count() + " looks at ships from 3 to 60 blocks"); });
         step(0, "world", () -> {
             Atlas a = Isles.of(l); check("this world is an ocean and its waves run", a != null && Ocean.of(l).active, ""); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); ShipPhysics.waits = false; /* this test measures hulls at five times the usual pace, not how fast the sea is made; DeckTest does that */
             search: for (int r = 700; r < 8000; r += 100) for (int k = 0; k < 24; k++) {

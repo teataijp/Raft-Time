@@ -41,7 +41,8 @@ public final class CrewClient {
         UUID at = aimed(mc); if (at == null) return false; PacketDistributor.sendToServer(new CrewNet.Point(at)); return true;
     }
     private static UUID aimed(Minecraft mc) {
-        Vec3 a = mc.player.getEyePosition(), b = a.add(mc.player.getViewVector(1).scale(REACH));
+        boolean bird = com.raftime.endlessocean.client.HelmCamera.active(); var cam = mc.gameRenderer.getMainCamera(); // from the bird's-eye view one points with the middle of the picture
+        Vec3 a = bird ? cam.getPosition() : mc.player.getEyePosition(), b = a.add((bird ? new Vec3(cam.getLookVector()) : mc.player.getViewVector(1)).scale(REACH));
         BlockHitResult h = mc.level.clip(new net.minecraft.world.level.ClipContext(a, b, net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
         // a rail or mast of the ship underfoot is only in the way where it can be picked; past that reach one points over it
         boolean over = h.getType() == HitResult.Type.BLOCK && Ships.containing(mc.level, h.getBlockPos()) instanceof SubLevel own && own == Ships.under(mc.player) && Ships.worldCenter(mc.level, h.getBlockPos()).distanceTo(a) > mc.player.blockInteractionRange() + 1;

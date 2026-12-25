@@ -44,7 +44,7 @@ public final class CrewPoses {
     private static Vec3 spot(BlockPos w, Direction f) { return new Vec3(w.getX() + 0.5 - f.getStepX() * STAND, w.getY(), w.getZ() + 0.5 - f.getStepZ() * STAND); }
 
     /** The way a helmsman at this wheel faces, as a yaw in the world. */
-    private static float bearing(SubLevel s, Direction f) { Vec3 dir = Ships.dirToWorld(s.logicalPose(), new Vec3(f.getStepX(), 0, f.getStepZ())); return (float) Math.toDegrees(Math.atan2(-dir.x, dir.z)); }
+    static float bearing(SubLevel s, Direction f) { Vec3 dir = Ships.dirToWorld(s.logicalPose(), new Vec3(f.getStepX(), 0, f.getStepZ())); return (float) Math.toDegrees(Math.atan2(-dir.x, dir.z)); }
 
     /** False while the player looks back over their shoulder, where their own arms would be out of sight. */
     public static boolean looksAtWheel(Player p, BlockPos w) {
@@ -110,6 +110,39 @@ public final class CrewPoses {
         return new Vec3(Math.sin(a) * GRIP, RIM_Y + Math.cos(a) * GRIP, RIM_AHEAD - back);
     }
 
+    // ------------------------------------------------------------ taking hold and letting go
+
+    /** One player's hands on their way to the wheel or back: the wheel, and how many seconds of the way are done. */
+    private static final class Grasp { BlockPos pos; double t; }
+    private static final java.util.Map<java.util.UUID, Grasp> HANDS = new java.util.HashMap<>();
+    /** Once a frame: hands reach out while their owner stands at a wheel and go back when they have left it. */
+    static void hands(Minecraft mc, double dt) {
+        for (Player p : mc.level.players()) {
+            BlockPos w = wheel(p); Grasp g = HANDS.get(p.getUUID()); if (w != null && inReach(p, w)) { if (g == null || !g.pos.equals(w)) { g = new Grasp(); g.pos = w; HANDS.put(p.getUUID(), g); } g.t = Math.min(HelmCamera.REACH, g.t + dt); continue; }
+            if (g == null) continue; boolean near = mc.level.getBlockState(g.pos).getBlock() instanceof ShipWheelBlock && inReach(p, g.pos);
+            // the helmsman's own hands let go when their owner is nearly back behind them, so that it is seen
+            if (p == mc.player && near && HelmCamera.shown() > 0.25f) continue; if ((g.t -= dt * HelmCamera.REACH / HelmCamera.LET_GO) <= 0 || !near) HANDS.remove(p.getUUID());
+        }
+        if (HANDS.size() > 0) HANDS.keySet().removeIf(u -> mc.level.getPlayerByUUID(u) == null);
+    }
+    static void forget() { HANDS.clear(); }
+    /** The wheel these hands are on, or on their way to or from. */
+    public static BlockPos handsAt(Entity e) { Grasp g = HANDS.get(e.getUUID()); return g == null ? wheel(e) : g.pos; }
+    /** 0 to 1 for both hands together. */
+    static double grasp(Entity e) { Grasp g = HANDS.get(e.getUUID()); return g == null ? 0 : g.t / HelmCamera.REACH; }
+    /** The same for one hand: the left one follows the right. */
+    static double grasp(Entity e, int side) { double late = side > 0 ? 0 : 0.15; return Mth.clamp((grasp(e) - late) / 0.85, 0, 1); }
+    /** Where a hand is on its way: up from the hip, over the rim, and down onto it from above. */
+    static Vec3 reach(int side, double u, Vec3 grip) {
+        if (u >= 1) return grip; double e = u * u * (3 - 2 * u), q = 1 - e; Vec3 hip = new Vec3(side * 0.36, 0.62, 0.14), out = new Vec3(side * 0.46, 0.98, 0.5), over = grip.add(side * 0.04, 0.24, -0.13);
+        return hip.scale(q * q * q).add(out.scale(3 * q * q * e)).add(over.scale(3 * q * e * e)).add(grip.scale(e * e * e));
+    }
+    /** How far the fingers are closed: they spread on the way and close at the end, and open again whenever the hand moves on to the next spoke. */
+    static double fist(int side, double u, float turn, float pt) {
+        if (u < 1) return u < 0.5 ? 0.35 * (1 - u * 2) : Mth.clamp((u - 0.78) / 0.22, 0, 1);
+        double c = turn / 90 + (side > 0 ? 0.1 : 0.5), k = c - Math.floor(c); return k < 0.6 ? 1 : 1 - Math.sin((k - 0.6) / 0.4 * Math.PI) * 0.9 * Mth.lerp(pt, liftOld, lift);
+    }
+
     // ------------------------------------------------------------ rope and paddle
 
     public static float reelCycle(LivingEntity p, float pt) { return p.isUsingItem() && HookEntity.castBy(p) != null ? (p.getTicksUsingItem() + pt) * 0.42f : 0; }
@@ -134,13 +167,12 @@ public final class CrewPoses {
     public static void pose(HumanoidModel<?> m, LivingEntity e) {
         if (!(e instanceof Player p)) return;
         float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
-        BlockPos w = wheel(p);
+        BlockPos w = handsAt(p);
         if (w != null) {
             // the body stays square to the wheel, so the head only turns as far as a neck does
             m.head.yRot = Mth.clamp(Mth.wrapDegrees(m.head.yRot * Mth.RAD_TO_DEG), -80, 80) * Mth.DEG_TO_RAD; m.hat.copyFrom(m.head);
             if (!inReach(p, w)) return;
-            float turn = wheelTurn(w, pt);
-            aim(m.rightArm, 1, grip(1, turn, pt)); aim(m.leftArm, -1, grip(-1, turn, pt));
+            float turn = wheelTurn(w, pt); for (int i = 1; i >= -1; i -= 2) { double u = grasp(p, i); if (u > 0) ease(i > 0 ? m.rightArm : m.leftArm, i, reach(i, u, grip(i, turn, pt)), (float) Mth.smoothstep(Math.min(1, u / 0.4))); }
             return;
         }
         if (swimming(p, pt)) return;
@@ -165,6 +197,10 @@ public final class CrewPoses {
     /** Where the fist really ends up when aimed at a spot. */
     private static Vec3 fist(int side, Vec3 to) { Vec3 s = shoulder(side, to); return s.add(to.subtract(s).normalize().scale(REACH)); }
 
+    /** The same part of the way from however the arm hung before. */
+    private static void ease(ModelPart a, int side, Vec3 to, float k) {
+        float x = a.x, z = a.z, rx = a.xRot, ry = a.yRot, rz = a.zRot; aim(a, side, to); if (k >= 1) return; a.x = Mth.lerp(k, x, a.x); a.z = Mth.lerp(k, z, a.z); a.xRot = Mth.lerp(k, rx, a.xRot); a.yRot = Mth.lerp(k, ry, a.yRot); a.zRot = Mth.lerp(k, rz, a.zRot);
+    }
     /** Turns an arm so its hand points at a spot given from the feet as right, up, ahead. */
     private static void aim(ModelPart arm, int side, Vec3 to) {
         Vec3 s = shoulder(side, to), d = s.subtract(to).normalize();
