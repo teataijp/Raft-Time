@@ -64,6 +64,8 @@ public final class ShipControl {
     private static boolean holds(ServerPlayer p, Station s) {
         if (!p.isAlive() || p.isSpectator() || p.serverLevel().dimension() != s.dim) return false;
         BlockState st = p.serverLevel().getBlockState(s.pos);
+        // nobody steers a ship that is going down
+        if (s.wheel && Fleet.at(p.serverLevel(), s.pos) instanceof Vessel v && v.sinking) return false;
         return (s.wheel ? st.getBlock() instanceof ShipWheelBlock : st.getBlock() instanceof WeaponBlock)
                 && p.position().distanceToSqr(Ships.worldCenter(p.serverLevel(), s.pos)) <= REACH * REACH;
     }

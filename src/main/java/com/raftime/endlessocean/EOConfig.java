@@ -31,6 +31,7 @@ public final class EOConfig {
     public static final ModConfigSpec.BooleanValue ISLE_EFFECTS;
     // client
     public static final ModConfigSpec.BooleanValue WAVES; public static final ModConfigSpec.IntValue WAVE_RANGE; public static final ModConfigSpec.DoubleValue CAMERA_ROCK;
+    public static final ModConfigSpec.BooleanValue HELM_VIEW, HELM_RECENTRE, HELM_REDUCE, HELM_HUD; public static final ModConfigSpec.DoubleValue HELM_DISTANCE, HELM_TIME, HELM_ZOOM; public static final ModConfigSpec.IntValue HELM_HINTS;
     public static final ModConfigSpec.DoubleValue V_OCEAN, V_WAVES, V_STORM, V_CREAK, V_SAIL, V_WEAPON, V_HOOK, V_BOSS;
 
     static {
@@ -105,6 +106,15 @@ public final class EOConfig {
         CAMERA_ROCK = c.comment("Share of the deck's tilt applied to your camera").defineInRange("cameraRocking", 0.25, 0, 1);
         c.pop().push("hints");
         HOOK_HINT = c.comment("Show the grapple's keys the next time a hook bites. Turns itself off").define("hookHint", true);
+        c.pop().push("helm");
+        HELM_VIEW = c.comment("Rise to a bird's-eye view of the whole ship when you take the wheel. The mouse wheel goes from far off to right behind the helmsman and on into your own eyes; the key that changes the perspective (F5) does that at once").define("birdsEyeView", true);
+        HELM_DISTANCE = c.comment("Distance of that view. 1 frames the ship, whatever its size").defineInRange("viewDistance", 1.0, 0.5, 2);
+        HELM_TIME = c.comment("Seconds the camera takes on its way up").defineInRange("viewSeconds", 1.2, 0.2, 5);
+        HELM_RECENTRE = c.comment("Turn the view back behind the ship after you have steered for a moment").define("viewReturns", true);
+        HELM_REDUCE = c.comment("Shorter ways, no swinging after turns and no widening with speed").define("reduceMotion", false);
+        HELM_HUD = c.comment("Show speed, heading, sails, anchor and leaks while you hold the wheel").define("helmDisplay", true);
+        HELM_ZOOM = c.comment("Where you last left the mouse wheel: -1 right behind the helmsman, 0 the whole ship, 1 far off. Remembered by the game").defineInRange("lastZoom", 0.0, -1, 1);
+        HELM_HINTS = c.comment("How often the keys have been shown at the wheel. They are shown three times; set this to 0 to see them again").defineInRange("hintsShown", 0, 0, 3);
         c.pop();
         CLIENT = c.build();
     }
