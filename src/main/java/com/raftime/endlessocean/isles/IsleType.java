@@ -10,7 +10,7 @@ public enum IsleType {
     VOLCANO(100, 175, 1, 2, Shapes::volcano), THE_MAW(95, 160, 1, 2, Shapes::maw), TERRACES(95, 165, 1, 3, Shapes::terraces), SPLIT_CANYON(105, 175, 1, 3, Shapes::splitCanyon),
     STEPPING_STONES(100, 170, 1, 1, Shapes::steppingStones), SUNDERED_GEODE(100, 150, 1, 2, Shapes::geode),
     SHATTERED_CROWN(350, 2, 3, new ShatteredCrown()), HANGING_ISLES(370, 2, 1, new HangingIsles()), SPIRAL_ARMS(360, 2, 2, new SpiralArms()), THE_SPINE(370, 2, 2, new TheSpine()),
-    CONTINENT(790, 3, 16, new Continent()), FJORDLAND(600, 3, 12, new Fjordland()), INLAND_SEA(600, 3, 14, new InlandSea()), DRAGON_MOUNTAINS(510, 3, 12, new DragonMountains());
+    CONTINENT(836, 3, 16, new Continent()), FJORDLAND(600, 3, 12, new Fjordland()), INLAND_SEA(600, 3, 14, new InlandSea()), DRAGON_MOUNTAINS(510, 3, 12, new DragonMountains());
 
     /** Groups: 0 small, 1 medium, 2 clusters, 3 huge, 4 the common temple, 5 the rare temples, 6 Nether, 7 huge Nether, 8 set apart (placed by name). */
     private static final int COUNT = 9;

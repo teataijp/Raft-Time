@@ -17,10 +17,10 @@ public final class Continent implements Blueprint {
         new P("temperate", "grey", new String[]{"oak", "birch"}, GRASS, GRASS_LUSH, new String[]{"acacia"}, GRASS_DRY, SAND, new String[]{"pine"}, GRASS_COLD, PODZOL, new String[]{"cherry"}, GRASS_CHERRY, GRASS, 82, "day", new double[][]{{-.3, .15}, {.05, .35}, {.4, -.5}, {-.35, .2}, {-.05, -.25}, {.05, 0}, {.45, .7}}),
         new P("boreal", "slate", new String[]{"pine", "pine", "birch"}, PODZOL, GRASS_DARK, new String[]{"gold", "birch"}, GRASS_DRY, GRASS, new String[]{"pine"}, GRASS_COLD, SNOW, new String[]{"autumn"}, GRASS_COLD, GRASS_DRY, 58, "cold", new double[][]{{-.5, .2}, {-.35, .5}, {-.2, -.3}, {-.6, .3}, {-.25, .1}, {-.2, -.05}, {.1, .6}}),
         new P("sunland", "red", new String[]{"jungle", "oak"}, GRASS_LUSH, MOSS, new String[]{"acacia"}, RED_SAND, GRASS_DRY, new String[]{"oak", "acacia"}, GRASS_DRY, GRASS, new String[]{"gold"}, GRASS, GRASS_DRY, Double.NaN, "morning", new double[][]{{.35, -.1}, {.45, .65}, {.85, -.6}, {.3, -.2}, {.35, -.35}, {.3, .1}, {.6, .8}})};
-    private static final double K = 1.55;
+    private static final double K = 1.65;
 
     @Override public Volume build(long seed) {
-        final int n = 790; LargeKit I = new LargeKit(n, 24 + 150, seed, 24); Rng r = I.r; LargeKit.Frame Fr = I.new Frame(); P p = PAL[mod((int) seed, 3)]; I.pal = p.n;
+        final int n = 836; LargeKit I = new LargeKit(n, 24 + 150, seed, 24); Rng r = I.r; LargeKit.Frame Fr = I.new Frame(); P p = PAL[mod((int) seed, 3)]; I.pal = p.n;
         double[] wx = I.field((x, z, c) -> 25 * fbm(x / 93, z / 93, seed + 1, 3)), wz = I.field((x, z, c) -> 25 * fbm(x / 93, z / 93, seed + 2, 3)); Fr.wx = wx; Fr.wz = wz; double[] A = I.field((x, z, c) -> Fr.U[c] + wx[c]), B = I.field((x, z, c) -> Fr.V[c] + wz[c]); LargeKit.Coast co = I.outline(A, B, 206 * K, seed, .20, r.integers(3, 5), r.uniform(1.08, 1.25), 15);
         // delta bulge on the +U coast; keep bays off it
         final double dl = r.uniform(-35, 35) * K, mu = 165 * K; double[] f = co.f(); boolean[] land = land(I, (x, z, c) -> Math.min(smax(f[c], 62 * K - hypot(A[c] - mu + 46, (B[c] - dl) * .8) + 8 * fbm(x / 28, z / 28, seed + 3, 3), 18), n / 2. - 16 - Math.max(Math.abs(x), Math.abs(z))) > 0, 90); double[] d0 = I.gau(I.sdist(land), 1.5);
