@@ -86,7 +86,6 @@ public final class ClientTest {
             case "type" -> { for (char q : String.join(" ", Arrays.copyOfRange(a, 1, a.length)).toCharArray()) mc.screen.charTyped(q, 0); }
             case "close" -> { if (mc.screen != null) mc.screen.onClose(); }
             case "free" -> follow = null;
-            case "close" -> mc.setScreen(null);
             case "trace" -> trace = a[1].equals("1");
             case "assets" -> assets(mc);
             case "sounds" -> sounds(mc);
