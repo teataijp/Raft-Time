@@ -90,7 +90,7 @@ public final class EOConfig {
         b.pop().push("boss");
         BREACH_MIN = b.comment("Seconds between special surface attacks").defineInRange("breachMinSeconds", 16, 5, 600); BREACH_MAX = b.defineInRange("breachMaxSeconds", 28, 5, 600);
         SHIP_HIT = b.comment("Structural damage of one direct ship attack").defineInRange("shipHit", 60.0, 0, 5000);
-        LEVIATHAN_SIZE = b.comment("How large the Leviathan is, as a multiple of its normal size. Applies to its hit boxes and reach too").defineInRange("leviathanSize", 2.0, 0.5, 3.0);
+        LEVIATHAN_SIZE = b.comment("How large the Leviathan that guards the End temple is, as a multiple of its normal size. Applies to its hit boxes and reach too. All other Leviathans keep Cataclysm's size").defineInRange("leviathanSize", 2.0, 0.5, 3.0);
         LEASH = b.comment("The Leviathan never gets further than this from the ship during the fight, in blocks").defineInRange("leashBlocks", 50, 24, 200);
         b.pop().push("hearts");
         MAX_HEARTS = b.comment("Most extra hearts one player can gain from Tidal Hearts").defineInRange("maxExtraHearts", 20, 0, 500);

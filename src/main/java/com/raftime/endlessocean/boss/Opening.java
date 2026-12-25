@@ -28,9 +28,9 @@ final class Opening {
     private static final TicketType<ChunkPos> TICKET = TicketType.create("endlessocean_leap", Comparator.comparingLong(ChunkPos::toLong), 400);
     private static UUID hero, ship; private static Way way; private static Vec3 last, launch, wave, drift = Vec3.ZERO; private static int t, late, ripple; private static double side = 1; private static long told;
 
-    static boolean leapt() { return launch != null; }
     static void clear() { hero = ship = null; way = null; last = launch = wave = null; drift = Vec3.ZERO; t = late = ripple = 0; }
 
+    static boolean flying() { return launch != null; }
     /** Looks for a place near somebody and starts. False without room for it in the loaded sea around them. */
     static boolean begin(ServerLevel l, ServerPlayer p, double wide, double tall) {
         Vessel v = Fleet.under(p); Way w = way(l, p, v, wide, 5); if (w == null) { if (l.getGameTime() - told > 1200) { told = l.getGameTime(); LogUtils.getLogger().info("The guardian of the End temple finds no deep water near {} yet", p.blockPosition()); } return false; }

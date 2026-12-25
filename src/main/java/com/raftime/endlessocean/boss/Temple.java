@@ -118,6 +118,8 @@ public final class Temple {
         if (rest > 0) { rest--; return; }
         if (first != null && s.phase == SeaData.Phase.NONE && Encounter.guard(l, s, first)) alone = 0;
     }
+    /** For operators: wakes the guardian for somebody in its sea, without waiting for its minute of rest. */
+    public static boolean wake(ServerLevel l, SeaData s, ServerPlayer p) { if (l != world || Data.get(l.getServer()).beaten || !learn()) return false; if (shore == null) shore = shore(Isles.of(l).temple()); return about(p) && Encounter.guard(l, s, p); }
     private static double near(Entity p) { return Math.hypot(p.getX() - cx, p.getZ() - cz); }
     /** On a ship, in a boat, in the water or on the shore; those who only fly past do not wake it. Somebody in creative mode does. */
     private static boolean afloat(ServerPlayer p) { return p.getY() < SEA + 90 && !p.isFallFlying() && (!p.getAbilities().flying || Fleet.under(p) != null); }

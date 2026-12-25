@@ -148,11 +148,13 @@ public final class Soundscape {
         play(mc, Reg.SOUND_WAVE_BREAK.get(), SoundSource.AMBIENT, best, (float) (Mth.clampedMap(h, 1.6, 8, 0.3, 0.85) * (0.75 + 0.25 * r.nextDouble()) / (1 + d / 45)), 0.88f + r.nextFloat() * 0.2f);
     }
 
+    /** Whether a sound of Cataclysm's Leviathan at this place is the guardian's; other Leviathans sound as their mod wants. */
+    public static boolean guardian(double x, double y, double z) { return boss != null && boss.isAlive() && boss.distanceToSqr(x, y, z) < 70 * 70; }
     /** During the fight the Leviathan is heard far below between its attacks. */
     private static void calls(Minecraft mc) {
         if (time % 40 == 0) {
             boss = null;
-            for (Entity x : mc.level.entitiesForRendering()) if (com.raftime.endlessocean.boss.Encounter.LEVIATHAN.equals(EntityType.getKey(x.getType())) && x.isAlive()) { boss = x; break; }
+            for (Entity x : mc.level.entitiesForRendering()) if (com.raftime.endlessocean.boss.Guardian.is(x) && x.isAlive()) { boss = x; break; }
             if (boss == null) nextCall = 160 + mc.level.random.nextInt(200);
         }
         if (boss == null || --nextCall > 0) return;

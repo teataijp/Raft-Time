@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.*;
 public abstract class LeviathanAimMixin {
     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lcom/github/L_Ender/cataclysm/entity/AnimationMonster/BossMonsters/The_Leviathan/The_Leviathan_Entity;distanceToSqr(Lnet/minecraft/world/entity/Entity;)D"))
     private double eo$near(@Coerce LivingEntity self, Entity target, Operation<Double> op) {
-        double d = op.call(self, target); float s = self.getScale();
+        double d = op.call(self, target); if (!com.raftime.endlessocean.boss.Guardian.is(self)) return d; float s = self.getScale();
         return d >= 700 ? d : d / (s * s);
     }
 }

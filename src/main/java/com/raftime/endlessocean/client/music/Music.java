@@ -55,9 +55,11 @@ public final class Music {
         others(mc, dt);
     }
 
+    /** Whoever jumped or swam off still counts for their ship until they stand on something else; for the music they are off once they are clear of her. */
+    private static boolean aboard(LocalPlayer p) { var m = ClientState.mine(); if (m == null || m.sub() == null || p.isSpectator()) return false; var b = m.sub().boundingBox(); return p.getX() > b.minX() - 1.5 && p.getX() < b.maxX() + 1.5 && p.getZ() > b.minZ() - 1.5 && p.getZ() < b.maxZ() + 1.5 && p.getY() > b.minY() - 1 && p.getY() < b.maxY() + 6; }
     private static Score.Scene scene(Minecraft mc, LocalPlayer p) {
         boolean sea = mc.level.dimension() == Level.OVERWORLD && Ocean.client().appliesTo(mc.level); double off = 1e9; double[] i = Ocean.client().isles(); if (sea) for (int k = 0; k + 2 < i.length; k += 3) if (i[k] == 0 && i[k + 1] == 0) off = Math.hypot(p.getX(), p.getZ()) - i[k + 2];
-        return new Score.Scene(sea && p.isAlive() && (ClientState.mine() != null || ClientState.station != null), off, CrewClient.battle(), fight, leap);
+        return new Score.Scene(sea && p.isAlive() && (ClientState.station != null || aboard(p)), off, CrewClient.battle(), fight, leap);
     }
 
     // ------------------------------------------------------------ the engine

@@ -18,7 +18,7 @@ import java.util.*;
 /**
  * Takes the treble out of sounds that come through walls, water or a long stretch of air, with a low-pass filter on the
  * OpenAL source itself. What to do is worked out on the game thread; OpenAL is only ever touched on the sound thread.
- * Only this mod's sounds and those of Cataclysm's Leviathan are treated.
+ * Only this mod's sounds and those of the guardian Leviathan are treated.
  */
 public final class Muffle {
     private Muffle() {}
@@ -34,7 +34,7 @@ public final class Muffle {
     static boolean ours(SoundInstance s) {
         if (s.getSource() == SoundSource.MUSIC || s.getSource() == SoundSource.RECORDS) return false;
         ResourceLocation l = s.getLocation(); String p = l.getPath();
-        return l.getNamespace().equals(EndlessOcean.ID) || l.getNamespace().equals("cataclysm") && (p.contains("leviathan") || p.contains("abyss_blast")) && !p.contains("music");
+        return l.getNamespace().equals(EndlessOcean.ID) || l.getNamespace().equals("cataclysm") && (p.contains("leviathan") || p.contains("abyss_blast")) && !p.contains("music") && Soundscape.guardian(s.getX(), s.getY(), s.getZ());
     }
 
     // ------------------------------------------------------------ game thread

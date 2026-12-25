@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class LeviathanPartMixin {
     @ModifyReturnValue(method = "getDimensions", at = @At("RETURN"))
     private EntityDimensions eo$size(EntityDimensions d) {
-        return d != null && ((PartEntity<?>) (Object) this).getParent() instanceof LivingEntity e && e.getScale() != 1 ? d.scale(e.getScale()) : d;
+        return d != null && ((PartEntity<?>) (Object) this).getParent() instanceof LivingEntity e && com.raftime.endlessocean.boss.Guardian.is(e) ? d.scale(e.getScale()) : d;
     }
 }

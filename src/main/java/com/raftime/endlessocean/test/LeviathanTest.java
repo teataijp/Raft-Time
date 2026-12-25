@@ -76,6 +76,8 @@ public final class LeviathanTest {
     private static Vessel launch(Vec3 at) { ServerPlayer p = COMING.poll(); Vessel v = ClientDemo.boat(l, p, at, 27, 11, 5, true); HELM.put(v, p); return v; }
     private static void remove(Vessel v) { ServerPlayer p = HELM.remove(v); GOAL.remove(v); if (p != null) { p.teleportTo(l, 0, 90, 0, 0, 0); p.setNoGravity(true); srv.getPlayerList().remove(p); } ServerSubLevel s = v.sub(l); Fleet.of(l).close(l, v); if (s != null) { s.getPlot().destroyAllBlocks(); Shipyard.discard(l, s); } }
 
+    private static Mob wild; private static Vec3 spot2;
+    private static String size(Mob b) { return "scale " + b.getScale() + ", " + b.getBbWidth() + " wide, health " + b.getMaxHealth(); }
     private static void plan() {
         step(20, "the temple", () -> { mid = Temple.where(l); EOConfig.STORM_DAMAGE.set(0.0); EOConfig.BREACH_MIN.set(8); EOConfig.BREACH_MAX.set(14); data().nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); say("temple at " + mid + ", difficulty " + l.getDifficulty() + ", view " + srv.getPlayerList().getViewDistance() + ", simulation " + srv.getPlayerList().getSimulationDistance()); });
         step(1, "deep sea around it", () -> { Atlas a = Isles.of(l); int n = 0, ok = 0, least = 99; for (int r = 110; r <= 330; r += 10) for (int i = 0; i < 48; i++) { int d = (int) (63 - a.ground((int) (mid.getX() + Math.cos(i * .1309) * r), (int) (mid.getZ() + Math.sin(i * .1309) * r))); n++; if (d >= 25) ok++; least = Math.min(least, d); } check("at least 25 deep from 110 to 330 blocks out", ok == n, ok + " of " + n + ", least " + least); });
@@ -103,7 +105,7 @@ public final class LeviathanTest {
         step(1, "the same one", () -> { check("back again, the same fight goes on", Encounter.guarding(data()) && boss() != null && flat(boss().position(), v.at) < 90 && boss().getHealth() <= health + 1, data().phase + ", boss " + (boss() == null ? "none" : f(boss().position()) + " health " + boss().getHealth() + " of " + health)); });
         step(1, "everybody leaves", () -> { ServerPlayer p = HELM.get(v); remove(v); v = null; });
         step(1, "a watcher", () -> { swimmer = ShipTest.mock(srv, "Watcher"); swimmer.setNoGravity(true); swimmer.setGameMode(GameType.SURVIVAL); swimmer.teleportTo(l, mid.getX() + 900, 100, mid.getZ(), 0, 0); });
-        step(1400, "alone for a minute", () -> {}); step(100, "asleep", () -> check("it goes back to sleep when all have left", data().phase == SeaData.Phase.NONE && !Temple.beaten(srv), data().phase + ""));
+        step(1400, "alone for a minute", () -> {}); step(100, "asleep", () -> { check("nobody is in the fight", !Encounter.fighting(swimmer), ""); check("it goes back to sleep when all have left", data().phase == SeaData.Phase.NONE && !Temple.beaten(srv), data().phase + ""); });
         // a swimmer, then somebody who only looks on in creative mode
         for (GameType g : new GameType[]{GameType.SURVIVAL, GameType.CREATIVE}) {
             String n = g == GameType.SURVIVAL ? "a swimmer" : "in creative mode";
@@ -111,6 +113,12 @@ public final class LeviathanTest {
             await(900, n + " waits", () -> data().phase == SeaData.Phase.COMBAT);
             step(1, n + " sees it", () -> { check(n + ": it comes for them too", data().phase == SeaData.Phase.COMBAT && top > 85, data().phase + " highest " + f(top)); check(n + ": near, not onto them", flat(up, spot) > 10 && flat(up, spot) < 60, "up at " + f(up) + ", down at " + f(down) + ", they are at " + f(spot)); });
             step(1200, n + " fights", () -> reset()); step(1, n + " a minute later", () -> { swims(n); check(n + ": it attacks", moves.size() > 1, moves + ""); });
+            if (g == GameType.CREATIVE) {
+                step(60, "a wild one", () -> { Vec3 at = round(2, 330); wild = (Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(Encounter.LEVIATHAN).spawn(l, BlockPos.containing(at.x, 48, at.z), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG); });
+                step(200, "side by side", () -> { Mob b = boss(); check("the guardian is marked and large", b != null && Guardian.is(b) && b.getScale() == EOConfig.LEVIATHAN_SIZE.get().floatValue(), b == null ? "none" : size(b)); check("a wild Leviathan is Cataclysm's own", wild != null && !Guardian.is(wild) && !Encounter.isBoss(wild) && wild.getScale() == 1 && Math.abs(wild.getBbWidth() * EOConfig.LEVIATHAN_SIZE.get() - b.getBbWidth()) < .01, wild == null ? "none" : size(wild));
+                    var x = wild.getParts(); var y = b.getParts(); boolean ok = x != null && x.length == y.length; for (int i = 0; ok && i < x.length; i++) ok = Math.abs(x[i].getBbWidth() * EOConfig.LEVIATHAN_SIZE.get() - y[i].getBbWidth()) < .02; check("and so are its parts", ok, ""); check("the watcher is in the fight", Encounter.fighting(swimmer), ""); wild.setHealth(wild.getMaxHealth() - 100); health = wild.getHealth(); wild.heal(20); check("it heals as ever", wild.getHealth() > health, wild.getHealth() + ""); net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag(); b.saveWithoutId(t); check("the mark is saved", t.toString().contains("endlessocean:guardian"), ""); spot2 = wild.position(); wild.kill(); });
+                step(20, "wild loot", () -> { var items = l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(spot2, spot2).inflate(60)); check("it leaves its loot", !items.isEmpty(), items.size() + " stacks"); check("the guardian fights on", boss() != null && Encounter.guarding(data()), ""); });
+            }
             step(200, n + " leaves", () -> { swimmer.teleportTo(l, mid.getX() + 900, 100, mid.getZ(), 0, 0); Encounter.dismiss(l, data()); });
         }
         // two ships close together
