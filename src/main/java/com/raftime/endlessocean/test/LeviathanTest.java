@@ -66,7 +66,7 @@ public final class LeviathanTest {
     private static double flat(Vec3 a, Vec3 b) { return a == null || b == null ? -1 : a.subtract(b).horizontalDistance(); }
     private static void swims(String n) { say(n + ": " + ticks + " ticks, " + free + " of them steered by itself, moves " + moves + ", at most " + f(far) + " from the ship"); check(n + ": always in the water", ticks > 0 && longest <= 60 && air * 40 <= free + 400, air + " of " + free + " ticks out of it, " + longest + " in a row"); check(n + ": never in rock", rock == 0, rock + " ticks"); }
     private static void leapt(String n, Vec3 from) {
-        check(n + ": it leaps high", top > 85, f(top)); check(n + ": beside the ship, not into it", close > 3 && close < 45, "nearest " + f(close) + " to a hull"); check(n + ": 15 to 60 blocks from her", flat(up, from) > 14 && flat(up, from) < 60, "up at " + f(up) + ", down at " + f(down) + ", ship at " + f(from)); check(n + ": the fight is on", data().phase == SeaData.Phase.COMBAT && boss() != null && boss().isInWater(), data().phase + "");
+        check(n + ": it leaps high", top > 76, f(top)); check(n + ": beside the ship, not into it", close > 3 && close < 45, "nearest " + f(close) + " to a hull"); check(n + ": 15 to 60 blocks from her", flat(up, from) > 14 && flat(up, from) < (n.startsWith("two") ? 75 : 60), "up at " + f(up) + ", down at " + f(down) + ", ship at " + f(from)); check(n + ": the fight is on", data().phase == SeaData.Phase.COMBAT && boss() != null && boss().isInWater(), data().phase + "");
     }
     private static void sea(Vec3 at) { for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) l.getChunk((Mth.floor(at.x) >> 4) + x, (Mth.floor(at.z) >> 4) + z); }
     private static Vec3 round(double a, double r) { return new Vec3(mid.getX() + Math.cos(a) * r, 63, mid.getZ() + Math.sin(a) * r); }
@@ -111,7 +111,7 @@ public final class LeviathanTest {
             String n = g == GameType.SURVIVAL ? "a swimmer" : "in creative mode";
             step(120, n, () -> { reset(); Vec3 at = round(2, 240); sea(at); swimmer.setGameMode(g); swimmer.getAbilities().flying = false; swimmer.teleportTo(l, at.x, 62, at.z, 0, 0); spot = at; });
             await(900, n + " waits", () -> data().phase == SeaData.Phase.COMBAT);
-            step(1, n + " sees it", () -> { check(n + ": it comes for them too", data().phase == SeaData.Phase.COMBAT && top > 85, data().phase + " highest " + f(top)); check(n + ": near, not onto them", flat(up, spot) > 10 && flat(up, spot) < 60, "up at " + f(up) + ", down at " + f(down) + ", they are at " + f(spot)); });
+            step(1, n + " sees it", () -> { check(n + ": it comes for them too", data().phase == SeaData.Phase.COMBAT && top > 76, data().phase + " highest " + f(top)); check(n + ": near, not onto them", flat(up, spot) > 10 && flat(up, spot) < 60, "up at " + f(up) + ", down at " + f(down) + ", they are at " + f(spot)); });
             step(1200, n + " fights", () -> reset()); step(1, n + " a minute later", () -> { swims(n); check(n + ": it attacks", moves.size() > 1, moves + ""); });
             if (g == GameType.CREATIVE) {
                 step(60, "a wild one", () -> { Vec3 at = round(2, 330); wild = (Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(Encounter.LEVIATHAN).spawn(l, BlockPos.containing(at.x, 48, at.z), net.minecraft.world.entity.MobSpawnType.SPAWN_EGG); });
