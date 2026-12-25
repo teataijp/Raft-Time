@@ -58,15 +58,18 @@ public final class LeviathanTest {
         double dx = Math.max(0, Math.max(q.minX() - a.maxX, a.minX - q.maxX())), dy = Math.max(0, Math.max(q.minY() - a.maxY, a.minY - q.maxY())), dz = Math.max(0, Math.max(q.minZ() - a.maxZ, a.minZ - q.maxZ())); if (data().phase == SeaData.Phase.EMERGING) close = Math.min(close, Math.sqrt(dx * dx + dy * dy + dz * dz));
     }
     private static Vec3 round(double a, double r) { return new Vec3(mid.getX() + Math.cos(a) * r, 63, mid.getZ() + Math.sin(a) * r); }
-    private static Vessel launch(Vec3 at) { ServerPlayer p = ShipTest.mock(srv, "Sailor" + names++); p.setGameMode(GameType.SURVIVAL); Vessel v = ClientDemo.boat(l, p, at, 27, 11, 5, true); HELM.put(v, p); return v; }
+    /** Somebody has to be there before the ship, or she is put away at once. */
+    private static void arrive(Vec3 at) { for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) l.getChunk((Mth.floor(at.x) >> 4) + x, (Mth.floor(at.z) >> 4) + z); ServerPlayer p = ShipTest.mock(srv, "Sailor" + names++); p.setGameMode(GameType.SURVIVAL); p.setNoGravity(true); p.teleportTo(l, at.x, 80, at.z, 0, 0); l.getChunkSource().move(p); COMING.add(p); }
+    private static final ArrayDeque<ServerPlayer> COMING = new ArrayDeque<>();
+    private static Vessel launch(Vec3 at) { ServerPlayer p = COMING.poll(); Vessel v = ClientDemo.boat(l, p, at, 27, 11, 5, true); HELM.put(v, p); return v; }
     private static void remove(Vessel v) { ServerPlayer p = HELM.remove(v); GOAL.remove(v); if (p != null) { p.teleportTo(l, 0, 90, 0, 0, 0); p.setNoGravity(true); srv.getPlayerList().remove(p); } ServerSubLevel s = v.sub(l); Fleet.of(l).close(l, v); if (s != null) { s.getPlot().destroyAllBlocks(); Shipyard.discard(l, s); } }
 
     private static void plan() {
         step(20, "the temple", () -> { mid = Temple.where(l); EOConfig.STORM_DAMAGE.set(0.0); data().nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); say("temple at " + mid + ", difficulty " + l.getDifficulty() + ", view " + srv.getPlayerList().getViewDistance() + ", simulation " + srv.getPlayerList().getSimulationDistance()); });
         for (int k = 0; k < 4; k++) {
-            double a = .3 + k * Math.PI / 2; String side = "side " + k;
+            double a = .3 + k * Math.PI / 2; String side = "side " + k; step(150, side + " crew", () -> arrive(round(a, 420)));
             step(20, side, () -> { Vec3 at = round(a, 420); for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) l.getChunk((Mth.floor(at.x) >> 4) + x, (Mth.floor(at.z) >> 4) + z); v = launch(at); first = null; top = -99; close = 99; air = ticks = 0; woke = 0; });
-            step(1, side + " sails", () -> GOAL.put(v, round(a, 80)));
+            step(200, side + " sails", () -> { say("afloat " + (v.sub(l) != null) + " at " + f(v.at) + ", aboard " + v.crew.size()); GOAL.put(v, round(a, 80)); }); step(1, side + " under way", () -> say("after 200 ticks at " + f(v.at) + ", speed " + f(Math.hypot(v.motion.vx, v.motion.vz)) + ", edge " + f(v.edge)));
             await(3200, side, () -> data().phase != SeaData.Phase.NONE || out(v.at) < 86);
             step(1, side + " there", () -> { woke = out(v.at); check(side + ": it wakes", data().phase != SeaData.Phase.NONE, data().phase + " with the ship " + f(woke) + " from the middle"); });
             await(900, side + " fight", () -> data().phase == SeaData.Phase.COMBAT || data().phase == SeaData.Phase.NONE);
