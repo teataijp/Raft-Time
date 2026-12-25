@@ -45,8 +45,6 @@ public final class SeaChunks {
         /** Water in a finished chunk that neither the game nor the sea draws; for the tests. */
         synchronized int holes() { int n = 0; for (int x = 0; x < 16; x++) n += Integer.bitCount(left[x] & wet[x] & ~drawn[x] & 0xffff); return n; }
         synchronized String of(int x, int z) { int b = 1 << z; return "wet " + ((wet[x] & b) != 0) + ", open " + ((base[x] & b) != 0) + ", ours " + ((own[x] & b) != 0) + ", left out " + ((left[x] & b) != 0) + ", kept " + ((kept[x] & b) != 0) + ", drawn " + ((drawn[x] & b) != 0); }
-        /** False while the game still draws water here that should be moving. */
-        private synchronized boolean ready() { if (!inRange) return false; short[] o = own; for (int x = 0; x < 16; x++) if ((kept[x] & o[x]) != 0) return false; return true; }
         boolean any() { for (short s : drawn) if (s != 0) return true; return false; }
         boolean has(int x, int z) { return (drawn[x] >> z & 1) != 0; }
     }
@@ -138,7 +136,7 @@ public final class SeaChunks {
         Ocean o = Ocean.client(); int r = reach() / CELL + 8, mx = Mth.floor(cam.x) >> 2, mz = Mth.floor(cam.z) >> 2;
         for (int x = mx - r; x <= mx + r; x++) for (int z = mz - r; z <= mz + r; z++) {
             int i = index(x, z); boolean fresh = DAMP_X[i] != x || DAMP_Z[i] != z;
-            if (fresh || (x * 3 + z + ticks & 7) == 0) { Patch p = at(x >> 2, z >> 2); GOAL[i] = p != null && !p.ready() ? 0 : (float) o.strength(l, x, z); }
+            if (fresh || (x * 3 + z + ticks & 7) == 0) { Patch p = at(x >> 2, z >> 2); GOAL[i] = p != null && !p.inRange ? 0 : (float) o.strength(l, x, z); }
             if (fresh) { DAMP_X[i] = x; DAMP_Z[i] = z; DAMP[i] = GOAL[i]; } else DAMP[i] += (GOAL[i] - DAMP[i]) * 0.15f;
         }
     }
