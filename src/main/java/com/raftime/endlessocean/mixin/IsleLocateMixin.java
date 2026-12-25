@@ -17,7 +17,7 @@ public abstract class IsleLocateMixin {
     private Pair<BlockPos, Holder<Structure>> eo$book(ServerLevel l, HolderSet<Structure> wanted, BlockPos from, int radius, boolean unseen, Operation<Pair<BlockPos, Holder<Structure>>> op) {
         Atlas a = Isles.of(l); if (a == null) return op.call(l, wanted, from, radius, unseen);
         // Eyes of Ender lead to the End temple first, whatever other buildings a pack has added to what they look for
-        BlockPos t = com.raftime.endlessocean.boss.Temple.where(l); if (t != null) for (Holder<Structure> h : wanted) if (com.raftime.endlessocean.boss.Temple.isStronghold(h) || h.is(net.minecraft.tags.StructureTags.EYE_OF_ENDER_LOCATED)) return Pair.of(t, h);
+        BlockPos t = com.raftime.endlessocean.boss.Temple.where(l); if (t != null) for (Holder<Structure> h : wanted) if (h.unwrapKey().map(k -> k.location().getPath().contains("stronghold")).orElse(false) || h.is(net.minecraft.tags.StructureTags.EYE_OF_ENDER_LOCATED)) return Pair.of(t, h);
         Pair<BlockPos, Holder<Structure>> got = a.book.find(l, wanted, from, radius, unseen); if (got != null) return got;
         Isles.searching(true); try { return op.call(l, wanted, from, Math.min(radius, 4), unseen); } finally { Isles.searching(false); } // placements only a mod knows how to read
     }
