@@ -112,7 +112,7 @@ public final class Crew {
     public record Worn(BlockPos pos, float hp, float max) {}
     /** Damaged blocks, worst first. */
     public static List<Worn> damaged(ServerLevel l, Vessel v) {
-        List<Worn> out = new ArrayList<>(); for (long k : v.damage.keySet().toLongArray()) { BlockPos p = BlockPos.of(k); BlockState s = l.getBlockState(p); if (!s.isAir()) out.add(new Worn(p, ShipDurability.hp(l, p), ShipDurability.maxHp(s))); }
+        List<Worn> out = new ArrayList<>(); for (long k : v.damage.keySet().toLongArray()) { BlockPos p = BlockPos.of(k); BlockState s = l.getBlockState(p); if (!s.isAir()) out.add(new Worn(p, ShipDurability.hp(l, p), ShipDurability.maxHp(v, s))); }
         out.sort(Comparator.comparingDouble(w -> w.hp / w.max)); return out;
     }
     /** Missing hull blocks that let the sea in, deepest first. */
@@ -120,7 +120,7 @@ public final class Crew {
     /** One hammer blow with matching material from the ship's chests: a quarter of the block, at least 25 points. */
     public static boolean repair(ServerLevel l, Vessel v, BlockPos p) {
         BlockState s = l.getBlockState(p); if (s.isAir() || v.worn(p) <= 0 || take(l, v, RepairHammerItem.material(s), 1).isEmpty()) return false;
-        hammer(l, p, s); return ShipDurability.repair(l, p, Math.max(25, ShipDurability.maxHp(s) / 4));
+        hammer(l, p, s); return ShipDurability.repair(l, p, Math.max(25, ShipDurability.maxHp(Fleet.at(l, p), s) / 4));
     }
     /** Closes a hole with planks or foundations from the ship's chests. */
     public static boolean patch(ServerLevel l, Vessel v, BlockPos hole) {
