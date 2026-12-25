@@ -59,6 +59,7 @@ public final class Port {
     /** The record of a stored ship, to look at only. */
     public static Vessel record(UUID ship) { Store.Entry e = STORED.get(ship); return e == null ? null : e.ship; }
     public static boolean busy(UUID ship) { return JOBS.containsKey(ship); }
+    public static boolean idle() { return JOBS.isEmpty(); }
 
     /** One order at a bench. */
     private static final class Job {
@@ -163,7 +164,10 @@ public final class Port {
         if (e == null) {
             // a ship out of sight: ask for the sea around her and wait until Sable brings her, and the creatures aboard, who come a moment later
             boolean here = v.sub(at) != null; if (!here) { j.fetched = true; j.near = 0; }
-            if (j.fetched && j.age % 40 == 0) { ChunkPos c = new ChunkPos(BlockPos.containing(v.at)); at.getChunkSource().addRegionTicket(FETCH, c, 3 + Mth.ceil((v.look == Look.NONE ? 64 : v.look.span()) / 16), c); }
+            if (j.fetched && j.age % 40 == 0) {
+                // enough for Sable to bring the ship, not enough for creatures to move: they would fall into the sea before she is there
+                ChunkPos c = new ChunkPos(BlockPos.containing(v.at)); int r = 1 + Mth.ceil((v.look == Look.NONE ? 64 : v.look.span()) / 16); for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) { ChunkPos q = new ChunkPos(c.x + x, c.z + z); at.getChunkSource().addRegionTicket(FETCH, q, 1, q); }
+            }
             if (!here) { j.note = say("fetching"); return j.age > 1800 ? say("unreachable") : null; }
             if (j.near++ == 0) v.look = Look.of(at, v, v.sub(at)); if (j.fetched && j.near < 40) return null;
             Component no = held(at, v, p, j.bench, j.at); if (no != null) return no;
@@ -215,7 +219,7 @@ public final class Port {
 
     /** False when she could not be written; she is where she was then. */
     private static boolean store(MinecraftServer s, ServerLevel l, Vessel v, ServerSubLevel sub, ServerLevel shoreIn, BlockPos bench) {
-        shut(l, v); int hands = hands(v); for (var f : ON_STORE) f.accept(l, v);
+        shut(l, v); long began = System.nanoTime(); int hands = hands(v); for (var f : ON_STORE) f.accept(l, v);
         int n = 0; for (Entity e : loose(l, sub)) settle(e, shoreIn, shore(shoreIn, bench, n++), 0);
         Store.Entry e = null;
         try {
@@ -226,12 +230,12 @@ public final class Port {
             Vessel record = Vessel.load(v.save(l.registryAccess()), l.registryAccess()); e = new Store.Entry(record, l.dimension(), hands, shoreIn.dimension(), shore(shoreIn, bench, 0), new ArrayList<>()); e.trace(l.dimension(), v.at, v.look.span() + 24);
             Store.prepare(s, e, body); s.saveEverything(true, false, false); Store.commit(s, v.id);
         } catch (Exception x) { LOG.error("[Port] {} could not be stored", v.id, x); Store.discard(s, v.id); for (var f : ON_SUMMON) f.accept(l, v); return false; }
-        STORED.put(v.id, e); takeOut(l, v, sub); Fleet.of(l).drop(v.id); SubLevelContainer.getContainer(l).getHoldingChunkMap().saveAll(); LOG.info("[Port] stored {} ({} blocks)", v.id, v.look.blocks()); return true;
+        STORED.put(v.id, e); takeOut(l, v, sub); Fleet.of(l).drop(v.id); SubLevelContainer.getContainer(l).getHoldingChunkMap().saveAll(); LOG.info("[Port] stored {} ({} blocks) in {} ms", v.id, v.look.blocks(), (System.nanoTime() - began) / 1000000); return true;
     }
 
     /** Null when she could not be brought back; she is still stored then. */
     private static Vessel launch(MinecraftServer s, Store.Entry e, ServerLevel l, Vec3 to, double yaw) throws IOException {
-        UUID id = e.ship.id; CompoundTag body = Store.blocks(s, id), plot = body.getCompound("structure"), blocks = plot.getCompound("plot"); ServerSubLevelContainer c = SubLevelContainer.getContainer(l);
+        long began = System.nanoTime(); UUID id = e.ship.id; CompoundTag body = Store.blocks(s, id), plot = body.getCompound("structure"), blocks = plot.getCompound("plot"); ServerSubLevelContainer c = SubLevelContainer.getContainer(l);
         if (c.getSubLevel(id) != null) { LOG.error("[Port] {} is stored and yet there", id); purge(l, e); }
         // from now on a leftover may also lie here
         e.trace(l.dimension(), to, e.ship.look.span() + 24); Store.prepare(s, e, body.copy()); Store.commit(s, id);
@@ -244,7 +248,7 @@ public final class Port {
         s.saveEverything(true, false, false); GlobalSavedSubLevelPointer at = sub.getLastSerializationPointer(); SubLevelData back = at == null ? null : c.getHoldingChunkMap().getStorage().attemptLoadSubLevel(at.chunkPos(), at.local());
         try { if (back == null || !back.uuid().equals(id)) throw new IOException("Sable did not save her"); Store.release(s, id); }
         catch (IOException x) { LOG.error("[Port] {} stays stored", id, x); takeOut(l, v, sub); Fleet.of(l).drop(id); return null; }
-        STORED.remove(id); for (var f : ON_SUMMON) f.accept(l, v); LOG.info("[Port] launched {} at {}", id, to); return v;
+        STORED.remove(id); for (var f : ON_SUMMON) f.accept(l, v); LOG.info("[Port] launched {} at {} in {} ms", id, to, (System.nanoTime() - began) / 1000000); return v;
     }
     private static int[] free(ServerSubLevelContainer c) { int side = 1 << SubLevelContainer.DEFAULT_LOG_SIZE_LENGTH; for (int i = 0; i < side * side; i++) { int x = i % side, z = i / side; if (!c.getOccupancy().get(c.getIndex(x, z)) && c.getSubLevel(x, z) == null) return new int[]{x, z}; } return null; }
 
