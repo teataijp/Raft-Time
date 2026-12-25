@@ -25,10 +25,11 @@ public final class EndlessOcean {
         NeoForge.EVENT_BUS.register(Voyage.class);
         NeoForge.EVENT_BUS.register(Crews.class);
         NeoForge.EVENT_BUS.register(RaftCommand.class);
-        NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.IsleEvents.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.temple.Temples.class);
+        NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.IsleEvents.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.effects.IsleEffects.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.temple.Temples.class);
         if (Boolean.getBoolean("endlessocean.templetest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.TempleTest.class);
         NeoForge.EVENT_BUS.addListener(ShipPhysics::onPhysics); NeoForge.EVENT_BUS.addListener(ShipPhysics::afterPhysics);
         if (Boolean.getBoolean("endlessocean.nethertest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.NetherTest.class);
+        if (Boolean.getBoolean("endlessocean.effecttest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.EffectTest.class);
         if (Boolean.getBoolean("endlessocean.isletest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.IsleTest.class);
         if (Boolean.getBoolean("endlessocean.shiptest")) NeoForge.EVENT_BUS.register(ShipTest.class);
         if (Boolean.getBoolean("endlessocean.crewtest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.CrewTest.class);
