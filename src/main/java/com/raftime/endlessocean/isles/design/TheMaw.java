@@ -59,7 +59,7 @@ public final class TheMaw implements Blueprint {
         I.arrive(I.beach(base[0], base[1]), 7); double[] cv = caves.get(caves.size() - 1); I.cache("main", new double[]{ix, iz}, 14, BRICK_MOSSY, MOSS); I.cache("side", cv, 9, ANDESITE, STONE); I.chest(cv[0], I.under(cv[0], cv[1], 4), cv[1], "side"); I.cache("side", pol(a + Math.PI, Cr * .72), 34, BRICK_MOSSY, ANDESITE);
         I.route("green ramp to the meadow", ft, 6); I.route("ledge to the lake", hx + Math.cos(a) * -(R0 * .5), 0, hz - sa * R0 * .5, 8); I.route("cave", cv[0], 1, cv[1], 5); I.secret(sec[0], (int) sy, sec[2]); I.route("room behind the fall", sec[0], sy, sec[2], 3); I.mustSail("sea tunnel to the lake", hx + ca * (R0 - 8), hz + sa * (R0 - 8), 10);
         for (int i = 0; i < fl.length; i++) I.hook("mist", hx + Math.cos(fl[i]) * (R0 - 3), 0, hz + Math.sin(fl[i]) * (R0 - 3), 6); I.hook("fireflies", ix, 3, iz, 14);
-        I.keep(H, R0 + 14, -12, hi + 12); I.keep(new double[]{sec[0], sec[2]}, 8, sec[1] - 6, sec[1] + 6); for (double[] o : caves) I.keep(o, 7, -2, 9); I.protect(Math.min(inn[0], mouth[0]) - 14, -10, Math.min(inn[1], mouth[1]) - 14, Math.max(inn[0], mouth[0]) + 14, 20, Math.max(inn[1], mouth[1]) + 14); I.plot(ft); I.plots(1);
+        I.keep(H, R0 + 3, -12, hi + 12); I.keep(new double[]{sec[0], sec[2]}, 8, sec[1] - 6, sec[1] + 6); for (double[] o : caves) I.keep(o, 7, -2, 9); I.protect(Math.min(inn[0], mouth[0]) - 14, -10, Math.min(inn[1], mouth[1]) - 14, Math.max(inn[0], mouth[0]) + 14, 20, Math.max(inn[1], mouth[1]) + 14); I.plot(ft); I.plots(1);
         return I;
     }
 }

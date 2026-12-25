@@ -66,7 +66,7 @@ public final class Terraces implements Blueprint {
         w3 = ease(w3); I.tread(w3, 2.2, st, 4); I.tread(w1, 2.4, st, 4); I.tread(w2, 2.4, st, 4); I.tread(new double[][]{{mx, mz, lt}, {mx - 5, mz, lt}}, 2, st, 3); I.loot(mx - 5, (int) lt, mz, "secret");
         I.arrive(I.beach(b0[0] + (b0[0] * .12), b0[1] * 1.12), 8); double[] hm = {mx + Math.cos(mt + .5) * (R - 2), mz + Math.sin(mt + .5) * (R - 2)}; I.cache("main", new double[]{mx, mz}, R, dry ? TERRACOTTA_BROWN : BRICK_MOSSY, st); I.cache("side", new double[]{M.get(1).x, M.get(1).z}, 40, st, GRAVEL); I.cache("side", wor(a, Cr * .3, -s * Cr * .55), 40, st, GRAVEL);
         I.route("stair to the high mesa", new double[]{w2[w2.length - 1][0], w2[w2.length - 1][1]}, 4); I.route("to the building shelf", sh, 6); I.secret(mx - 5, (int) (cy - 4), mz); I.route("spring cave", mx - 5, (int) (cy - 4), mz, 3); I.hook("mist", src[0], (int) lt, src[1], 4); I.hook("fireflies", wor(a, Cr * .3, 0)[0], 6, wor(a, Cr * .3, 0)[1], 30);
-        I.keep(new double[]{mx, mz}, R + 14, g0 - 2, top + 8); I.plot(sh); I.plots(2);
+        I.keep(new double[]{mx, mz}, R, g0 - 2, top - 3); I.keep(src, 8, lt - 4, lt + 7); I.plot(sh); I.plots(2);
         return I;
     }
     /** The given percentile of h where d < r. */

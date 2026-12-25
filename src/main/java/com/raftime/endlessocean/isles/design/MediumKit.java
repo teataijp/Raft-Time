@@ -154,7 +154,8 @@ public class MediumKit extends Volume {
         for (double[] q : p) { int i = (int) Math.floor(q[1] + nz / 2.), j = (int) Math.floor(q[0] + nx / 2.); for (int a = Math.max(1, i - R); a <= Math.min(nz - 2, i + R); a++) for (int b = Math.max(1, j - R); b <= Math.min(nx - 2, j + R); b++) { int c = a * nx + b; double d = hypot(X[c] - q[0], Z[c] - q[1]); if (d < best[c]) { best[c] = d; y[c] = clip((int) Math.rint(q[2]) + sea, 3, ny - head - 1); } } }
         for (int c = 0; c < n2; c++) if (best[c] < w / 2) {
             for (int k = y[c]; k < y[c] + head; k++) { int t = Mat.kind(get(c, k) & 255); if (t != 0 && t != 2) drop(c, k); }
-            for (int k = y[c] - 1; k > y[c] - 4; k--) { int t = Mat.kind(get(c, k) & 255); if (t == 2 && k < sea) break; if (t != 1 && t != 3 || tag[c * ny + k] == WILD) { blocks.remove(c * ny + k); set(c, k, m); } } }
+            for (int k = y[c] - 1; k > y[c] - 4; k--) { int t = Mat.kind(get(c, k) & 255); if (t == 2 && k < sea) break; if (t != 1 && t != 3 || tag[c * ny + k] == WILD) { blocks.remove(c * ny + k); set(c, k, m); } }
+            int k = Mat.kind(get(c, y[c] - 1) & 255); if (k == 1 || k == 3) tag[c * ny + y[c] - 1] = BUILT; } // nothing of the pack grows on a route
     }
     /** Takes steps steeper than 0.8 out of a route; the end keeps its height, what comes before gives way. */
     static double[][] ease(double[][] p) { double[][] q = dense(p, 1); for (int i = q.length - 2; i >= 0; i--) { double d = .8 * hypot(q[i][0] - q[i + 1][0], q[i][1] - q[i + 1][1]); q[i][2] = clip(q[i][2], q[i + 1][2] - d, q[i + 1][2] + d); } return q; }
