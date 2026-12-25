@@ -25,6 +25,12 @@ public final class IsleEvents {
         }
         return best;
     }
+    /** The game uses that angle for respawning only, so the first arrival is turned by hand. */
+    @SubscribeEvent
+    public static void arrive(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || p.connection == null || Isles.of(p.serverLevel()) == null || p.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
+        if (p.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.LEAVE_GAME)) == 0) p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.serverLevel().getSharedSpawnAngle(), 0);
+    }
     @SubscribeEvent
     public static void ahead(LevelTickEvent.Post e) {
         if (!(e.getLevel() instanceof ServerLevel l) || l.getGameTime() % 100 != 0 || l.players().isEmpty()) return; Atlas a = Isles.of(l); if (a == null) return;
