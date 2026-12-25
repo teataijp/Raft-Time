@@ -79,11 +79,14 @@ public final class Reg {
     public static final Supplier<BlockEntityType<AnchorWinchBlockEntity>> WINCH_BE = be("anchor", AnchorWinchBlockEntity::new, () -> new Block[]{ANCHOR_WINCH.get()});
     public static final Supplier<BlockEntityType<WeaponBlockEntity>> WEAPON_BE = be("weapon", WeaponBlockEntity::new, () -> new Block[]{CANNON.get(), HARPOON_LAUNCHER.get(), BALLISTA.get()});
 
+    public static final Supplier<BlockEntityType<CollectionNetBlockEntity>> NET_BE = be("collection_net", CollectionNetBlockEntity::new, () -> new Block[]{NET.get()});
+
     private static <T extends Entity> Supplier<EntityType<T>> entity(String n, EntityType.EntityFactory<T> f, float w, float h, int range, int interval) {
         return ENTITIES.register(n, () -> EntityType.Builder.of(f, MobCategory.MISC).sized(w, h).clientTrackingRange(range).updateInterval(interval).fireImmune().build(ID + ":" + n));
     }
-    public static final Supplier<EntityType<FloatingContainer>> CONTAINER = entity("floating_container", FloatingContainer::new, 0.95f, 0.95f, 8, 2);
-    public static final Supplier<EntityType<DebrisEntity>> DEBRIS = entity("debris", DebrisEntity::new, 0.8f, 0.45f, 8, 2);
+    public static final Supplier<EntityType<FloatingCrate>> CRATE = entity("floating_crate", FloatingCrate::new, 2f, 1.75f, 11, 2);
+    /** Names of earlier versions, kept so that what is left of them in old worlds can go quietly. */
+    public static final Supplier<EntityType<Flotsam>> OLD_CONTAINER = entity("floating_container", Flotsam::new, 0.1f, 0.1f, 1, 20), OLD_DEBRIS = entity("debris", Flotsam::new, 0.1f, 0.1f, 1, 20);
     public static final Supplier<EntityType<HookEntity>> HOOK = entity("hook", HookEntity::new, 0.3f, 0.3f, 8, 1);
     public static final Supplier<EntityType<ShipProjectile>> PROJECTILE = entity("ship_projectile", ShipProjectile::new, 0.4f, 0.4f, 12, 1);
     public static final Supplier<EntityType<RiftEntity>> RIFT = entity("rift", RiftEntity::new, 3f, 3f, 32, 20);

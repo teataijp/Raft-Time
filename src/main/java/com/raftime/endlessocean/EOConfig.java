@@ -18,7 +18,7 @@ public final class EOConfig {
     // rescue
     public static final ModConfigSpec.IntValue RESCUE_SECONDS; public static final ModConfigSpec.DoubleValue RESCUE_DISTANCE;
     // gathering
-    public static final ModConfigSpec.IntValue FLOATING_MIN, FLOATING_MAX;
+    public static final ModConfigSpec.BooleanValue CRATES; public static final ModConfigSpec.IntValue CRATE_MIN, CRATE_MAX; public static final ModConfigSpec.DoubleValue NET_MINUTES;
     // weapons
     public static final ModConfigSpec.DoubleValue CANNON_DMG, HARPOON_DMG, BALLISTA_DMG;
     public static final ModConfigSpec.IntValue CANNON_RELOAD, HARPOON_RELOAD, BALLISTA_RELOAD;
@@ -69,7 +69,9 @@ public final class EOConfig {
         b.pop().push("rescue");
         RESCUE_SECONDS = b.defineInRange("strandedSeconds", 60, 1, 3600); RESCUE_DISTANCE = b.defineInRange("strandedDistance", 50.0, 1, 1000);
         b.pop().push("gathering");
-        FLOATING_MIN = b.comment("Drifting items kept around the ship").defineInRange("floatingItemsMin", 5, 0, 200); FLOATING_MAX = b.defineInRange("floatingItemsMax", 7, 0, 200);
+        CRATES = b.comment("Now and then a crate of ship's stores drifts on the open sea ahead of a ship under way").define("floatingCrates", true);
+        CRATE_MIN = b.comment("Shortest and longest time under sail between two crates, in minutes. A ship at rest never gets one").defineInRange("crateMinMinutes", 20, 1, 1440); CRATE_MAX = b.defineInRange("crateMaxMinutes", 30, 1, 1440);
+        NET_MINUTES = b.comment("Minutes under way in which one collection net catches something. More than four nets on one ship share the catch of four. 0 turns it off").defineInRange("netMinutes", 4.0, 0, 1440);
         b.pop().push("weapons");
         CANNON_DMG = b.defineInRange("cannonDamage", 35.0, 0, 1000); HARPOON_DMG = b.defineInRange("harpoonDamage", 15.0, 0, 1000); BALLISTA_DMG = b.defineInRange("ballistaDamage", 25.0, 0, 1000);
         CANNON_RELOAD = b.defineInRange("cannonReloadTicks", 100, 1, 1200); HARPOON_RELOAD = b.defineInRange("harpoonReloadTicks", 60, 1, 1200); BALLISTA_RELOAD = b.defineInRange("ballistaReloadTicks", 50, 1, 1200);

@@ -62,7 +62,7 @@ public final class ShipStructure {
                 else if (be instanceof RudderBlockEntity) v.rudders.add(p);
                 else if (be instanceof AnchorWinchBlockEntity) v.winches.add(p);
                 else if (be instanceof WeaponBlockEntity) v.weapons.add(p);
-                else if (be instanceof Container) v.chests.add(p);
+                else if (be instanceof Container && !(be instanceof CollectionNetBlockEntity)) v.chests.add(p);
             }
         }
     }

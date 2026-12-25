@@ -6,7 +6,6 @@ import com.raftime.endlessocean.isles.*;
 import com.raftime.endlessocean.ocean.*;
 import com.raftime.endlessocean.session.*;
 import com.raftime.endlessocean.ship.*;
-import com.raftime.endlessocean.world.Derelicts;
 import dev.ryanhcode.sable.sublevel.*;
 import net.minecraft.core.*;
 import net.minecraft.network.chat.Component;
@@ -157,7 +156,7 @@ public final class ClientDemo {
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
             ticks(200); on(() -> sea = openSea(l)); say("open sea at " + f(sea)); order("far 7");
             scene("bay", ClientDemo::bay); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
-            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night);
+            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("crate", ClientDemo::crate);
         } catch (Throwable t) { check("script", false, t + ""); t.printStackTrace(); }
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
@@ -192,8 +191,7 @@ public final class ClientDemo {
         // five open hulls side by side: the sea has to stay out of the four nearest
         Vec3 at = berth(0); List<Vessel> five = new ArrayList<>(); for (int i = 0; i < 5; i++) { int q = i; five.add(get(() -> boat(l, me, at.add((q - 2) * 11, 0, 0), 11, 7, 3, false))); ticks(10); } ticks(60); quiet(60);
         Vessel m = five.get(2); on(() -> sea(0.1, 1.2)); follow(m, 0, 16, -20, 0, 0, 1); ticks(60); shot("hulls_five", 20); follow(m, 0, 12, -3, 0, 0, 0); shot("hulls_near", 0); follow(m, 14, 4, -9, 6, 0, 0); shot("hulls_low", 0); follow(m, 0, 1.4, -2, 0, 1.2, 6); shot("hull_inside", 0);
-        on(() -> { for (Vessel v : five) remove(v); }); ticks(10); Vessel d = get(() -> { for (int i = 0; i < 12; i++) { Vessel x = Derelicts.spawn(l, me.position().add(Math.cos(i) * 40, 0, Math.sin(i) * 40), l.random); if (x != null) return x; } return null; });
-        if (d == null) check("a derelict", false, "none"); else { ticks(60); follow(d, 20, 9, 16, 0, 3, 0); quiet(60); shot("derelict", 20); }
+        on(() -> { for (Vessel v : five) remove(v); });
     }
 
     /** The same view with the moving sea and with the game's own water. */
@@ -223,6 +221,18 @@ public final class ClientDemo {
         order("waves 0"); order("far 10"); Isle i = Isles.of(l).start(); stand(l, new Vec3(i.x, 110, i.z), new Vec3(i.x, 63, i.z)); ticks(300); quiet(120); BlockPos p = get(() -> places(i))[2]; int a = p.getX(), c = p.getZ(); BlockState stone = Blocks.STONE.defaultBlockState(), wet = Blocks.WATER.defaultBlockState();
         on(() -> { fill(a - 6, 59, c - 6, a + 6, 66, c + 6, stone); fill(a - 5, 61, c - 5, a + 5, 65, c + 5, Blocks.AIR.defaultBlockState()); fill(a - 5, 60, c - 5, a + 5, 62, c + 5, wet); fill(a - 5, 62, c - 5, a + 5, 62, c - 2, stone); for (int q = -4; q < 5; q += 4) l.setBlock(new BlockPos(a + q, 63, c - 4), Blocks.TORCH.defaultBlockState(), 3); }); ticks(60);
         stand(l, new Vec3(a + .5, 64.8, c - 3), new Vec3(a + .5, 62, c + 5)); ticks(40); quiet(100); shot("still_cave", 0); order("again " + a + " " + (c + 2)); ticks(40); quiet(60); shot("still_cave_again", 0); order("waves 1");
+    }
+    /** The floating crate: close by, from a deck at a distance, in a storm, at dusk, open, held by a net, sinking; and a net with a catch in it. */
+    private static void crate() throws Exception {
+        Vec3 p = berth(0).add(0, 0, 120); stand(l, p.add(0, 12, -14), p); ticks(80); quiet(120); var c = get(() -> Salvage.crate(l, p)); check("a crate floats", c != null, ""); if (c == null) return; on(() -> c.driftX = c.driftZ = 0);
+        for (int i = 0; i < 4; i++) { double a = i * Math.PI / 2 + .6; stand(l, p.add(Math.sin(a) * 5, 3.2, Math.cos(a) * 5), p.add(0, 1, 0)); ticks(20); shot("crate_near_" + i, 20); }
+        stand(l, p.add(4, 0.2, 12), p.add(0, 5, 0)); ticks(20); shot("crate_gulls", 0); order("fov 30"); shot("crate_gulls_near", 0); order("fov 70"); for (int d : new int[]{40, 80, 110}) { stand(l, p.add(0, 7, -d), p.add(0, 3, 0)); ticks(80); quiet(60); shot("crate_far_" + d, 0); }
+        stand(l, p.add(5, 2.5, 5), p.add(0, .8, 0)); on(() -> sea(.4, 3)); ticks(60); for (int i = 0; i < 3; i++) { ticks(12); shot("crate_swell_" + i, 0); } on(() -> l.setDayTime(12900)); stand(l, p.add(10, 5, 22), p.add(0, 1, 0)); ticks(40); shot("crate_dusk", 0); on(() -> l.setDayTime(16000)); ticks(40); shot("crate_night", 0); on(ClientDemo::calm);
+        on(() -> { me.setGameMode(GameType.SURVIVAL); me.teleportTo(l, c.getX() + 2.4, 63, c.getZ(), 90, 10); }); ticks(20); order("click " + c.getId()); ticks(20); check("a real click opens it", get(() -> me.containerMenu != me.inventoryMenu && c.isOpened()), ""); order("hud 1"); shot("crate_open", 0); order("hud 0"); on(() -> me.closeContainer()); ticks(10);
+        on(() -> { me.setGameMode(GameType.CREATIVE); me.teleportTo(l, c.getX(), c.getY() + 1.9, c.getZ(), 0, 40); }); ticks(60); Vec3 at = get(me::position); check("a player stands on it in the swell", at.y - c.getY() > 1.5 && at.subtract(c.position()).horizontalDistance() < 1.5, f(at.subtract(c.position()))); order("cam THIRD_PERSON_BACK"); shot("crate_stand", 0); order("cam FIRST_PERSON"); spectate();
+        Vessel v = size(1, p.add(0, 0, 60)); BlockPos n = on(v, -4, 0, 1); on(() -> { for (int z = 0; z < 3; z++) set(v, -4, 0, z, Reg.NET.get().defaultBlockState().setValue(CollectionNetBlock.FACING, Direction.WEST)); if (l.getBlockEntity(n.north()) instanceof CollectionNetBlockEntity b) { b.stow(new ItemStack(Items.COD, 2)); b.stow(new ItemStack(Items.KELP, 3)); b.stow(new ItemStack(Items.STICK, 2)); } c.setPos(Crew.world(l, n.west(3)).add(0, -.7, 0)); }); ticks(60);
+        check("the net holds it", get(c::isCaught), ""); follow(v, -11, 5, 7, -4, .5, 1); quiet(60); shot("crate_moored", 0); follow(v, -7, 2.5, -2, -4, .5, 0); shot("crate_net_catch", 0); on(() -> { sails(l, v, true); }); ticks(120); follow(v, -12, 6, 8, -3, .5, 0); shot("crate_towed", 0);
+        on(() -> { c.castOff(); c.items.clearContent(); }); for (int i = 0; i < 3; i++) { ticks(35); Vec3 q = get(c::position); stand(l, q.add(5, 4, 5), q.add(0, .5, 0)); shot("crate_sinks_" + i, 0); }
     }
     /** Moonlit water, and a ship on it. */
     private static void night() throws Exception {

@@ -16,7 +16,7 @@ import org.joml.Matrix4f;
 /** Moving model pieces, exported from the same Blockbench sources as the static blocks. */
 public final class Parts {
     private Parts() {}
-    public static final String[] ALL = {"sail_yard", "wheel_rim", "rudder_blade", "anchor_drum", "anchor_iron", "cannon_barrel", "harpoon_arm", "ballista_bow", "floating_chest", "crate", "hook_head", "hook_head_iron", "hook_head_diamond", "shot", "shot_explosive", "shot_incendiary", "harpoon_shaft", "bolt_shaft"};
+    public static final String[] ALL = {"sail_yard", "wheel_rim", "rudder_blade", "anchor_drum", "anchor_iron", "cannon_barrel", "harpoon_arm", "ballista_bow", "floating_crate", "crate_mast", "crate_lantern", "crate_glow", "crate_flag", "gull_body", "gull_wing", "gull_wing_left", "hook_head", "hook_head_iron", "hook_head_diamond", "shot", "shot_explosive", "shot_incendiary", "harpoon_shaft", "bolt_shaft"};
     public static ModelResourceLocation id(String n) { return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "part/" + n)); }
 
     /** Draws a part around its own 16x16x16 cube, with the origin at the cube's corner. */
