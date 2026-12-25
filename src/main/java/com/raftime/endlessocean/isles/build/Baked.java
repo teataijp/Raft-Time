@@ -36,7 +36,7 @@ public final class Baked {
         Mat[] bank = new Mat[n2];
         for (int c = 0; c < n2; c++) {
             int top = 0, k = c * ny; for (int y = ny - 1; y > 0; y--) if (terrain(m[k + y], tag[k + y])) { top = y; break; } int mat = m[k + top];
-            boolean ring = edge(c, v.nx, v.nz) > 0 && top < sea - 3 && !busy[c]; flags[c] = (byte) ((sandy[mat] ? 1 : 0) | (busy[c] ? 2 : 0) | (ring ? 4 : 0) | (v.bare != null && v.bare[c] ? 8 : 0));
+            boolean ring = edge(c, v.nx, v.nz) > 0 && top < sea - 3 && !busy[c] && !boxed(v.boxes, v.X[c], v.Z[c]); flags[c] = (byte) ((sandy[mat] ? 1 : 0) | (busy[c] ? 2 : 0) | (ring ? 4 : 0) | (v.bare != null && v.bare[c] ? 8 : 0));
             boolean sky = true, gap = false; for (int y = 1; y < top; y++) if (!terrain(m[k + y], tag[k + y])) { gap = true; break; } boolean cave = top < sea - 4 || open[c] && !gap;
             Mat g = Mat.of(mat); bank[c] = g.name().startsWith("GRASS") ? Mat.GRASS : g.kind == 1 && mat != Mat.SAND.id && mat != Mat.GRAVEL.id && mat != Mat.RED_SAND.id ? g : Mat.STONE;
             for (int y = ny - 1; y >= 0; y--) {
@@ -59,6 +59,7 @@ public final class Baked {
         }
         at[n2] = nr; segAt[n2] = ns; Baked made = new Baked(v.nx, v.nz, ny, sea, v.pal, v.temp, v.humid, v.relief, v.variant, v.climate, List.copyOf(v.anchors), Map.copyOf(v.blocks), at, Arrays.copyOf(runs, nr), segAt, Arrays.copyOf(segs, ns), v.boxes.toArray(double[][]::new), flags); made.leaks = leaks; return made;
     }
+    private static boolean boxed(List<double[]> boxes, double x, double z) { for (double[] q : boxes) if (x >= q[0] && x <= q[3] && z >= q[2] && z <= q[5]) return true; return false; }
     private static boolean hard(byte m, byte t) { int k = Mat.KIND[m]; return (k == 1 || k == 3) && t != Volume.WILD; }
     /** Ground the game's own generator makes; whatever is built is set into it afterwards. */
     private static boolean terrain(byte m, byte t) { int k = Mat.KIND[m]; return (k == 1 || k == 3) && t == Volume.AUTO && Mat.of(m).use != 'B' && m != Mat.LAVA.id; }

@@ -11,6 +11,9 @@ public enum IsleType {
     STEPPING_STONES(100, 170, 1, 1, Shapes::steppingStones), SUNDERED_GEODE(100, 150, 1, 2, Shapes::geode),
     SHATTERED_CROWN(115, 200, 2, 2, Shapes::shatteredCrown), HANGING_ISLES(370, 2, 1, new HangingIsles()), SPIRAL_ARMS(125, 220, 2, 2, Shapes::spiralArms), THE_SPINE(140, 240, 2, 2, Shapes::spine),
     CONTINENT(480, 640, 3, 14, Shapes::continent), FJORDLAND(330, 480, 3, 9, Shapes::fjordland), INLAND_SEA(340, 500, 3, 9, Shapes::inlandSea), DRAGON_MOUNTAINS(320, 460, 3, 8, Shapes::dragonMountains),
+    HEART_OF_THE_TIDE(216, 4, 0, new HeartOfTheTide()), STORMSPIRE(180, 5, 0, new Stormspire()), DROWNED_FOUNDRY(212, 5, 0, new DrownedFoundry()), DIVERS_WELL(184, 5, 0, new DiversWell()), CAUSEWAY(236, 5, 0, new Causeway()), REEF_VAULT(208, 5, 0, new ReefVault()), BROADSIDE_BASTION(224, 5, 0, new BroadsideBastion()),
+    BASALT_SPIRES(200, 6, 1, new BasaltSpires()), CRIMSON_BAY(220, 6, 1, new CrimsonBay()), WARPED_CROWN(250, 6, 1, new WarpedCrown()), MAGMA_PEAK(260, 6, 1, new MagmaPeak()), THE_RIFT(250, 6, 2, new TheRift()), SOUL_TERRACES(250, 6, 1, new SoulTerraces()), STILLED_WAVE(230, 6, 1, new StilledWave()),
+    NETHER_MAINLAND(420, 7, 3, new NetherMainland()), END_TEMPLE(260, 8, 0, new EndTemple()),
     /** Only in test worlds. */
     PROVING_GROUND(180, 8, 0, new ProvingGround());
 

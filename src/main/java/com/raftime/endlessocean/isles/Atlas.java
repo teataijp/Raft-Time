@@ -10,6 +10,8 @@ import static com.raftime.endlessocean.isles.Noise.*;
 public final class Atlas {
     /** Sea level of the overworld. Code that works on a chart asks sea.level() instead. */
     public static final int SEA = 63;
+    /** How far an island's climate reaches over the sea; less than half the least gap between two islands. */
+    static final int AROUND = 130;
     public final long seed; public final Sea sea; final IsleStore store = new IsleStore(); private final int level; private final Isle start, temple;
     private final Map<Long, Optional<Isle>> small = new ConcurrentHashMap<>(), huge = new ConcurrentHashMap<>(); private final Map<Long, IsleType> promised = new HashMap<>();
     private final Map<Long, Tile> tiles = Collections.synchronizedMap(new LinkedHashMap<>(2048, .75f, true) { @Override protected boolean removeEldestEntry(Map.Entry<Long, Tile> e) { return size() > 1500; } });
@@ -71,8 +73,8 @@ public final class Atlas {
         final int tx, tz; final float[] h = new float[68 * 68]; final Isle[] isles; final Isle own; final Baked b;
         Tile(int tx, int tz) {
             this.tx = tx; this.tz = tz; int mx = tx * 64 + 32, mz = tz * 64 + 32; Isle o = null;
-            isles = near(mx, mz, 1000).stream().filter(i -> Math.hypot(i.x - mx, i.z - mz) < i.reach() * 1.15 + 60).toArray(Isle[]::new);
-            for (Isle i : isles) if (i.drawn() && Math.abs(i.x - mx) <= i.type.size / 2 + 34 && Math.abs(i.z - mz) <= i.type.size / 2 + 34) o = i;
+            isles = near(mx, mz, 1000).stream().filter(i -> Math.hypot(i.x - mx, i.z - mz) < i.reach() * 1.15 + 60 + AROUND).toArray(Isle[]::new);
+            double near = 34 + AROUND; for (Isle i : isles) if (i.drawn()) { double d = Math.max(Math.abs(i.x - mx), Math.abs(i.z - mz)) - i.type.size / 2; if (d <= near) { near = d; o = i; } }
             own = o; b = o == null ? null : o.baked(); if (o != null) o.touch();
             for (int i = 0; i < 68; i++) for (int k = 0; k < 68; k++) { int x = tx * 64 + i - 2, z = tz * 64 + k - 2; h[i * 68 + k] = (float) (level + height(x, z)); }
         }
@@ -93,7 +95,7 @@ public final class Atlas {
     /** Top of the ground: the first open y above the highest rock of a column. May build an island. */
     public double ground(int x, int z) { return tile(x, z).h[((x & 63) + 2) * 68 + (z & 63) + 2]; }
     /** The lowest ground with open air over it; differs from ground() only under arches. */
-    double low(int x, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c < 0 ? ground(x, z) : level - t.b.sea + t.b.low(c); }
+    public double low(int x, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c < 0 ? ground(x, z) : level - t.b.sea + t.b.low(c); }
     /** Ground that belongs to a height: the top of the rock around it, or of the next rock below. */
     double local(int x, int y, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c < 0 ? ground(x, z) : level - t.b.sea + t.b.local(c, y - level + t.b.sea); }
     /** Highest ground within two blocks. */
@@ -119,12 +121,17 @@ public final class Atlas {
 
     /** The island a column belongs to, or null in open water. */
     public Isle isle(int x, int z) { Tile t = tile(x, z); if (t.own != null && t.own.covers(x, z)) return t.own; for (Isle s : t.isles) if (!s.drawn() && s.far(x, z) < 1.3) return s; return null; }
+    /** Temperature of the sea: that of an island close by, blending into the open ocean's own, so no iceberg drifts up to a palm beach. */
+    double seaTemp(int x, int z, double open) {
+        Tile t = tile(x, z); if (t.own == null || t.b.temp != t.b.temp && t.b.climate == null) return open; int h = t.own.type.size / 2; double dx = Math.max(0, Math.abs(x - t.own.x) - h), dz = Math.max(0, Math.abs(z - t.own.z) - h), d = Math.sqrt(dx * dx + dz * dz); if (d >= AROUND) return open;
+        double k = smooth(30, AROUND, d); return t.own.temp(clamp(x, t.own.x - h, t.own.x + h), clamp(z, t.own.z - h, t.own.z + h)) * (1 - k) + open * k;
+    }
     /** The drawn island in a column with its finished shape. */
     record Drawn(Isle isle, Baked b, int col) {}
     Drawn drawn(int x, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c < 0 ? null : new Drawn(t.own, t.b, c); }
 
     /** Whether the heights around a column are at hand. */
-    boolean charted(int x, int z) { Tile t = last.get(); int tx = x >> 6, tz = z >> 6; return t != null && t.tx == tx && t.tz == tz || tiles.containsKey(key(tx, tz)); }
+    public boolean charted(int x, int z) { Tile t = last.get(); int tx = x >> 6, tz = z >> 6; return t != null && t.tx == tx && t.tz == tz || tiles.containsKey(key(tx, tz)); }
     /** An island that may reach a column, or null for certain open water. Far-away biome searches use it to guess instead of building every island on their way. */
-    Isle over(int x, int z) { for (Isle i : near(x, z, 960)) if (i.drawn() ? Math.abs(i.x - x) <= i.type.size / 2 + 66 && Math.abs(i.z - z) <= i.type.size / 2 + 66 : i.far(x, z) < 1.4) return i; return null; }
+    public Isle over(int x, int z) { for (Isle i : near(x, z, 960)) if (i.drawn() ? Math.abs(i.x - x) <= i.type.size / 2 + 66 + AROUND && Math.abs(i.z - z) <= i.type.size / 2 + 66 + AROUND : i.far(x, z) < 1.4) return i; return null; }
 }
