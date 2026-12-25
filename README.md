@@ -9,8 +9,13 @@ An ocean of islands, ships you build block by block, and something enormous unde
 **To play:** [Installation](docs/INSTALL.md). Version 2 needs a new world, replaces Endless Ocean 1.x, and needs Ben's Sharks added to the pack.
 **More:** [Commands, ships and controls](docs/COMMANDS.md) · [Balancing](docs/BALANCE.md) · [What was tested](docs/TESTS.md)
 
+## Music
+
+Great Exit (both parts), Pirate Battle and Leviathan Fight are composed by Derelictive. Great Exit builds up while you are on a ship at the spawn island and opens up once you are 100 blocks off its shore. The music follows the game's Music slider; each piece can be switched off or made quieter under "music" in `config/endlessocean-client.toml`.
+
 ## For developers
 * Build with `./gradlew build` (Java 21). The jar appears in `build/libs`.
 * Art, data and sounds: `python3 tools/gen_assets.py`, `python3 tools/sounds/{ocean,storm,ship,creature}.py`. Editable Blockbench sources are in `art/blockbench`.
 * Server tests: `ci/tests.txt`, run by `.github/workflows/atm.yml` on every push to `atm10` and `atm10-*`. Real clients with pictures: `.github/client-run` and `client.yml`.
 * Ships are [Sable](https://github.com/ryanhcode/sable) sub-levels (PolyForm Shield 1.0.0). Sable is used unmodified as a separate download and nothing from it is bundled.
+* Music: `python3 tools/music.py FOLDER` cuts and joins the composer's WAV files; `./gradlew musicTest` checks the joins sample by sample.

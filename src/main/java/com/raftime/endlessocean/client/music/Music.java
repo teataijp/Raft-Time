@@ -131,6 +131,10 @@ public final class Music {
     private static void log(Score.Part p, String what) { Deck d = DECKS.get(p); LogUtils.getLogger().info("[Music] {} {}{}", p, what, d == null ? "" : ", " + d.reel.where()); }
     /** One line for logs and automated runs. */
     public static String report() { StringBuilder b = new StringBuilder(); DECKS.forEach((p, d) -> b.append(String.format(Locale.ROOT, "%s %.2f %s%s%s; ", p, SCORE.voice(p).gain(), d.reel.where(), d.reel.onward ? " then on" : "", d.play == null ? " no channel" : ""))); return b.append("others ").append(String.format(Locale.ROOT, "%.2f", room)).toString(); }
+    /** What plays, for checks: "GREAT_EXIT in", "GREAT_EXIT climax out PIRATE_BATTLE in", "none". */
+    public static String state() { StringBuilder b = new StringBuilder(); for (Score.Part p : Score.Part.values()) if (playing(p)) b.append(b.isEmpty() ? "" : " ").append(p).append(p == Score.Part.GREAT_EXIT && moved() ? " climax" : "").append(SCORE.voice(p).wanted() ? " in" : " out"); return b.isEmpty() ? "none" : b.toString(); }
+    /** All music the engine is playing, whosever it is. */
+    public static String heard(Minecraft mc) { StringBuilder b = new StringBuilder(); Muffle.playing(mc).forEach((s, h) -> { if (s.getSource() == SoundSource.MUSIC || s.getSource() == SoundSource.RECORDS || s.getLocation().getPath().contains("music")) b.append(s.getLocation()).append(' ').append(s.getSource()).append(' ').append(s.getClass().getName()).append("; "); }); return b.toString(); }
     public static boolean playing(Score.Part p) { Deck d = DECKS.get(p); return d != null && d.play != null; }
     public static boolean moved() { Deck d = DECKS.get(Score.Part.GREAT_EXIT); return d != null && d.reel.moved(); }
 }

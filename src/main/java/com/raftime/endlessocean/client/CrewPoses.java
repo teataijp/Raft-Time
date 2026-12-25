@@ -137,11 +137,6 @@ public final class CrewPoses {
         if (u >= 1) return grip; double e = u * u * (3 - 2 * u), q = 1 - e; Vec3 hip = new Vec3(side * 0.36, 0.62, 0.14), out = new Vec3(side * 0.46, 0.98, 0.5), over = grip.add(side * 0.04, 0.24, -0.13);
         return hip.scale(q * q * q).add(out.scale(3 * q * q * e)).add(over.scale(3 * q * e * e)).add(grip.scale(e * e * e));
     }
-    /** How far the fingers are closed: they spread on the way and close at the end, and open again whenever the hand moves on to the next spoke. */
-    static double fist(int side, double u, float turn, float pt) {
-        if (u < 1) return u < 0.5 ? 0.35 * (1 - u * 2) : Mth.clamp((u - 0.78) / 0.22, 0, 1);
-        double c = turn / 90 + (side > 0 ? 0.1 : 0.5), k = c - Math.floor(c); return k < 0.6 ? 1 : 1 - Math.sin((k - 0.6) / 0.4 * Math.PI) * 0.9 * Mth.lerp(pt, liftOld, lift);
-    }
 
     // ------------------------------------------------------------ rope and paddle
 
