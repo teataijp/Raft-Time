@@ -107,7 +107,7 @@ public final class ShipPhysics {
         m.currentX = waves ? o.state.currentX * adrift : 0; m.currentZ = waves ? o.state.currentZ * adrift : 0;
         m.cable = v.holding && v.winch != null; m.ironX = v.ironX; m.ironZ = v.ironZ; m.length = v.cable; m.grip = EOConfig.ANCHOR_HOLD.get() * Math.max(1, Math.min(4, v.winches.size()));
         if (m.cable) { var c = md.getCenterOfMass(); m.winchX = v.winch.getX() + 0.5 - c.x(); m.winchY = v.winch.getY() + 0.5 - c.y(); m.winchZ = v.winch.getZ() + 0.5 - c.z(); }
-        m.step(hull, px, py, pz, r, (x, z) -> o.surfaceNear(level, x, py, z), Math.tan(Math.toRadians(waves ? 3 + 14 * o.state.storm : 3)), dt);
+        m.step(hull, px, py, pz, r, (x, z) -> o.surfaceNear(level, x, py, z), Math.tan(Math.toRadians(waves ? 2 + 15 * o.state.storm : 2)), dt);
         if (m.cable) { v.ironX = m.ironX; v.ironZ = m.ironZ; }
 
         // ask for the new motion, with gravity and Sable's own water already taken back
