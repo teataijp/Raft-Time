@@ -33,40 +33,43 @@ public final class HullProfile {
         bottom = new float[sizeX * sizeZ]; top = new float[sizeX * sizeZ]; rim = new float[sizeX * sizeZ]; floor = new float[sizeX * sizeZ];
     }
 
-    /** plugs are holes that count as closed: the shape of the hold as it was built, whatever has been shot out of it. */
-    public static HullProfile build(SubLevel sub, LongSet plugs) {
-        BoundingBox3ic b = sub.getPlot().getBoundingBox();
-        if (b == null || b.maxX() < b.minX()) return EMPTY;
-        int sx = b.maxX() - b.minX() + 1, sz = b.maxZ() - b.minZ() + 1;
-        if ((long) sx * sz > 1_000_000L) return EMPTY;
-        HullProfile p = new HullProfile(b.minX(), b.minZ(), sx, sz);
-        Level level = sub.getLevel();
-        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int x = 0; x < sx; x++) for (int z = 0; z < sz; z++) {
-            int i = x * sz + z;
-            p.bottom[i] = Float.MAX_VALUE; p.top[i] = -Float.MAX_VALUE;
-            float wall = -Float.MAX_VALUE;
-            boolean open = false;
-            for (int y = b.minY(); y <= b.maxY(); y++) {
-                BlockState s = level.getBlockState(m.set(b.minX() + x, y, b.minZ() + z));
-                if (!plugs.isEmpty() && plugs.contains(m.asLong())) { if (p.bottom[i] == Float.MAX_VALUE) { p.bottom[i] = y; p.minY = Math.min(p.minY, y); } p.top[i] = y + 1; if (!open) wall = y + 1; continue; }
-                if (s.isAir()) { if (p.bottom[i] != Float.MAX_VALUE) open = true; continue; }
-                p.blocks++;
-                boolean solid = s.blocksMotion() && !(s.getBlock() instanceof CollectionNetBlock);
+    /** The blocks of a ship, read once: 0 air, 1 passable, 2 solid but too thin to begin a hull with, 3 solid. Comparing many shapes of the same hull costs little after that. */
+    public static final class Scan {
+        private final int x0, y0, z0, sx, sy, sz; private final byte[] kind; private final boolean empty;
+        public Scan(SubLevel sub) {
+            BoundingBox3ic b = sub.getPlot().getBoundingBox(); boolean none = b == null || b.maxX() < b.minX(); x0 = none ? 0 : b.minX(); y0 = none ? 0 : b.minY(); z0 = none ? 0 : b.minZ();
+            sx = none ? 0 : b.maxX() - x0 + 1; sy = none ? 0 : b.maxY() - y0 + 1; sz = none ? 0 : b.maxZ() - z0 + 1; empty = none || (long) sx * sz > 1_000_000L || (long) sx * sy * sz > 200_000_000L; kind = new byte[empty ? 0 : sx * sy * sz]; if (empty) return;
+            Level level = sub.getLevel(); BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(); int i = 0;
+            for (int x = 0; x < sx; x++) for (int z = 0; z < sz; z++) for (int y = 0; y < sy; y++, i++) {
+                BlockState s = level.getBlockState(m.set(x0 + x, y0 + y, z0 + z)); if (s.isAir()) continue;
                 // something thin hanging over the side (a net, a fence, a rudder) is not a hull and leaves the sea alone
-                if (solid && p.bottom[i] == Float.MAX_VALUE && !fills(s, level, m)) continue;
-                if (!solid) { if (p.bottom[i] != Float.MAX_VALUE) open = true; continue; }
-                if (p.bottom[i] == Float.MAX_VALUE) { p.bottom[i] = y; p.minY = Math.min(p.minY, y); }
-                p.top[i] = y + 1;
-                // the wall that keeps water out is the unbroken stack that starts at the hull bottom
-                if (!open) wall = y + 1;
+                kind[i] = (byte) (!s.blocksMotion() || s.getBlock() instanceof CollectionNetBlock ? 1 : fills(s, level, m) ? 3 : 2);
             }
-            p.rim[i] = p.floor[i] = wall;
         }
-        p.spill();
-        for (int i = 0; i < p.rim.length; i++) if (p.bottom[i] != Float.MAX_VALUE) p.hold += p.rim[i] - p.floor[i];
-        return p;
+        /** plugs are holes that count as closed: the shape of the hold as it was built, whatever has been shot out of it. */
+        public HullProfile with(LongSet plugs) {
+            if (empty) return EMPTY;
+            HullProfile p = new HullProfile(x0, z0, sx, sz); BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(); boolean any = !plugs.isEmpty(); int k = 0;
+            for (int x = 0; x < sx; x++) for (int z = 0; z < sz; z++) {
+                int i = x * sz + z; p.bottom[i] = Float.MAX_VALUE; p.top[i] = -Float.MAX_VALUE; float wall = -Float.MAX_VALUE; boolean open = false;
+                for (int y = y0; y < y0 + sy; y++, k++) {
+                    int s = kind[k]; boolean begun = p.bottom[i] != Float.MAX_VALUE;
+                    if (any && plugs.contains(m.set(x0 + x, y, z0 + z).asLong())) s = 4; else if (s != 0) p.blocks++;
+                    if (s < 2) { open |= begun; continue; }
+                    if (s == 2 && !begun) continue;
+                    if (!begun) { p.bottom[i] = y; p.minY = Math.min(p.minY, y); }
+                    p.top[i] = y + 1;
+                    // the wall that keeps water out is the unbroken stack that starts at the hull bottom
+                    if (!open) wall = y + 1;
+                }
+                p.rim[i] = p.floor[i] = wall;
+            }
+            p.spill();
+            for (int i = 0; i < p.rim.length; i++) if (p.bottom[i] != Float.MAX_VALUE) p.hold += p.rim[i] - p.floor[i];
+            return p;
+        }
     }
+    public static HullProfile build(SubLevel sub, LongSet plugs) { return new Scan(sub).with(plugs); }
 
     private static boolean fills(BlockState s, Level level, BlockPos p) {
         var shape = s.getCollisionShape(level, p);

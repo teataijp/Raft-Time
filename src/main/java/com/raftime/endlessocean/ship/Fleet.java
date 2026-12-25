@@ -71,6 +71,8 @@ public final class Fleet extends SavedData {
             if (v.crew.isEmpty()) v.emptyTicks++; else v.emptyTicks = 0;
             keepLoaded(l, v, s);
             ShipStructure.tick(l, v, s);
+            if (v.emptyTicks > 0 && (l.getGameTime() + v.id.hashCode()) % 20 == 0) { var b = s.boundingBox(); v.riders = l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY() + 2, b.maxZ()), e -> Ships.under(e) == s).size(); }
+            ShipPhysics.lookout(l, v, s);
             Flooding.tick(l, v, s);
             if (ships.get(v.id) != v) continue; // settled on the seabed just now
             ShipControl.tick(l, v, s);
@@ -81,7 +83,10 @@ public final class Fleet extends SavedData {
     }
     /** Milliseconds per tick that ships cost by themselves, averaged over a few seconds. Sable's own share is not in it. */
     public static double cost; private static long sum; private static int ticks;
-    static void spent(long nanos) { sum += nanos; }
+    static void spent(long nanos) { sum += nanos; since += nanos; }
+    private static long since;
+    /** Milliseconds since the last call, for measurements. */
+    public static double spentSoFar() { double ms = since / 1e6; since = 0; return ms; }
     public static void tally() { if (++ticks >= 40) { cost = sum / 1e6 / ticks; sum = 0; ticks = 0; } }
     private static UUID idOf(SubLevel s) { return s == null ? null : s.getUniqueId(); }
 

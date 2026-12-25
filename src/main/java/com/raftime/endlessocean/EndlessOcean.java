@@ -31,7 +31,12 @@ public final class EndlessOcean {
         if (Boolean.getBoolean("endlessocean.nethertest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.NetherTest.class);
         if (Boolean.getBoolean("endlessocean.effecttest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.EffectTest.class);
         if (Boolean.getBoolean("endlessocean.isletest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.IsleTest.class);
+        if (Boolean.getBoolean("endlessocean.packreport")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.PackReport.class);
+        if (Boolean.getBoolean("endlessocean.loottest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.LootTest.class);
         if (Boolean.getBoolean("endlessocean.shiptest")) NeoForge.EVENT_BUS.register(ShipTest.class);
+        if (Boolean.getBoolean("endlessocean.decktest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.DeckTest.class);
+        if (Boolean.getBoolean("endlessocean.costtest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.CostTest.class);
+        if (System.getProperty("endlessocean.scenes") != null) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.ClientDemo.class);
         if (Boolean.getBoolean("endlessocean.crewtest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.CrewTest.class);
     }
 }

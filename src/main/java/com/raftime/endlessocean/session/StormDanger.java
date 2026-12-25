@@ -128,7 +128,7 @@ public final class StormDanger {
         // the wind takes hold of the canvas high up: the ship slips aside and lies over
         double push = gustPower * (0.5 + 8 * Math.min(6, open) / (20 + v.mass()));
         if (!v.holding) ShipPhysics.shove(v, gustX * push, gustZ * push, (l.random.nextBoolean() ? 1 : -1) * 0.1 * gustPower);
-        double lean = Math.min(0.2, 0.04 + open * 6 / (60 + v.mass() * 4)) * gustPower; v.motion.wx += gustZ * lean; v.motion.wz -= gustX * lean;
+        double lean = Math.min(0.2, 0.04 + open * 6 / (60 + v.mass() * 4)) * gustPower; ShipPhysics.push(v, 0, 0, 0, gustZ * lean, 0, -gustX * lean);
     }
 
     /** A torn sail drops by itself. The cloth lasts three such tears without repair, and a sound one never goes at once. */

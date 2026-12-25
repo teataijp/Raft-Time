@@ -1,22 +1,27 @@
-"""Downloads the mods of ATM10A for testing: Modrinth by fingerprint, then CurseForge. Nothing is kept or republished."""
-import json,sys,os,hashlib,urllib.request,urllib.parse,concurrent.futures as cf
-out,want=sys.argv[1],(set(sys.argv[2].split(',')) if len(sys.argv)>2 else None); os.makedirs(out,exist_ok=True)
-L=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/pack-mods.json')); UA={'User-Agent':'teataijp/raft-time-ci'}
-if want: L=[m for m in L if m['id'] in want]
-def get(u,data=None,h={}): return urllib.request.urlopen(urllib.request.Request(u,data,{**UA,**h}),timeout=90).read()
-r=json.loads(get('https://api.modrinth.com/v2/version_files',json.dumps({'hashes':[m['sha1'] for m in L if m['sha1']],'algorithm':'sha1'}).encode(),{'Content-Type':'application/json'}))
-miss=[]
-def one(m):
-    p=out+'/'+m['jar']
-    if os.path.exists(p): return 'cached'
-    if m['sha1'] in r:
-        f=next((f for f in r[m['sha1']]['files'] if f['hashes']['sha1']==m['sha1']),None)
-        if f:
-            b=get(f['url'])
-            if hashlib.sha1(b).hexdigest()==m['sha1']: open(p,'wb').write(b); return 'modrinth'
-    return None
-with cf.ThreadPoolExecutor(16) as ex:
-    for m,x in zip(L,ex.map(lambda m: one(m),L)):
-        if not x: miss.append(m)
-print('mods',len(L),'got',len(L)-len(miss),'missing',len(miss)); json.dump(miss,open(out+'/../missing.json','w'),indent=0)
-for m in miss: print('  MISSING',m['jar'],m['id'])
+"""Lays out the server of All the Mods 10 Aeronautics 0.8.0 for testing, on the CI machine only. Nothing fetched is ever published.
+
+fetch_pack.py SERVER   the pack's own server download (its mods, configs and scripts exactly as the makers ship them)
+"""
+import json, os, re, sys, time, urllib.request, zipfile
+PACK, CLIENT, SERVER = 1644918, 9366703, 9366712
+UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept': '*/*'}
+
+def get(fid, to):
+    for n in range(5):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f'https://www.curseforge.com/api/v1/mods/{PACK}/files/{fid}/download', headers=UA), timeout=180) as r, open(to, 'wb') as f:
+                while b := r.read(1 << 20): f.write(b)
+            return zipfile.ZipFile(to)
+        except Exception as e:
+            if n == 4: raise
+            print('again after', e); time.sleep(5 + 10 * n)
+
+to = os.path.normpath(sys.argv[1]); os.makedirs(to, exist_ok=True)
+c = get(CLIENT, '/tmp/client.zip'); m = json.loads(c.read('manifest.json')); s = get(SERVER, '/tmp/server.zip')
+print('pack', m['name'], m['version'], m['minecraft'], 'client files', len(m['files']))
+for n in s.namelist():
+    p = os.path.normpath(os.path.join(to, n))
+    if n.endswith('/') or not p.startswith(to + os.sep): continue
+    os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'wb').write(s.read(n))
+mods = sorted(f for f in os.listdir(to + '/mods') if f.endswith('.jar')); print('server mods', len(mods)); print('\n'.join('  ' + x for x in mods))
+os.remove('/tmp/client.zip'); os.remove('/tmp/server.zip')

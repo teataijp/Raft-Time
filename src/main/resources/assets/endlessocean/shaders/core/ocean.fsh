@@ -72,15 +72,15 @@ void main() {
 
     vec3 r = reflect(view, n); r.y = abs(r.y);
     vec3 refl = skyAt(r) * mix(1.0, 0.55, Storm);
-    if (Options.x > 0.5 && own < 90.0) {
-        // short screen-space march so ships and islands mirror in the water
+    if (Options.x > 0.5 && own < 260.0) {
+        // short screen-space march so ships and islands mirror in the water; it thins out with distance instead of ending in a line
         vec3 dir = mat3(ModelViewMat) * r, pos = vView; float stepLen = 0.6 + own * 0.03;
         for (int i = 0; i < 16; i++) {
             pos += dir * stepLen; stepLen *= 1.25;
             vec4 c = ProjMat * vec4(pos, 1.0); if (c.w <= 0.0) break;
             vec2 s = c.xy / c.w * 0.5 + 0.5; if (s.x < 0.0 || s.y < 0.0 || s.x > 1.0 || s.y > 1.0) break;
             float sd = depthAt(s), diff = -pos.z - sd;
-            if (diff > 0.0 && diff < stepLen * 1.6 && sd < 400.0) { vec2 edge = smoothstep(0.0, 0.12, s) * smoothstep(0.0, 0.12, 1.0 - s); refl = mix(refl, texture(SceneColor, s).rgb, edge.x * edge.y * 0.85); break; }
+            if (diff > 0.0 && diff < stepLen * 1.6 && sd < 400.0) { vec2 edge = smoothstep(0.0, 0.12, s) * smoothstep(0.0, 0.12, 1.0 - s); refl = mix(refl, texture(SceneColor, s).rgb, edge.x * edge.y * 0.85 * (1.0 - smoothstep(120.0, 260.0, own))); break; }
         }
     }
     float fres = 0.02 + 0.98 * pow(1.0 - max(dot(-view, n), 0.0), 5.0);
