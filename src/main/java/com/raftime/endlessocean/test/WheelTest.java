@@ -65,6 +65,8 @@ public final class WheelTest {
     private static Item item(String n) { return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("echo_warrior", n)); }
     private static Object ask(String cls, String m, Object... args) { try { for (var q : Class.forName("com.yuriscat.echowarrior." + cls).getMethods()) if (q.getName().equals(m) && q.getParameterCount() == args.length) { boolean fits = true; for (int i = 0; i < args.length; i++) fits &= q.getParameterTypes()[i].isPrimitive() || q.getParameterTypes()[i].isInstance(args[i]); if (fits) return q.invoke(null, args); } throw new NoSuchMethodException(m); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); } }
     static ItemStack summoner(String relic) { ItemStack s = new ItemStack(item("test_echo_summoner")); ask("compat.item.EchoSummonerItem1211", "setRelicStack", s, new ItemStack(item(relic))); ask("compat.item.SummonerFuel1211", "setAmount", s, ask("compat.item.SummonerFuel1211", "capacity")); return s; }
+    /** A summoner fresh from the table with a relic put into it. */
+    static ItemStack crafted(String relic) { ItemStack s = new ItemStack(item("test_echo_summoner")); if (relic != null) ask("compat.item.EchoSummonerItem1211", "setRelicStack", s, new ItemStack(item(relic))); return s; }
     private static int fuel(ItemStack s) { return (int) ask("compat.item.SummonerFuel1211", "amount", s); }
     private static ItemStack relic(ItemStack s) { return (ItemStack) ask("compat.item.EchoSummonerItem1211", "relicStack", s); }
     private static boolean held(ServerPlayer p) { return ShipControl.operate(p, on(a, 0, 1, 2)); }
@@ -138,7 +140,7 @@ public final class WheelTest {
             check("a summoner goes into a berth", is(berths().in(a.id, 0), id) && alice.containerMenu.getCarried().isEmpty(), ""); alice.getInventory().setItem(1, new ItemStack(Items.DIAMOND)); click(alice, HOTBAR + 1, 0, ClickType.PICKUP); click(alice, BERTH + 1, 0, ClickType.PICKUP); check("and nothing else does", berths().in(a.id, 1).isEmpty() && alice.containerMenu.getCarried().is(Items.DIAMOND), ""); alice.containerMenu.setCarried(ItemStack.EMPTY);
         });
         until(200, "coming", () -> berths().state(a.id, 0) == Berths.ABOARD);
-        step(40, "aboard", () -> { var e = echoes(alice.getUUID()); check("its Echo stands on deck and has signed on", e.size() == 1 && aboard(e.get(0), a) && Crews.hands(a.id).contains(e.get(0)), how()); check("for the mod's own price in fuel", fuel(berths().in(a.id, 0)) < n1, n1 + " to " + fuel(berths().in(a.id, 0))); check("there is one summoner", copies(id) == 1, copies(id) + ""); check("its owner stands where they stood", aboard(alice, a), alice.position() + ""); });
+        step(40, "aboard", () -> { var e = echoes(alice.getUUID()); check("its Echo stands on deck and has signed on", e.size() == 1 && aboard(e.get(0), a) && Crews.hands(a.id).contains(e.get(0)), how()); check("which costs no fuel", fuel(berths().in(a.id, 0)) == n1, n1 + " to " + fuel(berths().in(a.id, 0))); check("there is one summoner", copies(id) == 1, copies(id) + ""); check("its owner stands where they stood", aboard(alice, a), alice.position() + ""); });
         step(1, "hint", () -> { if (Crews.hands(a.id).isEmpty()) return; Crews.sign(alice, Crews.hands(a.id).get(0)); check("a click on deck does not sign off an Echo that has a berth", Crews.hands(a.id).size() == 1, ""); });
 
         // ---- out
@@ -166,6 +168,19 @@ public final class WheelTest {
         step(150, "resting", () -> { check("an Echo sent home from its window rests until it is called", berths().state(a.id, 1) == Berths.RESTING && echoes(alice.getUUID()).size() == 1, how()); if (!(alice.containerMenu instanceof ShipMenu)) menu(alice); alice.containerMenu.clickMenuButton(alice, 201); alice.containerMenu.clickMenuButton(alice, 0); });
         step(30, "called", () -> { check("called from its window it comes on deck, where the mod alone finds no ground", echoes(alice.getUUID()).size() == 2 && echoes(alice.getUUID()).stream().allMatch(e -> aboard(e, a)), how()); alice.closeContainer(); });
         orders(() -> {}, () -> {});
+
+        // ---- as they come from the crafting table: no fuel at all, a limit set on the server, their owner far away; several at once
+        step(5, "bare", () -> {
+            alice.closeContainer(); ItemStack s = crafted("viking_berserker_relic"); String said = Echoes.plain(alice, s); check("the mod by itself calls nobody without fuel", said.equals("NOT_ENOUGH_FUEL") && fuel(s) == 0, said);
+            try { var m = Class.forName("com.yuriscat.echowarrior.config.TunerConfig").getDeclaredMethod("save", Map.class); m.setAccessible(true); m.invoke(null, Map.of("maxLivingEchoesPerController", 1.0, "maxSame", 1.0)); } catch (ReflectiveOperationException e) { note("limits could not be set: " + e); }
+            menu(alice); alice.getInventory().setItem(0, s); alice.getInventory().setItem(1, crafted("roman_legionary_relic")); alice.getInventory().setItem(4, crafted("roman_legionary_relic")); for (int i : new int[]{0, 1, 4}) click(alice, HOTBAR + i, 0, ClickType.QUICK_MOVE);
+        });
+        step(5, "at once", () -> { check("three more without fuel, past the server's limits, stand on deck within a quarter of a second", echoes(alice.getUUID()).size() == 5 && Crews.hands(a.id).size() == 5 && echoes(alice.getUUID()).stream().allMatch(e -> aboard(e, a)), how()); alice.closeContainer(); });
+        step(20, "no relic", () -> { menu(alice); alice.getInventory().setItem(0, new ItemStack(item("test_echo_summoner"))); click(alice, HOTBAR, 0, ClickType.QUICK_MOVE); alice.getInventory().setItem(1, new ItemStack(item("aztec_warrior_relic"))); click(alice, HOTBAR + 1, 0, ClickType.QUICK_MOVE); });
+        step(5, "said", () -> { check("a summoner without a relic says so", berths().state(a.id, 5) == Berths.NO_RELIC, berths().state(a.id, 5) + ""); for (int i = 2; i <= 5; i++) { click(alice, BERTH + i, 0, ClickType.PICKUP); alice.containerMenu.setCarried(ItemStack.EMPTY); } alice.getInventory().clearContent(); alice.closeContainer(); });
+        step(5, "owner away", () -> { check("the others go again", echoes(alice.getUUID()).size() == 2, how()); HELM.put(a, bob); ShipControl.leave(alice); alice.teleportTo(l, a.at.x + 90, 90, a.at.z, 0, 0); l.getChunkSource().move(alice); for (Mob m : Crews.hands(a.id)) m.discard(); });
+        until(1200, "without the owner", () -> Crews.hands(a.id).size() == 2);
+        step(200, "stay", () -> { check("Echoes that vanish are called again though their owner is away, and stay aboard", echoes(alice.getUUID()).size() == 2 && echoes(alice.getUUID()).stream().allMatch(e -> aboard(e, a)), how()); HELM.put(a, alice); });
 
         // ---- death
         step(5, "death", () -> { alice.closeContainer(); Mob m = Echoes.called(l, berths().in(a.id, 1)); for (int i = 0; i < 40 && m.isAlive(); i++) { m.invulnerableTime = 0; m.hurt(new net.minecraft.world.damagesource.DamageSource(l.damageSources().genericKill().typeHolder(), bob), 1e6f); } note("struck down: " + !m.isAlive()); if (m.isAlive()) m.kill(); });

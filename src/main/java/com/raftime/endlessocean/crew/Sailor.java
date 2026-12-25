@@ -28,6 +28,8 @@ final class Sailor {
     private Vec3 from; private UUID to; private BlockPos land; private int air, flight;
     // ---- a ghost gunner's announced shot
     int tell; Vec3 aim;
+    // ---- off duty: how long it stays where it is, what there is to see (in the ship's own blocks), and who it looks at right now
+    long linger; Vec3 view; private LivingEntity face; private int gaze; private float turn;
 
     Sailor(Mob m, UUID home, boolean ghost) { id = m.getUUID(); this.home = on = home; this.ghost = ghost; key = Echoes.key(m); bind(m); }
     /** The creature as it is loaded now. It is a new object each time its chunk comes back. */
@@ -56,8 +58,19 @@ final class Sailor {
             case GUN -> gun(l, v, c);
             case PATCH -> { if (cool == 0) { cool = 30; Echoes.swing(mob); if (!Crew.patch(l, v, spot)) order(Job.REST, null, stand, null); } }
             case MEND -> { if (cool == 0) { cool = 20; Echoes.swing(mob); if (!Crew.repair(l, v, spot)) order(Job.REST, null, stand, null); } }
-            default -> {}
+            default -> idle(l, s);
         }
+    }
+
+    /** Looks out over the rail or about the deck, and now and then at whoever is close. */
+    private void idle(ServerLevel l, ServerSubLevel s) {
+        if (--gaze <= 0) {
+            gaze = 40 + l.random.nextInt(90); turn = (l.random.nextFloat() - 0.5f) * 1.4f; face = null;
+            if (l.random.nextInt(3) == 0) for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(5, 2, 5), e -> e != mob && e.isAlive() && !e.isSpectator())) if (face == null || e.distanceToSqr(mob) < face.distanceToSqr(mob)) face = e;
+        }
+        if (face != null && face.isAlive() && face.distanceToSqr(mob) < 49) { mob.getLookControl().setLookAt(face, 12, 20); return; }
+        Vec3 here = mob.position(), d = view != null ? Ships.toWorld(s.logicalPose(), view).subtract(here) : Ships.dirToWorld(s.logicalPose(), Vec3.directionFromRotation(0, id.hashCode() % 360)).scale(10); d = d.yRot(d.lengthSqr() < 9 ? turn * 0.2f : turn);
+        mob.getLookControl().setLookAt(here.x + d.x, mob.getEyeY() + Math.max(-1, Math.min(1, d.y)) - 0.1, here.z + d.z, 6, 20);
     }
 
     /** One tick on the way. True once there. */
