@@ -162,22 +162,24 @@ public final class ClientDemo {
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
 
-    /** The three enemy ships: together, one by one from the bow, the side and the stern, on deck and below, at two levels, in calm and in a storm. */
+    /** The enemy ships: each alone, from the bow, the side and the stern, on deck and below, at two levels, in calm and in a storm; then the three together. */
     private static void enemies() throws Exception {
-        Vec3 at = berth(0); EnemyYard.Type[] all = EnemyYard.Type.values(); Vessel[] v = new Vessel[3]; int[] off = {-34, 0, 26};
-        for (int k = 0; k < 2; k++) {
-            int level = k == 0 ? 2 : 14, round = k; String n = "enemy_" + (k == 0 ? "low" : "high"); order("free"); on(() -> { calm(); for (int i = 0; i < 3; i++) v[i] = EnemyYard.build(l, at.add(off[i], 0, i * 6), all[i], level, 7 + i * 4 + round); }); ticks(40); check("three ships at sea", v[0] != null && v[1] != null && v[2] != null, ""); on(() -> { for (Vessel q : v) sails(l, q, true); }); ticks(40);
-            follow(v[1], -62, 20, 52, 0, 6, 0); ticks(60); quiet(90); shot(n + "_fleet", 0);
-            for (int i = 0; i < 3; i++) {
-                Vessel q = v[i]; String m = n + "_" + all[i].name().toLowerCase(Locale.ROOT); double big = i == 2 ? .62 : 1; int j = i; on(() -> { for (int o = 0; o < 3; o++) if (o != j) { v[o].motion.vx = 0; v[o].motion.vz = 0; sails(l, v[o], false); } sails(l, v[j], true); }); ticks(120);
-                follow(q, 24 * big, 9 * big, 34 * big, 0, 7, 0); ticks(30); quiet(60); shot(m + "_bow", 0); follow(q, 40 * big, 8 * big, 0, 0, 8 * big, 0); ticks(30); shot(m + "_side", 0); follow(q, -16 * big, 13 * big, -36 * big, 0, 7, 0); ticks(30); shot(m + "_stern", 0);
-                EnemyYard.Posts o = EnemyYard.posts(q); BlockPos h = o.helmStand(); aboard(q, h.getX() - q.core.getX(), h.getY() - q.core.getY(), h.getZ() - q.core.getZ() - 1, GameType.ADVENTURE); order("look " + f(-Math.toDegrees(q.yaw)) + " 18"); ticks(10); shot(m + "_deck", 0);
-                if (i < 2) { aboard(q, 1, i == 0 ? 2 : 2, 7, GameType.ADVENTURE); order("look " + f(180 - Math.toDegrees(q.yaw)) + " 8"); ticks(10); shot(m + "_hold", 0); } spectate();
+        EnemyYard.Type[] all = EnemyYard.Type.values(); Vec3 at = berth(0);
+        for (int k = 0; k < 2; k++) for (int i = 0; i < 3; i++) {
+            int level = k == 0 ? 2 : 14, seed = 7 + i * 4 + k; EnemyYard.Type t = all[i]; String m = "enemy_" + (k == 0 ? "low_" : "high_") + t.name().toLowerCase(Locale.ROOT); double big = i == 2 ? .62 : 1; stand(l, at.add(0, 20, -50), at); ticks(100); quiet(90);
+            on(ClientDemo::calm); Vessel q = get(() -> EnemyYard.build(l, at, t, level, seed)); check(m + " is built", q != null, ""); if (q == null) continue; ticks(10); on(() -> sails(l, q, true));
+            follow(q, 24 * big, 9 * big, 34 * big, 0, 7, 0); ticks(60); quiet(90); shot(m + "_bow", 0); follow(q, 40 * big, 8 * big, 0, 0, 8 * big, 0); ticks(30); quiet(40); shot(m + "_side", 0); follow(q, -16 * big, 13 * big, -36 * big, 0, 7, 0); ticks(30); quiet(40); shot(m + "_stern", 0);
+            BlockPos h = EnemyYard.posts(q).captain(); aboard(q, h.getX() - q.core.getX(), h.getY() - q.core.getY(), h.getZ() - q.core.getZ(), GameType.ADVENTURE); order("look " + f(-Math.toDegrees(q.yaw)) + " 18"); ticks(10); shot(m + "_deck", 0);
+            aboard(q, 0, i == 2 ? 1 : 2, i == 2 ? 4 : 7, GameType.ADVENTURE); order("look " + f(180 - Math.toDegrees(q.yaw)) + " 8"); ticks(10); shot(m + "_hold", 0); spectate();
+            check(m + " has lost nothing on the way", q.lost == 0 && q.damage.isEmpty() && q.water < 1, "lost " + f(q.lost) + ", " + q.damage.size() + " damaged");
+            if (k == 1) {
+                on(() -> storm(9)); ticks(120); on(() -> sails(l, q, true)); follow(q, 32 * big, 8, 24 * big, 0, 7, 0); ticks(40); shot("enemy_storm_" + t.name().toLowerCase(Locale.ROOT), 0); check(t + " rides the storm", !q.sinking && q.flooded() < .5, f(Math.toDegrees(q.motion.tilt)) + " degrees, sails open " + q.sailPower());
+                if (i == 1) { on(() -> { calm(); l.setDayTime(12800); }); ticks(100); follow(q, -18, 10, -34, 0, 6, 0); ticks(40); shot("enemy_dusk", 0); }
             }
-            if (k == 0) for (Vessel q : v) on(() -> Shipyard.dissolve(l, q)); ticks(20);
+            on(() -> Shipyard.dissolve(l, q)); ticks(20);
         }
-        on(() -> { storm(9); for (Vessel q : v) sails(l, q, true); }); ticks(160); for (int i = 0; i < 3; i++) { double big = i == 2 ? .7 : 1; follow(v[i], 32 * big, 8, 24 * big, 0, 7, 0); ticks(60); shot("enemy_storm_" + all[i].name().toLowerCase(Locale.ROOT), 0); check(all[i] + " rides the storm", !v[i].sinking && v[i].flooded() < .5, f(Math.toDegrees(v[i].motion.tilt)) + " degrees"); }
-        on(() -> { calm(); l.setDayTime(12800); }); ticks(80); follow(v[1], -18, 10, -34, 0, 6, 0); ticks(40); shot("enemy_dusk", 0); on(() -> { for (Vessel q : v) Shipyard.dissolve(l, q); l.setDayTime(3500); });
+        on(ClientDemo::calm); stand(l, at.add(0, 20, -50), at); ticks(150); quiet(90); Vessel[] v = new Vessel[3]; int[] off = {-46, 0, 36}; on(() -> { for (int i = 0; i < 3; i++) v[i] = EnemyYard.build(l, at.add(off[i], 0, i * 5), all[i], 6, 20 + i); }); ticks(10); on(() -> { for (Vessel q : v) sails(l, q, true); });
+        follow(v[1], -58, 17, 54, 0, 7, 0); ticks(50); quiet(60); shot("enemy_fleet_bow", 0); follow(v[1], 50, 26, -58, 0, 5, 0); ticks(40); quiet(40); shot("enemy_fleet_stern", 0); on(() -> { for (Vessel q : v) Shipyard.dissolve(l, q); });
     }
 
     /** The Port Bench, its ledger, a ship that is called with the light over her, and the plates of a netherite hull. */
