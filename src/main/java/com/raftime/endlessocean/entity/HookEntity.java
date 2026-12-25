@@ -156,7 +156,8 @@ public class HookEntity extends Entity {
         if (d > rig().reach() + 9) { why = "too far, " + d; discard(); return; }
         if (tickCount % 4 == 0) {
             BlockHitResult h = level().clip(new ClipContext(p.getEyePosition(), a, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)); boolean shut = false;
-            if (h.getType() == HitResult.Type.BLOCK && !h.getBlockPos().equals(b)) { SubLevel s = Ships.containing(level(), h.getBlockPos()); shut = (s == null ? h.getLocation() : Ships.toWorld(s.logicalPose(), h.getLocation())).distanceTo(a) > 1.3; }
+            // a rope slips along canvas: one may swing round the masts
+            if (h.getType() == HitResult.Type.BLOCK && !h.getBlockPos().equals(b) && !(level().getBlockState(h.getBlockPos()).getBlock() instanceof com.raftime.endlessocean.block.SailBlock)) { SubLevel s = Ships.containing(level(), h.getBlockPos()); shut = (s == null ? h.getLocation() : Ships.toWorld(s.logicalPose(), h.getLocation())).distanceTo(a) > 1.3; }
             blocked = shut ? blocked + 1 : 0; if (blocked > 4) { why = "line cut off by " + level().getBlockState(h.getBlockPos()); discard(); return; }
         }
         rushed = rel.length() > rig().top() * 1.6 + 1 ? rushed + 1 : Math.max(0, rushed - 1); if (rushed > 8) { why = "too fast, " + rel; discard(); return; }

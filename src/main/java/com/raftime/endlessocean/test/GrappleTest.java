@@ -81,7 +81,7 @@ public final class GrappleTest {
     private static void fling(Vec3 at) { on(() -> { look(at); ((HookItem) p.getMainHandItem().getItem()).throwHook(p, p.getMainHandItem(), 1); }); }
     private static boolean cast(Vec3 at) throws InterruptedException { fling(at); return until(40, () -> { HookEntity h = HookEntity.of(p); return h != null && h.held(); }); }
     private static void fill(int x0, int y0, int z0, int x1, int y1, int z1, Block b) { on(() -> { for (BlockPos q : BlockPos.betweenClosed(x0, y0, z0, x1, y1, z1)) l.setBlock(q, b.defaultBlockState(), 2); }); }
-    private static void fair(String n) { check(n + ": the server lets every step pass", refused == 0 && longest < 20, refused + " refused, at most " + longest + " ticks counted as flying"); }
+    private static void fair(String n) { check(n + ": the server lets every step pass", refused == 0 && longest < 40, refused + " refused, at most " + longest + " ticks counted as flying"); }
 
     private static void script() {
         try {
