@@ -16,8 +16,8 @@
 | `/ship give <player>` * | Changes the owner |
 | `/ship board` * | Puts you on deck |
 | `/ship crew` | Who is signed on, and what each of them is doing |
+| `/ship pirate <carrier, warship or fighter> [level]` | Operators: sends a pirate ship to the horizon of your ship |
 | `/ship recall` | Calls the crew back to the ship |
-| `/ship ghost <0 to 2>` * | A ghost ship of that size comes for your ship |
 | `/raft storm`, `/raft calm` * | Starts or ends a natural storm |
 | `/raft wave [height]` * | Rogue wave of 2 to 25 blocks (16 if left out), only during a natural storm |
 | `/raft lightning`, `/raft gust` * | A strike aimed at the ship, with its warning; one gust of wind |
@@ -58,7 +58,7 @@ Tidal Heart: hold right-click to use it. It adds two hearts that survive death, 
 # Orders at the wheel
 
 * **Hold R at a ship's wheel** (key "Orders at the Ship's Wheel") for the action wheel: point with the mouse and let go, or tap R and click. The middle, the right button and Escape cancel. The ship is steered meanwhile. Only at the wheel does the key belong to this mod; whatever else uses R works everywhere else.
-* **Ship menu:** the state of the ship, one place for a Netherite Reinforced Hull, and with Echo Warrior a berth for each Echo Summoner. Putting a summoner in calls its Echo on deck and signs it on, at the usual cost in fuel; taking it out sends the Echo home. Right-click a berth for the Echo's own window. A fallen Echo returns by itself once Echo Warrior lets it, and Echoes come aboard only while their owner is there. Numbers in locked berths say how many blocks the ship needs.
+* **Ship menu:** the state of the ship, one place for a Netherite Reinforced Hull, and with Echo Warrior a berth for each Echo Summoner. Putting a summoner in calls its Echo on deck and signs it on, within a second, and a hand of the ship needs no fuel; taking it out sends the Echo home. Right-click a berth for the Echo's own window. A fallen Echo returns by itself after half a minute (`berthRecoverySeconds`), or later if the server has set a longer time in Echo Warrior. A summoner without a relic calls nobody; the chat says so. Numbers in locked berths say how many blocks the ship needs.
 * Only the ship's owner and team change the crew, and only an Echo's owner takes its summoner. The ship's people can send somebody else's Echo home with a click. When a ship sinks or is taken apart, the summoners go back to their owners, at the next login if need be.
 * **Focus repairs:** all hands leave guns and boarding, close holes and mend. Only when nothing is left to mend, or no material, do they turn on intruders. **Free duties** ends it. Both appear when there are Echoes aboard, and the order is kept.
 # Floating crates
@@ -68,9 +68,11 @@ Tidal Heart: hold right-click to use it. It adds two hearts that survive death, 
 * A crate cannot harm or slow a ship, and ships, shots and storms cannot harm it. A hook pulls it to you and opens it. Emptied, it sinks. Broken by hand, it drops what it holds.
 * Settings: `floatingCrates`, `crateMinMinutes`, `crateMaxMinutes` and `netMinutes` in `endlessocean-common.toml`.
 
-# Crews and ghost ships
+# Crews and pirates
 * **Signing on (needs the Echo Warrior mod):** right-click your Echo aboard your ship with an empty hand. Do it again to let it go. Room grows with the ship: 2 on a bare raft, 6 at about 180 blocks, 12 at 700.
 * **Work:** the crew closes holes, serves the guns and mends damage by itself, with planks, iron and rounds from the ship's chests. Without materials it does nothing. Whoever goes overboard comes back.
 * **Boarding:** point at an enemy ship and press the pick block key (middle mouse). Your team sees a mark over her. Within 7 blocks the crew jumps across and fights. It returns when her deck is clear, when the ships part, or when you point at her again.
 * **Fights between players** need PvP on the server and depend on "PvP style" in Echo Warrior: *Cooperation* means crews never fight people; *Brief retaliation* (the mod's default) means they fire back and defend, but do not fight other Echoes; *Conflict* allows full boarding. Ships of one team never harm each other.
-* **Ghost ships** come only to a crewed ship of at least 12 blocks, far from the start island and not in the first 45 minutes. Guns hiss and glow for two seconds before they fire, and pale rings show where the ball lands. A direct hit costs a person at most six hearts. Without their crew they sink. Settings are in `endlessocean-crews.toml`.
+* **Pirates** sail the open sea outside the first 500 blocks around the start island: large *carriers* with few guns and the best cargo, *battleships* with broadsides and boarders, and small quick *fighters*. They follow their own course until a ship with people aboard comes within reach (carrier 60, battleship 90, fighter 110 blocks). Then a horn sounds, and about eight seconds later the first shots may fall. Guns hiss before they fire, and sparks on the water show where the ball lands. They never attack a ship none of whose owners is aboard, and give up when you get well away.
+* **Levels** run from 1 near the start to 20, one more about every 700 blocks. Level means more damage, a larger and stronger crew and tougher planks, and better loot. Point the crosshair at a pirate (up to 170 blocks, also from the bird's-eye view) to see her class, her level and what is left of her hull. The badge is green for easy prey, yellow for a match, orange for dangerous and red for deadly, measured against the ship you stand on.
+* A pirate goes down when her bar is empty, when she fills with water, or 45 seconds after the last of her crew has fallen. The wreck keeps her chests.

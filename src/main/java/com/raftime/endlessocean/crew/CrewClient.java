@@ -69,21 +69,23 @@ public final class CrewClient {
     }
 
     private static final int[] DANGER = {0x8FCB8A, 0xF0D9A0, 0xF0A24A, 0xF0584A};
-    /** Class, level and hull of the enemy ship under the crosshair, small and always the same size on the screen, over her masts. */
+    private static float px, py; private static boolean ahead;
+    /** Where the top of her masts is on the screen, found with the very matrices the world is drawn with, so it fits every camera and field of view. */
     @SubscribeEvent
     public static void label(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS || looked == null) return; Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null || mc.options.hideGui || !(Ships.byId(mc.level, looked.ship()) instanceof ClientSubLevel s)) return;
-        float a = Math.min(1, shown); int alpha = (int) (a * 255); if (alpha < 12) return; var x = s.boundingBox(); var q = s.renderPose(e.getPartialTick().getGameTimeDeltaPartialTick(false)).position(); Vec3 w = new Vec3(q.x(), x.maxY() + 2.5, q.z()).subtract(e.getCamera().getPosition());
-        double far = w.length(); if (far > 60) w = w.scale(60 / far); double fov = Math.tan(Math.toRadians(mc.options.fov().get()) / 2) / 0.7; float k = (float) (Math.min(60, far) * 0.0021 * fov);
-        PoseStack ps = new PoseStack(); ps.translate(w.x, w.y, w.z); ps.mulPose(e.getCamera().rotation()); ps.scale(k, -k, k); if (sight.mark().filter(m -> m.equals(looked.ship())).isPresent()) ps.translate(0, -20, 0);
-        MultiBufferSource.BufferSource b = mc.renderBuffers().bufferSource(); Font f = mc.font; int tone = DANGER[Math.max(0, Math.min(3, looked.danger()))]; Component name = Component.translatable("endlessocean.enemy." + EnemyYard.Type.values()[looked.type()].name().toLowerCase(Locale.ROOT)); String lv = "" + looked.level();
-        int badge = Math.max(13, f.width(lv) + 6), wide = Math.max(74, badge + 5 + f.width(name)), left = -wide / 2;
-        // badge with the level, the class beside it, and the hull below: a dark bed with a slim bar
-        quad(ps, b, left - 3, -15, left + wide + 3, 3, 0x0D171D, (int) (alpha * 0.55f)); quad(ps, b, left, -13, left + badge, -2, tone, alpha); quad(ps, b, left, -0.5f, left + wide, 1.5f, 0x05090C, (int) (alpha * 0.8f)); quad(ps, b, left, -0.5f, left + wide * Math.max(0, Math.min(1, bar)), 1.5f, 0xD8463C, alpha); b.endBatch(RenderType.textBackgroundSeeThrough());
-        f.drawInBatch(lv, left + (badge - f.width(lv)) / 2f + 0.5f, -11.5f, alpha << 24 | 0x10181C, false, ps.last().pose(), b, Font.DisplayMode.SEE_THROUGH, 0, LightTexture.FULL_BRIGHT); f.drawInBatch(name, left + badge + 5, -11.5f, alpha << 24 | (looked.hostile() ? 0xFFFFFF : 0xDAD6CC), false, ps.last().pose(), b, Font.DisplayMode.SEE_THROUGH, 0, LightTexture.FULL_BRIGHT); b.endBatch();
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || looked == null) return; Minecraft mc = Minecraft.getInstance(); ahead = false; if (mc.level == null || !(Ships.byId(mc.level, looked.ship()) instanceof ClientSubLevel s)) return;
+        var x = s.boundingBox(); var q = s.renderPose(e.getPartialTick().getGameTimeDeltaPartialTick(false)).position(); Vec3 w = new Vec3(q.x(), x.maxY() + 1.5, q.z()).subtract(e.getCamera().getPosition());
+        var v = new org.joml.Vector4f((float) w.x, (float) w.y, (float) w.z, 1).mul(e.getModelViewMatrix()).mul(e.getProjectionMatrix()); if (v.w <= 0.05f) return; ahead = true; px = v.x / v.w; py = v.y / v.w;
     }
-    private static void quad(PoseStack ps, MultiBufferSource b, float x0, float y0, float x1, float y1, int rgb, int a) {
-        var v = b.getBuffer(RenderType.textBackgroundSeeThrough()); var m = ps.last().pose(); int c = a << 24 | rgb; v.addVertex(m, x0, y0, 0).setColor(c).setLight(LightTexture.FULL_BRIGHT); v.addVertex(m, x0, y1, 0).setColor(c).setLight(LightTexture.FULL_BRIGHT); v.addVertex(m, x1, y1, 0).setColor(c).setLight(LightTexture.FULL_BRIGHT); v.addVertex(m, x1, y0, 0).setColor(c).setLight(LightTexture.FULL_BRIGHT);
+    /** Class, level and hull of the pirate ship under the crosshair: a badge with her level, the class beside it and a slim bar below. It stays inside the picture when her masts do not. */
+    static void draw(net.minecraft.client.gui.GuiGraphics g, net.minecraft.client.DeltaTracker d) {
+        Minecraft mc = Minecraft.getInstance(); if (looked == null || !ahead || mc.options.hideGui || mc.player == null) return; int a = (int) (Math.min(1, shown) * 255); if (a < 12) return; Font f = mc.font;
+        int tone = DANGER[Math.max(0, Math.min(3, looked.danger()))]; Component name = Component.translatable("endlessocean.enemy." + EnemyYard.Type.values()[looked.type()].name().toLowerCase(Locale.ROOT)); String lv = "" + looked.level(); int badge = Math.max(12, f.width(lv) + 6), wide = Math.max(78, badge + 5 + f.width(name));
+        float x = Math.max(wide / 2f + 8, Math.min(g.guiWidth() - wide / 2f - 8, (px + 1) / 2 * g.guiWidth())), y = Math.max(24, Math.min(g.guiHeight() * 0.7f, (1 - py) / 2 * g.guiHeight() - 4)); if (sight.mark().filter(m -> m.equals(looked.ship())).isPresent()) y = Math.max(24, y - 14);
+        // a whole number of pixels, or the letters of a small label blur
+        double k = mc.getWindow().getGuiScale(); PoseStack ps = g.pose(); ps.pushPose(); ps.translate(Math.round(x * k) / k, Math.round(y * k) / k, 0); int l = -wide / 2;
+        g.fill(l - 3, -17, l + wide + 3, 2, (int) (a * 0.5f) << 24 | 0x0D171D); g.fill(l, -14, l + badge, -3, a << 24 | tone); g.drawString(f, lv, l + (badge - f.width(lv) + 1) / 2, -12, a << 24 | 0x10181C, false); g.drawString(f, name, l + badge + 5, -12, a << 24 | (looked.hostile() ? 0xFFFFFF : 0xE4DFD2), true);
+        g.fill(l, -2, l + wide, 0, (int) (a * 0.8f) << 24 | 0x05090C); g.fill(l, -2, l + Math.round(wide * Math.max(0, Math.min(1, bar))), 0, a << 24 | 0xD8463C); ps.popPose();
     }
 
     @SubscribeEvent

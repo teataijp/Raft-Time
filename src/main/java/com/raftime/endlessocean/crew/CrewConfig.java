@@ -18,7 +18,7 @@ public final class CrewConfig {
         RECOVERY = b.comment("Seconds before the ship calls a fallen Echo back whose summoner lies in a berth. Echo Warrior may make it wait longer").defineInRange("berthRecoverySeconds", 30, 0, 3600);
         b.pop().push("pirateShips");
         ENEMIES = b.define("pirateShipsSail", true);
-        ENEMY_MINUTES = b.comment("Average time until the next pirate ship comes in sight of a ship at sea, in minutes").defineInRange("pirateMinutes", 5, 1, 10000);
+        ENEMY_MINUTES = b.comment("Average time until the next pirate ship comes in sight of a ship at sea, in minutes").defineInRange("pirateMinutes", 4, 1, 10000);
         SAFE = b.comment("No pirate ship comes closer to the start island and the world's spawn than this, in blocks").defineInRange("pirateSafeDistance", 500, 0, 100000);
         LEVEL_EVERY = b.comment("Blocks of distance for one more level, counted from the edge of the safe waters. Levels go from 1 to 20").defineInRange("pirateLevelDistance", 700, 50, 100000);
         ENEMY_LIMIT = b.comment("Most pirate ships afloat on the whole server").defineInRange("pirateLimit", 4, 0, 20);
