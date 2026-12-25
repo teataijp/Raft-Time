@@ -164,9 +164,9 @@ public final class CrewPoses {
         if (HookEntity.castBy(p) != null) {
             boolean main = p.getMainHandItem().getItem() instanceof com.raftime.endlessocean.item.HookItem; int s = right == main ? 1 : -1;
             aim(s > 0 ? m.rightArm : m.leftArm, s, ropeHand(p, s, pt));
-            Vec3 w = pull(p, pt);
-            if (w != null) { // both hands on the rope, legs trailing instead of running on the air
-                aim(s > 0 ? m.leftArm : m.rightArm, -s, new Vec3(0, SHOULDER_Y, 0).add(w.scale(REACH * (0.72 + 0.12 * Mth.sin(reelCycle(p, pt) + Mth.PI)))));
+            Vec3 way = pull(p, pt);
+            if (way != null) { // both hands on the rope, legs trailing instead of running on the air
+                aim(s > 0 ? m.leftArm : m.rightArm, -s, new Vec3(0, SHOULDER_Y, 0).add(way.scale(REACH * (0.72 + 0.12 * Mth.sin(reelCycle(p, pt) + Mth.PI)))));
                 Vec3 v = p.getPosition(1).subtract(p.getPosition(0)); float y = p.yBodyRot * Mth.DEG_TO_RAD, go = (float) Mth.clamp((-Mth.sin(y) * v.x + Mth.cos(y) * v.z) * 0.7, -0.6, 0.6);
                 m.rightLeg.xRot = go + 0.18f; m.leftLeg.xRot = go - 0.12f; m.rightLeg.yRot = m.leftLeg.yRot = 0; return;
             }
