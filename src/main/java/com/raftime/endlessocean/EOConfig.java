@@ -28,7 +28,7 @@ public final class EOConfig {
     // islands
     public static final ModConfigSpec.BooleanValue ISLE_EFFECTS;
     // client
-    public static final ModConfigSpec.BooleanValue WAVES, REFLECTIONS; public static final ModConfigSpec.DoubleValue CAMERA_ROCK;
+    public static final ModConfigSpec.BooleanValue WAVES; public static final ModConfigSpec.IntValue WAVE_RANGE; public static final ModConfigSpec.DoubleValue CAMERA_ROCK;
     public static final ModConfigSpec.DoubleValue V_OCEAN, V_WAVES, V_STORM, V_CREAK, V_SAIL, V_WEAPON, V_HOOK, V_BOSS;
 
     static {
@@ -92,7 +92,7 @@ public final class EOConfig {
         V_HOOK = c.defineInRange("hooks", 1.0, 0, 1); V_BOSS = c.defineInRange("bossAudio", 1.0, 0, 1);
         c.pop().push("graphics");
         WAVES = c.comment("Draw the moving sea. Turning this off never changes physics").define("renderWaves", true);
-        REFLECTIONS = c.define("screenSpaceReflections", true);
+        WAVE_RANGE = c.comment("How far from you the waves are drawn, in chunks. Water further out lies still").defineInRange("waveRange", 8, 4, 12);
         CAMERA_ROCK = c.comment("Share of the deck's tilt applied to your camera").defineInRange("cameraRocking", 0.25, 0, 1);
         c.pop();
         CLIENT = c.build();

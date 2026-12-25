@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class BoatMixin extends Entity {
     @Shadow private double waterLevel;
     private BoatMixin(EntityType<?> t, Level l) { super(t, l); }
-    @Unique private boolean eo$sea() { Ocean o = Ocean.of(level()); return o.appliesTo(level()) && getY() > 50 && getY() < 100 && o.isSeaColumn(level(), getX(), getZ()); }
+    @Unique private boolean eo$sea() { Ocean o = Ocean.of(level()); return o.appliesTo(level()) && getY() > 50 && getY() < 100 && o.follows(level(), getX(), getY(), getZ()); }
 
     @Inject(method = "checkInWater", at = @At("HEAD"), cancellable = true)
     private void eo$float(CallbackInfoReturnable<Boolean> c) {

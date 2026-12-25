@@ -157,7 +157,7 @@ public final class ClientDemo {
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
             ticks(200); on(() -> sea = openSea(l)); say("open sea at " + f(sea)); order("far 7");
             scene("bay", ClientDemo::bay); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
-            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples);
+            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls);
         } catch (Throwable t) { check("script", false, t + ""); t.printStackTrace(); }
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
@@ -194,6 +194,47 @@ public final class ClientDemo {
         Vessel m = five.get(2); on(() -> sea(0.1, 1.2)); follow(m, 0, 16, -20, 0, 0, 1); ticks(60); shot("hulls_five", 20); follow(m, 0, 12, -3, 0, 0, 0); shot("hulls_near", 0); follow(m, 14, 4, -9, 6, 0, 0); shot("hulls_low", 0); follow(m, 0, 1.4, -2, 0, 1.2, 6); shot("hull_inside", 0);
         on(() -> { for (Vessel v : five) remove(v); }); ticks(10); Vessel d = get(() -> { for (int i = 0; i < 12; i++) { Vessel x = Derelicts.spawn(l, me.position().add(Math.cos(i) * 40, 0, Math.sin(i) * 40), l.random); if (x != null) return x; } return null; });
         if (d == null) check("a derelict", false, "none"); else { ticks(60); follow(d, 20, 9, 16, 0, 3, 0); quiet(60); shot("derelict", 20); }
+    }
+
+    /** The same view with the moving sea and with the game's own water. */
+    private static void both(String n) throws InterruptedException { ticks(10); quiet(150); shot(n, 0); order("waves 0"); ticks(30); quiet(60); shot(n + "_vanilla", 0); order("waves 1"); ticks(30); quiet(60); }
+    private static void fill(int x0, int y0, int z0, int x1, int y1, int z1, BlockState s) { for (BlockPos p : BlockPos.betweenClosed(x0, y0, z0, x1, y1, z1)) l.setBlock(p, s, 3); }
+    /** Does the moving sea look like water, and does it keep out of everything that is not open sea? */
+    private static void water() throws Exception {
+        Vec3 p = berth(0); int x = (int) p.x, z = (int) p.z; BlockState stone = Blocks.STONE.defaultBlockState(), wet = Blocks.WATER.defaultBlockState(); order("far 10"); ticks(60); quiet(120); order("waves 1");
+        stand(l, p.add(0, 45, -60), p.add(0, 0, 20)); ticks(40); quiet(60); both("water_air"); order("cost"); stand(l, p.add(0, 4, -25), p.add(0, 0, 10)); ticks(20); both("water_low"); order("cost");
+        order("far 14"); stand(l, p.add(0, 24, 0), p.add(0, 0, 90)); ticks(100); quiet(200); both("water_horizon"); on(() -> sea(.3, 2.5)); ticks(60); shot("water_horizon_swell", 0); on(ClientDemo::calm); order("far 10");
+        // a stone quay with a spring on it, a fall from a pillar, and a pool with a wall just under the surface
+        on(() -> { fill(x - 4, 58, z - 4, x + 4, 63, z + 4, stone); fill(x + 12, 58, z - 1, x + 14, 74, z + 1, stone); fill(x - 16, 58, z - 4, x - 8, 62, z + 4, stone); fill(x - 15, 62, z - 3, x - 9, 62, z + 3, wet); l.setBlock(new BlockPos(x, 64, z), wet, 3); l.setBlock(new BlockPos(x + 13, 75, z), wet, 3); }); ticks(200);
+        Vec3 eye = p.add(0, 9, -19), at = p.add(0, -1, 0); stand(l, eye, at); quiet(60); both("water_join"); on(() -> sea(.4, 3)); ticks(60); shot("water_join_swell", 0); stand(l, p.add(13, 4, -9), p.add(13, 2, 0)); ticks(20); shot("water_fall_swell", 0); on(ClientDemo::calm); ticks(40); both("water_fall");
+        stand(l, p.add(4, -5, -14), p.add(0, 2, 6)); ticks(30); both("water_under"); stand(l, p.add(0, -4, -40), p.add(0, 12, -20)); ticks(20); shot("water_under_up", 0);
+        on(() -> storm(8)); Vec3 w = p.add(0, 0, 200); stand(l, w.add(0, 9, 0), w.add(0, 0, 40)); ticks(60); quiet(100); ticks(20); both("water_storm"); order("cost"); stand(l, w.add(0, 40, 0), w.add(0, 0, 70)); ticks(20); quiet(100); shot("water_storm_air", 0); on(ClientDemo::calm); ticks(60);
+        // the first island: its beach, a cave of its own at sea level if it has one, and one dug for the purpose
+        Isle i = Isles.of(l).start(); double r = i.radius; Vec3 mid = new Vec3(i.x, 63, i.z); stand(l, new Vec3(i.x, 110, i.z), mid); ticks(300); quiet(120); BlockPos[] spots = get(() -> places(i)); say("beach " + spots[0] + " cave " + spots[1] + " rock " + spots[2]);
+        if (spots[0] != null) { Vec3 b = spots[0].getCenter(), out = b.subtract(mid).multiply(1, 0, 1).normalize(); stand(l, b.add(out.scale(16)).add(0, 7, 0), b.subtract(out.scale(6))); ticks(60); quiet(60); both("water_beach"); stand(l, b.subtract(out.scale(5)).add(0, 4, 0), b.add(out.scale(20))); ticks(30); both("water_beach_out"); }
+        if (spots[1] != null) { Vec3 c = spots[1].getCenter(); on(() -> { for (int a = -8; a <= 8; a += 4) for (int b = -8; b <= 8; b += 4) { BlockPos q = spots[1].offset(a, 2, b); if (l.isEmptyBlock(q)) l.setBlock(q, Blocks.LIGHT.defaultBlockState(), 3); } }); stand(l, c.add(0, 2.2, 0), c.add(8, 0, 5)); ticks(60); quiet(60); both("water_cave_natural"); }
+        if (spots[2] != null) {
+            int a = spots[2].getX(), c = spots[2].getZ(); on(() -> { fill(a - 6, 59, c - 6, a + 6, 66, c + 6, stone); fill(a - 5, 61, c - 5, a + 5, 65, c + 5, Blocks.AIR.defaultBlockState()); fill(a - 5, 60, c - 5, a + 5, 62, c + 5, wet); fill(a - 5, 62, c - 5, a + 5, 62, c - 2, stone); for (int q = -4; q < 5; q += 4) l.setBlock(new BlockPos(a + q, 63, c - 4), Blocks.TORCH.defaultBlockState(), 3); }); ticks(60);
+            stand(l, new Vec3(a + .5, 64.8, c - 3), new Vec3(a + .5, 62, c + 5)); ticks(40); quiet(100); for (int q = -4; q <= 4; q += 4) order("who " + (a + q) + " " + (c + 2)); both("water_cave_dug"); for (int q = -4; q <= 4; q += 4) { order("who " + (a + q) + " " + (c + 2)); order("again " + (a + q) + " " + (c + 2)); } ticks(40); quiet(60); shot("water_cave_dug_again", 0); check("no swell in a cave", Math.abs(Ocean.of(l).surface(l, a, c + 2, 0) - WaveModel.SEA_SURFACE) < 1e-6, f(Ocean.of(l).surface(l, a, c + 2, 0)));
+        }
+    }
+    /** A beach, a natural cave with water at sea level, and rock high enough to dig in. */
+    private static BlockPos[] places(Isle i) {
+        BlockPos[] out = new BlockPos[3]; int n = (int) i.radius + 10, most = 0; var top = net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE;
+        for (int a = -n; a <= n; a += 2) for (int b = -n; b <= n; b += 2) {
+            int x = (int) i.x + a, z = (int) i.z + b, h = l.getHeight(top, x, z); BlockPos p = new BlockPos(x, 62, z); boolean wet = l.getFluidState(p).isSource();
+            if (out[0] == null && h == 63 && wet && l.getHeight(top, x + 3, z) == 64 && l.getFluidState(p.east(3)).isEmpty()) out[0] = p;
+            if (h > 67 && wet && l.isEmptyBlock(p.above()) && l.isEmptyBlock(p.above(2))) { int room = 0; for (BlockPos q : BlockPos.betweenClosed(p.offset(-4, 0, -4), p.offset(4, 0, 4))) if (l.getFluidState(q).isSource() && l.isEmptyBlock(q.above()) && l.getHeight(top, q.getX(), q.getZ()) > 66) room++; if (room > most) { most = room; out[1] = p; } }
+            if (out[2] == null && h > 72) { boolean all = true; for (int q = 0; q < 9; q++) all &= l.getHeight(top, x + (q / 3 - 1) * 6, z + (q % 3 - 1) * 6) > 69; if (all) out[2] = p; }
+        }
+        return out;
+    }
+    /** Six open hulls in the swell, tilted, one of them in water the game draws, and the view out of a hold. */
+    private static void hulls() throws Exception {
+        Vec3 at = berth(0).add(0, 0, 150); stand(l, at.add(0, 20, -30), at); ticks(60); List<Vessel> all = new ArrayList<>(); for (int i = 0; i < 6; i++) { int q = i; all.add(get(() -> boat(l, me, at.add((q - 2.5) * 11, 0, 0), 11, 7, 3, false))); ticks(10); } ticks(60); quiet(90); Vessel m = all.get(2);
+        follow(m, 0, 16, -20, 0, 0, 1); ticks(40); both("hulls_calm"); order("cost"); on(() -> sea(.5, 3.5)); ticks(100); shot("hulls_swell", 0); follow(m, 0, 8, -7, 0, 0, 0); shot("hulls_swell_near", 0); follow(m, 14, 3, -9, 6, 0, 0); shot("hulls_swell_low", 0); follow(m, 0, 1.4, -2, 0, 1.4, 6); shot("hulls_swell_inside", 0); follow(m, 0, 3.6, -3, 3, 2.5, 6); shot("hulls_swell_rim", 0);
+        on(() -> l.destroyBlock(on(m, 1, 0, 2), false)); ticks(20); on(() -> m.water = m.hold() * .5); ticks(40); follow(m, 5, 8, -6, 0, 0, 0); shot("hulls_flooded", 0); follow(m, 0, 2.6, -3, 0, 1, 3); shot("hulls_flooded_inside", 0);
+        on(() -> { calm(); for (Vessel v : all) remove(v); }); ticks(20); Vessel v = size(1, at); on(() -> { sails(l, v, true); sea(.1, .6); }); ticks(160); follow(v, 14, 12, -16, 0, 0, -4); shot("hulls_wake", 10); follow(v, 0, 5.2, -6, 0, 3, 14); shot("hulls_deck", 0); on(() -> storm(8)); ticks(80); shot("hulls_deck_storm", 0); follow(v, 24, 9, -14, 0, 3, 0); shot("hulls_storm", 0);
     }
 
     private static void anchor() throws Exception {
@@ -308,7 +349,7 @@ public final class ClientDemo {
     }
 
     private static void sound() throws Exception {
-        order("assets"); order("sounds"); ticks(200); Vec3 at = berth(0); List<Vessel> all = new ArrayList<>(); for (int i = 0; i < 4; i++) { int q = i; all.add(get(() -> boat(l, me, at.add((q - 1.5) * 16, 0, 0), 13, 7, 2, false))); ticks(10); }
+        order("assets"); order("sounds"); ticks(200); Vec3 at = berth(0).add(0, 0, 150); stand(l, at.add(0, 20, -30), at); ticks(60); List<Vessel> all = new ArrayList<>(); for (int i = 0; i < 4; i++) { int q = i; all.add(get(() -> boat(l, me, at.add((q - 1.5) * 16, 0, 0), 13, 7, 2, false))); ticks(10); }
         on(() -> { for (Vessel v : all) { mast(v, Reg.MEDIUM_SAIL.get(), 0, 1, 2); set(v, -1, 1, -3, Reg.CANNON.get().defaultBlockState()); } }); ticks(90); aboard(all.get(1), 1, 1, -2, GameType.ADVENTURE); say("sound: aboard at rest"); ticks(160); on(() -> { for (Vessel v : all) sails(l, v, true); }); say("sound: four ships under sail"); ticks(400);
         on(() -> storm(9)); say("sound: storm"); ticks(300); on(() -> StormDanger.gust(l, SeaData.get(srv), 1)); ticks(140); on(() -> remove(all.get(1))); say("sound: the ship under the player is gone"); ticks(100); on(ClientDemo::calm); say("sound: calm"); ticks(200);
         Isle i = Isles.of(l).start(); on(() -> { me.setGameMode(GameType.SPECTATOR); var p = l.getSharedSpawnPos(); me.teleportTo(l, p.getX(), p.getY(), p.getZ(), 0, 0); }); say("sound: on the beach"); ticks(300);

@@ -34,14 +34,13 @@ public final class ClientState {
     /** The ship this player stands on. */
     public static Seen mine() { var p = Minecraft.getInstance().player; return p == null ? null : of(Ships.under(p)); }
     public static BlockPos station; public static boolean fire;
-    private static WaveState target = new WaveState(); private static boolean wasActive;
+    private static WaveState target = new WaveState();
 
     public static void receive(Net.Sea p) {
         Ocean o = Ocean.client();
         boolean first = !o.active;
         o.active = p.active(); target = p.s();
         if (first) { o.state = target.copy(); }
-        if (o.active != wasActive) { wasActive = o.active; Minecraft.getInstance().levelRenderer.allChanged(); }
     }
     public static void receive(Net.InSight p) {
         Set<UUID> now = new HashSet<>();
@@ -60,7 +59,7 @@ public final class ClientState {
         if (me != null && me.getUUID().equals(p.who())) { station = p.on() ? p.pos() : null; fire = false; }
     }
 
-    public static void reset() { FLEET.clear(); station = null; fire = false; CREW.clear(); target = new WaveState(); wasActive = false; Ocean.client().reset(); Ships.clear(true); }
+    public static void reset() { FLEET.clear(); station = null; fire = false; CREW.clear(); target = new WaveState(); Ocean.client().reset(); Ships.clear(true); }
 
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();

@@ -28,7 +28,7 @@ import java.util.*;
 public final class ClientTest {
     private ClientTest() {}
     static final String MARK = "\u0001eo ";
-    private static final ArrayDeque<String[]> SHOTS = new ArrayDeque<>(); private static int waited, dead, t; private static long asked;
+    private static final ArrayDeque<String[]> SHOTS = new ArrayDeque<>(); private static int waited, built, dead, t; private static long asked;
     private static UUID follow; private static Vec3 from, to; private static final Map<String, KeyMapping> KEYS = new HashMap<>(); private static boolean trace;
     private static void say(String s) { System.out.println("[CLIENTTEST] " + s); }
     private static void check(String n, boolean ok, String d) { System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
@@ -55,6 +55,12 @@ public final class ClientTest {
             case "pick" -> { boolean taken = net.neoforged.neoforge.client.ClientHooks.onMouseButtonPre(2, 1, 0); say("middle mouse " + (taken ? "went to the crew" : "is an ordinary pick block")); if (!taken) KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(2)); }
             // click ENTITY: an empty-handed right click on it
             case "click" -> { var x = mc.level.getEntity(Integer.parseInt(a[1])); if (x == null) { check("click", false, "no such creature here"); return; } mc.gameMode.interact(mc.player, x, net.minecraft.world.InteractionHand.MAIN_HAND); }
+            case "waves" -> { EOConfig.WAVES.set(a[1].equals("1")); SeaRenderer.spent = SeaRenderer.frames = 0; }
+            // what the moving sea has cost since it was last switched, and how much of it there is
+            case "cost" -> { say(String.format(Locale.ROOT, "sea: %.3f ms a frame, %.3f in this run over %d frames, %d quads, %d chunk rebuilds", SeaRenderer.bench(), SeaRenderer.spent / 1e6 / Math.max(1, SeaRenderer.frames), SeaRenderer.frames, SeaRenderer.quads, SeaChunks.rebuilds)); check("the sea is drawn without holes", SeaRenderer.quads > 0 && SeaChunks.holes() == 0, SeaRenderer.quads + " quads, " + SeaChunks.holes() + " holes"); SeaRenderer.spent = SeaRenderer.frames = SeaChunks.rebuilds = 0; }
+            // who X Z: who draws the water of a column. again X Z: builds its chunk anew
+            case "who" -> { int x = Integer.parseInt(a[1]), z = Integer.parseInt(a[2]); say("water at " + x + " " + z + ": " + mc.level.getBlockState(new BlockPos(x, 62, z)) + ", " + SeaChunks.who(x, z) + ", built " + mc.levelRenderer.isSectionCompiled(new BlockPos(x, 62, z)) + ", player in " + mc.player.chunkPosition()); }
+            case "again" -> mc.levelRenderer.setSectionDirty(Integer.parseInt(a[1]) >> 4, 3, Integer.parseInt(a[2]) >> 4);
             case "free" -> follow = null;
             case "trace" -> trace = a[1].equals("1");
             case "assets" -> assets(mc);
@@ -76,8 +82,8 @@ public final class ClientTest {
 
     public static void after(RenderFrameEvent.Post e) {
         Minecraft mc = Minecraft.getInstance(); String[] a = SHOTS.peek(); if (a == null || mc.level == null) return;
-        double most = a.length > 2 ? Double.parseDouble(a[2]) : 0, age = (System.nanoTime() - asked) / 1e9; waited++;
-        if (waited < 3 || most > 0 && age < most && (age < 2 || !mc.levelRenderer.hasRenderedAllSections())) return;
+        double most = a.length > 2 ? Double.parseDouble(a[2]) : 0, age = (System.nanoTime() - asked) / 1e9; waited++; built = mc.levelRenderer.hasRenderedAllSections() ? built + 1 : 0;
+        if (waited < 3 || most > 0 && age < most && (age < 2 || built < 8)) return;
         SHOTS.poll(); waited = 0; asked = System.nanoTime();
         // "wait" leaves an empty file instead of a picture
         if (a[0].equals("wait")) { try { new File("screenshots", a[1] + ".ok").createNewFile(); } catch (java.io.IOException x) { say(x + ""); } say(String.format(Locale.ROOT, "chunks drawn after %.1f s, %s", age, mc.levelRenderer.getSectionStatistics())); return; }

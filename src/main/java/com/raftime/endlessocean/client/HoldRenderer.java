@@ -13,12 +13,12 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
-/** Water standing in the holds of leaking ships. It stays level while the ship leans. */
+/** Lava standing in the holds of leaking ships in the Nether. Water in a hold is drawn with the sea. */
 public final class HoldRenderer {
     private HoldRenderer() {}
 
     public static void render(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS || ClientState.FLEET.isEmpty()) return;
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS || !SeaChunks.hot || ClientState.FLEET.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null) return;
         Vec3 cam = e.getCamera().getPosition(); float pt = e.getPartialTick().getGameTimeDeltaPartialTick(false); MultiBufferSource.BufferSource b = null; RenderType type = RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS);
         for (ClientState.Seen q : ClientState.FLEET.values()) {
