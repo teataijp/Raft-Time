@@ -20,8 +20,10 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Which columns of water the moving sea draws instead of the game: open sea only, never next to anything else, so the outermost
  * ring always lies still and joins the game's own water. In the Nether the same is done with open lava, but only around ships,
- * to keep it out of their hulls. Chunk builders ask here on their own threads and leave a note of what they really left out;
- * only that is drawn, so nothing is ever missing or there twice while chunks are rebuilt.
+ * to keep it out of their hulls. Chunk builders ask here on their own threads and leave a note of what they left out, and the
+ * renderer tells when such a build comes on the screen. One rule holds at any distance and whatever becomes of the chunk: as
+ * long as a build that left water out is on the screen, or could come on it, that water is drawn here. There may be two still
+ * surfaces in one place for a moment, but never none.
  */
 public final class SeaChunks {
     private SeaChunks() {}
@@ -32,24 +34,23 @@ public final class SeaChunks {
     static final class Patch {
         final int cx, cz; private Patch(int x, int z) { cx = x; cz = z; }
         short[] base = NONE, wet = NONE; volatile short[] own = NONE; boolean inRange, whole;
-        /** What the last build of the chunk left out, and what it drew itself. */
-        private final short[] left = new short[16], kept = new short[16]; private long changed; private boolean moved;
-        short[] drawn = NONE; byte[] light; int[] tint; long tinted;
-        private synchronized void note(int x, int z, boolean out) { int b = 1 << z; boolean was = (left[x] & b) != 0; if (out) { left[x] |= (short) b; kept[x] &= (short) ~b; } else { left[x] &= (short) ~b; kept[x] |= (short) b; } if (was != out) { changed = System.nanoTime(); moved = true; } }
-        /** What is ours is always drawn, even while an older build of the chunk still shows it too, and what a build no longer leaves out stays until that build is on the screen: for a moment there may be two still surfaces in one place, but never none. */
-        private synchronized void settle() {
-            short[] o = own; if (!moved && wet == seen && o == claimed) return; boolean linger = System.nanoTime() - changed < LINGER; short[] d = new short[16]; boolean all = true; seen = wet; claimed = o;
-            for (int x = 0; x < 16; x++) { d[x] = (short) ((o[x] | left[x] | (linger ? drawn[x] : 0)) & wet[x]); all &= d[x] == -1; } drawn = d; whole = all; if (!linger) moved = false;
+        /** What the last build of the chunk left out and what it drew itself; the same for the build that is on the screen; and when a build last thought better of a column. */
+        private final short[] left = new short[16], kept = new short[16], shown = new short[16], there = new short[16]; private long changed; private int since; private boolean moved;
+        /** What is drawn within the waves, and beyond them, where the game's water may stay until the build without it is on the screen. */
+        short[] drawn = NONE, far = NONE; byte[] light; int[] tint; long tinted; private short[] seen, claimed; boolean gone;
+        private synchronized void note(int x, int z, boolean out) { int b = 1 << z; if (out) kept[x] &= (short) ~b; else kept[x] |= (short) b; if ((left[x] & b) != 0 == out) return; left[x] ^= (short) b; changed = System.nanoTime(); since = frame; moved = true; }
+        private synchronized void show() { told = true; System.arraycopy(left, 0, shown, 0, 16); System.arraycopy(kept, 0, there, 0, 16); moved = true; }
+        synchronized void settle() {
+            short[] o = own; if (!moved && wet == seen && o == claimed) return; boolean linger = !told && (System.nanoTime() - changed < LINGER || frame - since < 5); short[] d = new short[16], f = new short[16]; boolean all = true; seen = wet; claimed = o;
+            for (int x = 0; x < 16; x++) { int out = left[x] | shown[x] | (linger ? drawn[x] : 0); d[x] = (short) ((o[x] | out) & wet[x]); f[x] = (short) ((o[x] & ~there[x] | out) & wet[x]); all &= d[x] == -1; } drawn = d; far = f; whole = all && Arrays.equals(d, f); if (!linger) moved = false;
         }
-        private short[] seen, claimed;
-        /** Water in a finished chunk that neither the game nor the sea draws; for the tests. */
-        synchronized int holes() { int n = 0; for (int x = 0; x < 16; x++) n += Integer.bitCount(left[x] & wet[x] & ~drawn[x] & 0xffff); return n; }
-        synchronized String of(int x, int z) { int b = 1 << z; return "wet " + ((wet[x] & b) != 0) + ", open " + ((base[x] & b) != 0) + ", ours " + ((own[x] & b) != 0) + ", left out " + ((left[x] & b) != 0) + ", kept " + ((kept[x] & b) != 0) + ", drawn " + ((drawn[x] & b) != 0); }
+        synchronized String of(int x, int z) { int b = 1 << z; return "wet " + ((wet[x] & b) != 0) + ", open " + ((base[x] & b) != 0) + ", ours " + ((own[x] & b) != 0) + ", left out " + ((left[x] & b) != 0) + ", on screen without " + ((shown[x] & b) != 0) + ", drawn " + ((drawn[x] & b) != 0) + ", in range " + inRange + ", chunk gone " + gone; }
         boolean any() { for (short s : drawn) if (s != 0) return true; return false; }
         boolean has(int x, int z) { return (drawn[x] >> z & 1) != 0; }
+        boolean has(int x, int z, boolean beyond) { return ((beyond ? far : drawn)[x] >> z & 1) != 0; }
     }
     static final ConcurrentHashMap<Long, Patch> ALL = new ConcurrentHashMap<>();
-    private static ClientLevel of; private static volatile boolean on; private static volatile int layer = WaveModel.WATER_BLOCK_Y; static boolean hot, broken; private static int next, ticks; public static int rebuilds;
+    private static ClientLevel of; private static volatile boolean on; private static volatile int layer = WaveModel.WATER_BLOCK_Y; static boolean hot, broken; private static int next, ticks; public static int rebuilds; static volatile int frame; /** Whether the renderer tells what is on the screen; if not, time has to do. */ private static volatile boolean told;
     static boolean on() { return on; }
     static Patch at(int cx, int cz) { return ALL.get(ChunkPos.asLong(cx, cz)); }
     static boolean drawn(int x, int z) { Patch p = at(x >> 4, z >> 4); return p != null && p.has(x & 15, z & 15); }
@@ -60,7 +61,14 @@ public final class SeaChunks {
         boolean out = on && f.isSource() && (p.own[x & 15] >> (z & 15) & 1) != 0; p.note(x & 15, z & 15, out); return out;
     }
 
-    public static int holes() { int n = 0; for (Patch p : ALL.values()) n += p.holes(); return n; }
+    /** Called when a build of this piece of a chunk has come on the screen. */
+    public static void shown(int x, int y, int z) { if (y != layer >> 4) return; Patch p = at(x, z); if (p != null) p.show(); }
+    /** For the tests: chunks with water of ours beyond the reach of the waves. */
+    public static int strays() { int n = 0; for (Patch p : ALL.values()) if (!p.inRange && p.any()) n++; return n; }
+    /** For the tests: whether the picture on the screen lacks the game's water here, so that it is ours to draw. */
+    public static boolean owed(int x, int z) { Patch p = at(x >> 4, z >> 4); if (p == null) return false; synchronized (p) { return ((p.shown[x & 15] | p.left[x & 15]) >> (z & 15) & 1) != 0; } }
+    /** For the tests: sheets drawn beyond the waves, by reason: ours and not known to be on the screen, left out by a build, missing on the screen. */
+    public static String sheets() { int a = 0, b = 0, c = 0; for (Patch p : ALL.values()) if (!p.inRange || p.gone) { boolean o = false, q = false, r = false; for (int x = 0; x < 16; x++) { o |= (p.own[x] & p.wet[x]) != 0; q |= (p.left[x] & p.wet[x]) != 0; r |= (p.shown[x] & p.wet[x]) != 0; } if (o) a++; if (q) b++; if (r) c++; } return a + " ours, " + b + " left out, " + c + " missing"; }
     public static String who(int x, int z) { Patch p = at(x >> 4, z >> 4); return p == null ? "unknown chunk" : p.of(x & 15, z & 15); }
     /** How far from the camera the swell is drawn. */
     static int reach() { return Math.min(EOConfig.WAVE_RANGE.get(), Minecraft.getInstance().options.getEffectiveRenderDistance()) * 16; }
@@ -69,7 +77,9 @@ public final class SeaChunks {
         if (!(e.getLevel() instanceof ClientLevel l) || l != of || !(e.getChunk() instanceof LevelChunk c)) return; // everything else is found by the round
         read(c); Ocean.client().touched(c.getPos().x, c.getPos().z); for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { Patch p = at(c.getPos().x + a, c.getPos().z + b); if (p != null) p.tinted = l.getGameTime(); claim(l, p); }
     }
-    public static void unloaded(net.neoforged.neoforge.event.level.ChunkEvent.Unload e) { if (e.getLevel() == of) ALL.remove(e.getChunk().getPos().toLong()); }
+    public static void unloaded(net.neoforged.neoforge.event.level.ChunkEvent.Unload e) { if (e.getLevel() == of) { Patch p = at(e.getChunk().getPos().x, e.getChunk().getPos().z); if (p != null) p.gone = true; } }
+    /** The game forgets a chunk before its picture leaves the screen. */
+    private static boolean over(Minecraft mc, Patch p, ChunkPos c) { int r = mc.options.getEffectiveRenderDistance() + 2; return p.gone && (Math.abs(p.cx - c.x) > r || Math.abs(p.cz - c.z) > r || !mc.levelRenderer.isSectionCompiled(new BlockPos(p.cx * 16 + 8, layer, p.cz * 16 + 8))); }
 
     static void tick(Minecraft mc) {
         ClientLevel l = mc.level; if (l != of) { of = l; ALL.clear(); on = broken = false; Arrays.fill(DAMP_X, Integer.MIN_VALUE); }
@@ -80,8 +90,9 @@ public final class SeaChunks {
             int r = hot ? 6 : reach() / 16 + 3, w = 2 * r + 1; for (int n = 0; n < 8; n++) { int[] o = ring(next = (next + 1) % (w * w)); again(l, c.x + o[0], c.z + o[1]); }
             if (ticks % 5 == 0) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) again(l, c.x + x, c.z + z);
         }
-        for (Patch p : ALL.values()) p.settle();
-        if (ticks % 100 == 0) ALL.values().removeIf(p -> !Ocean.here(l, p.cx, p.cz));
+        // everywhere and every tick: a fast ship leaves chunks behind quicker than the round comes by, and those must be given back too
+        for (Patch p : ALL.values()) { if (ticks % 40 == 0 && !p.gone && !Ocean.here(l, p.cx, p.cz)) p.gone = true; if (on && !p.gone && p.inRange != near(p)) claim(l, p); p.settle(); }
+        ALL.values().removeIf(p -> over(mc, p, c));
         if (on && !hot) damp(l, mc.gameRenderer.getMainCamera().getPosition());
     }
     private static void again(ClientLevel l, int cx, int cz) {
@@ -96,7 +107,7 @@ public final class SeaChunks {
 
     /** Looks at the surface of a chunk. True when it has changed. */
     private static boolean read(LevelChunk c) {
-        int cx = c.getPos().x, cz = c.getPos().z; Patch p = ALL.computeIfAbsent(c.getPos().toLong(), k -> new Patch(cx, cz)); short[] base = new short[16], wet = new short[16];
+        int cx = c.getPos().x, cz = c.getPos().z; Patch p = ALL.computeIfAbsent(c.getPos().toLong(), k -> new Patch(cx, cz)); p.gone = false; short[] base = new short[16], wet = new short[16];
         if (layer >= c.getMinBuildHeight() && layer < c.getMaxBuildHeight()) for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
             FluidState f = c.getFluidState(x, layer, z); if (!f.isSource() || !f.is(hot ? FluidTags.LAVA : FluidTags.WATER)) continue; wet[x] |= (short) (1 << z);
             if (hot ? c.getBlockState(new BlockPos(cx * 16 + x, layer + 1, cz * 16 + z)).isAir() : Ocean.isOpen(c, x, z)) base[x] |= (short) (1 << z);
@@ -107,7 +118,7 @@ public final class SeaChunks {
     }
     /** Decides which columns are ours: open, with open water all around, close enough, and where there is any swell to show. */
     private static void claim(ClientLevel l, Patch p) {
-        if (p == null) return; p.inRange = on && near(p); short[] own = NONE;
+        if (p == null || p.gone) return; p.inRange = on && near(p); short[] own = NONE;
         if (p.inRange) {
             own = new short[16]; boolean[] calm = new boolean[36]; if (!hot) { Ocean o = Ocean.client(); for (int i = 0; i < 36; i++) calm[i] = o.cell(l, p.cx * 4 + i / 6 - 1, p.cz * 4 + i % 6 - 1) <= 0; }
             Patch w = at(p.cx - 1, p.cz), e = at(p.cx + 1, p.cz);

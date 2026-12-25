@@ -151,6 +151,7 @@ public final class ClientDemo {
 
     private static void script() {
         try {
+            if (List.of(SCENES.split(",")).stream().anyMatch(n -> n.startsWith("sail"))) ready();
             long t0 = System.currentTimeMillis(); while (srv.getPlayerList().getPlayers().isEmpty()) { if (System.currentTimeMillis() - t0 > 600_000) { check("a client joins", false, "nobody came in ten minutes"); return; } Thread.sleep(200); }
             me = srv.getPlayerList().getPlayers().get(0); check("a client joins", true, me.getGameProfile().getName() + " at " + f(me.position()) + " after " + (System.currentTimeMillis() - t0) / 1000 + " s");
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
@@ -240,6 +241,29 @@ public final class ClientDemo {
         on(() -> { fill(a - 6, 59, c - 6, a + 6, 66, c + 6, stone); fill(a - 5, 61, c - 5, a + 5, 65, c + 5, Blocks.AIR.defaultBlockState()); fill(a - 5, 60, c - 5, a + 5, 62, c + 5, wet); fill(a - 5, 62, c - 5, a + 5, 62, c - 2, stone); for (int q = -4; q < 5; q += 4) l.setBlock(new BlockPos(a + q, 63, c - 4), Blocks.TORCH.defaultBlockState(), 3); }); ticks(60);
         stand(l, new Vec3(a + .5, 64.8, c - 3), new Vec3(a + .5, 62, c + 5)); ticks(40); quiet(100); shot("still_cave", 0); order("again " + a + " " + (c + 2)); ticks(40); quiet(60); shot("still_cave_again", 0); order("waves 1");
     }
+    private static final TicketType<net.minecraft.world.level.ChunkPos> READY = TicketType.create("endlessocean_test", Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 3000);
+    /** Makes the sea for that before anybody joins; the client is only started when this is said to be done. */
+    private static void ready() throws InterruptedException {
+        Vec3 at = get(() -> openSea(l)); int cx = (int) at.x >> 4, cz = (int) at.z >> 4, made = 0; long t0 = System.currentTimeMillis();
+        for (int z = -17; z <= 46; z += 4) {
+            int q = z; on(() -> { for (int x = -17; x <= 17; x++) for (int k = 0; k < 4; k++) { var c = new net.minecraft.world.level.ChunkPos(cx + x, cz + q + k); l.getChunkSource().addRegionTicket(READY, c, 0, c); } }); long t1 = System.currentTimeMillis();
+            while (System.currentTimeMillis() - t1 < 60000 && !get(() -> { for (int x = -17; x <= 17; x++) for (int k = 0; k < 4; k++) if (l.getChunkSource().getChunkNow(cx + x, cz + q + k) == null) return false; return true; })) Thread.sleep(250); made += 140;
+        }
+        say("sea ready: " + made + " chunks made in " + (System.currentTimeMillis() - t0) / 1000 + " s");
+    }
+    /** Minutes of fast sailing with a far view while chunks come slowly: ahead, back over the wake, from high above, and home again over chunks that left and come back. */
+    private static void sail(boolean waves) throws Exception {
+        // the sea is made beforehand and the whole view built, or there would be nothing yet where the fault would show
+        order("waves " + (waves ? 1 : 0)); order("far 16"); stand(l, sea.add(0, 9, 0), sea.add(0, 7, 40)); ticks(100);
+        for (int k = 0; k < 4; k++) { order("look " + k * 90 + " 10"); quiet(100); } order("gaps");
+        // heading, height of the eye, pitch, milliseconds each server tick takes longer: at first the sea ahead only, so that what falls behind is rebuilt out of sight, then all round
+        double[][] legs = {{12, 71, 5, 0}, {12, 104, 16, 0}, {-12, 71, 5, 40}, {-12, 140, 30, 0}, {12, 71, 5, 0}}; int n = 0;
+        for (double[] g : legs) {
+            lag = (int) g[3]; order("drift 0 " + g[0] + " " + g[1]); double way = g[0] > 0 ? 0 : 180; order("look " + way + " " + g[2]); Thread.sleep(22000); shot("sail_" + n + "_ahead", 0);
+            for (int k : new int[]{180, 120, 240}) { order("look " + (way + k) + " " + g[2]); Thread.sleep(1200); shot("sail_" + n + "_" + k, 0); Thread.sleep(3500); } n++; say("leg " + n + " at " + f(get(me::position)) + ", " + srv.getAverageTickTimeNanos() / 1000000 + " ms a tick");
+        }
+        lag = 0; order("report"); order("drift"); if (waves) order("cost"); order("waves 1");
+    }
     /** The floating crate: close by, from a deck at a distance, in a storm, at dusk, open, held by a net, sinking; and a net with a catch in it. */
     private static void crate() throws Exception {
         Vec3 p = berth(0).add(0, 0, 120); stand(l, p.add(0, 12, -14), p); ticks(80); quiet(120); var c = get(() -> Salvage.crate(l, p)); check("a crate floats", c != null, ""); if (c == null) return; on(() -> c.driftX = c.driftZ = 0);
@@ -291,12 +315,12 @@ public final class ClientDemo {
     }
     private static void helm(int k) throws Exception {
         String n = "helm_" + HELMS[k]; order("far " + (k == 2 ? 12 : 8)); Vessel v = helmed(k, berth(0)); take(v, k, n + "_take", 15); ticks(60); quiet(40); shot(n + "_furled", 0); order("bird " + n + "_furled");
-        on(() -> sails(l, v, true)); ticks(200); shot(n + "_set", 0); order("bird " + n + "_set"); ticks(80); shot(n + "_speed", 0); order("bird " + n + "_speed"); say(n + " sails at " + f(v.speed()));
+        order("gaps"); on(() -> sails(l, v, true)); ticks(200); shot(n + "_set", 0); order("bird " + n + "_set"); ticks(80); shot(n + "_speed", 0); order("bird " + n + "_speed"); say(n + " sails at " + f(v.speed()));
         order("key right 1"); ticks(70); shot(n + "_turn", 0); order("bird " + n + "_turn"); double before = v.yaw; order("key right 0"); ticks(40); check("she turns under the helm, " + n, v.rudder > .3 || Math.abs(v.yaw - before) > .02, f(v.rudder));
         order("key left 1"); ticks(40); order("key left 0"); ticks(40); double was = v.rudder; order("orbit 100 0"); ticks(20); shot(n + "_side", 0); order("bird " + n + "_side"); order("orbit 80 -15"); ticks(20); shot(n + "_front_low", 0); order("bird " + n + "_front_low"); check("looking round does not steer, " + n, Math.abs(v.rudder - was) < .06, f(was) + " to " + f(v.rudder)); order("orbit 180 70"); ticks(20); shot(n + "_down", 0); order("orbit 0 -55"); ticks(20);
         for (int i = 0; i < 5; i++) order("scroll 1"); ticks(80); shot(n + "_nearer", 0); for (int i = 0; i < 5; i++) order("scroll 1"); ticks(100); shot(n + "_close", 0); order("scroll 1"); ticks(200); order("eyes " + n + "_scrolled_in"); order("scroll -1"); ticks(200); for (int i = 0; i < 20; i++) order("scroll -1"); ticks(100); shot(n + "_far", 0); for (int i = 0; i < 10; i++) order("scroll 1"); ticks(80); check("the hotbar stays, " + n, get(() -> me.getInventory().selected) == 0, "");
         order("perspective"); ticks(300); order("eyes " + n + "_f5"); shot(n + "_own_eyes", 0); order("perspective"); ticks(300); order("bird " + n + "_f5_again");
-        on(() -> { EOConfig.STORM_DAMAGE.set(0.0); storm(9); }); ticks(120); for (int i = 0; i < 4; i++) { ticks(35); shot(n + "_storm_" + i, 0); order("bird " + n + "_storm_" + i); }
+        order("report"); on(() -> { EOConfig.STORM_DAMAGE.set(0.0); storm(9); }); ticks(120); for (int i = 0; i < 4; i++) { ticks(35); shot(n + "_storm_" + i, 0); order("bird " + n + "_storm_" + i); }
         on(() -> { calm(); sails(l, v, false); }); ticks(100); order("pace 0.1"); order("film " + n + "_leave 9 2"); on(() -> ShipControl.leave(me)); ticks(260); order("pace 0"); order("eyes " + n + "_left"); shot(n + "_left", 0); on(() -> EOConfig.STORM_DAMAGE.set(1.0));
     }
     private static final int R = 82, ESC = 256;
