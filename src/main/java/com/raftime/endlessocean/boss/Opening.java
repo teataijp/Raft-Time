@@ -28,6 +28,7 @@ final class Opening {
     private static final TicketType<ChunkPos> TICKET = TicketType.create("endlessocean_leap", Comparator.comparingLong(ChunkPos::toLong), 400);
     private static UUID hero, ship; private static Way way; private static Vec3 last, launch, wave, drift = Vec3.ZERO; private static int t, late, ripple; private static double side = 1; private static long told;
 
+    static boolean leapt() { return launch != null; }
     static void clear() { hero = ship = null; way = null; last = launch = wave = null; drift = Vec3.ZERO; t = late = ripple = 0; }
 
     /** Looks for a place near somebody and starts. False without room for it in the loaded sea around them. */
@@ -74,7 +75,7 @@ final class Opening {
             if (s != null && t % 22 == 0) ShipPhysics.push(v, 0, .25, 0, (l.random.nextDouble() - .5) * .12, 0, (l.random.nextDouble() - .5) * .12); // she trembles
             if (t < SIGNS) return false;
             Way now = p != null ? way(l, p, v, Encounter.wide(b), FLIGHT / 20.) : way; if (now == null) { if (late >= 100 && way.a.distanceTo(c) < 90 && Waters.clear(l, way.a, way.b, 8)) now = way; else if ((late += 5) < 600) { t = SIGNS - 5; return false; } else { LogUtils.getLogger().info("The guardian of the End temple found no room to leap near {}", c); return null; } }
-            way = now; launch = c; t = 0; d.portalPos = way.a; d.exitPos = way.b; d.setDirty(); Encounter.splash(l, way.a, 15); l.playSound(null, way.a.x, Waters.SEA, way.a.z, Reg.SOUND_WAVE_BREAK.get(), SoundSource.HOSTILE, 5, .7f); return false;
+            way = now; launch = c; t = 0; d.portalPos = way.a; d.exitPos = way.b; d.setDirty(); com.raftime.endlessocean.session.Battles.leviathanLeaps(l, FLIGHT); Encounter.splash(l, way.a, 15); l.playSound(null, way.a.x, Waters.SEA, way.a.z, Reg.SOUND_WAVE_BREAK.get(), SoundSource.HOSTILE, 5, .7f); return false;
         }
         // it keeps pace with her, so a ship under way does not run into it, for as long as that leads over deep water
         Vec3 run = c.subtract(launch).multiply(1, 0, 1); if (run.length() < 60 && Waters.least(l, way.b.x + run.x, way.b.z + run.z, 7) >= Waters.DEPTHS[2]) drift = run;

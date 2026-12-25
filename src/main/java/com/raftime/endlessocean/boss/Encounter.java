@@ -70,6 +70,11 @@ public final class Encounter {
     /** True while the guardian of the End temple is awake: the ring sea is its arena then, instead of the water around a ship. */
     public static boolean guarding(SeaData d) { return d.phase != Phase.NONE && d.temple; }
     private static boolean ring;
+    /** True for somebody the guardian fights: from its leap until it is dead, as long as they are near its island. */
+    public static boolean fighting(ServerPlayer p) {
+        SeaData d = SeaData.get(p.server); if (!guarding(d) || !p.isAlive() || p.level() != p.server.overworld() || !(d.phase == Phase.COMBAT || d.phase == Phase.EMERGING && Opening.leapt())) return false;
+        Entity b = d.bossId == null ? null : p.serverLevel().getEntity(d.bossId); return b instanceof LivingEntity v && !v.isDeadOrDying() && b.distanceTo(p) < 200;
+    }
 
     // ------------------------------------------------------------ start
 
