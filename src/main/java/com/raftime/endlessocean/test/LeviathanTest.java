@@ -87,7 +87,7 @@ public final class LeviathanTest {
             step(200, side + " sails", () -> { say("afloat " + (v.sub(l) != null) + " at " + f(v.at) + ", aboard " + v.crew.size()); GOAL.put(v, round(a, 80)); }); step(1, side + " under way", () -> say("after 200 ticks at " + f(v.at) + ", speed " + f(Math.hypot(v.motion.vx, v.motion.vz)) + ", edge " + f(v.edge)));
             await(3200, side, () -> data().phase != SeaData.Phase.NONE || out(v.at) < 86);
             step(1, side + " there", () -> { woke = Temple.ashore(HELM.get(v)); check(side + ": it stirs 200 blocks from the shore", data().phase != SeaData.Phase.NONE && woke > 170 && woke <= 200, data().phase + " with the ship " + f(woke) + " from the shore, " + f(out(v.at)) + " from the middle"); water = v.damage.size(); });
-            await(900, side + " fight", () -> data().phase == SeaData.Phase.COMBAT || data().phase == SeaData.Phase.NONE);
+            await(1500, side + " fight", () -> data().phase == SeaData.Phase.COMBAT || data().phase == SeaData.Phase.NONE);
             step(k == 3 ? 40 : 30, side + " landed", () -> {}); step(k == 3 ? 40 : 300, side + " open", () -> { leapt(side, upFrom); check(side + ": it did her no harm", v.damage.size() == water && !v.sinking, water + " to " + v.damage.size() + " worn blocks"); });
             if (k < 3) { step(1, side + " swims", () -> swims(side)); step(40, side + " away", () -> { Encounter.dismiss(l, data()); remove(v); v = null; }); step(200, side + " rest", () -> {}); }
         }

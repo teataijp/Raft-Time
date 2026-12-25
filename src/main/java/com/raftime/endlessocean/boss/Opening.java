@@ -75,26 +75,26 @@ final class Opening {
             Encounter.place(b, new Vec3(q.x, Math.max(bed, y), q.z)); if (t % 2 == 0) Encounter.bubbles(l, new Vec3(q.x, 0, q.z), 16); if (k > .7 && t % 2 == 1) Encounter.bubbles(l, way.a, 26);
             if (s != null && t % 22 == 0) ShipPhysics.push(v, 0, .25, 0, (l.random.nextDouble() - .5) * .12, 0, (l.random.nextDouble() - .5) * .12); // she trembles
             if (t < SIGNS) return false;
-            Way now = p != null ? way(l, p, v, Encounter.wide(b), FLIGHT / 20.) : way; if (now == null) { if (late >= 100 && way.a.distanceTo(c) < 90 && Waters.clear(l, way.a, way.b, 8)) now = way; else if ((late += 5) < 600) { t = SIGNS - 5; return false; } else { LogUtils.getLogger().info("The guardian of the End temple found no room to leap near {}", c); return null; } }
+            Way now = p != null ? way(l, p, v, Encounter.wide(b), FLIGHT / 20.) : way; if (now == null) { if (late >= 100 && way.a.distanceTo(c) < 90 && Waters.clear(l, way.a, way.b, 8)) now = way; else if ((late += 5) < 600) { if (late % 100 == 5) { StringBuilder o = new StringBuilder(); for (int i = 0; i < 8; i++) for (int r = 20; r < 90; r += 20) o.append(Waters.depth(l, c.x + Math.cos(i * .785) * r, c.z + Math.sin(i * .785) * r)).append(r > 70 ? " | " : " "); LogUtils.getLogger().info("The guardian waits for room beside {}, {} blocks a second, sea around: {}", c, v == null ? 0 : Math.hypot(v.motion.vx, v.motion.vz), o); } t = SIGNS - 5; return false; } else { LogUtils.getLogger().info("The guardian of the End temple found no room to leap near {}", c); return null; } }
             // MUSIC: leap starts, FLIGHT ticks to the crash
-            way = now; launch = c; t = 0; d.portalPos = way.a; d.exitPos = way.b; d.setDirty(); Encounter.splash(l, way.a, 15); jets(l, new Vec3(way.a.x, Waters.SEA, way.a.z), 50, 5, 1.1); l.playSound(null, way.a.x, Waters.SEA, way.a.z, Reg.SOUND_WAVE_BREAK.get(), SoundSource.HOSTILE, 5, .7f); return false;
+            way = now; launch = c; t = 0; d.portalPos = way.a; d.exitPos = way.b; d.setDirty(); Encounter.splash(l, way.a, 15); jets(l, new Vec3(way.a.x, Waters.SEA, way.a.z), 90, 5, 1.1); l.playSound(null, way.a.x, Waters.SEA, way.a.z, Reg.SOUND_WAVE_BREAK.get(), SoundSource.HOSTILE, 5, .7f); return false;
         }
         // it keeps pace with her, so a ship under way does not run into it, for as long as that leads over deep water
         Vec3 run = c.subtract(launch).multiply(1, 0, 1); if (run.length() < 60 && Waters.least(l, way.b.x + run.x, way.b.z + run.z, 7) >= Waters.DEPTHS[2]) drift = run;
         double k = Math.min(1, t / (double) FLIGHT), y0 = Waters.SEA - 9 - tall; Vec3 q = way.a.lerp(way.b, k).add(drift); Encounter.place(b, new Vec3(q.x, y0 + 4 * (26 + 2 * tall) * k * (1 - k), q.z));
         // water pours off it and a pale light clings to it, so it reads against a black sky; at its highest a bolt far behind shows the whole of it
         if (b.getY() > Waters.SEA - high) { double wide = 2 + Encounter.wide(b); Vec3 m = b.position().add(0, high * .4, 0); Encounter.spray(l, ParticleTypes.FALLING_WATER, m, 40, wide, high * .4, wide, 0); Encounter.spray(l, ParticleTypes.CLOUD, m, 5, wide, high * .3, wide, .03); Encounter.spray(l, ParticleTypes.GLOW, m, 7, wide, high * .4, wide, .02); if (t % 2 == 0) Encounter.spray(l, ParticleTypes.END_ROD, m, 3, wide, high * .4, wide, .02); }
-        if (t < 26 && t % 3 == 0) jets(l, new Vec3(way.a.x + drift.x, Waters.SEA, way.a.z + drift.z), 10, 4, .8);
+        if (t < 26 && t % 3 == 0) jets(l, new Vec3(way.a.x + drift.x, Waters.SEA, way.a.z + drift.z), 16, 4, .8);
         if (t == FLIGHT * 2 / 5) { Vec3 u = q.subtract(c).multiply(1, 0, 1).normalize(), at = q.add(u.scale(70)); LightningBolt e = EntityType.LIGHTNING_BOLT.create(l); if (e != null) { e.moveTo(at.x, Waters.SEA, at.z); e.setVisualOnly(true); l.addFreshEntity(e); } }
         if (t < FLIGHT) return false;
         land(l, d, b, q); return true;
     }
     /** Water thrown up in a crown around a point, as high as a mast for a strength of 1. */
-    private static void jets(ServerLevel l, Vec3 p, int n, double r, double up) { for (int i = 0; i < n; i++) { double a = l.random.nextDouble() * Math.PI * 2, x = Math.cos(a), z = Math.sin(a), q = r * (.4 + .6 * l.random.nextDouble()), v = up * (.4 + .7 * l.random.nextDouble()); Encounter.spray(l, i % 3 == 0 ? ParticleTypes.POOF : ParticleTypes.CLOUD, new Vec3(p.x + x * q, p.y + .5, p.z + z * q), 0, x * .28 * up, v, z * .28 * up, 1); } Encounter.spray(l, ParticleTypes.EXPLOSION, p.add(0, 1.5, 0), n / 8, r * .7, 1.2, r * .7, 0); }
+    private static void jets(ServerLevel l, Vec3 p, int n, double r, double up) { for (int i = 0; i < n; i++) { double a = l.random.nextDouble() * Math.PI * 2, x = Math.cos(a), z = Math.sin(a), q = r * (.4 + .6 * l.random.nextDouble()), v = up * (.4 + .7 * l.random.nextDouble()); Encounter.spray(l, i % 3 == 0 ? ParticleTypes.POOF : ParticleTypes.CLOUD, new Vec3(p.x + x * q, p.y + .5, p.z + z * q), 0, x * .28 * up, v, z * .28 * up, 1); } }
     private static double ease(double x) { x = Mth.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 
     private static void land(ServerLevel l, SeaData d, Mob b, Vec3 at) {
-        wave = new Vec3(at.x, Waters.SEA, at.z); d.exitPos = new Vec3(at.x, Waters.SEA - 1, at.z); Encounter.splash(l, wave, 18); Encounter.splash(l, wave, 8); jets(l, wave, 90, 7, 1.5); ripple = 1; way = null;
+        wave = new Vec3(at.x, Waters.SEA, at.z); d.exitPos = new Vec3(at.x, Waters.SEA - 1, at.z); Encounter.splash(l, wave, 18); Encounter.splash(l, wave, 8); jets(l, wave, 170, 8, 1.5); ripple = 1; way = null;
         for (Vessel v : Fleet.of(l).loaded(l)) { Vec3 u = v.at.subtract(wave).multiply(1, 0, 1); double m = u.length(), k = 1 - m / 90; if (k <= 0 || m < 1) continue; u = u.scale(1 / m); k = .35 + .65 * k; ShipPhysics.push(v, u.x * 2 * k, 1.1 * k, u.z * 2 * k, u.z * .55 * k, 0, -u.x * .55 * k); }
         for (ServerPlayer p : l.players()) { Vec3 u = p.position().subtract(wave).multiply(1, 0, 1); double m = u.length(); if (m > 45 || m < .1 || !p.isInWater() || Ships.under(p) != null) continue; u = u.scale(1 / m); p.push(u.x * .7, .3, u.z * .7); p.hurtMarked = true; }
     }
