@@ -66,10 +66,24 @@ def band(i,r): metal(i,r); i[6:10,:,:3]=(170,34,28)
 def plate(i,r):
     metal(i,r); grain(i,r,3); i[...,:3]+=r.normal(0,4,(4,4,1)).repeat(4,0).repeat(4,1); i[1:15,8,:3]-=16; i[8,1:15,:3]-=16
     for (x,y) in ((2,2),(13,2),(2,13),(13,13),(6,6),(10,10)): i[y,x,:3]=(122,112,112); i[y+1,x,:3]-=18
+def parchment(i,r): grain(i,r,4); i[...,:3]+=r.normal(0,5,(4,4,1)).repeat(4,0).repeat(4,1)
+def chart(i,r):
+    n=i.shape[0]; grain(i,r,3); i[...,:3]+=r.normal(0,4,(8,8,1)).repeat(n//8,0).repeat(n//8,1); ink=(96,66,40); yy,xx=np.mgrid[0:n,0:n]
+    i[0,:,:3]=i[-1,:,:3]=i[:,0,:3]=i[:,-1,:3]=(176,142,92); i[2,2:n-2,:3]=i[n-3,2:n-2,:3]=(150,112,70); i[2:n-2,2,:3]=i[2:n-2,n-3,:3]=(150,112,70)
+    def isle(cx,cy,a,b_,k):
+        d=((xx-cx)/a)**2+((yy-cy)/b_)**2+.22*np.sin(np.arctan2(yy-cy,xx-cx)*k+cx); i[d<1,:3]=(150,160,96); i[(d>=1)&(d<1.55),:3]=ink; i[(d>=2)&(d<2.6)&((xx+yy)%2==0),:3]=(120,156,164)
+    isle(8,9,3.6,2.8,3); isle(23,21,4,3.2,4); isle(24,7,1.8,1.5,3)
+    for q in range(26):                                                              # the course, dashed, and a cross at its end
+        t=q/25; x=int(9+13*t); y=int(13+13*t**2*.6+4*math.sin(t*3)); 
+        if q%3: i[min(n-4,y),x,:3]=(170,50,36)
+    for q in range(-1,2): i[25+q,10+q,:3]=i[25+q,10-q,:3]=(170,50,36)
+    for q in range(-3,4): i[17,16+q-9,:3]=ink; i[17+q,7,:3]=ink                      # a compass rose
+    i[14,7,:3]=(170,50,36)
 T={}
 T['wood']=tex('wood',(150,108,64),planks(4)); T['wood_dark']=tex('wood_dark',(92,62,38),planks(4)); T['wood_light']=tex('wood_light',(190,152,98),planks(8,24))
 T['iron']=tex('iron',(120,124,132),metal); T['iron_dark']=tex('iron_dark',(58,60,68),metal); T['brass']=tex('brass',(198,154,66),metal); T['rope']=tex('rope',(194,162,108),rope)
 T['cloth']=tex('cloth',(226,214,186),cloth); T['net']=tex('net',(0,0,0),net); T['hole']=tex('hole',(0,0,0),hole); T['diamond']=tex('diamond',(92,214,208),metal); T['fire']=tex('fire',(66,48,44),fire); T['band']=tex('band',(58,60,68),band)
+T['parchment']=tex('parchment',(214,190,142),parchment); T['chart']=tex('chart',(222,200,152),chart,32); T['ink']=tex('ink',(24,24,34),hole)
 T['netherite']=tex('netherite',(66,60,64),plate)
 T['foundation']=tex('foundation',(156,112,66),lash); T['reinforced_foundation']=tex('reinforced_foundation',(128,92,56),reinf); T['core_side']=tex('core_side',(118,78,44),core); T['core_top']=tex('core_top',(134,90,50),core_top)
 def sail(i,r):
@@ -113,6 +127,14 @@ M['block/anchor']=[b(1,0,2,15,2,13,'wood_dark'),b(2,2,5,4,12,11.5,'wood'),b(12,2
 M['part/anchor_drum']=[b(4,5.5,5,12,10.5,10,'rope'),b(4,6,4.5,12,10,10.5,'rope'),b(3.8,7.2,6.5,12.2,8.8,8.1,'iron')]
 M['part/anchor_iron']=[b(7,2,7,9,15,9,'iron_dark'),b(4.5,12,7.2,11.5,13.4,8.8,'iron_dark'),b(6.4,15,7.4,9.6,16.4,8.6,'iron'),b(2.5,1,7,13.5,3,9,'iron_dark'),b(1.5,2,7,3.5,6,9,'iron_dark',R_('z',22.5,(2.5,2,8))),b(12.5,2,7,14.5,6,9,'iron_dark',R_('z',-22.5,(13.5,2,8)))]
 M['block/collection_net']=[b(0,0,7.9,16,16,8.1,'net'),b(0,0,7.2,1.4,16,8.8,'wood_dark'),b(14.6,0,7.2,16,16,8.8,'wood_dark'),b(0,14.6,7.2,16,16,8.8,'rope'),b(0,0,7.2,16,1.2,8.8,'rope')]
+_s=R_('x',22.5,(8,10,15))                                                            # everything on the board leans with it
+M['block/port_bench']=[b(1,0,1,3,14.3,3,'wood_dark'),b(13,0,1,15,14.3,3,'wood_dark'),b(1,0,12,3,9,14,'wood_dark'),b(13,0,12,15,9,14,'wood_dark'),b(1.6,3,1.6,14.4,4.4,13.6,'wood'),b(2.6,4.4,1.4,13.4,14,2.4,'wood'),
+    b(2.8,6.4,11.8,13.2,9.2,13.4,'wood'),b(7.2,7.3,13.2,8.8,8.5,14,'brass'),b(1.4,6.6,2.8,2.6,9.6,12.2,'wood'),b(13.4,6.6,2.8,14.6,9.6,12.2,'wood'),b(1.5,9.4,2.7,2.5,11.2,8.6,'wood'),b(13.5,9.4,2.7,14.5,11.2,8.6,'wood'),b(1.6,11,2.6,2.4,12.8,5,'wood'),b(13.6,11,2.6,14.4,12.8,5,'wood'),
+    b(0,9.2,.6,16,10.6,15.2,'wood_dark',_s),b(.6,10.5,1.4,15.4,10.9,14.2,'wood_light',_s),b(.4,10.6,14.3,15.6,11.7,15.1,'wood_dark',_s),
+    b(1.4,10.9,2.6,11.8,11.2,12.4,'chart',_s),b(1.1,10.9,1.7,12.1,12.3,3,'parchment',_s),b(1.1,10.9,12.2,12.1,12.2,13.5,'parchment',_s),b(.6,11.3,2,12.6,11.9,2.6,'wood_dark',_s),b(.6,11.2,12.6,12.6,11.8,13.1,'wood_dark',_s),
+    b(12.9,10.9,3.4,15.1,12.7,5.6,'iron_dark',_s),b(13.4,12.7,3.9,14.6,13.2,5.1,'ink',_s),b(13.8,12.6,4.3,14.2,15,4.7,'cloth',_s),b(13.4,14.6,4.2,14.6,19.2,4.8,'cloth',_s),b(13.7,19,4.3,14.3,20.4,4.7,'cloth',_s),
+    b(12.8,10.9,9,14.8,11.5,11,'brass',_s),b(13.2,11.5,9.4,14.4,11.7,10.6,'parchment',_s),
+    b(3.4,4.4,3.4,4.9,5.9,12.6,'parchment'),b(5.2,4.4,4.2,6.7,5.9,12.9,'parchment'),b(4.3,5.8,3.8,5.8,7.2,12.2,'parchment'),b(9.4,4.4,5,12.6,5.8,10,'band')]
 M['block/rope_coil']=[b(2,0,2,14,2,5,'rope'),b(2,0,11,14,2,14,'rope'),b(2,0,5,5,2,11,'rope'),b(11,0,5,14,2,11,'rope'),b(3,2,3,13,4,5.5,'rope'),b(3,2,10.5,13,4,13,'rope'),b(3,2,5.5,5.5,4,10.5,'rope'),b(10.5,2,5.5,13,4,10.5,'rope'),b(4,4,4,12,5.6,6,'rope'),b(4,4,10,12,5.6,12,'rope'),b(4,4,6,6,5.6,10,'rope'),b(10,4,6,12,5.6,10,'rope')]
 M['block/cannon']=[b(2,2,1,4,9,14,'wood_dark'),b(12,2,1,14,9,14,'wood_dark'),b(3,3,2,13,5,13,'wood'),b(0.5,0,2,2.5,4,6,'iron_dark'),b(13.5,0,2,15.5,4,6,'iron_dark'),b(0.5,0,9,2.5,4,13,'iron_dark'),b(13.5,0,9,15.5,4,13,'iron_dark')]
 M['part/cannon_barrel']=[b(4.5,4.5,-3,11.5,11.5,8,'iron_dark'),b(5,5,8,11,11,20,'iron_dark'),b(4.6,4.6,19,11.4,11.4,22,'iron'),b(6.3,6.3,21.9,9.7,9.7,22.2,'hole'),b(4,4,-4,12,12,-2,'iron'),b(7,7,-7,9,9,-4,'brass'),b(4.2,4.2,7,11.8,11.8,8.6,'brass'),b(2.5,7,5,13.5,9,7,'iron')]
@@ -167,7 +189,8 @@ DISP_PADDLE=mirror({'thirdperson_righthand':{'rotation':[50,0,0],'translation':[
 DISP_PADDLING=mirror({'thirdperson_righthand':{'rotation':[-131,0,0],'translation':[0,2,-1],'scale':[.85]*3},'firstperson_righthand':{'rotation':[180,0,0],'translation':[0,0,0],'scale':[.5]*3},**FLAT})
 DISP_BLOCK=None
 FACES=('north','east','south','west','up','down')
-def uvs(f,t,face):
+def uvs(f,t,face,x=''):
+    if x=='chart': return [0,0,16,16]
     x0,y0,z0=f; x1,y1,z1=t; s={'north':(x1-x0,y1-y0),'south':(x1-x0,y1-y0),'east':(z1-z0,y1-y0),'west':(z1-z0,y1-y0),'up':(x1-x0,z1-z0),'down':(x1-x0,z1-z0)}[face]
     o=(int(abs(x0*3+z0*5))%8,int(abs(y0*3))%8); u=min(16,s[0]); v=min(16,s[1]); a=min(o[0],16-u); c=min(o[1],16-v); return [round(a,2),round(c,2),round(a+u,2),round(c+v,2)]
 # ---- no two visible faces may share a plane: the card cannot tell which is in front and they flicker
@@ -218,7 +241,7 @@ def model(name,boxes,display=None,particle=None):
     FIXED[0]+=clashes(boxes); boxes=separate(boxes); FIXED[1]+=clashes(boxes)
     used=sorted({q[2] for q in boxes}); els=[]; bb=[]
     for n,(f,t,x,r) in enumerate(boxes):
-        fc={k:{'uv':uvs(f,t,k),'texture':'#'+x} for k in FACES}
+        fc={k:{'uv':uvs(f,t,k,x if k=='up' else ''),'texture':'#'+x} for k in FACES}
         if x=='net': fc={k:{'uv':[0,0,16,16],'texture':'#net'} for k in('north','south')}
         e={'from':[round(q,3) for q in f],'to':[round(q,3) for q in t],'faces':fc}
         if r: e['rotation']=r
@@ -249,7 +272,7 @@ for n in ('foundation','reinforced_foundation'): w(f'art/blockbench/block_{n}.bb
 # ---------------------------------------------------------------- block states (models face south, +z)
 Y={'south':0,'west':90,'north':180,'east':270}
 def facing(m,off=0): return {'variants':{f'facing={k}':{'model':'endlessocean:block/'+m,'y':(v+off)%360} for k,v in Y.items()}}
-for n in ('ship_wheel','rudder','anchor','cannon','harpoon_launcher','ballista','collection_net'): w(f'{A}blockstates/{n}.json',facing(n))
+for n in ('port_bench','ship_wheel','rudder','anchor','cannon','harpoon_launcher','ballista','collection_net'): w(f'{A}blockstates/{n}.json',facing(n))
 w(A+'blockstates/raft_core.json',facing('raft_core',180))   # the arrow is drawn pointing north
 for n in ('foundation','reinforced_foundation','rope_coil'): w(f'{A}blockstates/{n}.json',{'variants':{'':{'model':'endlessocean:block/'+n}}})
 for _n,_h,_yards in (('sail',5,()),('medium_sail',9,(5,)),('large_sail',14,(6,10)),('grand_sail',20,(7,12,16))):
@@ -262,7 +285,7 @@ def merge(n,parts,scale,shift=(0,0,0)):
     c=[(q0,q1,x,r) for q0,q1,x,r in el if all(-16<=v<=32 for v in q0+q1)]
     d={'gui':{'rotation':[28,215,0],'translation':list(shift),'scale':[scale]*3},'ground':{'translation':[0,3,0],'scale':[.3]*3},'fixed':{'scale':[.5]*3},'thirdperson_righthand':{'rotation':[75,45,0],'translation':[0,2.5,0],'scale':[.35]*3},'firstperson_righthand':{'rotation':[0,45,0],'scale':[.35]*3},'firstperson_lefthand':{'rotation':[0,225,0],'scale':[.35]*3}}
     model('item/'+n,c,d)
-merge('ship_wheel',[('block/ship_wheel',(0,-3,0)),('part/wheel_rim',(0,5.5,-4.5))],.52,(0,-1,0)); merge('rudder',[('block/rudder',(0,4,0)),('part/rudder_blade',(0,4,0))],.44,(0,1.7,0))
+merge('port_bench',[('block/port_bench',(0,-1,0))],.56,(0,-.4,0)); merge('ship_wheel',[('block/ship_wheel',(0,-3,0)),('part/wheel_rim',(0,5.5,-4.5))],.52,(0,-1,0)); merge('rudder',[('block/rudder',(0,4,0)),('part/rudder_blade',(0,4,0))],.44,(0,1.7,0))
 merge('anchor',[('part/anchor_iron',(0,0,0))],.8); merge('cannon',[('block/cannon',(0,0,-4)),('part/cannon_barrel',(0,2,-4))],.5); merge('harpoon_launcher',[('block/harpoon_launcher',(0,0,0)),('part/harpoon_arm',(0,2,-2))],.55); merge('ballista',[('block/ballista',(0,0,0)),('part/ballista_bow',(0,2,-2))],.5)
 M['sailcloth']=[b(-4,2,8,20,18,8.6,'cloth'),b(-6,18,7,22,20.5,9.6,'wood'),b(6.6,-10,7,9.4,24,9.6,'wood_dark')]; merge('sail',[('sailcloth',(0,0,0))],.48,(0,.3,0))
 M['sailcloth2']=[b(-4,-6,8,20,6,8.6,'cloth'),b(-6,6,7,22,8,9.6,'wood'),b(-1,9.5,8,17,19,8.6,'cloth'),b(-2.5,19,7,18.5,21,9.6,'wood'),b(6.4,-14,7,9.6,25,9.8,'wood_dark')]; merge('medium_sail',[('sailcloth2',(0,0,0))],.44,(0,.3,0))
@@ -394,10 +417,38 @@ def pic(name,rows):
                 elif any(on(x+a,y+c) for a,c in ((1,0),(-1,0),(0,1),(0,-1))): i[y,x]=(12,18,22,200)
     tex(name,(0,0,0),f,folder='gui/orders')
 for k,v in PIC.items(): pic(k,v)
+# ---------------------------------------------------------------- the ledger of the Port Bench: a sheet of paper on the desk
+def ledger():
+    r=np.random.default_rng(77); W,H=316,206; g=np.zeros((256,512,4),float)
+    def wood(x,y,w_,h_,c,line=5):
+        p=np.zeros((h_,w_,3))+c; p+=r.normal(0,3,(h_,w_,1))+r.normal(0,5,(h_,1,1)); p[::line]-=22; g[y:y+h_,x:x+w_,:3]=p; g[y:y+h_,x:x+w_,3]=255
+    wood(0,0,W,H,(96,64,38),17); g[:2,:W,:3]=g[H-2:H,:W,:3]=(52,33,19); g[:H,:2,:3]=g[:H,W-2:W,:3]=(52,33,19); g[2,2:W-2,:3]+=26; g[2:H-2,2,:3]+=20
+    for x,y in ((5,5),(W-9,5),(5,H-9),(W-9,H-9)): g[y:y+4,x:x+4,:3]=(198,154,66); g[y+3,x:x+4,:3]=(130,96,40); g[y,x,:3]=(240,208,130)
+    def sheet(x,y,w_,h_):
+        g[y+2:y+h_+2,x+2:x+w_+2,:3]*=.62; k=8; p=np.zeros((h_,w_,3))+(222,200,154); c=r.normal(0,1,(h_//k+2,w_//k+2)); yy,xx=np.mgrid[0:h_,0:w_]; fy,fx=yy/k,xx/k; a,b_=fy.astype(int),fx.astype(int); u,v=(fy-a),(fx-b_)
+        s=(c[a,b_]*(1-u)*(1-v)+c[a+1,b_]*u*(1-v)+c[a,b_+1]*(1-u)*v+c[a+1,b_+1]*u*v)[...,None]; p+=s*5+r.normal(0,1.6,(h_,w_,1)); e=np.minimum(np.minimum(xx,w_-1-xx),np.minimum(yy,h_-1-yy))[...,None]; p-=np.clip(7-e,0,7)*(5,6,7)
+        on=(e[...,0]>0)|(r.random((h_,w_))<.72); g[y:y+h_,x:x+w_,:3][on]=p[on]
+    sheet(9,8,126,190); sheet(138,8,169,190)
+    for y in range(29,190,26): g[y,16:128,:3]=g[y,16:128,:3]*.8+np.array((120,84,50))*.2
+    g[24,144:301,:3]=(150,112,70); g[96,144:301,:3]=(150,112,70); g[143,144:301,:3]=g[143,144:301,:3]*.8+np.array((120,84,50))*.2
+    for x in range(150,298,12): g[27:94,x,:3]=g[27:94,x,:3]*.93+np.array((120,150,160))*.07
+    for y in range(33,94,12): g[y,144:301,:3]=g[y,144:301,:3]*.93+np.array((120,150,160))*.07
+    # chosen row, the mark of a ship of the team, buttons in three states
+    g[40:65,316:432]=(150,104,52,70); g[40:65,316:318]=(156,47,34,255); g[40,316:432]=g[64,316:432]=(110,72,36,110)
+    for (cx,cy) in ((319,70),(324,70)): 
+        for yy in range(9):
+            for xx in range(11):
+                X,Y=316+xx-cx,68+yy-cy
+                if X*X+Y*Y<=3.2 or (Y>=3 and abs(X)<=2.4-(Y==3)*.8 and Y<=6): g[68+yy,316+xx]=(110,72,36,255)
+    for k,c in enumerate(((118,78,44),(146,98,54),(120,102,80))):
+        y=80+19*k; wood(316,y,116,18,c,6); g[y,316:432,:3]=g[y+17,316:432,:3]=(52,33,19); g[y:y+18,316,:3]=g[y:y+18,431,:3]=(52,33,19); g[y+1,317:431,:3]+=24
+        for x in (319,428): g[y+8:y+10,x-1:x+1,:3]=(198,154,66) if k<2 else (130,116,92)
+    p=f'{A}textures/gui/port_bench.png'; os.makedirs(os.path.dirname(p),exist_ok=True); Image.fromarray(np.clip(g,0,255).astype('uint8'),'RGBA').save(p)
+ledger()
 
 # ---------------------------------------------------------------- language
 L={'itemGroup.endlessocean':'Endless Ocean','key.categories.endlessocean':'Endless Ocean','key.endlessocean.return':'Return to Ship',
-'block.endlessocean.raft_core':'Raft Core','block.endlessocean.foundation':'Foundation','block.endlessocean.reinforced_foundation':'Reinforced Foundation','block.endlessocean.sail':'Small Sail','block.endlessocean.medium_sail':'Medium Sail','block.endlessocean.large_sail':'Large Sail','block.endlessocean.grand_sail':'Grand Sail','block.endlessocean.ship_wheel':'Ship Wheel','block.endlessocean.rudder':'Rudder','block.endlessocean.anchor':'Anchor','block.endlessocean.collection_net':'Collection Net','block.endlessocean.rope_coil':'Coil of Rope','block.endlessocean.cannon':'Cannon','block.endlessocean.harpoon_launcher':'Harpoon Launcher','block.endlessocean.ballista':'Ballista',
+'block.endlessocean.raft_core':'Raft Core','block.endlessocean.foundation':'Foundation','block.endlessocean.reinforced_foundation':'Reinforced Foundation','block.endlessocean.sail':'Small Sail','block.endlessocean.medium_sail':'Medium Sail','block.endlessocean.large_sail':'Large Sail','block.endlessocean.grand_sail':'Grand Sail','block.endlessocean.ship_wheel':'Ship Wheel','block.endlessocean.rudder':'Rudder','block.endlessocean.anchor':'Anchor','block.endlessocean.collection_net':'Collection Net','block.endlessocean.rope_coil':'Coil of Rope','block.endlessocean.port_bench':'Port Bench','block.endlessocean.cannon':'Cannon','block.endlessocean.harpoon_launcher':'Harpoon Launcher','block.endlessocean.ballista':'Ballista',
 'item.endlessocean.wooden_hook':'Wooden Hook','item.endlessocean.iron_hook':'Iron Hook','item.endlessocean.diamond_hook':'Diamond Hook','item.endlessocean.paddle':'Paddle','item.endlessocean.repair_hammer':'Repair Hammer','item.endlessocean.rope':'Rope','item.endlessocean.netherite_hull':'Netherite Reinforced Hull','item.endlessocean.netherite_hull.desc':'Fits a whole ship. Running aground, ramming, waves and storms no longer damage her','item.endlessocean.tidal_heart':'Tidal Heart','item.endlessocean.tidal_heart.desc':'+%s hearts, forever','endlessocean.storm.coming':'A storm is coming: furl the sails and turn into the waves','endlessocean.storm.passed':'The storm has passed','endlessocean.place.no_edge':'This has to go at the edge of the ship','endlessocean.heart.gained':'The sea has made you stronger: +%s hearts','endlessocean.heart.full':'Your heart can hold no more of the sea','item.endlessocean.cannonball':'Cannonball','item.endlessocean.explosive_round':'Explosive Round','item.endlessocean.incendiary_round':'Incendiary Round','item.endlessocean.scatter_round':'Scatter Round','item.endlessocean.harpoon':'Harpoon','item.endlessocean.reinforced_harpoon':'Reinforced Harpoon','item.endlessocean.bolt':'Ballista Bolt','item.endlessocean.piercing_bolt':'Piercing Bolt','item.endlessocean.explosive_bolt':'Explosive Bolt',
 'entity.endlessocean.floating_container':'Floating Cargo','entity.endlessocean.barrel':'Floating Barrel','entity.endlessocean.chest':'Floating Chest','entity.endlessocean.crate':'Supply Crate','entity.endlessocean.debris':'Debris','entity.endlessocean.hook':'Hook','entity.endlessocean.ship_projectile':'Shot','entity.endlessocean.rift':'Rift',
 'death.attack.endlessocean.ship_weapon':'%1$s was blown out of the water by %2$s','death.attack.endlessocean.ship_weapon.item':'%1$s was blown out of the water by %2$s using %3$s','death.attack.endlessocean.ship_weapon.player':'%1$s was blown out of the water while fighting %2$s',
@@ -412,7 +463,7 @@ for g,names in {'volume':{'oceanAmbience':'Ocean ambience','waves':'Waves','stor
     for k,v in names.items(): L['endlessocean.configuration.'+k]=v
 for k in __import__('re').findall(r'(?:defineInRange|push|curve|define)\((?:b, )?"(\w+)"',open('src/main/java/com/raftime/endlessocean/EOConfig.java').read()):
     L.setdefault('endlessocean.configuration.'+k,__import__('re').sub('([A-Z])',lambda m:' '+m[1].lower(),k).capitalize())
-CONF=dict(navigation='Sailing',windShift='Effect of the wind on sails',anchorHold='Anchor strength',ramDamage='Ramming damage',recoil='Weapon recoil',flooding='Flooding',floodRate='Water through one hole (blocks per second)',drainRate='Pumping speed (blocks per second)',hearts='Tidal Hearts',rudderDegrees='Largest rudder angle',turnRate='Turning speed',paddlePower='Paddle strength',paddleMaxSpeed='Top speed with paddles',anchorDropTicks='Anchor drop time (ticks)',anchorRaiseTicks='Anchor raise time (ticks)',impactDamageSpeed='Safe collision speed',
+CONF=dict(port='Port Bench',berthReach='Search for a berth (blocks)',calmSeconds='Wait after a fight (seconds)',navigation='Sailing',windShift='Effect of the wind on sails',anchorHold='Anchor strength',ramDamage='Ramming damage',recoil='Weapon recoil',flooding='Flooding',floodRate='Water through one hole (blocks per second)',drainRate='Pumping speed (blocks per second)',hearts='Tidal Hearts',rudderDegrees='Largest rudder angle',turnRate='Turning speed',paddlePower='Paddle strength',paddleMaxSpeed='Top speed with paddles',anchorDropTicks='Anchor drop time (ticks)',anchorRaiseTicks='Anchor raise time (ticks)',impactDamageSpeed='Safe collision speed',
  stormMinMinutes='Shortest time between storms (minutes)',stormMaxMinutes='Longest time between storms (minutes)',peakMinSeconds='Shortest storm peak (seconds)',peakMaxSeconds='Longest storm peak (seconds)',rampSeconds='Storm build-up time (seconds)',calmWaveMin='Smallest calm waves',calmWaveMax='Largest calm waves',stormSeaMin='Smallest storm waves',stormSeaMax='Largest storm waves',bossSea='Waves during the Leviathan fight',rogueChance='Rogue wave chance',rogueSeaMin='Smallest rogue wave',rogueSeaMax='Largest rogue wave',
  stormDanger='Storm danger',stormDamage='Storm damage (0 = off)',waveSlamDamage='Wave slam damage',waveSlamMinSeconds='Shortest time between wave slams (seconds)',waveSlamMaxSeconds='Longest time between wave slams (seconds)',gustMinSeconds='Shortest time between gusts (seconds)',gustMaxSeconds='Longest time between gusts (seconds)',sailTearChance='Chance a gust tears an open sail',lightningMinSeconds='Shortest time between strikes on the ship (seconds)',lightningMaxSeconds='Longest time between strikes on the ship (seconds)',lightningHearts='Hearts lost to a direct strike',lightningHullDamage='Lightning damage to the ship',lightningRodRadius='Lightning rod reach (blocks)',
  strandedSeconds='Time before rescue (seconds)',strandedDistance='Distance before rescue (blocks)',gathering='Finds and world',floatingItemsMin='Fewest drifting items',floatingItemsMax='Most drifting items',
@@ -424,6 +475,13 @@ TIPS=dict(rudderDegrees='How far the rudder swings to either side, in degrees',a
 for k,v in CONF.items(): assert 'endlessocean.configuration.'+k in L,k; L['endlessocean.configuration.'+k]=v
 for k,v in TIPS.items(): assert 'endlessocean.configuration.'+k in L,k; L['endlessocean.configuration.'+k+'.tooltip']=v
 L['endlessocean.configuration.title']='Endless Ocean'
+# the Port Bench
+L.update({'endlessocean.port.'+k:v for k,v in {'title':'Port Ledger','store':'Store','summon':'Summon','store.hint':'Take her out of the water with all her cargo. Animals and Echoes are set down here','summon.hint':'She will lie at anchor in open water close by, her bow to the sea','none':'No ships yet','none.hint':'Launch a raft with a Raft Core. Every ship you or your team own is entered here',
+ 'is.stored':'Stored','is.near':'At sea, %s blocks away','is.far':'At sea, %s','size':'%s blocks','size.of':'%s blocks, owned by %s','crew':'Crew of %s','crew.none':'No crew','condition':'Hull %s%%','water':'%s blocks of water','plated':'Netherite hull','no_picture':'Not seen lately',
+ 'fetching':'Sending word to the ship...','searching':'Looking for a berth... %s blocks out','stored':'%s is stored','arrived':'%s lies at anchor %s blocks to the %s','ashore':'%s has been stored. You were set down at the Port Bench',
+ 'unknown':'This ship is not yours any more','busy':'There is an order for her already','one_at_a_time':'One order at a time','wait':'The harbour master is still writing','sinking':'She is going down','is_stored':'She is stored already','bench_afloat':'Ships can only be called from a bench on land','no_sea':'There is no sea here','burns':'She would not survive on the lava','too_heavy':'She is too heavy to float here',
+ 'fighting':'She was in a fight. Wait %s seconds','bench_aboard':'This bench stands on her deck','you_aboard':'Step ashore first','people_aboard':'Still aboard: %s','tied':'A machine joins her to something else. Take it off first','too_far':'Step up to the bench','gone':'','failed':'Something went wrong. She is where she was','unreachable':'No answer from the ship. Go closer to her and try again','no_berth':'There is no open water near here with enough room for her','not_saved':'She could not be written down, so she stays where she is','not_launched':'She could not be launched and stays stored',
+ 'way.north':'north','way.northeast':'northeast','way.east':'east','way.southeast':'southeast','way.south':'south','way.southwest':'southwest','way.west':'west','way.northwest':'northwest'}.items()})
 # crews and ghost ships
 L.update({'endlessocean.crew.hint':'Right-click %s with an empty hand to sign it on (%s of %s berths taken)','endlessocean.crew.on':'%s joins the crew (%s of %s)','endlessocean.crew.off':'%s leaves the crew (%s of %s)','endlessocean.crew.full':'All %s berths are taken. A larger ship has room for more',
  'endlessocean.crew.marked':'Marked: %s. The crew will jump across when she is close','endlessocean.crew.marked_only':'Marked: %s','endlessocean.crew.recalled':'The crew is called back','endlessocean.crew.no_ship':'None of your ships is close enough','endlessocean.crew.not_that':'That ship cannot be marked','endlessocean.crew.no_pvp':'This server does not allow fights between players',
@@ -474,6 +532,7 @@ shaped('anchor',['PCP','ICI','III'],{'P':P,'C':'chain','I':IR}); shaped('rope_co
 shaped('cannon',['III','IGI','PIP'],{'I':IR,'G':'gunpowder','P':P}); shaped('harpoon_launcher',['IBI','RIR','PIP'],{'I':IR,'B':'crossbow','R':RP,'P':P}); shaped('ballista',['BIB','SPS','PPP'],{'B':'crossbow','I':IR,'S':ST,'P':P})
 shapeless('cannonball',[(IR,3)],4); shapeless('explosive_round',[(E+'cannonball',4),('tnt',1)],4); shapeless('incendiary_round',[(E+'cannonball',4),('coal',2),('gunpowder',1)],4); shapeless('scatter_round',[('iron_nugget',6),('gunpowder',1),('paper',1)],4)
 shapeless('bolt',[(K,3),(IR,1),('feather',1)],6); shapeless('piercing_bolt',[(E+'bolt',6),('diamond',1)],6); shapeless('explosive_bolt',[(E+'bolt',4),('gunpowder',2)],4)
+shaped('port_bench',['AIF','PCP','P P'],{'A':'paper','I':'ink_sac','F':'feather','P':P,'C':'compass'},1,'building')
 shaped('netherite_hull',['LDL','DND','LDL'],{'L':'#minecraft:logs','D':'diamond_block','N':'netherite_block'})
 shapeless('harpoon',[(IR,2),(K,3),(RP,1)],3); shapeless('reinforced_harpoon',[(E+'harpoon',3),(IR,1),('chain',1)],3)
 
@@ -482,7 +541,7 @@ def selfdrop(n,cond=None):
     e={'type':'minecraft:item','name':E+n}; p={'rolls':1,'entries':[e],'conditions':[{'condition':'minecraft:survives_explosion'}]}
     if cond: p['conditions'].append(cond)
     w(f'{D}loot_table/blocks/{n}.json',{'type':'minecraft:block','pools':[p]})
-for n in ('foundation','reinforced_foundation','ship_wheel','rudder','anchor','collection_net','rope_coil','cannon','harpoon_launcher','ballista'): selfdrop(n)
+for n in ('port_bench','foundation','reinforced_foundation','ship_wheel','rudder','anchor','collection_net','rope_coil','cannon','harpoon_launcher','ballista'): selfdrop(n)
 for _n in ('sail','medium_sail','large_sail','grand_sail'): w(f'{D}loot_table/blocks/{_n}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':E+_n}]}]})
 def it(n,wt,a=1,c=None,ench=False):
     f=[]; 
@@ -552,13 +611,13 @@ table('chests/ghost',[(3,5,basic+food,None),(2,3,mid,None),(1,1,eye(6,9,7,40),No
 table('chests/ghost_captain',[(2,4,rich,None),(2,3,mid,None),(1,2,war,None),(1,1,[it('soul_lantern',8,1,3),it('echo_shard',4,1,2),it('name_tag',4),it('experience_bottle',8,4,10),it('emerald',8,2,7),it('totem_of_undying',1)],None),(1,1,eye(12,10,8,12),None)])
 
 # ---------------------------------------------------------------- tags, damage, world
-w(R+'data/minecraft/tags/block/mineable/axe.json',{'values':[E+x for x in('foundation','reinforced_foundation','sail','medium_sail','large_sail','grand_sail','ship_wheel','rudder','ballista')]}); w(R+'data/minecraft/tags/block/mineable/pickaxe.json',{'values':[E+x for x in('anchor','cannon','harpoon_launcher')]})
+w(R+'data/minecraft/tags/block/mineable/axe.json',{'values':[E+x for x in('port_bench','foundation','reinforced_foundation','sail','medium_sail','large_sail','grand_sail','ship_wheel','rudder','ballista')]}); w(R+'data/minecraft/tags/block/mineable/pickaxe.json',{'values':[E+x for x in('anchor','cannon','harpoon_launcher')]})
 for t in ('wither_immune','dragon_immune','features_cannot_replace'): w(f'{R}data/minecraft/tags/block/{t}.json',{'values':[E+'raft_core']})
 w(R+'data/minecraft/tags/item/durability_enchantable.json' if False else R+'data/minecraft/tags/item/enchantable/durability.json',{'values':[E+x for x in('wooden_hook','iron_hook','diamond_hook','repair_hammer')]})
 w(D+'damage_type/ship_weapon.json',{'message_id':'endlessocean.ship_weapon','exhaustion':0.1,'scaling':'never'})
 w(D+'damage_type/ghost_blade.json',{'message_id':'endlessocean.ghost_blade','exhaustion':0.1,'scaling':'never'})
 # ---- weights for Sable: the speed table counts a plank (0.5) as one ship block
 def weigh(n,ids,mass): w(f'{D}physics_block_properties/{n}.json',{'selector':ids,'priority':1200,'properties':{'sable:mass':mass}})
-for n,m in dict(raft_core=1,foundation=.5,reinforced_foundation=.8,sail=.3,medium_sail=.6,large_sail=1,grand_sail=1.5,ship_wheel=.5,rudder=.5,anchor=2,collection_net=.1,rope_coil=.2,cannon=3,harpoon_launcher=1.5,ballista=1).items(): weigh(n,E+n,float(m))
+for n,m in dict(port_bench=1,raft_core=1,foundation=.5,reinforced_foundation=.8,sail=.3,medium_sail=.6,large_sail=1,grand_sail=1.5,ship_wheel=.5,rudder=.5,anchor=2,collection_net=.1,rope_coil=.2,cannon=3,harpoon_launcher=1.5,ballista=1).items(): weigh(n,E+n,float(m))
 w(R+'pack.mcmeta',{'pack':{'description':'Endless Ocean','pack_format':34}})
 print(len(M),'models;',FIXED[0],'flickering face pairs found,',FIXED[1],'left')

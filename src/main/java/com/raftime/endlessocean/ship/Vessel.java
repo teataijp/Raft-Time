@@ -41,6 +41,11 @@ public final class Vessel {
     /** Ships that have fired on this one, and until when it is held against them. */
     public final Map<UUID, Long> grudges = new HashMap<>();
 
+    /** Size and picture, refreshed now and then while she is loaded. */
+    public Look look = Look.NONE; HullProfile lookOf;
+    /** When she last gave or took a blow in a fight, in game time. Not saved. */
+    long foughtAt = Long.MIN_VALUE / 2;
+
     // ---- only while loaded
     public final Motion motion = new Motion(); Motion.Hull hull; HullProfile hullOf; final org.joml.Vector3d hullAt = new org.joml.Vector3d(); double hullMass;
     /** Share of the top speed the loaded world allows right now, whether the ground under the hull was alive at the last look, and creatures aboard. */
@@ -77,9 +82,17 @@ public final class Vessel {
     /** Ship blocks by weight, as the speed table counts them. */
     public double size() { return hull == null ? 0 : hull.mass / Motion.BLOCK; }
     public double sailPower() { return power; }
+    /** Her size and picture as they are now if she is loaded here, otherwise as last seen. */
+    public Look look(ServerLevel l) { ServerSubLevel s = l == null ? null : sub(l); if (s != null && (look == Look.NONE || lookOf != Ships.profile(s) || (l.getGameTime() + id.hashCode()) % 5 == 0)) { lookOf = Ships.profile(s); look = Look.of(l, this, s); } return look; }
     public float worn(BlockPos p) { return damage.getOrDefault(p.asLong(), 0f); }
 
     void readFacing(BlockState s) { if (s.getBlock() instanceof RaftCoreBlock) facing = s.getValue(RaftCoreBlock.FACING); }
+
+    /** Her blocks lie elsewhere now: everything that names one of them moves along. */
+    void move(int dx, int dz) {
+        if (core != null) core = core.offset(dx, 0, dz); if (winch != null) winch = winch.offset(dx, 0, dz);
+        var old = new Long2FloatOpenHashMap(damage); damage.clear(); old.forEach((k, d) -> damage.put(BlockPos.offset(k, dx, 0, dz), (float) d)); long[] h = holes.toLongArray(); holes.clear(); for (long k : h) holes.add(BlockPos.offset(k, dx, 0, dz)); lastLocal.replaceAll((u, p) -> p.add(dx, 0, dz));
+    }
 
     CompoundTag save(HolderLookup.Provider r) {
         CompoundTag t = new CompoundTag(); t.putUUID("id", id); t.putString("kind", kind.name()); if (core != null) t.putLong("core", core.asLong()); t.putInt("facing", facing.get3DDataValue());
@@ -90,6 +103,7 @@ public final class Vessel {
         long[] k = damage.keySet().toLongArray(); int[] v = new int[k.length]; for (int i = 0; i < k.length; i++) v[i] = Float.floatToIntBits(damage.get(k[i]));
         t.putLongArray("damagePos", k); t.putIntArray("damageVal", v); t.putLongArray("holes", holes.toLongArray()); t.putDouble("water", water); t.putDouble("lost", lost); t.putBoolean("sinking", sinking); t.putInt("sinkTicks", sinkTicks);
         if (!fitting.isEmpty()) t.put("fitting", fitting.save(r));
+        if (look != Look.NONE) t.put("look", look.save());
         ListTag people = new ListTag(); lastLocal.forEach((u, p) -> { CompoundTag c = new CompoundTag(); c.putUUID("id", u); vec(c, "p", p); people.add(c); }); t.put("aboard", people);
         ListTag foes = new ListTag(); grudges.forEach((u, until) -> { CompoundTag c = new CompoundTag(); c.putUUID("id", u); c.putLong("until", until); foes.add(c); }); t.put("grudges", foes);
         return t;
@@ -105,6 +119,7 @@ public final class Vessel {
         long[] p = t.getLongArray("damagePos"); int[] v = t.getIntArray("damageVal"); for (int i = 0; i < Math.min(p.length, v.length); i++) s.damage.put(p[i], Float.intBitsToFloat(v[i]));
         for (long h : t.getLongArray("holes")) s.holes.add(h); s.water = t.getDouble("water"); s.lost = t.getDouble("lost"); s.sinking = t.getBoolean("sinking"); s.sinkTicks = t.getInt("sinkTicks");
         if (t.contains("fitting")) s.fitting = net.minecraft.world.item.ItemStack.parseOptional(r, t.getCompound("fitting"));
+        s.look = Look.load(t.getCompound("look"));
         for (Tag x : t.getList("aboard", Tag.TAG_COMPOUND)) { CompoundTag c = (CompoundTag) x; s.lastLocal.put(c.getUUID("id"), vec(c, "p")); }
         for (Tag x : t.getList("grudges", Tag.TAG_COMPOUND)) { CompoundTag c = (CompoundTag) x; s.grudges.put(c.getUUID("id"), c.getLong("until")); }
         return s;

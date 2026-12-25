@@ -25,7 +25,7 @@ public final class Diplomacy {
     private static boolean bears(ServerLevel l, Vessel a, Vessel b) { Long t = a.grudges.get(b.id); return t != null && t > l.getGameTime(); }
 
     /** Records that by has attacked v. */
-    public static void wrong(ServerLevel l, Vessel v, Vessel by) { if (v != null && by != null && !friendly(v, by)) { v.grudges.put(by.id, l.getGameTime() + GRUDGE); Fleet.of(l).setDirty(); } }
+    public static void wrong(ServerLevel l, Vessel v, Vessel by) { if (v != null && by != null && !friendly(v, by)) { v.foughtAt = by.foughtAt = l.getGameTime(); v.grudges.put(by.id, l.getGameTime() + GRUDGE); Fleet.of(l).setDirty(); } }
 
     /** Ghosts and creatures leave a ship alone while nobody is aboard; other players' ships do not. */
     public static boolean mayAttack(Vessel by, Vessel target) { return ShipDurability.mayHarm(target, by != null && by.kind == Vessel.Kind.GHOST ? ShipDurability.Cause.CREATURE : ShipDurability.Cause.PLAYER); }

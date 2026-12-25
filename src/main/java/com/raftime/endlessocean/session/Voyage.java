@@ -39,14 +39,14 @@ public final class Voyage {
 
     @SubscribeEvent
     public static void started(ServerStartedEvent e) {
-        reset(); ServerLevel l = e.getServer().overworld();
+        reset(); Port.started(e.getServer()); ServerLevel l = e.getServer().overworld();
         if (Isles.of(l) == null) return;
         Ocean o = Ocean.of(l); o.active = true; SeaData d = SeaData.get(e.getServer());
         o.state.storm = Weather.target(d); if (d.stormStart >= 0 || d.bossStorm) o.state.waveHeight = (d.bossStorm ? EOConfig.BOSS_SEA.get() : d.stormHeight) * Weather.target(d);
     }
     private static void reset() { Ocean.clearServer(); Ships.clear(false); Fleet.clear(); ShipControl.clear(); HookEntity.clear(); Encounter.clear(); StormDanger.clear(); BOARDING.clear(); STRANDED.clear(); LAST.clear(); OFFERED.clear(); }
     @SubscribeEvent public static void stopping(ServerStoppingEvent e) { for (ServerLevel l : e.getServer().getAllLevels()) Fleet.of(l).letGo(l); }
-    @SubscribeEvent public static void stopped(ServerStoppedEvent e) { reset(); }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent e) { reset(); Port.clear(); }
 
     // ---------------------------------------------------------------- tick
 
@@ -59,7 +59,7 @@ public final class Voyage {
             if (l.players().isEmpty() || f.all().isEmpty()) continue;
             standing(l, f); if (l.getGameTime() % 20 == 0) remember(l, f);
         }
-        board(server);
+        Port.tick(server); board(server);
         ServerLevel sea = server.overworld(); if (!Ocean.of(sea).active || sea.players().isEmpty()) return;
         SeaData d = SeaData.get(server); d.activeTicks++; d.setDirty();
         Weather.tick(sea, d); FloatingSpawner.tick(sea); Derelicts.tick(sea, d); Encounter.tick(sea, d); rescue(sea); Net.syncSea(sea);
@@ -95,7 +95,8 @@ public final class Voyage {
     public static void login(PlayerEvent.PlayerLoggedInEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         Net.syncAll(p); TidalHeartItem.refresh(p, false); ServerLevel l = p.serverLevel();
-        for (Vessel v : Fleet.of(l).all()) if (v.lastLocal.containsKey(p.getUUID()) && !v.sinking) { BOARDING.put(p.getUUID(), new Return(l, v.id, 0)); break; }
+        for (Vessel v : Fleet.of(l).all()) if (v.lastLocal.containsKey(p.getUUID()) && !v.sinking) { BOARDING.put(p.getUUID(), new Return(l, v.id, 0)); return; }
+        Port.welcome(p);
     }
 
     @SubscribeEvent

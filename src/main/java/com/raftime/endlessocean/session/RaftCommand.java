@@ -41,6 +41,8 @@ public final class RaftCommand {
             .then(Commands.literal("info").executes(ship((c, l, v) -> ok(c, describe(l, v)))))
             .then(Commands.literal("list").executes(c -> { ServerLevel l = c.getSource().getLevel(); boolean all = c.getSource().hasPermission(2); StringBuilder b = new StringBuilder(); for (Vessel v : all ? Fleet.of(l).all() : Fleet.of(l).ownedBy(c.getSource().getPlayerOrException().getUUID())) b.append(b.isEmpty() ? "" : "\n").append(line(l, v)); return ok(c, b.isEmpty() ? "No ships." : b.toString()); }))
             .then(Commands.literal("name").then(Commands.argument("name", StringArgumentType.greedyString()).executes(ship((c, l, v) -> !Diplomacy.maySteer(v, c.getSource().getPlayerOrException()) ? no(c, "This is not your ship.") : Fleet.rename(l, v, StringArgumentType.getString(c, "name")) ? ok(c, "She is now called " + v.name + ".") : no(c, "This ship cannot be named.")))))
+            .then(op("store").executes(ship((c, l, v) -> bench(c, v, false))))
+            .then(op("summon").then(Commands.argument("name", StringArgumentType.greedyString()).executes(c -> { String n = StringArgumentType.getString(c, "name"); for (Vessel v : Port.ships(c.getSource().getPlayerOrException())) if (n.equalsIgnoreCase(Fleet.title(v).getString())) return bench(c, v, true); return no(c, "You have no ship of that name."); })))
             .then(op("launch").executes(c -> { ServerPlayer p = c.getSource().getPlayerOrException(); BlockPos b = Shipyard.berth(p.serverLevel(), p.position()); return b != null && Shipyard.launch(p.serverLevel(), b, p.getDirection(), p) != null ? ok(c, "Launched.") : no(c, "No clear water close by."); }))
             .then(op("hole").executes(ship((c, l, v) -> { BlockPos b = c.getSource().getPlayerOrException().getOnPos(); return Fleet.at(l, b) == v && !b.equals(v.core) && l.destroyBlock(b, false) ? ok(c, "Knocked out the block below you.") : no(c, "Stand on a block of the ship."); })))
             .then(op("fit").executes(ship((c, l, v) -> { ServerPlayer p = c.getSource().getPlayerOrException(); return Fittings.fit(l, v, p.getMainHandItem()) ? ok(c, "Fitted.") : no(c, "Hold a Netherite Reinforced Hull; the ship must not have one yet."); })))
@@ -60,6 +62,12 @@ public final class RaftCommand {
             .then(Commands.literal("boss").executes(sea((c, l, d) -> Encounter.begin(l, d, c.getSource().getPosition()) ? ok(c, "It wakes.") : no(c, "It is already awake, or there is no safe deep water nearby.")))
                 .then(Commands.literal("end").executes(sea((c, l, d) -> Encounter.dismiss(l, d) ? ok(c, "It is gone.") : no(c, "It is not here.")))))
             .then(Commands.literal("debug").executes(sea(RaftCommand::debug))));
+    }
+
+    /** Gives an order at the nearest Port Bench within reach. */
+    private static int bench(CommandContext<CommandSourceStack> c, Vessel v, boolean summon) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException(); BlockPos at = BlockPos.findClosestMatch(p.blockPosition(), 6, 4, q -> p.serverLevel().getBlockState(q).is(com.raftime.endlessocean.Reg.PORT_BENCH.get())).orElse(null); if (at == null) return no(c, "Stand by a Port Bench.");
+        Component no = Port.order(p, at, v.id, summon); if (no != null) { c.getSource().sendFailure(no); return 0; } return ok(c, "Under way.");
     }
 
     private static String line(ServerLevel l, Vessel v) { return String.format("%s (%s%s) at %.0f, %.0f%s", Fleet.title(v).getString(), v.kind.name().toLowerCase(java.util.Locale.ROOT), v.ownerName.isEmpty() ? "" : ", " + v.ownerName, v.at.x, v.at.z, v.sinking ? ", sinking" : v.loaded(l) ? "" : ", far away"); }

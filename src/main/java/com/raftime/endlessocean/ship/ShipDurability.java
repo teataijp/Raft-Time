@@ -50,6 +50,7 @@ public final class ShipDurability {
         BlockState s = level.getBlockState(pos);
         if (s.isAir() || amount <= 0 || Float.isInfinite(maxHp(s))) return false;
         Vessel v = Fleet.at(level, pos); if (v == null || v.sinking || !mayHarm(v, cause) || (cause == Cause.WEATHER || cause == Cause.IMPACT) && Fittings.armoured(v)) return false;
+        if (cause == Cause.PLAYER || cause == Cause.CREATURE) v.foughtAt = level.getGameTime();
         float total = v.worn(pos) + amount;
         Fleet.of(level).setDirty();
         if (total >= maxHp(s)) {
