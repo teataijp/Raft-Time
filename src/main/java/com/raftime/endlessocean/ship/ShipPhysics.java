@@ -107,7 +107,7 @@ public final class ShipPhysics {
         m.currentX = waves ? o.state.currentX * adrift : 0; m.currentZ = waves ? o.state.currentZ * adrift : 0;
         m.cable = v.holding && v.winch != null; m.ironX = v.ironX; m.ironZ = v.ironZ; m.length = v.cable; m.grip = EOConfig.ANCHOR_HOLD.get() * Math.max(1, Math.min(4, v.winches.size()));
         if (m.cable) { var c = md.getCenterOfMass(); m.winchX = v.winch.getX() + 0.5 - c.x(); m.winchY = v.winch.getY() + 0.5 - c.y(); m.winchZ = v.winch.getZ() + 0.5 - c.z(); }
-        m.step(hull, px, py, pz, r, (x, z) -> o.surfaceNear(level, x, py, z), Math.tan(Math.toRadians(waves ? 8 + 9 * o.state.storm : 8)), dt);
+        m.step(hull, px, py, pz, r, (x, z) -> o.surfaceNear(level, x, py, z), Math.tan(Math.toRadians(waves ? 3 + 14 * o.state.storm : 3)), dt);
         if (m.cable) { v.ironX = m.ironX; v.ironZ = m.ironZ; }
 
         // ask for the new motion, with gravity and Sable's own water already taken back
@@ -140,7 +140,7 @@ public final class ShipPhysics {
         }
         if (h.hold > 0) { h.holdX /= h.hold; h.holdZ /= h.hold; }
         if (h.n > 0) { double w = x1 - x0 + 1, l = z1 - z0 + 1; boolean along = v.facing.getAxis() == Direction.Axis.Z; h.length = along ? l : w; h.beam = along ? w : l; h.reach = Math.max(1.5, Math.hypot(Math.max(-x0, x1), Math.max(-z0, z1))); }
-        h.fx = v.facing.getStepX(); h.fz = v.facing.getStepZ();
+        h.trim(); h.fx = v.facing.getStepX(); h.fz = v.facing.getStepZ();
         v.hull = h; v.hullOf = p; v.hullMass = mass; return h;
     }
 
@@ -149,6 +149,7 @@ public final class ShipPhysics {
         double sunk = 0, tx = 0, tz = 0, k = 0;
         if (top > -1e6) for (int i = 0; i < h.n; i++) {
             double d = Math.max(0, Math.min(h.solid[i], top - py - r[3] * h.x[i] - r[4] * h.low[i] - r[5] * h.z[i])); if (d <= 0) continue;
+            if (v.motion.ashore && !Ocean.of(level).isWet(level, px + r[0] * h.x[i] + r[1] * h.low[i] + r[2] * h.z[i], top - 0.5, pz + r[6] * h.x[i] + r[7] * h.low[i] + r[8] * h.z[i])) continue; // Sable gives no lift over a beach
             sunk += d; tx -= h.z[i] * d; tz += h.x[i] * d; k += d * (h.x[i] * h.x[i] + h.z[i] * h.z[i]);
         }
         double drag = 1.7 * sunk / h.mass, spin = 1.7 * k / h.iy, lx = 10.5 * tx / h.ix, lz = 10.5 * tz / h.iz;

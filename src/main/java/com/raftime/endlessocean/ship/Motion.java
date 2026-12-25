@@ -18,6 +18,14 @@ public final class Motion {
         public double mass = 1, ix = 1, iy = 1, iz = 1, length = 1, beam = 1, reach = 1, fx, fz = 1;
         /** Room for water in the hold, and its middle. */
         public double hold, holdX, holdZ;
+        /** Middle of the water she displaces at rest. Lift is measured from here, so that she lies level however her cargo is stowed, as if ballasted. */
+        public double trimX, trimZ;
+        public void trim() {
+            double lo = 0, hi = 0; for (int c = 0; c < n; c++) hi = Math.max(hi, high[c]); double least = 1e9; for (int c = 0; c < n; c++) least = Math.min(least, low[c]);
+            hi += 64; for (int i = 0; i < 40; i++) { double d = (lo + hi) / 2, f = 0; for (int c = 0; c < n; c++) f += Math.max(0, Math.min(high[c], least + d - low[c])); if (f < mass) lo = d; else hi = d; }
+            double f = 0, fx = 0, fz = 0; for (int c = 0; c < n; c++) { double d = Math.max(0, Math.min(high[c], least + hi - low[c])); f += d; fx += d * x[c]; fz += d * z[c]; }
+            trimX = f > 0 ? fx / f : 0; trimZ = f > 0 ? fz / f : 0;
+        }
         /** Ship blocks as the speed table counts them: by weight. */
         public double blocks(double water) { return Math.max(4, (mass + water) / BLOCK); }
     }
@@ -34,6 +42,8 @@ public final class Motion {
     public double vx, vy, vz, wx, wy, wz;
     // ---- results of the last step
     public double tension, dragged, wet, ahead, leeway, sea = Double.NaN, line, tilt;
+    /** Part of the last step's hull lay over ground instead of water. */
+    public boolean ashore;
     private double lastMean = Double.NaN, lastSx, lastSz;
     private final double[] grid = new double[49];
 
@@ -60,13 +70,16 @@ public final class Motion {
             double dx = -span + i * cell, dz = -span + k * cell, s = surface.at(px + dx, pz + dz); grid[i * q + k] = s;
             if (s > -1e6) { mean += s; sx += s * dx; sz += s * dz; seen++; } sxx += dx * dx;
         }
-        wet = 0; line = Double.NaN;
+        wet = 0; line = Double.NaN; ashore = seen > 0 && seen < q * q;
         if (seen > 0) {
-            mean /= seen; if (seen == q * q) { sx /= sxx; sz /= sxx; } else { sx = 0; sz = 0; }
+            mean /= seen;
+            // over a beach or beside a rock the water goes on as if it lay there, or a hull half over land would tip toward it
+            if (seen < q * q) for (int i = 0; i < q * q; i++) if (grid[i] < -1e6) grid[i] = mean;
+            if (seen == q * q) { sx /= sxx; sz /= sxx; } else { sx = 0; sz = 0; }
             double slope = Math.hypot(sx, sz), flat = slope > maxSlope ? maxSlope / slope : 1;
             boolean first = Double.isNaN(lastMean); double rise = first ? 0 : clamp((mean - lastMean) / dt, 12), tiltX = first ? 0 : (sz * flat - lastSz) / dt, tiltZ = first ? 0 : -(sx * flat - lastSx) / dt;
             lastMean = mean; lastSx = sx * flat; lastSz = sz * flat; sea = mean;
-            double fy = 0, up = Math.max(0.3, r[4]); int under = 0; double kx = 0, kz = 0;
+            double fy = 0, up = Math.max(0.3, r[4]); int under = 0; double kx = 0, kz = 0, mx = r[0] * h.trimX + r[2] * h.trimZ, mz = r[6] * h.trimX + r[8] * h.trimZ;
             for (int c = 0; c < h.n; c++) {
                 double x = r[0] * h.x[c] + r[1] * h.low[c] + r[2] * h.z[c], y = r[3] * h.x[c] + r[4] * h.low[c] + r[5] * h.z[c], z = r[6] * h.x[c] + r[7] * h.low[c] + r[8] * h.z[c];
                 double gx = clamp01((x + span) / (2 * span)) * (q - 1), gz = clamp01((z + span) / (2 * span)) * (q - 1); int i = Math.min(q - 2, (int) gx), k = Math.min(q - 2, (int) gz); gx -= i; gz -= k;
@@ -76,7 +89,7 @@ public final class Motion {
                 double d = (s - py - y) / up; if (d <= 0) continue;
                 under++; double high = Math.max(0.05, h.high[c]); d = Math.min(d, high);
                 double body = h.solid[c] / high, carries = body * (1 - (1 - SOAKED) * soak) + (1 - body), F = G * lift * carries * d;
-                fy += F; tx -= z * F; tz += x * F; kx += z * z; kz += x * x;
+                fy += F; tx -= (z - mz) * F; tz += (x - mx) * F; kx += z * z; kz += x * x;
             }
             wet = h.n == 0 ? 0 : under / (double) h.n;
             // water aboard is weight on whichever side it has run to
@@ -102,7 +115,7 @@ public final class Motion {
         if (cable && thrust <= 0) { double ease = 0.4 * Math.min(1, grip / (total * 4)); du -= u * ease; dv -= v * ease; }
         ax += fx * du + cx * dv; az += fz * du + cz * dv;
         // wind on the sails heels her: side is a force to starboard, high up
-        ax += cx * side * 0.15 / total; az += cz * side * 0.15 / total; tx += cz * side * sideHeight; tz -= cx * side * sideHeight;
+        ax += cx * side * 0.15 / total; az += cz * side * 0.15 / total; tx += cz * side * sideHeight * 0.35; tz -= cx * side * sideHeight * 0.35;
 
         // ---- the cable: slack, or a stiff spring that the seabed only holds so far
         tension = 0; boolean taut = false;

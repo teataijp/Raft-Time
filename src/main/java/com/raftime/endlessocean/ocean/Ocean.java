@@ -155,6 +155,8 @@ public final class Ocean {
     }
     public void chart(double[] v) { if (Arrays.equals(v, isles)) return; isles = v; synchronized (depthCache) { calmCache.clear(); } }
 
+    /** Water, or lava in the Nether, at this very point. */
+    public boolean isWet(Level level, double x, double y, double z) { BlockPos p = BlockPos.containing(x, y, z); return level.hasChunk(p.getX() >> 4, p.getZ() >> 4) && level.getBlockState(p).getFluidState().is(fluid(level)); }
     /** True when the column belongs to the sea rather than to land or a building. */
     public boolean isSeaColumn(Level level, double x, double z) {
         BlockPos p = BlockPos.containing(x, seaLevel(level) - 1, z);
