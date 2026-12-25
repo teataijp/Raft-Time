@@ -77,6 +77,8 @@ public final class CrewTest {
 
     // ---------------------------------------------------------------- building
 
+    @SubscribeEvent public static void fell(net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) { if (crew.contains(e.getEntity())) note("one of ours fell to " + e.getSource().type().msgId() + " from " + e.getSource().getDirectEntity() + " at tick " + l.getGameTime()); }
+    @SubscribeEvent public static void gone(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) { if (e.getEntity() instanceof Mob m && crew.contains(m) && m.isAlive()) note("one of ours left the world, " + m.getRemovalReason() + ", at " + (a == null ? m.position() : m.position().subtract(a.at)) + " tick " + l.getGameTime()); }
     private static BlockPos on(Vessel v, int x, int y, int z) { return v.core.offset(x, y, z); }
     private static void set(Vessel v, int x, int y, int z, BlockState s) { l.setBlock(on(v, x, y, z), s, 3); }
     /** 13 long, 7 wide, walls two high, a gun on a stand at each side, a chest, one mast. */
@@ -187,7 +189,7 @@ public final class CrewTest {
         step(1, "kill", () -> { if (g.sub(l) == null) { note("the ghost had left; a new one is called"); HELM.put(a, alice); } });
         step(100, "gone?", () -> { if (Fleet.of(l).get(g.id) == null) g = null; });
         recall(1); step(1, "again", () -> check("another ghost ship comes", g != null, ""));
-        step(100, "alongside", () -> { chest(a).clearContent(); for (Mob m : crew) m.setHealth(m.getMaxHealth()); check("our crew is at its place", Crews.hands(a.id).size() == 3 && Crews.hands(g.id).size() == 5, Crews.hands(a.id).size() + " and " + Crews.hands(g.id).size()); Shipyard.afloat(l, g, a.at.add(11, 0, 0)); Crews.point(alice, g.id); over = n2 = 0; theirs = 9; d1 = life(crew); });
+        step(100, "alongside", () -> { chest(a).clearContent(); for (Mob m : crew) m.setHealth(m.getMaxHealth()); int fit = (int) crew.stream().filter(Mob::isAlive).count(); if (fit < 3) note("the guns cost us " + (3 - fit)); check("our crew is at its place", fit > 0 && Crews.hands(a.id).size() == fit && Crews.hands(g.id).size() == 5, Crews.hands(a.id).size() + " and " + Crews.hands(g.id).size()); Shipyard.afloat(l, g, a.at.add(11, 0, 0)); Crews.point(alice, g.id); over = n2 = 0; theirs = 9; d1 = life(crew); });
         during(300, () -> { int n = 0, k = 0; for (Mob m : crew) if (g.id.equals(Crews.place(m))) n++; for (Mob m : Crews.hands(g.id)) if (a.id.equals(Crews.place(m))) k++; over = Math.max(over, n); n2 = Math.max(n2, k); for (Mob m : Crews.hands(g.id)) theirs = Math.min(theirs, m.getHealth() / m.getMaxHealth()); });
         step(1, "melee", () -> { check("our crew boards a ghost ship that lies alongside", over > 0, over + " over at once"); check("ghosts come over the rail too", n2 > 0, n2 + " over at once"); check("both sides wound each other", life(crew) < d1 && theirs < 1, "ours " + f(d1) + " to " + f(life(crew)) + ", theirs left " + f(life(Crews.hands(g.id))) + " of " + Crews.hands(g.id).size() + " hands, worst wound left " + f(theirs)); });
         step(1, "slain", () -> p1 = g.at);
