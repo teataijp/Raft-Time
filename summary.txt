@@ -1,0 +1,155 @@
+03-isles.log exit 0 after 1004 s, up after 238 s, at most 6535 MB of memory
+
+mods set aside as client only: none
+
+===== 03-isles.log
+[ISLETEST] ok   the overworld is an ocean
+[ISLETEST] biomes {below minecraft:badlands=1254, below minecraft:bamboo_jungle=274, below minecraft:beach=1089, below minecraft:birch_forest=1186, below minecraft:cherry_grove=109, below minecraft:cold_ocean=5465, below minecraft:dark_forest=982, below minecraft:deep_cold_ocean=12125, below minecraft:deep_dark=5264, below minecraft:deep_frozen_ocean=3129, below minecraft:deep_lukewarm_ocean=11222, below minecraft:deep_ocean=15839, below minecraft:desert=2019, below minecraft:dripstone_caves=4105, below minecraft:eroded_badlands=730, below minecraft:flower_forest=379, below minecraft:forest=6329, below minecraft:frozen_ocean=3004, below minecraft:frozen_peaks=113, below minecraft:frozen_river=700, below minecraft:grove=760, below minecraft:ice_spikes=68, below minecraft:jagged_peaks=157, below minecraft:jungle=1572, below minecraft:lukewarm_ocean=5840, below minecraft:lush_caves=5498, below minecraft:mangrove_swamp=499, below minecraft:meadow=543, below minecraft:mushroom_fields=240, below minecraft:ocean=8831, below minecraft:old_growth_birch_forest=1212, below minecraft:old_growth_pine_taiga=266, below minecraft:old_growth_spruce_taiga=299, below minecraft:plains=4420, below minecraft:river=3730, below minecraft:savanna=913, below minecraft:savanna_plateau=76, below minecraft:snowy_beach=408, below minecraft:snowy_plains=1291, below minecraft:snowy_slopes=349, below minecraft:snowy_taiga=850, below minecraft:sparse_jungle=1086, below minecraft:stony_peaks=80, below minecraft:stony_shore=603, below minecraft:sunflower_plains=378, below minecraft:swamp=263, below minecraft:taiga=1146, below minecraft:warm_ocean=5634, below minecraft:windswept_forest=69, below minecraft:windswept_gravelly_hills=29, below minecraft:windswept_hills=197, below minecraft:windswept_savanna=20
+[ISLETEST] ok   deep dark lies under the sea
+[ISLETEST] ok   asking for far biomes builds no islands: 0 built, survey took 7387 ms []
+[ISLETEST] ok   a hopeless biome search costs little more than in an ordinary world: 18414 ms, ordinary world 37872 ms, islands built for it 0
+[ISLETEST]   locate, server thread 244 looks: TEST calls Thread.yield0 < Thread.yield < BlockableEventLoop.waitForTasks ... ChunkGenerator.mixinextras$bridge$findNearestMapStructure$mixinextras$wrapped$80$81 < ChunkGenerator.eo$search < ChunkGenerator.wrapMethod$emn000$endlessocean$eo$islandsToo < ChunkGenerator.findNearestMapStructure < ServerLevel.findNearestMapStructure < IsleTest.search < IsleTest.run
+[ISLETEST]   locate, server thread 108 looks: TEST calls Unsafe.park < LockSupport.parkNanos < BlockableEventLoop.waitForTasks ... ChunkGenerator.mixinextras$bridge$findNearestMapStructure$mixinextras$wrapped$80$81 < ChunkGenerator.eo$search < ChunkGenerator.wrapMethod$emn000$endlessocean$eo$islandsToo < ChunkGenerator.findNearestMapStructure < ServerLevel.findNearestMapStructure < IsleTest.search < IsleTest.run
+[ISLETEST]   locate, server thread 7 looks: TEST calls HashMap.putMapEntries < HashMap.<init> < Maps.newHashMap ... ChunkGenerator.mixinextras$bridge$findNearestMapStructure$mixinextras$wrapped$80$81 < ChunkGenerator.eo$search < ChunkGenerator.wrapMethod$emn000$endlessocean$eo$islandsToo < ChunkGenerator.findNearestMapStructure < ServerLevel.findNearestMapStructure < IsleTest.search < IsleTest.run
+[ISLETEST]   locate, server thread 6 looks: TEST calls Arrays.hashCode < Objects.hash < TypeRewriteRule$OrElse.<init> ... ChunkGenerator.mixinextras$bridge$findNearestMapStructure$mixinextras$wrapped$80$81 < ChunkGenerator.eo$search < ChunkGenerator.wrapMethod$emn000$endlessocean$eo$islandsToo < ChunkGenerator.findNearestMapStructure < ServerLevel.findNearestMapStructure < IsleTest.search < IsleTest.run
+[ISLETEST]   locate, server thread 4 looks: TEST calls Arrays.hashCode < PointFreeRule$Seq.hashCode < Objects.hashCode ... ChunkGenerator.mixinextras$bridge$findNearestMapStructure$mixinextras$wrapped$80$81 < ChunkGenerator.eo$search < ChunkGenerator.wrapMethod$emn000$endlessocean$eo$islandsToo < ChunkGenerator.findNearestMapStructure < ServerLevel.findNearestMapStructure < IsleTest.search < IsleTest.run
+[ISLETEST] ok   locate village draws nothing on the server thread: 4905 ms, found BlockPos{x=19600, y=0, z=-20336}, islands drawn by workers 0, server thread waited for 0
+[ISLETEST]   locate, server thread 384 looks: TEST calls Unsafe.park < LockSupport.park < CompletableFuture$Signaller.block ... ChunkGenerator.mixinextras$bridge$findNearestMapStructure$mixinextras$wrapped$80$81 < ChunkGenerator.eo$search < ChunkGenerator.wrapMethod$emn000$endlessocean$eo$islandsToo < ChunkGenerator.findNearestMapStructure < ServerLevel.findNearestMapStructure < IsleTest.search < IsleTest.run
+[ISLETEST]   locate, server thread 20 looks: TEST calls Unsafe.unpark < LockSupport.unpark < SynchronousQueue$Transferer.xferLifo ... ChunkGenerator.mixinextras$bridge$findNearestMapStructure$mixinextras$wrapped$80$81 < ChunkGenerator.eo$search < ChunkGenerator.wrapMethod$emn000$endlessocean$eo$islandsToo < ChunkGenerator.findNearestMapStructure < ServerLevel.findNearestMapStructure < IsleTest.search < IsleTest.run
+[ISLETEST]   locate, server thread 1 looks: OURS Atlas.near <- Atlas.near
+[ISLETEST]   locate, server thread 1 looks: TEST calls ImmutableSet$RegularSetBuilderImpl.add < ImmutableSet$Builder.add < CollectFields.<init> ... ChunkGenerator.mixinextras$bridge$findNearestMapStructure$mixinextras$wrapped$80$81 < ChunkGenerator.eo$search < ChunkGenerator.wrapMethod$emn000$endlessocean$eo$islandsToo < ChunkGenerator.findNearestMapStructure < ServerLevel.findNearestMapStructure < IsleTest.search < IsleTest.run
+[ISLETEST]   locate, server thread 1 looks: OURS Isles.kind <- IdentityHashMap.get
+[ISLETEST] ok   locate on_woodland_explorer_maps draws nothing on the server thread: 4433 ms, found null, islands drawn by workers 0, server thread waited for 0
+[ISLETEST] ok   there are islands to find: 77
+[ISLETEST] ok   no two islands overlap: 0 pairs
+[ISLETEST] ok   open sea between any two islands: least 411 blocks edge to edge (VOLCANO at -563 -4366), 998 on average to the four nearest
+[ISLETEST] ok   spawn is on the start island's beach: BlockPos{x=-1, y=65, z=8} standing on Block{minecraft:sand}
+[ISLETEST] CRESCENT_BAY cherry blossom at 0 0: drawn in 0 ms, 256 chunks in 51769 ms, sites 1, structures {ae2:meteorite=1, apotheosis:tower_main=1, illagerwarship:warship=1, minecraft:mineshaft=2, minecraft:ocean_ruin_cold=1, xycraft_world:underground_geyser=1}
+[ISLETEST] CRESCENT_BAY ground {aluminum_ore=14, andesite=1107, bee_nest=4, bombegranate_pod=2, bumble_bee_nest=1, calcite=779, cherry_log=388, chest=1, coal_ore=20, coarse_dirt=4, copper_ore=5, dark_oak_log=13, diorite=13, dirt=16, dirt_path=224, flashpine_pod=1, fluorite_ore=4, grass_block=14764, gravel=1588, oak_log=17, peridot_ore=2, red_archwood_log=12, rice=9, sal_ammoniac_ore=7, salt_ore=3, sand=261, smooth_basalt=3, spruce_planks=38, spruce_slab=31, stone=79, tin_ore=2, tuff=8, veridium=6, yellow_archwood_log=22} biomes {cherry_grove=16711, gravel_beach=1608, ocean=1011, plains=118}
+[ISLETEST] ok   CRESCENT_BAY rock is where it was drawn: 49 holes in 146920 guarded blocks cave_air at -58, 90, 0
+[ISLETEST] ok   CRESCENT_BAY nothing fills its open space: 0 of 2391905 
+[ISLETEST] ok   CRESCENT_BAY built blocks stand: 0 of 1054 missing {}
+[ISLETEST] ok   CRESCENT_BAY chests hold loot: 3 chests, 0 bad
+[ISLETEST] ok   CRESCENT_BAY is kept with the save
+[ISLETEST] ok   CRESCENT_BAY exact blocks are exact: 100 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   CRESCENT_BAY clear water stays clear: 0 of 11448 columns with weeds
+[ISLETEST] ok   CRESCENT_BAY routes work in the world: 5 routes, blocked []
+[ISLETEST] CORAL_ATOLL jungle motus at 2689 3914: drawn in 1097 ms, 240 chunks in 34506 ms, sites 1, structures {minecraft:mineshaft=3, minecraft:ocean_ruin_warm=1, structory_towers:quarter_outpost=1, xycraft_world:underground_geyser=1}
+[ISLETEST] CORAL_ATOLL ground {bamboo=2, barrel=2, chest=1, cinnamon_sapling=29, cocoa=13, dirt=6, grass_block=2744, gravel=31, hay_block=121, jungle_log=129, jungle_wood_nest=1, oak_log=102, oak_planks=51, pumpkin=2, red_wool=12, sand=471, waxed_oxidized_cut_copper=4, white_wool=33} biomes {beach=420, deep_lukewarm_ocean=98, jungle=2502, lukewarm_ocean=732, lush_caves=2}
+[ISLETEST] ok   CORAL_ATOLL rock is where it was drawn: 38 holes in 106432 guarded blocks air at 2735, 70, 3917
+[ISLETEST] ok   CORAL_ATOLL nothing fills its open space: 20 of 1970694 dirt at 2749, 74, 3910
+[ISLETEST] ok   CORAL_ATOLL built blocks stand: 0 of 4121 missing {}
+[ISLETEST] ok   CORAL_ATOLL chests hold loot: 3 chests, 0 bad
+[ISLETEST] ok   CORAL_ATOLL is kept with the save
+[ISLETEST] ok   CORAL_ATOLL exact blocks are exact: 121 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   CORAL_ATOLL clear water stays clear: 0 of 21337 columns with weeds
+[ISLETEST] ok   CORAL_ATOLL routes work in the world: 4 routes, blocked []
+[ISLETEST] VOLCANO savanna at 1868 -1560: drawn in 2371 ms, 342 chunks in 48302 ms, sites 1, structures {minecraft:mineshaft=3, minecraft:shipwreck=1, minecraft:trial_chambers=1, mss:tree_2=1, mvs:large_floating_island=1, mvs:small_ruin=1, xycraft_world:underground_geyser=2}
+[ISLETEST] VOLCANO ground {acacia_log=134, andesite=948, baobab_branch=352, baobab_log=292, basalt=5197, birch_trapdoor=1, blackstone=2016, brown_terracotta=1768, calcite=65, campfire=12, chest=4, clay=214, coal_ore=10, coarse_dirt=328, cobblestone=20, cobblestone_slab=28, cobblestone_stairs=45, cobblestone_wall=1, copper_ore=1, cracked_stone_bricks=7, crimsite=8, dark_oak_log=63, deepslate=1311, deepslate_aluminum_ore=11, deepslate_coal_ore=22, deepslate_copper_ore=5, deepslate_fluorite_ore=5, deepslate_iron_ore=4, deepslate_sal_ammoniac_ore=5, deepslate_tin_ore=5, diorite=13, dirt=50, dirt_path=310, dripstone_block=754, fluorite_ore=7, granite=2, grass_block=12622, gravel=1540, gravel_nest=2, iron_ore=6, lily_pad=1, limestone=8, mossy_cobblestone=1, oak_log=164, oak_trapdoor=4, obsidian=35, sal_ammoniac_ore=3, sand=71, sea_pickle=2, smooth_basalt=2, spruce_planks=5, spruce_slab=43, spruce_stairs=34, spruce_trapdoor=32, stone=472, stone_bricks=3, terracotta=1326, tin_ore=3, tuff=2016, yellow_terracotta=35} biomes {ancient_delta=28, baobab_savanna=29610, deep_lukewarm_ocean=15, gravel_beach=936, lukewarm_ocean=1108, river=13, stony_peaks=738}
+[ISLETEST] ok   VOLCANO rock is where it was drawn: 1 holes in 189098 guarded blocks water at 1888, 117, -1523
+[ISLETEST] ok   VOLCANO nothing fills its open space: 0 of 5884539 
+[ISLETEST] ok   VOLCANO built blocks stand: 0 of 5642 missing {}
+[ISLETEST] ok   VOLCANO chests hold loot: 4 chests, 0 bad
+[ISLETEST] ok   VOLCANO is kept with the save
+[ISLETEST] ok   VOLCANO exact blocks are exact: 0 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   VOLCANO routes work in the world: 7 routes, blocked []
+[ISLETEST] THE_MAW jungle at 573 -2664: drawn in 2214 ms, 240 chunks in 30528 ms, sites 2, structures {minecraft:mineshaft=2, mss:small_pond=1, mvs:horse_pen=1, xycraft_world:surface_geyser=1}
+[ISLETEST] THE_MAW ground {aluminum_ore=6, andesite=938, blue_archwood_log=12, calcite=268, cherry_log=10, chest=3, cinnamon_sapling=174, clay=315, coal_ore=7, cobblestone=2, cocoa=11, copper_ore=3, deepslate=277, deepslate_aluminum_ore=9, deepslate_coal_ore=6, deepslate_copper_ore=3, deepslate_fluorite_ore=10, deepslate_iron_ore=8, deepslate_sal_ammoniac_ore=2, deepslate_zinc_ore=1, diorite=18, dirt=235, dirt_path=246, dripstone_block=7, fluorite_ore=1, frostaya_pod=1, geyser=1, granite=22, grass_block=14673, gravel=207, iron_ore=1, jungle_log=86, melon=8, moss_block=708, mossy_stone_bricks=5, oak_log=89, peat_mud=2, podzol=1003, sal_ammoniac_ore=5, salt_ore=4, sand=192, sandstone=4, spruce_planks=4, spruce_slab=17, spruce_stairs=12, spruce_trapdoor=12, stone=601, tin_ore=1, tuff=964} biomes {beach=369, forest=86, jungle=227, lukewarm_ocean=1178, muddy_river=19, sparse_jungle=19283, towering_cliffs=32}
+[ISLETEST] ok   THE_MAW rock is where it was drawn: 22 holes in 287340 guarded blocks short_grass at 560, 89, -2715
+[ISLETEST] ok   THE_MAW nothing fills its open space: 11 of 2804076 grass_block at 564, 88, -2724
+[ISLETEST] ok   THE_MAW built blocks stand: 0 of 2006 missing {}
+[ISLETEST] ok   THE_MAW chests hold loot: 5 chests, 0 bad
+[ISLETEST] ok   THE_MAW is kept with the save
+[ISLETEST] ok   THE_MAW exact blocks are exact: 675 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   THE_MAW routes work in the world: 9 routes, blocked []
+[ISLETEST] TERRACES painted badlands at -1642 363: drawn in 3225 ms, 361 chunks in 45592 ms, sites 3, structures {apotheosis:tower_sand=1, minecraft:ancient_city=1, minecraft:mineshaft=1, minecraft:ocean_ruin_warm=1, minecraft:ruined_portal_mountain=1, mvs:pile=1, mvs:stone_fountain=1, towns_and_towers:mimic_desert=1, xycraft_world:surface_geyser=1}
+[ISLETEST] TERRACES ground {acacia_log=2, brown_terracotta=302, cactus=10, calcite=1111, campfire=1, chest=4, clay=482, cobblestone_stairs=10, copper_ore=1, cracked_stone_bricks=2, dripstone_block=4, geyser=1, grass_block=46, gravel=18, joshua_beard=197, joshua_log=65, lily_pad=1, mossy_cobblestone_stairs=5, mossy_stone_brick_slab=2, nether_aluminum_ore=6, netherrack=186, oak_planks=14, oak_slab=16, obsidian=1, orange_terracotta=5955, prismarine=2599, pumpkin=1, red_sand=23217, red_sandstone=2, salt_ore=137, sand=1123, sea_pickle=1, silt_grass_block=949, smooth_sandstone_slab=37, spruce_trapdoor=1, stone=37, stone_brick_slab=2, stone_brick_stairs=11, stone_bricks=1, stone_slab=5, stripped_oak_wood=2, terracotta=1489, waystone=1, white_terracotta=3796, yellow_terracotta=555} biomes {badlands=3920, joshua_desert=28303, outback=8413, warm_ocean=1772}
+[ISLETEST] ok   TERRACES rock is where it was drawn: 8 holes in 147018 guarded blocks still_oil_block at -1714, 79, 333
+[ISLETEST] ok   TERRACES nothing fills its open space: 22 of 5416105 silt_grass_block at -1581, 69, 282
+[ISLETEST] ok   TERRACES built blocks stand: 0 of 3636 missing {}
+[ISLETEST] ok   TERRACES chests hold loot: 4 chests, 0 bad
+[ISLETEST] ok   TERRACES is kept with the save
+[ISLETEST] ok   TERRACES exact blocks are exact: 68 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   TERRACES routes work in the world: 7 routes, blocked []
+[ISLETEST] SPLIT_CANYON autumn at -484 -566: drawn in 0 ms, 361 chunks in 47999 ms, sites 3, structures {minecraft:mineshaft=2, mvs:bee_dome=2, mvs:small_birch_lantern=2, mvs:small_copper_well=1, mvs:small_oak_lantern=1, xycraft_world:underground_geyser=1}
+[ISLETEST] SPLIT_CANYON ground {andesite=726, bee_nest=1, birch_branch=43, birch_log=933, birch_slab=2, birch_trapdoor=2, birch_wood_nest=3, chest=3, clay=127, coal_ore=5, coarse_dirt=23, copper_ore=9, deepslate_coal_ore=6, deepslate_copper_ore=3, deepslate_fluorite_ore=1, deepslate_peridot_ore=1, deepslate_sal_ammoniac_ore=4, deepslate_tin_ore=7, deepslate_zinc_ore=3, diorite=14, dirt=47, dirt_path=181, dripstone_block=399, fluorite_ore=1, granite=3, grass_block=34453, gravel=2162, green_archwood_log=28, mendosteen_pod=1, mossy_stone_bricks=3, oak_log=167, oak_slab=1, oak_trapdoor=1, oxidized_cut_copper_stairs=4, podzol=2998, purple_archwood_log=14, rice=1, sal_ammoniac_ore=1, sand=255, spruce_slab=32, spruce_stairs=16, spruce_trapdoor=37, stone=104, tuff=795, veridium=1, white_stained_glass=40, zinc_ore=2} biomes {beach=249, birch_forest=39853, deep_ocean=99, gravel_beach=1636, ocean=1826}
+[ISLETEST] ok   SPLIT_CANYON rock is where it was drawn: 251 holes in 388971 guarded blocks cave_air at -467, 80, -636
+[ISLETEST] ok   SPLIT_CANYON nothing fills its open space: 149 of 5433098 grass_block at -481, 75, -659
+[ISLETEST] ok   SPLIT_CANYON built blocks stand: 0 of 1977 missing {}
+[ISLETEST] ok   SPLIT_CANYON chests hold loot: 4 chests, 0 bad
+[ISLETEST] ok   SPLIT_CANYON is kept with the save
+[ISLETEST] ok   SPLIT_CANYON exact blocks are exact: 403 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   SPLIT_CANYON routes work in the world: 10 routes, blocked []
+[ISLETEST] STEPPING_STONES heath at -4191 454: drawn in 2089 ms, 323 chunks in 39975 ms, sites 1, structures {ae2:meteorite=1, minecraft:mineshaft=1, minecraft:ocean_ruin_cold=1, minecraft:shipwreck=1, mss:nether_portal=1, xycraft_world:underground_geyser=1}
+[ISLETEST] STEPPING_STONES ground {andesite=403, birch_branch=1, birch_log=17, calcite=148, chest=3, coal_ore=1, deepslate=158, deepslate_sal_ammoniac_ore=2, dirt=17, dirt_path=242, granite=1, grass_block=5897, gravel=692, moss_block=324, mossy_stone_bricks=3, oak_log=177, peridot_ore=1, sand=873, sandstone=1, stone=85, willow_log=101} biomes {beach=313, cold_ocean=978, deep_cold_ocean=27, forest=5471, grassy_beach=781, willow_forest=1577}
+[ISLETEST] ok   STEPPING_STONES rock is where it was drawn: 0 holes in 116138 guarded blocks 
+[ISLETEST] ok   STEPPING_STONES nothing fills its open space: 0 of 4619986 
+[ISLETEST] ok   STEPPING_STONES built blocks stand: 0 of 469 missing {}
+[ISLETEST] ok   STEPPING_STONES chests hold loot: 4 chests, 0 bad
+[ISLETEST] ok   STEPPING_STONES is kept with the save
+[ISLETEST] ok   STEPPING_STONES exact blocks are exact: 0 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   STEPPING_STONES routes work in the world: 7 routes, blocked []
+[ISLETEST] SUNDERED_GEODE sea jade at -2656 1648: drawn in 1652 ms, 256 chunks in 38242 ms, sites 1, structures {minecraft:ancient_city=1, minecraft:mineshaft=1, minecraft:ocean_ruin_warm=1, minecraft:shipwreck=1, mvs:small_bamboo_lantern=1, xycraft_world:underground_geyser=1}
+[ISLETEST] SUNDERED_GEODE ground {andesite=607, bamboo_slab=1, bamboo_trapdoor=1, basalt=131, birch_log=4, calcite=353, chest=3, cinnamon_sapling=175, coal_ore=7, cocoa=11, copper_ore=1, dark_prismarine=34, deepslate=311, deepslate_aluminum_ore=3, deepslate_coal_ore=2, deepslate_copper_ore=3, deepslate_fluorite_ore=1, deepslate_tin_ore=1, deepslate_zinc_ore=2, diorite=13, dirt=54, dirt_path=174, granite=3, grass_block=17743, gravel=650, jungle_log=102, lodestone=1, melon=1, moss_block=1390, oak_log=64, prismarine=151, prismarine_bricks=379, prismoss=11, pumpkin=2, rice=1, salt_ore=8, sand=1413, sandstone=2, smooth_quartz=101, stone=115, tuff=780, waxed_oxidized_copper=114, zinc_ore=2} biomes {beach=1741, deep_lukewarm_ocean=67, dripstone_caves=6, forest=1389, lukewarm_ocean=1245, prismachasm=16, sparse_jungle=20458, stony_peaks=3}
+[ISLETEST] ok   SUNDERED_GEODE rock is where it was drawn: 12 holes in 199401 guarded blocks water at -2646, 69, 1572
+[ISLETEST] ok   SUNDERED_GEODE nothing fills its open space: 0 of 3454373 
+[ISLETEST] ok   SUNDERED_GEODE built blocks stand: 0 of 71244 missing {}
+[ISLETEST] ok   SUNDERED_GEODE chests hold loot: 4 chests, 0 bad
+[ISLETEST] ok   SUNDERED_GEODE is kept with the save
+[ISLETEST] ok   SUNDERED_GEODE exact blocks are exact: 85 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   SUNDERED_GEODE routes work in the world: 9 routes, blocked []
+[ISLETEST] ok   CRESCENT_BAY water and lava lie still when chunks tick: 788 blocks, 0 changed, 0 of 292 places beside them wet, 0 otherwise filled 
+[ISLETEST] ok   CRESCENT_BAY water and lava lie still after stones were set beside them and broken again: 788 blocks, 0 changed, 0 of 292 places beside them wet, 0 otherwise filled 
+[ISLETEST] CRESCENT_BAY at 0 0 chunks still loaded before the reload: 49
+[ISLETEST] ok   CRESCENT_BAY water and lava lie still after a reload: 788 blocks, 0 changed, 0 of 292 places beside them wet, 0 otherwise filled 
+[ISLETEST] ok   CRESCENT_BAY water and lava lie still after a reload and more updates: 788 blocks, 0 changed, 0 of 292 places beside them wet, 0 otherwise filled 
+[ISLETEST] ok   PROVING_GROUND water and lava lie still when chunks tick: 675 blocks, 0 changed, 0 of 505 places beside them wet, 0 otherwise filled 
+[ISLETEST] ok   PROVING_GROUND water and lava lie still after stones were set beside them and broken again: 675 blocks, 0 changed, 0 of 505 places beside them wet, 0 otherwise filled 
+[ISLETEST] PROVING_GROUND at 3978 3954 chunks still loaded before the reload: 0
+[ISLETEST] ok   PROVING_GROUND chunks were unloaded: 0 still loaded
+[ISLETEST] ok   PROVING_GROUND water and lava lie still after a reload: 675 blocks, 0 changed, 0 of 505 places beside them wet, 0 otherwise filled 
+[ISLETEST] ok   PROVING_GROUND water and lava lie still after a reload and more updates: 675 blocks, 0 changed, 0 of 505 places beside them wet, 0 otherwise filled 
+[ISLETEST] flying 3600 blocks at 40 blocks/s over [SEA_STACKS at 347 1854, SPLIT_CANYON at 642 3215]
+[ISLETEST] flight: work per tick median 7, 99% 78, most 551 ms, 57 over 60; time from tick to tick median 49, 99% 121, most 606 ms, 264 over 60; 1106 ticks held at the edge of made chunks, 1387 blocks flown; ground missing below for 0 of 1800 ticks, longest 0 ticks in a row, islands drawn ahead 4, waited for 0
+[ISLETEST]   server thread 64% waits: MinecraftServer.wrapOperation$zcf000$modernfix$waitLongerForTasks < MinecraftServer.waitForTasks < MinecraftServer.managedBlock < MinecraftServer.mixinextras$bridge$managedBlock$295 < MinecraftServer.wrapOperation$zcf000$modernfix$managedBlock
+[ISLETEST]   server thread 15% Rapier3D.step < RapierPhysicsPipeline.physicsTick < SubLevelPhysicsSystem.tickPipelinePhysics < SubLevelPhysicsSystem.tick < SubLevelContainer.lambda$tick$0
+[ISLETEST]   server thread 2% PalettedContainer.get < PalettedContainer.get < LevelChunkSection.getBlockState < LevelChunk.getBlockState < Level.getBlockState
+[ISLETEST]   server thread 0% FlowingFluid.getNewLiquid < FlowingFluid.getSpread < FlowingFluid.spreadToSides < FlowingFluid.spread < FlowingFluid.tick
+[ISLETEST]   server thread 0% RegularImmutableMap.get < RegularImmutableMap.get < GameRules.getRule < GameRules.getBoolean < WaterFluid.canConvertToSource
+[ISLETEST]   server thread 0% Level.getBlockState < FlowingFluid.getNewLiquid < FlowingFluid.getSpread < FlowingFluid.spreadToSides < FlowingFluid.spread
+[ISLETEST]   server thread 0% waits: Level.getBlockState < SpawnPlacementTypes$1.isSpawnPositionOk < SpawnPlacements.isSpawnPositionOk < CatSpawner.tick < ServerLevel.tickCustomSpawners
+[ISLETEST]   server thread 0% Iterators$5.computeNext < AbstractIterator.tryToComputeNext < AbstractIterator.hasNext < HashMapPalette.getEntries < PalettedContainer.pack
+[ISLETEST]   server thread 0% Level.getBlockState < FlowingFluid.handler$bic000$xycraft_core$canSpreadTo < FlowingFluid.canSpreadTo$mixinextras$wrapped$54 < FlowingFluid.mixinextras$bridge$canSpreadTo$mixinextras$wrapped$54$55 < FlowingFluid.wrapMethod$dah000$createaddition$protectFire
+[ISLETEST]   server thread, ours: 1 of 8431 looks OURS Voyage.tick <- Voyage.tick
+[ISLETEST]   server thread, ours: 1 of 8431 looks OURS Voyage.board <- AbstractCollection.isEmpty
+[ISLETEST]   server thread, ours: 1 of 8431 looks OURS Ocean.depth <- Level.getGameTime
+[ISLETEST]   server thread, ours: 1 of 8431 looks OURS Fleet.of <- Fleet.of
+[ISLETEST]   server thread, ours: 1 of 8431 looks OURS Ocean.of <- Ocean.of
+[ISLETEST]   server thread, ours: 1 of 8431 looks OURS Fleet.of <- HashMap.computeIfAbsent
+[ISLETEST] ok   the server thread does not wait for this mod while flying: 6 of 8431 looks found it in our code
+[ISLETEST] ok   no long stall while flying: median 49, 99% 121, most 606 ms, 264 over 60
+[ISLETEST] ok   islands are drawn before the flyer gets there: 0 late, 1 of 2 islands on the way drawn, 0 reached, server thread waited 0 times
+[ISLETEST] DONE 80 checks, 0 failed
+islands drawn: 24, 4900 ms each, slowest (29997, 'CONTINENT', 12052), 1771 KB each
+   CONTINENT 1 drawn, 29997 ms
+   CORAL_ATOLL 1 drawn, 1079 ms
+   CRESCENT_BAY 1 drawn, 5767 ms
+   DROWNED_FOUNDRY 1 drawn, 4629 ms
+   END_TEMPLE 1 drawn, 9106 ms
+   GLACIER_SHARDS 1 drawn, 2398 ms
+   PROVING_GROUND 1 drawn, 149 ms
+   SEA_STACKS 2 drawn, 2120 ms
+   SHATTERED_CROWN 2 drawn, 5786 ms
+   SOUL_TERRACES 1 drawn, 6808 ms
+   SPLIT_CANYON 3 drawn, 4681 ms
+   STEPPING_STONES 1 drawn, 2056 ms
+   SUNDERED_GEODE 1 drawn, 1592 ms
+   TERRACES 2 drawn, 3594 ms
+   THE_MAW 1 drawn, 2181 ms
+   THE_SPINE 1 drawn, 2715 ms
+   VOLCANO 3 drawn, 4025 ms
+lines of trouble that name us: 0
+
+===== gaps (whole list in gaps.txt)
+
+
