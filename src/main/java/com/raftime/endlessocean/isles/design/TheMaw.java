@@ -9,7 +9,7 @@ import static com.raftime.endlessocean.isles.design.MediumKit.*;
 /** The Maw: a high wooded island round one great hole; a ledge winds down past waterfalls to a lit lake, a toothed sea tunnel leads in below. Port of medium.py maw. */
 public final class TheMaw implements Blueprint {
     private record P(String n, Mat g, String[] t, String hero, double temp, double humid) {}
-    private static final P[] PAL = {new P("jungle", GRASS_LUSH, new String[]{"jungle", "jungle", "oak"}, "cherry", .36, .62), new P("blossom", GRASS_CHERRY, new String[]{"cherry", "cherry", "birch"}, "gold", 0, -.1),
+    private static final P[] PAL = {new P("jungle", GRASS_LUSH, new String[]{"jungle", "jungle", "oak"}, "cherry", .36, .2), new P("blossom", GRASS_CHERRY, new String[]{"cherry", "cherry", "birch"}, "gold", 0, -.1),
         new P("gold birch", GRASS, new String[]{"gold", "gold", "autumn", "birch"}, "cherry", 0, .2), new P("dark pine", GRASS_DARK, new String[]{"pine", "pine", "oak"}, "autumn", -.3, .2)};
 
     @Override public Volume build(long seed) {

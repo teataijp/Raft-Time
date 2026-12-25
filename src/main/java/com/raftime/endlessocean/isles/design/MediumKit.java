@@ -191,16 +191,18 @@ public class MediumKit extends Volume {
         double x = X[at], z = Z[at]; chest(x, y0 - sea, z, tier); built(() -> put(x + 1, floor(cell(x + 1, z)) + 1 - sea, z, LANTERN)); route(tier + " cache", x, y0 - sea, z, 2.5); return true;
     }
 
-    /** Offers a level place to the pack's buildings, with its true room; nothing is offered below 9 blocks. */
-    void plot(double[] p) { int[] f = earth(); int r = room(f, cell(p[0], p[1])); if (r >= 9) site(p[0], p[1], r); }
+    /** Offers the roomiest level place near a point to the pack's buildings, beside the path rather than on it; nothing below 8 blocks. */
+    void plot(double[] p) { int[] f = earth(); boolean[] no = taken(f); int best = 7; double[] at = null; for (int a = -16; a <= 16; a += 2) for (int b = -16; b <= 16; b += 2) if (inside(p[0] + a, p[1] + b)) { int r = room(f, cell(p[0] + a, p[1] + b), no); if (r > best) { best = r; at = new double[]{p[0] + a, p[1] + b}; } } if (at != null) site(at[0], at[1], best); }
     /** Looks for up to k more of them away from protected boxes and each other. */
     void plots(int k) { plots(k, 6, 11); if (anchors.stream().noneMatch(a -> a.kind().equals(Anchor.SITE))) plots(1, 3, 8); }
     private void plots(int k, int step, int least) {
-        int[] f = earth(); List<int[]> l = new ArrayList<>(); for (int z = 12; z < nz - 12; z += step) for (int x = 12; x < nx - 12; x += step) { int c = z * nx + x, h = f[c] - sea + 1; if (h < 3 || h > 75 || barred(X[c], Z[c], h, 10)) continue; int r = room(f, c); if (r >= least) l.add(new int[]{c, r}); }
+        int[] f = earth(); boolean[] no = taken(f); List<int[]> l = new ArrayList<>(); for (int z = 12; z < nz - 12; z += step) for (int x = 12; x < nx - 12; x += step) { int c = z * nx + x, h = f[c] - sea + 1; if (h < 3 || h > 75 || barred(X[c], Z[c], h, 10)) continue; int r = room(f, c, no); if (r >= least) l.add(new int[]{c, r}); }
         l.sort((a, b) -> a[1] != b[1] ? b[1] - a[1] : a[0] - b[0]); for (int[] q : l) { if (k == 0) return; boolean ok = true; for (Anchor a : anchors) { double d = hypot(a.x() - X[q[0]], a.z() - Z[q[0]]); if (a.kind().equals(Anchor.SITE) && d < 20 + a.r() + q[1] || a.kind().equals(Anchor.CHEST) && d < 12 || a.kind().equals(Anchor.LANDING) && d < 16) { ok = false; break; } } if (ok) { site(X[q[0]], Z[q[0]], q[1]); k--; } }
     }
     private boolean barred(double x, double z, double y, double m) { for (double[] b : boxes) if (x > b[0] - m && x < b[3] + m && z > b[2] - m && z < b[5] + m && y > b[1] - 6 && y < b[4] + 6) return true; return false; }
-    private int room(int[] f, int c) { int g = f[c]; for (int q = 3; q <= 30; q += 3) for (int a = 0; a < 16; a++) { double x = X[c] + q * Math.cos(a * TAU / 16), z = Z[c] + q * Math.sin(a * TAU / 16); if (!inside(x, z)) return q - 3; int e = f[cell(x, z)]; int i = cell(x, z) * ny + e; if (tag[i] == WILD) continue; if (e < sea || Math.abs(e - g) > 2 + q * .1) return q - 3; } return 30; }
+    /** Ground that is already something: paths, pools, fields, streams, treads and masonry. */
+    private boolean[] taken(int[] f) { boolean[] b = new boolean[n2]; for (int c = 0; c < n2; c++) { int i = c * ny + f[c]; b[c] = f[c] >= sea && (tag[i] == BUILT || Mat.of(v[i]).use == 'B' || get(c, f[c] + 1) == WATER.id || get(c, f[c] + 1) == LAVA.id || blocks.containsKey(i)); } return b; }
+    private int room(int[] f, int c, boolean[] no) { int g = f[c]; if (no[c]) return 0; for (int q = 3; q <= 30; q += 3) for (int a = 0; a < 16; a++) { double x = X[c] + q * Math.cos(a * TAU / 16), z = Z[c] + q * Math.sin(a * TAU / 16); if (!inside(x, z)) return q - 3; int e = f[cell(x, z)]; if (e < sea || no[cell(x, z)] || Math.abs(e - g) > 2 + q * .1) return q - 3; } return 30; }
     /** Protects everything within r of a point, from y0 to y1. */
     void keep(double[] p, double r, double y0, double y1) { protect(p[0] - r, y0, p[1] - r, p[0] + r, y1, p[1] + r); }
     /** A burnt or drowned trunk without leaves. */

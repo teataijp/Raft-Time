@@ -9,7 +9,7 @@ import static com.raftime.endlessocean.isles.design.MediumKit.*;
 /** Volcano: a breached crater with a lava lake, a flow to a delta in the sea, woods and a building shelf in the lee, a cinder cone and a hidden lava tube. Port of medium.py volcano. */
 public final class Volcano implements Blueprint {
     private record P(String n, Mat g, String[] t, double dens, int gap, double temp, double humid) {}
-    private static final P[] PAL = {new P("tropical", GRASS_LUSH, new String[]{"jungle", "jungle", "palm", "oak"}, .05, 4, .36, .62), new P("savanna", GRASS_DRY, new String[]{"acacia", "acacia", "oak"}, .022, 6, .36, -.5), new P("frozen", GRASS_COLD, new String[]{"pine"}, .05, 3, -.72, .1)};
+    private static final P[] PAL = {new P("tropical", GRASS_LUSH, new String[]{"jungle", "jungle", "palm", "oak"}, .05, 4, .36, .2), new P("savanna", GRASS_DRY, new String[]{"acacia", "acacia", "oak"}, .022, 6, .36, -.5), new P("frozen", GRASS_COLD, new String[]{"pine"}, .05, 3, -.72, .1)};
 
     @Override public Volume build(long seed) {
         final int n = 280; MediumKit I = new MediumKit(n, 150, seed, 24); Rng r = I.r; P p = PAL[mod((int) seed - 1, 3)]; I.pal = p.n; I.temp = p.temp; I.humid = p.humid; boolean frozen = p.n.equals("frozen"); int S = I.sea;

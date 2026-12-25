@@ -10,7 +10,7 @@ import static com.raftime.endlessocean.isles.design.MediumKit.*;
 public final class Terraces implements Blueprint {
     private record P(String n, Mat g, String[] t, double dens, Object[] rock, double temp, double humid) {}
     private static final P[] PAL = {
-        new P("jade paddies", GRASS_LUSH, new String[]{"jungle", "oak", "palm"}, .03, new Object[]{STONE, 3, CALCITE, 1, ANDESITE, 3, TUFF, 2, CALCITE, 2, STONE, 4}, .36, .62),
+        new P("jade paddies", GRASS_LUSH, new String[]{"jungle", "oak", "palm"}, .03, new Object[]{STONE, 3, CALCITE, 1, ANDESITE, 3, TUFF, 2, CALCITE, 2, STONE, 4}, .36, .2),
         new P("painted badlands", RED_SAND, new String[]{"acacia", "dead", "acacia"}, .006, new Object[]{TERRACOTTA_ORANGE, 4, TERRACOTTA, 2, TERRACOTTA_WHITE, 1, TERRACOTTA_YELLOW, 2, TERRACOTTA, 3, TERRACOTTA_BROWN, 1, TERRACOTTA_ORANGE, 3, TERRACOTTA_WHITE, 2}, .78, -.6),
         new P("harvest gold", GRASS_DRY, new String[]{"autumn", "gold", "gold"}, .022, new Object[]{SANDSTONE, 4, TERRACOTTA_YELLOW, 2, SANDSTONE, 2, DRIPSTONE, 2, TERRACOTTA_WHITE, 2}, .2, -.22),
         new P("blossom", GRASS_CHERRY, new String[]{"cherry", "cherry", "birch"}, .028, new Object[]{CALCITE, 3, ANDESITE, 2, STONE, 3, TERRACOTTA_WHITE, 2, ANDESITE, 1}, 0, -.1)};

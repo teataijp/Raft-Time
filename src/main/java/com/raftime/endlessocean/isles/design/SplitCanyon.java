@@ -12,7 +12,7 @@ public final class SplitCanyon implements Blueprint {
     private static final P[] PAL = {
         new P("autumn", new Object[]{STONE, 5, ANDESITE, 2, TUFF, 3, STONE, 3, DRIPSTONE, 2}, GRASS, PODZOL, new String[]{"autumn", "autumn", "gold", "oak"}, .045, LOG, LEAVES_AUTUMN, 0, .2),
         new P("savanna", new Object[]{SANDSTONE, 4, TERRACOTTA_YELLOW, 2, TERRACOTTA, 2, SANDSTONE, 3, TERRACOTTA_WHITE, 1, TERRACOTTA_ORANGE, 3}, GRASS_DRY, RED_SAND, new String[]{"acacia", "acacia", "oak"}, .016, LOG, LEAVES_ACACIA, .36, -.5),
-        new P("jungle", new Object[]{STONE, 4, TUFF, 3, ANDESITE, 2, DEEPSLATE, 1, STONE, 3}, GRASS_LUSH, MOSS, new String[]{"jungle", "oak", "jungle"}, .04, LOG, LEAVES_JUNGLE, .36, .62),
+        new P("jungle", new Object[]{STONE, 4, TUFF, 3, ANDESITE, 2, DEEPSLATE, 1, STONE, 3}, GRASS_LUSH, MOSS, new String[]{"jungle", "oak", "jungle"}, .04, LOG, LEAVES_JUNGLE, .36, .2),
         new P("taiga", new Object[]{DEEPSLATE, 4, STONE, 3, CALCITE, 1, ANDESITE, 3, DEEPSLATE, 2}, GRASS_COLD, PODZOL, new String[]{"pine", "pine", "birch"}, .05, LOG_DARK, LEAVES_PINE, -.3, .2)};
 
     /** A tree growing out over a cliff edge. */
