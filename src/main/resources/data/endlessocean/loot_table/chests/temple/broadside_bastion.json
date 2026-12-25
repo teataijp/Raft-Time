@@ -2,188 +2,68 @@
  "type": "minecraft:chest",
  "pools": [
   {
-   "rolls": {
-    "type": "minecraft:uniform",
-    "min": 2,
-    "max": 4
-   },
+   "rolls": 1,
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "minecraft:iron_ingot",
-     "weight": 14,
-     "functions": [
-      {
-       "function": "minecraft:set_count",
-       "count": {
-        "type": "minecraft:uniform",
-        "min": 2,
-        "max": 6
-       }
-      }
-     ]
-    },
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:gunpowder",
-     "weight": 9,
-     "functions": [
-      {
-       "function": "minecraft:set_count",
-       "count": {
-        "type": "minecraft:uniform",
-        "min": 1,
-        "max": 4
-       }
-      }
-     ]
-    },
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:chain",
-     "weight": 6,
-     "functions": [
-      {
-       "function": "minecraft:set_count",
-       "count": {
-        "type": "minecraft:uniform",
-        "min": 1,
-        "max": 3
-       }
-      }
-     ]
-    },
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:gold_ingot",
-     "weight": 5,
-     "functions": [
-      {
-       "function": "minecraft:set_count",
-       "count": {
-        "type": "minecraft:uniform",
-        "min": 1,
-        "max": 3
-       }
-      }
-     ]
-    },
-    {
-     "type": "minecraft:item",
      "name": "minecraft:crossbow",
-     "weight": 4
-    },
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:arrow",
-     "weight": 6,
+     "weight": 1,
      "functions": [
       {
-       "function": "minecraft:set_count",
-       "count": {
-        "type": "minecraft:uniform",
-        "min": 4,
-        "max": 10
+       "function": "minecraft:set_enchantments",
+       "enchantments": {
+        "minecraft:quick_charge": 4,
+        "minecraft:piercing": 5,
+        "minecraft:unbreaking": 4,
+        "minecraft:mending": 1
+       }
+      },
+      {
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:rarity": "epic"
+       }
+      },
+      {
+       "function": "minecraft:set_name",
+       "target": "item_name",
+       "name": {
+        "translate": "endlessocean.legend.broadside"
        }
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
     {
      "type": "minecraft:item",
-     "name": "minecraft:tnt",
-     "weight": 3,
+     "name": "minecraft:diamond_sword",
+     "weight": 1,
      "functions": [
       {
-       "function": "minecraft:set_count",
-       "count": {
-        "type": "minecraft:uniform",
-        "min": 1,
-        "max": 2
+       "function": "minecraft:set_enchantments",
+       "enchantments": {
+        "minecraft:sharpness": 6,
+        "minecraft:looting": 4,
+        "minecraft:sweeping_edge": 4,
+        "minecraft:unbreaking": 4,
+        "minecraft:mending": 1
        }
-      }
-     ]
-    },
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:lantern",
-     "weight": 4,
-     "functions": [
+      },
       {
-       "function": "minecraft:set_count",
-       "count": {
-        "type": "minecraft:uniform",
-        "min": 1,
-        "max": 2
+       "function": "minecraft:set_components",
+       "components": {
+        "minecraft:rarity": "epic"
        }
-      }
-     ]
-    },
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:paper",
-     "weight": 3,
-     "functions": [
+      },
       {
-       "function": "minecraft:set_count",
-       "count": {
-        "type": "minecraft:uniform",
-        "min": 1,
-        "max": 4
-       }
-      }
-     ]
-    },
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:shield",
-     "weight": 2
-    },
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:name_tag",
-     "weight": 3
-    },
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:diamond",
-     "weight": 2,
-     "functions": [
-      {
-       "function": "minecraft:set_count",
-       "count": {
-        "type": "minecraft:uniform",
-        "min": 1,
-        "max": 2
-       }
-      }
-     ]
-    },
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:book",
-     "weight": 3,
-     "functions": [
-      {
-       "function": "minecraft:set_count",
-       "count": {
-        "type": "minecraft:uniform",
-        "min": 1,
-        "max": 3
-       }
-      }
-     ]
-    },
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:lapis_lazuli",
-     "weight": 3,
-     "functions": [
-      {
-       "function": "minecraft:set_count",
-       "count": {
-        "type": "minecraft:uniform",
-        "min": 2,
-        "max": 6
+       "function": "minecraft:set_name",
+       "target": "item_name",
+       "name": {
+        "translate": "endlessocean.legend.tidebreaker"
        }
       }
      ]
@@ -378,37 +258,22 @@
    "entries": [
     {
      "type": "minecraft:item",
-     "name": "endlessocean:cannonball",
-     "weight": 12,
+     "name": "minecraft:iron_ingot",
+     "weight": 14,
      "functions": [
       {
        "function": "minecraft:set_count",
        "count": {
         "type": "minecraft:uniform",
         "min": 2,
-        "max": 8
+        "max": 6
        }
       }
      ]
     },
     {
      "type": "minecraft:item",
-     "name": "endlessocean:bolt",
-     "weight": 12,
-     "functions": [
-      {
-       "function": "minecraft:set_count",
-       "count": {
-        "type": "minecraft:uniform",
-        "min": 3,
-        "max": 10
-       }
-      }
-     ]
-    },
-    {
-     "type": "minecraft:item",
-     "name": "endlessocean:harpoon",
+     "name": "minecraft:gunpowder",
      "weight": 9,
      "functions": [
       {
@@ -423,8 +288,8 @@
     },
     {
      "type": "minecraft:item",
-     "name": "endlessocean:explosive_round",
-     "weight": 4,
+     "name": "minecraft:chain",
+     "weight": 6,
      "functions": [
       {
        "function": "minecraft:set_count",
@@ -438,23 +303,8 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:gunpowder",
-     "weight": 8,
-     "functions": [
-      {
-       "function": "minecraft:set_count",
-       "count": {
-        "type": "minecraft:uniform",
-        "min": 2,
-        "max": 6
-       }
-      }
-     ]
-    },
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:tnt",
-     "weight": 4,
+     "name": "minecraft:gold_ingot",
+     "weight": 5,
      "functions": [
       {
        "function": "minecraft:set_count",
@@ -469,66 +319,27 @@
     {
      "type": "minecraft:item",
      "name": "minecraft:crossbow",
-     "weight": 5
+     "weight": 4
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:iron_sword",
-     "weight": 4,
+     "name": "minecraft:arrow",
+     "weight": 6,
      "functions": [
       {
-       "function": "minecraft:enchant_with_levels",
-       "levels": {
+       "function": "minecraft:set_count",
+       "count": {
         "type": "minecraft:uniform",
-        "min": 8,
-        "max": 22
+        "min": 4,
+        "max": 10
        }
       }
      ]
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:iron_chestplate",
+     "name": "minecraft:tnt",
      "weight": 3,
-     "functions": [
-      {
-       "function": "minecraft:enchant_with_levels",
-       "levels": {
-        "type": "minecraft:uniform",
-        "min": 8,
-        "max": 22
-       }
-      }
-     ]
-    },
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:iron_helmet",
-     "weight": 3,
-     "functions": [
-      {
-       "function": "minecraft:enchant_with_levels",
-       "levels": {
-        "type": "minecraft:uniform",
-        "min": 8,
-        "max": 22
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "rolls": {
-    "type": "minecraft:uniform",
-    "min": 1,
-    "max": 2
-   },
-   "entries": [
-    {
-     "type": "minecraft:item",
-     "name": "minecraft:ender_eye",
-     "weight": 12,
      "functions": [
       {
        "function": "minecraft:set_count",
@@ -542,8 +353,63 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:ender_pearl",
-     "weight": 24,
+     "name": "minecraft:lantern",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:paper",
+     "weight": 3,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 4
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:shield",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:name_tag",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:diamond",
+     "weight": 2,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:book",
+     "weight": 3,
      "functions": [
       {
        "function": "minecraft:set_count",
@@ -557,22 +423,18 @@
     },
     {
      "type": "minecraft:item",
-     "name": "minecraft:blaze_powder",
-     "weight": 18,
+     "name": "minecraft:lapis_lazuli",
+     "weight": 3,
      "functions": [
       {
        "function": "minecraft:set_count",
        "count": {
         "type": "minecraft:uniform",
-        "min": 1,
-        "max": 4
+        "min": 2,
+        "max": 6
        }
       }
      ]
-    },
-    {
-     "type": "minecraft:empty",
-     "weight": 36
     }
    ]
   }

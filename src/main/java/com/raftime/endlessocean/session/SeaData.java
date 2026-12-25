@@ -17,7 +17,7 @@ public class SeaData extends SavedData {
     // weather
     public long nextStorm = -1, stormStart = -1, rogueAt = -1; public int stormPeak; public double stormHeight = 4; public boolean bossStorm, stormCalled;
     // the Leviathan
-    public Phase phase = Phase.NONE; public long phaseStart; public UUID bossId, arena; public Vec3 portalPos = Vec3.ZERO, exitPos = Vec3.ZERO; public double bossHealth = -1; public int beaten;
+    public Phase phase = Phase.NONE; public long phaseStart; public UUID bossId, arena; public Vec3 portalPos = Vec3.ZERO, exitPos = Vec3.ZERO; public double bossHealth = -1; public int beaten; /** The fight is the temple guardian's. */ public boolean temple;
 
     public static SeaData get(MinecraftServer server) { return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(SeaData::new, SeaData::load, null), "endlessocean_sea"); }
 
@@ -27,14 +27,14 @@ public class SeaData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag t, HolderLookup.Provider p) {
         t.putLong("active", activeTicks); t.putLong("nextStorm", nextStorm); t.putLong("stormStart", stormStart); t.putLong("rogueAt", rogueAt); t.putInt("stormPeak", stormPeak); t.putDouble("stormHeight", stormHeight); t.putBoolean("bossStorm", bossStorm); t.putBoolean("stormCalled", stormCalled);
-        t.putString("phase", phase.name()); t.putLong("phaseStart", phaseStart); if (bossId != null) t.putUUID("boss", bossId); if (arena != null) t.putUUID("arena", arena); put(t, "portal", portalPos); put(t, "exit", exitPos); t.putDouble("bossHealth", bossHealth); t.putInt("beaten", beaten);
+        t.putString("phase", phase.name()); t.putLong("phaseStart", phaseStart); if (bossId != null) t.putUUID("boss", bossId); if (arena != null) t.putUUID("arena", arena); put(t, "portal", portalPos); put(t, "exit", exitPos); t.putDouble("bossHealth", bossHealth); t.putInt("beaten", beaten); t.putBoolean("temple", temple);
         return t;
     }
     public static SeaData load(CompoundTag t, HolderLookup.Provider p) {
         SeaData d = new SeaData();
         d.activeTicks = t.getLong("active"); d.nextStorm = t.getLong("nextStorm"); d.stormStart = t.getLong("stormStart"); d.rogueAt = t.getLong("rogueAt"); d.stormPeak = t.getInt("stormPeak"); d.stormHeight = t.getDouble("stormHeight"); d.bossStorm = t.getBoolean("bossStorm"); d.stormCalled = t.getBoolean("stormCalled");
         try { d.phase = Phase.valueOf(t.getString("phase")); } catch (IllegalArgumentException e) { d.phase = Phase.NONE; }
-        d.phaseStart = t.getLong("phaseStart"); if (t.hasUUID("boss")) d.bossId = t.getUUID("boss"); if (t.hasUUID("arena")) d.arena = t.getUUID("arena"); d.portalPos = get(t, "portal"); d.exitPos = get(t, "exit"); d.bossHealth = t.getDouble("bossHealth"); d.beaten = t.getInt("beaten");
+        d.phaseStart = t.getLong("phaseStart"); if (t.hasUUID("boss")) d.bossId = t.getUUID("boss"); if (t.hasUUID("arena")) d.arena = t.getUUID("arena"); d.portalPos = get(t, "portal"); d.exitPos = get(t, "exit"); d.bossHealth = t.getDouble("bossHealth"); d.beaten = t.getInt("beaten"); d.temple = t.getBoolean("temple");
         return d;
     }
 }

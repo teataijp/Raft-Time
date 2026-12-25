@@ -10,7 +10,7 @@ import static com.raftime.endlessocean.isles.design.Big.*;
 public final class TheSpine implements Blueprint {
     private record P(String n, String rock, Mat g, Mat g2, String[] t, double snow, Mat led, String light, double temp, double humid) {}
     private static final P[] PAL = {
-        new P("alpine", "grey", GRASS_COLD, GRASS, new String[]{"pine"}, 46, GRASS_COLD, "cold", -.5, .2), new P("heath", "slate", GRASS_DARK, PODZOL, new String[]{"pine", "dead"}, Double.NaN, MOSS, "storm", -.3, .3),
+        new P("alpine", "grey", GRASS_COLD, GRASS, new String[]{"pine"}, 46, GRASS_COLD, "cold", -.42, .2), new P("heath", "slate", GRASS_DARK, PODZOL, new String[]{"pine", "dead"}, Double.NaN, MOSS, "storm", -.3, .3),
         new P("ember", "red", GRASS_DRY, RED_SAND, new String[]{"acacia", "bush"}, Double.NaN, GRASS_DRY, "sunset", .8, -.6), new P("green", "umber", GRASS_LUSH, MOSS, new String[]{"oak", "jungle"}, Double.NaN, GRASS_LUSH, "day", .4, .4)};
 
     @Override public Volume build(long seed) {

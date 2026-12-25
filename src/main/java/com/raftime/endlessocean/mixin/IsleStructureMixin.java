@@ -23,7 +23,7 @@ public abstract class IsleStructureMixin {
 
     @ModifyExpressionValue(method = "tryGenerateStructure", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/structure/Structure;generate(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/level/biome/BiomeSource;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateManager;JLnet/minecraft/world/level/ChunkPos;ILnet/minecraft/world/level/LevelHeightAccessor;Ljava/util/function/Predicate;)Lnet/minecraft/world/level/levelgen/structure/StructureStart;"))
     private StructureStart eo$needsGround(StructureStart s, @Local(argsOnly = true) RandomState r, @Local(argsOnly = true) StructureSet.StructureSelectionEntry e) {
-        Atlas a = Isles.of(r); return a == null || !s.isValid() || Isles.stands(a, e.structure().value(), s) ? s : StructureStart.INVALID_START;
+        Atlas a = Isles.of(r); return a == null || !s.isValid() || !(a.temple() != null && com.raftime.endlessocean.boss.Temple.isStronghold(e.structure())) && Isles.stands(a, e.structure().value(), s) ? s : StructureStart.INVALID_START;
     }
 
     @Inject(method = "createStructures", at = @At("HEAD"))

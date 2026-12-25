@@ -52,11 +52,11 @@ final class Big {
      * Returns how many were found.
      */
     static int sites(LargeKit I, LargeKit.River R, int most, int least, List<double[]> wanted) {
-        final int[] f = I.floor(); boolean[] bad = I.mask((x, z, c) -> f[c] <= I.sea || R != null && R.W != null && R.W[c] > -99);
+        final int[] f = I.floor(); boolean[] bad = I.mask((x, z, c) -> f[c] < I.sea || R != null && R.W != null && R.W[c] > -99);
         for (double[] b : I.boxes) if (b[4] > 0) for (int c = 0; c < I.n2; c++) if (I.X[c] > b[0] - 2 && I.X[c] < b[3] + 2 && I.Z[c] > b[2] - 2 && I.Z[c] < b[5] + 2) bad[c] = true;
         for (Anchor a : I.anchors) if (a.kind().equals(Anchor.LANDING)) for (int c = 0; c < I.n2; c++) if (hypot(I.X[c] - a.x(), I.Z[c] - a.z()) < a.r()) bad[c] = true;
         boolean[] good = new boolean[I.n2]; for (int c = 0; c < I.n2; c++) good[c] = !bad[c]; double[] free = I.edt(good); List<int[]> all = new ArrayList<>();
-        int step = I.nx > 450 ? 6 : 4; for (double[] w : wanted) all.add(room(I, f, free, I.lcell(w[0], w[1]))); for (int j = step; j < I.nz - step; j += step) for (int i = step; i < I.nx - step; i += step) { int c = j * I.nx + i; if (free[c] >= least) { int[] q = room(I, f, free, c); if (q[1] >= least) all.add(q); } }
+        int step = I.nx > 450 ? 6 : 4; for (double[] w : wanted) all.add(room(I, f, free, I.lcell(w[0], w[1]))); for (int j = step; j < I.nz - step; j += step) for (int i = step; i < I.nx - step; i += step) { int c = j * I.nx + i; if (free[c] >= least && f[c] > I.sea) { int[] q = room(I, f, free, c); if (q[1] >= least) all.add(q); } }
         int k = wanted.size(); all.subList(k, all.size()).sort((a, b) -> b[1] != a[1] ? b[1] - a[1] : a[0] - b[0]); List<int[]> out = new ArrayList<>();
         for (int[] q : all) { if (out.size() >= most) break; if (q[1] < least) continue; boolean ok = true; for (int[] o : out) if (hypot(I.X[o[0]] - I.X[q[0]], I.Z[o[0]] - I.Z[q[0]]) < o[1] + q[1] + 4) { ok = false; break; } if (ok) out.add(q); }
         out.sort((a, b) -> b[1] - a[1]); for (int[] q : out) I.site(I.X[q[0]], I.Z[q[0]], q[1]); return out.size();

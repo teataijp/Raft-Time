@@ -12,10 +12,10 @@ public final class SpiralArms implements Blueprint {
     private static final double NO = Double.NaN;
     private static final P[] PAL = {
         new P("tropic", "basalt", GRASS_LUSH, MOSS, new String[]{"jungle", "palm"}, new String[]{"palm"}, GRASS_LUSH, PLANKS_DARK, NO, .6, .6), new P("autumn", "grey", GRASS, GRASS_DRY, new String[]{"autumn", "gold", "oak"}, new String[]{"birch", "autumn"}, MOSS, PLANKS_RED, NO, -.1, .1),
-        new P("north", "slate", GRASS_COLD, PODZOL, new String[]{"pine"}, new String[]{"pine"}, SNOW, PLANKS_DARK, 52, -.5, .3), new P("orchard", "chalk", GRASS_CHERRY, GRASS, new String[]{"cherry", "birch", "cherry"}, new String[]{"cherry", "oak"}, GRASS_CHERRY, PLANKS_RED, NO, 0, -.2)};
+        new P("north", "slate", GRASS_COLD, PODZOL, new String[]{"pine"}, new String[]{"pine"}, SNOW, PLANKS_DARK, 52, -.42, .3), new P("orchard", "chalk", GRASS_CHERRY, GRASS, new String[]{"cherry", "birch", "cherry"}, new String[]{"cherry", "oak"}, GRASS_CHERRY, PLANKS_RED, NO, 0, -.2)};
 
     @Override public Volume build(long seed) {
-        final int n = 360; LargeKit I = new LargeKit(n, 24 + 96, seed, 24); Rng r = I.r; LargeKit.Frame Fr = I.new Frame(); P p = PAL[mod((int) seed, 4)]; I.pal = p.n; I.temp = p.temp; I.humid = p.humid;
+        final int n = 360; LargeKit I = new LargeKit(n, 24 + 96, seed, 24); Rng r = I.r; LargeKit.Frame Fr = I.new Frame(); P p = PAL[mod((int) seed, 4)]; I.pal = p.n; I.temp = p.temp; I.humid = p.humid; if (p.n.equals("orchard")) { I.relief = .7; I.variant = 1; }
         int k = r.random() < .55 ? 3 : 2; double turn = (k == 2 ? r.uniform(.72, .84) : r.uniform(.50, .60)) * 2 * Math.PI, ra = r.uniform(31, 35), rb = r.uniform(130, 140), b = Math.log(rb / ra) / turn; double[] wx = I.field((x, z, c) -> 10 * fbm(x / 40, z / 40, seed + 1, 3)), wz = I.field((x, z, c) -> 10 * fbm(x / 40, z / 40, seed + 2, 3)); Fr.wx = wx; Fr.wz = wz;
         double[] A = I.field((x, z, c) -> Fr.U[c] + wx[c]), B = I.field((x, z, c) -> Fr.V[c] + wz[c]), rad = I.field((x, z, c) -> hypot(A[c], B[c])), th = I.field((x, z, c) -> Math.atan2(B[c], A[c])), h = full(I.n2, -99); double Hp = r.uniform(70, 80); double[] Q = new double[k], J = new double[k];
         for (int j = 0; j < k; j++) {

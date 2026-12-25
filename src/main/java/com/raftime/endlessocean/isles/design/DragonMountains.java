@@ -76,7 +76,8 @@ public final class DragonMountains implements Blueprint {
         }
         I.rebed(); int[] now = I.floor(); double[] ns1 = I.slope(I.gau(Volume.real(now), 1)); for (int c = 0; c < I.n2; c++) if (now[c] > under[c] && ns1[c] < 1.7 && now[c] - I.sea > p.snow - 8 + 9 * fbm(I.X[c] / 14, I.Z[c] / 14, seed + 62, 2)) { I.set(c, now[c], SNOW); I.set(c, now[c] - 1, SNOW); }
         I.view(Fr.yaw(r.uniform(-24, 24)), 32, p.light, .95);
-        I.climate(8, (x, z, c) -> icem[c] ? -.9 : p.t0 + (low[c] ? .15 : 0) - .8 * sm(p.snow - 18, p.snow + 14, h[c]), (x, z, c) -> p.h0 + .3 * fbm(x / 100, z / 100, seed + 40, 2), (x, z, c) -> icem[c] ? .8 : rad[c] < Rc ? .8 : relief(h[c]), (x, z, c) -> h[c] > 0); sites(I, R, 14, 14, flats);
+        for (double t : linspace(0, 1, 13)) { int q = Math.min((int) (t * 4), 3); double fq = t * 4 - q; double[] g = Fr.w(gl[q][0] + (gl[q + 1][0] - gl[q][0]) * fq, gl[q][1] + (gl[q + 1][1] - gl[q][1]) * fq); I.protect(g[0] - 13, at(I, h, g) - 3, g[1] - 13, g[0] + 13, at(I, h, g) + 24, g[1] + 13); } double[] rc = Fr.w(cx, cz); I.protect(rc[0] - Rc * .72, fl - 3, rc[1] - Rc * .72, rc[0] + Rc * .72, fl + 34, rc[1] + Rc * .72); // no jungle on the ice, none in the roost
+        I.climate(8, (x, z, c) -> h[c] <= 0 ? Math.max(p.t0, -.4) : icem[c] ? -.9 : rad[c] < Rc + 8 ? Math.min(p.t0 - .35, -.3) : p.t0 + (low[c] ? .15 : 0) - .8 * sm(p.snow - 18, p.snow + 14, h[c]), (x, z, c) -> p.h0 + .3 * fbm(x / 100, z / 100, seed + 40, 2), (x, z, c) -> icem[c] ? .8 : rad[c] < Rc + 24 ? 1 : relief(h[c]), (x, z, c) -> h[c] > 0); sites(I, R, 14, 14, flats);
         I.mustSail("beside the ice front", e[0], e[1], 12); I.mustWalk("landing to the great nest", e[0], e[1], nest[0], fl + 1, nest[1], 9); I.mustWalk("landing to the foothill flat", e[0], e[1], vp[0], I.at(vp[0], vp[1]), vp[1], 10); I.mustWalk("landing to the hoard", e[0], e[1], sx, fl, sz, 5); I.mustWalk("swim into the ice", e[0], e[1], g0[0], 2, g0[1], 5);
         return I;
     }

@@ -16,7 +16,7 @@ public final class ShatteredCrown implements Blueprint {
     private static double[] on(LargeKit.Frame f, Shard b, double t, double s) { return f.w(b.cx + b.ux * t - b.uz * s, b.cz + b.uz * t + b.ux * s); }
 
     @Override public Volume build(long seed) {
-        final int n = 350; LargeKit I = new LargeKit(n, 24 + 100, seed, 24); Rng r = I.r; LargeKit.Frame Fr = I.new Frame(); P p = PAL[mod((int) seed, 4)]; I.pal = p.n; I.temp = p.temp; I.humid = p.humid; double[] U = Fr.U, V = Fr.V;
+        final int n = 350; LargeKit I = new LargeKit(n, 24 + 100, seed, 24); Rng r = I.r; LargeKit.Frame Fr = I.new Frame(); P p = PAL[mod((int) seed, 4)]; I.pal = p.n; I.temp = p.temp; I.humid = p.humid; if (p.isle.equals("cherry")) { I.relief = .7; I.variant = 1; } double[] U = Fr.U, V = Fr.V;
         int k = r.integers(6, 9); double R0 = r.uniform(100, 110); double[] gap = r.dirichlet(k, 9); double gs = r.uniform(1.25, 1.7), tot = 0; for (int i = 0; i < k; i++) tot += gap[i] *= gs; double[] span = r.dirichlet(k, 7); for (int i = 0; i < k; i++) span[i] *= TAU - tot; int big = argmax(span); double H0 = r.uniform(66, 82), a = 0;
         double[] h = full(I.n2, -99), lx = new double[I.n2], lz = new double[I.n2], wx = I.field((x, z, c) -> 9 * fbm(x / 34, z / 34, seed + 1, 3)), wz = I.field((x, z, c) -> 9 * fbm(x / 34, z / 34, seed + 2, 3)); Fr.wx = wx; Fr.wz = wz; Shard[] S = new Shard[k];
         for (int i = 0; i < k; i++) {

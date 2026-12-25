@@ -61,7 +61,7 @@ public final class Fjordland implements Blueprint {
         I.scatter(FLOWERS, .02, Opt.o().where((x, z, c) -> sm(.1, .3, fbm(x / 28, z / 28, seed + 32, 3))).on(p.g, p.g2, p.l, p.l2).hi(60)); I.reef(.012, false); draft(I);
         double[] mth = Fr.w(mp[1][0], mp[1][1]); I.label(mth[0], mth[1], "Mouth of the main fjord", 1); I.label(e[0], e[1], "Landing: village flat at the head"); I.label(look[0], look[1], "Payoff: brink tower"); I.label(sp[0], sp[1], "Plateau for big structures"); I.label(sm[0], sm[1], "Summit cairn"); I.label(sc[0], sc[1], "Secret: hidden pool", 4);
         I.view(Fr.yaw(r.uniform(-24, 24)), 36, p.light, .95);
-        I.climate(8, (x, z, c) -> p.t0 + (low[c] ? .25 : 0) - .7 * sm(p.snow - 18, p.snow + 14, h[c]), (x, z, c) -> p.h0 + (low[c] ? .15 : 0) + .25 * fbm(x / 110, z / 110, seed + 40, 2), (x, z, c) -> h[c] < 3.5 ? -.5 : h[c] < 28 ? .2 : pk[c] > 14 ? relief(h[c]) : .7, (x, z, c) -> h[c] > 0); sites(I, R, 14, 12, flats);
+        I.climate(8, (x, z, c) -> h[c] <= 0 ? p.t0 : p.t0 + (low[c] ? .25 : 0) - .7 * sm(p.snow - 18, p.snow + 14, h[c]), (x, z, c) -> p.h0 + (low[c] ? .15 : 0) + .25 * fbm(x / 110, z / 110, seed + 40, 2), (x, z, c) -> h[c] < 3.5 ? -.5 : h[c] < 28 ? .2 : pk[c] > 14 ? relief(h[c]) : .7, (x, z, c) -> h[c] > 0); sites(I, R, 14, 12, flats);
         I.mustSail("up the main fjord", e[0], e[1], 12); I.mustWalk("landing to the brink tower", e[0], e[1], look[0], ly, look[1], 8); I.mustWalk("landing to the plateau", e[0], e[1], sp[0], I.at(sp[0], sp[1]), sp[1], 10); I.mustWalk("swim to the hidden pool", e[0], e[1], sc[0] - 1, 2, sc[1], 4);
         return I;
     }

@@ -22,5 +22,5 @@ public abstract class IsleChunkMixin {
         Atlas a = Isles.of(r); if (a == null || !(c instanceof ProtoChunk p)) return; int x0 = c.getPos().getMinBlockX(), z0 = c.getPos().getMinBlockZ(); p.getOrCreateCarvingMask(step).setAdditionalMask((x, y, z) -> a.guarded(x0 + (x & 15), y, z0 + (z & 15)));
     }
     @Inject(method = "applyCarvers", at = @At("TAIL"))
-    private void eo$place(WorldGenRegion region, long seed, RandomState r, BiomeManager bm, StructureManager sm, ChunkAccess c, GenerationStep.Carving step, CallbackInfo ci) { Atlas a = Isles.of(r); if (a != null) IslePlacer.place(a, c); }
+    private void eo$place(WorldGenRegion region, long seed, RandomState r, BiomeManager bm, StructureManager sm, ChunkAccess c, GenerationStep.Carving step, CallbackInfo ci) { Atlas a = Isles.of(r); if (a != null) { com.raftime.endlessocean.nether.NetherIsles.tidy(a, c); IslePlacer.place(a, c); } }
 }
