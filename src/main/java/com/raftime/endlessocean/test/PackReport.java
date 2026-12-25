@@ -162,7 +162,7 @@ public final class PackReport {
         List<ChunkPos> at = new ArrayList<>(); List<String> name = new ArrayList<>();
         if (a != null) {
             List<Isle> isles = new ArrayList<>(a.near(0, 0, 9000)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))); int[] want = {2, 2, 1, 2};
-            for (Isle i : isles) if (i != a.start() && want[i.type.group]-- > 0) { at.add(new ChunkPos(i.x >> 4, i.z >> 4)); name.add("island"); }
+            for (Isle i : isles) if (i != a.start() && i.type.group < 4 && want[i.type.group]-- > 0) { at.add(new ChunkPos(i.x >> 4, i.z >> 4)); name.add("island"); }
             RandomSource r = RandomSource.create(3); while (name.stream().filter("seabed"::equals).count() < 6) { int x = r.nextInt(12000) - 6000, z = r.nextInt(12000) - 6000; if (a.near(x, z, 900).stream().allMatch(i -> Math.hypot(i.x - x, i.z - z) > i.radius * 1.4 + 90)) { at.add(new ChunkPos(x >> 4, z >> 4)); name.add("seabed"); } }
         } else { RandomSource r = RandomSource.create(3); for (int i = 0; i < 12; i++) { at.add(new ChunkPos(r.nextInt(750) - 375, r.nextInt(750) - 375)); name.add("plain"); } }
         Map<String, Map<String, long[]>> census = new TreeMap<>(); Registry<Block> reg = l.registryAccess().registryOrThrow(Registries.BLOCK); Map<String, long[]> time = new TreeMap<>(), stone = new TreeMap<>(), ore = new TreeMap<>();

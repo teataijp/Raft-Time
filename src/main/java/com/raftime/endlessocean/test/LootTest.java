@@ -45,7 +45,7 @@ public final class LootTest {
         one = ShipTest.mock(s, "Looter1"); two = ShipTest.mock(s, "Looter2");
     }
 
-    private static List<ItemStack> look(ServerLevel l, ServerPlayer p, BlockPos b, boolean take) {
+    static List<ItemStack> look(ServerLevel l, ServerPlayer p, BlockPos b, boolean take) {
         p.teleportTo(l, b.getX() + .5, b.getY() + 1, b.getZ() + .5, 0, 0); p.setShiftKeyDown(false); p.gameMode.useItemOn(p, l, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(b), Direction.UP, b, false));
         if (p.containerMenu == p.inventoryMenu) return null; List<ItemStack> out = new ArrayList<>(); for (Slot q : p.containerMenu.slots) if (!(q.container instanceof Inventory) && q.hasItem()) { out.add(q.getItem().copy()); if (take) q.set(ItemStack.EMPTY); }
         p.closeContainer(); return out;

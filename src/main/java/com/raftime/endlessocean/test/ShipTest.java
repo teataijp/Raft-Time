@@ -46,7 +46,7 @@ public final class ShipTest {
     private static Vec3 sea, p1; private static Vessel raft, small, mid, big, giant, grand, bark, other; private static double n1, n2, n3; private static Mob mob; private static int bad; private static FloatingEntity find;
 
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
-    private static String left = "";
+    private static String left = ""; private static int aged;
     /** A real party of FTB Teams, made with its own commands as players make it. */
     private static void ftb(ServerPlayer a, ServerPlayer b) {
         UUID x = a.getUUID(), y = b.getUUID(); boolean apart = !Teams.allied(x, y); var c = srv.getCommands(); String id = "?";
@@ -204,10 +204,10 @@ public final class ShipTest {
 
         // ---- storm
         step(1, "storm", () -> { remove(small); sails(mid, true); mob = EntityType.COW.create(l); mob.goalSelector.removeAllGoals(g -> true); mob.moveTo(Crew.world(l, on(big, 0, 1, 1))); l.addFreshEntity(mob); EOConfig.STORM_DAMAGE.set(0.0); SeaData d = SeaData.get(srv); Weather.begin(d, l.random); d.stormHeight = 8; d.rogueAt = -1; d.stormStart = d.activeTicks - EOConfig.STORM_RAMP.get() * 20L; WaveState w = Ocean.of(l).state.copy(); w.storm = .8; w.waveHeight = 7; Ocean.of(l).state = w; });
-        step(60, "settled", () -> { p1 = Ships.toLocal(sub(big).logicalPose(), mob.position()); n1 = n2 = n3 = 0; bad = 0; });
+        step(60, "settled", () -> { p1 = Ships.toLocal(sub(big).logicalPose(), mob.position()); n1 = n2 = n3 = 0; bad = 0; aged = mob.tickCount; });
         during(400, () -> { n1 = Math.max(n1, Math.toDegrees(big.motion.tilt)); n2 = Math.max(n2, Math.toDegrees(mid.motion.tilt)); n3 = Math.max(n3, Math.abs(ride(mid))); if (!mob.onGround() && bad++ == 0) { Vec3 p = Ships.toLocal(sub(big).logicalPose(), mob.position()); left = "first off its feet " + f(p.distanceTo(p1)) + " from its place, tilt " + f(Math.toDegrees(big.motion.tilt)) + ", moving " + mob.getDeltaMovement() + (mob.isInWater() ? ", in the water" : "") + ", health " + mob.getHealth(); } });
         step(1, "weathered", () -> {
-            check("ships follow storm waves without standing on end", n1 < 32 && n2 < 36 && n3 < 4, "tilt " + f(n1) + " and " + f(n2) + ", off the surface " + f(n3)); double slid = Ships.toLocal(sub(big).logicalPose(), mob.position()).distanceTo(p1); check("a cow keeps its feet on the deck", slid < 4 && mob.isAlive() && bad < 60, "moved " + f(slid) + ", in the air for " + bad + " of 400 ticks " + left);
+            check("ships follow storm waves without standing on end", n1 < 32 && n2 < 36 && n3 < 4, "tilt " + f(n1) + " and " + f(n2) + ", off the surface " + f(n3)); double slid = Ships.toLocal(sub(big).logicalPose(), mob.position()).distanceTo(p1); check("a cow keeps its feet on the deck", slid < 4 && mob.isAlive() && bad < 60, "moved " + f(slid) + ", in the air for " + bad + " of 400 ticks " + left + "; it lived " + (mob.tickCount - aged) + " ticks, its place ticks " + l.isPositionEntityTicking(mob.blockPosition()) + ", nearest player " + f(srv.getPlayerList().getPlayers().stream().mapToDouble(q -> q.distanceTo(mob)).min().orElse(-1)) + ", removed " + mob.getRemovalReason());
             mob.discard(); SeaData d = SeaData.get(srv); Weather.end(d, l.random); d.nextStorm = Long.MAX_VALUE / 2; WaveState w = Ocean.of(l).state.copy(); w.storm = 0; w.waveHeight = .4; Ocean.of(l).state = w; EOConfig.STORM_DAMAGE.set(1.0); sails(big, false); sails(mid, false);
         });
 

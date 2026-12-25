@@ -59,8 +59,10 @@ public final class TempleTest {
         CompoundTag k = Temples.Book.of(l).save(new CompoundTag(), l.registryAccess()); check(n + " is remembered", k.getCompound(isle.id()).getBoolean("won"), k.getCompound(isle.id()));
     }
     private static void loot(String n, BlockPos p) {
-        if (!(l.getBlockEntity(p) instanceof ChestBlockEntity c) || c.getLootTable() == null) { check(n + " chest", false, l.getBlockState(p) + " at " + p); return; } check(n + " chest can be opened", !l.getBlockState(p.above()).isRedstoneConductor(l, p.above()), l.getBlockState(p.above())); c.unpackLootTable(f); Set<String> got = new TreeSet<>();
-        for (int i = 0; i < c.getContainerSize(); i++) { ItemStack s = c.getItem(i); if (s.isEmpty()) continue; got.add(BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()); var q = s.get(DataComponents.ITEM_NAME); if (q != null && q.getContents() instanceof TranslatableContents x && x.getKey().startsWith("endlessocean.legend.")) got.add(x.getKey().substring(20)); } check(n + " chest holds its finds", got.containsAll(FINDS.get(n)), got);
+        if (!(l.getBlockEntity(p) instanceof ChestBlockEntity c) || c.getLootTable() == null) { check(n + " chest", false, l.getBlockState(p) + " at " + p); return; } check(n + " chest can be opened", !l.getBlockState(p.above()).isRedstoneConductor(l, p.above()), l.getBlockState(p.above())); List<ItemStack> in = new ArrayList<>(); Set<String> got = new TreeSet<>();
+        if (net.neoforged.fml.ModList.get().isLoaded("lootr")) { List<ItemStack> seen = LootTest.look(l, ShipTest.mock(l.getServer(), "Finder" + p.getX()), p, false); if (seen != null) in.addAll(seen); } // Lootr fills a chest for the player who opens it
+        else { c.unpackLootTable(f); for (int i = 0; i < c.getContainerSize(); i++) in.add(c.getItem(i)); }
+        for (ItemStack s : in) { if (s.isEmpty()) continue; got.add(BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()); var q = s.get(DataComponents.ITEM_NAME); if (q != null && q.getContents() instanceof TranslatableContents x && x.getKey().startsWith("endlessocean.legend.")) got.add(x.getKey().substring(20)); } check(n + " chest holds its finds", got.containsAll(FINDS.get(n)), got);
     }
 
     private static void heart(String n) {
