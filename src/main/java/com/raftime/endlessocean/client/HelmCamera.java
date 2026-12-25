@@ -48,7 +48,7 @@ public final class HelmCamera {
     static float shown() { return (float) HelmRig.ease(out); }
     static double held() { return wheel == null ? 0 : held; }
     /** For the tests. */
-    public static String report() { return String.format(Locale.ROOT, "out %.2f apart %s type %s wheel %s zoom %.2f orbit %.1f away %.1f pitch %.1f seen %.2f", out, apart, Minecraft.getInstance().options.getCameraType(), wheel != null, RIG.zoom, RIG.orbit, RIG.shape == null ? 0 : RIG.away(), RIG.pitch, RIG.shape == null ? 0 : RIG.seen()); }
+    public static String report() { return String.format(Locale.ROOT, "out %.2f apart %s type %s wheel %s zoom %.2f orbit %.1f behind %.1f step %.3f away %.1f pitch %.1f seen %.2f", out, apart, Minecraft.getInstance().options.getCameraType(), wheel != null, RIG.zoom, RIG.orbit, HelmRig.wrap(RIG.shipYaw + RIG.orbit - RIG.yaw), real, RIG.shape == null ? 0 : RIG.away(), RIG.pitch, RIG.shape == null ? 0 : RIG.seen()); }
     /** Left, right, bottom and top of the ship on the screen, -1 to 1; null while the bird is not up. For the tests. */
     public static double[] extent() { if (out < 1 || RIG.shape == null) return null; double[] b = {9, -9, 9, -9}, p = RIG.shape.outline(); for (int i = 0; i < p.length; i += 3) { double[] q = RIG.screen(p[i], p[i + 1], p[i + 2]); if (q == null) return null; b[0] = Math.min(b[0], q[0]); b[1] = Math.max(b[1], q[0]); b[2] = Math.min(b[2], q[1]); b[3] = Math.max(b[3], q[1]); } return b; }
 
