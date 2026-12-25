@@ -35,7 +35,7 @@ jobs:
           [ -n "${{ matrix.run.mods }}" ] && python3 ci/fetch_client.py run/client/mods ${{ matrix.run.mods }}
           if [ -n "${{ matrix.run.shader }}" ]; then python3 ci/fetch_client.py run/client/shaderpacks ${{ matrix.run.shader }}; mkdir -p run/client/config; printf 'shaderPack=%s.zip\nenableShaders=true\n' "${{ matrix.run.shader }}" > run/client/config/iris.properties; fi
           printf 'online-mode=false\nlevel-type=minecraft\\:normal\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=${{ matrix.run.view || 18 }}\nsimulation-distance=8\nspawn-protection=0\nallow-flight=false\n' > run/server.properties
-          printf 'renderDistance:10\nsimulationDistance:8\nmaxFps:30\ngraphicsMode:1\nao:true\nparticles:0\nenableVsync:false\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nguiScale:2\nmipmapLevels:4\nsoundCategory_master:1.0\nsoundCategory_music:0.0\n' > run/client/options.txt
+          printf 'renderDistance:10\nsimulationDistance:8\nmaxFps:${{ matrix.run.fps || 30 }}\ngraphicsMode:1\nao:true\nparticles:0\nenableVsync:false\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nguiScale:2\nmipmapLevels:4\nsoundCategory_master:1.0\nsoundCategory_music:0.0\n' > run/client/options.txt
           printf '[general]\nfrequency = 44100\nchannels = stereo\nstereo-mode = speakers\n[wave]\nfile = /tmp/game.wav\n' > /tmp/alsoft.conf
           if [ -n "${{ matrix.run.single }}" ]; then
             # single player: a server only makes the world, then the client opens it by itself and runs the scenes on its own inner server
@@ -56,7 +56,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          set +e; mkdir -p /tmp/out; cp run/client/screenshots/*.png server.log client.log /tmp/out/ 2>/dev/null; cp run/client/crash-reports/* /tmp/out/ 2>/dev/null
+          set +e; mkdir -p /tmp/out; cp run/client/screenshots/*.csv /tmp/out/ 2>/dev/null; cp run/client/screenshots/*.png server.log client.log /tmp/out/ 2>/dev/null; cp run/client/crash-reports/* /tmp/out/ 2>/dev/null
           [ -s /tmp/game.wav ] && timeout 200 ffmpeg -nostdin -loglevel error -y -ignore_length 1 -i /tmp/game.wav -c:a libvorbis -q:a 5 /tmp/out/game.ogg
           cd /tmp/out; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-client-${{ matrix.run.name }}"; [ "$GITHUB_REF_NAME" = atm10-client ] || B="out-client-$GITHUB_REF_NAME-${{ matrix.run.name }}"
           git init -q -b "$B"; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Client run of $GITHUB_SHA"; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} "$B"

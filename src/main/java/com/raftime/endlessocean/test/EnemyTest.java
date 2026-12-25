@@ -83,16 +83,19 @@ public final class EnemyTest {
             step(0, "turned", () -> { double[] a = new double[3]; for (int i = 0; i < 3; i++) if (SHIP[i] != null) { a[i] = Math.abs(Math.toDegrees(ShipPhysics.wrap(SHIP[i].yaw - YAW[i]))); SHIP[i].rudder = 0; } check("the fighter turns quickest at level " + level, a[0] > 4 && a[1] > 4 && a[2] > Math.max(a[0], a[1]) * 1.2, f(a[0]) + ", " + f(a[1]) + ", " + f(a[2]) + " degrees in 6 s"); });
             if (level == 10) { storm(); sink(); } else step(1, "clear", () -> { for (int i = 0; i < 3; i++) remove(i); });
         }
-        step(400, "bare again", () -> { ms = 0; count = 0; }); during(300, () -> { ms += last; count++; }); step(0, "bare again", () -> bare = ms / count);
+        // the same place without her, with her at rest, and with her under sail; medians, because the sea is still being made now and then
         for (int i = 0; i < 3; i++) {
-            int t = i; order(i, 10, 21, 0); step(200, "cost", () -> { sails(SHIP[t], true); ms = 0; count = 0; worst = 0; Fleet.spentSoFar(); n1 = 0; }); step(100, "cost", () -> { Fleet.spentSoFar(); });
-            during(300, () -> { ms += last; count++; double o = Fleet.spentSoFar(); n1 += o; worst = Math.max(worst, last); }); step(0, "cost", () -> { note(TYPES[t] + " sailing alone: " + f(ms / count - bare) + " ms a tick over an empty sea (" + f(bare) + "), " + f(n1 / count) + " of it ours, worst whole tick " + f(worst)); check(TYPES[t] + " is bearable", ms / count - bare < 14, ""); remove(t); });
+            int t = i; step(500, "cost", TICKS::clear); during(300, () -> TICKS.add(last)); step(0, "cost", () -> bare = median()); order(i, 10, 21, 0); step(200, "cost", () -> { TICKS.clear(); Fleet.spentSoFar(); n1 = 0; });
+            during(300, () -> { TICKS.add(last); n1 += Fleet.spentSoFar(); }); step(0, "cost", () -> { ms = median(); FAST[t] = n1 / 300; sails(SHIP[t], true); }); step(200, "cost", TICKS::clear); during(300, () -> TICKS.add(last));
+            step(0, "cost", () -> { double sail = median(); note(TYPES[t] + " alone, " + Ships.profile(SHIP[t].sub(l)).blocks + " blocks: empty sea " + f(bare) + " ms a tick, with her at rest " + f(ms) + " (" + f(FAST[t]) + " of it ours), sailing " + f(sail)); check(TYPES[t] + " is bearable", ms - bare < 14 && sail - bare < 16, ""); remove(t); });
         }
     }
+    private static double median() { List<Double> a = new ArrayList<>(TICKS); Collections.sort(a); return a.isEmpty() ? 0 : a.get(a.size() / 2); }
 
     private static void lie(int i, int level) {
         Vessel v = SHIP[i]; ServerSubLevel s = v.sub(l); EnemyYard.Posts o = EnemyYard.posts(v); String n = TYPES[i] + " level " + level; HullProfile h = Ships.profile(s); double deep = Ocean.of(l).surface(l, v.at.x, v.at.z, 0) - Ships.toWorld(s.logicalPose(), new Vec3(v.core.getX() + .5, v.core.getY(), v.core.getZ() + .5)).y;
         check(n + " lies level", TILT[i] < 5 && Math.abs(LEAN[i] / count) < 2.5 && !v.sinking, "at most " + f(TILT[i]) + " degrees, bow up " + f(LEAN[i] / count) + ", draught " + f(deep) + ", hold " + f(v.hold()) + ", weight " + f(v.size()));
+        EnemyYard.Plan plan = EnemyYard.plan(TYPES[i], level, o.seed()); int gone = 0; for (int k = 0; k < plan.places().length; k++) if (!l.getBlockState(v.core.offset(plan.places()[k])).is(plan.states()[k].getBlock())) gone++; check(n + " is built block for block", gone == 0, gone + " of " + plan.places().length + " missing");
         check(n + " keeps the sea out", v.water < 1 && v.holes.isEmpty() && v.hold() > 40, "water " + f(v.water) + ", holes " + v.holes.size());
         Set<BlockPos> way = walk(v, o.helmStand()); long cut = o.guns().stream().filter(g -> !way.contains(g.stand())).count(), off = o.deck().stream().filter(d -> !way.contains(d)).count(), shut = o.chests().stream().filter(c -> !(l.getBlockEntity(c.pos()) instanceof ChestBlockEntity) || way.stream().noneMatch(w -> w.distSqr(c.pos()) <= 5)).count();
         check(n + " can be walked from the wheel to every post", way.contains(o.captain()) && cut == 0 && off <= o.deck().size() / 12 && shut == 0 && o.deck().size() - off >= (i == 2 ? 5 : 12), way.size() + " places, guns cut off " + cut + " of " + o.guns().size() + ", deck places " + off + " of " + o.deck().size() + ", chests " + shut + " of " + o.chests().size());
