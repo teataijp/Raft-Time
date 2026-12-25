@@ -60,7 +60,9 @@ public final class SalvageTest {
 
     private static BlockPos on(int x, int y, int z) { return v.core.offset(x, y, z); }
     private static double speed() { return Math.hypot(v.motion.vx, v.motion.vz); }
-    private static List<Entity> drifting() { List<Entity> out = new ArrayList<>(); for (Entity e : l.getAllEntities()) if (e instanceof FloatingEntity || e instanceof Flotsam || e instanceof ItemEntity) out.add(e); return out; }
+    /** What the seabed itself sheds when fresh chunks settle and gravel falls: the game's own doing, with or without this mod. */
+    private static final Set<Item> WILD = Set.of(Items.KELP, Items.SEAGRASS, Items.GRAVEL, Items.SAND);
+    private static List<Entity> drifting() { List<Entity> out = new ArrayList<>(); for (Entity e : l.getAllEntities()) if (e instanceof FloatingEntity || e instanceof Flotsam || e instanceof ItemEntity i && !WILD.contains(i.getItem().getItem())) out.add(e); return out; }
     private static List<ItemStack> roll(ResourceKey<LootTable> t) { return srv.reloadableRegistries().getLootTable(t).getRandomItems(new LootParams.Builder(l).withParameter(LootContextParams.ORIGIN, sea).create(LootContextParamSets.CHEST)); }
     private static int worth(Iterable<ItemStack> s) { int n = 0; for (ItemStack i : s) n += i.getCount(); return n; }
     private static int inside(FloatingCrate c) { int n = 0; for (int i = 0; i < 27; i++) n += c.items.getItem(i).getCount(); return n; }
@@ -135,8 +137,8 @@ public final class SalvageTest {
         for (int i = 0; i < 4; i++) step(20, "blow", () -> { if (!c.isRemoved()) c.hurt(l.damageSources().playerAttack(p), 9); });
         step(2, "broken", () -> { int n = 0; for (Entity e : drifting()) if (e instanceof ItemEntity x) { n += x.getItem().getCount(); x.discard(); } check("broken by hand it drops what it held", c.isRemoved() && n == had + 4, n + " of " + had + " and four planks"); });
         for (int k = 0; k < 2; k++) { boolean deck = k == 1;
-            step(20, "hook", () -> { spot = new Vec3(2.5, 2, 2.5); c = put(Crew.world(l, on(17, 0, 2))); helm = deck; if (!deck) { p.teleportTo(l, v.at.x + 5, 62.6, v.at.z + 3, 0, 0); p.setNoGravity(true); } p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.IRON_HOOK.get())); });
-            step(20, "throw", () -> { hook = ((HookItem) Reg.IRON_HOOK.get()).throwHook(p, p.getMainHandItem(), 1); Vec3 d = c.position().add(0, 1.2, 0).subtract(hook.position()); hook.setDeltaMovement(d.normalize().scale(1.2).add(0, .15, 0)); n1 = c.position().distanceTo(p.position()); });
+            step(20, "hook", () -> { spot = new Vec3(2.5, 2, 2.5); c = put(Crew.world(l, on(17, 0, 2))); helm = deck; if (!deck) { Vec3 w = Crew.world(l, on(7, 0, 2)); p.teleportTo(l, w.x, 62.6, w.z, 0, 0); p.setNoGravity(true); } p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.IRON_HOOK.get())); });
+            step(20, "throw", () -> { hook = ((HookItem) Reg.IRON_HOOK.get()).throwHook(p, p.getMainHandItem(), 1); Vec3 d = c.position().add(0, 1, 0).subtract(hook.position()); double t = d.horizontalDistance() / 1.5; hook.setDeltaMovement(d.x / t, d.y / t + .0225 * t + .03, d.z / t); n1 = c.position().distanceTo(p.position()); });
             during(260, () -> { if (!deck) p.setPos(p.getX(), 62.6, p.getZ()); if (!hook.isRemoved() && hook.tickCount > 20) hook.reel(p); });
             step(1, "hooked", () -> { double d = c.position().subtract(p.position()).horizontalDistance(); check("a hook brings a crate " + (deck ? "alongside for somebody on deck" : "to a swimmer") + " and opens it", hook.isRemoved() && d < 5.5 && c.isOpened() && p.containerMenu != p.inventoryMenu, f(n1) + " to " + f(d) + ", hook gone " + hook.isRemoved() + ", open " + c.isOpened()); p.closeContainer(); c.discard(); }); }
 
