@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import com.raftime.endlessocean.combat.*;
 import com.raftime.endlessocean.entity.*;
+import com.raftime.endlessocean.ocean.Ocean;
 import com.raftime.endlessocean.ship.Ships;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
@@ -15,39 +16,51 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.*;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.*;
 import org.joml.Matrix4f;
 
 public final class EntityRenderers2 {
     private EntityRenderers2() {}
-    private static void bob(FloatingEntity e, float pt, PoseStack ps) {
-        float t = e.tickCount + pt + e.getId() * 17;
-        ps.mulPose(Axis.YP.rotationDegrees(-e.getYRot() + (e.isCaught() ? 0 : t * 0.35f)));
-        if (!e.isCaught()) { ps.mulPose(Axis.XP.rotationDegrees(Mth.sin(t * 0.06f) * 7)); ps.mulPose(Axis.ZP.rotationDegrees(Mth.cos(t * 0.047f) * 8)); }
-    }
-
-    public static class Container extends EntityRenderer<FloatingContainer> {
-        public Container(EntityRendererProvider.Context c) { super(c); shadowRadius = 0; }
-        @Override public ResourceLocation getTextureLocation(FloatingContainer e) { return InventoryMenu.BLOCK_ATLAS; }
-        @Override public void render(FloatingContainer e, float yaw, float pt, PoseStack ps, MultiBufferSource b, int light) {
-            ps.pushPose(); ps.translate(0, 0.47, 0); bob(e, pt, ps); ps.scale(0.94f, 0.94f, 0.94f); ps.translate(-0.5, -0.5, -0.5);
-            switch (e.kind()) {
-                case BARREL -> Minecraft.getInstance().getBlockRenderer().renderSingleBlock(Blocks.BARREL.defaultBlockState(), ps, b, light, OverlayTexture.NO_OVERLAY);
-                case CHEST -> Parts.draw("floating_chest", ps, b, light, OverlayTexture.NO_OVERLAY);
-                case CRATE -> Parts.draw("crate", ps, b, light, OverlayTexture.NO_OVERLAY);
+    /** The crate leans with the slope of the swell it lies on, its pennant flies in the wind, its lantern glows, and gulls circle over it until somebody has opened it. */
+    public static class Crate extends EntityRenderer<FloatingCrate> {
+        public Crate(EntityRendererProvider.Context c) { super(c); shadowRadius = 0; }
+        @Override public ResourceLocation getTextureLocation(FloatingCrate e) { return InventoryMenu.BLOCK_ATLAS; }
+        @Override public void render(FloatingCrate e, float yaw, float pt, PoseStack ps, MultiBufferSource b, int light) {
+            Ocean o = Ocean.client(); float t = e.tickCount + pt + e.getId() * 17; Vec3 p = e.getPosition(pt); double up = 0; float lx = 0, lz = 0;
+            light = brighter(e, p.add(0, 2, 0), light);
+            if (!e.isCaught() && !e.isSinking() && o.isSeaColumn(e.level(), p.x, p.z)) {
+                // the server's word on its height comes a little late; the sea drawn here is the one it has to sit in
+                double off = o.surface(e.level(), p.x, p.z, pt) - e.draft() - p.y; up = off * Mth.clamp(3 - 2 * Math.abs(off), 0, 1);
+                lx = (float) Math.toDegrees(Math.atan((o.surface(e.level(), p.x, p.z + 1.2, pt) - o.surface(e.level(), p.x, p.z - 1.2, pt)) / 2.4)); lz = (float) Math.toDegrees(Math.atan((o.surface(e.level(), p.x + 1.2, p.z, pt) - o.surface(e.level(), p.x - 1.2, p.z, pt)) / 2.4));
+                lx += Mth.sin(t * 0.045f) * 2.5f; lz += Mth.cos(t * 0.037f) * 2.5f;
             }
-            ps.popPose(); super.render(e, yaw, pt, ps, b, light);
-        }
-    }
-
-    public static class Debris extends EntityRenderer<DebrisEntity> {
-        private final ItemRenderer items; public Debris(EntityRendererProvider.Context c) { super(c); items = c.getItemRenderer(); shadowRadius = 0; }
-        @Override public ResourceLocation getTextureLocation(DebrisEntity e) { return InventoryMenu.BLOCK_ATLAS; }
-        @Override public void render(DebrisEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource b, int light) {
-            ItemStack s = e.stack(); boolean block = s.getItem() instanceof BlockItem; int n = Math.min(3, 1 + s.getCount() / 2);
-            for (int i = 0; i < n; i++) { ps.pushPose(); ps.translate((i - (n - 1) / 2f) * 0.3, 0.2 + i * 0.03, (i % 2) * 0.24); bob(e, pt, ps); ps.mulPose(Axis.YP.rotationDegrees(i * 70)); if (!block) ps.mulPose(Axis.XP.rotationDegrees(82)); float k = block ? 1.05f : 0.9f; ps.scale(k, k, k); items.renderStatic(s, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, ps, b, e.level(), e.getId()); ps.popPose(); }
+            ps.pushPose(); ps.translate(0, up + 0.7, 0); ps.mulPose(Axis.XP.rotationDegrees(-lx)); ps.mulPose(Axis.ZP.rotationDegrees(lz)); ps.translate(0, -0.7, 0);
+            // the box others bump into does not turn, so the crate only swings a little about it
+            ps.mulPose(Axis.YP.rotationDegrees(e.getYRot() + (e.isCaught() ? 0 : Mth.sin(t * 0.011f) * 9)));
+            ps.translate(-0.5, 0, -0.5); Parts.draw("floating_crate", ps, b, light, OverlayTexture.NO_OVERLAY);
+            ps.translate(0.72, 1.62, -0.72); Parts.draw("crate_mast", ps, b, light, OverlayTexture.NO_OVERLAY);
+            ps.pushPose(); ps.translate(0.5, 1.06, 0.82); ps.mulPose(Axis.ZP.rotationDegrees(Mth.sin(t * 0.07f) * 9)); ps.mulPose(Axis.XP.rotationDegrees(Mth.cos(t * 0.053f) * 7)); ps.translate(-0.5, -1, -0.5); Parts.draw("crate_lantern", ps, b, light, OverlayTexture.NO_OVERLAY); Parts.draw("crate_glow", ps, b, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY); ps.translate(0.5, 0.58, 0.5); halo(e, ps, b, pt); ps.popPose();
+            ps.translate(0.5, 1.62, 0.5); ps.mulPose(Axis.YP.rotationDegrees(150));
+            for (int i = 0; i < 3; i++) { ps.mulPose(Axis.YP.rotationDegrees(Mth.sin(t * 0.22f - i * 1.1f) * (8 + 7 * i))); ps.pushPose(); ps.scale(1, 1 - i * 0.24f, 1); ps.translate(0, -0.5, -0.5); Parts.draw("crate_flag", ps, b, light, OverlayTexture.NO_OVERLAY); ps.popPose(); ps.translate(0.34, 0, 0); }
+            ps.popPose();
+            if (e.gulls > 0) for (int i = 0; i < 3; i++) gull(ps, b, light, t, i, up, e.gulls);
             super.render(e, yaw, pt, ps, b, light);
+        }
+        /** After sunset a soft shine round the lantern, which keeps its size on the screen the further off it is. */
+        private void halo(FloatingCrate e, PoseStack ps, MultiBufferSource b, float pt) {
+            if (!(e.level() instanceof net.minecraft.client.multiplayer.ClientLevel l) || e.isSinking()) return; float dark = Mth.clamp((0.9f - l.getSkyDarken(pt)) * 2, 0, 1); if (dark <= 0) return;
+            float far = (float) Math.sqrt(entityRenderDispatcher.distanceToSqr(e)), r = 0.45f + far * 0.012f; int a = (int) (150 * dark); org.joml.Vector3f at = ps.last().pose().getTranslation(new org.joml.Vector3f());
+            // the pose leans with the crate, the shine faces the eye
+            Matrix4f m = new Matrix4f().translation(at).rotate(entityRenderDispatcher.cameraOrientation()); VertexConsumer v = b.getBuffer(RenderType.lightning());
+            for (int side = 0; side < 2; side++) for (int i = 0; i < 6; i++) { float p = i * Mth.PI / 3 * (side == 0 ? 1 : -1), s = Mth.PI / 6 * (side == 0 ? 1 : -1); v.addVertex(m, 0, 0, 0).setColor(255, 176, 84, a); for (int k = 0; k < 3; k++) v.addVertex(m, Mth.cos(p + s * k) * r, Mth.sin(p + s * k) * r, 0).setColor(255, 140, 50, 0); }
+        }
+        /** They wheel at three heights, beat their wings now and then, and climb away once the crate is open. */
+        private static void gull(PoseStack ps, MultiBufferSource b, int light, float t, int i, double up, float share) {
+            float a = t * (0.021f + 0.004f * i) + i * 2.3f, r = 3.4f + i * 1.1f + (1 - share) * 9, beat = Mth.sin(t * 0.045f + i * 2) > 0.2f ? Mth.sin(t * 0.55f + i) * 34 : 8 + Mth.sin(t * 0.09f + i) * 6;
+            ps.pushPose(); ps.translate(Mth.sin(a) * r, up + 5 + i * 1.7 + Mth.sin(t * 0.031f + i * 1.7f) * 0.8 + (1 - share) * 14, Mth.cos(a) * r); ps.mulPose(Axis.YP.rotation(a + Mth.HALF_PI)); ps.mulPose(Axis.ZP.rotationDegrees(-16)); ps.scale(0.62f * Math.min(1, share * 3), 0.62f * Math.min(1, share * 3), 0.62f * Math.min(1, share * 3));
+            ps.pushPose(); ps.translate(-0.5, -0.5, -0.5); Parts.draw("gull_body", ps, b, light, OverlayTexture.NO_OVERLAY); ps.popPose();
+            for (int s = -1; s <= 1; s += 2) { ps.pushPose(); if (s < 0) ps.mulPose(Axis.YP.rotationDegrees(180)); ps.translate(0.09, 0.04, 0); ps.mulPose(Axis.ZP.rotationDegrees(beat)); ps.translate(0, -0.5, -0.5); Parts.draw(s < 0 ? "gull_wing_left" : "gull_wing", ps, b, light, OverlayTexture.NO_OVERLAY); ps.popPose(); }
+            ps.popPose();
         }
     }
 
@@ -60,7 +73,10 @@ public final class EntityRenderers2 {
         int s = (pl.getMainArm() == HumanoidArm.RIGHT) == (pl.getMainHandItem().getItem() instanceof com.raftime.endlessocean.item.HookItem) ? 1 : -1;
         float c = CrewPoses.reelCycle(pl, pt), wide = mc.getWindow().getWidth() / (float) mc.getWindow().getHeight();
         double fov = mc.options.fov().get(); float k = ClientEvents.handScale(fov);
-        return pl.getEyePosition(pt).add(mc.gameRenderer.getMainCamera().getNearPlane().getPointOnPlane(s * (1.005f + 0.05f * Mth.cos(c)) * k / wide, (-0.68f - 0.034f * Mth.cos(c) + 0.062f * Mth.sin(c)) * k).scale(960 / fov));
+        Vec3 eye = pl.getEyePosition(pt), at = eye.add(mc.gameRenderer.getMainCamera().getNearPlane().getPointOnPlane(s * (1.005f + 0.05f * Mth.cos(c)) * k / wide, (-0.68f - 0.034f * Mth.cos(c) + 0.062f * Mth.sin(c)) * k).scale(960 / fov));
+        // face to face with a wall the spot would be inside it; nearer on the same line of sight it looks the same
+        var wall = pl.level().clip(new net.minecraft.world.level.ClipContext(eye, at, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, pl)); if (wall.getType() == HitResult.Type.MISS) return at;
+        var s2 = Ships.containing(pl.level(), wall.getBlockPos()); Vec3 w = s2 == null ? wall.getLocation() : Ships.toWorld(s2.logicalPose(), wall.getLocation()); return eye.add(at.subtract(eye).scale(Math.max(0.1, w.distanceTo(eye) * 0.8 / at.distanceTo(eye))));
     }
 
     /** Light for a line between two places: the brighter end, so that one end under water does not blacken all of it. */
@@ -75,10 +91,14 @@ public final class EntityRenderers2 {
         @Override public boolean shouldRender(HookEntity e, net.minecraft.client.renderer.culling.Frustum f, double x, double y, double z) { return true; }
         @Override public void render(HookEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource b, int light) {
             Entity o = e.owner(); if (o == null) return;
-            Vec3 at = e.getPosition(pt), h = hand(o, pt).subtract(at);
+            Vec3 at = e.getPosition(pt), hold = e.held() ? e.hold() : null; ps.pushPose();
+            // in a block of a ship it sits still on the ship as this frame draws it
+            if (hold != null && e.ship() instanceof dev.ryanhcode.sable.sublevel.ClientSubLevel s) hold = Ships.toWorld(s.renderPose(pt), hold);
+            if (hold != null && hold.distanceToSqr(at) < 400) { ps.translate(hold.x - at.x, hold.y - at.y, hold.z - at.z); at = hold; }
+            Vec3 h = hand(o, pt).subtract(at);
             light = brighter(e, o.getEyePosition(pt), light);
             ps.pushPose(); ps.mulPose(Axis.YP.rotation((float) Math.atan2(-h.x, -h.z))); ps.translate(-0.5, -0.4, -0.5); Parts.draw(e.tier() == 0 ? "hook_head" : e.tier() == 1 ? "hook_head_iron" : "hook_head_diamond", ps, b, light, OverlayTexture.NO_OVERLAY); ps.popPose();
-            Parts.rope(ps, b, new Vec3(0, 0.1, 0), h, e.target() != null ? 0.12 : Math.min(1.2, h.length() * 0.05), 0.075f, light, getTextureLocation(e));
+            Parts.rope(ps, b, new Vec3(0, 0.1, 0), h, hold != null ? e.sag(h.length()) : e.target() != null ? 0.12 : Math.min(1.2, h.length() * 0.05), 0.075f, light, getTextureLocation(e)); ps.popPose();
         }
     }
 

@@ -105,7 +105,7 @@ public final class HelmCamera {
         if (s != null) { UUID id = s.getUniqueId(); if (!id.equals(ship)) { ship = id; RIG.reset(); outline = null; } if (!stepped) step(mc, q, s, pt); }
         else if (RIG.shape == null) { release(mc); return null; } else if (!stepped && wheel == null) out = Math.max(0, out - dt); // the ship is gone: quickly home
         stepped = true; if (RIG.shape == null) return null; double[] b = HelmRig.blend(new double[]{from.x, from.y, from.z, yaw, pitch, roll}, new double[]{RIG.x, RIG.y, RIG.z, RIG.yaw, RIG.pitch, 0}, out);
-        at = new Vec3(b[0], b[1], b[2]); boolean first = before == null ? mc.options.getCameraType().isFirstPerson() : before.isFirstPerson(); apart = !first || at.distanceToSqr(from) > 0.9;
+        at = new Vec3(b[0], b[1], b[2]); boolean first = before == null ? mc.options.getCameraType().isFirstPerson() : before.isFirstPerson(); apart = !first || at.distanceToSqr(from) > 0.17;
         return new double[]{b[0], b[1], b[2], b[3], b[4], b[5], apart ? 1 : 0};
     }
 

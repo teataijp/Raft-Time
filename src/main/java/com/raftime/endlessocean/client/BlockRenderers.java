@@ -22,6 +22,17 @@ import org.joml.Matrix4f;
 public final class BlockRenderers {
     private BlockRenderers() {}
 
+    /** The catch hangs in the mesh, up to four pieces of it, so that a glance over the rail tells whether there is any. */
+    public static class Net implements BlockEntityRenderer<CollectionNetBlockEntity> {
+        private final net.minecraft.client.renderer.entity.ItemRenderer items; public Net(BlockEntityRendererProvider.Context c) { items = c.getItemRenderer(); }
+        @Override public void render(CollectionNetBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {
+            int n = 0; for (var s : be.items) {
+                if (s.isEmpty() || n >= 4) continue; ps.pushPose(); Parts.face(ps, be.getBlockState().getValue(CollectionNetBlock.FACING)); ps.translate(n % 2 == 0 ? 0.27 : 0.73, n < 2 ? 0.28 : 0.7, 0.5 + (n % 2 == 0 ? 0.07 : -0.07));
+                ps.mulPose(Axis.ZP.rotationDegrees(n * 67 + Mth.sin((be.getLevel().getGameTime() % 24000 + pt) * 0.08f + n * 2) * 7)); ps.scale(0.72f, 0.72f, 0.72f); items.renderStatic(s, net.minecraft.world.item.ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, ps, b, be.getLevel(), n); ps.popPose(); n++;
+            }
+        }
+    }
+
     public static class Core implements BlockEntityRenderer<RaftCoreBlockEntity> {
         private final Font font; public Core(BlockEntityRendererProvider.Context c) { font = c.getFont(); }
         @Override public void render(RaftCoreBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {

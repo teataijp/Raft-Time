@@ -1,7 +1,11 @@
 # Test matrix and known issues
 ## Version 2.x, ships
-`ci/tests.txt` starts a server in the ocean world, runs `test/ShipTest`, and starts it again on the same world. Covered: launching on sea, lake and lava, speeds of ships from 20 to 2,742 blocks against the table, rudder, anchors (halt, swing, drag, release), lean, guns and recoil, crew work, nets, ramming, storm waves, holes, patching, sinking, the wreck and its cargo, ownership, derelicts, and everything saved.
+`ci/tests.txt` starts a server in the ocean world, runs `test/ShipTest`, and starts it again on the same world. Covered: launching on sea, lake and lava, speeds of ships from 20 to 2,742 blocks against the table, rudder, anchors (halt, swing, drag, release), lean, guns and recoil, crew work, nets, ramming, storm waves, holes, patching, sinking, the wreck and its cargo, ownership, and everything saved.
+`test/SalvageTest`, also started twice: leftovers of older versions, a long run without anything loose, how often crates come, what is in them, a ship at 12 blocks a second meeting one, opening, emptying, sinking, breaking, hook, nets, and whether a first ship can be made on the start island without mobs or chests.
 Not covered there: FTB Teams, storm damage, rescue and coming back aboard after a ship has moved, the Leviathan.
+
+## Version 2.x, grappling hooks
+`tools/grapple/SwingSim.java` tries the rope maths without the game: swings keep their height, a moving hold changes nothing, 20,000 ticks of random keys. `test/GrappleTest` (-Dt.grappletest=true) moves a stand-in player with the code of the real client and reports every step with real movement packets: four hooks up a 20 block cliff, swing, letting out rope, leap, a hitch of 12 steps in one tick, the server's limits, a crate, a ship under sail, out of the water onto her deck, fall damage. The `temple` test throws a hook at the sealed End temple. Client scene: `grapple`.
 
 ## Version 2.x, a real client
 `.github/client-run` lists the runs, `test/ClientDemo` holds the scenes. A server with `allow-flight=false` and one real client, drawn without a graphics card at 1 to 6 frames a second; pictures were looked at one by one.

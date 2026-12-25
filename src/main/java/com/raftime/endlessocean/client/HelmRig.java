@@ -148,7 +148,7 @@ public final class HelmRig {
         double was = c[1]; if (world != null && world.crest() > c[1] - 2) {
             double top = -1e9; for (int i = 0; i < 4; i++) top = Math.max(top, world.sea(c[0], c[2], i * 0.5)); double need = Math.max(0, top + clearance() - c[1]); swell.to(need, need > swell.x ? 5 : 1, dt); c[1] = Math.max(c[1] + swell.x, world.sea(c[0], c[2], 0) + 0.9);
         } else c[1] += swell.to(0, 1, dt);
-        x = c[0]; y = c[1]; z = c[2]; yaw = yawNow + orbit; pitch = p; fresh = false;
+        x = c[0]; y = c[1]; z = c[2]; yaw = yawNow + orbit; pitch = Math.min(Math.max(p, STEEPEST), p + (1 - near) * 24 * (1 - pull.x * Math.min(1, guard.x))); fresh = false; // drawn in under a rock it looks down more, or her stern would leave the picture
         // lifted over a wave the camera looks down that much more, or a small raft would slip out of the picture
         if (y > was + 1e-3) { double h = Math.hypot(t[0] - x, t[2] - z); pitch = Math.min(STEEPEST, pitch + Math.toDegrees(Math.atan2(y - t[1], h) - Math.atan2(was - t[1], h))); }
     }

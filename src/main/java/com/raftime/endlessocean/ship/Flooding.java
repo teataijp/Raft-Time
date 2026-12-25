@@ -70,6 +70,7 @@ public final class Flooding {
         if (v.sinking) return;
         v.sinking = true; v.sinkTicks = 0; v.motion.soak = 1; v.motion.thrust = 0; v.motion.side = 0; v.holding = v.anchorDown = false; Fleet.of(l).setDirty();
         for (BlockPos p : v.sails) if (l.getBlockEntity(p) instanceof SailBlockEntity b) b.setOpen(false);
+        if (v.kind == Vessel.Kind.DERELICT) return; // an old hull is put away quietly
         Vec3 w = v.at; l.playSound(null, w.x, w.y, w.z, Reg.SOUND_CRASH.get(), SoundSource.BLOCKS, 4, 0.5f);
         for (ServerPlayer p : l.players()) if (p.distanceToSqr(w) < 96 * 96 || Teams.allied(v.owner, p.getUUID())) p.displayClientMessage(Component.translatable("endlessocean.ship.sinking", Fleet.title(v)), true);
     }
