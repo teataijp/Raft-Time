@@ -2,6 +2,7 @@
 
 pack_run.py boot DIR LOG SECONDS [stop]   one boot; with 'stop' the server is asked to stop once it is up. Mods that turn out to be client only are set aside and the boot is tried again.
 pack_run.py mixins DIR OUT                which of the pack's mixins touch the classes ours touch
+pack_run.py compare DIR                   the ocean's tables beside the plain pack's, as gaps.txt
 """
 import glob, json, os, re, shutil, subprocess, sys, threading, time, zipfile
 
@@ -79,6 +80,30 @@ def mixins(d, out):
         for r in sorted(set(rows)): f.write('\t'.join(map(str, r)) + '\n')
     print('mixins that share a target with ours or with world generation:', len(set(rows)))
 
+def compare(d):
+    """Reads base-*.tsv and ocean-*.tsv in DIR and writes what the ocean lacks."""
+    import csv
+    def t(n):
+        try: return list(csv.DictReader(open(f'{d}/{n}.tsv'), delimiter='\t'))
+        except FileNotFoundError: return []
+    i = int; o = open(d + '/gaps.txt', 'w'); w = lambda *a: print(*a, file=o)
+    B = {r['biome']: r for r in t('base-biomes')}; O = {r['biome']: r for r in t('ocean-biomes')}
+    w('BIOMES as shares of the samples in each layer, per 10,000: land, caves, deep; ocean against the plain pack')
+    for k in sorted(O):
+        if k == 'ALL': continue
+        f = lambda T, c: round(1e4 * i(T.get(k, {}).get(c, 0)) / max(1, i(T.get('ALL', {}).get(c, 1))))
+        w(f"{k:45}", *(f"{f(O, c):5} {f(B, c):5} |" for c in ('land', 'caves', 'deep')), 'seabed', f(O, 'seabed'), '' if any(i(O[k][c]) for c in ('land', 'seabed', 'caves', 'deep')) else 'MISSING')
+    B = {r['structure']: r for r in t('base-structures')}; w('\nSTRUCTURES never made on a sampled site or at a sampled place of the ocean')
+    for r in t('ocean-structures'):
+        b = B.get(r['structure'], {})
+        if i(r['onSites']) + i(r['elsewhere']) == 0: w(f"{r['structure']:60} biomes {r['biomes']:>3} sites that fit {r['sitesFit']:>4} offered {r['offered']:>4} places tried {r['tries']:>4} | plain pack {b.get('elsewhere')} of {b.get('tries')}")
+    w('\nBLOCKS that count as ore, per million blocks of stone below and above zero: island, seabed, plain pack')
+    Z = {}
+    for r in t('ocean-blocks') + t('base-blocks'):
+        if r['ore'] == 'true': Z.setdefault(r['block'], {})[r['kind']] = tuple(round(1e6 * i(r[c]) / max(1, i(r['stone' + c[0].upper() + c[1:]]))) for c in ('below0', 'above0'))
+    for k in sorted(Z): w(f'{k:55}', *(f"{n} {Z[k].get(n, (0, 0))[0]:6} {Z[k].get(n, (0, 0))[1]:6} |" for n in ('island', 'seabed', 'plain')))
+
 a = sys.argv
 if a[1] == 'boot': sys.exit(boot(a[2], a[3], int(a[4]), 'stop' in a[5:]))
 elif a[1] == 'mixins': mixins(a[2], a[3])
+elif a[1] == 'compare': compare(a[2])

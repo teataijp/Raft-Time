@@ -83,6 +83,17 @@ public final class Isles {
         return null;
     }
 
+    /** Structures made for few biomes come first, or the many that stand anywhere would take every place. Villages and the dungeons of Cataclysm, whose bosses the pack's progress asks for, are favoured once more. */
+    private static double rare(Holder<Structure> h) { return Math.pow(60.0 / Math.max(1, h.value().biomes().size()), .6) * (h.is(StructureTags.VILLAGE) || h.unwrapKey().map(k -> k.location().getNamespace().equals("cataclysm")).orElse(false) ? 2.5 : 1); }
+
+    /**
+     * Moog's structures ask for ground that is level to three blocks over five chunks, which no island has. A site is already known to be level where the
+     * building stands, so while one is settled they are told that the site's own height goes on around it.
+     */
+    private static final ThreadLocal<Isle.Site> LEVEL = new ThreadLocal<>();
+    public static void settle(Structure s, Isle.Site site) { var k = s == null ? null : net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE.getKey(s.type()); if (k != null && k.getNamespace().equals("moogs_structures")) LEVEL.set(site); else LEVEL.remove(); }
+    public static Isle.Site level() { return LEVEL.get(); }
+
     private record Pick(StructureSet.StructureSelectionEntry entry, double weight, int spacing) {}
     private static final Map<ResourceKey<Biome>, List<Pick>> PICKS = new ConcurrentHashMap<>();
 
@@ -94,7 +105,7 @@ public final class Isles {
             for (Holder<StructureSet> h : sets) {
                 int spacing = h.value().placement() instanceof RandomSpreadStructurePlacement p ? p.spacing() : h.value().placement() instanceof ConcentricRingsStructurePlacement ? 0 : 32; if (spacing < 24) continue;
                 List<StructureSet.StructureSelectionEntry> fit = h.value().structures().stream().filter(e -> e.structure().value().biomes().contains(biome) && land(e.structure().value())).toList();
-                double sum = fit.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum(); for (var e : fit) out.add(new Pick(e, e.weight() / Math.max(1, sum) * Math.sqrt(Math.max(1, 60.0 / Math.max(1, e.structure().value().biomes().size()))) * (e.structure().is(StructureTags.VILLAGE) ? 2.5 : 1), spacing));
+                double sum = fit.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum(); for (var e : fit) out.add(new Pick(e, e.weight() / Math.max(1, sum) * rare(e.structure()), spacing));
             }
             return out;
         });

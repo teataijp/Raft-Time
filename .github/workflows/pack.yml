@@ -42,7 +42,7 @@ jobs:
           $R mixins $S $O/mixins.tsv || true
           args -Dendlessocean.packreport=true $EXTRA; $R boot $S $O/3-ocean.log ${OCEANSECS:-2700} || true
           if [ "$AGAIN" = 1 ]; then args -Dendlessocean.packreport=true -Dendlessocean.packreport.again=true $EXTRA; $R boot $S $O/4-ocean-again.log 1200 || true; fi
-          ls mods | sort > $O/mods-used.txt; ls aside > $O/mods-set-aside.txt 2>/dev/null || true; cp dump/packreport/* $O/ 2>/dev/null || true; cp crash-reports/*.txt $O/ 2>/dev/null || true; free -m >> $O/machine.txt
+          ls mods | sort > $O/mods-used.txt; ls aside > $O/mods-set-aside.txt 2>/dev/null || true; cp dump/packreport/* $O/ 2>/dev/null || true; $R compare $O || true; cp crash-reports/*.txt $O/ 2>/dev/null || true; free -m >> $O/machine.txt
           for f in $O/[1-4]-*.log; do grep -aiE 'endlessocean|raftime|\[Isles\]' $f | grep -vE 'TEST\]|PACKREPORT' | cut -c1-400 | awk '!s[$0]++' > $f.ours || true; grep -aE '/(ERROR|WARN)\]' $f | sed -E 's/^\[[^]]*\] *//' | cut -c1-260 | sort | uniq -c | sort -rn | head -300 > $f.problems || true; done
       - name: Publish logs and reports
         if: always()

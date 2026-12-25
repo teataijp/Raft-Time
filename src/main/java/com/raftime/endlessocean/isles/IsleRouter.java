@@ -33,8 +33,8 @@ public final class IsleRouter {
                 }
                 case COARSE -> { return Noise.clamp((atlas.crest(x, z) + 3 - y) * .156, -64, 64); }
                 case FIRST -> { return Noise.clamp((atlas.ground(x, z) - y) * .156, -64, 64); }
-                // 0 at the surface and 1.1 at y -27, the height at which ancient cities ask for deep dark, so they can lie under any seabed
-                case DEPTH -> { double g = atlas.ground(x, z), d = g - y; return d < 0 ? d / 128 : Math.min(1.2, 1.1 * d / Math.max(30, g + 27)); }
+                // 0 at the surface and 1.1 at y -27, the height at which ancient cities ask for deep dark. Only a third of the sea floor hides it, elsewhere other caves reach the bottom
+                case DEPTH -> { double g = atlas.ground(x, z), d = g - y; return d < 0 ? d / 128 : Math.min(.9 + .3 * Noise.smooth(-.05, .25, Noise.fbm(x / 420.0, z / 420.0, atlas.seed + 23, 2)), 1.1 * d / Math.max(30, g + 27)); }
                 default -> { return climate(c, x, y, z); }
             }
         }
@@ -46,7 +46,7 @@ public final class IsleRouter {
                 if (g - y > 22) return base.compute(c);
                 if (h < 0.3 || i == null) return h > -9 && i != null ? -.3 : h > -24 ? -.33 : -.7;
                 if (i.mushroom) return -1.12;
-                return h < 3.2 ? -.15 : i.mood(x, z) == Isle.Mood.HIGHLAND ? .45 : Noise.clamp(.08 + h * .008, .08, .8);
+                return h < 3.2 ? -.15 : i.mood(x, z) == Isle.Mood.HIGHLAND ? .45 : i.mood(x, z) == Isle.Mood.WINDSWEPT && i.temp(x, z) > .2 ? 0 : Noise.clamp(.08 + h * .008, .08, .8);
             }
             if (i == null || h < 0.3 && i.far(x, z) > 1.05 || (part == Part.EROSION || part == Part.RIDGES) && (h < .3 || g - y > 22)) return base.compute(c);
             return switch (part) {
@@ -58,7 +58,7 @@ public final class IsleRouter {
                     double low = switch (m) { case WINDSWEPT -> .5; case SWAMP -> h < 14 ? .75 : .22; case HIGHLAND -> -.5; default -> .22; };
                     yield h < 26 ? low : low - (low + .88) * Noise.smooth(26, 95, h);
                 }
-                default -> i.side(x, z) * (h < 3.2 ? .15 : .2 + .1 * Noise.fbm(x / 90.0, z / 90.0, atlas.seed + 14, 2) + .4 * Noise.smooth(45, 105, h));
+                default -> i.side(x, z) * (h < 3.2 ? .15 : (i.mood(x, z) == Isle.Mood.WINDSWEPT ? .36 : .2) + .1 * Noise.fbm(x / 90.0, z / 90.0, atlas.seed + 14, 2) + .4 * Noise.smooth(45, 105, h));
             };
         }
 
