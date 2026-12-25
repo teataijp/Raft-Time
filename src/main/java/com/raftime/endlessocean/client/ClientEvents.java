@@ -48,7 +48,7 @@ public final class ClientEvents {
         bus.addListener((RegisterKeyMappingsEvent e) -> e.register(RETURN));
         bus.addListener((ModelEvent.RegisterAdditional e) -> { for (String s : Parts.ALL) e.register(Parts.id(s)); });
         bus.addListener(ClientEvents::setup); bus.addListener(ClientEvents::shaders); bus.addListener(ClientEvents::renderers); bus.addListener(ClientEvents::extensions);
-        NeoForge.EVENT_BUS.addListener(OceanRenderer::render); NeoForge.EVENT_BUS.addListener(HoldRenderer::render); NeoForge.EVENT_BUS.addListener(StormSky::render); NeoForge.EVENT_BUS.addListener(StormSky::dazzle);
+        NeoForge.EVENT_BUS.addListener(OceanRenderer::render); NeoForge.EVENT_BUS.addListener(LavaRenderer::render); NeoForge.EVENT_BUS.addListener(HoldRenderer::render); NeoForge.EVENT_BUS.addListener(StormSky::render); NeoForge.EVENT_BUS.addListener(StormSky::dazzle);
         NeoForge.EVENT_BUS.addListener(Muffle::started); bus.addListener((SoundEngineLoadEvent e) -> Muffle.engineLoaded());
         NeoForge.EVENT_BUS.addListener(ClientEvents::wash); NeoForge.EVENT_BUS.addListener(ClientEvents::tick); NeoForge.EVENT_BUS.addListener(ClientEvents::move); NeoForge.EVENT_BUS.addListener(ClientEvents::click); NeoForge.EVENT_BUS.addListener(ClientEvents::camera);
         NeoForge.EVENT_BUS.addListener(ClientEvents::hands); NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ClientEvents::fov); NeoForge.EVENT_BUS.addListener(ClientEvents::sound); NeoForge.EVENT_BUS.addListener(ClientEvents::sky);
@@ -57,7 +57,8 @@ public final class ClientEvents {
     }
 
     private static void shaders(RegisterShadersEvent e) {
-        try { e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "ocean"), DefaultVertexFormat.POSITION), s -> OceanRenderer.shader = s); }
+        try { e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "ocean"), DefaultVertexFormat.POSITION), s -> OceanRenderer.shader = s);
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "lava"), DefaultVertexFormat.POSITION), s -> LavaRenderer.shader = s); }
         catch (java.io.IOException x) { throw new RuntimeException("Endless Ocean water shader failed to load", x); }
     }
 
@@ -134,7 +135,7 @@ public final class ClientEvents {
     private static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
         while (RETURN.consumeClick()) if (mc.player != null) PacketDistributor.sendToServer(new Net.AcceptReturn());
-        Soundscape.tick(mc); StormSky.tick(mc);
+        Soundscape.tick(mc); StormSky.tick(mc); LavaRenderer.tick(mc);
         if (mc.level == null) return;
         if (mc.level.getGameTime() % 20 == 0) OceanRenderer.refreshEnabled();
         ClientState.tick(); wake(mc);

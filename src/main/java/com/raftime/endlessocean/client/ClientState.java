@@ -17,7 +17,13 @@ public final class ClientState {
     /** One ship in sight, eased between packets. */
     public static final class Seen {
         public Net.Ship is; public float rudder, rudderOld, anchor, anchorOld, speed;
-        void step() { rudderOld = rudder; rudder += net.minecraft.util.Mth.clamp((is.rudder() - rudder) * 0.35f, -0.048f, 0.048f); anchorOld = anchor; anchor += (is.anchor() - anchor) * 0.35f; speed += (is.speed() - speed) * 0.2f; }
+        private int age; private boolean seen;
+        /** Whether its blocks are on the screen yet. Until then the sea is not cut open for it; after five seconds it is, whatever the renderer says. */
+        public boolean drawn() {
+            if (seen) return true; ClientSubLevel s = sub(); if (s == null) return false; var r = s.getRenderData(); BlockPos c = is.core();
+            return seen = age > 100 || r != null && r.isSectionCompiled(c.getX() >> 4, c.getY() >> 4, c.getZ() >> 4);
+        }
+        void step() { age++; rudderOld = rudder; rudder += net.minecraft.util.Mth.clamp((is.rudder() - rudder) * 0.35f, -0.048f, 0.048f); anchorOld = anchor; anchor += (is.anchor() - anchor) * 0.35f; speed += (is.speed() - speed) * 0.2f; }
         public ClientSubLevel sub() { var l = Minecraft.getInstance().level; return l != null && Ships.byId(l, is.id()) instanceof ClientSubLevel c ? c : null; }
         public net.minecraft.core.Direction facing() { return net.minecraft.core.Direction.from3DDataValue(is.facing()); }
     }

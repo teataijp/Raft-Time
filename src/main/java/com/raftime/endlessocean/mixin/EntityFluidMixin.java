@@ -33,8 +33,16 @@ public abstract class EntityFluidMixin {
         return y > 40 && y < 100 && Math.abs(getX()) < 1.5e7 && o.isSeaColumn(level, getX(), getZ());
     }
 
+    @Unique private boolean eo$onLava() { double y = getY(); return y > 20 && y < 34 && Ocean.hot(level); }
+
     @Inject(method = "updateFluidHeightAndDoFluidPushing()V", at = @At("RETURN"))
     private void eo$followWaves(CallbackInfo ci) {
+        if (eo$onLava()) {
+            // a hull or a deck keeps the lava away from whoever stands on it; what has leaked in burns
+            net.minecraft.world.phys.Vec3 at = ((Entity) (Object) this).position(); FluidType lava = NeoForgeMod.LAVA_TYPE.value(); if (((Entity) (Object) this).getFluidTypeHeight(lava) <= 0) return;
+            double in = Ships.holdWater(level, at); if (!Double.isNaN(in)) setFluidTypeHeight(lava, Math.max(0, in - getBoundingBox().minY)); else if (Ships.isDry(level, at, 0)) setFluidTypeHeight(lava, 0);
+            return;
+        }
         if (!eo$nearSurface()) return;
         Entity self = (Entity) (Object) this;
         double s = Ocean.of(level).surface(level, getX(), getZ(), 0), bottom = getBoundingBox().minY;
@@ -51,6 +59,7 @@ public abstract class EntityFluidMixin {
     private void eo$eyes(CallbackInfo ci) {
         Entity self = (Entity) (Object) this;
         if (!level.isClientSide && Encounter.isExposed(self)) { forgeFluidTypeOnEyes = NeoForgeMod.WATER_TYPE.value(); return; }
+        if (eo$onLava()) { if (forgeFluidTypeOnEyes == NeoForgeMod.LAVA_TYPE.value() && Double.isNaN(Ships.holdWater(level, new net.minecraft.world.phys.Vec3(getX(), getEyeY(), getZ()))) && Ships.isDry(level, new net.minecraft.world.phys.Vec3(getX(), getEyeY(), getZ()), 0)) forgeFluidTypeOnEyes = NeoForgeMod.EMPTY_TYPE.value(); return; }
         if (!eo$nearSurface()) return;
         if (getEyeY() < WaveModel.WATER_BLOCK_Y && forgeFluidTypeOnEyes != NeoForgeMod.WATER_TYPE.value()) return;
         double hold = Ships.holdWater(level, new net.minecraft.world.phys.Vec3(getX(), getEyeY(), getZ()));

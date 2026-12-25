@@ -77,7 +77,7 @@ public final class ClientTest {
         // "wait" leaves an empty file instead of a picture
         if (a[0].equals("wait")) { try { new File("screenshots", a[1] + ".ok").createNewFile(); } catch (java.io.IOException x) { say(x + ""); } say(String.format(Locale.ROOT, "chunks drawn after %.1f s, %s", age, mc.levelRenderer.getSectionStatistics())); return; }
         Screenshot.grab(new File("."), a[1] + ".png", mc.getMainRenderTarget(), x -> {});
-        say(String.format(Locale.ROOT, "shot %s after %.1f s, %d frames a second, %s, at %.1f %.1f %.1f, wet %s", a[1], age, mc.getFps(), mc.levelRenderer.getSectionStatistics(), mc.gameRenderer.getMainCamera().getPosition().x, mc.gameRenderer.getMainCamera().getPosition().y, mc.gameRenderer.getMainCamera().getPosition().z, mc.gameRenderer.getMainCamera().getFluidInCamera()));
+        say(String.format(Locale.ROOT, "shot %s after %.1f s, %d frames a second, %s, at %.1f %.1f %.1f, wet %s, hold %.2f", a[1], age, mc.getFps(), mc.levelRenderer.getSectionStatistics(), mc.gameRenderer.getMainCamera().getPosition().x, mc.gameRenderer.getMainCamera().getPosition().y, mc.gameRenderer.getMainCamera().getPosition().z, mc.gameRenderer.getMainCamera().getFluidInCamera(), Ships.holdWater(mc.level, mc.gameRenderer.getMainCamera().getPosition())));
     }
 
     public static void tick(ClientTickEvent.Post e) {
