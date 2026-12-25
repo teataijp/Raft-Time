@@ -70,21 +70,21 @@ public final class Atlas {
 
     /** Heights of a 64 x 64 patch with two rows of margin, so slopes can be read at its edge. Holds on to the drawn island in it, so that one stays while chunks are made. */
     private final class Tile {
-        final int tx, tz; final float[] h = new float[68 * 68]; final Isle[] isles; final Isle own; final Baked b;
+        final int tx, tz; final float[] h = new float[68 * 68]; /** Where the ocean's own floor stands in for the drawing. */ final boolean[] plain = new boolean[68 * 68]; final Isle[] isles; final Isle own; final Baked b;
         /** guess: an island that is not built yet is only sketched, and none is built. */
         Tile(int tx, int tz, boolean guess) {
             this.tx = tx; this.tz = tz; int mx = tx * 64 + 32, mz = tz * 64 + 32; Isle o = null;
             isles = near(mx, mz, 1000).stream().filter(i -> Math.hypot(i.x - mx, i.z - mz) < i.reach() * 1.15 + 60 + around).toArray(Isle[]::new);
             double near = 34 + around; if (!guess) for (Isle i : isles) if (i.drawn()) { double d = Math.max(Math.abs(i.x - mx), Math.abs(i.z - mz)) - i.type.size / 2; if (d <= near) { near = d; o = i; } }
             own = o; b = o == null ? null : o.baked(); if (o != null) o.touch();
-            for (int i = 0; i < 68; i++) for (int k = 0; k < 68; k++) { int x = tx * 64 + i - 2, z = tz * 64 + k - 2; h[i * 68 + k] = (float) (level + height(x, z)); }
+            for (int i = 0; i < 68; i++) for (int k = 0; k < 68; k++) { int x = tx * 64 + i - 2, z = tz * 64 + k - 2; h[i * 68 + k] = (float) (level + height(x, z, i * 68 + k)); }
         }
-        private double height(int x, int z) {
-            double v = bed(x, z); if (b != null) { int c = b.col(x - own.x, z - own.z); if (c >= 0) { double t = b.top(c) - b.sea; if (!b.ring(c)) return t; double e = Math.max(0, b.edge(c) + 7 * fbm(x / 15., z / 15., seed + 41, 2) * smooth(0, 6, b.edge(c))); return Math.max(t - e * 1.5, v - 9 * (1 - smooth(0, 13, e))); } }
+        private double height(int x, int z, int n) {
+            double v = bed(x, z); if (b != null) { int c = b.col(x - own.x, z - own.z); if (c >= 0) { double t = b.top(c) - b.sea; if (!b.ring(c)) return t; double e = b.edge(c); if (e <= 0 && t > v) return t; plain[n] = true; e = Math.max(0, e + 7 * fbm(x / 15., z / 15., seed + 41, 2) * smooth(0, 6, e)); return Math.max(t - e * 1.5, v); } }
             for (Isle s : isles) if (!s.drawn()) { if (s.far(x, z) < 1.35) return s.height(x, z, v); } else if (b == null && s.covers(x, z)) return sketch(s, x, z, v); return v;
         }
         /** Column of the drawn island's body, or -1 where the plain height field rules. */
-        int col(int x, int z) { if (b == null) return -1; int c = b.col(x - own.x, z - own.z); return c >= 0 && b.ring(c) ? -1 : c; }
+        int col(int x, int z) { if (b == null) return -1; int c = b.col(x - own.x, z - own.z); return c >= 0 && plain[((x & 63) + 2) * 68 + (z & 63) + 2] ? -1 : c; }
     }
     private Tile tile(int x, int z) {
         int tx = x >> 6, tz = z >> 6; Tile t = last.get(); if (t != null && t.tx == tx && t.tz == tz) return t;
