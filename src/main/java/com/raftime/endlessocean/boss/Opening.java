@@ -41,7 +41,7 @@ final class Opening {
     /** Has the sea ahead of somebody made before they need it. */
     static void prepare(ServerLevel l, ServerPlayer p) { Vessel v = Fleet.under(p); Vec3 at = v == null ? p.position() : p.position().add(new Vec3(v.motion.vx, 0, v.motion.vz).scale(6)); ChunkPos c = new ChunkPos(net.minecraft.core.BlockPos.containing(at)); l.getChunkSource().addRegionTicket(TICKET, c, 6, c); }
     /** Whether that place is in the world yet. A fast ship can be ahead of it, and beyond its edge the animal would vanish. */
-    private static boolean lives(ServerLevel l, Vec3 p) { return l.hasChunk(Mth.floor(p.x) >> 4, Mth.floor(p.z) >> 4); }
+    private static boolean lives(ServerLevel l, Vec3 p) { return l.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(p)); }
 
     // ---------------------------------------------------------------- where
 
