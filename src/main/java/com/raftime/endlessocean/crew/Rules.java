@@ -67,8 +67,8 @@ public final class Rules {
         return false;
     }
 
-    /** Who answers for what the crew does to ghosts: the owner if aboard, or one of their team. */
-    static ServerPlayer captain(ServerLevel l, Vessel v) { ServerPlayer any = null; if (v != null) for (ServerPlayer p : v.crew) if (p.getUUID().equals(v.owner)) return p; else if (Diplomacy.owns(v, p.getUUID())) any = p; return any; }
+    /** Who answers for what the crew does to ghosts: the owner, or one of their team. They may have jumped across with the crew, so near the ship is enough. */
+    public static ServerPlayer captain(ServerLevel l, Vessel v) { ServerPlayer any = null; if (v != null) for (ServerPlayer p : l.players()) if (p.isAlive() && !p.isSpectator() && Diplomacy.owns(v, p.getUUID()) && p.position().distanceToSqr(v.at) < 96 * 96) { if (p.getUUID().equals(v.owner)) return p; any = p; } return any; }
 
     /** One blow with the hand weapon. */
     static boolean strike(ServerLevel l, Mob me, LivingEntity e) {

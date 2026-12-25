@@ -154,6 +154,8 @@ public final class Crews {
         if (e.getSource().getDirectEntity() instanceof ShipProjectile q && Fleet.at(l, q.from()) instanceof Vessel by) {
             UUID who = x instanceof Player ? x.getUUID() : Echoes.is(x) ? Echoes.owner(x) : null;
             if (by.kind == Vessel.Kind.GHOST ? ghostly(x) : who != null && (Diplomacy.owns(by, who) && !(x instanceof Player && e.getSource().getEntity() == x) || !Rules.pvp(l))) { e.setCanceled(true); return; }
+            // guns are made to break hulls; from a ghost a direct hit wounds people badly, but does not kill a healthy one
+            if (by.kind == Vessel.Kind.GHOST) e.setAmount(Math.min(e.getAmount(), 12));
         }
         if (!(e.getSource().getEntity() instanceof ServerPlayer p)) return;
         Vessel v = s != null && !s.ghost ? Fleet.of(l).get(s.home) : x instanceof ServerPlayer ? Fleet.under(x) : null;
