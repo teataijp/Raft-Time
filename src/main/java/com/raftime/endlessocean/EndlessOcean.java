@@ -17,13 +17,13 @@ public final class EndlessOcean {
     public EndlessOcean(IEventBus bus, ModContainer mod) {
         Reg.init(bus);
         Fleet.init(); Ghosts.init();
-        bus.addListener(Net::register); bus.addListener(CrewNet::register); com.raftime.endlessocean.boss.TempleStorm.register(bus); com.raftime.endlessocean.boss.Temple.init();
+        bus.addListener(Net::register); bus.addListener(CrewNet::register); ShipMenu.TYPES.register(bus); Berths.init(); bus.addListener(com.raftime.endlessocean.net.PortNet::register); com.raftime.endlessocean.boss.TempleStorm.register(bus); com.raftime.endlessocean.boss.Temple.init();
         com.raftime.endlessocean.nether.NetherSea.init(); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.nether.NetherSea.class);
         mod.registerConfig(ModConfig.Type.COMMON, EOConfig.COMMON);
         mod.registerConfig(ModConfig.Type.CLIENT, EOConfig.CLIENT);
         mod.registerConfig(ModConfig.Type.COMMON, CrewConfig.SPEC, "endlessocean-crews.toml");
         NeoForge.EVENT_BUS.register(Voyage.class);
-        NeoForge.EVENT_BUS.register(Crews.class);
+        NeoForge.EVENT_BUS.register(Crews.class); NeoForge.EVENT_BUS.register(Berths.class);
         NeoForge.EVENT_BUS.register(RaftCommand.class);
         NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.IsleEvents.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.effects.IsleEffects.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.temple.Temples.class);
         if (Boolean.getBoolean("endlessocean.templetest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.TempleTest.class);
@@ -33,12 +33,14 @@ public final class EndlessOcean {
         if (Boolean.getBoolean("endlessocean.isletest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.IsleTest.class);
         if (Boolean.getBoolean("endlessocean.packreport")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.PackReport.class);
         if (Boolean.getBoolean("endlessocean.loottest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.LootTest.class);
+        if (Boolean.getBoolean("endlessocean.porttest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.PortTest.class);
         if (Boolean.getBoolean("endlessocean.shiptest")) NeoForge.EVENT_BUS.register(ShipTest.class);
         if (Boolean.getBoolean("endlessocean.grappletest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.GrappleTest.class);
         if (Boolean.getBoolean("endlessocean.salvagetest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.SalvageTest.class);
         if (Boolean.getBoolean("endlessocean.decktest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.DeckTest.class);
         if (Boolean.getBoolean("endlessocean.costtest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.CostTest.class);
         if (System.getProperty("endlessocean.scenes") != null) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.ClientDemo.class);
+        if (Boolean.getBoolean("endlessocean.wheeltest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.WheelTest.class);
         if (Boolean.getBoolean("endlessocean.crewtest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.CrewTest.class);
     }
 }

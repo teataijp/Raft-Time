@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class CrewConfig {
     private CrewConfig() {}
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.IntValue BERTHS_MIN, BERTHS_MAX, JUMP, GHOST_MINUTES, GHOST_GRACE, GHOST_FROM, GHOST_LIMIT, GHOST_WARNING, GHOST_SINK;
+    public static final ModConfigSpec.IntValue BERTHS_MIN, BERTHS_MAX, JUMP, RECOVERY, GHOST_MINUTES, GHOST_GRACE, GHOST_FROM, GHOST_LIMIT, GHOST_WARNING, GHOST_SINK;
     public static final ModConfigSpec.BooleanValue GHOSTS, GHOST_BOARDERS;
     public static final ModConfigSpec.DoubleValue GHOST_DAMAGE;
     static {
@@ -15,6 +15,7 @@ public final class CrewConfig {
         BERTHS_MIN = b.comment("Places for crew on a bare raft").defineInRange("crewSmallest", 2, 0, 64);
         BERTHS_MAX = b.comment("Places for crew on the largest ships, reached at about 700 blocks").defineInRange("crewLargest", 12, 0, 64);
         JUMP = b.comment("Widest gap between two hulls a boarding party jumps, in blocks").defineInRange("boardingJump", 7, 1, 32);
+        RECOVERY = b.comment("Seconds before the ship calls a fallen Echo back whose summoner lies in a berth. Echo Warrior may make it wait longer").defineInRange("berthRecoverySeconds", 30, 0, 3600);
         b.pop().push("ghostShips");
         GHOSTS = b.define("ghostShipsSail", true);
         GHOST_MINUTES = b.comment("Average time between two ghost ships for one ship at sea, in minutes").defineInRange("ghostMinutes", 30, 1, 10000);

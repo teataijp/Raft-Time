@@ -70,6 +70,24 @@ public final class Shipyard {
         double deep = Math.min(6, s.getMassTracker().getMass() / Math.max(1, cover) / Ocean.density(l));
         place(l, s, new Vec3(at.x, surface - deep + s.logicalPose().rotationPoint().y - p.minY, at.z)); v.at = new Vec3(at.x, surface, at.z); still(v);
     }
+    /** How deep a hull of this weight lies in water that carries this much, from her keel up. NaN when it would close over her. */
+    static double draught(HullProfile p, double mass, double density) {
+        double lo = 0, hi = 0, room = 0; for (int i = 0; i < p.rim.length; i++) if (p.bottom[i] != Float.MAX_VALUE) { hi = Math.max(hi, p.rim[i] - p.minY); room += p.rim[i] - p.bottom[i]; }
+        if (room * density < mass * 1.02) return Double.NaN;
+        for (int n = 0; n < 24; n++) { double d = (lo + hi) / 2, f = 0; for (int i = 0; i < p.rim.length; i++) if (p.bottom[i] != Float.MAX_VALUE) f += Math.max(0, Math.min(p.rim[i], p.minY + d) - p.bottom[i]); if (f * density < mass) lo = d; else hi = d; }
+        return hi;
+    }
+    /** Lays a ship level and still with the middle of her outline over a point of the sea, her keel this deep, her bow this way, held by her anchor if she has one. */
+    static void moor(ServerLevel l, Vessel v, ServerSubLevel s, Vec3 at, double depth, double yaw) {
+        var b = s.getPlot().getBoundingBox(); var pose = s.logicalPose(); var rp = pose.rotationPoint(); double surface = Ocean.rest(l);
+        var turn = new org.joml.Quaterniond().rotationY(yaw - Math.atan2(v.facing.getStepX(), v.facing.getStepZ()));
+        var d = turn.transform(new org.joml.Vector3d((b.minX() + b.maxX() + 1) / 2.0 - rp.x(), b.minY() - rp.y(), (b.minZ() + b.maxZ() + 1) / 2.0 - rp.z())); var pos = new org.joml.Vector3d(at.x - d.x, surface - depth - d.y, at.z - d.z);
+        SubLevelContainer.getContainer(l).physicsSystem().getPipeline().teleport(s, pos, turn); pose.position().set(pos); pose.orientation().set(turn); s.updateLastPose(); s.updateBoundingBox();
+        still(v); v.at = new Vec3(pos.x, pos.y, pos.z); v.yaw = v.heading(s); v.rudder = 0; v.releaseTicks = 1000; v.edge = 1;
+        ShipStructure.survey(v, s); for (BlockPos p : v.sails) if (l.getBlockEntity(p) instanceof SailBlockEntity q) q.setOpen(false); v.furled = true;
+        if (!v.winches.isEmpty()) { v.winch = v.winches.get(0); Vec3 w = Ships.toWorld(pose, v.winch.getCenter()); v.ironX = w.x + Math.sin(yaw) * 5; v.ironZ = w.z + Math.cos(yaw) * 5; v.cable = 8; v.anchorDown = v.holding = true; v.anchorProgress = 1; }
+        Fleet.of(l).setDirty();
+    }
     static void still(Vessel v) { Motion m = v.motion; m.vx = m.vy = m.vz = m.wx = m.wy = m.wz = 0; m.forget(); v.pushed.zero(); v.spun.zero(); v.stirred = false; }
 
     /** Moves a structure so its centre of mass sits at a world position, keeping its orientation. */
@@ -88,6 +106,7 @@ public final class Shipyard {
         for (BlockPos b : all) { net.minecraft.world.Clearable.tryClear(l.getBlockEntity(b)); l.setBlock(b, Blocks.AIR.defaultBlockState(), 2); }
         discard(l, s);
         net.minecraft.world.item.ItemStack core = new net.minecraft.world.item.ItemStack(Reg.RAFT_CORE.get()); if (!p.getInventory().add(core)) p.drop(core, false);
+        net.minecraft.world.item.ItemStack hull = v.fitting; v.fitting = net.minecraft.world.item.ItemStack.EMPTY; if (!hull.isEmpty() && !p.getInventory().add(hull)) p.drop(hull, false);
         return true;
     }
 
@@ -132,7 +151,7 @@ public final class Shipyard {
         Fleet.of(l).close(l, v);
         SubLevelAssemblyHelper.moveBlocks(l, t, all);
         for (BlockPos p : blocks(l, s)) l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
-        discard(l, s);
+        discard(l, s); Fittings.salvage(l, v, all.stream().map(t::apply).toList(), t.apply(heart));
         LAST_WRECK = t.apply(heart);
     }
     /** Where the latest wreck came to rest, for the log and the tests. */

@@ -54,9 +54,10 @@ public final class Crews {
         ServerLevel l = p.serverLevel(); if (!Echoes.is(m) || ghostly(m)) return false; Vessel v = Fleet.under(m); UUID o = Echoes.owner(m);
         if (v == null || v.sinking || !Diplomacy.owns(v, p.getUUID()) || o == null || !Teams.allied(v.owner, o)) return false;
         Muster u = Muster.of(l); Sailor s = sailor(m); Company c = companyOf(v.id);
+        if (s != null && s.home.equals(v.id) && Berths.keys(Berths.of(l.getServer()).look(v.id)).contains(s.key)) { say(p, "endlessocean.crew.berthed", m.getDisplayName()); return true; }
         if (s != null && s.home.equals(v.id)) { u.remove(v.id, s.key); discharge(m); say(p, "endlessocean.crew.off", m.getDisplayName(), c.hands.size(), berths(l, v)); return true; }
-        int most = berths(l, v); if (c.hands.size() >= most) { say(p, "endlessocean.crew.full", most); return true; }
-        if (s != null) u.remove(s.home, s.key); s = enlist(m, v.id, false); u.add(v.id, s.key); Set<String> here = new HashSet<>(); c.hands.values().forEach(h -> here.add(h.key)); u.trim(v.id, here, most);
+        int most = berths(l, v); if (Berths.taken(l, v.id) >= most) { say(p, "endlessocean.crew.full", most); return true; }
+        if (s != null) u.remove(s.home, s.key); s = enlist(m, v.id, false); u.add(v.id, s.key); Set<String> here = Berths.keys(Berths.of(l.getServer()).look(v.id)); c.hands.values().forEach(h -> here.add(h.key)); u.trim(v.id, here, most);
         say(p, "endlessocean.crew.on", m.getDisplayName(), c.hands.size(), most); l.playSound(null, m.blockPosition(), net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value(), net.minecraft.sounds.SoundSource.NEUTRAL, 0.7f, 1.2f); return true;
     }
     static void say(ServerPlayer p, String key, Object... a) { p.displayClientMessage(Component.translatable(key, a), true); }
@@ -72,7 +73,7 @@ public final class Crews {
         List<LivingEntity> idle = Crew.aboard(l, v, e -> e instanceof Mob && Echoes.is(e) && sailor(e) == null && Teams.allied(v.owner, Echoes.owner(e))); if (idle.isEmpty()) return;
         Muster u = Muster.of(l); int most = berths(l, v); Company c = companyOf(v.id); LivingEntity open = null;
         for (LivingEntity e : idle) if (u.has(v.id, Echoes.key((Mob) e)) && c.hands.size() < most) enlist((Mob) e, v.id, false); else open = e;
-        if (open != null && c.hands.size() < most) for (ServerPlayer p : v.crew) if (p.distanceTo(open) < 7 && Diplomacy.owns(v, p.getUUID())) {
+        if (open != null && Berths.taken(l, v.id) < most) for (ServerPlayer p : v.crew) if (p.distanceTo(open) < 7 && Diplomacy.owns(v, p.getUUID())) {
             long[] h = HINTS.computeIfAbsent(p.getUUID(), k -> new long[]{0, -100000}); if (h[0] >= 4 || l.getGameTime() - h[1] < 1200) continue;
             h[0]++; h[1] = l.getGameTime(); say(p, "endlessocean.crew.hint", open.getDisplayName(), c.hands.size(), most);
         }
@@ -88,7 +89,7 @@ public final class Crews {
         Company c = companyOf(v.id);
         if (Diplomacy.owns(t, p.getUUID()) || target.equals(c.mark)) { if (c.mark != null) { c.recall(l); say(p, "endlessocean.crew.recalled"); } return; }
         if (!Rules.target(l, p.getUUID(), t)) { say(p, t.kind == Vessel.Kind.CREWED && !Rules.pvp(l) ? "endlessocean.crew.no_pvp" : "endlessocean.crew.not_that"); return; }
-        c.recall(l); String no = Rules.refusal(l, v, t); boolean any = c.hands.values().stream().anyMatch(Sailor::here); c.order(l, t.id, no == null && any);
+        c.recall(l); String no = Rules.refusal(l, v, t); boolean any = c.hands.values().stream().anyMatch(Sailor::here); boolean busy = Berths.repairs(l, v.id); c.order(l, t.id, no == null && any && !busy); if (no == null && any && busy) no = "endlessocean.crew.busy";
         for (ServerPlayer q : l.players()) if (Diplomacy.owns(v, q.getUUID()) && q.position().distanceTo(t.at) < 220) { say(q, no != null && any ? no : any ? "endlessocean.crew.marked" : "endlessocean.crew.marked_only", Fleet.title(t)); q.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value(), net.minecraft.sounds.SoundSource.PLAYERS, 1, 0.8f); }
     }
     /** The ship whose crew a player speaks to: the one under their feet, or the nearest of theirs. */
@@ -123,12 +124,12 @@ public final class Crews {
         }
         if (now % 20 == 0) CrewNet.sync(l, f);
         if (now % 1200 == 0) {
-            Muster.of(l).keep(id -> f.get(id) != null); DECKS.values().removeIf(d -> now - d.made > 2400);
+            Muster.of(l).keep(id -> Port.known(l.getServer(), id)); DECKS.values().removeIf(d -> now - d.made > 2400);
             // crews of ships that are gone go back to being nobody's hands; other dimensions look after their own
             for (Company c : List.copyOf(COMPANIES.values())) if (gone(l, c.ship)) { for (Sailor s : List.copyOf(c.hands.values())) if (s.ghost) { HANDS.remove(s.id); s.mob.discard(); } else discharge(s.mob); COMPANIES.remove(c.ship); }
         }
     }
-    private static boolean gone(ServerLevel l, UUID ship) { for (ServerLevel o : l.getServer().getAllLevels()) if (Fleet.of(o).get(ship) != null) return false; return true; }
+    private static boolean gone(ServerLevel l, UUID ship) { return !Port.known(l.getServer(), ship); }
 
     @SubscribeEvent(priority = EventPriority.HIGH) public static void stopping(ServerStoppingEvent e) { for (ServerLevel l : e.getServer().getAllLevels()) Ghosts.clearAway(l); }
     @SubscribeEvent public static void stopped(ServerStoppedEvent e) { clear(); }

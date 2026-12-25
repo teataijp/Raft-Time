@@ -70,6 +70,21 @@ public final class ClientTest {
             case "perspective" -> KeyMapping.click(mc.options.keyTogglePerspective.getKey());
             case "bird" -> { double[] b = HelmCamera.extent(); boolean whole = b != null && b[0] > -1 && b[1] < 1 && b[2] > -1 && b[3] < 1; check("bird's-eye view, " + a[1], whole && mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK && mc.gameRenderer.getMainCamera().isDetached() && mc.gameRenderer.getMainCamera().getFluidInCamera() == net.minecraft.world.level.material.FogType.NONE, (b == null ? "not up" : String.format(Locale.ROOT, "ship from %.2f %.2f to %.2f %.2f", b[0], b[2], b[1], b[3])) + "; " + HelmCamera.report()); }
             case "eyes" -> check("own eyes, " + a[1], !HelmCamera.active() && mc.options.getCameraType() == CameraType.FIRST_PERSON && !mc.gameRenderer.getMainCamera().isDetached() && mc.gameRenderer.getMainCamera().getPosition().distanceTo(mc.player.getEyePosition()) < 2, HelmCamera.report());
+            // the orders at the wheel: keys and buttons go in where the operating system hands them to the game. screens 1 leaves windows open, which are closed otherwise
+            case "screens" -> { screens = a[1].equals("1"); if (!screens && mc.screen != null) mc.setScreen(null); }
+            case "gui" -> { mc.options.guiScale().set(Integer.parseInt(a[1])); mc.resizeDisplay(); }
+            case "raw" -> mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), Integer.parseInt(a[1]), 0, Integer.parseInt(a[2]), 0);
+            case "button" -> say("button " + a[1] + (net.neoforged.neoforge.client.ClientHooks.onMouseButtonPre(Integer.parseInt(a[1]), 1, 0) ? " was taken" : " went on to the game"));
+            case "point" -> com.raftime.endlessocean.crew.ActionWheel.move(Double.parseDouble(a[1]) * mc.getWindow().getGuiScale(), Double.parseDouble(a[2]) * mc.getWindow().getGuiScale());
+            case "orders" -> { String r = com.raftime.endlessocean.crew.ActionWheel.report(), w = String.join(" ", Arrays.copyOfRange(a, 1, a.length)); check("the action wheel, " + w, r.equals(w), r); }
+            case "rival" -> { int n = 0; while (RIVAL.consumeClick()) n++; check("another mod's key on R hears " + a[1] + " presses " + String.join(" ", Arrays.copyOfRange(a, 2, a.length)), n == Integer.parseInt(a[1]), n + ""); }
+            case "window" -> check("the window " + a[1] + " is open", mc.screen != null && mc.screen.getClass().getSimpleName().startsWith(a[1]), mc.screen + "");
+            case "nowindow" -> check("no window is open", mc.screen == null, mc.screen + "");
+            case "slot" -> mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, Integer.parseInt(a[1]), Integer.parseInt(a[2]), net.minecraft.world.inventory.ClickType.valueOf(a[3]), mc.player);
+            // hover, press: moves the pointer over a slot of the open window, and clicks there
+            case "hover", "press" -> { if (!(mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> c)) { check(a[0], false, "no window"); return; } var q = c.getMenu().getSlot(Integer.parseInt(a[1])); double x = c.getGuiLeft() + q.x + 8, y = c.getGuiTop() + q.y + 8; if (a[0].equals("press")) { c.mouseClicked(x, y, Integer.parseInt(a[2])); c.mouseReleased(x, y, Integer.parseInt(a[2])); } else try { var m = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class); m.setAccessible(true); m.invoke(mc.mouseHandler, mc.getWindow().getWindow(), x * mc.getWindow().getGuiScale(), y * mc.getWindow().getGuiScale()); } catch (ReflectiveOperationException r) { check("hover", false, r + ""); } }
+            case "type" -> { for (char q : String.join(" ", Arrays.copyOfRange(a, 1, a.length)).toCharArray()) mc.screen.charTyped(q, 0); }
+            case "close" -> { if (mc.screen != null) mc.screen.onClose(); }
             case "free" -> follow = null;
             case "trace" -> trace = a[1].equals("1");
             case "assets" -> assets(mc);
@@ -79,6 +94,7 @@ public final class ClientTest {
     }
     private static Vec3 vec(String[] a, int i) { return new Vec3(Double.parseDouble(a[i]), Double.parseDouble(a[i + 1]), Double.parseDouble(a[i + 2])); }
 
+    private static boolean screens; private static final KeyMapping RIVAL = new KeyMapping("endlessocean.test.rival", 82, "key.categories.endlessocean");
     private static String film; private static int frames, every, filmed;
     public static void before(RenderFrameEvent.Pre e) {
         Minecraft mc = Minecraft.getInstance(); if (follow == null || mc.player == null || !mc.player.isSpectator()) return;
@@ -106,7 +122,7 @@ public final class ClientTest {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return;
         if (KEYS.isEmpty()) { Options o = mc.options; KEYS.putAll(Map.of("use", o.keyUse, "attack", o.keyAttack, "forward", o.keyUp, "back", o.keyDown, "left", o.keyLeft, "right", o.keyRight, "jump", o.keyJump, "sneak", o.keyShift)); o.pauseOnLostFocus = false; }
         if (mc.player.isDeadOrDying()) { if (++dead == 40) { mc.player.respawn(); say("pressed Respawn"); } return; }
-        dead = 0; if (mc.screen != null) mc.setScreen(null);
+        dead = 0; if (mc.screen != null && !screens) mc.setScreen(null);
         var own = ClientState.mine(); var s = own == null ? null : own.sub();
         if (trace && s != null || ++t % 40 == 0) {
             Vec3 p = s == null ? null : Ships.toLocal(s.logicalPose(), mc.player.position()).subtract(Vec3.atLowerCornerOf(own.is.core()));

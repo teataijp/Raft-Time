@@ -58,6 +58,7 @@ jobs:
             again) boot 09-ocean-again.log 500 $E.packreport=true $E.packreport.again=true;;
             chunks) boot 10-chunks.log 1000 $E.packreport=true $E.packreport.parts=ores,plants;;
             crews) boot 14-crews.log 1200 $E.crewtest=true $E.echo=true $E.pregen=15; boot 15-crews-again.log 500 $E.crewtest=true $E.echo=true;;
+            wheel) boot 18-wheel.log 1000 $E.wheeltest=true $E.echo=true; boot 19-wheel-again.log 500 $E.wheeltest=true $E.echo=true;;
             plain) rm -rf crash-reports; printf -- '-Xmx%s\n' "${HEAP:-5000m}" > user_jvm_args.txt; $R soak $S $O/16-plain.log 1000 360; $R soak $S $O/17-plain-again.log 480 60;;
             temples) boot 11-temples.log 900 $E.templetest=true;;
             nether) boot 12-nether.log 1200 $E.nethertest=true $E.nethertest.only=nether;;
