@@ -4,6 +4,7 @@ import com.raftime.endlessocean.isles.*;
 import com.raftime.endlessocean.isles.build.Anchor;
 import com.raftime.endlessocean.isles.effects.IsleEffects;
 import net.minecraft.core.*;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
 import net.minecraft.tags.*;
 import net.minecraft.world.level.*;
@@ -25,7 +26,7 @@ public final class EffectTest {
     private static void after(int t, Runnable r) { if (t > 0) STEPS.add(() -> pause = t); STEPS.add(r); }
     @SubscribeEvent
     public static void post(ServerTickEvent.Post e) { if (l == null) return; tick++; if (pause > 0) { pause--; return; } Runnable r = STEPS.poll(); if (r == null) return; try { r.run(); } catch (Throwable t) { t.printStackTrace(); check("no exception", false, t.toString()); STEPS.clear(); done(); } }
-    private static void done() { System.out.println("[FXTEST] DONE " + checks + " checks, " + failed + " failed"); l = null; }
+    private static void done() { System.out.println("[FXTEST] DONE " + checks + " checks, " + failed + " failed"); MinecraftServer s = l.getServer(); l = null; s.halt(false); }
 
     @SubscribeEvent
     public static void started(ServerStartedEvent e) {
