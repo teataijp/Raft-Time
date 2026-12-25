@@ -26,6 +26,9 @@ public abstract class IsleStructureMixin {
         Atlas a = Isles.of(r); return a == null || !s.isValid() || !(a.temple() != null && com.raftime.endlessocean.boss.Temple.isStronghold(e.structure())) && Isles.stands(a, e.structure().value(), s) ? s : StructureStart.INVALID_START;
     }
 
+    @ModifyExpressionValue(method = "tryGenerateStructure", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/structure/Structure;biomes()Lnet/minecraft/core/HolderSet;"))
+    private HolderSet<Biome> eo$kin(HolderSet<Biome> own, @Local(argsOnly = true) StructureSet.StructureSelectionEntry e) { return Isles.biomes(e.structure(), own); }
+
     @Inject(method = "createStructures", at = @At("HEAD"))
     private void eo$draw(RegistryAccess reg, ChunkGeneratorStructureState state, StructureManager m, ChunkAccess c, StructureTemplateManager t, CallbackInfo ci) {
         Atlas a = Isles.of(state.randomState()); if (a != null) { ChunkPos p = c.getPos(); a.prepare(p.getMinBlockX() - 16, p.getMinBlockZ() - 16, p.getMaxBlockX() + 16, p.getMaxBlockZ() + 16); }
@@ -39,7 +42,8 @@ public abstract class IsleStructureMixin {
         for (StructureStart s : c.getAllStarts().values()) if (s.isValid() && s.getBoundingBox().maxY() > a.ground(site.x(), site.z()) - 4) return;
         RandomSource r = RandomSource.create(state.getLevelSeed() ^ p.toLong() * 0x9E3779B97F4A7C15L);
         Holder<Biome> b = biomeSource.getNoiseBiome(QuartPos.fromBlock(site.x()), QuartPos.fromBlock((int) a.ground(site.x(), site.z())), QuartPos.fromBlock(site.z()), state.randomState().sampler());
+        Isles.home(b);
         try { for (StructureSet.StructureSelectionEntry e : Isles.candidates(a, state.possibleStructureSets(), b, site, r)) { Isles.settle(e.structure().value(), site); if (tryGenerateStructure(e, m, reg, state.randomState(), t, state.getLevelSeed(), c, p, sp)) return; } }
-        finally { Isles.settle(null, null); }
+        finally { Isles.settle(null, null); Isles.home(null); }
     }
 }

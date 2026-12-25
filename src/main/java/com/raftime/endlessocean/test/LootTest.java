@@ -24,7 +24,7 @@ import java.util.*;
  * Enabled with -Dendlessocean.loottest=true; -Dendlessocean.loottest.islands=N sets how many islands are visited (nearest first).
  */
 public final class LootTest {
-    private static int checks, failed, tick; private static final List<Isle.Place> CHESTS = new ArrayList<>(); private static final Set<ChunkPos> HELD = new HashSet<>(); private static ServerPlayer one, two; private static final Map<String, BlockPos> REWARDS = new TreeMap<>();
+    private static int checks, failed, tick; private static final List<Isle.Place> CHESTS = new ArrayList<>(); private static final Set<ChunkPos> HELD = new HashSet<>(); private static ServerPlayer one, two; private static final Map<String, BlockPos> REWARDS = new TreeMap<>(); private static final Map<String, Integer> SWAPPED = new TreeMap<>();
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[LOOTTEST] " + (ok ? "ok   " : "FAIL ") + n + (d.isEmpty() ? "" : ": " + d)); }
 
     @SubscribeEvent
@@ -32,6 +32,8 @@ public final class LootTest {
         MinecraftServer s = e.getServer(); ServerLevel l = s.overworld(); tick++;
         try {
             if (tick == 20) begin(s, l);
+            if (tick > 20) REWARDS.forEach((n, b) -> { if (!SWAPPED.containsKey(n) && !BuiltInRegistries.BLOCK.getKey(l.getBlockState(b).getBlock()).getNamespace().equals("minecraft")) SWAPPED.put(n, tick - 20); });
+            if (tick == 199) System.out.println("[LOOTTEST] ticks from a temple's win until Lootr had its chest: " + SWAPPED);
             // Lootr swaps chests a few ticks after their chunk is up
             if (tick == 200) { open(l); for (ChunkPos p : HELD) l.setChunkForced(p.x, p.z, false); System.out.println("[LOOTTEST] DONE " + checks + " checks, " + failed + " failed"); s.halt(false); }
         } catch (Throwable t) { t.printStackTrace(); check("no exception", false, t.toString()); System.out.println("[LOOTTEST] DONE " + checks + " checks, " + failed + " failed"); s.halt(false); }
