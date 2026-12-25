@@ -124,7 +124,7 @@ public final class Atlas {
     /** Temperature of the sea: that of an island close by, blending into the open ocean's own, so no iceberg drifts up to a palm beach. */
     double seaTemp(int x, int z, double open) {
         Tile t = tile(x, z); if (t.own == null || t.b.temp != t.b.temp && t.b.climate == null) return open; int h = t.own.type.size / 2; double dx = Math.max(0, Math.abs(x - t.own.x) - h), dz = Math.max(0, Math.abs(z - t.own.z) - h), d = Math.sqrt(dx * dx + dz * dz); if (d >= AROUND) return open;
-        double k = smooth(30, AROUND, d); return t.own.temp(clamp(x, t.own.x - h, t.own.x + h), clamp(z, t.own.z - h, t.own.z + h)) * (1 - k) + open * k;
+        double k = smooth(30, AROUND, d); return Math.max(-.4, t.own.temp(clamp(x, t.own.x - h, t.own.x + h), clamp(z, t.own.z - h, t.own.z + h))) * (1 - k) + open * k; // cold at most: a sheet of ice would lock ships out
     }
     /** The drawn island in a column with its finished shape. */
     record Drawn(Isle isle, Baked b, int col) {}
