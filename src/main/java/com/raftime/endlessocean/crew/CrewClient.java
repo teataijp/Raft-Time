@@ -43,7 +43,9 @@ public final class CrewClient {
     private static UUID aimed(Minecraft mc) {
         Vec3 a = mc.player.getEyePosition(), b = a.add(mc.player.getViewVector(1).scale(REACH));
         BlockHitResult h = mc.level.clip(new net.minecraft.world.level.ClipContext(a, b, net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
-        if (h.getType() == HitResult.Type.BLOCK) {
+        // a rail or mast of the ship underfoot is only in the way where it can be picked; past that reach one points over it
+        boolean over = h.getType() == HitResult.Type.BLOCK && Ships.containing(mc.level, h.getBlockPos()) instanceof SubLevel own && own == Ships.under(mc.player) && Ships.worldCenter(mc.level, h.getBlockPos()).distanceTo(a) > mc.player.blockInteractionRange() + 1;
+        if (h.getType() == HitResult.Type.BLOCK && !over) {
             SubLevel s = Ships.containing(mc.level, h.getBlockPos()); if (s == null) return null; UUID id = s.getUniqueId(); if (sight.foes().contains(id)) return id;
             // the own ship calls the crew back, but only from afar: near blocks are for building
             return sight.mark().isPresent() && sight.own().contains(id) && Ships.worldCenter(mc.level, h.getBlockPos()).distanceTo(a) > mc.player.blockInteractionRange() + 4 && Ships.under(mc.player) != s ? id : null;
