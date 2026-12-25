@@ -116,7 +116,7 @@ public final class CrewTest {
         step(5, "damage", () -> { ShipDurability.damage(l, on(a, 1, 0, -2), 30, ShipDurability.Cause.PLAYER); l.destroyBlock(on(a, -1, 0, -2), false); });
         step(300, "nothing", () -> { check("without materials nothing is mended", a.worn(on(a, 1, 0, -2)) > 29 && a.holes.size() == 1, a.worn(on(a, 1, 0, -2)) + " worn, " + a.holes.size() + " holes"); chest(a).setItem(0, new ItemStack(Items.OAK_PLANKS, 12)); Mob z = EntityType.DROWNED.create(l); z.setNoAi(true); z.setNoGravity(true); Vec3 w = Crew.world(l, on(a, 0, -1, 0)); z.moveTo(w.x, w.y - 1.2, w.z); l.addFreshEntity(z); swimmer = z; });
         during(400, () -> { Vec3 w = Crew.world(l, on(a, 0, -1, 0)); swimmer.setPos(w.x, w.y - 1.2, w.z); });
-        step(1, "mended", () -> { note("a drowned swam under the keel meanwhile, jobs " + crew.stream().map(Crews::duty).toList()); swimmer.discard(); check("with planks in the chest the hole is closed and the worn block mended", a.holes.isEmpty() && a.worn(on(a, 1, 0, -2)) == 0, a.holes.size() + " holes, " + a.worn(on(a, 1, 0, -2)) + " worn"); check("and the planks are used up for it", has(a, Items.OAK_PLANKS) < 12 && has(a, Items.OAK_PLANKS) >= 8, has(a, Items.OAK_PLANKS) + " of 12 left"); });
+        step(1, "mended", () -> { note("a drowned swam under the keel meanwhile, jobs " + crew.stream().map(Crews::duty).toList()); swimmer.discard(); check("with planks in the chest the hole is closed and the worn block mended", a.holes.isEmpty() && a.worn(on(a, 1, 0, -2)) == 0, a.holes.size() + " holes, " + a.worn(on(a, 1, 0, -2)) + " worn; hole block " + l.getBlockState(on(a, -1, 0, -2)) + ", holes at " + Crew.holes(a).stream().map(p -> p.subtract(a.core).toShortString()).toList() + ", hands at " + crew.stream().map(m -> Ships.toLocal(a.sub(l).logicalPose(), m.position()).subtract(Vec3.atLowerCornerOf(a.core)) + " " + Crews.duty(m)).toList()); check("and the planks are used up for it", has(a, Items.OAK_PLANKS) < 12 && has(a, Items.OAK_PLANKS) >= 8, has(a, Items.OAK_PLANKS) + " of 12 left"); });
 
         // ---- footing
         step(1, "sail", () -> { sails(a, true); over = 0; ShipControl.operate(alice, on(a, 0, 1, 3)); });
@@ -167,7 +167,9 @@ public final class CrewTest {
 
         // ---- two players' ships
         step(1, "gather", () -> { HELM.clear(); alice.setPos(sea.x, 90, sea.z); bob.setPos(sea.x + 14, 90, sea.z); carol.setPos(sea.x, 90, sea.z); for (ServerPlayer p : List.of(alice, bob, carol)) l.getChunkSource().move(p); });
-        step(200, "second", () -> { remove(a); for (Mob m : crew) m.discard(); crew.clear(); other.clear(); a = hull(sea, alice); b = hull(sea.add(11, 0, 0), bob); });
+        step(200, "clear away", () -> { remove(a); for (Mob m : crew) m.discard(); crew.clear(); other.clear(); });
+        // not in the same tick: the game still remembers the chunks of the plot that was just given up
+        step(5, "second", () -> { a = hull(sea, alice); b = hull(sea.add(11, 0, 0), bob); });
         step(60, "crews", () -> { for (int i = 0; i < 4; i++) { Mob m = echo(a, alice.getUUID(), i % 2 == 0 ? 1 : -1, -3 + i); m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(60); m.setHealth(60); crew.add(m); } for (int i = 0; i < 2; i++) other.add(echo(b, bob.getUUID(), 1, -2 + i)); });
         step(20, "enrol", () -> {
             for (Mob m : crew) Crews.sign(alice, m); for (Mob m : other) Crews.sign(bob, m); check("both ships have a crew", Crews.hands(a.id).size() == 4 && Crews.hands(b.id).size() == 2, "gap " + f(Crew.gap(l, a, b)));

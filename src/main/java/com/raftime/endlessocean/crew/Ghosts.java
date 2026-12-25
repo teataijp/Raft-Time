@@ -65,7 +65,7 @@ public final class Ghosts {
         return d.phase == SeaData.Phase.NONE && d.activeTicks >= CrewConfig.GHOST_GRACE.get() * 1200L && v.kind == Vessel.Kind.CREWED && !v.sinking && v.loaded(l) && Rules.attended(v) && Ships.profile(v.sub(l)).blocks >= 12 && !safe(l, v.at) && Ocean.of(l).damping(l, v.at.x, v.at.z) > 0.8;
     }
     private static void come(ServerLevel l, Fleet f) {
-        if (AFLOAT.size() >= CrewConfig.GHOST_LIMIT.get()) return; long now = l.getGameTime(); int odds = Math.max(1, CrewConfig.GHOST_MINUTES.get() * 12 / 2);
+        long now = l.getGameTime(); if (AFLOAT.size() >= CrewConfig.GHOST_LIMIT.get() || goneAt == now) return; int odds = Math.max(1, CrewConfig.GHOST_MINUTES.get() * 12 / 2);
         for (Vessel v : f.all()) {
             if (v.crew.isEmpty() || !hunts(l, v)) continue;
             // the first half of the average time is certain peace, the rest is chance
@@ -157,8 +157,10 @@ public final class Ghosts {
         var b = s.getPlot().getBoundingBox(); List<BlockPos> all = new ArrayList<>(); for (BlockPos p : BlockPos.betweenClosed(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ())) if (!l.getBlockState(p).isAir()) all.add(p.immutable());
         Fleet.of(l).close(l, v);
         for (BlockPos p : all) { var e = l.getBlockEntity(p); if (e instanceof RandomizableContainer c) c.setLootTable(null); Clearable.tryClear(e); }
-        for (BlockPos p : all) l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16); Shipyard.discard(l, s);
+        for (BlockPos p : all) l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16); Shipyard.discard(l, s); goneAt = l.getGameTime();
     }
+    /** A structure given up and a new one in the same tick may share a plot whose old chunks the game still remembers. */
+    private static long goneAt = -1;
     /** The session ends: ships that are still fighting go, those already going down may finish. */
     static void clearAway(ServerLevel l) {
         for (Vessel v : List.copyOf(Fleet.of(l).all())) if (v.kind == Vessel.Kind.GHOST) { ServerSubLevel s = v.sub(l); Ghost g = AFLOAT.get(v.id); if (!v.sinking) scuttle(l, v); else if (s != null && g != null) { if (g.held) SubLevelContainer.getContainer(l).removeForceLoadTicket(s, TICKET, Unit.INSTANCE); end(l, g); } }
