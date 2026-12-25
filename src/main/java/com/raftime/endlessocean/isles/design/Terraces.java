@@ -63,11 +63,16 @@ public final class Terraces implements Blueprint {
         I.label(b0, "Landing: stream mouth"); I.label(sh, "Building shelf"); I.label(wor(a, Cr * .25, bend * Math.sin(Cr * .25 / 42 + .6)), "Pools and falls"); I.label(M.get(1).x, M.get(1).z, "Second mesa"); I.label(mx + Math.cos(mt + .5) * (R - 2), mz + Math.sin(mt + .5) * (R - 2), "High mesa"); I.label(src, "Secret: spring cave");
         // sure footing: field stair, mesa stair, and a side way along the foot of the mesa into the spring cave
         double cl0 = lt; double[][] w3 = new double[26][]; double y3 = w2[0][2], end = turn(mt + (t0 > mt ? .16 : -.16) - t0); for (int i = 0; i < 24; i++) { double g = i / 23., t = t0 + end * g, d = R + 13 - 8 * sm(.2, 1, g); w3[i] = new double[]{mx + Math.cos(t) * d, mz + Math.sin(t) * d, y3 + (cl0 - y3) * g}; } w3[24] = new double[]{mx + Math.cos(mt) * 6, mz + Math.sin(mt) * 6, cl0}; w3[25] = new double[]{mx, mz, cl0}; Mat st = dry ? TERRACOTTA_WHITE : ANDESITE;
-        w3 = ease(w3); I.tread(w3, 2.2, st, 4); I.tread(w1, 2.4, st, 4); I.tread(w2, 2.4, st, 4); I.tread(new double[][]{{mx, mz, lt}, {mx - 5, mz, lt}}, 2, st, 3); I.loot(mx - 5, (int) lt, mz, "secret");
+        w3 = ease(w3); I.treads(2.4, st, 4, join(w1, w2, w3), w2, w3); I.tread(new double[][]{{mx, mz, lt}, {mx - 5, mz, lt}}, 2, st, 3); I.loot(mx - 5, (int) lt, mz, "secret");
         I.arrive(I.beach(b0[0] + (b0[0] * .12), b0[1] * 1.12), 8); double[] hm = {mx + Math.cos(mt + .5) * (R - 2), mz + Math.sin(mt + .5) * (R - 2)}; I.cache("main", new double[]{mx, mz}, R, dry ? TERRACOTTA_BROWN : BRICK_MOSSY, st); I.cache("side", new double[]{M.get(1).x, M.get(1).z}, 40, st, GRAVEL); I.cache("side", wor(a, Cr * .3, -s * Cr * .55), 40, st, GRAVEL);
         I.route("stair to the high mesa", new double[]{w2[w2.length - 1][0], w2[w2.length - 1][1]}, 4); I.route("to the building shelf", sh, 20); I.secret(mx - 5, (int) (cy - 4), mz); I.route("spring cave", mx - 5, (int) (cy - 4), mz, 3); I.hook("mist", src[0], (int) lt, src[1], 4); I.hook("fireflies", wor(a, Cr * .3, 0)[0], 6, wor(a, Cr * .3, 0)[1], 30);
         I.keep(new double[]{mx, mz}, R, g0 - 2, top - 3); I.keep(src, 8, lt - 4, lt + 7); I.plot(sh); I.plots(2);
         return I;
+    }
+    /** The field stair, ended where it first meets another route away from the common corner, and graded to its height there. */
+    private static double[][] join(double[][] a, double[][]... others) {
+        double[][] p = dense(a, 1); double[] corner = others[0][0]; for (int i = 0; i < p.length; i++) { if (hypot(p[i][0] - corner[0], p[i][1] - corner[1]) < 6) break; for (double[][] o : others) for (double[] q : dense(o, 1)) if (hypot(q[0] - p[i][0], q[1] - p[i][1]) < 2.6) { double[][] c = Arrays.copyOf(p, i + 2); c[i + 1] = q; return ease(c); } }
+        return a;
     }
     /** The given percentile of h where d < r. */
     private static double part(double[] h, double[] d, double r, double pc) { double[] v = new double[h.length]; int k = 0; for (int c = 0; c < h.length; c++) if (d[c] < r) v[k++] = h[c]; v = Arrays.copyOf(v, k); Arrays.sort(v); double t = pc / 100 * (k - 1); int i = (int) t; return v[i] + (v[Math.min(k - 1, i + 1)] - v[i]) * (t - i); }

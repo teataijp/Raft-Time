@@ -149,8 +149,10 @@ public class MediumKit extends Volume {
         int[] f = floor(); double[] rel = relief(f, 3); for (int c = 0; c < n2; c++) { int hh = f[c] - sea + 1; if (hh < 0 || hh > 4) continue; double n = bays(X[c], Z[c]), k = fbm(X[c] / 9, Z[c] / 9, seed + 933, 3); boolean s = is(c, f[c], sand); if (s && k > .16) set(c, f[c], shingle); else if (s && hh >= 1 && n + .5 * k > .04) set(c, f[c], turf); else if (hh > 2 && rel[c] < 3 && n + .4 * k < -.06 && is(c, f[c], turf)) set(c, f[c], sand); }
     }
     /** Makes a route surely walkable in the finished rock: solid tread, head room above it. pts = (x, z, height of the feet) with no step steeper than about 1 in 1. */
-    void tread(double[][] pts, double w, Mat m, int head) {
-        double[][] p = dense(pts, .5); double[] best = full(n2, 1e9); int[] y = new int[n2]; int R = (int) (w / 2) + 1;
+    void tread(double[][] pts, double w, Mat m, int head) { treads(w, m, head, pts); }
+    /** Several routes that meet: laid in one go, so that none becomes the roof of another. */
+    void treads(double w, Mat m, int head, double[][]... routes) {
+        List<double[]> p = new ArrayList<>(); for (double[][] q : routes) p.addAll(Arrays.asList(dense(q, .5))); double[] best = full(n2, 1e9); int[] y = new int[n2]; int R = (int) (w / 2) + 1;
         for (double[] q : p) { int i = (int) Math.floor(q[1] + nz / 2.), j = (int) Math.floor(q[0] + nx / 2.); for (int a = Math.max(1, i - R); a <= Math.min(nz - 2, i + R); a++) for (int b = Math.max(1, j - R); b <= Math.min(nx - 2, j + R); b++) { int c = a * nx + b; double d = hypot(X[c] - q[0], Z[c] - q[1]); if (d < best[c]) { best[c] = d; y[c] = clip((int) Math.rint(q[2]) + sea, 3, ny - head - 1); } } }
         for (int c = 0; c < n2; c++) if (best[c] < w / 2) {
             for (int k = y[c]; k < y[c] + head; k++) { int t = Mat.kind(get(c, k) & 255); if (t != 0 && t != 2) drop(c, k); }
@@ -159,6 +161,8 @@ public class MediumKit extends Volume {
     }
     /** Takes steps steeper than 0.8 out of a route; the end keeps its height, what comes before gives way. */
     static double[][] ease(double[][] p) { double[][] q = dense(p, 1); for (int i = q.length - 2; i >= 0; i--) { double d = .8 * hypot(q[i][0] - q[i + 1][0], q[i][1] - q[i + 1][1]); q[i][2] = clip(q[i][2], q[i + 1][2] - d, q[i + 1][2] + d); } return q; }
+    /** Treads for a trail across open ground: only its dry part, as (x, z, height) points. */
+    static double[][] dry(double[][] p) { int i = 0; while (i < p.length - 2 && p[i][2] < 1) i++; return Arrays.copyOfRange(p, i, p.length); }
     /** Takes a block away, back to water below the sea. */
     void drop(int c, int y) { blocks.remove(c * ny + y); set(c, y, y < sea ? fluid : AIR); }
     /** An exact state for a block that is already there; its material stays for the preview. */
