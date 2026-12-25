@@ -6,6 +6,8 @@
 | `/ship info` | Weight, sails, speed now and possible, lean, water, holes, damage, anchor |
 | `/ship list` | Your ships and those of your team; operators see all |
 | `/ship name <name>` | Names your ship. A name tag used on the raft core does the same |
+| `/ship store` *, `/ship summon <name>` * | Gives that order at a Port Bench you stand by |
+| `/ship fit` *, `/ship strip` * | Fits the Netherite Reinforced Hull in your hand to the ship; takes it off |
 | `/ship launch` * | A new raft beside you |
 | `/ship hole` * | Knocks out the ship block you stand on |
 | `/ship flood <0 to 1>` * | Fills that share of the hold |
@@ -37,6 +39,9 @@ Every temple's trial is shared by everyone there and saved with the world. The c
 
 # Ships
 * **Launch:** use a raft core on open water, or on the shore beside it. It needs a patch three blocks wide. The bow points where you look. Build outward with foundations or any other blocks. Crouch and click the core with an empty hand to take a bare raft of nine blocks out again.
+* **Port Bench:** paper, ink, a feather, a compass and planks. Its ledger lists your ships and those of your team, wherever they are. *Store* takes a ship out of the world with everything in and on her blocks; animals, Echoes, boats and things lying on deck are set down by the bench, and anyone who had left the game aboard comes back there. *Summon* brings a stored ship, or one at sea anywhere, to the nearest open water with ten blocks of room around her and two below, at anchor with her bow to the open sea, under a light that only the caller sees. What stands on deck comes along when she is only moved.
+  It is refused while people are aboard, within 30 seconds of a fight, while she sinks, while a machine joins her to something else, and from a bench on a ship. A hull with burnable blocks at its outside cannot be called to the Nether. `berthReach` and `calmSeconds` in the config set how far a berth is looked for and the wait.
+* **Netherite Reinforced Hull:** a netherite block, four diamond blocks and four logs. One per ship, in the ship's menu. Running aground, ramming, waves, gusts and lightning no longer harm her blocks; cannon, creatures and explosions still do. It shows as a dark strake around the ship. A sunk ship leaves it on the wreck.
 * **Owner:** whoever launched it, with their FTB team, or their vanilla team where that mod is missing. Others cannot use its wheel, sails, anchor and weapons.
 * **Sails:** small (5 high, pull 1), medium (9, 3.5), large (14, 9), grand (20, 20). Every block counts by its weight; a plank weighs 0.5. Nothing sails faster than 12 blocks per second.
 * **Lean:** weight on one side and wind in tall sails lean the ship. Heavy cargo belongs low and in the middle.
