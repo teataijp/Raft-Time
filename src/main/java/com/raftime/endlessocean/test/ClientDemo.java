@@ -6,7 +6,6 @@ import com.raftime.endlessocean.isles.*;
 import com.raftime.endlessocean.ocean.*;
 import com.raftime.endlessocean.session.*;
 import com.raftime.endlessocean.ship.*;
-import com.raftime.endlessocean.world.Derelicts;
 import dev.ryanhcode.sable.sublevel.*;
 import net.minecraft.core.*;
 import net.minecraft.network.chat.Component;
@@ -69,7 +68,7 @@ public final class ClientDemo {
     private static void scene(String name, Job j) {
         if (!SCENES.equals("all") && !List.of(SCENES.split(",")).contains(name)) return; say("scene " + name); long t0 = System.currentTimeMillis();
         try { j.run(); } catch (Throwable t) { check("scene " + name, false, "threw " + t); t.printStackTrace(); }
-        try { for (String k : new String[]{"use", "attack", "forward", "back", "left", "right", "jump", "sneak"}) order("key " + k + " 0"); order("trace 0"); order("free"); order("cam FIRST_PERSON"); order("hud 0"); order("far 7"); order("fov 70"); on(() -> { calm(); for (Vessel v : List.copyOf(Fleet.of(l).all())) remove(v); }); ticks(20); } catch (Exception e) { say("clean-up " + e); }
+        try { for (String k : new String[]{"use", "attack", "forward", "back", "left", "right", "jump", "sneak"}) order("key " + k + " 0"); order("trace 0"); order("free"); order("cam FIRST_PERSON"); order("hud 0"); order("far 7"); order("fov 70"); order("pace 0"); on(() -> { calm(); for (Vessel v : List.copyOf(Fleet.of(l).all())) remove(v); }); ticks(20); } catch (Exception e) { say("clean-up " + e); }
         say("scene " + name + " took " + (System.currentTimeMillis() - t0) / 1000 + " s, " + Fleet.of(l).all().size() + " ships left");
     }
 
@@ -152,13 +151,13 @@ public final class ClientDemo {
 
     private static void script() {
         try {
-            if (List.of(SCENES.split(",")).contains("sail")) ready();
+            if (List.of(SCENES.split(",")).stream().anyMatch(n -> n.startsWith("sail"))) ready();
             long t0 = System.currentTimeMillis(); while (srv.getPlayerList().getPlayers().isEmpty()) { if (System.currentTimeMillis() - t0 > 600_000) { check("a client joins", false, "nobody came in ten minutes"); return; } Thread.sleep(200); }
             me = srv.getPlayerList().getPlayers().get(0); check("a client joins", true, me.getGameProfile().getName() + " at " + f(me.position()) + " after " + (System.currentTimeMillis() - t0) / 1000 + " s");
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
             ticks(200); on(() -> sea = openSea(l)); say("open sea at " + f(sea)); order("far 7");
             scene("bay", ClientDemo::bay); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
-            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("sail", ClientDemo::sail);
+            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("sail", () -> sail(true)); scene("sailstill", () -> sail(false)); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs);
         } catch (Throwable t) { check("script", false, t + ""); t.printStackTrace(); }
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
@@ -193,8 +192,7 @@ public final class ClientDemo {
         // five open hulls side by side: the sea has to stay out of the four nearest
         Vec3 at = berth(0); List<Vessel> five = new ArrayList<>(); for (int i = 0; i < 5; i++) { int q = i; five.add(get(() -> boat(l, me, at.add((q - 2) * 11, 0, 0), 11, 7, 3, false))); ticks(10); } ticks(60); quiet(60);
         Vessel m = five.get(2); on(() -> sea(0.1, 1.2)); follow(m, 0, 16, -20, 0, 0, 1); ticks(60); shot("hulls_five", 20); follow(m, 0, 12, -3, 0, 0, 0); shot("hulls_near", 0); follow(m, 14, 4, -9, 6, 0, 0); shot("hulls_low", 0); follow(m, 0, 1.4, -2, 0, 1.2, 6); shot("hull_inside", 0);
-        on(() -> { for (Vessel v : five) remove(v); }); ticks(10); Vessel d = get(() -> { for (int i = 0; i < 12; i++) { Vessel x = Derelicts.spawn(l, me.position().add(Math.cos(i) * 40, 0, Math.sin(i) * 40), l.random); if (x != null) return x; } return null; });
-        if (d == null) check("a derelict", false, "none"); else { ticks(60); follow(d, 20, 9, 16, 0, 3, 0); quiet(60); shot("derelict", 20); }
+        on(() -> { for (Vessel v : five) remove(v); });
     }
 
     /** The same view with the moving sea and with the game's own water. */
@@ -236,9 +234,9 @@ public final class ClientDemo {
         say("sea ready: " + made + " chunks made in " + (System.currentTimeMillis() - t0) / 1000 + " s");
     }
     /** Minutes of fast sailing with a far view while chunks come slowly: ahead, back over the wake, from high above, and home again over chunks that left and come back. */
-    private static void sail() throws Exception {
+    private static void sail(boolean waves) throws Exception {
         // the sea is made beforehand and the whole view built, or there would be nothing yet where the fault would show
-        order("far 16"); stand(l, sea.add(0, 9, 0), sea.add(0, 7, 40)); ticks(100);
+        order("waves " + (waves ? 1 : 0)); order("far 16"); stand(l, sea.add(0, 9, 0), sea.add(0, 7, 40)); ticks(100);
         for (int k = 0; k < 4; k++) { order("look " + k * 90 + " 10"); quiet(100); } order("gaps");
         // heading, height of the eye, pitch, milliseconds each server tick takes longer: at first the sea ahead only, so that what falls behind is rebuilt out of sight, then all round
         double[][] legs = {{12, 71, 5, 0}, {12, 104, 16, 0}, {-12, 71, 5, 40}, {-12, 140, 30, 0}, {12, 71, 5, 0}}; int n = 0;
@@ -246,8 +244,22 @@ public final class ClientDemo {
             lag = (int) g[3]; order("drift 0 " + g[0] + " " + g[1]); double way = g[0] > 0 ? 0 : 180; order("look " + way + " " + g[2]); Thread.sleep(22000); shot("sail_" + n + "_ahead", 0);
             for (int k : new int[]{180, 120, 240}) { order("look " + (way + k) + " " + g[2]); Thread.sleep(1200); shot("sail_" + n + "_" + k, 0); Thread.sleep(3500); } n++; say("leg " + n + " at " + f(get(me::position)) + ", " + srv.getAverageTickTimeNanos() / 1000000 + " ms a tick");
         }
-        lag = 0; order("report"); order("drift"); order("cost");
+        lag = 0; order("report"); order("drift"); if (waves) order("cost"); order("waves 1");
     }
+    /** The floating crate: close by, from a deck at a distance, in a storm, at dusk, open, held by a net, sinking; and a net with a catch in it. */
+    private static void crate() throws Exception {
+        Vec3 p = berth(0).add(0, 0, 120); stand(l, p.add(0, 12, -14), p); ticks(80); quiet(120); var c = get(() -> Salvage.crate(l, p)); check("a crate floats", c != null, ""); if (c == null) return; on(() -> c.driftX = c.driftZ = 0);
+        for (int i = 0; i < 4; i++) { double a = i * Math.PI / 2 + .6; eye(c, Math.sin(a) * 4.6, 3, Math.cos(a) * 4.6, .9); shot("crate_near_" + i, 20); }
+        eye(c, 4, 2, 12, 5); shot("crate_gulls", 0); order("fov 30"); shot("crate_gulls_near", 0); order("fov 70"); for (int d : new int[]{40, 80, 110}) { eye(c, 0, 7, -d, 3); ticks(60); quiet(60); eye(c, 0, 7, -d, 3); shot("crate_far_" + d, 0); }
+        on(() -> sea(.4, 3)); ticks(60); for (int i = 0; i < 3; i++) { eye(c, 5, 3, 5, .8); shot("crate_swell_" + i, 0); } on(() -> l.setDayTime(12900)); ticks(30); eye(c, 9, 5, 20, 1); shot("crate_dusk", 0); on(() -> l.setDayTime(16000)); ticks(30); eye(c, 9, 5, 20, 1); shot("crate_night", 0); eye(c, 0, 7, -80, 3); quiet(40); eye(c, 0, 7, -80, 3); shot("crate_night_far", 0); on(ClientDemo::calm);
+        on(() -> { me.setGameMode(GameType.SURVIVAL); me.teleportTo(l, c.getX() + 2.4, 63, c.getZ(), 90, 10); }); ticks(5); order("click " + c.getId()); ticks(20); check("a real click opens it", get(() -> me.containerMenu != me.inventoryMenu && c.isOpened()), ""); order("hud 1"); shot("crate_open", 0); order("hud 0"); on(() -> me.closeContainer()); ticks(10);
+        on(() -> { me.setGameMode(GameType.CREATIVE); me.teleportTo(l, c.getX(), c.getY() + 1.9, c.getZ(), 0, 40); }); ticks(60); Vec3 at = get(me::position); check("a player stands on it in the swell", at.y - c.getY() > 1.5 && at.subtract(c.position()).horizontalDistance() < 1.5, f(at.subtract(c.position()))); order("cam THIRD_PERSON_BACK"); shot("crate_stand", 0); order("cam FIRST_PERSON"); spectate();
+        Vessel v = size(1, p.add(0, 0, 60)); BlockPos n = on(v, -4, 1, 1); on(() -> { for (int z = 0; z < 3; z++) set(v, -4, 1, z, Reg.NET.get().defaultBlockState().setValue(CollectionNetBlock.FACING, Direction.WEST)); if (l.getBlockEntity(n.north()) instanceof CollectionNetBlockEntity b) { b.stow(new ItemStack(Items.COD, 2)); b.stow(new ItemStack(Items.KELP, 3)); b.stow(new ItemStack(Items.STICK, 2)); } c.setPos(Crew.world(l, n.west(3)).add(0, -.7, 0)); }); ticks(60);
+        check("the net holds it", get(c::isCaught), ""); follow(v, 11, 5, 7, 4, .5, 1); quiet(60); shot("crate_moored", 0); follow(v, 6.5, 2.6, -3.5, 4, 1.4, 0); shot("crate_net_catch", 0); on(() -> { sails(l, v, true); }); ticks(120); follow(v, 12, 6, 8, 3, .5, 0); shot("crate_towed", 0);
+        on(() -> { c.castOff(); c.items.clearContent(); }); for (int i = 0; i < 3; i++) { ticks(22); eye(c, 5, 4, 5, .5); shot("crate_sinks_" + i, 0); }
+    }
+    /** A still camera beside something that drifts. */
+    private static void eye(net.minecraft.world.entity.Entity e, double x, double y, double z, double up) throws InterruptedException { Vec3 q = get(e::position); stand(l, q.add(x, y, z), q.add(0, up, 0)); ticks(12); }
     /** Moonlit water, and a ship on it. */
     private static void night() throws Exception {
         Vec3 p = berth(0).add(0, 0, 150); on(() -> l.setDayTime(16000)); stand(l, p.add(0, 4, -25), p.add(0, 0, 10)); ticks(60); both("night_low"); Vessel v = size(1, p); follow(v, 14, 8, -16, 0, 0, 2); ticks(20); both("night_ship"); on(() -> l.setDayTime(3500));
@@ -269,6 +281,47 @@ public final class ClientDemo {
         follow(m, 0, 16, -20, 0, 0, 1); ticks(40); both("hulls_calm"); order("cost"); on(() -> sea(.5, 3.5)); ticks(100); shot("hulls_swell", 0); follow(m, 0, 8, -7, 0, 0, 0); shot("hulls_swell_near", 0); follow(m, 14, 3, -9, 6, 0, 0); shot("hulls_swell_low", 0); follow(m, 0, 1.4, -2, 0, 1.4, 6); shot("hulls_swell_inside", 0); follow(m, 0, 3.6, -3, 3, 2.5, 6); shot("hulls_swell_rim", 0);
         on(() -> l.destroyBlock(on(m, 1, 0, 2), false)); ticks(20); on(() -> m.water = m.hold() * .5); ticks(40); follow(m, 5, 8, -6, 0, 0, 0); shot("hulls_flooded", 0); follow(m, 0, 2.6, -3, 0, 1, 3); shot("hulls_flooded_inside", 0);
         on(() -> { calm(); for (Vessel v : all) remove(v); }); ticks(20); Vessel v = size(1, at); on(() -> { sails(l, v, true); sea(.1, .6); }); ticks(160); follow(v, 14, 12, -16, 0, 0, -4); shot("hulls_wake", 10); follow(v, 0, 5.2, -6, 0, 3, 14); shot("hulls_deck", 0); on(() -> storm(8)); ticks(80); shot("hulls_deck_storm", 0); follow(v, 24, 9, -14, 0, 3, 0); shot("hulls_storm", 0);
+    }
+
+    /** A ship for the helm: five blocks long, a sloop of 15 or a grand ship of 60, and where its wheel is. */
+    private static final String[] HELMS = {"raft", "sloop", "grand"}; private static final int[][] SPOT = {{1, -1}, {3, -5}, {9, -26}};
+    private static Vessel helmed(int k, Vec3 at) throws InterruptedException {
+        Vessel v = get(() -> k == 0 ? boat(l, me, at, 5, 5, 0, false) : k == 1 ? boat(l, me, at, 15, 7, 3, true) : boat(l, me, at, 60, 19, 9, true)); ticks(5); int d = SPOT[k][0];
+        on(() -> { if (k == 0) mast(v, Reg.SAIL.get(), 0, d, 1); else if (k == 1) mast(v, Reg.MEDIUM_SAIL.get(), 0, d, 3); else for (int z : new int[]{-18, -2, 16}) mast(v, Reg.GRAND_SAIL.get(), 0, d, z); set(v, 0, d, SPOT[k][1], wheel()); if (k > 0) set(v, k == 1 ? -3 : -9, d + 1, 0, winch()); }); ticks(90); quiet(60); return v;
+    }
+    /** Takes the wheel with a real right click and films hands and camera on their way. */
+    private static void take(Vessel v, int k, String n, int pictures) throws InterruptedException { take(v, HELMS[k], SPOT[k][0], SPOT[k][1], n, pictures); }
+    private static void take(Vessel v, String ship, int y, int z, String n, int pictures) throws InterruptedException {
+        BlockPos w = on(v, 0, y, z); hold(ItemStack.EMPTY); aboard(v, 0, y, z - 1, GameType.ADVENTURE); ticks(20); order("hud 1"); double yaw = -Math.toDegrees(v.yaw); order("look " + f(yaw) + " 42"); ticks(6);
+        if (pictures > 0) { order("pace 0.1"); order("film " + n + " " + pictures + " 2"); } order("key use 1"); ticks(20); order("key use 0"); for (int i = 0; i < 60 && get(() -> ShipControl.station(me) == null); i++) ticks(5); boolean has = get(() -> ShipControl.operator(l, w) == me); if (pictures > 0) check("a right click takes the wheel of the " + ship, has, ""); if (!has) check("the wheel is held", get(() -> ShipControl.operate(me, w)), ""); ticks(pictures > 0 ? 40 * pictures / 2 : 100); order("pace 0");
+    }
+    private static void helm(int k) throws Exception {
+        String n = "helm_" + HELMS[k]; order("far " + (k == 2 ? 12 : 8)); Vessel v = helmed(k, berth(0)); take(v, k, n + "_take", 15); ticks(60); quiet(40); shot(n + "_furled", 0); order("bird " + n + "_furled");
+        order("gaps"); on(() -> sails(l, v, true)); ticks(200); shot(n + "_set", 0); order("bird " + n + "_set"); ticks(80); shot(n + "_speed", 0); order("bird " + n + "_speed"); say(n + " sails at " + f(v.speed()));
+        order("key right 1"); ticks(70); shot(n + "_turn", 0); order("bird " + n + "_turn"); double before = v.yaw; order("key right 0"); ticks(40); check("she turns under the helm, " + n, v.rudder > .3 || Math.abs(v.yaw - before) > .02, f(v.rudder));
+        order("key left 1"); ticks(40); order("key left 0"); ticks(40); double was = v.rudder; order("orbit 100 0"); ticks(20); shot(n + "_side", 0); order("bird " + n + "_side"); order("orbit 80 -15"); ticks(20); shot(n + "_front_low", 0); order("bird " + n + "_front_low"); check("looking round does not steer, " + n, Math.abs(v.rudder - was) < .06, f(was) + " to " + f(v.rudder)); order("orbit 180 70"); ticks(20); shot(n + "_down", 0); order("orbit 0 -55"); ticks(20);
+        for (int i = 0; i < 5; i++) order("scroll 1"); ticks(80); shot(n + "_nearer", 0); for (int i = 0; i < 5; i++) order("scroll 1"); ticks(100); shot(n + "_close", 0); order("scroll 1"); ticks(200); order("eyes " + n + "_scrolled_in"); order("scroll -1"); ticks(200); for (int i = 0; i < 20; i++) order("scroll -1"); ticks(100); shot(n + "_far", 0); for (int i = 0; i < 10; i++) order("scroll 1"); ticks(80); check("the hotbar stays, " + n, get(() -> me.getInventory().selected) == 0, "");
+        order("perspective"); ticks(300); order("eyes " + n + "_f5"); shot(n + "_own_eyes", 0); order("perspective"); ticks(300); order("bird " + n + "_f5_again");
+        order("report"); on(() -> { EOConfig.STORM_DAMAGE.set(0.0); storm(9); }); ticks(120); for (int i = 0; i < 4; i++) { ticks(35); shot(n + "_storm_" + i, 0); order("bird " + n + "_storm_" + i); }
+        on(() -> { calm(); sails(l, v, false); }); ticks(100); order("pace 0.1"); order("film " + n + "_leave 9 2"); on(() -> ShipControl.leave(me)); ticks(260); order("pace 0"); order("eyes " + n + "_left"); shot(n + "_left", 0); on(() -> EOConfig.STORM_DAMAGE.set(1.0));
+    }
+    /** All four sails, from the wheel, from right behind it, from the chase view and from the side; set and furled. */
+    private static void sailing() throws Exception {
+        order("far 8"); for (int k = 0; k < 4; k++) {
+            Vessel v = k == 0 ? helmed(0, berth(0)) : size(k, berth(0)); int[] w = new int[][]{SPOT[0], {3, -5}, {5, -11}, {8, -21}}[k]; String n = "sail_" + NAMES[k]; take(v, NAMES[k], w[0], w[1], "", 0); for (int i = 0; i < 20; i++) order("scroll -1"); for (int i = 0; i < 10; i++) order("scroll 1"); ticks(60); shot(n + "_furled", 0); on(() -> sails(l, v, true)); ticks(150); quiet(30); shot(n + "_chase", 0); order("bird " + n);
+            for (int i = 0; i < 10; i++) order("scroll 1"); ticks(100); shot(n + "_close", 0); order("scroll 1"); ticks(160); shot(n + "_eyes", 0); double s = SPAN[k], t = TALL[k]; follow(v, s, t * .5, s * .15, 0, t * .75, 0); order("hud 0"); ticks(90); on(() -> sails(l, v, true)); ticks(130); shot(n + "_side", 20); follow(v, 2.5, w[0] + 1.6, -SPAN[k] * .28, 0, w[0] + 2.4, SPAN[k] * .3); shot(n + "_under", 0); order("free"); order("scroll -1"); on(() -> remove(v)); ticks(10);
+        }
+    }
+    /** Rock astern, over the ship and beside it, and everything that ends the view. */
+    private static void cliffs() throws Exception {
+        order("far 8"); BlockState stone = Blocks.STONE.defaultBlockState(); Vessel v = helmed(1, berth(0)); on(() -> ShipControl.toggleAnchor(l, v, on(v, -3, 4, 0))); take(v, 1, "", 0); for (int i = 0; i < 20; i++) order("scroll -1"); for (int i = 0; i < 10; i++) order("scroll 1"); ticks(400); int x = (int) v.at.x, z = (int) v.at.z; double yaw = v.yaw; shot("cliff_none", 10); // at anchor, or the current carries her off
+        on(() -> { for (int i = -26; i <= 26; i++) for (int y = 58; y < 104 + (i * 7 & 7); y++) for (int q = 0; q < 5; q++) l.setBlock(new BlockPos(x + i, y, z - 13 - q - (y * 3 + i >> 3 & 3)), stone, 2); }); ticks(100); quiet(60); shot("cliff_astern", 0); order("bird cliff_astern");
+        on(() -> fill(x - 20, 77, z - 13, x + 20, 79, z + 16, stone)); ticks(100); quiet(60); shot("cliff_overhang", 0); order("orbit 90 0"); ticks(30); shot("cliff_overhang_side", 0);
+        on(() -> { fill(x - 20, 77, z - 13, x + 20, 79, z + 16, Blocks.AIR.defaultBlockState()); for (int y = 58; y < 110; y++) for (int q = -20; q <= 20; q++) l.setBlock(new BlockPos(x + 9 + (y + q >> 3 & 1), y, z + q), stone, 2); }); ticks(100); quiet(60); shot("cliff_beside", 0); order("bird cliff_beside"); check("she still lies by the rock", v.at.subtract(x, v.at.y, z).length() < 6, f(v.at.x - x) + " " + f(v.at.z - z) + ", turned " + f(Math.toDegrees(v.yaw - yaw))); order("orbit 270 0"); ticks(60);
+        // a hard blow, death, and a ship that goes down
+        on(() -> { me.setInvulnerable(false); me.setGameMode(GameType.SURVIVAL); me.setHealth(20); me.hurt(l.damageSources().generic(), 9); }); ticks(100); check("a hard blow tears the hands off the wheel", get(() -> ShipControl.station(me) == null), ""); order("eyes blow"); shot("helm_blow", 0);
+        on(() -> me.setHealth(20)); take(v, 1, "", 0); order("bird before_death"); ticks(10); on(() -> me.kill()); ticks(200); on(() -> { me = srv.getPlayerList().getPlayers().get(0); me.setInvulnerable(true); }); ticks(100); order("eyes death"); on(() -> me.teleportTo(l, v.at.x, 66, v.at.z, 0, 0)); for (int i = 0; i < 60 && v.sub(l) == null; i++) ticks(10); ticks(60);
+        take(v, 1, "", 0); order("bird before_sinking"); ticks(10); on(() -> Flooding.founder(l, v, v.sub(l))); ticks(140); check("nobody holds the wheel of a sinking ship", get(() -> ShipControl.station(me) == null), ""); order("eyes sinking"); shot("helm_sinking", 0);
     }
 
     private static void anchor() throws Exception {
@@ -320,6 +373,31 @@ public final class ClientDemo {
         // a deck that leans
         on(() -> { for (int z = -4; z <= 4; z++) for (int y = 1; y < 3; y++) if (l.getBlockState(on(v, 2, 0, z)).blocksMotion() && l.getBlockState(on(v, 2, y, z)).isAir()) set(v, 2, y, z, Blocks.IRON_BLOCK.defaultBlockState()); }); ticks(160);
         say("lean " + f(Math.toDegrees(v.motion.tilt))); yaw = -Math.toDegrees(v.yaw); order("look " + f(yaw) + " 5"); shot("lean_first", 0); order("cam THIRD_PERSON_BACK"); ticks(4); shot("lean_third", 0); order("look " + f(yaw + 90) + " 5"); ticks(4); shot("lean_third_side", 0); order("cam FIRST_PERSON"); spectate(); follow(v, 0, 5, 14, 0, 4, 0); shot("lean_out", 0);
+    }
+
+    /** Turns the client's view to a spot and throws the hook in its hand there with the real button. */
+    private static boolean cast(Supplier<Vec3> at) throws InterruptedException {
+        double[] a = get(() -> { Vec3 d = at.get().subtract(me.getEyePosition()); return new double[]{Math.toDegrees(Math.atan2(-d.x, d.z)), -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()))}; }); order("look " + f(a[0]) + " " + f(a[1])); ticks(10); order("key use 1"); for (int i = 0; i < 300 && !get(me::isUsingItem); i++) ticks(1); ticks(8); order("key use 0");
+        for (int i = 0; i < 200; i++) { ticks(1); if (get(() -> { var h = com.raftime.endlessocean.entity.HookEntity.of(me); return h != null && h.held(); })) return true; } return false;
+    }
+    private static boolean hooked() { return get(() -> com.raftime.endlessocean.entity.HookEntity.of(me) != null); }
+    /** The real client on a rope, in survival on a server that throws out fliers: up a cliff, under a beam, in the rigging, out of the water; and somebody else on one. */
+    private static void grapple() throws Exception {
+        check("the server throws out fliers", !srv.isFlightAllowed(), "allow-flight " + srv.isFlightAllowed()); Vec3 b = berth(0).add(0, 0, 60); int x = (int) b.x, z = (int) b.z; BlockState stone = Blocks.STONE.defaultBlockState(), log = Blocks.OAK_LOG.defaultBlockState();
+        on(() -> { fill(x - 6, 65, z - 3, x + 13, 65, z + 3, stone); fill(x + 6, 66, z - 3, x + 13, 85, z + 3, stone); fill(x - 40, 86, z - 2, x - 40, 86, z + 2, log); fill(x - 54, 74, z - 2, x - 50, 74, z + 2, stone); }); stand(l, b.add(-10, 25, -30), b); ticks(60); quiet(90);
+        order("free"); on(() -> { me.setGameMode(GameType.SURVIVAL); me.getAbilities().flying = false; me.onUpdateAbilities(); me.teleportTo(l, x + .5, 66.1, z + .5, -90, 0); }); hold(new ItemStack(Reg.IRON_HOOK.get())); order("hud 1"); ticks(30); shot("grapple_ready", 10);
+        check("the client's hook bites the cliff", cast(() -> new Vec3(x + 6, 85.5, z + .5)), f(me.position())); shot("grapple_hint", 0); order("key forward 1"); order("key use 1"); ticks(4); shot("grapple_reel_first", 0); int t = 0; while (t++ < 500 && !(get(() -> me.onGround() && me.getY() > 85.9))) ticks(1); order("key use 0"); order("key forward 0"); ticks(40); check("and pulls it 20 blocks up onto the top", here() && get(() -> me.getY() > 85.9 && me.getX() > x + 5.7), f(me.position()) + " after " + t + " ticks");
+        // the swing, from behind the player and from their eyes
+        on(() -> me.teleportTo(l, x - 50.5, 75.1, z + .5, -90, 0)); ticks(30); quiet(40); order("cam THIRD_PERSON_BACK"); check("it bites the beam", cast(() -> new Vec3(x - 39.7, 86, z + .5)), f(me.position())); order("look -90 0"); order("key forward 1"); double lo = 1e9, hi = -1e9; for (int i = 0; i < 60; i++) { ticks(1); if (i % 9 == 0) shot("grapple_swing_" + i / 9, 0); lo = Math.min(lo, me.getX() - x + 39.5); hi = Math.max(hi, me.getX() - x + 39.5); }
+        order("key forward 0"); order("cam FIRST_PERSON"); for (int i = 0; i < 200; i++) { ticks(1); if (i % 50 == 20) shot("grapple_swing_first_" + i / 50, 0); lo = Math.min(lo, me.getX() - x + 39.5); hi = Math.max(hi, me.getX() - x + 39.5); } check("it swings under the beam and is not thrown out", here() && hooked() && hi > 4, "from " + f(lo) + " to " + f(hi) + ", hangs at " + f(me.position()));
+        order("cam THIRD_PERSON_FRONT"); order("key sneak 1"); ticks(12); order("key sneak 0"); order("key use 1"); ticks(5); shot("grapple_reel_front", 0); order("key use 0"); ticks(30); Vec3 was = me.position(); order("key jump 1"); ticks(20); order("key jump 0"); check("a jump lets go", !hooked(), f(was) + " to " + f(me.position())); order("cam FIRST_PERSON"); ticks(60);
+        // somebody else, moved by the server the way their own game would
+        ServerPlayer mate = get(() -> { ServerPlayer q = ShipTest.mock(srv, "Mate"); q.setPos(x - 47.5, 78, z + .5); q.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.DIAMOND_HOOK.get())); q.setYRot(-90); q.setYBodyRot(-90); q.setYHeadRot(-90); q.setXRot(-40); com.raftime.endlessocean.grapple.Grapple.TEST.put(q.getUUID(), new com.raftime.endlessocean.grapple.Rider(q, (h, n, over) -> h.told(q, (float) n, over))); ((com.raftime.endlessocean.item.HookItem) q.getMainHandItem().getItem()).throwHook(q, q.getMainHandItem(), 1); return q; });
+        stand(l, new Vec3(x - 43, 79, z - 11), new Vec3(x - 42, 80, z)); order("hud 0"); for (int i = 0; i < 90; i++) { on(() -> { if (com.raftime.endlessocean.entity.HookEntity.of(mate) instanceof com.raftime.endlessocean.entity.HookEntity h && h.held()) mate.travel(Vec3.ZERO); }); ticks(1); if (i > 20 && i % 12 == 0) shot("grapple_other_" + i / 12, 0); }
+        on(() -> { com.raftime.endlessocean.grapple.Grapple.TEST.clear(); srv.getPlayerList().remove(mate); }); order("hud 1");
+        // a ship under way
+        Vec3 far = berth(0).add(0, 0, 180); stand(l, far.add(0, 20, -30), far); ticks(100); quiet(60); Vessel v = size(2, far); hold(new ItemStack(Reg.DIAMOND_HOOK.get())); aboard(v, -2.5, 5, 1, GameType.SURVIVAL); on(() -> sails(l, v, true)); ticks(200); Supplier<Vec3> mast = () -> Ships.toWorld(v.sub(l).logicalPose(), Vec3.atLowerCornerOf(v.core).add(.5, 17.5, 5.95)); check("it bites the mast of a ship under way", cast(mast), f(feet(v)) + ", " + f(v.speed()) + " blocks a second"); order("cam THIRD_PERSON_BACK"); order("key use 1"); ticks(3); order("key use 0"); shot("grapple_ship_0", 0); com.raftime.endlessocean.entity.HookEntity.why = ""; double off = 0;
+        for (int i = 0; i < 100; i++) { ticks(1); Vec3 q = feet(v); off = Math.max(off, Math.hypot(q.x - .5, q.z - 6)); if (i % 40 == 20) shot("grapple_ship_" + (1 + i / 40), 0); } check("it hangs from the mast as she sails", here() && hooked() && off < 14, "at most " + f(off) + " from the mast, " + f(feet(v)) + " " + com.raftime.endlessocean.entity.HookEntity.why); order("cam FIRST_PERSON"); shot("grapple_ship_first", 0); order("key use 1"); ticks(60); order("key use 0"); check("and comes down in one piece", here(), f(feet(v))); on(() -> remove(v));
     }
 
     /** Pointing at ships, ghost ships, and a crew at work on a moving deck. */

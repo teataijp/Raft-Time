@@ -65,7 +65,15 @@ public final class ClientTest {
             // drift VX VZ EYE: flies on by itself, blocks a second at this height, as a ship would; gaps: looks for sea without a surface from now on; report: what it found
             case "drift" -> { drift = a.length < 4 ? null : vec(a, 1); drifted = System.nanoTime(); }
             case "gaps" -> { gaps = looks = seen = holed = 0; watch = true; }
-            case "report" -> { watch = false; check("the sea has a surface as far as one can see", holed == 0 && looks > 5, gaps + " of " + seen + " points without water in " + looks + " looks, " + holed + " of them with a hole larger than a few points"); }
+            case "report" -> { watch = false; if (SeaRenderer.packed()) say("no hole check with a shader pack; look at the pictures"); else check("the sea has a surface as far as one can see", holed == 0 && looks > 5, gaps + " of " + seen + " points without water in " + looks + " looks, " + holed + " of them with a hole larger than a few points"); }
+            // the helm: pace SECONDS a frame counts for; film NAME PICTURES EVERY: pictures of frames in a row; orbit, scroll and perspective go through the game's own mouse and key handling
+            case "pace" -> HelmCamera.pace = Double.parseDouble(a[1]);
+            case "film" -> { film = a[1]; frames = Integer.parseInt(a[2]); every = Integer.parseInt(a[3]); filmed = 0; }
+            case "orbit" -> mc.player.turn(Double.parseDouble(a[1]) / 0.15, Double.parseDouble(a[2]) / 0.15);
+            case "scroll" -> net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new InputEvent.MouseScrollingEvent(0, Double.parseDouble(a[1]), false, false, false, 0, 0));
+            case "perspective" -> KeyMapping.click(mc.options.keyTogglePerspective.getKey());
+            case "bird" -> { double[] b = HelmCamera.extent(); boolean whole = b != null && b[0] > -1 && b[1] < 1 && b[2] > -1 && b[3] < 1; check("bird's-eye view, " + a[1], whole && mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK && mc.gameRenderer.getMainCamera().isDetached() && mc.gameRenderer.getMainCamera().getFluidInCamera() == net.minecraft.world.level.material.FogType.NONE, (b == null ? "not up" : String.format(Locale.ROOT, "ship from %.2f %.2f to %.2f %.2f", b[0], b[2], b[1], b[3])) + "; " + HelmCamera.report()); }
+            case "eyes" -> check("own eyes, " + a[1], !HelmCamera.active() && mc.options.getCameraType() == CameraType.FIRST_PERSON && !mc.gameRenderer.getMainCamera().isDetached() && mc.gameRenderer.getMainCamera().getPosition().distanceTo(mc.player.getEyePosition()) < 2, HelmCamera.report());
             case "free" -> follow = null;
             case "trace" -> trace = a[1].equals("1");
             case "assets" -> assets(mc);
@@ -78,7 +86,7 @@ public final class ClientTest {
     private static Vec3 drift; private static long drifted; private static boolean watch; private static int gaps, looks, seen, holed, wait, told;
     /** Reads the depth of the finished picture back: wherever a line of sight meets the open sea in a chunk that is on the screen, there must be water and not the bottom or the sky. Shader packs draw elsewhere, so there it cannot be used. */
     public static void look(RenderLevelStageEvent e) {
-        if (!watch || e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS || ++wait % 6 != 0) return; Minecraft mc = Minecraft.getInstance(); var l = mc.level; if (l == null) return;
+        if (!watch || SeaRenderer.packed() || e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS || ++wait % 6 != 0) return; Minecraft mc = Minecraft.getInstance(); var l = mc.level; if (l == null) return;
         var main = mc.getMainRenderTarget(); int w = main.width, h = main.height; var b = org.lwjgl.system.MemoryUtil.memAllocFloat(w * h);
         try {
             com.mojang.blaze3d.platform.GlStateManager._glBindFramebuffer(org.lwjgl.opengl.GL30.GL_READ_FRAMEBUFFER, main.frameBufferId); org.lwjgl.opengl.GL11.glReadPixels(0, 0, w, h, org.lwjgl.opengl.GL11.GL_DEPTH_COMPONENT, org.lwjgl.opengl.GL11.GL_FLOAT, b);
@@ -91,10 +99,11 @@ public final class ClientTest {
                 boolean edge = false; for (int i = -1; i <= 1 && !edge; i++) for (int k = -1; k <= 1; k++) edge |= !mc.levelRenderer.isSectionCompiled(BlockPos.containing(px + c.x + i * .7, 62, pz + c.z + k * .7)); if (edge) continue; n++;
                 float d = b.get(y * w + x); var hit = in.transformProject(new org.joml.Vector3d(nx, ny, 2.0 * d - 1)); if (d < 1 && hit.y > sea - 5) continue; bad++; if (first.isEmpty()) first = String.format(Locale.ROOT, "%.0f blocks off at %d %d: %s", Math.hypot(px, pz), bx, bz, SeaChunks.who(bx, bz));
             }
-            looks++; seen += n; gaps += bad; if (bad > 24) holed++; if (bad > 0) { say("gap: " + bad + " of " + n + ", first " + first); if (bad > 40 && told++ < 6) Screenshot.grab(new File("."), "gap_" + told + ".png", main, q -> {}); }
+            looks++; seen += n; gaps += bad; if (bad > 24) holed++; if (bad > 0) { say("gap: " + bad + " of " + n + ", first " + first + "; sheets beyond " + SeaChunks.sheets()); if (bad > 40 && told++ < 6) Screenshot.grab(new File("."), "gap_" + told + ".png", main, q -> {}); }
         } finally { org.lwjgl.system.MemoryUtil.memFree(b); main.bindWrite(false); }
     }
 
+    private static String film; private static int frames, every, filmed;
     public static void before(RenderFrameEvent.Pre e) {
         if (drift != null && Minecraft.getInstance().player instanceof net.minecraft.client.player.LocalPlayer q) { long n = System.nanoTime(); double s = Math.min(.5, (n - drifted) / 1e9); drifted = n; q.setPos(q.getX() + drift.x * s, q.getY() + net.minecraft.util.Mth.clamp(drift.z - q.getEyeHeight() - q.getY(), -5 * s, 5 * s), q.getZ() + drift.y * s); q.xo = q.xOld = q.getX(); q.yo = q.yOld = q.getY(); q.zo = q.zOld = q.getZ(); q.setDeltaMovement(Vec3.ZERO); return; }
         Minecraft mc = Minecraft.getInstance(); if (follow == null || mc.player == null || !mc.player.isSpectator()) return;
@@ -107,7 +116,8 @@ public final class ClientTest {
     private static Vec3 spot(Vec3 c, double yaw, Vec3 q) { return new Vec3(c.x - Math.cos(yaw) * q.x + Math.sin(yaw) * q.z, c.y + q.y, c.z + Math.sin(yaw) * q.x + Math.cos(yaw) * q.z); }
 
     public static void after(RenderFrameEvent.Post e) {
-        Minecraft mc = Minecraft.getInstance(); String[] a = SHOTS.peek(); if (a == null || mc.level == null) return;
+        Minecraft mc = Minecraft.getInstance(); if (film != null && mc.level != null) { if (filmed % every == 0) { String n = String.format(Locale.ROOT, "%s_%02d", film, filmed / every); Screenshot.grab(new File("."), n + ".png", mc.getMainRenderTarget(), x -> {}); say(n + ": " + HelmCamera.report()); } if (++filmed >= frames * every) { say("film " + film + " done"); film = null; } }
+        String[] a = SHOTS.peek(); if (a == null || mc.level == null) return;
         double most = a.length > 2 ? Double.parseDouble(a[2]) : 0, age = (System.nanoTime() - asked) / 1e9; waited++; String st = mc.levelRenderer.getSectionStatistics(); boolean same = st != null && st.equals(stats); stats = st; built = mc.levelRenderer.hasRenderedAllSections() && (same || !SODIUM) ? built + 1 : 0; if (built == 0) since = System.nanoTime();
         if (waited < 3 || most > 0 && age < most && (age < 2 || built < 8 || SODIUM && System.nanoTime() - since < 6e9)) return;
         SHOTS.poll(); waited = 0; asked = System.nanoTime();

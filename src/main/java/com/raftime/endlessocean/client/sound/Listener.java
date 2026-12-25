@@ -60,6 +60,8 @@ public final class Listener {
         // right after a teleport the camera still stands where the last frame was drawn
         boolean camera = cam.isInitialized() && (mc.getCameraEntity() != p || cam.getPosition().distanceToSqr(eye) < 1024);
         ear = camera ? cam.getPosition() : eye;
+        // up in the bird's-eye view of the helm the ears stay with the ship, and out of the water
+        if (com.raftime.endlessocean.client.HelmCamera.active() && cam.isInitialized() && cam.getEntity() == p) { ear = com.raftime.endlessocean.client.HelmCamera.ear(cam.getPosition()); camera = false; }
         BlockPos at = BlockPos.containing(ear); boolean ready = l.hasChunkAt(at);
         boolean fresh = l != last || ready && !loaded || ear.distanceToSqr(before) > 256;
         last = l; loaded = ready; before = ear;

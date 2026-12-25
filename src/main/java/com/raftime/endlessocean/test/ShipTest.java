@@ -10,7 +10,6 @@ import com.raftime.endlessocean.item.RepairHammerItem;
 import com.raftime.endlessocean.ocean.*;
 import com.raftime.endlessocean.session.*;
 import com.raftime.endlessocean.ship.*;
-import com.raftime.endlessocean.world.Derelicts;
 import dev.ryanhcode.sable.sublevel.*;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.*;
@@ -43,7 +42,7 @@ public final class ShipTest {
     private static final ArrayDeque<Object[]> STEPS = new ArrayDeque<>();
     private static MinecraftServer srv; private static ServerLevel l, hell; private static int names;
     private static final Map<Vessel, ServerPlayer> HELM = new LinkedHashMap<>(); private static final List<ServerPlayer> IDLE = new ArrayList<>();
-    private static Vec3 sea, p1; private static Vessel raft, small, mid, big, giant, grand, bark, other; private static double n1, n2, n3; private static Mob mob; private static int bad; private static FloatingEntity find;
+    private static Vec3 sea, p1; private static Vessel raft, small, mid, big, giant, grand, other; private static double n1, n2, n3; private static Mob mob; private static int bad; private static FloatingEntity find;
 
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
     private static String left = ""; private static int aged, still;
@@ -117,6 +116,7 @@ public final class ShipTest {
     // ---------------------------------------------------------------- the first start
 
     private static void script() {
+        step(0, "helm", () -> { String r = HelmCheck.all(); System.out.print(r); check("the helm's camera, by numbers", HelmCheck.failures() == 0, HelmCheck.count() + " looks at ships from 3 to 60 blocks"); });
         step(0, "world", () -> {
             Atlas a = Isles.of(l); check("this world is an ocean and its waves run", a != null && Ocean.of(l).active, ""); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); ShipPhysics.waits = false; /* this test measures hulls at five times the usual pace, not how fast the sea is made; DeckTest does that */
             search: for (int r = 700; r < 8000; r += 100) for (int k = 0; k < 24; k++) {
@@ -198,8 +198,8 @@ public final class ShipTest {
             check("crew mends it with planks from the chest", listed && mended && small.worn(w) < 20 && Crew.count(l, small, s -> s.is(Items.OAK_PLANKS)) == planks - 1, "listed " + listed + ", mended " + mended + ", worn " + f(small.worn(w)) + " of " + worn);
             set(small, 2, 0, 1, Reg.NET.get().defaultBlockState().setValue(CollectionNetBlock.FACING, Direction.EAST));
         });
-        step(3, "drift", () -> { find = FloatingSpawner.debris(l, new ItemStack(Items.STRING, 2)); FloatingSpawner.place(l, find, Crew.world(l, on(small, 4, 0, 1)), Vec3.ZERO); });
-        step(60, "caught", () -> { check("a net on any ship catches what drifts by", find.isCaught(), find.position() + " net " + Crew.world(l, on(small, 2, 0, 1))); find.discard(); });
+        step(3, "drift", () -> { find = new FloatingCrate(Reg.CRATE.get(), l); ((FloatingCrate) find).items.setItem(0, new ItemStack(Items.STRING, 2)); Vec3 w = Crew.world(l, on(small, 4, 0, 1)); find.setPos(w.x, 62.2, w.z); l.addFreshEntity(find); });
+        step(60, "caught", () -> { check("a net on any ship holds a crate that drifts by", find.isCaught(), find.position() + " net " + Crew.world(l, on(small, 2, 0, 1))); find.discard(); });
 
         // ---- ramming
         step(1, "aim", () -> { remove(small); remove(other); Vec3 at = big.at; small = hull(at.add(Math.sin(big.yaw) * 45, 0, Math.cos(big.yaw) * 45), 5, 3, 0, 15); n2 = blocks(big); n1 = 0; p1 = small.at; sails(big, true); });
@@ -230,13 +230,11 @@ public final class ShipTest {
             check("she lies on the seabed as ordinary blocks", planks > 110 && under > 100, planks + " planks at " + w); check("with her cargo", em == 13, em + " emeralds"); HELM.remove(big);
         });
 
-        // ---- a grand ship, a derelict, and what the restart will look at
+        // ---- a grand ship, and what the restart will look at
         step(1, "grand", () -> { giant.motion.vx = giant.motion.vz = 0; grand = hull(giant.at.add(-60, 0, 0), 48, 17, 8, 2500); });
         step(5, "masts", () -> { for (int z : new int[]{-18, -6, 6, 18}) mast(grand, Reg.GRAND_SAIL.get(), 0, z); });
         step(150, "set", () -> { check("her masts stand twenty high", l.getBlockState(on(grand, 0, 20, 6)).is(Reg.GRAND_SAIL.get()) && grand.sails.size() == 4, grand.sails.size() + " sails"); sails(grand, true); });
         step(1000, "sailed", () -> { double want = Motion.cruise(grand.size(), grand.sailPower()); check("speed of the grand ship of " + (int) grand.size() + " blocks", Math.abs(grand.speed() - want) < want * .08, f(grand.speed()) + " against " + f(want)); System.out.println("[XTEST] note grand ship: " + f(srv.getAverageTickTimeNanos() / 1e6) + " ms a tick, " + f(Fleet.cost) + " of it ours"); remove(grand); });
-        step(20, "derelict", () -> { for (int i = 0; i < 12 && bark == null; i++) bark = Derelicts.spawn(l, giant.at.add(Math.cos(i) * 60, 0, Math.sin(i) * 60), l.random); check("a derelict is spawned", bark != null, ""); });
-        step(300, "drifts", () -> { if (bark == null) return; check("it stays afloat, harmless and without an owner", sub(bark) != null && !bark.sinking && bark.at.y > 55 && !Diplomacy.hostile(l, bark, giant), bark.at + ""); remove(bark); });
         // ---- a lake high above the sea
         step(1, "lake", () -> { BlockPos c = BlockPos.containing(giant.at.x + 40, 120, giant.at.z); for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) for (int y = -3; y <= 0; y++) l.setBlock(c.offset(x, y, z), (Math.abs(x) == 6 || Math.abs(z) == 6 || y == -3 ? Blocks.STONE : Blocks.WATER).defaultBlockState(), 2 | 16); other = null; BlockPos b = Shipyard.berth(l, c.getCenter()); if (b != null) other = Shipyard.launch(l, b, Direction.EAST, IDLE.get(0)); n1 = c.getY() + .89; });
         step(100, "lake lies", () -> { boolean up = other != null && sub(other) != null; double y = up ? Crew.world(l, other.core).y : 0; check("a raft floats on a lake above the sea", up && Math.abs(y - n1) < .6 && !other.sinking, "core at " + f(y) + ", water at " + f(n1)); if (up) remove(other); });

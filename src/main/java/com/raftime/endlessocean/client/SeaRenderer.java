@@ -36,7 +36,7 @@ public final class SeaRenderer {
     /** Corner of the block grid the current mesh is built around. */
     private static int ox, oz; private static boolean pack, sea; private static int id; private static float u0, v0, u1, v1;
     /** Time spent, for the tests. */
-    public static long spent, frames; public static int quads; public static boolean broken() { return SeaChunks.broken; }
+    public static long spent, frames; public static int quads; public static boolean packed() { return IrisBridge.pack(); } public static boolean broken() { return SeaChunks.broken; }
 
     private static boolean stale = true, cold = true; private static Vec3 from, hearth;
     public static void frame(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) { stale = cold = true; SeaChunks.frame++; }

@@ -4,7 +4,7 @@
 name: client
 on:
   workflow_dispatch:
-  push: { branches: ['atm10-client', 'atm10-client-gap', 'atm10'], paths: ['.github/client-run'] }
+  push: { branches: ['atm10', 'atm10-*'], paths: ['.github/client-run'] }
 concurrency: { group: "client-${{ github.ref }}", cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
@@ -46,7 +46,7 @@ jobs:
           fi
           ./gradlew runServer $V -Dt.scenes=${{ matrix.run.scenes }} --console=plain > server.log 2>&1 &
           for i in $(seq 1 120); do grep -q 'Done (' server.log && break; sleep 3; done
-          case ",${{ matrix.run.scenes }}," in *,sail,*) for i in $(seq 1 300); do grep -q 'sea ready' server.log && break; sleep 3; done;; esac
+          case ",${{ matrix.run.scenes }}," in *,sail,*|*,sailstill,*) for i in $(seq 1 300); do grep -q 'sea ready' server.log && break; sleep 3; done;; esac
           export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 MESA_GLSL_VERSION_OVERRIDE=460 LP_NUM_THREADS=2 ALSOFT_CONF=/tmp/alsoft.conf ALSOFT_DRIVERS=${{ matrix.run.wave && 'wave' || 'null' }}
           xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient $V -Dclienttest=true --console=plain > client.log 2>&1 &
           for i in $(seq 1 960); do sleep 5; grep -qE 'BUILD (SUCCESSFUL|FAILED)' server.log && break; grep -q 'BUILD FAILED' client.log && { echo "the client died"; sleep 5; break; }; done

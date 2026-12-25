@@ -47,7 +47,7 @@ public final class Shipyard {
         afloat(l, v, v.at); return v;
     }
 
-    /** Turns placed blocks into a vessel. They must hang together; core is the raft core among them, or null for a derelict. Clears them away again and returns null if Sable refuses. */
+    /** Turns placed blocks into a vessel. They must hang together; core is the raft core among them, or null for a hull without one. Clears them away again and returns null if Sable refuses. */
     public static Vessel assemble(ServerLevel l, Collection<BlockPos> blocks, BlockPos core, Vessel.Kind kind) {
         int x0 = Integer.MAX_VALUE, y0 = x0, z0 = x0, x1 = Integer.MIN_VALUE, y1 = x1, z1 = x1;
         for (BlockPos p : blocks) { x0 = Math.min(x0, p.getX()); y0 = Math.min(y0, p.getY()); z0 = Math.min(z0, p.getZ()); x1 = Math.max(x1, p.getX()); y1 = Math.max(y1, p.getY()); z1 = Math.max(z1, p.getZ()); }
@@ -97,6 +97,14 @@ public final class Shipyard {
      */
     public static void discard(ServerLevel l, ServerSubLevel s) {
         var c = SubLevelContainer.getContainer(l); if (c.getSubLevel(s.getUniqueId()) == s) c.removeSubLevel(s, dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);
+    }
+
+    /** Takes a whole ship out of the world without a sound and without dropping anything. */
+    public static void dissolve(ServerLevel l, Vessel v) {
+        ServerSubLevel s = v.sub(l); if (s == null) return; List<BlockPos> all = blocks(l, s); Fleet.of(l).close(l, v);
+        // a chest nobody has opened would otherwise roll its treasure while it is taken away, and drop it
+        for (BlockPos p : all) { var be = l.getBlockEntity(p); if (be instanceof net.minecraft.world.RandomizableContainer c) c.setLootTable(null); net.minecraft.world.Clearable.tryClear(be); l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16 | 32); }
+        discard(l, s);
     }
 
     static List<BlockPos> blocks(ServerLevel l, SubLevel s) {

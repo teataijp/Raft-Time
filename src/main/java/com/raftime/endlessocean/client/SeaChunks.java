@@ -65,6 +65,8 @@ public final class SeaChunks {
     public static void shown(int x, int y, int z) { if (y != layer >> 4) return; Patch p = at(x, z); if (p != null) p.show(); }
     /** For the tests: chunks with water of ours beyond the reach of the waves. */
     public static int strays() { int n = 0; for (Patch p : ALL.values()) if (!p.inRange && p.any()) n++; return n; }
+    /** For the tests: sheets drawn beyond the waves, by reason: ours and not known to be on the screen, left out by a build, missing on the screen. */
+    public static String sheets() { int a = 0, b = 0, c = 0; for (Patch p : ALL.values()) if (!p.inRange || p.gone) { boolean o = false, q = false, r = false; for (int x = 0; x < 16; x++) { o |= (p.own[x] & p.wet[x]) != 0; q |= (p.left[x] & p.wet[x]) != 0; r |= (p.shown[x] & p.wet[x]) != 0; } if (o) a++; if (q) b++; if (r) c++; } return a + " ours, " + b + " left out, " + c + " missing"; }
     public static String who(int x, int z) { Patch p = at(x >> 4, z >> 4); return p == null ? "unknown chunk" : p.of(x & 15, z & 15); }
     /** How far from the camera the swell is drawn. */
     static int reach() { return Math.min(EOConfig.WAVE_RANGE.get(), Minecraft.getInstance().options.getEffectiveRenderDistance()) * 16; }

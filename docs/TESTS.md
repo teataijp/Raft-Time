@@ -1,7 +1,11 @@
 # Test matrix and known issues
 ## Version 2.x, ships
-`ci/tests.txt` starts a server in the ocean world, runs `test/ShipTest`, and starts it again on the same world. Covered: launching on sea, lake and lava, speeds of ships from 20 to 2,742 blocks against the table, rudder, anchors (halt, swing, drag, release), lean, guns and recoil, crew work, nets, ramming, storm waves, holes, patching, sinking, the wreck and its cargo, ownership, derelicts, and everything saved.
+`ci/tests.txt` starts a server in the ocean world, runs `test/ShipTest`, and starts it again on the same world. Covered: launching on sea, lake and lava, speeds of ships from 20 to 2,742 blocks against the table, rudder, anchors (halt, swing, drag, release), lean, guns and recoil, crew work, nets, ramming, storm waves, holes, patching, sinking, the wreck and its cargo, ownership, and everything saved.
+`test/SalvageTest`, also started twice: leftovers of older versions, a long run without anything loose, how often crates come, what is in them, a ship at 12 blocks a second meeting one, opening, emptying, sinking, breaking, hook, nets, and whether a first ship can be made on the start island without mobs or chests.
 Not covered there: FTB Teams, storm damage, rescue and coming back aboard after a ship has moved, the Leviathan.
+
+## Version 2.x, grappling hooks
+`tools/grapple/SwingSim.java` tries the rope maths without the game: swings keep their height, a moving hold changes nothing, 20,000 ticks of random keys. `test/GrappleTest` (-Dt.grappletest=true) moves a stand-in player with the code of the real client and reports every step with real movement packets: four hooks up a 20 block cliff, swing, letting out rope, leap, a hitch of 12 steps in one tick, the server's limits, a crate, a ship under sail, out of the water onto her deck, fall damage. The `temple` test throws a hook at the sealed End temple. Client scene: `grapple`.
 
 ## Version 2.x, a real client
 `.github/client-run` lists the runs, `test/ClientDemo` holds the scenes. A server with `allow-flight=false` and one real client, drawn without a graphics card at 1 to 6 frames a second; pictures were looked at one by one.
@@ -16,6 +20,7 @@ Not covered there: FTB Teams, storm damage, rescue and coming back aboard after 
 * Paddles, recoil and gusts were undone one step later and counted as collisions since the ships were rewritten. Fixed, and tested some ticks after the push.
 * Crew with Echo Warrior: signing on by right click, four hands at work on a moving deck, pointing at a ghost ship with the middle mouse button, boarding, the mark, warning effects. Pick block still works on near blocks. Pictures of two temples, the End temple in its storm and the lava ocean from a ship.
 * Cost on the test machine per tick, one ship: 94 blocks 0.1 ms ours and 3 ms Sable and the game; 965 blocks 0.1 and 5; 2,701 blocks 0.15 and 14. A dozen holes at once cost a single tick of 10 to 20 ms.
+* The view from the helm: `test/HelmCheck` tries its framing by numbers on ships of 3 to 60 blocks (in the game's absence too, see the class), `helm_*` scenes in `test/ClientDemo` take the wheel with a real click and film hands and camera, look round, zoom, steer, sail through a storm, lie under cliffs, and end the view by letting go, a hard blow, death and sinking.
 * Not run: a real graphics card and its frame rate, more than one real client, bad connections, the whole pack with a client, the Leviathan on screen, listening by a person.
 * Open: with Sodium, Iris and Sable 2.0.6 the view is not tinted while the eyes are under the water of a flooded hold. The water itself is drawn, and the tint works without them.
 * On a very slow computer a ship can stay unseen for some seconds after it comes into sight, because the game builds chunks in the order they came.
