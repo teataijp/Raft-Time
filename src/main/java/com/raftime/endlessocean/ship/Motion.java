@@ -89,7 +89,9 @@ public final class Motion {
                 double d = (s - py - y) / up; if (d <= 0) continue;
                 under++; double high = Math.max(0.05, h.high[c]); d = Math.min(d, high);
                 double body = h.solid[c] / high, carries = body * (1 - (1 - SOAKED) * soak) + (1 - body), F = G * lift * carries * d;
-                fy += F; tx -= (z - mz) * F; tz += (x - mx) * F; kx += z * z; kz += x * x;
+                fy += F;
+                // the height of the mast and cargo over the keel is left out on purpose: narrow rafts would be top-heavy and lie on their side
+                tx -= (z - r[7] * h.low[c] - mz) * F; tz += (x - r[1] * h.low[c] - mx) * F; kx += z * z; kz += x * x;
             }
             wet = h.n == 0 ? 0 : under / (double) h.n;
             // water aboard is weight on whichever side it has run to

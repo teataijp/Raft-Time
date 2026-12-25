@@ -152,11 +152,13 @@ public final class ShipPhysics {
         if (top > -1e6) for (int i = 0; i < h.n; i++) {
             double d = Math.max(0, Math.min(h.solid[i], top - py - r[3] * h.x[i] - r[4] * h.low[i] - r[5] * h.z[i])); if (d <= 0) continue;
             if (v.motion.ashore && !Ocean.of(level).isWet(level, px + r[0] * h.x[i] + r[1] * h.low[i] + r[2] * h.z[i], top - 0.5, pz + r[6] * h.x[i] + r[7] * h.low[i] + r[8] * h.z[i])) continue; // Sable gives no lift over a beach
-            sunk += d; tx -= h.z[i] * d; tz += h.x[i] * d; k += d * (h.x[i] * h.x[i] + h.z[i] * h.z[i]);
+            // the arm as the world sees it, up from the keel as well: this is what tips a tall narrow raft over when it is not taken back
+            double up = h.low[i] + d / 2, X = r[0] * h.x[i] + r[1] * up + r[2] * h.z[i], Z = r[6] * h.x[i] + r[7] * up + r[8] * h.z[i];
+            sunk += d; tx -= Z * d; tz += X * d; k += d * (h.x[i] * h.x[i] + h.z[i] * h.z[i]);
         }
-        double drag = 1.7 * sunk / h.mass, spin = 1.7 * k / h.iy, lx = 10.5 * tx / h.ix, lz = 10.5 * tz / h.iz;
+        double drag = 1.7 * sunk / h.mass, spin = 1.7 * k / h.iy, lx = 10.5 * (r[0] * tx + r[6] * tz) / h.ix, ly = 10.5 * (r[1] * tx + r[7] * tz) / h.iy, lz = 10.5 * (r[2] * tx + r[8] * tz) / h.iz;
         v.bx = -drag * lin.x; v.by = 10.5 * sunk / h.mass - drag * lin.y; v.bz = -drag * lin.z;
-        v.bwx = r[0] * lx + r[2] * lz - spin * ang.x; v.bwy = -spin * ang.y; v.bwz = r[6] * lx + r[8] * lz - spin * ang.z;
+        v.bwx = r[0] * lx + r[1] * ly + r[2] * lz - spin * ang.x; v.bwy = -spin * ang.y; v.bwz = r[6] * lx + r[7] * ly + r[8] * lz - spin * ang.z;
     }
 
     private static void struck(ServerLevel level, Vessel v, ServerSubLevel s, Vec3 dir, double lost) {
