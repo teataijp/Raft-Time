@@ -35,6 +35,8 @@ public final class Vessel {
     public final LongOpenHashSet holes = new LongOpenHashSet();
     /** What the whole ship is fitted with; see Fittings. */
     net.minecraft.world.item.ItemStack fitting = net.minecraft.world.item.ItemStack.EMPTY;
+    /** How much more every block of her bears than on any other ship. */
+    public float toughness = 1; EnemyYard.Plan plan; EnemyYard.Posts posts; BlockPos postsAt;
     public double water, lost; public boolean sinking; public int sinkTicks;
     // ---- people
     public final Map<UUID, Vec3> lastLocal = new HashMap<>();
@@ -102,6 +104,7 @@ public final class Vessel {
         vec(t, "way", new Vec3(motion.vx, motion.vy, motion.vz)); t.putDouble("spin", motion.wy);
         long[] k = damage.keySet().toLongArray(); int[] v = new int[k.length]; for (int i = 0; i < k.length; i++) v[i] = Float.floatToIntBits(damage.get(k[i]));
         t.putLongArray("damagePos", k); t.putIntArray("damageVal", v); t.putLongArray("holes", holes.toLongArray()); t.putDouble("water", water); t.putDouble("lost", lost); t.putBoolean("sinking", sinking); t.putInt("sinkTicks", sinkTicks); t.putInt("sailed", sailed); t.putInt("crateAt", crateAt);
+        if (toughness != 1) t.putFloat("toughness", toughness);
         if (!fitting.isEmpty()) t.put("fitting", fitting.save(r));
         if (look != Look.NONE) t.put("look", look.save());
         ListTag people = new ListTag(); lastLocal.forEach((u, p) -> { CompoundTag c = new CompoundTag(); c.putUUID("id", u); vec(c, "p", p); people.add(c); }); t.put("aboard", people);
@@ -118,6 +121,7 @@ public final class Vessel {
         Vec3 way = vec(t, "way"); s.motion.vx = way.x; s.motion.vy = way.y; s.motion.vz = way.z; s.motion.wy = t.getDouble("spin");
         long[] p = t.getLongArray("damagePos"); int[] v = t.getIntArray("damageVal"); for (int i = 0; i < Math.min(p.length, v.length); i++) s.damage.put(p[i], Float.intBitsToFloat(v[i]));
         for (long h : t.getLongArray("holes")) s.holes.add(h); s.water = t.getDouble("water"); s.lost = t.getDouble("lost"); s.sinking = t.getBoolean("sinking"); s.sinkTicks = t.getInt("sinkTicks"); s.sailed = t.getInt("sailed"); s.crateAt = t.contains("crateAt") ? t.getInt("crateAt") : -1;
+        if (t.contains("toughness")) s.toughness = t.getFloat("toughness");
         if (t.contains("fitting")) s.fitting = net.minecraft.world.item.ItemStack.parseOptional(r, t.getCompound("fitting"));
         s.look = Look.load(t.getCompound("look"));
         for (Tag x : t.getList("aboard", Tag.TAG_COMPOUND)) { CompoundTag c = (CompoundTag) x; s.lastLocal.put(c.getUUID("id"), vec(c, "p")); }

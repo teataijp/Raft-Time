@@ -51,7 +51,7 @@ public final class Ghosts {
         }
         if (now % 100 != 0) return;
         // left over from a crash: nobody sails it any more
-        for (Vessel v : List.copyOf(f.all())) if (v.kind == Vessel.Kind.GHOST && !v.sinking && !AFLOAT.containsKey(v.id) && v.loaded(l)) scuttle(l, v);
+        for (Vessel v : List.copyOf(f.all())) if (v.kind == Vessel.Kind.GHOST && !v.sinking && !AFLOAT.containsKey(v.id) && EnemyYard.posts(v) == null && v.loaded(l)) scuttle(l, v);
         come(l, f);
     }
     private static boolean elsewhere(ServerLevel l, UUID id) { for (ServerLevel o : l.getServer().getAllLevels()) if (o != l && Fleet.of(o).get(id) != null) return true; return false; }
