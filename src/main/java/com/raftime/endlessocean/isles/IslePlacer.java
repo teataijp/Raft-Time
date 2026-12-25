@@ -22,7 +22,7 @@ public final class IslePlacer {
     private IslePlacer() {}
     private static final BlockState[] STATES = new BlockState[Mat.values().length];
     private static final Map<String, BlockState> EXACT = new ConcurrentHashMap<>();
-    private static final BlockState AIR = Blocks.AIR.defaultBlockState(), FALLING = Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 8);
+    private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
     private static BlockState state(Mat m) {
         BlockState s = STATES[m.ordinal()]; if (s != null) return s;
@@ -42,7 +42,9 @@ public final class IslePlacer {
                 for (int q = from; q <= to; q++) {
                     int y = base + q; if (y < lo || y > hi) continue; at.set(X, y, Z); BlockState old = chunk.getBlockState(at), s;
                     if (code == Baked.DRY || code == Baked.ROOM) { if (old.isAir()) continue; s = AIR; }
-                    else if (code == Baked.FLUID) { s = q >= k.sea && fluid.is(Blocks.WATER) && falls(k, c, q) ? FALLING : fluid; }
+                    else if (code == Baked.FLUID) { s = fluid; }
+                    else if (Baked.running(code) > 0) s = fluid.setValue(LiquidBlock.LEVEL, Baked.running(code));
+                    else if (Baked.lava(code) > 0) s = Blocks.LAVA.defaultBlockState().setValue(LiquidBlock.LEVEL, Baked.lava(code));
                     else { Mat m = Mat.of(code >= Baked.BUILT ? code - Baked.BUILT : code - Baked.PLACE); String t = k.blocks.isEmpty() ? null : k.blocks.get(c * k.ny + q); s = t != null ? exact(t, m) : fit(k, c, q, m); if (s == null) continue; }
                     if (s != old) chunk.setBlockState(at, s, false);
                 }
@@ -60,9 +62,7 @@ public final class IslePlacer {
     private static final int[][] SIDES = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}}; private static final Direction[] FACES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
     private static int side(Baked b, int c, int i) { int x = c % b.nx + SIDES[i][0], z = c / b.nx + SIDES[i][1]; return x < 0 || z < 0 || x >= b.nx || z >= b.nz ? -1 : z * b.nx + x; }
     private static boolean gap(Baked b, int c, int y) { int k = b.code(c, y); return k == Baked.AIR || k == Baked.DRY || k == Baked.ROOM; }
-    private static boolean wet(Baked b, int c, int y) { int k = b.code(c, y); return k == Baked.FLUID || k == Baked.BUILT + Mat.WATER.ordinal(); }
-    /** Water with water above it and air beside or below it is a fall, not a lake. */
-    private static boolean falls(Baked b, int c, int y) { if (!wet(b, c, y + 1)) return false; if (y > 0 && gap(b, c, y - 1)) return true; for (int i = 0; i < 4; i++) { int n = side(b, c, i); if (n >= 0 && gap(b, n, y)) return true; } return false; }
+    private static boolean wet(Baked b, int c, int y) { int k = b.code(c, y); return k == Baked.FLUID || k == Baked.BUILT + Mat.WATER.ordinal() || Baked.running(k) > 0; }
 
     /** Turns a material into the block that holds in its place; null leaves the spot alone. */
     private static BlockState fit(Baked b, int c, int y, Mat m) {

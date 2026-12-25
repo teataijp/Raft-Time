@@ -11,11 +11,13 @@ import static com.raftime.endlessocean.isles.build.Grid.*;
 public final class Baked {
     /** What to do with a block. From PLACE on: this material, where it can be seen. From BUILT on: this material, and nobody may touch it. */
     public static final int AIR = 0, FLUID = 1, ROCK = 2, GUARDED = 3, DRY = 4, ROOM = 5, PLACE = 16, BUILT = 128;
-    private static final int VERSION = 2, SHELL = 7, SKIN = 4, RING = 40;
+    private static final int VERSION = 3, SHELL = 7, SKIN = 4, RING = 40;
 
     public final int nx, nz, ny, sea; public final String pal; public final double temp, humid, relief; public final int variant; /** Zones of a huge island, or null. */ public final Climate climate; public final List<Anchor> anchors; public final Map<Integer, String> blocks;
     private final int[] at, segAt; private final char[] runs, segs; private final double[][] boxes;
-    /** Per column: 1 sandy ground, 2 something built here, 4 outer ring of plain seabed. */
+    /** Per column: 1 sandy ground, 2 something built here, 4 outer ring of plain seabed, 8 no water weeds. */
+    /** Blocks of built dry air that touch still water at a side or from above; known only right after building. */
+    public int leaks;
     private final byte[] flags; private final double[][] clearings;
 
     public static Baked of(Volume v) {
@@ -31,12 +33,12 @@ public final class Baked {
         // a few quiet patches of thick ground where the pack's caves may open to the sky
         double[] near = v.edt((x, z, c) -> !busy[c]); boolean[] open = v.mask((x, z, c) -> near[c] > 9 && fbm(x / 26, z / 26, v.seed + 771, 3) > .22); for (Anchor k : v.anchors) for (int c = 0; c < n2; c++) if (open[c] && hypot(v.X[c] - k.x(), v.Z[c] - k.z()) < 10 + k.r()) open[c] = false;
         boolean[] shore = new boolean[n2]; for (Anchor k : v.anchors) if (k.kind().equals(Anchor.LANDING) || k.kind().equals(Anchor.SPAWN)) for (int c = 0; c < n2; c++) if (hypot(v.X[c] - k.x(), v.Z[c] - k.z()) < k.r()) shore[c] = true; // landing sand is ours: a biome border may cross it
-        int[] code = new int[ny];
+        Mat[] bank = new Mat[n2];
         for (int c = 0; c < n2; c++) {
             int top = 0, k = c * ny; for (int y = ny - 1; y > 0; y--) if (terrain(m[k + y], tag[k + y])) { top = y; break; } int mat = m[k + top];
-            boolean ring = edge(c, v.nx, v.nz) > 0 && top < sea - 3 && !busy[c]; flags[c] = (byte) ((sandy[mat] ? 1 : 0) | (busy[c] ? 2 : 0) | (ring ? 4 : 0));
+            boolean ring = edge(c, v.nx, v.nz) > 0 && top < sea - 3 && !busy[c]; flags[c] = (byte) ((sandy[mat] ? 1 : 0) | (busy[c] ? 2 : 0) | (ring ? 4 : 0) | (v.bare != null && v.bare[c] ? 8 : 0));
             boolean sky = true, gap = false; for (int y = 1; y < top; y++) if (!terrain(m[k + y], tag[k + y])) { gap = true; break; } boolean cave = top < sea - 4 || open[c] && !gap;
-            at[c] = nr; segAt[c] = ns;
+            Mat g = Mat.of(mat); bank[c] = g.name().startsWith("GRASS") ? Mat.GRASS : g.kind == 1 && mat != Mat.SAND.id && mat != Mat.GRAVEL.id && mat != Mat.RED_SAND.id ? g : Mat.STONE;
             for (int y = ny - 1; y >= 0; y--) {
                 int i = k + y, t = tag[i], w = m[i], d = dist[i], o; Mat p = Mat.of(w);
                 if (y == 0) o = ROCK;
@@ -46,12 +48,16 @@ public final class Baked {
                 else if (t == Volume.BUILT || p.use == 'B' || p.kind == 2 || p == Mat.LAVA) o = BUILT + w;
                 else if ((p.use == 'C' || v.own || shore[c] && p == Mat.SAND) && d > 0 && d <= SKIN) o = PLACE + w;
                 else o = cave || d == 0 ? ROCK : GUARDED;
-                code[y] = o; if (hard(m[i], tag[i])) sky = false;
+                dist[i] = (byte) o; if (hard(m[i], tag[i])) sky = false; // the distance is spent, its place holds the instruction from here on
             }
+        }
+        int leaks = Flow.leaks(dist, v.nx, ny, sea, v.fluid); Flow.settle(dist, v.nx, ny, sea, v.fluid, bank); int[] code = new int[ny];
+        for (int c = 0; c < n2; c++) {
+            int k = c * ny; for (int y = 0; y < ny; y++) code[y] = dist[k + y] & 255; at[c] = nr; segAt[c] = ns;
             for (int y = 0; y < ny; y++) { int s = y; while (y + 1 < ny && code[y + 1] == code[s]) y++; if (code[s] == AIR && y == ny - 1) break; if (nr == runs.length) runs = Arrays.copyOf(runs, nr * 3 / 2); runs[nr++] = (char) (y << 8 | code[s]); } // a run is kept as its last level and its code
             for (int y = 0; y < ny; y++) if (y == 0 || terrain(m[k + y], tag[k + y])) { int s = y; while (y + 1 < ny && terrain(m[k + y + 1], tag[k + y + 1])) y++; if (ns == segs.length) segs = Arrays.copyOf(segs, ns * 3 / 2); segs[ns++] = (char) (s << 8 | y); }
         }
-        at[n2] = nr; segAt[n2] = ns; return new Baked(v.nx, v.nz, ny, sea, v.pal, v.temp, v.humid, v.relief, v.variant, v.climate, List.copyOf(v.anchors), Map.copyOf(v.blocks), at, Arrays.copyOf(runs, nr), segAt, Arrays.copyOf(segs, ns), v.boxes.toArray(double[][]::new), flags);
+        at[n2] = nr; segAt[n2] = ns; Baked made = new Baked(v.nx, v.nz, ny, sea, v.pal, v.temp, v.humid, v.relief, v.variant, v.climate, List.copyOf(v.anchors), Map.copyOf(v.blocks), at, Arrays.copyOf(runs, nr), segAt, Arrays.copyOf(segs, ns), v.boxes.toArray(double[][]::new), flags); made.leaks = leaks; return made;
     }
     private static boolean hard(byte m, byte t) { int k = Mat.KIND[m]; return (k == 1 || k == 3) && t != Volume.WILD; }
     /** Ground the game's own generator makes; whatever is built is set into it afterwards. */
@@ -80,6 +86,7 @@ public final class Baked {
     /** Blocks inside the terrain (positive) or outside it (zero or less), up and down. */
     public int depth(int c, int y) { int out = -99; for (int i = segAt[c]; i < segAt[c + 1]; i++) { int lo = segs[i] >> 8, hi = segs[i] & 255; if (y > hi) out = hi + 1 - y; else if (y >= lo) return Math.min(hi + 1 - y, lo == 0 ? 99 : y - lo + 1); else return Math.max(out, y - lo); } return out; }
     public boolean sandy(int c) { return (flags[c] & 1) != 0; }
+    public boolean bare(int c) { return (flags[c] & 8) != 0; }
     public boolean busy(int c) { return (flags[c] & 2) != 0; }
     /** Plain seabed near the edge of the grid: it blends into the ocean floor. */
     public boolean ring(int c) { return (flags[c] & 4) != 0; }
@@ -87,7 +94,7 @@ public final class Baked {
     public double edge(int c) { return edge(c, nx, nz); }
     /** Whether the pack's features and buildings must leave this block alone. */
     public boolean kept(int c, int y) {
-        int k = code(c, y); if (k >= BUILT || k == ROOM || k == FLUID && y >= sea) return true;
+        int k = code(c, y); if (k >= BUILT || k == ROOM || (k == FLUID || k > Flow.STREAM && k < PLACE) && y >= sea) return true;
         if (k == AIR || k == DRY || k == FLUID) for (int d = 1; d < 3 && y - d >= 0; d++) { int u = code(c, y - d); if (u >= BUILT && (Mat.kind(u - BUILT) & 1) == 1) return true; }
         if (clearings.length + boxes.length == 0) return false; double x = c % nx - nx / 2. + .5, z = c / nx - nz / 2. + .5;
         if (y >= sea - 1 && y >= top(c)) for (double[] q : clearings) if (hypot(x - q[0], z - q[1]) < q[2]) return true;
@@ -96,6 +103,11 @@ public final class Baked {
     private boolean boxed(double x, int y, double z) { for (double[] q : boxes) if (x >= q[0] && x <= q[3] && z >= q[2] && z <= q[5] && y >= q[1] && y <= q[4]) return true; return false; }
     /** Rock no cave may open. */
     public boolean guarded(int c, int y) { if (y < 0 || y >= ny) return false; int k = code(c, y); return k == GUARDED || k >= PLACE || k == ROCK && boxes.length > 0 && boxed(c % nx - nx / 2. + .5, y - sea, c / nx - nz / 2. + .5); }
+    /** Level of running fluid in a code: 0 = none, 1..7 thinning, 8 falling. running() for the sea's own fluid, lava() for lava on a water world. */
+    public static int running(int code) { return code > Flow.STREAM && code <= Flow.STREAM + 8 ? code - Flow.STREAM : 0; }
+    public static int lava(int code) { return code > Flow.LAVA && code <= Flow.LAVA + 8 ? code - Flow.LAVA : 0; }
+    /** Blocks of fluid that would move at the next update; 0 is right. */
+    public int restless(Mat fluid) { return Flow.restless(this, fluid); }
     public Anchor first(String kind) { for (Anchor a : anchors) if (a.kind().equals(kind)) return a; return null; }
     public int weight() { return 2 * (runs.length + segs.length) + 9 * flags.length + 64 * blocks.size() + 1000; }
 

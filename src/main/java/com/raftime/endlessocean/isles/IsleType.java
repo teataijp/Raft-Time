@@ -5,12 +5,14 @@ import com.raftime.endlessocean.isles.design.*;
 
 /** The island kinds. Either a drawn design with the width of its grid, or (until it is ported) a height map with a radius range and a number of flat places. */
 public enum IsleType {
-    TIDELANDS(45, 85, 0, 0, Shapes::tidelands), SEA_STACKS(45, 90, 0, 0, Shapes::seaStacks), CORAL_ATOLL(60, 115, 0, 0, Shapes::atoll), MANGROVE_MAZE(70, 125, 0, 1, Shapes::mangroveMaze),
-    GLACIER_SHARDS(55, 105, 0, 1, Shapes::glacier), CRESCENT_BAY(230, 0, 2, new CrescentBay()),
+    TIDELANDS(180, 0, 0, new Tidelands()), SEA_STACKS(150, 0, 0, new SeaStacks()), CORAL_ATOLL(230, 0, 0, new CoralAtoll()), MANGROVE_MAZE(220, 0, 1, new MangroveMaze()),
+    GLACIER_SHARDS(210, 0, 1, new GlacierShards()), CRESCENT_BAY(230, 0, 2, new CrescentBay()),
     VOLCANO(280, 1, 2, new Volcano()), THE_MAW(240, 1, 2, new TheMaw()), TERRACES(280, 1, 3, new Terraces()), SPLIT_CANYON(290, 1, 3, new SplitCanyon()),
     STEPPING_STONES(290, 1, 1, new SteppingStones()), SUNDERED_GEODE(236, 1, 2, new SunderedGeode()),
     SHATTERED_CROWN(115, 200, 2, 2, Shapes::shatteredCrown), HANGING_ISLES(370, 2, 1, new HangingIsles()), SPIRAL_ARMS(125, 220, 2, 2, Shapes::spiralArms), THE_SPINE(140, 240, 2, 2, Shapes::spine),
-    CONTINENT(480, 640, 3, 14, Shapes::continent), FJORDLAND(330, 480, 3, 9, Shapes::fjordland), INLAND_SEA(340, 500, 3, 9, Shapes::inlandSea), DRAGON_MOUNTAINS(320, 460, 3, 8, Shapes::dragonMountains);
+    CONTINENT(480, 640, 3, 14, Shapes::continent), FJORDLAND(330, 480, 3, 9, Shapes::fjordland), INLAND_SEA(340, 500, 3, 9, Shapes::inlandSea), DRAGON_MOUNTAINS(320, 460, 3, 8, Shapes::dragonMountains),
+    /** Only in test worlds. */
+    PROVING_GROUND(180, 8, 0, new ProvingGround());
 
     /** Groups: 0 small, 1 medium, 2 clusters, 3 huge, 4 the common temple, 5 the rare temples, 6 Nether, 7 huge Nether, 8 set apart (placed by name). */
     private static final int COUNT = 9;

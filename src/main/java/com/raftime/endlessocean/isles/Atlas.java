@@ -27,6 +27,8 @@ public final class Atlas {
             if (promised.containsKey(key(cx, cz)) || span < 1000 + c * .36 || span > 6000 - c * .36 || !clearOfHuge(mx, mz, reach + 450) || temple != null && Math.hypot(temple.x - mx, temple.z - mz) < temple.radius + reach + 500) continue; promised.put(key(cx, cz), rare.get(k)); break;
         }
     }
+    /** Test worlds only: puts one island of a kind in the nearest cell that is free of huge ones. */
+    void promise(IsleType t) { for (int q = 1; q < 6; q++) if (!promised.containsKey(key(q, q)) && clearOfHuge(q * sea.cell() + sea.cell() / 2, q * sea.cell() + sea.cell() / 2, t.max + 900)) { promised.put(key(q, q), t); return; } }
     /** Island in the middle of the chart, or null. */
     public Isle start() { return start; }
     /** The one temple that is placed by name, or null. */
@@ -48,8 +50,9 @@ public final class Atlas {
     private Optional<Isle> smallIn(int cx, int cz) {
         return small.computeIfAbsent(key(cx, cz), k -> {
             RandomSource r = RandomSource.create(mix(seed ^ 0x51, cx, cz)); IsleType must = promised.get(k); boolean none = r.nextFloat() < sea.empty(); IsleType t = kind(r); if (must != null) t = must; else if (none) return Optional.empty();
-            int c = sea.cell(), m = Math.min(c / 2 - 1, (int) Math.max(c * .246, t.max + 40)), x = cx * c + m + r.nextInt(c - 2 * m), z = cz * c + m + r.nextInt(c - 2 * m); double mid = Math.hypot(x, z);
-            if (must == null) { if (start != null && mid < start.radius + t.max + 330) return Optional.empty(); if (mid < 1000 && List.of(sea.rare()).contains(t)) return Optional.empty(); if (!clearOfHuge(x, z, t.max + 450) || temple != null && Math.hypot(temple.x - x, temple.z - z) < temple.radius + t.max + 500) return Optional.empty(); }
+            int c = sea.cell(), m = Math.min(c / 2 - 1, (int) (t.max + c * .15)), // every island keeps 15% of the pitch clear of its cell's border: ships always find 30% (354 blocks) of open sea between two
+                 x = cx * c + m + r.nextInt(c - 2 * m), z = cz * c + m + r.nextInt(c - 2 * m); double mid = Math.hypot(x, z);
+            if (must == null) { if (start != null && mid < start.radius + t.max + 400) return Optional.empty(); if (mid < 1000 && List.of(sea.rare()).contains(t)) return Optional.empty(); if (!clearOfHuge(x, z, t.max + 450) || temple != null && Math.hypot(temple.x - x, temple.z - z) < temple.radius + t.max + 500) return Optional.empty(); }
             return Optional.of(new Isle(t, x, z, r.nextLong(), false, sea, store));
         });
     }
@@ -110,6 +113,9 @@ public final class Atlas {
     public boolean guarded(int x, int y, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c >= 0 && t.b.guarded(c, y - level + t.b.sea); }
     /** Blocks the pack's trees, lakes, ores and buildings must leave alone. */
     public boolean kept(int x, int y, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c >= 0 && t.b.kept(c, Math.max(0, y - level + t.b.sea)) && y >= level - t.b.sea; }
+
+    /** Whether the pack may not grow kelp and seagrass here. */
+    public boolean bare(int x, int z) { Tile t = tile(x, z); int c = t.b == null ? -1 : t.b.col(x - t.own.x, z - t.own.z); return c >= 0 && t.b.bare(c); }
 
     /** The island a column belongs to, or null in open water. */
     public Isle isle(int x, int z) { Tile t = tile(x, z); if (t.own != null && t.own.covers(x, z)) return t.own; for (Isle s : t.isles) if (!s.drawn() && s.far(x, z) < 1.3) return s; return null; }
