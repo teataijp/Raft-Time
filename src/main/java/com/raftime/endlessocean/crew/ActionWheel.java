@@ -78,8 +78,8 @@ public final class ActionWheel {
     }
     private static boolean press(int action) {
         Minecraft mc = Minecraft.getInstance(); if (mc.screen != null || mc.getOverlay() != null || !atWheel()) { boolean was = held; held = false; return was && action == GLFW.GLFW_RELEASE; }
-        if (action == GLFW.GLFW_PRESS) { if (open) choose(); else { open = true; held = true; since = Util.getMillis(); px = py = 0; pick = -1; hints = 9; Arrays.fill(swell, 0); sound(1.5f, 0.15f); } }
-        else if (action == GLFW.GLFW_RELEASE && held) { held = false; if (open && (pick >= 0 || Util.getMillis() - since > 250)) choose(); }
+        if (action == GLFW.GLFW_PRESS) { if (open) choose(); else { open = true; held = true; since = net.minecraft.Util.getMillis(); px = py = 0; pick = -1; hints = 9; Arrays.fill(swell, 0); sound(1.5f, 0.15f); } }
+        else if (action == GLFW.GLFW_RELEASE && held) { held = false; if (open && (pick >= 0 || net.minecraft.Util.getMillis() - since > 250)) choose(); }
         return true;
     }
     /** Does what is pointed at, or nothing when the pointer is in the middle. */
