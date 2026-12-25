@@ -34,7 +34,7 @@ public final class HelmCamera {
     private static double out, held; private static boolean bird = true, done; private static BlockPos wheel;
     /** The camera type the game goes back to, or null while it is left alone. */
     private static CameraType before; private static boolean apart; private static Vec3 eye = Vec3.ZERO, at = Vec3.ZERO; private static UUID ship; private static float health;
-    private static boolean stepped; private static double dt, real;
+    private static long ticks; private static double then; private static boolean stepped; private static double dt, real;
     /** For the tests: seconds the way up and down moves on with every frame, or 0 for real time. */
     public static double pace;
 
@@ -56,7 +56,7 @@ public final class HelmCamera {
 
     /** Before the game looks at its keys: the perspective key switches between the bird and the helmsman's own eyes. */
     public static void before(ClientTickEvent.Pre e) {
-        Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player; if (p == null || mc.level == null) return;
+        ticks++; Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player; if (p == null || mc.level == null) return;
         BlockPos w = p.isAlive() && !p.isSpectator() && mc.getCameraEntity() == p ? CrewPoses.wheel(p) : null;
         if (w != null && !w.equals(wheel)) { held = 0; bird = true; done = false; if (out <= 0) RIG.reset(); RIG.zoom = EOConfig.HELM_ZOOM.get(); }
         if (w == null && wheel != null && Math.abs(RIG.zoom - EOConfig.HELM_ZOOM.get()) > 0.01) { EOConfig.HELM_ZOOM.set(Math.round(RIG.zoom * 100) / 100.0); EOConfig.HELM_ZOOM.save(); }
@@ -76,7 +76,7 @@ public final class HelmCamera {
 
     /** Everything that moves on its own does so here, once a frame. */
     public static void frame(RenderFrameEvent.Pre e) {
-        Minecraft mc = Minecraft.getInstance(); real = mc.isPaused() ? 0 : Mth.clamp(mc.getTimer().getRealtimeDeltaTicks() / 20.0, 0, 2); // the clock the ships are drawn by, not another one
+        Minecraft mc = Minecraft.getInstance(); double now = ticks + (double) mc.getTimer().getGameTimeDeltaPartialTick(true); real = mc.isPaused() ? 0 : Mth.clamp((now - then) / 20, 0, 2); then = now; // the clock the ships are drawn by, not another one
         // a frame that took long moves the picture on by a tenth of a second at most: slow computers see the whole way too
         dt = real <= 0 ? 0 : pace > 0 ? pace : Math.min(real, 0.1); stepped = false; if (mc.player == null || mc.level == null) return; CrewPoses.hands(mc, dt);
         boolean on = EOConfig.HELM_VIEW.get(), up = on && bird && wheel != null && (before == null || mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK);
