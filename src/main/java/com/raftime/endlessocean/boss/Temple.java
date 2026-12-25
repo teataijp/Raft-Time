@@ -111,7 +111,7 @@ public final class Temple {
         }
         if (d.beaten) { if (!d.open && opening < 0 && t % 100 == 0 && l.hasChunkAt(new BlockPos(cx, SEA, cz))) opening = 0; return; } if (t % 20 != 0 || !learn()) return; if (shore == null) shore = shore(Isles.of(l).temple());
         SeaData s = SeaData.get(e.getServer()); int about = 0; ServerPlayer first = null;
-        for (ServerPlayer p : l.players()) { if (p.isSpectator() || !p.isAlive()) continue; if (about(p)) about++; double r = ashore(p); if (r < WAKE && afloat(p) && (first == null || ashore(first) > r)) first = p; }
+        for (ServerPlayer p : l.players()) { if (p.isSpectator() || !p.isAlive()) continue; if (about(p)) about++; double r = ashore(p); if (r < WAKE + 120 && afloat(p) && s.phase == SeaData.Phase.NONE) Opening.prepare(l, p); if (r < WAKE && afloat(p) && (first == null || ashore(first) > r)) first = p; }
         if (Encounter.guarding(s)) { // it only forgets when everybody has been gone for a minute: dying and coming back within that time finds it as it was
             if (about > 0) alone = 0; else if ((alone += 20) >= ALONE) { Encounter.dismiss(l, s); alone = 0; rest = 5; } return;
         }

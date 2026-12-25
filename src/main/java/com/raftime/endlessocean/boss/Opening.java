@@ -33,13 +33,13 @@ final class Opening {
     static boolean flying() { return launch != null; }
     /** Looks for a place near somebody and starts. False without room for it in the loaded sea around them. */
     static boolean begin(ServerLevel l, ServerPlayer p, double wide, double tall) {
-        if (!awake(l, p.position())) { ChunkPos c = p.chunkPosition(); l.getChunkSource().addRegionTicket(TICKET, c, 6, c); return false; } // a fast ship can be ahead of the world: that is made first, or the animal would vanish at its edge
         Vessel v = Fleet.under(p); Way w = way(l, p, v, wide, 5); if (w == null) { if (l.getGameTime() - told > 1200) { told = l.getGameTime(); LogUtils.getLogger().info("The guardian of the End temple finds no deep water near {} yet", p.blockPosition()); } return false; }
         clear(); hero = p.getUUID(); ship = v == null ? null : v.id; way = w; side = l.random.nextBoolean() ? 1 : -1; ChunkPos c = new ChunkPos(net.minecraft.core.BlockPos.containing(w.a.lerp(w.b, .5))); l.getChunkSource().addRegionTicket(TICKET, c, 6, c); return true;
     }
-    /** Whether creatures live in the sea all around a point, as far out as it will swim. */
-    private static boolean awake(ServerLevel l, Vec3 c) { for (int i = 0; i < 9; i++) if (!lives(l, i == 8 ? c : c.add(Math.cos(i * Math.PI / 4) * 48, 0, Math.sin(i * Math.PI / 4) * 48))) return false; return true; }
-    private static boolean lives(ServerLevel l, Vec3 p) { return l.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(p)); }
+    /** Has the sea ahead of somebody made before they need it. */
+    static void prepare(ServerLevel l, ServerPlayer p) { Vessel v = Fleet.under(p); Vec3 at = v == null ? p.position() : p.position().add(new Vec3(v.motion.vx, 0, v.motion.vz).scale(6)); ChunkPos c = new ChunkPos(net.minecraft.core.BlockPos.containing(at)); l.getChunkSource().addRegionTicket(TICKET, c, 6, c); }
+    /** Whether that place is in the world yet. A fast ship can be ahead of it, and beyond its edge the animal would vanish. */
+    private static boolean lives(ServerLevel l, Vec3 p) { return l.hasChunk(Mth.floor(p.x) >> 4, Mth.floor(p.z) >> 4); }
 
     // ---------------------------------------------------------------- where
 
