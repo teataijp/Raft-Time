@@ -39,6 +39,7 @@ public abstract class IsleStructureMixin {
         for (StructureStart s : c.getAllStarts().values()) if (s.isValid() && s.getBoundingBox().maxY() > a.ground(site.x(), site.z()) - 4) return;
         RandomSource r = RandomSource.create(state.getLevelSeed() ^ p.toLong() * 0x9E3779B97F4A7C15L);
         Holder<Biome> b = biomeSource.getNoiseBiome(QuartPos.fromBlock(site.x()), QuartPos.fromBlock((int) a.ground(site.x(), site.z())), QuartPos.fromBlock(site.z()), state.randomState().sampler());
-        for (StructureSet.StructureSelectionEntry e : Isles.candidates(a, state.possibleStructureSets(), b, site, r)) if (tryGenerateStructure(e, m, reg, state.randomState(), t, state.getLevelSeed(), c, p, sp)) return;
+        try { for (StructureSet.StructureSelectionEntry e : Isles.candidates(a, state.possibleStructureSets(), b, site, r)) { Isles.settle(e.structure().value(), site); if (tryGenerateStructure(e, m, reg, state.randomState(), t, state.getLevelSeed(), c, p, sp)) return; } }
+        finally { Isles.settle(null, null); }
     }
 }
