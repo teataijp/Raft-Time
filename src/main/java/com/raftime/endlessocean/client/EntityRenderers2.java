@@ -39,12 +39,20 @@ public final class EntityRenderers2 {
             ps.mulPose(Axis.YP.rotationDegrees(e.getYRot() + (e.isCaught() ? 0 : Mth.sin(t * 0.011f) * 9)));
             ps.translate(-0.5, 0, -0.5); Parts.draw("floating_crate", ps, b, light, OverlayTexture.NO_OVERLAY);
             ps.translate(0.72, 1.62, -0.72); Parts.draw("crate_mast", ps, b, light, OverlayTexture.NO_OVERLAY);
-            ps.pushPose(); ps.translate(0.5, 1.06, 0.82); ps.mulPose(Axis.ZP.rotationDegrees(Mth.sin(t * 0.07f) * 9)); ps.mulPose(Axis.XP.rotationDegrees(Mth.cos(t * 0.053f) * 7)); ps.translate(-0.5, -1, -0.5); Parts.draw("crate_lantern", ps, b, light, OverlayTexture.NO_OVERLAY); Parts.draw("crate_glow", ps, b, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY); ps.popPose();
+            ps.pushPose(); ps.translate(0.5, 1.06, 0.82); ps.mulPose(Axis.ZP.rotationDegrees(Mth.sin(t * 0.07f) * 9)); ps.mulPose(Axis.XP.rotationDegrees(Mth.cos(t * 0.053f) * 7)); ps.translate(-0.5, -1, -0.5); Parts.draw("crate_lantern", ps, b, light, OverlayTexture.NO_OVERLAY); Parts.draw("crate_glow", ps, b, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY); ps.translate(0.5, 0.58, 0.5); halo(e, ps, b, pt); ps.popPose();
             ps.translate(0.5, 1.62, 0.5); ps.mulPose(Axis.YP.rotationDegrees(150));
             for (int i = 0; i < 3; i++) { ps.mulPose(Axis.YP.rotationDegrees(Mth.sin(t * 0.22f - i * 1.1f) * (8 + 7 * i))); ps.pushPose(); ps.scale(1, 1 - i * 0.24f, 1); ps.translate(0, -0.5, -0.5); Parts.draw("crate_flag", ps, b, light, OverlayTexture.NO_OVERLAY); ps.popPose(); ps.translate(0.34, 0, 0); }
             ps.popPose();
             if (e.gulls > 0) for (int i = 0; i < 3; i++) gull(ps, b, light, t, i, up, e.gulls);
             super.render(e, yaw, pt, ps, b, light);
+        }
+        /** After sunset a soft shine round the lantern, which keeps its size on the screen the further off it is. */
+        private void halo(FloatingCrate e, PoseStack ps, MultiBufferSource b, float pt) {
+            if (!(e.level() instanceof net.minecraft.client.multiplayer.ClientLevel l) || e.isSinking()) return; float dark = Mth.clamp((0.9f - l.getSkyDarken(pt)) * 2, 0, 1); if (dark <= 0) return;
+            float far = (float) Math.sqrt(entityRenderDispatcher.distanceToSqr(e)), r = 0.45f + far * 0.012f; int a = (int) (150 * dark); org.joml.Vector3f at = ps.last().pose().getTranslation(new org.joml.Vector3f());
+            // the pose leans with the crate, the shine faces the eye
+            Matrix4f m = new Matrix4f().translation(at).rotate(entityRenderDispatcher.cameraOrientation()); VertexConsumer v = b.getBuffer(RenderType.lightning());
+            for (int side = 0; side < 2; side++) for (int i = 0; i < 6; i++) { float p = i * Mth.PI / 3 * (side == 0 ? 1 : -1), s = Mth.PI / 6 * (side == 0 ? 1 : -1); v.addVertex(m, 0, 0, 0).setColor(255, 176, 84, a); for (int k = 0; k < 3; k++) v.addVertex(m, Mth.cos(p + s * k) * r, Mth.sin(p + s * k) * r, 0).setColor(255, 140, 50, 0); }
         }
         /** They wheel at three heights, beat their wings now and then, and climb away once the crate is open. */
         private static void gull(PoseStack ps, MultiBufferSource b, int light, float t, int i, double up, float share) {

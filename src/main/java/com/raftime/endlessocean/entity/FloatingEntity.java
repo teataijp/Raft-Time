@@ -54,7 +54,8 @@ public abstract class FloatingEntity extends Entity {
     private void adrift() {
         if (hooked > 0) hooked--; if (loose > 0) loose--; if (knocked > 0) knocked--;
         if (netPos != null) { noPhysics = false; holdInNet(); return; }
-        if (hooked == 0) {
+        Vec3 with = station();
+        if (hooked == 0 && with == null) {
             Vec3 c = loose > 0 ? null : toNet();
             if (isCaught()) return;
             if (c == null) c = clearHull();
@@ -69,11 +70,16 @@ public abstract class FloatingEntity extends Entity {
             double target = o.surface(level(), getX(), getZ(), 0) - draft();
             double vy = getY() > target + 1.5 ? v.y - 0.05 : Math.max(-0.5, Math.min(0.5, (target - getY()) * 0.35));
             double tx = (driftX + o.state.currentX) / 20, tz = (driftZ + o.state.currentZ) / 20;
-            v = new Vec3(v.x + (tx - v.x) * 0.08, vy, v.z + (tz - v.z) * 0.08);
+            v = with != null && hooked == 0 ? new Vec3(with.x, vy, with.z) : new Vec3(v.x + (tx - v.x) * 0.08, vy, v.z + (tz - v.z) * 0.08);
         } else v = isInWater() ? new Vec3(v.x * 0.9, 0.04, v.z * 0.9) : new Vec3(v.x * 0.9, v.y - 0.05, v.z * 0.9);
         setDeltaMovement(v);
         move(MoverType.SELF, v);
     }
+
+    /** The motion it shares with somebody busy with it, or null when it is left to the sea. */
+    protected Vec3 station() { return null; }
+    /** How a ship moves at the place of this object in one tick. */
+    protected Vec3 wayOf(SubLevel s) { return position().subtract(Ships.toWorld(s.lastPose(), Ships.toLocal(s.logicalPose(), position()))); }
 
     /** Whoever stands on top goes along. Each side moves those it decides about: the client its own player, the server everybody else. */
     private void carry(Vec3 by) {
@@ -89,7 +95,7 @@ public abstract class FloatingEntity extends Entity {
         SubLevel s = net == null ? null : Ships.containing(level(), net);
         if (s == null) return false;
         Vec3 w = Ships.toWorld(s.logicalPose(), net.getCenter().add(new Vec3(entityData.get(HANG))));
-        setPos(w.x, w.y - getBbHeight() / 2, w.z);
+        setPos(w.x, moored(w), w.z);
         lerpSteps = 0;
         return true;
     }
@@ -212,8 +218,10 @@ public abstract class FloatingEntity extends Entity {
         if (!(level().getBlockState(netPos).getBlock() instanceof CollectionNetBlock)) { castOff(); return; }
         Vec3 w = Ships.toWorld(s.logicalPose(), netLocal);
         setDeltaMovement(Vec3.ZERO);
-        setPos(w.x, w.y - getBbHeight() / 2, w.z);
+        setPos(w.x, moored(w), w.z);
     }
+    /** Lashed alongside it still floats: the net keeps its place beside the ship, the sea its height, within a rope's length of the net. */
+    private double moored(Vec3 w) { double sea = Ocean.of(level()).surfaceNear(level(), w.x, w.y, w.z) - draft(), net = w.y - getBbHeight() / 2; return Math.max(net - 2, Math.min(net + 2.5, sea)); }
 
     /** A hook winds this in. True once it lies beside the player, or against the hull below them, and the hook has done its work. */
     public boolean reeledIn(Player p) {
