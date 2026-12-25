@@ -1,0 +1,39 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+
+> Task :compileJava
+/home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/test/ShipTest.java:154: error: hull is not public in Vessel; cannot be accessed from outside package
+        step(120, "stowed badly", () -> { check("a small raft with a heavy load on one side sits level", Math.toDegrees(small.motion.tilt) < 3.5 && !small.sinking, "tilt " + f(Math.toDegrees(small.motion.tilt)) + ", trim " + f(small.hull.trimX) + " " + f(small.hull.trimZ)); for (int z = -1; z <= 1; z++) set(small, 1, 1, z, Blocks.AIR.defaultBlockState()); });
+                                                                                                                                                                                                                                        ^
+/home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/test/ShipTest.java:154: error: hull is not public in Vessel; cannot be accessed from outside package
+        step(120, "stowed badly", () -> { check("a small raft with a heavy load on one side sits level", Math.toDegrees(small.motion.tilt) < 3.5 && !small.sinking, "tilt " + f(Math.toDegrees(small.motion.tilt)) + ", trim " + f(small.hull.trimX) + " " + f(small.hull.trimZ)); for (int z = -1; z <= 1; z++) set(small, 1, 1, z, Blocks.AIR.defaultBlockState()); });
+                                                                                                                                                                                                                                                                    ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+2 errors
+
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798174505579.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/Raft-Time/Raft-Time/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  Note: Recompile with -Xlint:deprecation for details.
+  /home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/test/ShipTest.java:154: error: hull is not public in Vessel; cannot be accessed from outside package
+          step(120, "stowed badly", () -> { check("a small raft with a heavy load on one side sits level", Math.toDegrees(small.motion.tilt) < 3.5 && !small.sinking, "tilt " + f(Math.toDegrees(small.motion.tilt)) + ", trim " + f(small.hull.trimX) + " " + f(small.hull.trimZ)); for (int z = -1; z <= 1; z++) set(small, 1, 1, z, Blocks.AIR.defaultBlockState()); });
+                                                                                                                                                                                                                                          ^
+  /home/runner/work/Raft-Time/Raft-Time/src/main/java/com/raftime/endlessocean/test/ShipTest.java:154: error: hull is not public in Vessel; cannot be accessed from outside package
+          step(120, "stowed badly", () -> { check("a small raft with a heavy load on one side sits level", Math.toDegrees(small.motion.tilt) < 3.5 && !small.sinking, "tilt " + f(Math.toDegrees(small.motion.tilt)) + ", trim " + f(small.hull.trimX) + " " + f(small.hull.trimZ)); for (int z = -1; z <= 1; z++) set(small, 1, 1, z, Blocks.AIR.defaultBlockState()); });
+                                                                                                                                                                                                                                                                      ^
+  Note: Some input files use or override a deprecated API.
+  2 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights.
+
+BUILD FAILED in 8s
+2 actionable tasks: 1 executed, 1 up-to-date
