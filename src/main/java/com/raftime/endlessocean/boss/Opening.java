@@ -30,6 +30,8 @@ final class Opening {
 
     static void clear() { hero = ship = null; way = null; last = launch = wave = null; drift = Vec3.ZERO; t = late = ripple = 0; }
 
+    /** Where those it came for were last. */
+    static Vec3 beside() { return last; }
     static boolean flying() { return launch != null; }
     /** Looks for a place near somebody and starts. False without room for it in the loaded sea around them. */
     static boolean begin(ServerLevel l, ServerPlayer p, double wide, double tall) {
