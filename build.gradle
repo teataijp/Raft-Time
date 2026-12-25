@@ -39,6 +39,8 @@ dependencies {
     runtimeOnly "maven.modrinth:geckolib:${geckolib_version}"
     runtimeOnly "maven.modrinth:lionfish-api:${lionfish_version}"
     runtimeOnly "maven.modrinth:curios:${curios_version}"
+    // optional mod for one test, put there by ci/fetch_echo.py
+    if (System.getProperty('t.echo') != null && file('echo-warrior.jar').exists()) runtimeOnly files('echo-warrior.jar')
 }
 
 processResources {

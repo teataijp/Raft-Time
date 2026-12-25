@@ -34,11 +34,15 @@ public final class ShipPhysics {
     }
 
     /** A push from outside in blocks per second: recoil, a gust, a blow. */
-    public static void shove(Vessel v, double x, double z, double spin) { v.motion.vx += x; v.motion.vz += z; v.motion.wy += spin; }
+    public static void shove(Vessel v, double x, double z, double spin) { push(v, x, 0, z, 0, spin, 0); }
     /** The same as an impulse at a point of the world, felt by weight: a raft jumps, a galleon shrugs. */
     public static void impulse(Vessel v, Vec3 at, Vec3 j) {
         Motion.Hull h = v.hull; if (h == null) return; Vec3 r = at.subtract(v.at); double m = h.mass + v.water;
-        v.motion.vx += j.x / m; v.motion.vz += j.z / m; v.motion.wx += Motion.clamp((r.y * j.z - r.z * j.y) / (h.ix * 2 + 4), 0.25); v.motion.wz += Motion.clamp((r.x * j.y - r.y * j.x) / (h.iz * 2 + 4), 0.25); v.motion.wy += Motion.clamp((r.z * j.x - r.x * j.z) / (h.iy * 2 + 4), 0.3);
+        push(v, j.x / m, 0, j.z / m, Motion.clamp((r.y * j.z - r.z * j.y) / (h.ix * 2 + 4), 0.25), Motion.clamp((r.z * j.x - r.x * j.z) / (h.iy * 2 + 4), 0.3), Motion.clamp((r.x * j.y - r.y * j.x) / (h.iz * 2 + 4), 0.25));
+    }
+    /** Every change from outside goes through here and is noted, or the next step would take it for a collision, undo it and damage the hull. */
+    public static void push(Vessel v, double x, double y, double z, double wx, double wy, double wz) {
+        Motion m = v.motion; m.vx += x; m.vy += y; m.vz += z; m.wx += wx; m.wy += wy; m.wz += wz; v.pushed.add(x, y, z); v.spun.add(wx, wy, wz);
     }
 
     /** Standing currents and winds that push every ship: an acceleration in blocks per second squared by position, zero nearly everywhere. */
@@ -48,7 +52,7 @@ public final class ShipPhysics {
 
     /** Changes the speed of any structure by this much, ship or not. */
     public static void push(ServerSubLevel s, Vec3 dv) {
-        Vessel v = Fleet.of(s); if (v != null) { v.motion.vx += dv.x; v.motion.vy += dv.y; v.motion.vz += dv.z; return; }
+        Vessel v = Fleet.of(s); if (v != null) { push(v, dv.x, dv.y, dv.z, 0, 0, 0); return; }
         RigidBodyHandle h = RigidBodyHandle.of(s); if (h != null && h.isValid()) h.addLinearAndAngularVelocity(new Vector3d(dv.x, dv.y, dv.z), new Vector3d());
     }
 
@@ -80,15 +84,16 @@ public final class ShipPhysics {
         Matrix3d t = new Matrix3d().rotation(new Quaterniond(pose.orientation())); double[] r = {t.m00, t.m10, t.m20, t.m01, t.m11, t.m21, t.m02, t.m12, t.m22};
         Vector3d lin = h.getLinearVelocity(new Vector3d()), ang = h.getAngularVelocity(new Vector3d());
         if (v.stirred) {
-            double dx = v.after.x - m.vx, dy = v.after.y - m.vy, dz = v.after.z - m.vz, lost = Math.hypot(dx, dz);
+            double dx = v.after.x - m.vx + v.pushed.x, dy = v.after.y - m.vy + v.pushed.y, dz = v.after.z - m.vz + v.pushed.z, lost = Math.hypot(dx, dz);
             boolean hit = lost > 0.2 + 0.25 * dt * Math.hypot(v.bx, v.bz);
             if (hit || Math.abs(dy) > 0.45) {
-                m.vx = v.after.x; m.vy = v.after.y; m.vz = v.after.z; m.wx = v.afterSpin.x; m.wy = v.afterSpin.y; m.wz = v.afterSpin.z;
+                m.vx = v.after.x + v.pushed.x; m.vy = v.after.y + v.pushed.y; m.vz = v.after.z + v.pushed.z; m.wx = v.afterSpin.x + v.spun.x; m.wy = v.afterSpin.y + v.spun.y; m.wz = v.afterSpin.z + v.spun.z;
                 if (hit) struck(level, v, s, new Vec3(-dx / lost, 0, -dz / lost), lost);
             }
             // engines, propellers and other machines push between two steps
             m.vx += lin.x - v.after.x; m.vy += lin.y - v.after.y; m.vz += lin.z - v.after.z; m.wx += ang.x - v.afterSpin.x; m.wy += ang.y - v.afterSpin.y; m.wz += ang.z - v.afterSpin.z;
         }
+        v.pushed.zero(); v.spun.zero();
         Ocean o = Ocean.of(level); boolean waves = o.appliesTo(level) && Math.abs(py - Ocean.rest(level)) < 40;
         if (v.steppedAt != level.getGameTime()) { v.steppedAt = level.getGameTime(); own(level, v, hull, r, px, py, pz, waves ? Ocean.seaLevel(level) : Math.ceil(o.surfaceNear(level, px, py, pz)), lin, ang); }
 

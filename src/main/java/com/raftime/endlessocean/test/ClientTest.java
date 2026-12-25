@@ -50,6 +50,9 @@ public final class ClientTest {
             case "look" -> { mc.player.setYRot(Float.parseFloat(a[1])); mc.player.setXRot(Float.parseFloat(a[2])); mc.player.yRotO = mc.player.getYRot(); mc.player.xRotO = mc.player.getXRot(); }
             // follow SHIP s u a s u a: the eye and what it looks at, to starboard, up and ahead of the core; the frame turns with the ship but never leans
             case "follow" -> { follow = UUID.fromString(a[1]); from = vec(a, 2); to = vec(a, 5); }
+            // aim SHIP: turns the view to the middle of a ship. pick: a real press of the middle mouse button, as far as the game can tell
+            case "aim" -> { var q = ClientState.FLEET.get(UUID.fromString(a[1])); if (q == null || q.sub() == null) { check("aim", false, "ship not in sight"); return; } var b = q.sub().boundingBox(); Vec3 d = new Vec3((b.minX() + b.maxX()) / 2, b.minY() * .6 + b.maxY() * .4, (b.minZ() + b.maxZ()) / 2).subtract(mc.player.getEyePosition()); order(mc, new String[]{"look", "" + Math.toDegrees(Math.atan2(-d.x, d.z)), "" + -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()))}); }
+            case "pick" -> { boolean taken = net.neoforged.neoforge.client.ClientHooks.onMouseButtonPre(2, 1, 0); say("middle mouse " + (taken ? "went to the crew" : "is an ordinary pick block")); if (!taken) KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(2)); }
             case "free" -> follow = null;
             case "trace" -> trace = a[1].equals("1");
             case "assets" -> assets(mc);

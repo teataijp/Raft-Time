@@ -7,8 +7,8 @@ import com.raftime.endlessocean.isles.design.*;
 public enum IsleType {
     TIDELANDS(180, 0, 0, new Tidelands()), SEA_STACKS(150, 0, 0, new SeaStacks()), CORAL_ATOLL(230, 0, 0, new CoralAtoll()), MANGROVE_MAZE(220, 0, 1, new MangroveMaze()),
     GLACIER_SHARDS(210, 0, 1, new GlacierShards()), CRESCENT_BAY(230, 0, 2, new CrescentBay()),
-    VOLCANO(100, 175, 1, 2, Shapes::volcano), THE_MAW(95, 160, 1, 2, Shapes::maw), TERRACES(95, 165, 1, 3, Shapes::terraces), SPLIT_CANYON(105, 175, 1, 3, Shapes::splitCanyon),
-    STEPPING_STONES(100, 170, 1, 1, Shapes::steppingStones), SUNDERED_GEODE(100, 150, 1, 2, Shapes::geode),
+    VOLCANO(280, 1, 2, new Volcano()), THE_MAW(240, 1, 2, new TheMaw()), TERRACES(280, 1, 3, new Terraces()), SPLIT_CANYON(290, 1, 3, new SplitCanyon()),
+    STEPPING_STONES(290, 1, 1, new SteppingStones()), SUNDERED_GEODE(236, 1, 2, new SunderedGeode()),
     SHATTERED_CROWN(350, 2, 3, new ShatteredCrown()), HANGING_ISLES(370, 2, 1, new HangingIsles()), SPIRAL_ARMS(360, 2, 2, new SpiralArms()), THE_SPINE(370, 2, 2, new TheSpine()),
     CONTINENT(836, 3, 16, new Continent()), FJORDLAND(600, 3, 12, new Fjordland()), INLAND_SEA(600, 3, 14, new InlandSea()), DRAGON_MOUNTAINS(510, 3, 12, new DragonMountains()),
     HEART_OF_THE_TIDE(216, 4, 0, new HeartOfTheTide()), STORMSPIRE(180, 5, 0, new Stormspire()), DROWNED_FOUNDRY(212, 5, 0, new DrownedFoundry()), DIVERS_WELL(184, 5, 0, new DiversWell()), CAUSEWAY(236, 5, 0, new Causeway()), REEF_VAULT(208, 5, 0, new ReefVault()), BROADSIDE_BASTION(224, 5, 0, new BroadsideBastion()),

@@ -3,6 +3,7 @@ package com.raftime.endlessocean.entity;
 import com.raftime.endlessocean.Reg;
 import com.raftime.endlessocean.boss.Encounter;
 import com.raftime.endlessocean.combat.*;
+import com.raftime.endlessocean.crew.Rules;
 import com.raftime.endlessocean.ocean.Ocean;
 import com.raftime.endlessocean.ship.*;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -134,8 +135,8 @@ public class ShipProjectile extends Entity {
         SubLevel sub = Ships.containing(sl, pos);
         float dmg = ammo().weapon.damage() * ammo().scale;
         if (explosive()) boom(sl, own, null);
-        else if (sub != null) { Diplomacy.wrong(sl, Fleet.of(sub), source()); ShipDurability.damage(sl, pos, dmg * 2, cause()); }
-        if (ammo() == AmmoType.INCENDIARY_SHOT && ShipDurability.mayHarm(Fleet.of(sub), cause())) for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 1, 1)))
+        else if (sub != null && Rules.mayHit(sl, source(), Fleet.of(sub))) { Diplomacy.wrong(sl, Fleet.of(sub), source()); ShipDurability.damage(sl, pos, dmg * 2, cause()); }
+        if (ammo() == AmmoType.INCENDIARY_SHOT && Rules.mayHit(sl, source(), Fleet.of(sub)) && ShipDurability.mayHarm(Fleet.of(sub), cause())) for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 1, 1)))
             if (sl.getBlockState(p).isAir() && BaseFireBlock.canBePlacedAt(sl, p, net.minecraft.core.Direction.UP)) sl.setBlock(p, BaseFireBlock.getState(sl, p), 11);
         sl.sendParticles(ParticleTypes.CRIT, getX(), getY(), getZ(), 12, 0.2, 0.2, 0.2, 0.2);
         sl.playSound(null, getX(), getY(), getZ(), Reg.SOUND_CRASH.get(), SoundSource.BLOCKS, 0.8f, 1.3f);
@@ -150,7 +151,7 @@ public class ShipProjectile extends Entity {
             if (d < r) e.hurt(src, (float) (dmg * (1 - d / r)));
         }
         SubLevel sub = Ships.over(sl, position());
-        if (sub != null) { Diplomacy.wrong(sl, Fleet.of(sub), source()); ShipDurability.blast(sl, sub, position(), 2.6, dmg * 3, 14, cause()); }
+        if (sub != null) { if (Rules.mayHit(sl, source(), Fleet.of(sub))) { Diplomacy.wrong(sl, Fleet.of(sub), source()); ShipDurability.blast(sl, sub, position(), 2.6, dmg * 3, 14, cause()); } }
         else if (!Ocean.of(sl).isSeaColumn(sl, getX(), getZ())) sl.explode(this, src, null, position(), 2f, false, Level.ExplosionInteraction.TNT);
         sl.sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 4, 0.8, 0.8, 0.8, 0);
         sl.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 2.5f, 1.1f);
