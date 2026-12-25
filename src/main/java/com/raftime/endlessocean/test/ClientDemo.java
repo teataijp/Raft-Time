@@ -341,10 +341,15 @@ public final class ClientDemo {
         }
     }
     /** The three classes at sea, each as she comes, with her label under the crosshair from own eyes and from the helm, in low and high levels. */
+    /** The nearest water for a raft that far off an island's shore, from the chart alone. */
+    private static Vec3 offing(Isle i, double min, double max) {
+        Atlas a = Isles.of(l); for (double r = i.radius + min; r < i.radius + max; r += 6) for (int k = 0; k < 32; k++) { int x = (int) (i.x + Math.cos(k * .196) * r), z = (int) (i.z + Math.sin(k * .196) * r); boolean deep = true; for (int q = -8; q <= 8 && deep; q += 4) for (int w = -8; w <= 8 && deep; w += 4) deep = a.ground(x + q, z + w) < 58; if (deep) return new Vec3(x, 63, z); }
+        throw new IllegalStateException("no water off the island");
+    }
     /** The owner's music through a whole voyage, by the client's own account; with "wave" the run records what one hears. */
     private static void music() throws Exception {
         order("volume 1"); order("far 7"); double r = com.raftime.endlessocean.client.music.Score.COAST; Isle home = Isles.of(l).start(); check("there is a spawn island", home != null, ""); if (home == null) return;
-        Vec3 near = get(() -> com.raftime.endlessocean.boss.Encounter.deepWater(l, new Vec3(0, 63, 0), (int) home.radius + 14, (int) home.radius + 70)), out = get(() -> com.raftime.endlessocean.boss.Encounter.deepWater(l, near, (int) r + 60, 1200)); say("spawn island " + f(home.radius) + ", raft at " + f(near) + ", then " + f(out)); if (Math.hypot(out.x, out.z) < home.radius + r) check("the second raft is far enough", false, f(out));
+        Vec3 near = get(() -> offing(home, 14, 70)), out = get(() -> offing(home, r + 40, 1200)); say("spawn island " + f(home.radius) + ", raft at " + f(near) + ", then " + f(out)); if (Math.hypot(out.x, out.z) < home.radius + r) check("the second raft is far enough", false, f(out));
         stand(l, near.add(0, 20, -30), near); ticks(200); Vessel v = size(0, near); order("vanilla"); ticks(60); order("music the_game's_own_ashore none"); order("hear the_game's_own_ashore 1 minecraft:"); aboard(v, 1, 1, -1, GameType.ADVENTURE); ticks(100); order("music on_the_raft GREAT_EXIT in"); quiet(5);
         on(() -> { me.teleportTo(l, near.x, 75, near.z - 20, 0, 0); me.setGameMode(GameType.SPECTATOR); }); ticks(100); order("music off_the_raft_five_seconds GREAT_EXIT out"); aboard(v, 1, 1, -1, GameType.ADVENTURE); ticks(80); order("music back_on_it GREAT_EXIT in");
         order("volume 0"); ticks(60); order("music slider_at_nothing none"); order("volume 1"); ticks(60); order("music slider_up_again GREAT_EXIT in"); ticks(700); order("music it_loops GREAT_EXIT in");
@@ -362,8 +367,8 @@ public final class ClientDemo {
     }
     /** For a game without a server of its own, which can be paused. */
     private static void musicPause() throws Exception {
-        order("volume 1"); Isle home = Isles.of(l).start(); Vec3 near = get(() -> com.raftime.endlessocean.boss.Encounter.deepWater(l, new Vec3(0, 63, 0), (int) home.radius + 14, (int) home.radius + 70));
-        stand(l, near.add(0, 20, -30), near); ticks(200); Vessel v = size(0, near); aboard(v, 1, 1, -1, GameType.ADVENTURE); ticks(120); order("music on_the_raft GREAT_EXIT in"); order("pause 6000"); ticks(100); order("music after_the_pause GREAT_EXIT in"); ticks(10);
+        order("volume 1"); Isle home = Isles.of(l).start(); Vec3 near = get(() -> offing(home, 14, 70));
+        stand(l, near.add(0, 20, -30), near); ticks(200); Vessel v = size(0, near); aboard(v, 1, 1, -1, GameType.ADVENTURE); ticks(120); order("music on_the_raft GREAT_EXIT in"); order("screens 1"); order("pause 6000"); ticks(100); order("music after_the_pause GREAT_EXIT in"); ticks(10);
     }
     private static void enemies() throws Exception {
         on(() -> { com.raftime.endlessocean.crew.CrewConfig.SAFE.set(0); com.raftime.endlessocean.crew.CrewConfig.ENEMY_WARNING.set(20); srv.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true); }); order("far 14"); int k = 0;
