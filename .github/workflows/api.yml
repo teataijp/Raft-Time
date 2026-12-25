@@ -11,7 +11,7 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - shell: bash
         run: |
-          set +e; mkdir -p /tmp/m /tmp/x /tmp/o; python3 ci/fetch_pack.py /tmp/m "sodium,iris"; cd /tmp/x; for j in /tmp/m/*.jar; do unzip -qo "$j"; for n in META-INF/jarjar/*.jar META-INF/jars/*.jar; do [ -f "$n" ] && unzip -qo "$n"; done; done
+          set +e; mkdir -p /tmp/m /tmp/x /tmp/o; python3 ci/fetch_client.py /tmp/m sodium iris | tee /tmp/o/fetched.txt; cd /tmp/x; for j in /tmp/m/*.jar; do unzip -qo "$j"; for n in META-INF/jarjar/*.jar META-INF/jars/*.jar; do [ -f "$n" ] && unzip -qo "$n"; done; done
           find . -name '*.class' | grep -iE 'irisshaders|sodium' | sed 's#^./##' | sort > /tmp/o/classes.txt
           look() { for c in $(grep -E "$1" /tmp/o/classes.txt); do echo "#### $c"; javap $2 -p -cp . "$(echo ${c%.class} | tr / .)" 2>&1; done; }
           look 'BlockSensitive|WorldRenderingSettings|BlockRenderingSettings|ImmediateState|IrisApi|IrisVertexFormats|ShaderKey\.|WorldRenderingPhase|ExtendingBufferBuilder|IrisTextVertex' > /tmp/o/api.txt
