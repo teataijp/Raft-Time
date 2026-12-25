@@ -54,7 +54,7 @@ public final class GrappleTest {
         ticks++;
     }
     /** The player as their own game has them. Sable leaves hulls to that side and does nothing about them for a ServerPlayer, so this has to be another kind of player. It is in no level. */
-    private static final class Body extends Player {
+    private static class Body extends Player {
         Body(ServerPlayer p) { super(p.level(), p.blockPosition(), 0, p.getGameProfile()); setPos(p.position()); setInvulnerable(true); }
         @Override public boolean isSpectator() { return false; } @Override public boolean isCreative() { return false; }
     }
