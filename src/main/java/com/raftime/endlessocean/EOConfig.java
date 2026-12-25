@@ -29,7 +29,7 @@ public final class EOConfig {
     public static final ModConfigSpec.BooleanValue ISLE_EFFECTS;
     // client
     public static final ModConfigSpec.BooleanValue WAVES; public static final ModConfigSpec.IntValue WAVE_RANGE; public static final ModConfigSpec.DoubleValue CAMERA_ROCK;
-    public static final ModConfigSpec.BooleanValue HELM_VIEW, HELM_RECENTRE, HELM_REDUCE, HELM_HUD; public static final ModConfigSpec.DoubleValue HELM_DISTANCE, HELM_TIME, HELM_ZOOM;
+    public static final ModConfigSpec.BooleanValue HELM_VIEW, HELM_RECENTRE, HELM_REDUCE, HELM_HUD; public static final ModConfigSpec.DoubleValue HELM_DISTANCE, HELM_TIME, HELM_ZOOM; public static final ModConfigSpec.IntValue HELM_HINTS;
     public static final ModConfigSpec.DoubleValue V_OCEAN, V_WAVES, V_STORM, V_CREAK, V_SAIL, V_WEAPON, V_HOOK, V_BOSS;
 
     static {
@@ -103,6 +103,7 @@ public final class EOConfig {
         HELM_REDUCE = c.comment("Shorter ways, no swinging after turns and no widening with speed").define("reduceMotion", false);
         HELM_HUD = c.comment("Show speed, heading, sails, anchor and leaks while you hold the wheel").define("helmDisplay", true);
         HELM_ZOOM = c.comment("Where you last left the mouse wheel: -1 right behind the helmsman, 0 the whole ship, 1 far off. Remembered by the game").defineInRange("lastZoom", 0.0, -1, 1);
+        HELM_HINTS = c.comment("How often the keys have been shown at the wheel. They are shown three times; set this to 0 to see them again").defineInRange("hintsShown", 0, 0, 3);
         c.pop();
         CLIENT = c.build();
     }
