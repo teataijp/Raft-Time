@@ -217,6 +217,7 @@ public final class Port {
     private static void move(ServerLevel l, Vessel v, ServerSubLevel s, Vec3 to, double yaw) {
         shut(l, v); List<Entity> with = loose(l, s); List<Vec3> spots = new ArrayList<>(); for (Entity e : with) spots.add(Ships.toLocal(s.logicalPose(), e.position())); double before = v.yaw;
         Shipyard.moor(l, v, s, to, v.look.depth(l), yaw); float turn = (float) -Math.toDegrees(v.yaw - before);
+        LOG.info("[Port] moved {} to {} with {} creatures and loose things", v.id, to, with.size());
         for (int i = 0; i < with.size(); i++) settle(with.get(i), l, Ships.toWorld(s.logicalPose(), spots.get(i)).add(0, 0.08, 0), turn);
     }
 
@@ -243,7 +244,7 @@ public final class Port {
         // from now on a leftover may also lie here
         e.trace(l.dimension(), to, e.ship.look.span() + 24); Store.prepare(s, e, body.copy()); Store.commit(s, id);
         Vessel v = Vessel.load(e.ship.save(l.registryAccess()), l.registryAccess()); int px = blocks.getInt("plot_x"), pz = blocks.getInt("plot_z"); boolean home = l.dimension() == e.home && c.getSubLevel(px, pz) == null;
-        if (!home) { int[] free = free(c); if (free == null) return null; int size = 16 << blocks.getInt("log_size"), dx = (free[0] - px) * size, dz = (free[1] - pz) * size; shift(body, dx, dz); v.move(dx, dz); }
+        if (!home) { int[] free = free(c); ServerLevel was = s.getLevel(e.home); if (free == null || was == null || !restack(blocks, was.getMinSection() - l.getMinSection(), l.getSectionsCount())) return null; int size = 16 << blocks.getInt("log_size"), dx = (free[0] - px) * size, dz = (free[1] - pz) * size; shift(body, dx, dz); v.move(dx, dz); }
         Pose3d pose = SableNBTUtils.readPose3d(plot.getCompound("pose")); pose.position().set(to.x, to.y + 4, to.z); plot.put("pose", SableNBTUtils.writePose3d(pose));
         ServerSubLevel sub = SubLevelSerializer.fullyLoad(l, SubLevelSerializer.fromData(plot)); if (sub == null) return null;
         Fleet.of(l).put(v); Ships.invalidate(sub); if (!v.name.isEmpty()) sub.setName(v.name); v.emptyTicks = 61; Shipyard.moor(l, v, sub, to, v.look.depth(l), yaw);
@@ -254,6 +255,13 @@ public final class Port {
         STORED.remove(id); for (var f : ON_SUMMON) f.accept(l, v); LOG.info("[Port] launched {} at {} in {} ms", id, to, (System.nanoTime() - began) / 1000000); return v;
     }
     private static int[] free(ServerSubLevelContainer c) { int side = 1 << SubLevelContainer.DEFAULT_LOG_SIZE_LENGTH; for (int i = 0; i < side * side; i++) { int x = i % side, z = i / side; if (!c.getOccupancy().get(c.getIndex(x, z)) && c.getSubLevel(x, z) == null) return new int[]{x, z}; } return null; }
+
+    /** Sable numbers the layers of blocks from the bottom of the dimension, and the Nether begins higher than the overworld. False when a mast would stick out at the top. */
+    private static boolean restack(CompoundTag plot, int by, int most) {
+        if (by == 0) return true; CompoundTag chunks = plot.getCompound("chunks");
+        for (String k : chunks.getAllKeys()) { CompoundTag c = chunks.getCompound(k), old = c.getCompound("sections"), now = new CompoundTag(); for (String q : old.getAllKeys()) { int y = Integer.parseInt(q) + by; if (y < 0 || y >= most) return false; now.put(String.valueOf(y), old.get(q)); } c.put("sections", now); c.remove("heightmaps"); }
+        return true;
+    }
 
     /** Moves everything in a stored ship that says where it is, by whole places. */
     private static void shift(CompoundTag body, int dx, int dz) {

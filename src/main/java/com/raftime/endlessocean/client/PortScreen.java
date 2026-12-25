@@ -52,7 +52,7 @@ public class PortScreen extends Screen {
         int over = row(mx, my);
         for (int k = 0; k < ROWS && top + k < ships.size(); k++) {
             PortNet.Row r = ships.get(top + k); int x = x0 + LX, y = y0 + LY + k * ROW; boolean on = r.id().equals(chosen);
-            if (on) g.blit(PAPER, x, y, 316, 40, LW, ROW - 1, 512, 256); else if (over == top + k) g.fill(x, y, x + LW, y + ROW - 1, 0x22603A14);
+            if (on) { g.fill(x, y, x + LW, y + ROW - 1, 0x40A06A28); g.fill(x, y, x + 2, y + ROW - 1, RED); g.renderOutline(x, y, LW, ROW - 1, 0x806E4824); } else if (over == top + k) g.fill(x, y, x + LW, y + ROW - 1, 0x22603A14);
             g.drawString(font, cut(r.name(), LW - (r.mine() ? 10 : 22)), x + 5, y + 4, INK, false); if (!r.mine()) g.blit(PAPER, x + LW - 16, y + 4, 316, 68, 11, 9, 512, 256);
             small(g, where(r), x + 5, y + 15, r.stored() ? FADED : GREEN);
         }
