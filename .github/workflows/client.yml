@@ -46,7 +46,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          mkdir -p /tmp/out; cp run/client/screenshots/*.png server.log client.log /tmp/out/ 2>/dev/null; cp run/client/crash-reports/* /tmp/out/ 2>/dev/null
+          set +e; mkdir -p /tmp/out; cp run/client/screenshots/*.png server.log client.log /tmp/out/ 2>/dev/null; cp run/client/crash-reports/* /tmp/out/ 2>/dev/null
           [ -s /tmp/game.wav ] && timeout 200 ffmpeg -nostdin -loglevel error -y -ignore_length 1 -i /tmp/game.wav -c:a libvorbis -q:a 5 /tmp/out/game.ogg
           cd /tmp/out; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-client-${{ matrix.run.name }}"
           git init -q -b "$B"; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Client run of $GITHUB_SHA"; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} "$B"
