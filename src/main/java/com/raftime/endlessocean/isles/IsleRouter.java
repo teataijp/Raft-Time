@@ -41,7 +41,7 @@ public final class IsleRouter {
             if (q.charted()) { g = atlas.local(x, y, z); i = atlas.isle(x, z); Atlas.Drawn w = atlas.drawn(x, z); gentle = atlas.steep(x, z) < .9; sandy = w == null || w.b().sandy(w.col()); }
             else { // a question from far away (locate, stronghold rings, other mods): answered from the chart alone, nothing is built or tiled for it
                 g = Atlas.SEA + q.bed(); if (i != null && !i.drawn()) { g = Atlas.SEA + i.height(x, z, q.bed()); sandy = true; }
-                else if (i != null) { double d = i.far(x, z); Baked b = i.peek(); int k = b == null ? -1 : b.col(x - i.x, z - i.z); if (k >= 0 && !b.ring(k)) { g = Atlas.SEA - b.sea + b.local(k, y - Atlas.SEA + b.sea); sandy = b.sandy(k); } else if (b != null || d >= 1) i = null; else g = Atlas.SEA + (d < .7 ? 6 : -6); }
+                else if (i != null) { double d = i.far(x, z); Baked b = i.peek(); int k = b == null ? -1 : b.col(x - i.x, z - i.z); if (k >= 0 && !b.ring(k)) { g = Atlas.SEA - b.sea + b.local(k, y - Atlas.SEA + b.sea); sandy = b.sandy(k); } else if (b != null || d >= 1) i = null; else g = Atlas.SEA + Atlas.sketch(i, x, z, q.bed()); }
             }
             double h = g - Atlas.SEA;
             // 0 at the surface and 1.1 forty blocks below the old bedrock line, so the deepest caves can be deep dark under any seabed

@@ -11,7 +11,7 @@ public final class Atlas {
     /** Sea level of the overworld. Code that works on a chart asks sea.level() instead. */
     public static final int SEA = 63;
     /** How far an island's climate reaches over the sea; less than half the least gap between two islands. */
-    static final int AROUND = 130;
+    private final int around;
     public final long seed; public final Sea sea; final IsleStore store = new IsleStore(); private final int level; private final Isle start, temple;
     private final Map<Long, Optional<Isle>> small = new ConcurrentHashMap<>(), huge = new ConcurrentHashMap<>(); private final Map<Long, IsleType> promised = new HashMap<>();
     private final Map<Long, Tile> tiles = Collections.synchronizedMap(new LinkedHashMap<>(2048, .75f, true) { @Override protected boolean removeEldestEntry(Map.Entry<Long, Tile> e) { return size() > 1500; } });
@@ -19,7 +19,7 @@ public final class Atlas {
 
     public Atlas(long seed) { this(seed, Sea.OVERWORLD); }
     public Atlas(long seed, Sea sea) {
-        this.seed = seed; this.sea = sea; level = sea.level(); start = sea.start() == null ? null : new Isle(sea.start(), 0, 0, mix(seed, 1, 2), true, sea, store); RandomSource r = RandomSource.create(mix(seed, 5, 9)); Isle t = null;
+        this.seed = seed; this.sea = sea; level = sea.level(); around = (int) (sea.cell() * .11); start = sea.start() == null ? null : new Isle(sea.start(), 0, 0, mix(seed, 1, 2), true, sea, store); RandomSource r = RandomSource.create(mix(seed, 5, 9)); Isle t = null;
         for (int i = 0; sea.temple() != null && t == null && i < 200; i++) { double a = r.nextDouble() * Math.PI * 2, d = 3000 + 1500 * r.nextDouble(); int x = (int) (d * Math.cos(a)), z = (int) (d * Math.sin(a)); if (i == 199 || clearOfHuge(x, z, sea.temple().max + 500)) t = new Isle(sea.temple(), x, z, r.nextLong(), false, sea, store); }
         temple = t;
         // every rare island gets one cell of its own near enough to be found, in a different direction each
@@ -71,26 +71,40 @@ public final class Atlas {
     /** Heights of a 64 x 64 patch with two rows of margin, so slopes can be read at its edge. Holds on to the drawn island in it, so that one stays while chunks are made. */
     private final class Tile {
         final int tx, tz; final float[] h = new float[68 * 68]; final Isle[] isles; final Isle own; final Baked b;
-        Tile(int tx, int tz) {
+        /** guess: an island that is not built yet is only sketched, and none is built. */
+        Tile(int tx, int tz, boolean guess) {
             this.tx = tx; this.tz = tz; int mx = tx * 64 + 32, mz = tz * 64 + 32; Isle o = null;
-            isles = near(mx, mz, 1000).stream().filter(i -> Math.hypot(i.x - mx, i.z - mz) < i.reach() * 1.15 + 60 + AROUND).toArray(Isle[]::new);
-            double near = 34 + AROUND; for (Isle i : isles) if (i.drawn()) { double d = Math.max(Math.abs(i.x - mx), Math.abs(i.z - mz)) - i.type.size / 2; if (d <= near) { near = d; o = i; } }
+            isles = near(mx, mz, 1000).stream().filter(i -> Math.hypot(i.x - mx, i.z - mz) < i.reach() * 1.15 + 60 + around).toArray(Isle[]::new);
+            double near = 34 + around; if (!guess) for (Isle i : isles) if (i.drawn()) { double d = Math.max(Math.abs(i.x - mx), Math.abs(i.z - mz)) - i.type.size / 2; if (d <= near) { near = d; o = i; } }
             own = o; b = o == null ? null : o.baked(); if (o != null) o.touch();
             for (int i = 0; i < 68; i++) for (int k = 0; k < 68; k++) { int x = tx * 64 + i - 2, z = tz * 64 + k - 2; h[i * 68 + k] = (float) (level + height(x, z)); }
         }
         private double height(int x, int z) {
             double v = bed(x, z); if (b != null) { int c = b.col(x - own.x, z - own.z); if (c >= 0) { double t = b.top(c) - b.sea; if (!b.ring(c)) return t; double e = b.edge(c); return Math.max(t - e * 1.5, v); } }
-            for (Isle s : isles) if (!s.drawn() && s.far(x, z) < 1.35) return s.height(x, z, v); return v;
+            for (Isle s : isles) if (!s.drawn()) { if (s.far(x, z) < 1.35) return s.height(x, z, v); } else if (b == null && s.covers(x, z)) return sketch(s, x, z, v); return v;
         }
         /** Column of the drawn island's body, or -1 where the plain height field rules. */
         int col(int x, int z) { if (b == null) return -1; int c = b.col(x - own.x, z - own.z); return c >= 0 && b.ring(c) ? -1 : c; }
     }
     private Tile tile(int x, int z) {
         int tx = x >> 6, tz = z >> 6; Tile t = last.get(); if (t != null && t.tx == tx && t.tz == tz) return t;
-        long k = key(tx, tz); t = tiles.get(k); if (t == null) { t = new Tile(tx, tz); tiles.put(k, t); } last.set(t); return t;
+        long k = key(tx, tz); t = tiles.get(k); if (t == null) { if (serving()) { t = guess(tx, tz); if (t != null) return t; } t = new Tile(tx, tz, false); tiles.put(k, t); } last.set(t); return t;
     }
-    /** Builds what a block range needs. Called once at the start of a chunk's stages, before anything samples it. */
-    public void prepare(int x0, int z0, int x1, int z1) { look.remove(); for (int x = x0 >> 6; x <= x1 >> 6; x++) for (int z = z0 >> 6; z <= z1 >> 6; z++) tile(x << 6, z << 6); }
+    /** The thread that runs the game must never build an island or wait for one. What it asks about unbuilt ones (structure searches, spawn checks) is answered from a sketch; only chunk making waits. */
+    private volatile Thread server; private boolean making; private Tile guess;
+    void serve(Thread t) { server = t; }
+    boolean serving() { return Thread.currentThread() == server && !making; }
+    private Tile guess(int tx, int tz) {
+        int mx = tx * 64 + 32, mz = tz * 64 + 32; boolean blank = false; for (Isle i : near(mx, mz, 1000)) if (i.drawn() && i.peek() == null && Math.max(Math.abs(i.x - mx), Math.abs(i.z - mz)) <= i.type.size / 2 + 34 + around) blank = true;
+        if (!blank) return null; if (guess == null || guess.tx != tx || guess.tz != tz) guess = new Tile(tx, tz, true); return guess;
+    }
+    /** Rough lie of an island nobody has drawn yet: a low plain with a shore. */
+    static double sketch(Isle i, int x, int z, double bed) { double d = i.far(x, z); return d < .6 ? 6 : d < .85 ? 6 - 48 * (d - .6) : Math.min(-6, -6 + (bed + 6) * smooth(.85, 1.1, d)); }
+    /** Builds what a block range needs. Called at the start of a chunk's stages, before anything samples it; on a machine with one core that may be the server thread itself. */
+    public void prepare(int x0, int z0, int x1, int z1) {
+        look.remove(); boolean mine = serving(); if (mine) making = true;
+        try { for (int x = x0 >> 6; x <= x1 >> 6; x++) for (int z = z0 >> 6; z <= z1 >> 6; z++) tile(x << 6, z << 6); } finally { if (mine) making = false; }
+    }
 
     /** Top of the ground: the first open y above the highest rock of a column. May build an island. */
     public double ground(int x, int z) { return tile(x, z).h[((x & 63) + 2) * 68 + (z & 63) + 2]; }
@@ -123,8 +137,8 @@ public final class Atlas {
     public Isle isle(int x, int z) { Tile t = tile(x, z); if (t.own != null && t.own.covers(x, z)) return t.own; for (Isle s : t.isles) if (!s.drawn() && s.far(x, z) < 1.3) return s; return null; }
     /** Temperature of the sea: that of an island close by, blending into the open ocean's own, so no iceberg drifts up to a palm beach. */
     double seaTemp(int x, int z, double open) {
-        Tile t = tile(x, z); if (t.own == null || t.b.temp != t.b.temp && t.b.climate == null) return open; int h = t.own.type.size / 2; double dx = Math.max(0, Math.abs(x - t.own.x) - h), dz = Math.max(0, Math.abs(z - t.own.z) - h), d = Math.sqrt(dx * dx + dz * dz); if (d >= AROUND) return open;
-        double k = smooth(30, AROUND, d); return Math.max(-.4, t.own.temp(clamp(x, t.own.x - h, t.own.x + h), clamp(z, t.own.z - h, t.own.z + h))) * (1 - k) + open * k; // cold at most: a sheet of ice would lock ships out
+        Tile t = tile(x, z); if (t.own == null || t.b.temp != t.b.temp && t.b.climate == null) return open; int h = t.own.type.size / 2; double dx = Math.max(0, Math.abs(x - t.own.x) - h), dz = Math.max(0, Math.abs(z - t.own.z) - h), d = Math.sqrt(dx * dx + dz * dz); if (d >= around) return open;
+        double k = smooth(30, around, d); return Math.max(-.4, t.own.temp(clamp(x, t.own.x - h, t.own.x + h), clamp(z, t.own.z - h, t.own.z + h))) * (1 - k) + open * k; // cold at most: a sheet of ice would lock ships out
     }
     /** The drawn island in a column with its finished shape. */
     record Drawn(Isle isle, Baked b, int col) {}
@@ -139,5 +153,5 @@ public final class Atlas {
     Look look(int x, int z) { Look q = look.get(); if (q != null && q.x == x && q.z == z) return q; boolean at = charted(x, z); q = new Look(x, z, at, at ? null : over(x, z), at ? 0 : bed(x, z)); look.set(q); return q; }
 
     /** An island that may reach a column, or null for certain open water; one that is not built yet goes first. Never builds. */
-    public Isle over(int x, int z) { Isle o = null; for (Isle i : near(x, z, 960)) if (i.drawn() ? Math.abs(i.x - x) <= i.type.size / 2 + 66 + AROUND && Math.abs(i.z - z) <= i.type.size / 2 + 66 + AROUND : i.far(x, z) < 1.4) { if (i.drawn() && i.peek() == null) return i; o = i; } return o; }
+    public Isle over(int x, int z) { Isle o = null; for (Isle i : near(x, z, 960)) if (i.drawn() ? Math.abs(i.x - x) <= i.type.size / 2 + 66 + around && Math.abs(i.z - z) <= i.type.size / 2 + 66 + around : i.far(x, z) < 1.4) { if (i.drawn() && i.peek() == null) return i; o = i; } return o; }
 }

@@ -15,7 +15,7 @@ import java.util.zip.*;
  */
 final class IsleStore {
     private static final long BUDGET = 96L << 20; private static final int TRIES = 6;
-    private static final String NAME = "Endless Ocean islands"; /** Islands drawn before anyone waited for them, and those a chunk had to wait for. */ static final AtomicInteger EARLY = new AtomicInteger(), LATE = new AtomicInteger();
+    private static final String NAME = "Endless Ocean islands"; /** Islands drawn before anyone waited for them, and those a chunk had to wait for. */ static final AtomicInteger EARLY = new AtomicInteger(), LATE = new AtomicInteger(), SERVER = new AtomicInteger();
     private static final Semaphore ANY = new Semaphore(2), BIG = new Semaphore(1);
     private static final ExecutorService AHEAD = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, NAME); t.setDaemon(true); t.setPriority(Thread.MIN_PRIORITY); return t; });
     volatile Path dir; private final LinkedHashMap<Isle, Integer> kept = new LinkedHashMap<>(16, .75f, true); private long weight;
@@ -23,6 +23,7 @@ final class IsleStore {
     void ahead(Isle i) { if (i.wanted.compareAndSet(false, true)) AHEAD.execute(() -> { try { i.baked(); } catch (Throwable t) { Isles.LOG.error("[Isles] could not prepare {}", i, t); } }); }
 
     Baked get(Isle i) {
+        if (Thread.currentThread().getName().equals("Server thread")) { SERVER.incrementAndGet(); Isles.LOG.debug("[Isles] the server thread waits for {}", i, new Throwable()); }
         FutureTask<Baked> t; synchronized (i) { if (i.baked != null) return i.baked; if (i.task == null) i.task = new FutureTask<>(() -> load(i)); t = i.task; }
         t.run(); Baked b; boolean cut = false; // run() does nothing when another thread has it
         try { for (; ; ) try { b = t.get(); break; } catch (InterruptedException e) { cut = true; } catch (ExecutionException e) { throw new IllegalStateException("island " + i, e.getCause()); } } finally { if (cut) Thread.currentThread().interrupt(); }
