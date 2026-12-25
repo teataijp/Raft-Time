@@ -69,7 +69,7 @@ public final class SeaChunks {
 
     public static void loaded(net.neoforged.neoforge.event.level.ChunkEvent.Load e) {
         if (!(e.getLevel() instanceof ClientLevel l) || l != of || !(e.getChunk() instanceof LevelChunk c)) return; // everything else is found by the round
-        read(c); for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) claim(l, at(c.getPos().x + a, c.getPos().z + b));
+        read(c); for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { Patch p = at(c.getPos().x + a, c.getPos().z + b); if (p != null) p.tinted = l.getGameTime(); claim(l, p); }
     }
     public static void unloaded(net.neoforged.neoforge.event.level.ChunkEvent.Unload e) { if (e.getLevel() == of) ALL.remove(e.getChunk().getPos().toLong()); }
 
@@ -147,9 +147,9 @@ public final class SeaChunks {
 
     /** Colour of the water by biome at every fourth block, corners included. */
     static int[] tint(ClientLevel l, Patch p) {
-        long now = l.getGameTime(); if (p.tint != null && (p.tinted < 0 || now - p.tinted < 60)) return p.tint;
-        int[] t = new int[25]; for (int i = 0; i < 25; i++) t[i] = net.minecraft.client.renderer.BiomeColors.getAverageWaterColor(l, new BlockPos(p.cx * 16 + Math.min(15, i / 5 * 4), layer, p.cz * 16 + Math.min(15, i % 5 * 4)));
-        // looked at twice: at first the neighbours it is blended with may not be there yet
-        p.tinted = p.tint == null ? now : -1; return p.tint = t;
+long now = l.getGameTime(); if (p.tint != null && (p.tinted < 0 || now >= p.tinted && now - p.tinted < 20)) return p.tint;
+        int[] t = new int[25]; for (int i = 0; i < 25; i++) t[i] = net.minecraft.client.renderer.BiomeColors.getAverageWaterColor(l, new BlockPos(p.cx * 16 + i / 5 * 4, layer, p.cz * 16 + i % 5 * 4));
+        // colours blend with the chunks around, so they are looked at again until all of those are there
+        boolean all = p.tint != null; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) all &= l.hasChunk(p.cx + a, p.cz + b); p.tinted = all ? -1 : now; return p.tint = t;
     }
 }

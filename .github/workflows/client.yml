@@ -18,7 +18,7 @@ jobs:
   client:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy: { fail-fast: false, matrix: { run: "${{ fromJSON(needs.plan.outputs.runs) }}" } }
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +48,7 @@ jobs:
           for i in $(seq 1 120); do grep -q 'Done (' server.log && break; sleep 3; done
           export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 MESA_GLSL_VERSION_OVERRIDE=460 LP_NUM_THREADS=2 ALSOFT_CONF=/tmp/alsoft.conf ALSOFT_DRIVERS=${{ matrix.run.wave && 'wave' || 'null' }}
           xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient $V -Dclienttest=true --console=plain > client.log 2>&1 &
-          for i in $(seq 1 640); do sleep 5; grep -qE 'BUILD (SUCCESSFUL|FAILED)' server.log && break; grep -q 'BUILD FAILED' client.log && { echo "the client died"; sleep 5; break; }; done
+          for i in $(seq 1 960); do sleep 5; grep -qE 'BUILD (SUCCESSFUL|FAILED)' server.log && break; grep -q 'BUILD FAILED' client.log && { echo "the client died"; sleep 5; break; }; done
           pkill -f runClient; pkill -9 -f DevLaunch; sleep 3
           grep -ahE 'XTEST\] (FAIL|DONE|note)' server.log client.log; ls run/client/screenshots | wc -l
       - name: Publish pictures and logs

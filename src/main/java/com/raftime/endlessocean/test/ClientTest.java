@@ -28,7 +28,8 @@ import java.util.*;
 public final class ClientTest {
     private ClientTest() {}
     static final String MARK = "\u0001eo ";
-    private static final ArrayDeque<String[]> SHOTS = new ArrayDeque<>(); private static int waited, built, dead, t; private static long asked;
+    private static final ArrayDeque<String[]> SHOTS = new ArrayDeque<>(); /** Sodium calls itself done between two batches, so there the count has to hold for a while. */
+    private static final boolean SODIUM = net.neoforged.fml.ModList.get().isLoaded("sodium"); private static String stats; private static long since; private static int waited, built, dead, t; private static long asked;
     private static UUID follow; private static Vec3 from, to; private static final Map<String, KeyMapping> KEYS = new HashMap<>(); private static boolean trace;
     private static void say(String s) { System.out.println("[CLIENTTEST] " + s); }
     private static void check(String n, boolean ok, String d) { System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
@@ -82,8 +83,8 @@ public final class ClientTest {
 
     public static void after(RenderFrameEvent.Post e) {
         Minecraft mc = Minecraft.getInstance(); String[] a = SHOTS.peek(); if (a == null || mc.level == null) return;
-        double most = a.length > 2 ? Double.parseDouble(a[2]) : 0, age = (System.nanoTime() - asked) / 1e9; waited++; built = mc.levelRenderer.hasRenderedAllSections() ? built + 1 : 0;
-        if (waited < 3 || most > 0 && age < most && (age < 2 || built < 8)) return;
+        double most = a.length > 2 ? Double.parseDouble(a[2]) : 0, age = (System.nanoTime() - asked) / 1e9; waited++; String st = mc.levelRenderer.getSectionStatistics(); boolean same = st != null && st.equals(stats); stats = st; built = mc.levelRenderer.hasRenderedAllSections() && (same || !SODIUM) ? built + 1 : 0; if (built == 0) since = System.nanoTime();
+        if (waited < 3 || most > 0 && age < most && (age < 2 || built < 8 || SODIUM && System.nanoTime() - since < 6e9)) return;
         SHOTS.poll(); waited = 0; asked = System.nanoTime();
         // "wait" leaves an empty file instead of a picture
         if (a[0].equals("wait")) { try { new File("screenshots", a[1] + ".ok").createNewFile(); } catch (java.io.IOException x) { say(x + ""); } say(String.format(Locale.ROOT, "chunks drawn after %.1f s, %s", age, mc.levelRenderer.getSectionStatistics())); return; }
