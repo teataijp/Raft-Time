@@ -27,7 +27,7 @@ public final class Gazetteer {
     /** what = id of the structure, or empty when nothing could stand there. */
     public record Spot(int x, int y, int z, String what) {}
     private static final class Page { final Map<Long, Spot> spots = new ConcurrentHashMap<>(); volatile boolean whole; }
-    private static final int REACH = 5700; private static final long BUDGET = 40_000_000L;
+    private static final int REACH = 5700; private static final long BUDGET = 30_000_000L;
     private static final ExecutorService SCRIBE = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "Endless Ocean gazetteer"); t.setDaemon(true); t.setPriority(Thread.MIN_PRIORITY); return t; });
 
     private final Atlas a; private final Map<String, Page> pages = new ConcurrentHashMap<>(); private final Map<String, String> promised = new ConcurrentHashMap<>(); private final Set<Long> given = ConcurrentHashMap.newKeySet(); private final AtomicBoolean busy = new AtomicBoolean(); private volatile Path file;
@@ -37,12 +37,12 @@ public final class Gazetteer {
     // ------------------------------------------------------------ writing
     /** Called whenever a site's chunk has been laid out, by the game or by a survey. */
     public void note(Isle i, Isle.Site s, int y, String what) { pages.computeIfAbsent(i.id(), k -> new Page()).spots.put(key(s.x(), s.z()), new Spot(s.x(), y, s.z(), what)); }
-    /** The building promised for an island, unless it stands there already; empty = none. */
-    public String owed(Isle i) { String w = promised.get(i.id()); if (w == null) return ""; Page p = pages.get(i.id()); if (p != null) for (Spot s : p.spots.values()) if (s.what.equals(w)) return ""; return w; }
+    /** The building promised for an island, unless it stands at another of its sites already; empty = none. The site that has it is told again, so a chunk always gets what its survey wrote down. */
+    public String owed(Isle i, Isle.Site at) { String w = promised.get(i.id()); if (w == null) return ""; Page p = pages.get(i.id()); if (p != null) for (Spot s : p.spots.values()) if (s.what.equals(w) && (at == null || s.x != at.x() || s.z != at.z())) return ""; return w; }
 
     /** One island per call at most, promised ones first, then those nearest to a player. */
     void survey(ServerLevel l, List<BlockPos> around) {
-        if (around.isEmpty() || busy.get()) return; Isle next = null; double best = 1e18;
+        if (around.isEmpty() || busy.get() || l.getServer().getCurrentSmoothedTickTime() > 35) return; Isle next = null; double best = 1e18;
         for (BlockPos b : around) for (Isle i : a.near(b.getX(), b.getZ(), REACH)) { if (i == a.start() || i == a.temple()) continue; Page p = pages.get(i.id()); if (p != null && p.whole) continue; double d = Math.hypot(i.x - b.getX(), i.z - b.getZ()) - (promised.containsKey(i.id()) ? 1e6 : 0); if (d < best) { best = d; next = i; } }
         if (next != null) survey(l, next);
     }
@@ -51,7 +51,7 @@ public final class Gazetteer {
         if (!busy.compareAndSet(false, true)) return CompletableFuture.completedFuture(null);
         return SCRIBE.submit(() -> { try {
             for (Isle.Site s : i.sites(a)) { if (!l.getServer().isRunning()) return; Page p = pages.get(i.id()); if (p != null && p.spots.containsKey(key(s.x(), s.z()))) continue; try { lay(l, new ChunkPos(s.x() >> 4, s.z() >> 4)); } catch (Throwable t) { Isles.LOG.warn("[Isles] nothing can be laid out at {} {}: {}", s.x(), s.z(), t.toString()); note(i, s, 0, ""); } }
-            pages.computeIfAbsent(i.id(), k -> new Page()).whole = true; if (!owed(i).isEmpty()) Isles.LOG.info("[Isles] {} has no room for {}", i, owed(i)); save();
+            pages.computeIfAbsent(i.id(), k -> new Page()).whole = true; if (!owed(i, null).isEmpty()) Isles.LOG.info("[Isles] {} has no room for {}", i, owed(i, null)); save();
         } catch (Throwable t) { Isles.LOG.error("[Isles] could not survey {}", i, t); pages.computeIfAbsent(i.id(), k -> new Page()).whole = true; } finally { busy.set(false); } });
     }
     /** Lays a chunk's structures out in an empty chunk, through the game's own method and every mod's changes to it. No terrain, and the world's own chunk is not touched. */
@@ -87,7 +87,7 @@ public final class Gazetteer {
     /** Nothing written down: the nearest undrawn island whose climate suits the building will carry it. */
     private Pair<BlockPos, Holder<Structure>> promise(ServerLevel l, Map<String, Holder<Structure>> land, BlockPos from, List<Isle> isles) {
         BiomeSource bs = l.getChunkSource().getGenerator().getBiomeSource(); Climate.Sampler sm = l.getChunkSource().randomState().sampler(); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ())));
-        for (Isle i : isles) { String w = promised.get(i.id()); if (w != null && land.containsKey(w) && !owed(i).isEmpty() && !surveyed(i)) return Pair.of(new BlockPos(i.x, a.sea.level() + 6, i.z), land.get(w)); }
+        for (Isle i : isles) { String w = promised.get(i.id()); if (w != null && land.containsKey(w) && !owed(i, null).isEmpty() && !surveyed(i)) return Pair.of(new BlockPos(i.x, a.sea.level() + 6, i.z), land.get(w)); }
         for (Isle i : isles) {
             if (i == a.start() || i == a.temple() || !i.drawn() || i.type.sites == 0 || promised.containsKey(i.id()) || pages.containsKey(i.id()) || i.begun()) continue; Holder<Biome> b = bs.getNoiseBiome(i.x >> 2, a.sea.level() + 6 >> 2, i.z >> 2, sm);
             for (var e : land.entrySet()) if (e.getValue().value().biomes().contains(b)) { promised.put(i.id(), e.getKey()); SCRIBE.execute(this::save); Isles.LOG.info("[Isles] {} is promised to {}", i, e.getKey()); return Pair.of(new BlockPos(i.x, a.sea.level() + 6, i.z), e.getValue()); }
