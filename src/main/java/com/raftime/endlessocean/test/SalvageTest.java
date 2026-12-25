@@ -67,6 +67,9 @@ public final class SalvageTest {
     private static int worth(Iterable<ItemStack> s) { int n = 0; for (ItemStack i : s) n += i.getCount(); return n; }
     private static int inside(FloatingCrate c) { int n = 0; for (int i = 0; i < 27; i++) n += c.items.getItem(i).getCount(); return n; }
     private static FloatingCrate put(Vec3 at) { FloatingCrate x = Salvage.crate(l, at); if (x == null) throw new IllegalStateException("no room for a crate at " + at); x.driftX = x.driftZ = 0; return x; }
+    private static final List<Entity> SHED = new ArrayList<>(); private static String STRAY = "";
+    /** Everything loose that is not of the seabed, wherever it went. */
+    private static int shed() { int n = 0; StringBuilder b = new StringBuilder(); for (Entity e : l.getAllEntities()) if (e instanceof ItemEntity x && !WILD.contains(x.getItem().getItem())) { n += x.getItem().getCount(); b.append(x.getItem()).append('@').append(x.blockPosition().toShortString()).append(' '); } STRAY = b.toString(); return n; }
     private static CollectionNetBlockEntity mesh() { return (CollectionNetBlockEntity) l.getBlockEntity(mesh); }
     /** An old derelict: a hull without a core, with one chest in it. */
     private static Vessel hulk(Vec3 at, boolean stock) {
@@ -136,8 +139,8 @@ public final class SalvageTest {
         step(80, "sinks", () -> { check("then it sinks", c.isSinking() || c.isRemoved(), ""); n1 = c.getY(); });
         step(120, "sunk", () -> { check("and is gone, with nothing left floating", c.isRemoved() && drifting().isEmpty(), drifting() + ""); c = put(v.at.add(16, 0, 0)); had = inside(c); });
         step(20, "break", () -> { q.teleportTo(l, v.at.x - 20, 80, v.at.z, 0, 0); /* or the mate would pick up what falls out */ c.hurt(l.damageSources().explosion(null, null), 200); c.hurt(l.damageSources().lightningBolt(), 200); c.hurt(l.damageSources().mobAttack(EntityType.ZOMBIE.create(l)), 200); check("blasts, lightning and creatures do nothing to it", !c.isRemoved() && inside(c) == had, ""); p.getInventory().clearContent(); p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_AXE)); });
-        for (int i = 0; i < 4; i++) step(20, "blow", () -> { if (!c.isRemoved()) c.hurt(l.damageSources().playerAttack(p), 9); });
-        step(2, "broken", () -> { int n = 0; for (Entity e : drifting()) if (e instanceof ItemEntity x && x.position().distanceTo(c.position()) < 12) { n += x.getItem().getCount(); x.discard(); } check("broken by hand it drops what it held", c.isRemoved() && n == had + 4, n + " of " + had + " and four planks"); });
+        step(5, "blow", () -> { count = 0; while (!c.isRemoved() && count++ < 9) c.hurt(l.damageSources().playerAttack(p), 9); n1 = shed(); });
+        step(40, "broken", () -> { check("broken by hand it drops what it held", c.isRemoved() && n1 == had + 4, count + " blows, " + n1 + " of " + had + " and four planks"); check("and that stays there to be picked up", shed() == had + 4, shed() + " after two seconds; players hold " + worth(p.getInventory().items) + " and " + worth(q.getInventory().items) + "; crate was at " + c.position() + ", ship at " + v.at + ", now " + STRAY); for (Entity e : l.getAllEntities()) if (e instanceof ItemEntity) SHED.add(e); SHED.forEach(Entity::discard); });
         for (int k = 0; k < 2; k++) { boolean deck = k == 1;
             step(20, "hook", () -> { spot = new Vec3(2.5, 2, 2.5); c = put(Crew.world(l, on(17, 0, 2))); helm = deck; if (!deck) { Vec3 w = Crew.world(l, on(7, 0, 2)); p.teleportTo(l, w.x, 62.6, w.z, 0, 0); p.setNoGravity(true); } p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.IRON_HOOK.get())); });
             step(20, "throw", () -> { hook = ((HookItem) Reg.IRON_HOOK.get()).throwHook(p, p.getMainHandItem(), 1); Vec3 d = c.position().add(0, 1, 0).subtract(hook.position()); double t = d.horizontalDistance() / 1.5; hook.setDeltaMovement(d.x / t, d.y / t + .0225 * t + .03, d.z / t); n1 = c.position().distanceTo(p.position()); });
