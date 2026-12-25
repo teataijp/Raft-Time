@@ -171,7 +171,7 @@ public final class ClientDemo {
             follow(q, 24 * big, 9 * big, 34 * big, 0, 7, 0); ticks(60); quiet(90); posed(m + "_bow", q); follow(q, 34 * big, 7 * big, 0, 0, 7 * big, 0); ticks(30); quiet(40); posed(m + "_side", q); follow(q, -16 * big, 13 * big, -36 * big, 0, 7, 0); ticks(30); quiet(40); posed(m + "_stern", q);
             BlockPos h = EnemyYard.posts(q).captain(); aboard(q, h.getX() - q.core.getX(), h.getY() - q.core.getY(), h.getZ() - q.core.getZ(), GameType.ADVENTURE); order("look " + f(-Math.toDegrees(q.yaw)) + " 18"); ticks(10); shot(m + "_deck", 0);
             aboard(q, 0, i == 2 ? 1 : 2, i == 2 ? 4 : 7, GameType.ADVENTURE); order("look " + f(180 - Math.toDegrees(q.yaw)) + " 8"); ticks(10); shot(m + "_hold", 0); spectate();
-            check(m + " has lost nothing on the way", q.lost == 0 && q.damage.isEmpty() && q.water < 1, "lost " + f(q.lost) + ", " + q.damage.size() + " damaged");
+            check(m + " has lost nothing on the way", q.lost == 0 && q.damage.isEmpty() && q.water < 1, "struck " + q.struckTimes + ", lost " + f(q.lost) + ", " + q.damage.size() + " damaged");
             if (k == 1) {
                 on(() -> storm(9)); ticks(120); follow(q, 32 * big, 8, 24 * big, 0, 7, 0); ticks(40); posed("enemy_storm_" + t.name().toLowerCase(Locale.ROOT), q); check(t + " rides the storm", !q.sinking && q.flooded() < .5, f(Math.toDegrees(q.motion.tilt)) + " degrees, sails open " + q.sailPower());
                 if (i == 1) { on(() -> { calm(); l.setDayTime(12800); }); ticks(100); follow(q, -18, 10, -34, 0, 6, 0); ticks(40); posed("enemy_dusk", q); }
@@ -182,7 +182,7 @@ public final class ClientDemo {
         follow(v[1], -58, 17, 54, 0, 7, 0); ticks(50); quiet(60); posed("enemy_fleet_bow", v); follow(v[1], 50, 26, -58, 0, 5, 0); ticks(40); quiet(40); posed("enemy_fleet_stern", v); on(() -> { for (Vessel q : v) Shipyard.dissolve(l, q); });
     }
     /** A picture under full sail, without letting them sail out of the loaded world while the camera gets ready. */
-    private static void posed(String name, Vessel... all) throws InterruptedException { on(() -> { for (Vessel q : all) sails(l, q, true); }); ticks(25); shot(name, 0); on(() -> { for (Vessel q : all) { sails(l, q, false); q.motion.vx = q.motion.vz = 0; } }); }
+    private static void posed(String name, Vessel... all) throws InterruptedException { on(() -> { for (Vessel q : all) sails(l, q, true); }); ticks(25); shot(name, 0); on(() -> { for (Vessel q : all) sails(l, q, false); }); } // no hand on her speed: a sudden stop counts as running into something
 
     /** The Port Bench, its ledger, a ship that is called with the light over her, and the plates of a netherite hull. */
     private static void port() throws Exception {
