@@ -28,7 +28,7 @@ import java.util.concurrent.CompletableFuture;
 public final class EnemyTest {
     private EnemyTest() {}
     private static int checks, failed, wait = 60, waited; private static boolean built; private static final ArrayDeque<Object[]> STEPS = new ArrayDeque<>(); private static MinecraftServer srv; private static ServerLevel l; private static ServerPlayer p; private static Vec3 sea, eye, mark; private static long began; private static double ms, last, worst, bare, n1;
-    private static final EnemyYard.Type[] TYPES = EnemyYard.Type.values(); private static final Vessel[] SHIP = new Vessel[3]; private static final double[] TILT = new double[3], LEAN = new double[3], FAST = new double[3], YAW = new double[3]; private static int count; private static CompletableFuture<EnemyYard.Plan> drawing; private static EnemyYard.Build work; private static final List<Double> TOOK = new ArrayList<>();
+    private static final EnemyYard.Type[] TYPES = EnemyYard.Type.values(); private static final Vessel[] SHIP = new Vessel[3]; private static final double[] TILT = new double[3], LEAN = new double[3], FAST = new double[3], YAW = new double[3]; private static int count; private static CompletableFuture<EnemyYard.Plan> drawing; private static EnemyYard.Build work; private static final List<Double> TOOK = new ArrayList<>(), TICKS = new ArrayList<>();
 
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
     private static void note(String s) { System.out.println("[XTEST] note " + s); }
@@ -58,17 +58,17 @@ public final class EnemyTest {
     }
     /** One ship built the way the game builds them: drawn off thread, laid a little every tick. */
     private static void order(int i, int level, long seed, int off) {
-        step(1, "draw", () -> { eye = sea; drawing = EnemyYard.draw(TYPES[i], level, seed); TOOK.clear(); });
+        step(1, "draw", () -> { eye = sea; drawing = EnemyYard.draw(TYPES[i], level, seed); TOOK.clear(); TICKS.clear(); });
         when(400, () -> drawing.isDone(), "drawn", () -> work = EnemyYard.lay(l, sea.add(off, 0, 0), drawing.join()));
-        when(2500, () -> { if (work.done()) return true; long a = System.nanoTime(); boolean d = work.step(1_500_000); TOOK.add((System.nanoTime() - a) / 1e6); return d; }, "laid", () -> {
-            Vessel v = SHIP[i] = work.ship(); check(TYPES[i] + " level " + level + " is built", v != null, TOOK.size() + " steps"); if (v == null) return; double join = TOOK.remove(TOOK.size() - 1), most = TOOK.stream().mapToDouble(d -> d).max().orElse(0), mid = TOOK.stream().mapToDouble(d -> d).average().orElse(0);
-            note(TYPES[i] + " level " + level + ": " + drawing.join().places().length + " blocks, " + TOOK.size() + " steps, mean " + f(mid) + " ms, longest " + f(most) + ", Sable's step " + f(join) + " ms"); n1 = Math.max(n1, join);
+        when(2500, () -> { if (work.done()) return true; TICKS.add(last); long a = System.nanoTime(); boolean d = work.step(1_500_000); TOOK.add((System.nanoTime() - a) / 1e6); return d; }, "laid", () -> {
+            Vessel v = SHIP[i] = work.ship(); check(TYPES[i] + " level " + level + " is built", v != null, TOOK.size() + " steps"); if (v == null) return; double join = TOOK.get(TOOK.size() - 1), most = TOOK.stream().mapToDouble(d -> d).max().orElse(0), mid = TOOK.stream().mapToDouble(d -> d).average().orElse(0);
+            note(TYPES[i] + " level " + level + ": " + drawing.join().places().length + " blocks, " + TOOK.size() + " steps, mean " + f(mid) + " ms, longest " + f(most) + ", last " + f(join) + "; whole ticks of the server meanwhile: mean " + f(TICKS.stream().mapToDouble(d -> d).average().orElse(0)) + ", longest " + f(TICKS.stream().mapToDouble(d -> d).max().orElse(0)) + " ms");
         });
     }
 
     private static void script() {
         step(0, "world", () -> { SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); ShipPhysics.waits = false; srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); sea = eye = ClientDemo.openSea(l).add(0, 0, 60); PackReport.ready(l, sea); p = ShipTest.mock(srv, "Watcher"); });
-        step(1000, "bare", () -> { ms = 0; count = 0; }); during(200, () -> { ms += last; count++; }); step(0, "bare", () -> bare = ms / count);
+        step(3000, "arrived", () -> {});
         int[] levels = {1, 5, 10, 16}; long seed = 3;
         for (int k = 0; k < levels.length; k++) {
             int level = levels[k]; seed += 2; for (int i = 0; i < 3; i++) {
@@ -83,6 +83,7 @@ public final class EnemyTest {
             step(0, "turned", () -> { double[] a = new double[3]; for (int i = 0; i < 3; i++) if (SHIP[i] != null) { a[i] = Math.abs(Math.toDegrees(ShipPhysics.wrap(SHIP[i].yaw - YAW[i]))); SHIP[i].rudder = 0; } check("the fighter turns quickest at level " + level, a[0] > 4 && a[1] > 4 && a[2] > Math.max(a[0], a[1]) * 1.2, f(a[0]) + ", " + f(a[1]) + ", " + f(a[2]) + " degrees in 6 s"); });
             if (level == 10) { storm(); sink(); } else step(1, "clear", () -> { for (int i = 0; i < 3; i++) remove(i); });
         }
+        step(400, "bare again", () -> { ms = 0; count = 0; }); during(300, () -> { ms += last; count++; }); step(0, "bare again", () -> bare = ms / count);
         for (int i = 0; i < 3; i++) {
             int t = i; order(i, 10, 21, 0); step(200, "cost", () -> { sails(SHIP[t], true); ms = 0; count = 0; worst = 0; Fleet.spentSoFar(); n1 = 0; }); step(100, "cost", () -> { Fleet.spentSoFar(); });
             during(300, () -> { ms += last; count++; double o = Fleet.spentSoFar(); n1 += o; worst = Math.max(worst, last); }); step(0, "cost", () -> { note(TYPES[t] + " sailing alone: " + f(ms / count - bare) + " ms a tick over an empty sea (" + f(bare) + "), " + f(n1 / count) + " of it ours, worst whole tick " + f(worst)); check(TYPES[t] + " is bearable", ms / count - bare < 14, ""); remove(t); });
@@ -100,7 +101,7 @@ public final class EnemyTest {
         int fired = 0, able = 0; for (EnemyYard.Gun g : o.guns()) { Vec3 to = Ships.toWorld(s.logicalPose(), g.gun().getCenter().add(switch (g.side()) { case PORT -> new Vec3(40, 0, 0); case STARBOARD -> new Vec3(-40, 0, 0); default -> new Vec3(0, 0, 40); })); to = new Vec3(to.x, 64, to.z); if (Crew.covers(l, g.gun(), to)) able++; WeaponBlockEntity w = (WeaponBlockEntity) l.getBlockEntity(g.gun()); if (w.seat(l, new ItemStack(Reg.AMMO.get(AmmoType.IRON_SHOT).get()))) fired++; }
         check(n + " bears with every gun on a ship 40 blocks off", able == o.guns().size() && fired == able, able + " bear, " + fired + " load, of " + o.guns().size());
         check(n + " is as tough as her level", Math.abs(v.toughness - EnemyYard.toughness(level)) < 1e-4, v.toughness + ""); BlockPos b = o.deck().get(o.deck().size() / 2).below(); float full = ShipDurability.maxHp(v, l.getBlockState(b)); float hp = ShipDurability.hp(l, b); ShipDurability.damage(l, b, full * .9f, ShipDurability.Cause.PLAYER); check(n + ": a block bears what the level says", !l.getBlockState(b).isAir() && Math.abs(hp - full) < .01 && Math.abs(ShipDurability.hp(l, b) - full * .1f) < .1, l.getBlockState(b).getBlock() + " " + f(full)); ShipDurability.repair(l, b, 10000);
-        BlockPos bench = BlockPos.containing(p.position()); var no = Port.refusal(p, bench, v.id, false); var no2 = Port.refusal(p, bench, v.id, true); check(n + " cannot be put away or called at a Port Bench", no != null && no2 != null, no == null ? "allowed" : no.getString()); sails(v, true);
+        check(n + " sits where she was put", Math.abs(v.toughness) > 0 && s.logicalPose().position().y() > 55 && v.at.subtract(sea.add((i - 1) * 60, 0, 0)).horizontalDistance() < 12, f(v.at.x - sea.x) + " " + f(v.at.y) + " " + f(v.at.z - sea.z)); BlockPos bench = BlockPos.containing(p.position()); var no = Port.refusal(p, bench, v.id, false); var no2 = Port.refusal(p, bench, v.id, true); check(n + " cannot be put away or called at a Port Bench", no != null && no2 != null, no == null ? "allowed" : no.getString()); sails(v, true);
     }
 
     private static void storm() {
