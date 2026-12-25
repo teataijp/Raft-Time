@@ -290,6 +290,7 @@ public final class ClientDemo {
             order("gui 3"); on(() -> com.raftime.endlessocean.crew.CrewNet.act(me, 0)); ticks(20); shot("menu_gui3", 0); order("close"); order("gui 2"); ticks(5);
         } else { order("close"); ticks(10); }
         order("screens 0"); on(() -> ShipControl.leave(me)); ticks(60); order("raw " + R + " 1"); order("raw " + R + " 0"); order("orders open false pick -1 of menu drop name"); order("rival 1 away from the wheel");
+    }
     /** All four sails, from the wheel, from right behind it, from the chase view and from the side; set and furled. */
     private static void sailing() throws Exception {
         order("far 8"); for (int k = 0; k < 4; k++) {
