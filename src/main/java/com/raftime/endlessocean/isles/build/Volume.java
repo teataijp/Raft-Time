@@ -288,6 +288,9 @@ public class Volume {
     public void chest(double x, int y, double z, String tier) { built(() -> put(x, y, z, CHEST)); anchor(Anchor.CHEST, x, y, z, tier, 0); }
     /** Level ground offered to the pack's structures; room = blocks to the nearest edge. Give none and they are searched for. */
     public void site(double x, double z, int room) { anchor(Anchor.SITE, x, at(x, z), z, "", room); }
+    /** Columns where the pack may grow no kelp or seagrass, so a sandy lagoon or a reef stays in sight. */
+    public void bare(Test t) { if (bare == null) bare = new boolean[n2]; for (int c = 0; c < n2; c++) if (t.at(X[c], Z[c], c)) bare[c] = true; }
+    boolean[] bare;
     public void secret(double x, int y, double z) { anchor(Anchor.SECRET, x, y, z, "", 3); }
     /** Where a guardian stands; arg names it. */
     public void guard(double x, int y, double z, String arg) { anchor(Anchor.GUARD, x, y, z, arg, 0); }

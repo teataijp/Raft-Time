@@ -5,7 +5,7 @@ import com.raftime.endlessocean.isles.build.*;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.*;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.*;
 import net.minecraft.tags.*;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -15,9 +15,11 @@ import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.levelgen.structure.*;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -37,8 +39,60 @@ public final class IsleTest {
     @SubscribeEvent
     public static void started(ServerStartedEvent e) {
         MinecraftServer s = e.getServer(); ServerLevel l = s.overworld(); checks = failed = 0;
-        try { run(l); } catch (Throwable t) { t.printStackTrace(); check("no exception", false, t.toString()); }
-        System.out.println("[ISLETEST] DONE " + checks + " checks, " + failed + " failed"); s.halt(false);
+        try { run(l); live(l); } catch (Throwable t) { t.printStackTrace(); check("no exception", false, t.toString()); STEPS.clear(); }
+        begun = true;
+    }
+
+    // ------------------------------------------------------------ what needs the server to run on: a queue of steps, one per tick
+    private static final ArrayDeque<Runnable> STEPS = new ArrayDeque<>(); private static boolean begun; private static int pause; private static long began, slowest, slow; private static boolean clock;
+    private static void after(int ticks, Runnable r) { if (ticks > 0) STEPS.add(() -> pause = ticks); STEPS.add(r); }
+    @SubscribeEvent
+    public static void pre(ServerTickEvent.Pre e) { began = System.nanoTime(); }
+    @SubscribeEvent
+    public static void post(ServerTickEvent.Post e) {
+        if (!begun) return; long ms = (System.nanoTime() - began) / 1000000; if (clock) { slowest = Math.max(slowest, ms); if (ms > 50) slow++; }
+        if (pause > 0) { pause--; return; } Runnable r = STEPS.poll();
+        if (r == null) { begun = false; System.out.println("[ISLETEST] DONE " + checks + " checks, " + failed + " failed"); e.getServer().halt(false); return; }
+        try { r.run(); } catch (Throwable t) { t.printStackTrace(); check("no exception", false, t.toString()); }
+    }
+
+    /** Everything wet or burning that a design put above the sea, and its lava. */
+    private static final class Fluids {
+        final ServerLevel l; final Isle i; final Baked b; final int x0, y0, z0; final Map<BlockPos, FluidState> was = new HashMap<>(); final Set<BlockPos> beside = new HashSet<>();
+        Fluids(ServerLevel l, Atlas a, Isle i) {
+            this.l = l; this.i = i; b = i.baked(); x0 = i.x - b.nx / 2; z0 = i.z - b.nz / 2; y0 = a.sea.level() - b.sea;
+            for (int c = 0; c < b.nx * b.nz; c++) for (int y = 0; y < b.ny; y++) { int k = b.code(c, y); if (!(Baked.running(k) > 0 || Baked.lava(k) > 0 || k == Baked.BUILT + Mat.LAVA.ordinal() || k == Baked.BUILT + Mat.WATER.ordinal() || k == Baked.FLUID && y >= b.sea)) continue; BlockPos p = new BlockPos(x0 + c % b.nx, y0 + y, z0 + c / b.nx); was.put(p, l.getFluidState(p)); }
+            for (BlockPos p : was.keySet()) for (Direction d : Direction.values()) { BlockPos q = p.relative(d); if (!was.containsKey(q) && l.getBlockState(q).isAir()) beside.add(q); }
+        }
+        void force(boolean on) { for (int cx = x0 >> 4; cx <= x0 + b.nx - 1 >> 4; cx++) for (int cz = z0 >> 4; cz <= z0 + b.nz - 1 >> 4; cz++) l.setChunkForced(cx, cz, on); }
+        int loaded() { int n = 0; for (int cx = x0 >> 4; cx <= x0 + b.nx - 1 >> 4; cx++) for (int cz = z0 >> 4; cz <= z0 + b.nz - 1 >> 4; cz++) if (l.getChunkSource().getChunkNow(cx, cz) != null) n++; return n; }
+        void fill(Block k) { for (BlockPos p : beside) l.setBlock(p, k.defaultBlockState(), 3); }
+        void compare(String when) {
+            int lost = 0, more = 0, wrong = 0; String first = ""; for (var e : was.entrySet()) { FluidState f = l.getFluidState(e.getKey()); if (!f.equals(e.getValue())) { if (lost++ == 0) first = e.getValue() + " is " + f + " at " + e.getKey().toShortString(); } }
+            for (BlockPos p : beside) { FluidState f = l.getFluidState(p); if (!f.isEmpty() && more++ == 0) first += " new " + f + " at " + p.toShortString(); if (!l.getBlockState(p).isAir() && f.isEmpty()) wrong++; }
+            check(i.type + " water and lava lie still " + when, lost + more == 0 && !was.isEmpty(), was.size() + " blocks, " + lost + " changed, " + more + " of " + beside.size() + " places beside them wet, " + wrong + " otherwise filled " + first);
+        }
+    }
+
+    private static void live(ServerLevel l) {
+        Atlas a = Isles.of(l); for (String n : System.getProperty("endlessocean.isletest.fluids", "CRESCENT_BAY,PROVING_GROUND").split(",")) if (!n.isBlank()) {
+            Isle i = nearest(a, IsleType.valueOf(n.trim())); if (i == null) continue; Fluids[] f = new Fluids[1]; int[] left = {0};
+            after(0, () -> { f[0] = new Fluids(l, a, i); f[0].force(true); });
+            after(60, () -> { f[0].compare("when chunks tick"); f[0].fill(Blocks.STONE); });
+            after(40, () -> f[0].fill(Blocks.AIR));
+            after(400, () -> { f[0].compare("after stones were set beside them and broken again"); f[0].force(false); left[0] = 60; });
+            for (int k = 0; k < 60; k++) after(0, () -> { if (left[0] > 0 && f[0].loaded() > 0 && i != a.start()) pause = 20; else left[0] = 0; });
+            after(0, () -> { int still = f[0].loaded(); System.out.println("[ISLETEST] " + i + " chunks still loaded before the reload: " + still); if (i != a.start()) check(i.type + " chunks were unloaded", still == 0, still + " still loaded"); f[0].force(true); });
+            after(100, () -> { f[0].compare("after a reload"); f[0].fill(Blocks.STONE); }); after(20, () -> f[0].fill(Blocks.AIR)); after(300, () -> { f[0].compare("after a reload and more updates"); f[0].force(false); });
+        }
+        int secs = Integer.getInteger("endlessocean.isletest.fly", 90); if (secs <= 0) return; ServerPlayer[] p = new ServerPlayer[1]; double[] at = new double[3]; int[] miss = {0, 0, 0}; int[][] drawn = new int[1][]; List<Isle> past = new ArrayList<>();
+        after(40, () -> { // the heading that passes over most islands nobody has drawn yet
+            int len = secs * 40, most = -1; for (int k = 0; k < 72; k++) { double g = k * Math.PI / 36, ux = Math.cos(g), uz = Math.sin(g); List<Isle> on = new ArrayList<>(); for (Isle i : a.near((int) (ux * len / 2), (int) (uz * len / 2), len / 2 + 300)) { double t = i.x * ux + i.z * uz, d = Math.abs(-i.x * uz + i.z * ux); if (t > 600 && t < len && d < 160 && i.drawn() && i.peek() == null) on.add(i); } if (on.size() > most) { most = on.size(); at[2] = g; past.clear(); past.addAll(on); } }
+            p[0] = ShipTest.mock(l.getServer(), "Flyer"); p[0].setGameMode(GameType.SPECTATOR); drawn[0] = Isles.drawn(); System.out.println("[ISLETEST] flying " + len + " blocks at 40 blocks/s over " + past); });
+        after(100, () -> { clock = true; slowest = slow = 0; });
+        for (int k = 0; k < secs * 20; k++) after(0, () -> { at[0] += 2 * Math.cos(at[2]); at[1] += 2 * Math.sin(at[2]); p[0].moveTo(at[0], 160, at[1], 0, 0); l.getChunkSource().move(p[0]); boolean gone = l.getChunkSource().getChunkNow((int) Math.floor(at[0]) >> 4, (int) Math.floor(at[1]) >> 4) == null; miss[2] = gone ? miss[2] + 1 : 0; if (gone) miss[0]++; miss[1] = Math.max(miss[1], miss[2]); });
+        after(0, () -> { clock = false; int[] d = Isles.drawn(); int late = d[1] - drawn[0][1], built = (int) past.stream().filter(i -> i.peek() != null).count(); System.out.println("[ISLETEST] flight: slowest tick " + slowest + " ms, " + slow + " ticks over 50 ms, ground missing below for " + miss[0] + " of " + secs * 20 + " ticks, longest " + miss[1] + " ticks in a row, islands drawn ahead " + (d[0] - drawn[0][0]) + ", waited for " + late);
+            check("no tick stalls while flying", slowest < 500, slowest + " ms"); check("islands are drawn before the flyer gets there", late == 0 && built == past.size(), late + " late, " + built + " of " + past.size() + " passed islands drawn"); l.getServer().getPlayerList().remove(p[0]); });
     }
 
     private static void run(ServerLevel l) throws IOException {
@@ -48,8 +102,10 @@ public final class IsleTest {
         List<Isle> isles = new ArrayList<>(a.near(0, 0, 6000)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))); long far = isles.stream().filter(i -> i.drawn() && i != a.start() && i.peek() != null).count();
         System.out.println("[ISLETEST] biomes " + biomes); check("deep dark lies under the sea", biomes.containsKey("below minecraft:deep_dark"), ""); check("asking for far biomes builds no islands", far == 0, far + " built, survey took " + (System.nanoTime() - t0) / 1000000 + " ms");
         check("there are islands to find", isles.size() > 20, isles.size() + ""); int close = 0; for (Isle i : isles) for (Isle k : isles) if (i != k && Math.hypot(i.x - k.x, i.z - k.z) < (i.radius + k.radius) * .95) close++; check("no two islands overlap", close == 0, close / 2 + " pairs");
+        double least = 1e9, sum = 0; String who = ""; for (Isle i : isles) { double[] g = isles.stream().filter(k -> k != i).mapToDouble(k -> Math.hypot(i.x - k.x, i.z - k.z) - i.radius - k.radius).sorted().toArray(); if (g[0] < least) { least = g[0]; who = i.toString(); } for (int k = 0; k < 4; k++) sum += g[k] / 4; }
+        check("open sea between any two islands", least >= 350, String.format(Locale.ROOT, "least %.0f blocks edge to edge (%s), %.0f on average to the four nearest", least, who, sum / isles.size()));
         BlockPos sp = l.getSharedSpawnPos(); BlockPos want = a.start().places(Anchor.SPAWN).get(0).pos(); l.getChunk(sp); BlockState under = l.getBlockState(sp.below()); check("spawn is on the start island's beach", sp.equals(want) && under.is(BlockTags.SAND) && sp.getY() <= Atlas.SEA + 3 && l.getBlockState(sp).getCollisionShape(l, sp).isEmpty(), sp + " standing on " + under);
-        for (String n : System.getProperty("endlessocean.isletest.types", "CRESCENT_BAY,HANGING_ISLES").split(",")) if (!n.isBlank()) { Isle i = nearest(a, IsleType.valueOf(n.trim())); if (i == null) check(n + " exists within 12,000 blocks", false, ""); else whole(l, a, i); }
+        for (String n : System.getProperty("endlessocean.isletest.types", "CRESCENT_BAY,HANGING_ISLES,PROVING_GROUND").split(",")) if (!n.isBlank()) { Isle i = nearest(a, IsleType.valueOf(n.trim())); if (i == null) check(n + " exists within 12,000 blocks", false, ""); else whole(l, a, i); }
         int budget = Integer.getInteger("endlessocean.isletest.islands", 0); for (Isle i : isles.subList(0, Math.min(budget, isles.size()))) if (!i.drawn()) old(l, a, i);
     }
     private static Isle nearest(Atlas a, IsleType t) { return a.near(0, 0, 12000).stream().filter(i -> i.type == t).min(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))).orElse(null); }
@@ -66,8 +122,8 @@ public final class IsleTest {
                 p.set(x, y0 + y, z); BlockState s = ch.getBlockState(p); Mat m = look(s); v.set(c, y, m); if (ring || y == 0) continue; int k = b.code(c, y); if (top && m.kind == 1) { top = false; if (y >= b.sea) { tops.merge(name(s), 1, Integer::sum); life.merge(l.getBiome(p).unwrapKey().map(q -> q.location().getPath()).orElse("?"), 1, Integer::sum); } }
                 boolean house = false; for (BoundingBox q : built) if (q.isInside(p)) { house = true; break; } if (house) continue;
                 if (k == Baked.GUARDED) { rock++; if (m.kind != 1 && m.kind != 3) { if (holes++ == 0) firstHole = name(s) + " at " + p.toShortString(); } }
-                else if (k == Baked.AIR || k == Baked.DRY || k == Baked.ROOM || k == Baked.FLUID) { open++; if (m == Mat.STONE || m == Mat.DIRT || m == Mat.GRASS) { if (extra++ == 0) firstExtra = name(s) + " at " + p.toShortString(); } }
-                else if (k >= Baked.BUILT) { Mat w = Mat.of(k - Baked.BUILT); if (w == Mat.VINE || w == Mat.FLOWERS || w == Mat.WHEAT || w == Mat.KELP) continue; made++; if (s.isAir() && w != Mat.AIR || w.kind == 1 && m.kind != 1 && m.kind != 3) { lost++; gone.merge(w + ">" + name(s), 1, Integer::sum); } }
+                else if (k == Baked.AIR || k == Baked.DRY || k == Baked.ROOM || k == Baked.FLUID || Baked.running(k) > 0 || Baked.lava(k) > 0) { open++; if (m == Mat.STONE || m == Mat.DIRT || m == Mat.GRASS) { if (extra++ == 0) firstExtra = name(s) + " at " + p.toShortString(); } }
+                else if (k >= Baked.BUILT && k < Baked.BUILT + 112) { Mat w = Mat.of(k - Baked.BUILT); if (w == Mat.VINE || w == Mat.FLOWERS || w == Mat.WHEAT || w == Mat.KELP) continue; made++; if (s.isAir() && w != Mat.AIR || (w.kind == 1 || w == Mat.LAVA) && m.kind != 1 && m.kind != 3) { lost++; gone.merge(w + ">" + name(s), 1, Integer::sum); } }
             }
         }
         System.out.println("[ISLETEST] " + n + " ground " + tops + " biomes " + life);
@@ -75,6 +131,13 @@ public final class IsleTest {
         int bad = 0, all = 0; for (Isle.Place q : i.places(Anchor.CHEST)) { all++; if (!(l.getBlockEntity(q.pos()) instanceof RandomizableContainerBlockEntity r) || r.getLootTable() == null || l.getServer().reloadableRegistries().getLootTable(r.getLootTable()) == net.minecraft.world.level.storage.loot.LootTable.EMPTY) { bad++; System.out.println("[ISLETEST] chest " + q + " is " + l.getBlockState(q.pos()) + " " + (l.getBlockEntity(q.pos()) instanceof RandomizableContainerBlockEntity r2 ? r2.getLootTable() : null)); } }
         check(n + " chests hold loot", bad == 0, all + " chests, " + bad + " bad");
         Path kept = l.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("endlessocean/isles/overworld/" + i.id() + ".isle"); String same = "missing"; if (Files.exists(kept)) try (DataInputStream in = new DataInputStream(new BufferedInputStream(new java.util.zip.GZIPInputStream(Files.newInputStream(kept))))) { Baked r = Baked.read(in); int d = 0; for (int c = 0; c < b.nx * b.nz; c++) for (int y = 0; y < b.ny; y++) if (r.code(c, y) != b.code(c, y)) d++; same = d == 0 && r.anchors.equals(b.anchors) ? "" : d + " blocks differ"; } check(n + " is kept with the save", same.isEmpty(), same);
+        int states = 0, off = 0, dumb = 0; String firstOff = ""; for (var en : b.blocks.entrySet()) { int c = en.getKey() / b.ny; p.set(x0 + c % b.nx, y0 + en.getKey() % b.ny, z0 + c / b.nx); if (b.code(c, en.getKey() % b.ny) < Baked.BUILT) continue; states++; BlockState have = l.getBlockState(p), need; try { need = net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), en.getValue(), false).blockState(); } catch (Exception ex) { need = Blocks.BARRIER.defaultBlockState(); } if (!have.equals(need) && off++ == 0) firstOff = en.getValue() + " is " + have; if (need.hasBlockEntity() && l.getBlockEntity(p) == null) { dumb++; firstOff += " no block entity for " + have; } }
+        check(n + " exact blocks are exact", off + dumb == 0, states + " blocks, " + off + " differ, " + dumb + " without block entity " + firstOff);
+        if (i.type.design instanceof com.raftime.endlessocean.isles.design.ProvingGround) {
+            int grown = 0, dug = 0, seen = 0, ore = 0; String what = ""; for (int[] q : new int[][]{{-40, -10, 20, -16, 40, 44}, {-20, -20, -84, 4, 6, -70}}) for (int x = q[0]; x < q[3]; x++) for (int z = q[2]; z < q[5]; z++) { int c = b.col(x, z); for (int y = q[1]; y < q[4]; y++) { p.set(i.x + x, a.sea.level() + y, i.z + z); BlockState s = l.getBlockState(p); boolean rock = b.solid(c, y + b.sea); seen++; if (rock && !s.isSolid()) dug++; if (!rock && !s.isAir() && !s.is(Blocks.WATER)) { if (grown++ == 0) what = name(s) + " at " + p.toShortString(); } if (name(s).endsWith("_ore")) ore++; } }
+            check("protected boxes stay as drawn", grown + dug + ore == 0, seen + " blocks, " + grown + " grown over, " + dug + " dug out, " + ore + " ore " + what);
+        }
+        int weed = 0, sand = 0; for (int c = 0; c < v.n2; c++) if (b.bare(c) && !b.busy(c)) { sand++; for (int y = 1; y < b.sea; y++) if (v.get(c, y) == Mat.KELP.id) { weed++; break; } } if (sand > 0) check(n + " clear water stays clear", weed == 0, weed + " of " + sand + " columns with weeds");
         // the design's own routes, walked over the blocks that are really there
         Volume plan = null; for (int q = 0; q < 6 && (plan == null || !Check.problems(plan).isEmpty()); q++) plan = i.type.design.build(i.drawing(q)); v.needs.addAll(plan.needs); List<String> blocked = Check.problems(v); check(n + " routes work in the world", blocked.isEmpty(), plan.needs.size() + " routes, blocked " + blocked);
         Path d = Path.of("dump"); Files.createDirectories(d); try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(d.resolve(n + ".vol")))))) { byte[] h = (v.nx + " " + v.nz + " " + v.ny + " " + v.sea + " " + plan.yaw + " " + plan.pitch + " " + plan.zoom + " " + plan.atX + " " + plan.atY + " " + plan.atZ + " " + plan.light + " " + b.pal.replace(' ', '_') + "\n").getBytes(StandardCharsets.UTF_8); o.writeInt(h.length); o.write(h); o.write(v.v); }

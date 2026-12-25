@@ -5,6 +5,7 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.*;
 
 /**
@@ -14,8 +15,9 @@ import java.util.zip.*;
  */
 final class IsleStore {
     private static final long BUDGET = 96L << 20; private static final int TRIES = 6;
+    private static final String NAME = "Endless Ocean islands"; /** Islands drawn before anyone waited for them, and those a chunk had to wait for. */ static final AtomicInteger EARLY = new AtomicInteger(), LATE = new AtomicInteger();
     private static final Semaphore ANY = new Semaphore(2), BIG = new Semaphore(1);
-    private static final ExecutorService AHEAD = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "Endless Ocean islands"); t.setDaemon(true); t.setPriority(Thread.MIN_PRIORITY); return t; });
+    private static final ExecutorService AHEAD = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, NAME); t.setDaemon(true); t.setPriority(Thread.MIN_PRIORITY); return t; });
     volatile Path dir; private final LinkedHashMap<Isle, Integer> kept = new LinkedHashMap<>(16, .75f, true); private long weight;
 
     void ahead(Isle i) { if (i.wanted.compareAndSet(false, true)) AHEAD.execute(() -> { try { i.baked(); } catch (Throwable t) { Isles.LOG.error("[Isles] could not prepare {}", i, t); } }); }
@@ -44,7 +46,7 @@ final class IsleStore {
             long t = System.nanoTime(); Volume v = null; List<String> bad = List.of(); int n = 0;
             for (; n < TRIES; n++) { long seed = i.drawing(n); v = null; v = i.type.design.build(seed); bad = Check.problems(v); if (bad.isEmpty()) break; Isles.LOG.info("[Isles] {} seed {} drawn again, blocked: {}", i.type, seed, bad); }
             if (!bad.isEmpty()) Isles.LOG.warn("[Isles] {} keeps a blocked route after {} tries: {}", i, TRIES, bad);
-            Baked b = Baked.of(v); Isles.LOG.info("[Isles] drew {} ({}) in {} ms, {} KB", i, v.pal, (System.nanoTime() - t) / 1000000, b.weight() / 1024); return b;
+            Baked b = Baked.of(v); if (b.leaks > 0) Isles.LOG.warn("[Isles] {}: {} blocks of built dry air touch still water and will flood", i, b.leaks); if (Thread.currentThread().getName().equals(NAME)) EARLY.incrementAndGet(); else LATE.incrementAndGet(); Isles.LOG.info("[Isles] drew {} ({}) in {} ms, {} KB", i, v.pal, (System.nanoTime() - t) / 1000000, b.weight() / 1024); return b;
         } catch (RuntimeException | OutOfMemoryError e) { // a design that fails must not take the world with it: a low green island stands in
             Isles.LOG.error("[Isles] {} could not be drawn", i, e); Volume v = new Volume(120, 60, 1, 24); v.ground(v.field((x, z, c) -> 7 - .22 * Math.sqrt(x * x + z * z))); v.flood(); return Baked.of(v);
         } finally { s.release(); }
