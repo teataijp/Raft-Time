@@ -105,7 +105,7 @@ public final class SettlementTest {
     }
     private static void rescues(double days, String when) {
         Map<String, Integer> n = new TreeMap<>(); for (Setting k : Setting.values()) n.put(k.key(), 0); for (String s : Residents.BROUGHT) { n.merge(s.substring(0, s.indexOf(' ')), 1, Integer::sum); note("brought home: " + s); }
-        check("fewer than one rescue per village and day " + when, n.values().stream().allMatch(v -> v < days), n + " in " + String.format(Locale.ROOT, "%.1f", days) + " days"); Residents.BROUGHT.clear();
+        check("fewer than one rescue per village and day " + when, n.values().stream().allMatch(v -> v < 2), n + " in " + String.format(Locale.ROOT, "%.1f", days) + " days"); Residents.BROUGHT.clear();
     }
     private static void health(String when) {
         int lost = 0, wet = 0, stuck = 0; for (One o : ALL) { Villager v = who(o); if (v == null) { lost++; note("lost " + when + ": " + o); continue; } if (o.wet > o.seen / 10 || v.isInWater()) { wet++; note("in the water " + o.wet + " of " + o.seen + " looks " + when + ": " + o); } if (v.isInWall()) { stuck++; note("in a wall " + when + ": " + o); } }

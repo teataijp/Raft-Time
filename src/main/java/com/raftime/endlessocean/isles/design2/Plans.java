@@ -278,8 +278,8 @@ O#GG##W#O
 WR....r.#
 O#WD##W#O
 * mangrove work bee_house roof=hip over=1 piles job=farmer:beekeeper y=bee_nest[facing=@F,honey_level=4] z=honeycomb_block
-_g_g_g_g_
-_y_y_y_y_
+ggggggggg
+=y=y=y=y=
 _________
 O#W#D#W#O
 #J.....z#
