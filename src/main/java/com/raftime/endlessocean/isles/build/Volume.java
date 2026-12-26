@@ -26,6 +26,13 @@ public class Volume {
     public final List<Anchor> anchors = new ArrayList<>(); public final List<Need> needs = new ArrayList<>(); public final List<double[]> boxes = new ArrayList<>();
     /** Exact block states laid over the finished island: grid index to "minecraft:oak_stairs[facing=east]". */
     public final Map<Integer, String> blocks = new LinkedHashMap<>();
+    /** Block states that stand for a material on this island. */
+    public final Map<Mat, String> looks = new EnumMap<>(Mat.class);
+    /**
+     * This island shows a material as another block: look(STONE, "minecraft:tuff_bricks"), look(LOG, "minecraft:stripped_oak_log[axis=y]"). It is then placed even where it would be left to the biome.
+     * Costs nothing per block; block() at a single place still wins. Lamps, vines, chests and loose sand still find their hold by themselves when the look is a block of the same family.
+     */
+    public void look(Mat m, String state) { looks.put(m, state); }
     /** Palette name for people, and the climate the pack's biomes are chosen by: -1 frozen .. 1 desert hot, -1 dry .. 1 soaked. NaN = any. */
     public String pal = ""; public double temp = Double.NaN, humid = Double.NaN;
     /** Zones of a huge island, or null when temp and humid count everywhere. */
