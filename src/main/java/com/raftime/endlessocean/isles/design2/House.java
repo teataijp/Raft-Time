@@ -44,6 +44,8 @@ public final class House {
     boolean wallAt(int u, int d) { return wallish(up != null && !p.loft() && at(up, u, d) != ' ' ? at(up, u, d) : at(g, u, d)); }
     /** An upper wall stands on this cell. */
     boolean tall(int u, int d) { return up != null && at(up, u, d) != ' '; }
+    /** Inside the walls or on the veranda. */
+    boolean within(int c) { for (int d = 0; d < D; d++) for (int u = 0; u < U; u++) if (c(u, d) == c && at(g, u, d) != ' ') return true; return false; }
     /** Loft floor above this cell. */
     boolean lofty(int u, int d) { return up != null && p.loft() && at(up, u, d) != ' '; }
     void window(int u, int y, int d) { if (!pane.equals("air") && hard(u, y, d)) put(u, y, d, pane); }
