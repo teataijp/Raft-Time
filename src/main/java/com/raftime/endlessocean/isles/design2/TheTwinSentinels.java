@@ -30,10 +30,10 @@ public final class TheTwinSentinels implements Blueprint {
         I.road(h, path, 5, 3); I.beds(h, dx, dz, r.uniform(8, 16), BASALT, CALCITE, BLACKSTONE, DEEPSLATE, (x, z, c) -> Math.abs(x) < 30 || z > 60 && Math.abs(x) < 26);
 
         I.built(() -> { for (int s = -1; s < 2; s += 2) watchman(I, s, s == high ? crest[0] : crest[1], s == -high, s == high ? 0 : -6); bridge(I); up(I); chamber(I); vestibule(I, -lee); heart(I, -lee); marks(I, path, lee); });
-        I.sea(); I.frames(F + 3);
-        I.zone("seal", -27, -S, -23, 26, F + 21, 27); I.zone("hall", -15, F - 1, -15, 14, F + 15, 14); I.zone("hall", -4, F - 1, 15, 3, F + 9, 23);
+        I.sea(); I.frames(F - 2);
+        I.zone("seal", -27, -S, -23, 26, F + 21, 27); I.zone("hall", -15, F - 6, -15, 14, F + 15, 14); I.zone("hall", -4, F - 1, 15, 3, F + 9, 23);
         I.end(0, F + 1, 28, 0, 3, 94.5, 114, 148); I.mustWalk("quay to the gate", 0, 94.5, 0, F + 1, 28.5, 3); I.protect(-66, -S, -24, 66, 113, 104);
-        I.label(0, 94, "Quay"); I.label(0, 50, "Between the shields", F + 1); I.label(0, 28, "Sealed gate", F + 1); I.label(0, 0, "End Portal chamber", F + 3); I.label(0, 1, "Bridge", DECK + 1); I.label(-lee * 17, 33, "Vestibule", F + 1); I.label(-lee * 46, 0, "Heart of the cliff", DECK + 1);
+        I.label(0, 94, "Quay"); I.label(0, 50, "Between the shields", F + 1); I.label(0, 28, "Sealed gate", F + 1); I.label(0, 0, "End Portal chamber", F - 2); I.label(0, 1, "Bridge", DECK + 1); I.label(-lee * 17, 33, "Vestibule", F + 1); I.label(-lee * 46, 0, "Heart of the cliff", DECK + 1);
         I.loose(Volume.kinds(1, 3), false, 0, true); I.last(r.integers(0, 4)); return I;
     }
 
@@ -98,7 +98,9 @@ public final class TheTwinSentinels implements Blueprint {
         for (int c = 0; c < I.n2; c++) { double x = I.X[c], z = I.Z[c], q = EndKit.oct(x, z); if (q > 17) continue; for (int y = F + 1; y < F + 16; y++) { double lim = Math.min(14.5, 14.5 - Math.max(0, y - F - 7) * 1.1); if (q < lim) I.set(c, y + S, AIR); else if (q < lim + 1.2 && y > F + 6) I.set(c, y + S, y == F + 8 || y == F + 12 ? BRICK_END : BRICK); } if (q < 15) I.set(c, F + S, Math.abs(q - 13) < .6 ? BRICK_END : Math.abs(q - 9.5) < .6 ? PURPUR : (Math.floorDiv((int) Math.floor(x), 3) + Math.floorDiv((int) Math.floor(z), 3) & 1) == 0 ? BRICK_DEEP : BRICK); }
         for (int y = F + 1; y < F + 10; y++) for (int x = -4; x < 4; x++) for (int z = 12; z < 28; z++) I.set(I.cell(x + .5, z + .5), y + S, y == F + 9 && (x == -4 || x == 3) ? BRICK_END : AIR); for (int x = -4; x < 4; x++) for (int z = 13; z < 28; z++) I.set(I.cell(x + .5, z + .5), F + S, x == -4 || x == 3 ? BRICK_END : BRICK_DEEP);
         I.door(-4, F + 1, 24, 3, F + 9, 25, BRICK_BLACK, BRICK_END); I.niche(-4.5, F + 3, 19.5, 1, 0); I.niche(4.5, F + 3, 19.5, -1, 0);
-        I.dais(F, BRICK_DEEP, BRICK_END, EndKit.PB, BRICK_BLACK); for (int d = 0; d < 3; d++) for (int k = -1; k < 2; k++) { int dx = d == 0 ? 1 : d == 1 ? -1 : 0, dz = d == 2 ? 1 : 0; I.slot(dx != 0 ? -dx * 14.5 : k * 4 + .5, F + 2, F + 7, dx != 0 ? k * 4 + .5 : -14.5, dx, dz, BRICK_END); }
+        // a stepped well: whoever stands in the door looks down on the whole ring
+        for (int c = 0; c < I.n2; c++) { double q = EndKit.oct(I.X[c], I.Z[c]); if (q > 12.4) continue; int y = F - Math.min(5, 1 + (int) Math.floor((12.4 - q) / .95)); for (int k = F; k > y; k--) I.set(c, k + S, AIR); I.set(c, y + S, y == F - 5 ? (Math.floorDiv((int) Math.floor(I.X[c]), 2) + Math.floorDiv((int) Math.floor(I.Z[c]), 2) & 1) == 0 ? BRICK_DEEP : BRICK : y % 2 == 0 ? BRICK_END : BRICK_DEEP); }
+        I.dais(F - 5, BRICK_DEEP, BRICK_END, EndKit.PB, BRICK_BLACK); for (int d = 0; d < 3; d++) for (int k = -1; k < 2; k++) { int dx = d == 0 ? 1 : d == 1 ? -1 : 0, dz = d == 2 ? 1 : 0; I.slot(dx != 0 ? -dx * 14.5 : k * 4 + .5, F + 2, F + 7, dx != 0 ? k * 4 + .5 : -14.5, dx, dz, BRICK_END); }
         for (int c = 0; c < I.n2; c++) { double q = hypot(I.X[c], I.Z[c]); if (q > 4.2) continue; int y = F + 13 + S; while (y < F + 19 + S && I.get(c, y) == 0) y++; if (q < 3) I.block(c, y, I.lamp.light(), I.lamp.mat()); else I.set(c, y, BRICK_END); }
         for (int q = 0; q < 4; q++) { double x = (q & 1) == 0 ? -9.5 : 9.5, z = (q & 2) == 0 ? -9.5 : 9.5; I.box(x, F + 1, z, x, F + 1, z, BRICK_END); I.block(x, F + 2, z, I.lamp.light(), I.lamp.mat()); }
     }

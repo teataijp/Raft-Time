@@ -40,7 +40,7 @@ public final class BasaltSpires implements Blueprint {
         double[][] seam = {{far[0], far[1] - 4, 11}, {b * 70, 26, 9}, {b * 72, 2, 8}, {b * 68, -24, 8}, {b * 58, -44, 8}}; List<double[]> way = new ArrayList<>(List.of(seam)); double a0 = bearing(b * 58, -44), a1 = peak + b * .34; for (double t = .12; t <= 1; t += .11) { double a = a0 + (a1 - a0) * t, R = hypot(58, 56) + (64.5 - hypot(58, 56)) * Math.min(1, t * 1.6); way.add(new double[]{Math.sin(a) * R, OZ - Math.cos(a) * R, 8}); }
         double[][] path = way.toArray(double[][]::new); I.road(h, path, 6, 4); I.ground(h, T.a);
         I.paint((c, y, m) -> m == T.a.id ? rd[c] * 7 % 1 < .3 ? T.b : y - S < 1 && rd[c] > .6 ? OBSIDIAN : null : null);
-        pipes(I, T, half, peak, lean, curl, slot); I.sea(); spill(I, sx, sz, b);
+        pipes(I, T, half, peak, lean, curl, slot, far, b); I.sea(); spill(I, sx, sz, b);
         floor(I); bridge(I, T, b, far); heart(I, hx, hz, peak, a1, path, b, lean, curl);
         // the seam: a thread of magma in the middle of the way back, broken here and there
         double[][] line = spline(path, 6); I.built(() -> { for (double[] p : line) if (fbm(p[0] / 7, p[1] / 7, seed + 77, 2) > -.35) { int c = I.cell(p[0], p[1]), y = I.floor(c); if (y >= S) I.set(c, y, MAGMA); } });
@@ -52,15 +52,16 @@ public final class BasaltSpires implements Blueprint {
     }
     private static double DEEP(double z, double x) { return -13 + 10 * sm(26, 44, Math.abs(x)) * sm(96, 84, z); }
 
-    private static double top(double n, int k, double o, long s) { double t = (14 + 17 * k + (k == 3 ? 7 : 0)) * (1 - .62 * Math.pow(Math.min(1.2, Math.abs(o)), 1.25)) + 9 * (hash((long) n, k, s + 5) - .5); return hash((long) n, k, s + 6) < .09 ? t * .55 : t; }
+    private static double top(double n, int k, double o, long s) { double t = (14 + 17 * k + (k == 3 ? 7 : 0)) * (1 - .62 * Math.pow(Math.min(1.2, Math.abs(o)), 1.25)) + 9 * (hash((long) n, k, s + 5) - .5); if (k < 2) t *= .55 + .95 * hash((long) Math.floor((n + 1) / 3), k, s + 15); return hash((long) n, k, s + 6) < .09 ? t * .55 : t; }
     /** Number of the pipe a place belongs to. */
     private static int pipe(double x, double y, double z, double lean, double curl) { double q = y + 8, r = hypot(x, z - OZ), g = r - lean * q * (1 + q * .004); int k = 0; for (int i = 1; i < 4; i++) if (Math.abs(g - RANK[i]) < Math.abs(g - RANK[k])) k = i; return k * 1000 + (int) Math.rint((bearing(x, z) + curl * q) * RANK[k] / (6.4 + k * .35)); }
     /** Four ranks of pipes, each column its own height, highest at one bearing and falling away to both sides; a few are missing, and through those gaps the spill shows. */
-    private static void pipes(Kit I, Tone T, double half, double peak, double lean, double curl, double slot) {
+    private static void pipes(Kit I, Tone T, double half, double peak, double lean, double curl, double slot, double[] far, int b) {
+        double[][] deck = {{b * 20, 30}, {far[0], far[1]}};
         long s = I.seed; I.sdf((x, y, z) -> {
             double q = y + 8, r = hypot(x, z - OZ), g = r - lean * q * (1 + q * .004); int k = 0; for (int i = 1; i < 4; i++) if (Math.abs(g - RANK[i]) < Math.abs(g - RANK[k])) k = i; if (Math.abs(g - RANK[k]) > 4) return 1; double w = 6.4 + k * .35, a = bearing(x, z) + curl * q, n = Math.rint(a * RANK[k] / w), at = n * w / RANK[k]; if (Math.abs(at) > half) return 1;
-            double e = hash((long) n, k, s + 3); if (e < .07 && k != 2 || Math.abs(at - peak) * RANK[k] < 5.5 && k < 2 || Math.abs(at - slot) * RANK[k] < 3.3) return 1; double u = (a - at) * RANK[k], v = g - RANK[k], hexa = Math.max(Math.abs(u), Math.abs(u) * .5 + Math.abs(v) * .87); double top = top(n, k, (at - peak) / half, s);
-            if (y > top - .8 * hash((long) Math.floor(x), (long) Math.floor(z), s)) return 1; return hexa - (y > top - 2 ? 2.4 : 3.05); }, T.a(), -110, 110, -14, 84, -110, 110);
+            double e = hash((long) n, k, s + 3); if (e < .07 && k != 2 || Math.abs(at - peak) * RANK[k] < 5.5 && k < 2 || Math.abs(at - slot) * RANK[k] < 3.3) return 1; double foot = RANK[k] + lean * 14; if (dist(Math.sin(at) * foot, OZ - Math.cos(at) * foot, deck) < 11) return 1; double u = (a - at) * RANK[k], v = g - RANK[k], hexa = Math.max(Math.abs(u), Math.abs(u) * .5 + Math.abs(v) * .87); double top = top(n, k, (at - peak) / half, s);
+            if (y > top - .8 * hash((long) Math.floor(x), (long) Math.floor(z), s)) return 1; double thick = 2.55 + 1.15 * hash((long) Math.floor((n + 1) / 3), k, s + 13) + (hash((long) n, k, s + 14) < .16 ? .9 : 0); return hexa - (y > top - 2 ? thick - .7 : thick); }, T.a(), -110, 110, -14, 84, -110, 110);
         for (int c = 0; c < I.n2; c++) { double x = I.X[c], z = I.Z[c]; if (hypot(x, z - OZ) < 27) continue; double r0 = hypot(x, z - OZ), a = bearing(x, z); int top = -1; for (int y = I.ny - 1; y > S; y--) if (I.is(c, y, T.a())) { if (top < 0) top = y; double q = y - S + 8, g = r0 - lean * q * (1 + q * .004); int k = 0; for (int i = 1; i < 4; i++) if (Math.abs(g - RANK[i]) < Math.abs(g - RANK[k])) k = i; if (y - S < FLOOR || Math.abs(g - RANK[k]) > 4) continue; double w = 6.4 + k * .35, n = Math.rint((a + curl * q) * RANK[k] / w), e = hash((long) n, k, s + 9); if (e < .3) I.set(c, y, T.b()); else if (e > .84) I.block(c, y, "minecraft:polished_basalt[axis=y]", BASALT); if (T.tip() != null && y - S > 12 && y - S > top(n, k, (n * w / RANK[k] - peak) / half, s) - (T.tip() == MAGMA ? 1.6 : 3) && hash((long) n, k, s + 11) < (T.tip() == MAGMA ? .25 : .8)) I.set(c, y, T.tip()); } }
     }
     /** The spill leaves a notch in the back wall, falls behind the tallest rank and runs off to the lee side in a bed of its own. */
