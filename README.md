@@ -11,7 +11,7 @@ An ocean of islands, ships you build block by block, and something enormous unde
 
 ## Music
 
-Great Exit (both parts), Pirate Battle and Leviathan Fight are composed by Derelictive. Great Exit builds up while you are on a ship at the spawn island and opens up once you are 100 blocks off its shore. The music follows the game's Music slider; each piece can be switched off or made quieter under "music" in `config/endlessocean-client.toml`.
+Great Exit (both parts), Pirate Battle and Leviathan Fight are composed by Derelictive. Great Exit builds up while you are on a ship at the spawn island and opens up once you are 30 blocks off its shore. The music follows the game's Jukebox/Note Blocks slider; each piece can be switched off or made quieter under "music" in `config/endlessocean-client.toml`.
 
 ## For developers
 * Build with `./gradlew build` (Java 21). The jar appears in `build/libs`.

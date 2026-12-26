@@ -369,11 +369,11 @@ public final class ClientDemo {
     }
     /** The owner's music through a whole voyage, by the client's own account; with "wave" the run records what one hears. */
     private static void music() throws Exception {
-        order("volume 1"); order("far 7"); double r = com.raftime.endlessocean.client.music.Score.COAST; Isle home = Isles.of(l).start(); check("there is a spawn island", home != null, ""); if (home == null) return;
+        order("volume 1 RECORDS"); order("far 7"); double r = com.raftime.endlessocean.client.music.Score.COAST; Isle home = Isles.of(l).start(); check("there is a spawn island", home != null, ""); if (home == null) return;
         Vec3 near = get(() -> offing(home, 14, 70)), out = get(() -> offing(home, r + 15, 1200)); say("spawn island " + f(home.radius()) + ", raft at " + f(near) + ", then " + f(out)); if (Math.hypot(out.x, out.z) < home.radius() + r) check("the second raft is far enough", false, f(out));
         stand(l, out.add(0, 20, -30), out); ticks(200); Vessel w = size(0, out); stand(l, near.add(0, 20, -30), near); ticks(200); Vessel v = size(0, near); order("vanilla"); ticks(60); order("music the_game's_own_ashore none"); order("hear the_game's_own_ashore 1 minecraft:"); aboard(v, 1, 1, -1, GameType.ADVENTURE); ticks(100); order("music on_the_raft GREAT_EXIT in"); quiet(5);
         on(() -> { me.teleportTo(l, near.x, 75, near.z - 20, 0, 0); me.setGameMode(GameType.SPECTATOR); }); ticks(100); order("music off_the_raft_five_seconds GREAT_EXIT out"); aboard(v, 1, 1, -1, GameType.ADVENTURE); ticks(80); order("music back_on_it GREAT_EXIT in");
-        order("volume 0"); ticks(60); order("music slider_at_nothing none"); order("volume 1"); ticks(60); order("music slider_up_again GREAT_EXIT in"); ticks(700); order("music it_loops GREAT_EXIT in");
+        order("volume 0 RECORDS"); ticks(60); order("music slider_at_nothing none"); order("volume 1 RECORDS"); ticks(60); order("music slider_up_again GREAT_EXIT in"); order("volume 0 MUSIC"); ticks(60); order("music the_Music_slider_does_not_matter GREAT_EXIT in"); order("volume 1 MUSIC"); ticks(700); order("music it_loops GREAT_EXIT in");
         aboard(w, 1, 1, -1, GameType.ADVENTURE); ticks(60); order("music far_from_the_shore GREAT_EXIT in"); ticks(760); order("music after_the_next_loop_point GREAT_EXIT climax in");
         on(() -> { com.raftime.endlessocean.crew.CrewConfig.SAFE.set(0); com.raftime.endlessocean.crew.CrewConfig.ENEMY_WARNING.set(20); srv.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true); }); Vessel g = get(() -> com.raftime.endlessocean.crew.Raiders.spawn(l, w, EnemyYard.Type.FIGHTER, 1, w.at.add(60, 0, 0)));
         for (int i = 0; i < 60 && !get(() -> com.raftime.endlessocean.crew.Raiders.battling(me)); i++) ticks(10); ticks(140); order("music pirates PIRATE_BATTLE in"); ticks(200); on(() -> remove(g)); ticks(130); order("music they_are_gone PIRATE_BATTLE out"); ticks(140); order("music and_it_has_faded none"); on(() -> remove(w));
@@ -388,7 +388,7 @@ public final class ClientDemo {
     }
     /** For a game without a server of its own, which can be paused. */
     private static void musicPause() throws Exception {
-        order("volume 1"); Isle home = Isles.of(l).start(); Vec3 near = get(() -> offing(home, 14, 70));
+        order("volume 1 RECORDS"); Isle home = Isles.of(l).start(); Vec3 near = get(() -> offing(home, 14, 70));
         stand(l, near.add(0, 20, -30), near); ticks(200); Vessel v = size(0, near); aboard(v, 1, 1, -1, GameType.ADVENTURE); ticks(120); order("music on_the_raft GREAT_EXIT in"); order("screens 1"); order("pause 6000"); ticks(100); order("music after_the_pause GREAT_EXIT in"); ticks(10);
     }
     /** The three classes at sea, each as she comes, with her label under the crosshair from own eyes and from the helm, in low and high levels. */

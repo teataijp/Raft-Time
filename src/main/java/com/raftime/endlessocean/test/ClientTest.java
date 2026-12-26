@@ -101,7 +101,7 @@ public final class ClientTest {
             case "free" -> follow = null;
             case "music" -> { String w = String.join(" ", Arrays.copyOfRange(a, 2, a.length)), q = com.raftime.endlessocean.client.music.Music.state(); check("music, " + a[1].replace('_', ' '), q.equals(w), q + " | " + com.raftime.endlessocean.client.music.Music.report() + " | " + com.raftime.endlessocean.client.music.Music.heard(mc)); }
             case "hear" -> { String q = com.raftime.endlessocean.client.music.Music.heard(mc); check("music, " + a[1].replace('_', ' '), q.contains(a[3]) == a[2].equals("1"), q); }
-            case "volume" -> mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(Double.parseDouble(a[1]));
+            case "volume" -> mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.valueOf(a[2])).set(Double.parseDouble(a[1]));
             case "vanilla" -> mc.getMusicManager().startPlaying(net.minecraft.sounds.Musics.CREATIVE);
             case "pause" -> { // by the clock, since the server stands still meanwhile
                 mc.setScreen(null); mc.pauseGame(false); long ms = Long.parseLong(a[1]); Thread t = new Thread(() -> { try { Thread.sleep(1500); String[] r = new String[1]; mc.submit(() -> { r[0] = com.raftime.endlessocean.client.music.Music.report(); }).join(); Thread.sleep(ms); mc.submit(() -> { String q = com.raftime.endlessocean.client.music.Music.report(); check("a paused game holds its music", mc.isPaused() && q.equals(r[0]), r[0] + " then " + q); mc.setScreen(null); }).join(); } catch (InterruptedException e) { } }); t.setDaemon(true); t.start();
