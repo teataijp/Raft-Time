@@ -292,6 +292,11 @@ public class ShoreKit extends SmallKit {
     }
     /** A chest always stands on something: what is missing below it is filled. */
     @Override public void chest(double x, int y, double z, String tier) { int c = cell(x, z); String on = blocks.get(c * ny + y - 1 + sea); if (on != null && (on.contains("_slab") || on.contains("_stairs"))) blocks.remove(c * ny + y - 1 + sea); if (!solidAt(c, y - 1 + sea)) built(() -> { for (int j = y - 1 + sea, n = 0; j > 0 && !solidAt(c, j); j--, n++) set(c, j, n < 1 && y < 0 ? GRAVEL : STONE); }); super.chest(x, y, z, tier); }
+    /** Takes away fungus caps whose stem is gone. Call after settle(). */
+    public void caps() {
+        int[] D = {1, -1, ny, -ny, nx * ny, -nx * ny}; boolean[] seen = new boolean[v.length]; for (int i = 0; i < v.length; i++) { if (seen[i] || !cap(i)) continue; List<Integer> w = new ArrayList<>(List.of(i)); seen[i] = true; boolean held = false; for (int a = 0; a < w.size(); a++) for (int d : D) { int j = w.get(a) + d; if (j < 0 || j >= v.length) continue; if (v[j] == WARPED_STEM.id || v[j] == CRIMSON_STEM.id) held = true; if (!seen[j] && cap(j)) { seen[j] = true; w.add(j); } } if (!held) for (int k : w) { v[k] = 0; blocks.remove(k); } }
+    }
+    private boolean cap(int i) { if (v[i] != WARPED_CAP.id && v[i] != CRIMSON_CAP.id) return false; String s = blocks.get(i); return s == null || s.endsWith("wart_block") || s.endsWith("shroomlight"); }
     /** Takes away leaves that no wood holds within seven steps. */
     public void prune() {
         boolean[] leaf = new boolean[256], wood = new boolean[256]; for (Mat m : Mat.values()) { leaf[m.ordinal()] = m.name().startsWith("LEAVES"); wood[m.ordinal()] = m.name().startsWith("LOG") || m.name().endsWith("_STEM"); } int[] D = {ny, -ny, nx * ny, -nx * ny, 1, -1}; byte[] far = new byte[v.length]; int[] q = new int[1024]; int a = 0, b = 0;
