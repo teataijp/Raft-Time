@@ -16,11 +16,13 @@ public final class Reel implements AutoCloseable {
 
     public static final int RATE = 44100;
     /** Cut by tools/music.py, which prints these numbers. */
-    public static final Track GREAT_EXIT = new Track("great_exit_loop", 4410, 1370087, "great_exit"), PIRATE_BATTLE = new Track("pirate_battle", 441000, 7459862, null), LEVIATHAN_FIGHT = new Track("leviathan_fight", 264600, 11893074, null);
+    public static final Track GREAT_EXIT = new Track("great_exit_loop", 4410, 1370087, "great_exit"), LEVIATHAN_FIGHT = new Track("leviathan_fight", 264600, 11893074, null);
+    /** One of them is drawn for each battle, see session/Songs. */
+    public static final java.util.List<Track> PIRATES = java.util.List.of(new Track("pirate_battle", 441000, 7459862, null), new Track("pirate_battle_2", 88200, 3662378, null), new Track("pirate_battle_3", 882000, 5703600, null), new Track("pirate_battle_4", 396900, 7543361, null));
     /** Both sides of a join are the same music, but went through the encoder on their own; this many frames blend one into the other. */
     static final int BLEND = 882;
 
-    private final Library library; private final Executor helper; private Track track; private Source now, next; private long at, passes; private int blend = BLEND; private boolean leaves, closed; private CompletableFuture<Source> again, after; private final float[] a = new float[BLEND * 2];
+    private final Library library; private final Executor helper; private volatile Track track; private Source now, next; private long at, passes; private int blend = BLEND; private boolean leaves, closed; private CompletableFuture<Source> again, after; private final float[] a = new float[BLEND * 2];
     /** Whether the recording that follows is to come at the next end of the loop. Read at that very moment. */
     public volatile boolean onward; private volatile boolean moved, over; private volatile String where = "its beginning";
 
@@ -28,6 +30,8 @@ public final class Reel implements AutoCloseable {
     /** True from the moment the follower has begun. */
     public boolean moved() { return moved; }
     public boolean over() { return over; }
+    /** The recording it is in. */
+    public String name() { return track.name; }
     /** For logs: name, seconds into it, and how often the loop has gone round. */
     public String where() { return where; }
 
