@@ -59,16 +59,16 @@ public final class Residents extends SavedData {
     /** Moves in everybody near a place whose home and work place are loaded. Never makes an island be drawn or a chunk be loaded. */
     public static void arrive(ServerLevel l, BlockPos at) {
         Residents r = null; for (Isle i : Isles.near(l, at, 600)) { // most islands have no people and are passed over at once
-            if (!i.drawn() || Math.max(Math.abs(i.x - at.getX()), Math.abs(i.z - at.getZ())) > i.type.size / 2 + NEAR) continue; List<Isle.Place> all = i.placesNow(); if (all == null) continue; BlockPos bell = null;
+            if (!i.drawn() || Math.max(Math.abs(i.x - at.getX()), Math.abs(i.z - at.getZ())) > i.size() / 2 + NEAR) continue; List<Isle.Place> all = i.placesNow(); if (all == null) continue; BlockPos bell = null;
             for (Isle.Place q : all) if (q.kind().equals(Settlement.RESIDENT) && Math.hypot(q.pos().getX() - at.getX(), q.pos().getZ() - at.getZ()) < NEAR) {
-                if (r == null) r = of(l); String k = key(i, q.pos()); if (r.in.contains(k)) continue; if (bell == null) for (Isle.Place b : all) if (b.kind().equals(Settlement.BELL) && (bell == null || b.pos().distSqr(q.pos()) < bell.distSqr(q.pos()))) bell = b.pos();
+                if (r == null) r = of(l); String k = key(i, q.pos()); if (r.in.contains(k)) { if (l.getEntity(id(i, q.pos())) instanceof Villager v && v.isAlive()) keep(l, v, q); continue; } if (bell == null) for (Isle.Place b : all) if (b.kind().equals(Settlement.BELL) && (bell == null || b.pos().distSqr(q.pos()) < bell.distSqr(q.pos()))) bell = b.pos();
                 if (moveIn(l, i, q, bell)) { r.in.add(k); r.setDirty(); } }
         }
     }
     private static boolean ready(ServerLevel l, BlockPos p) { return l.isPositionEntityTicking(p) && l.areEntitiesLoaded(ChunkPos.asLong(p)); }
     /** True when this place needs no more looking after. */
     private static boolean moveIn(ServerLevel l, Isle i, Isle.Place q, BlockPos bell) {
-        String[] w = q.arg().split("\\|"), d = w[3].split(","); BlockPos bed = q.pos(), job = bed.offset(Integer.parseInt(d[0]), Integer.parseInt(d[1]), Integer.parseInt(d[2])); if (!ready(l, bed) || !ready(l, job)) return false;
+        String[] w = q.arg().split("\\|"); BlockPos bed = q.pos(), job = job(q); if (!ready(l, bed) || !ready(l, job)) return false;
         UUID id = id(i, bed); if (l.getEntity(id) != null) return true; BlockState b = l.getBlockState(bed); if (!(b.getBlock() instanceof BedBlock)) return true; // somebody took the house apart before anyone came
         ResourceLocation name = w[0].equals("shipwright") ? SHIPWRIGHT.getId() : ResourceLocation.withDefaultNamespace(w[0]); VillagerProfession prof = BuiltInRegistries.VILLAGER_PROFESSION.get(name);
         Vec3 at = BedBlock.findStandUpPosition(EntityType.VILLAGER, l, bed, b.getValue(BedBlock.FACING), 0).orElse(Vec3.atBottomCenterOf(bed.above())); Villager v = EntityType.VILLAGER.create(l); if (v == null) return false;
@@ -78,6 +78,18 @@ public final class Residents extends SavedData {
         if (home != null) v.getBrain().setMemory(MemoryModuleType.HOME, home); if (work != null) v.getBrain().setMemory(MemoryModuleType.JOB_SITE, work); if (meet != null) v.getBrain().setMemory(MemoryModuleType.MEETING_POINT, meet);
         if (l.addFreshEntity(v)) return true; for (GlobalPos g : new GlobalPos[]{home, work, meet}) if (g != null) poi.release(g.pos()); return l.getEntity(id) != null;
     }
+    /** Looks after somebody who lives here: gives back a bed or a work place the game let go of, and brings home whoever has been in the water or in a hole for half a minute. */
+    private static void keep(ServerLevel l, Villager v, Isle.Place q) {
+        if (v.isBaby() || v.isTrading()) return; BlockPos bed = q.pos(), job = job(q); if (!ready(l, bed) || !ready(l, job)) return; var b = v.getBrain(); PoiManager poi = l.getPoiManager();
+        if (!b.hasMemoryValue(MemoryModuleType.HOME)) { GlobalPos g = claim(l, poi, bed); if (g != null && l.getBlockState(bed).getBlock() instanceof BedBlock) b.setMemory(MemoryModuleType.HOME, g); }
+        if (!b.hasMemoryValue(MemoryModuleType.JOB_SITE)) { var h = PoiTypes.forState(l.getBlockState(job)); if (h.isPresent() && v.getVillagerData().getProfession().heldJobSite().test(h.get())) { GlobalPos g = claim(l, poi, job); if (g != null) { b.eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE); b.setMemory(MemoryModuleType.JOB_SITE, g); } } }
+        CompoundTag t = v.getPersistentData(); BlockPos at = v.blockPosition(); boolean night = b.isActive(net.minecraft.world.entity.schedule.Activity.REST), work = b.isActive(net.minecraft.world.entity.schedule.Activity.WORK), still = at.closerThan(BlockPos.of(t.getLong("eoAt")), 3);
+        boolean lost = v.isInWater() || still && !v.isSleeping() && (night && !at.closerThan(bed, 3) || work && !at.closerThan(job, 4)) || !at.closerThan(bed, 150); int n = lost ? t.getInt("eoLost") + 1 : 0;
+        if (!still) t.putLong("eoAt", at.asLong()); if (n >= 10) { n = 0; BlockState s = l.getBlockState(bed); if (s.getBlock() instanceof BedBlock) BedBlock.findStandUpPosition(EntityType.VILLAGER, l, bed, s.getValue(BedBlock.FACING), 0).ifPresent(p -> { v.stopRiding(); v.getNavigation().stop(); v.teleportTo(p.x, p.y, p.z); BROUGHT[0]++; }); } t.putInt("eoLost", n);
+    }
+    /** How often somebody had to be brought home, for the test. */
+    public static final int[] BROUGHT = {0};
+    private static BlockPos job(Isle.Place q) { String[] d = q.arg().split("\\|")[3].split(","); return q.pos().offset(Integer.parseInt(d[0]), Integer.parseInt(d[1]), Integer.parseInt(d[2])); }
     private static String look(String setting) { return com.raftime.endlessocean.isles.design2.Setting.valueOf(setting.toUpperCase(Locale.ROOT)).look; }
     /** Takes a bed, a work place or a seat at the bell. Blocks laid while a chunk is made are not on the game's list of such places before its next loading, so they are put there first. */
     private static GlobalPos claim(ServerLevel l, PoiManager poi, BlockPos p) {

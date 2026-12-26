@@ -163,7 +163,7 @@ public final class House {
                 case 'x', 'y', 'z' -> { String[] z = p.get(String.valueOf(q), "barrel[facing=up]").split(";"); String b = z[(u + d + r.integers(2)) % z.length].replace("@I", "@" + o); put(u, y, d, b); if (q != 'y' && z.length > 1 && Grid.hash(u, d, 11 + ox) < .45 && Masonry.look(Masonry.id(b)).kind == 1 && b.indexOf("slab") < 0) put(u, y + 1, d, z[0].replace("@I", "@" + o)); }
                 case '-' -> put(u, y, d, k.list("beds")[bedColour] + "_carpet");
                 case '+' -> put(u, y, d, p.get("mat", "brown") + "_carpet");
-                case 'l' -> { for (int i = 0; i <= h; i++) put(u, y + i, d, "ladder[facing=@" + o + "]"); }
+                case 'l' -> { for (int i = 0; i < h; i++) put(u, y + i, d, "ladder[facing=@" + o + "]"); put(u, y + h, d, wood + "_trapdoor[facing=@" + o + ",half=top,open=false]"); } // villagers climb what they bump into and never find the way down: a hatch
                 case 'a' -> put(u, y, d, "hay_block[axis=@U]");
                 case 'g' -> { put(u, y, d, k == Setting.DESERT || k == Setting.TROPICAL ? "sand" : "farmland[moisture=7]"); }
                 case 'u' -> { put(u, y - 1, d, "water"); put(u, y - 2, d, k.g("base2")); }

@@ -1,4 +1,5 @@
 # name  level-type  seconds  gradle properties (-Dt.NAME=v reaches the server as -Dendlessocean.NAME=v). A name with + in front keeps the world of the test before it.
 # The tests are dealt out over four machines (ci/shard.py): "@n" in front of the name says which one.
+# "~" in front runs 2.0.0-beta.5 instead; the "+" test after it opens the world that version left. The speed pair makes the same islands with both.
 @2 settle minecraft:normal 2100 -Dt.settletest=true
 @2 +settleagain minecraft:normal 400 -Dt.settletest=true

@@ -82,7 +82,7 @@ public final class Masonry {
     }
     private boolean solidTop(String s) { String n = id(s); for (String p : PART) if ((n + "[").contains(p)) return n.endsWith("_slab") && !prop(s, "type").equals("top") || n.endsWith("_stairs") && !prop(s, "half").equals("top"); return true; }
     private boolean arm(int c, int y, int d) { int e = by(c, d); return e >= 0 && (square(e, y, d + 2 & 3) || wall(id(at(e, y))) || pane(id(at(e, y)))); }
-    private boolean post(int c, int y) { boolean a = arm(c, y, 0), b = arm(c, y, 1), e = arm(c, y, 2), f = arm(c, y, 3); return !(a && e && !b && !f || b && f && !a && !e || a && b && e && f) || hard(c, y + 1) && !solidTop(at(c, y + 1)); }
+    private boolean post(int c, int y) { boolean a = arm(c, y, 0), b = arm(c, y, 1), e = arm(c, y, 2), f = arm(c, y, 3); return !(a && e && !b && !f || b && f && !a && !e || a && b && e && f) || (wall(id(at(c, y + 1))) ? post(c, y + 1) : hard(c, y + 1) && !id(at(c, y + 1)).endsWith("_slab") && !solidTop(at(c, y + 1))); }
     static String with(String s, String k, String v) { int b = s.indexOf('['); String n = b < 0 ? s + "[" + k + "=" + v + "]" : prop(s, k).isEmpty() ? s.substring(0, s.length() - 1) + "," + k + "=" + v + "]" : s.replaceFirst(k + "=[a-z0-9_]+", k + "=" + v); return n; }
     private String corner(int c, int y, String s) {
         int f = dir(prop(s, "facing")); String h = half(s); int a = by(c, f), b = by(c, f + 2 & 3); String t = a < 0 ? "" : at(a, y); if (stair(t, h)) { int g = dir(prop(t, "facing")); if ((g & 1) != (f & 1) && takes(c, y, f, h, g + 2 & 3)) return g == (f + 3 & 3) ? "outer_left" : "outer_right"; }

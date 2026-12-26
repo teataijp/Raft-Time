@@ -48,12 +48,15 @@ public final class Isles {
         } catch (Exception e) { LOG.error("[Isles] could not read or write {}", file, e); return false; }
     }
     /** Makes a chart known, so the rest of the game finds it by the dimension's random state. */
+    /** Chunks a dimension has on disk in any state, by region (x << 32 | z): for tests. */
+    public static Map<Long, BitSet> onDisk(ServerLevel l) throws java.io.IOException { return Ledger.started(regions(l)); }
+    private static java.nio.file.Path regions(ServerLevel l) { return net.minecraft.world.level.dimension.DimensionType.getStorageFolder(l.dimension(), l.getServer().getWorldPath(LevelResource.ROOT)).resolve("region"); }
     public static void register(RandomState s, Atlas a, ServerLevel level) {
-        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); a.serve(level.getServer().getRunningThread()); a.book.open(a.store.dir.resolve("buildings.txt")); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
+        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); a.serve(level.getServer().getRunningThread()); a.book.open(a.store.dir.resolve("buildings.txt")); Ledger.open(a, a.store.dir, regions(level), a.book.promised()); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
     }
     /** Called while the overworld is being set up; null leaves the world as it is. */
     public static RandomState create(ServerLevel level, NoiseGeneratorSettings settings, net.minecraft.core.HolderGetter<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noises, long seed) {
-        if (!ocean(level)) return null; Atlas a = new Atlas(seed); if (Boolean.getBoolean("endlessocean.isletest")) a.promise(IsleType.PROVING_GROUND); if (Boolean.getBoolean("endlessocean.settletest")) a.promise(IsleType.SETTLEMENT_GROUND); RandomState s = RandomState.create(IsleRouter.reshape(settings, a, level.registryAccess().lookupOrThrow(Registries.DENSITY_FUNCTION), noises), noises, seed);
+        if (!ocean(level)) return null; Atlas a = new Atlas(seed); if (Boolean.getBoolean("endlessocean.isletest") || Boolean.getBoolean("endlessocean.oldworldtest")) a.promise(IsleType.PROVING_GROUND); if (Boolean.getBoolean("endlessocean.settletest")) a.promise(IsleType.SETTLEMENT_GROUND); RandomState s = RandomState.create(IsleRouter.reshape(settings, a, level.registryAccess().lookupOrThrow(Registries.DENSITY_FUNCTION), noises), noises, seed);
         register(s, a, level); LOG.info("[Isles] the overworld is an ocean of islands"); return s;
     }
 
@@ -84,7 +87,7 @@ public final class Isles {
     public static boolean stands(Atlas a, Structure s, StructureStart start) {
         Kind kind = kind(a, s); if (kind != Kind.LAND && kind != Kind.SHORE) return true;
         BoundingBox b = start.getBoundingBox(); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; double g = a.ground(cx, cz); if (a.temple() != null && a.isle(cx, cz) == a.temple()) return false;
-        if (a.sea.allSurface()) { Isle i = a.isle(cx, cz); if (i == null || g < a.sea.level() || i.type.group != 7 && Math.max(b.getXSpan(), b.getZSpan()) > i.radius * 1.05) return false; }
+        if (a.sea.allSurface()) { Isle i = a.isle(cx, cz); if (i == null || g < a.sea.level() || i.group() != 7 && Math.max(b.getXSpan(), b.getZSpan()) > i.radius() * 1.05) return false; }
         if (!a.sea.allSurface()) if (b.maxY() < g - 4 || b.minY() > Math.max(g, a.sea.level()) + 24) return true;
         int dry = 0; for (int i = 0; i < 7; i++) for (int k = 0; k < 7; k++) if (a.ground(b.minX() + (b.maxX() - b.minX()) * i / 6, b.minZ() + (b.maxZ() - b.minZ()) * k / 6) > a.sea.level() - .5) dry++;
         boolean town = Math.max(b.getXSpan(), b.getZSpan()) >= 64; // villages and the big dungeons are wider than most level ground; their outskirts may reach the shore, their middle may not
@@ -169,6 +172,6 @@ public final class Isles {
     /** Whether laying out a structure can be skipped: a land building asked for from the server thread where the chart shows no island or one that is not drawn yet, or a search that has run too long. */
     public static boolean hopeless(RandomState r, Structure s, ChunkPos p) {
         Atlas a = of(r); if (a == null || !a.serving()) return false; if (until != 0 && System.nanoTime() > until) return true; Kind k = kind(a, s); if (k != Kind.LAND && k != Kind.SHORE) return false;
-        int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ(); for (Isle i : a.near(x, z, 960)) if (Math.max(Math.abs(i.x - x), Math.abs(i.z - z)) < i.radius * 1.1 + 48) return i.drawn() && i.peek() == null; return true; // on an island that is not drawn yet the answer would have to wait for it
+        int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ(); for (Isle i : a.near(x, z, 960)) if (Math.max(Math.abs(i.x - x), Math.abs(i.z - z)) < i.radius() * 1.1 + 48) return i.drawn() && i.peek() == null; return true; // on an island that is not drawn yet the answer would have to wait for it
     }
 }

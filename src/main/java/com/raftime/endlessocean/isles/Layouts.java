@@ -1,0 +1,56 @@
+package com.raftime.endlessocean.isles;
+
+import com.raftime.endlessocean.isles.Layout.*;
+import com.raftime.endlessocean.isles.build.Blueprint;
+import java.util.*;
+
+/**
+ * Everything that can stand on a place. A finished design gets one line in its section below and is used from then on, in regions nobody has seen yet;
+ * the old design with the same number then steps back. What is not listed does not exist for the game. Lines may be added, never removed or renamed:
+ * saves know layouts by key.
+ */
+public final class Layouts {
+    private final Map<String, Layout> byKey = new LinkedHashMap<>();
+    public Layouts(Collection<Layout> l) { for (Layout q : l) if (byKey.put(q.key(), q) != null) throw new IllegalArgumentException("two layouts called " + q.key()); }
+    public Layout get(String key) { return byKey.get(key); }
+    public Collection<Layout> all() { return Collections.unmodifiableCollection(byKey.values()); }
+    public List<String> keys() { return List.copyOf(byKey.keySet()); }
+
+    /** grid = span and at least 24 blocks of slope on each side. Rebuilt designs keep the type of their forerunner, so old rules still find them. */
+    public static Layout of(int no, String key, int span, int grid, Kind kind, Setting setting, Blueprint design) {
+        IsleType t = IsleType.NEW; for (IsleType q : IsleType.values()) if (q.name().equalsIgnoreCase(key)) t = q; if (kind == Kind.PORTAL) t = IsleType.END_TEMPLE; return new Layout(no, key, span, grid, kind, setting, kind.sites, false, t, 2, design);
+    }
+    private static Layout old(int no, IsleType t, Kind k, Setting s) { return new Layout(no, "old/" + t.name().toLowerCase(Locale.ROOT), t.size, t.size, k, s, t.sites, false, t, 1, t.design); }
+
+    /** The islands of 2.0. Closed list. */
+    static List<Layout> old() {
+        return List.of(old(21, IsleType.TIDELANDS, Kind.SMALL, Setting.TEMPERATE), old(22, IsleType.SEA_STACKS, Kind.SMALL, Setting.HIGHLAND), old(23, IsleType.CORAL_ATOLL, Kind.SMALL, Setting.REEF), old(24, IsleType.MANGROVE_MAZE, Kind.SMALL, Setting.MANGROVE), old(25, IsleType.GLACIER_SHARDS, Kind.SMALL, Setting.GLACIAL), old(26, IsleType.CRESCENT_BAY, Kind.SMALL, Setting.TEMPERATE),
+            old(47, IsleType.VOLCANO, Kind.MEDIUM, Setting.ASH), old(48, IsleType.THE_MAW, Kind.MEDIUM, Setting.TEMPERATE), old(49, IsleType.TERRACES, Kind.MEDIUM, Setting.MANGROVE), old(50, IsleType.SPLIT_CANYON, Kind.MEDIUM, Setting.DESERT), old(51, IsleType.STEPPING_STONES, Kind.MEDIUM, Setting.REEF), old(52, IsleType.SUNDERED_GEODE, Kind.MEDIUM, Setting.CRYSTAL),
+            old(71, IsleType.SHATTERED_CROWN, Kind.LARGE, Setting.HIGHLAND), old(72, IsleType.HANGING_ISLES, Kind.LARGE, Setting.TEMPERATE), old(73, IsleType.SPIRAL_ARMS, Kind.LARGE, Setting.REEF), old(74, IsleType.THE_SPINE, Kind.LARGE, Setting.HIGHLAND),
+            old(91, IsleType.CONTINENT, Kind.GRAND, Setting.TEMPERATE), old(92, IsleType.FJORDLAND, Kind.GRAND, Setting.GLACIAL), old(93, IsleType.INLAND_SEA, Kind.GRAND, Setting.TEMPERATE), old(94, IsleType.DRAGON_MOUNTAINS, Kind.GRAND, Setting.GLACIAL),
+            old(101, IsleType.HEART_OF_THE_TIDE, Kind.TRIAL, Setting.TEMPERATE), old(102, IsleType.STORMSPIRE, Kind.TRIAL, Setting.HIGHLAND), old(103, IsleType.DROWNED_FOUNDRY, Kind.TRIAL, Setting.ASH), old(104, IsleType.DIVERS_WELL, Kind.TRIAL, Setting.MANGROVE), old(105, IsleType.CAUSEWAY, Kind.TRIAL, Setting.HIGHLAND), old(106, IsleType.REEF_VAULT, Kind.TRIAL, Setting.REEF), old(107, IsleType.BROADSIDE_BASTION, Kind.TRIAL, Setting.TEMPERATE),
+            old(113, IsleType.END_TEMPLE, Kind.PORTAL, Setting.END),
+            old(117, IsleType.BASALT_SPIRES, Kind.NETHER, Setting.NETHER), old(118, IsleType.CRIMSON_BAY, Kind.NETHER, Setting.NETHER), old(119, IsleType.WARPED_CROWN, Kind.NETHER, Setting.NETHER), old(120, IsleType.MAGMA_PEAK, Kind.NETHER, Setting.NETHER), old(121, IsleType.THE_RIFT, Kind.NETHER, Setting.NETHER), old(122, IsleType.SOUL_TERRACES, Kind.NETHER, Setting.NETHER), old(123, IsleType.STILLED_WAVE, Kind.NETHER, Setting.NETHER), old(124, IsleType.NETHER_MAINLAND, Kind.NETHER, Setting.NETHER),
+            old(0, IsleType.PROVING_GROUND, Kind.SMALL, Setting.TEMPERATE), old(0, IsleType.SETTLEMENT_GROUND, Kind.SMALL, Setting.TEMPERATE));
+    }
+
+    /** The register of 2.1. Example: of(108, "prism_chapel", 142, 190, Kind.TRIAL, Setting.GLACIAL, new PrismChapel()), with .withRare() for an extreme skyline and .withSites(n) for more or fewer building places. */
+    private static List<Layout> register() {
+        return List.of(
+            // ---- skerries 1-20
+
+            // ---- small 21-46
+
+            // ---- medium 47-70
+
+            // ---- large and grand 71-100
+
+            // ---- trials 101-112
+
+            // ---- End Portals 113-116 and Nether 117-124
+        );
+    }
+    /** Built when first asked for, after IsleType. */
+    private static final class Holder { static final Layouts ALL; static { List<Layout> l = new ArrayList<>(old()); l.addAll(register()); ALL = new Layouts(l); } }
+    public static Layouts game() { return Holder.ALL; }
+}
