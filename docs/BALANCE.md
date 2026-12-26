@@ -36,9 +36,9 @@ Measured by `test/RaiderTest`: one captain serves all guns alone, does not steer
 | Sloop, 2 cannons | Fighter 5 | sunk after 156 s |
 | Sloop, 4 cannons | Battleship 5 | sunk after 172 s, boarded meanwhile |
 | Sloop, 4 cannons | Carrier 7 | sunk after 167 s |
-| Ship, 6 cannons | Battleship 10 | sunk after 175 s, 68 blocks lost |
+| Ship, 6 cannons | Battleship 10 | usually sunk after about 190 s, with 60 to 100 blocks lost; twice the player went down |
 | Ship, 6 cannons | Fighter 15 | sunk after 131 s |
-| Ship, 6 cannons | Battleship 20 | even: one of them goes down after about 210 s |
+| Ship, 6 cannons | Battleship 20 | the player mostly goes down after about 210 s |
 
 Cannonballs do not break the chests of a pirate, so her loot always reaches the seabed with her. No pirate comes within 340 blocks of the End temple's shore.
 

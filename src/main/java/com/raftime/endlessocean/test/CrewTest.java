@@ -233,7 +233,7 @@ public final class CrewTest {
         step(260, "clear", () -> { check("when nobody is left to fight they come back by themselves", crew.stream().filter(Mob::isAlive).allMatch(m -> aboard(m, a)), ""); HELM.put(b, bob); });
         step(60, "third time", () -> { Crews.point(alice, b.id); Crews.point(alice, b.id); });
         step(140, "apart", () -> { n1 = (int) crew.stream().filter(m -> b.id.equals(Crews.place(m))).count(); Shipyard.afloat(l, b, a.at.add(45, 0, 0)); });
-        step(120, "separated", () -> { check("when the ships part the party returns", n1 > 0 && crew.stream().filter(Mob::isAlive).allMatch(m -> aboard(m, a)), n1 + " were over"); Crews.point(alice, b.id); });
+        step(120, "separated", () -> { check("when the ships part the party returns", n1 > 0 && crew.stream().filter(Mob::isAlive).allMatch(m -> aboard(m, a)), n1 + " were over, now " + crew.stream().map(m -> m.isAlive() ? Crews.duty(m) + (aboard(m, a) ? "" : " missing at " + m.position().subtract(a.at) + " placed on " + (a.id.equals(Crews.place(m)) ? "ours" : "theirs")) : "fell").toList() + ", gap " + f(Crew.gap(l, a, b))); Crews.point(alice, b.id); });
 
         // ---- teams, and shots
         step(20, "shots", () -> {
