@@ -49,6 +49,8 @@ public final class RaiderTest {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
         if (!built) { built = true; srv = e.getServer(); l = srv.overworld(); srv.tickRateManager().setTickRate(200); try { script(); } catch (Throwable t) { t.printStackTrace(); check("script", false, t + ""); } }
+        // ten times the usual speed is too fast for the world to be made in: while she has to wait for it, time runs as it does for players
+        if (g != null && g.sub(l) != null && !g.sinking && Fleet.of(l).get(g.id) == g && g.edge < 0.95) slow = 100; else if (slow > 0) slow--; if (slow > 0) slowly++; float rate = slow > 0 ? 20 : 200; if (srv.tickRateManager().tickrate() != rate) srv.tickRateManager().setTickRate(rate);
         for (ServerPlayer p : srv.getPlayerList().getPlayers()) if (p.connection != null) p.connection.resetPosition();
         if (a != null && alice != null && a.sub(l) != null) { ShipSpots.put(alice, a.sub(l), new Vec3(a.core.getX() + .5, a.core.getY() + 1, a.core.getZ() + .5)); l.getChunkSource().move(alice); }
         if (a != null) {
@@ -119,7 +121,7 @@ public final class RaiderTest {
         step(600, "cost alone", () -> { long n = l.getGameTime() - t0; note("COST without pirates: ships " + f(Fleet.spentSoFar() / n) + " ms a tick, crews and pirates " + f(Crews.cost / 1e6 / n) + ", whole tick " + f(srv.getAverageTickTimeNanos() / 1e6)); for (int i = 0; i < 3; i++) if (Raiders.spawn(l, a, Type.values()[i], 6, a.at.add(i * 60 - 60, 0, 66)) == null) note("one was not built"); });
         step(200, "three", () -> { Fleet.spentSoFar(); Crews.cost = 0; t0 = l.getGameTime(); });
         step(800, "cost", () -> { long n = l.getGameTime() - t0; double c = Crews.cost / 1e6 / n; n1 = (int) Fleet.of(l).all().stream().filter(v -> Raiders.levelOf(v.id) > 0).count(); note("COST with " + n1 + " pirates: ships " + f(Fleet.spentSoFar() / n) + " ms a tick, crews and pirates " + f(c) + ", whole tick " + f(srv.getAverageTickTimeNanos() / 1e6)); check("crews and courses of three pirates cost little", n1 == 3 && c < 3, f(c) + " ms a tick"); });
-        step(20, "end", () -> {});
+        step(20, "end", () -> note("ticks at the speed of play, waiting for the world: " + slowly));
     }
     /** A pirate under full sail that makes no way: what holds her. */
     private static void stuck() {
@@ -132,6 +134,7 @@ public final class RaiderTest {
         Map<String, Integer> n = new TreeMap<>(); for (BlockPos p : BlockPos.betweenClosed((int) b.minX() - 1, (int) b.minY() - 1, (int) b.minZ() - 1, (int) b.maxX() + 1, (int) b.maxY() + 1, (int) b.maxZ() + 1)) { var s = l.getBlockState(p); if (!s.getCollisionShape(l, p).isEmpty()) n.merge(s.getBlock().getDescriptionId() + " y" + p.getY(), 1, Integer::sum); }
         for (Entity e : l.getEntities((Entity) null, new AABB(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ()).inflate(3), e -> !Crews.hands(g.id).contains(e))) n.merge(EntityType.getKey(e.getType()).toString() + " " + f(e.getBbWidth()), 1, Integer::sum); return n.toString();
     }
+    private static int slow, slowly;
     private static long down, lost;
     private static void fight(String mine, int len, int wide, int walls, int guns, Type t, int level) {
         step(30, "prepare", () -> { at = new Vec3(a.at.x, 63, a.at.z); remove(a); a = null; }); step(5, "launch", () -> a = ship(len, wide, walls, guns, false));

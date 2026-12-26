@@ -30,15 +30,17 @@ Measured by `test/RaiderTest`: one captain serves all guns alone, does not steer
 
 | Ship | Against | Result |
 |---|---|---|
-| Raft, 1 cannon | Fighter 1 | sunk after 107 s |
-| Raft, 1 cannon | Carrier 1 | sunk after 269 s, no harm to the captain |
-| Raft, 1 cannon | Battleship 1 | sunk after 246 s |
-| Sloop, 2 cannons | Fighter 5 | sunk after 128 s |
-| Sloop, 4 cannons | Battleship 5 | sunk after 185 s, boarded meanwhile |
-| Sloop, 4 cannons | Carrier 7 | sunk after 170 s |
-| Ship, 6 cannons | Battleship 10 | sunk after 205 s, 70 blocks lost |
-| Ship, 6 cannons | Fighter 15 | sunk after 104 s |
-| Ship, 6 cannons | Battleship 20 | the player goes down after 242 s |
+| Raft, 1 cannon | Fighter 1 | sunk after 99 s |
+| Raft, 1 cannon | Carrier 1 | sunk after about 230 s, three light hits on the captain |
+| Raft, 1 cannon | Battleship 1 | sunk after 284 s |
+| Sloop, 2 cannons | Fighter 5 | sunk after 156 s |
+| Sloop, 4 cannons | Battleship 5 | sunk after 172 s, boarded meanwhile |
+| Sloop, 4 cannons | Carrier 7 | sunk after 167 s |
+| Ship, 6 cannons | Battleship 10 | sunk after 175 s, 68 blocks lost |
+| Ship, 6 cannons | Fighter 15 | sunk after 131 s |
+| Ship, 6 cannons | Battleship 20 | even: one of them goes down after about 210 s |
+
+Cannonballs do not break the chests of a pirate, so her loot always reaches the seabed with her. No pirate comes within 340 blocks of the End temple's shore.
 
 ## Crates and nets (2.0)
 One crate every 20 to 30 minutes under way (`crateMinMinutes`, `crateMaxMinutes`; time at rest or at anchor does not count), and one catch per net every four minutes (`netMinutes`), for at most four nets a ship. `python3 tools/simulate_economy.py` rolls the game's own loot tables; its share of time spent sailing and of crates missed are assumptions:
