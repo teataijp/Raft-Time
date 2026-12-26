@@ -186,12 +186,12 @@ public final class ClientDemo {
 
     /** The Port Bench, its ledger, a ship that is called with the light over her, and the plates of a netherite hull. */
     private static void port() throws Exception {
-        Isle i = Isles.of(l).start(); Atlas a = Isles.of(l); double out = i.radius * 2; while (out > 0 && a.ground((int) (i.x + Math.cos(0.4) * out), (int) (i.z + Math.sin(0.4) * out)) < 63) out--; int bx = (int) (i.x + Math.cos(0.4) * (out - 4)), bz = (int) (i.z + Math.sin(0.4) * (out - 4));
+        Isle i = Isles.of(l).start(); Atlas a = Isles.of(l); double out = i.radius() * 2; while (out > 0 && a.ground((int) (i.x + Math.cos(0.4) * out), (int) (i.z + Math.sin(0.4) * out)) < 63) out--; int bx = (int) (i.x + Math.cos(0.4) * (out - 4)), bz = (int) (i.z + Math.sin(0.4) * (out - 4));
         stand(l, new Vec3(bx, 80, bz), new Vec3(bx + 40, 63, bz + 20)); ticks(200); BlockPos b = get(() -> new BlockPos(bx, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz), bz));
         on(() -> { for (int x = -2; x <= 2; x++) for (int z = -2; z <= 3; z++) { l.setBlock(b.offset(x, -1, z), Blocks.SPRUCE_PLANKS.defaultBlockState(), 3); for (int y = 0; y < 4; y++) l.setBlock(b.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3); } l.setBlock(b, Reg.PORT_BENCH.get().defaultBlockState(), 3); });
         Vec3 c = b.getCenter(); stand(l, c.add(0.9, 1.1, 1.5), c); ticks(60); quiet(60); stand(l, c.add(0.9, 1.1, 1.5), c); ticks(20); shot("port_bench_front", 0); stand(l, c.add(-1.5, 1, -1.3), c); ticks(30); shot("port_bench_back", 5);
         // a small fleet: one stored, one at sea in sight, one far away
-        Vec3 near = new Vec3(i.x + Math.cos(0.4) * (i.radius + 90), 63, i.z + Math.sin(0.4) * (i.radius + 90)); Vessel sloop = get(() -> boat(l, me, near, 15, 7, 3, true)), brig = get(() -> boat(l, me, near.add(-10, 0, 45), 27, 11, 5, true)); ticks(5);
+        Vec3 near = new Vec3(i.x + Math.cos(0.4) * (i.radius() + 90), 63, i.z + Math.sin(0.4) * (i.radius() + 90)); Vessel sloop = get(() -> boat(l, me, near, 15, 7, 3, true)), brig = get(() -> boat(l, me, near.add(-10, 0, 45), 27, 11, 5, true)); ticks(5);
         on(() -> { mast(sloop, Reg.MEDIUM_SAIL.get(), 0, 3, 3); set(sloop, 0, 3, -5, wheel()); set(sloop, -3, 4, 0, winch()); mast(brig, Reg.LARGE_SAIL.get(), 0, 5, 6); mast(brig, Reg.LARGE_SAIL.get(), 0, 5, -5); set(brig, 0, 5, -11, wheel()); set(brig, -5, 6, 0, winch()); Fleet.rename(l, sloop, "Wren"); Fleet.rename(l, brig, "Perseverance"); Fittings.fit(l, brig, new ItemStack(Reg.NETHERITE_HULL.get())); ShipDurability.damage(l, on(sloop, 1, 0, 1), 30, ShipDurability.Cause.IMPACT); }); ticks(60);
         follow(brig, 16, 5, 4, 0, 2, 0); ticks(60); quiet(60); shot("port_plated", 0); follow(brig, 7, 1.5, 3, 4, 1, 0); ticks(40); shot("port_plated_near", 5);
         order("free"); on(() -> { me.setGameMode(GameType.CREATIVE); me.getAbilities().flying = false; me.onUpdateAbilities(); me.teleportTo(l, c.x, b.getY(), c.z + 1.4, 180, 35); me.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.NETHERITE_HULL.get())); }); ticks(40); order("hud 1"); shot("port_hand_hull", 5); on(() -> me.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.PORT_BENCH.get()))); ticks(20); shot("port_hand_bench", 5); on(() -> me.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
@@ -205,14 +205,14 @@ public final class ClientDemo {
     private static void bay() throws Exception {
         order("far 10"); ticks(100); quiet(120); shot("bay_spawn", 0); Vec3 at = me.position(); order("hud 0");
         for (int i = 0; i < 4; i++) { int q = i; on(() -> me.connection.teleport(at.x, at.y, at.z, q * 90, 4)); ticks(10); shot("bay_beach_" + i, 10); }
-        Isle i = Isles.of(l).start(); order("far 16"); double r = i.radius;
+        Isle i = Isles.of(l).start(); order("far 16"); double r = i.radius();
         for (int k = 0; k < 4; k++) { double a = k * Math.PI / 2 + 0.6; Vec3 e = new Vec3(i.x + Math.cos(a) * (r + 45), 70, i.z + Math.sin(a) * (r + 45)); stand(l, e, new Vec3(i.x, 74, i.z)); ticks(200); quiet(120); shot("bay_sea_" + k, 0); }
         stand(l, new Vec3(i.x + r * 1.1, 150, i.z + r * 1.1), new Vec3(i.x, 63, i.z)); ticks(200); quiet(120); shot("bay_air", 0);
     }
 
     private static void hang() throws Exception {
-        Isle i = get(() -> Isles.of(l).near(0, 0, 9000).stream().filter(q -> q.type == IsleType.HANGING_ISLES).min(Comparator.comparingDouble(q -> Math.hypot(q.x, q.z))).orElse(null)); check("there are Hanging Isles", i != null, i == null ? "" : i.x + " " + i.z); if (i == null) return;
-        order("far 18"); double r = i.radius; stand(l, new Vec3(i.x, 160, i.z), new Vec3(i.x + 50, 63, i.z)); ticks(900);
+        Isle i = get(() -> Isles.of(l).near(0, 0, 9000).stream().filter(q -> q.type() == IsleType.HANGING_ISLES).min(Comparator.comparingDouble(q -> Math.hypot(q.x, q.z))).orElse(null)); check("there are Hanging Isles", i != null, i == null ? "" : i.x + " " + i.z); if (i == null) return;
+        order("far 18"); double r = i.radius(); stand(l, new Vec3(i.x, 160, i.z), new Vec3(i.x + 50, 63, i.z)); ticks(900);
         for (int k = 0; k < 3; k++) { double a = k * 2.1 + 0.4; stand(l, new Vec3(i.x + Math.cos(a) * r * .95, 72, i.z + Math.sin(a) * r * .95), new Vec3(i.x, 100, i.z)); ticks(200); quiet(150); shot("hang_sea_" + k, 0); }
         stand(l, new Vec3(i.x + r * .9, 210, i.z + r * .7), new Vec3(i.x, 90, i.z)); ticks(200); quiet(150); shot("hang_air", 0);
         stand(l, new Vec3(i.x + 25, 68, i.z + 25), new Vec3(i.x - 30, 120, i.z - 20)); ticks(100); quiet(90); shot("hang_below", 0);
@@ -249,7 +249,7 @@ public final class ClientDemo {
         stand(l, p.add(4, -5, -14), p.add(0, 2, 6)); ticks(30); both("water_under"); stand(l, p.add(0, -4, -40), p.add(0, 12, -20)); ticks(20); shot("water_under_up", 0);
         on(() -> storm(8)); Vec3 w = p.add(0, 0, 200); stand(l, w.add(0, 9, 0), w.add(0, 0, 40)); ticks(60); quiet(100); ticks(20); both("water_storm"); order("cost"); stand(l, w.add(0, 40, 0), w.add(0, 0, 70)); ticks(20); quiet(100); shot("water_storm_air", 0); on(ClientDemo::calm); ticks(60);
         // the first island: its beach, a cave of its own at sea level if it has one, and one dug for the purpose
-        Isle i = Isles.of(l).start(); double r = i.radius; Vec3 mid = new Vec3(i.x, 63, i.z); stand(l, new Vec3(i.x, 110, i.z), mid); ticks(300); quiet(120); BlockPos[] spots = get(() -> places(i)); say("beach " + spots[0] + " cave " + spots[1] + " rock " + spots[2]);
+        Isle i = Isles.of(l).start(); double r = i.radius(); Vec3 mid = new Vec3(i.x, 63, i.z); stand(l, new Vec3(i.x, 110, i.z), mid); ticks(300); quiet(120); BlockPos[] spots = get(() -> places(i)); say("beach " + spots[0] + " cave " + spots[1] + " rock " + spots[2]);
         if (spots[0] != null) { Vec3 b = spots[0].getCenter(), out = b.subtract(mid).multiply(1, 0, 1).normalize(); stand(l, b.add(out.scale(16)).add(0, 7, 0), b.subtract(out.scale(6))); ticks(60); quiet(60); both("water_beach"); stand(l, b.subtract(out.scale(5)).add(0, 4, 0), b.add(out.scale(20))); ticks(30); both("water_beach_out"); }
         if (spots[1] != null) { Vec3 c = spots[1].getCenter(); on(() -> { for (int a = -8; a <= 8; a += 4) for (int b = -8; b <= 8; b += 4) { BlockPos q = spots[1].offset(a, 2, b); if (l.isEmptyBlock(q)) l.setBlock(q, Blocks.LIGHT.defaultBlockState(), 3); } }); stand(l, c.add(0, 2.2, 0), c.add(8, 0, 5)); ticks(60); quiet(60); both("water_cave_natural"); }
         if (spots[2] != null) {
@@ -306,7 +306,7 @@ public final class ClientDemo {
     }
     /** A beach, a natural cave with water at sea level, and rock high enough to dig in. */
     private static BlockPos[] places(Isle i) {
-        BlockPos[] out = new BlockPos[3]; int n = (int) i.radius + 10, most = 0; var top = net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE;
+        BlockPos[] out = new BlockPos[3]; int n = (int) i.radius() + 10, most = 0; var top = net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE;
         for (int a = -n; a <= n; a += 2) for (int b = -n; b <= n; b += 2) {
             int x = (int) i.x + a, z = (int) i.z + b, h = l.getHeight(top, x, z); BlockPos p = new BlockPos(x, 62, z); boolean wet = l.getFluidState(p).isSource();
             if (out[0] == null && h == 63 && wet && l.getHeight(top, x + 3, z) == 64 && l.getFluidState(p.east(3)).isEmpty()) out[0] = p;
@@ -364,13 +364,13 @@ public final class ClientDemo {
     }
     /** The nearest water for a raft that far off an island's shore, from the chart alone. */
     private static Vec3 offing(Isle i, double min, double max) {
-        Atlas a = Isles.of(l); for (double r = i.radius + min; r < i.radius + max; r += 6) for (int k = 0; k < 32; k++) { int x = (int) (i.x + Math.cos(k * .196) * r), z = (int) (i.z + Math.sin(k * .196) * r); boolean deep = true; for (int q = -8; q <= 8 && deep; q += 4) for (int w = -8; w <= 8 && deep; w += 4) deep = a.ground(x + q, z + w) < 58; if (deep) return new Vec3(x, 63, z); }
+        Atlas a = Isles.of(l); for (double r = i.radius() + min; r < i.radius() + max; r += 6) for (int k = 0; k < 32; k++) { int x = (int) (i.x + Math.cos(k * .196) * r), z = (int) (i.z + Math.sin(k * .196) * r); boolean deep = true; for (int q = -8; q <= 8 && deep; q += 4) for (int w = -8; w <= 8 && deep; w += 4) deep = a.ground(x + q, z + w) < 58; if (deep) return new Vec3(x, 63, z); }
         throw new IllegalStateException("no water off the island");
     }
     /** The owner's music through a whole voyage, by the client's own account; with "wave" the run records what one hears. */
     private static void music() throws Exception {
         order("volume 1"); order("far 7"); double r = com.raftime.endlessocean.client.music.Score.COAST; Isle home = Isles.of(l).start(); check("there is a spawn island", home != null, ""); if (home == null) return;
-        Vec3 near = get(() -> offing(home, 14, 70)), out = get(() -> offing(home, r + 15, 1200)); say("spawn island " + f(home.radius) + ", raft at " + f(near) + ", then " + f(out)); if (Math.hypot(out.x, out.z) < home.radius + r) check("the second raft is far enough", false, f(out));
+        Vec3 near = get(() -> offing(home, 14, 70)), out = get(() -> offing(home, r + 15, 1200)); say("spawn island " + f(home.radius()) + ", raft at " + f(near) + ", then " + f(out)); if (Math.hypot(out.x, out.z) < home.radius() + r) check("the second raft is far enough", false, f(out));
         stand(l, out.add(0, 20, -30), out); ticks(200); Vessel w = size(0, out); stand(l, near.add(0, 20, -30), near); ticks(200); Vessel v = size(0, near); order("vanilla"); ticks(60); order("music the_game's_own_ashore none"); order("hear the_game's_own_ashore 1 minecraft:"); aboard(v, 1, 1, -1, GameType.ADVENTURE); ticks(100); order("music on_the_raft GREAT_EXIT in"); quiet(5);
         on(() -> { me.teleportTo(l, near.x, 75, near.z - 20, 0, 0); me.setGameMode(GameType.SPECTATOR); }); ticks(100); order("music off_the_raft_five_seconds GREAT_EXIT out"); aboard(v, 1, 1, -1, GameType.ADVENTURE); ticks(80); order("music back_on_it GREAT_EXIT in");
         order("volume 0"); ticks(60); order("music slider_at_nothing none"); order("volume 1"); ticks(60); order("music slider_up_again GREAT_EXIT in"); ticks(700); order("music it_loops GREAT_EXIT in");
@@ -560,9 +560,9 @@ public final class ClientDemo {
 
     private static void temples() throws Exception {
         order("far 14"); Atlas a = Isles.of(l); List<Isle> all = new ArrayList<>(); if (a.temple() != null) all.add(a.temple());
-        for (IsleType t : new IsleType[]{IsleType.HEART_OF_THE_TIDE, IsleType.STORMSPIRE}) get(() -> a.near(0, 0, 9000).stream().filter(q -> q.type == t).min(Comparator.comparingDouble(q -> Math.hypot(q.x, q.z)))).ifPresent(all::add);
+        for (IsleType t : new IsleType[]{IsleType.HEART_OF_THE_TIDE, IsleType.STORMSPIRE}) get(() -> a.near(0, 0, 9000).stream().filter(q -> q.type() == t).min(Comparator.comparingDouble(q -> Math.hypot(q.x, q.z)))).ifPresent(all::add);
         for (Isle i : all) {
-            String n = i.type.name().toLowerCase(Locale.ROOT); stand(l, new Vec3(i.x, 170, i.z), new Vec3(i.x + 40, 63, i.z)); ticks(700); double r = i.radius;
+            String n = i.type().name().toLowerCase(Locale.ROOT); stand(l, new Vec3(i.x, 170, i.z), new Vec3(i.x + 40, 63, i.z)); ticks(700); double r = i.radius();
             for (int k = 0; k < 2; k++) { double q = .7 + k * 2.4; stand(l, new Vec3(i.x + Math.cos(q) * (r + 25), 76, i.z + Math.sin(q) * (r + 25)), new Vec3(i.x, 92, i.z)); ticks(200); quiet(100); shot("temple_" + n + "_" + k, 0); }
         }
     }

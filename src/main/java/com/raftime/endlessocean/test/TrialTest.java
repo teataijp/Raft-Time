@@ -39,7 +39,7 @@ public final class TrialTest {
     public static void tick(ServerTickEvent.Post e) {
         MinecraftServer s = e.getServer(); ServerLevel l = s.overworld(); tick++;
         try {
-            if (tick <= 20) return; int k = tick - 21; if (k == 0) { again = Temples.Book.of(l).pages.containsKey("trialtest_a"); script(s, l); } boolean rolls = !again && !Boolean.getBoolean("endlessocean.trialtest.norolls"); if (rolls && k < Temples.KEYS.size()) { rolls(l, Temples.KEYS.get(k)); return; }
+            if (tick <= 20) return; int k = tick - 21; if (k == 0) { again = Temples.Book.of(l).pages.containsKey("trialtest_a"); script(s, l); } boolean rolls = !again && !Boolean.getBoolean("endlessocean.trialtest.real") && !Boolean.getBoolean("endlessocean.trialtest.norolls"); if (rolls && k < Temples.KEYS.size()) { rolls(l, Temples.KEYS.get(k)); return; }
             if (wait > 0) { wait--; return; } if (STEPS.isEmpty()) { end(s); return; } STEPS.poll().run();
         } catch (Throwable t) { t.printStackTrace(); check("no exception", false, t); end(s); }
     }
@@ -56,9 +56,13 @@ public final class TrialTest {
         Hall(String id, long seed, int x, int z) { this(id, seed, x, z, "prism_chapel", new PrismChapel()); }
         Hall(String id, long seed, int x, int z, String key, Blueprint art) {
             this.id = id; this.x = x; this.z = z; v = art.build(seed); y = 170; for (Anchor a : v.anchors) places.add(new Isle.Place(a.kind(), pos(a.x(), a.y(), a.z()), a.arg(), a.r())); site = new Site(key, id, x, z, 71, places); Temples.put(site);
-            if (key.equals("prism_chapel")) { BlockPos[] p = {at("source"), at("mirror0"), at("mirror1"), at("mirror2"), at("eye")}; int[] h = new int[4]; for (int i = 0; i < 4; i++) for (int d = 0; d < 8; d++) if (Light.D[d][0] == Integer.signum(p[i + 1].getX() - p[i].getX()) && Light.D[d][1] == Integer.signum(p[i + 1].getZ() - p[i].getZ())) h[i] = d; for (int i = 0; i < 3; i++) right[i] = Light.pose(h[i], h[i + 1]); }
+            solve();
             double[] b = box(); for (int cx = x + (int) b[0] >> 4; cx <= x + (int) b[3] >> 4; cx++) for (int cz = z + (int) b[2] >> 4; cz <= z + (int) b[5] >> 4; cz++) l.setChunkForced(cx, cz, true);
         }
+        /** An island of the world itself, where the chart and the registry put it. */
+        Hall(Isle i) { id = i.id(); x = i.x; z = i.z; y = 0; v = null; places.addAll(i.places()); site = null; isle = i; solve(); }
+        Isle isle;
+        private void solve() { if (places.stream().noneMatch(p -> p.arg().equals("mirror0"))) return; BlockPos[] p = {at("source"), at("mirror0"), at("mirror1"), at("mirror2"), at("eye")}; int[] h = new int[4]; for (int i = 0; i < 4; i++) for (int d = 0; d < 8; d++) if (Light.D[d][0] == Integer.signum(p[i + 1].getX() - p[i].getX()) && Light.D[d][1] == Integer.signum(p[i + 1].getZ() - p[i].getZ())) h[i] = d; for (int i = 0; i < 3; i++) right[i] = Light.pose(h[i], h[i + 1]); }
         double[] box() { double[] o = {1e9, 0, 1e9, -1e9, 0, -1e9}; for (double[] b : v.boxes) { o[0] = Math.min(o[0], b[0] - 2); o[2] = Math.min(o[2], b[2] - 2); o[3] = Math.max(o[3], b[3] + 2); o[5] = Math.max(o[5], b[5] + 2); } return o; }
         BlockPos pos(double px, int py, double pz) { return new BlockPos(x + (int) Math.floor(px), y + py, z + (int) Math.floor(pz)); }
         BlockPos at(String n) { for (Isle.Place p : places) if (p.arg().equals(n)) return p.pos(); throw new IllegalStateException(n); }
@@ -69,7 +73,7 @@ public final class TrialTest {
                 l.setBlock(q.set(x + (int) Math.floor(v.X[c]), y + k - v.sea, z + (int) Math.floor(v.Z[c])), s, 2 | 16); n++; } }
             check(id + " is built of real blocks", odd == 0, n + " blocks, " + odd + " unknown states");
         }
-        Trial trial() { return Temples.open(l, site); }
+        Trial trial() { return isle != null ? Temples.open(l, isle) : Temples.open(l, site); }
         String state() { return trial().state(); }
         boolean won() { return trial().won(); }
         int pose(int i) { BlockState s = l.getBlockState(at("mirror" + i)); return s.is(Reg.MIRROR.get()) ? s.getValue(MirrorBlock.POSE) : -1; }
@@ -87,6 +91,7 @@ public final class TrialTest {
 
     private static void script(MinecraftServer s, ServerLevel level) {
         l = level; one = ShipTest.mock(s, "Trial1"); two = ShipTest.mock(s, "Trial2"); one.setGameMode(GameType.SURVIVAL); two.setGameMode(GameType.SURVIVAL); stand(two, new BlockPos(4000, 200, 4000)); two.setNoGravity(true); one.setNoGravity(true);
+        if (Boolean.getBoolean("endlessocean.trialtest.real")) { real(); return; }
         Hall a = new Hall("trialtest_a", 1, 2048, 0), b = new Hall("trialtest_b", 3, 2560, 0), c = new Hall("trialtest_c", 7, 3072, 0); if (again) { second(a, b, c); return; }
         then(40, () -> { a.build(); b.build(); c.build(); });
         // ---- alone, with everything that can go wrong before the win
@@ -120,6 +125,33 @@ public final class TrialTest {
         // the next start of this world looks at what is left; one mirror of the third hall is no use any more, so a fresh page keeps a half played one
         then(5, () -> { Hall d = new Hall("trialtest_d", 11, 3584, 0); d.build(); HALF.add(d); }); then(60, () -> stand(one, beside(HALF.get(0).at("mirror0")))); then(20, () -> HALF.get(0).turn(one, 0, HALF.get(0).right[0])); then(1, () -> check("a fourth hall is left half played", HALF.get(0).lit(1) && !HALF.get(0).won(), HALF.get(0).state()));
     }
+    // ------------------------------------------------------------ real islands: found on the chart, made by the world generator, entered and won
+    private static final Set<String> STATIONS = Set.of("mirror", "scale", "lever", "fork", "hopper", "cord", "reset", "clear");
+    private static void real() {
+        for (String key : System.getProperty("endlessocean.layout", "").split(",")) { Hall[] h = new Hall[1];
+            then(0, () -> { long t0 = System.nanoTime(); Isle i = Temples.nearest(l, BlockPos.ZERO, key); check(key + ": lies on the chart", i != null, i); if (i == null) return; h[0] = new Hall(i); long t1 = System.nanoTime(); int R = i.size() / 2 >> 4; for (int cx = (i.x >> 4) - R; cx <= (i.x >> 4) + R; cx++) for (int cz = (i.z >> 4) - R; cz <= (i.z >> 4) + R; cz++) l.getChunk(cx, cz); System.out.printf("[TRIALTEST] %s: drawn in %d ms, chunks in %d ms%n", i, (t1 - t0) / 1000000, (System.nanoTime() - t1) / 1000000);
+                for (Isle.Place p : h[0].places) if (p.kind().equals(Anchor.HOOK) && !p.arg().startsWith("sign:") || p.kind().equals(Anchor.CHEST)) l.setChunkForced(p.pos().getX() >> 4, p.pos().getZ() >> 4, true); });
+            then(60, () -> { if (h[0] != null) for (Isle.Place p : h[0].places) if (p.kind().equals(Anchor.LANDING)) stand(one, p.pos()); });
+            then(1, () -> { if (h[0] == null) return; int planks = 0; String dry = ""; for (Isle.Place p : h[0].places) { if (p.kind().equals(Anchor.MOORING)) for (BlockPos q : BlockPos.betweenClosed(p.pos().offset(-4, -1, -4), p.pos().offset(4, 1, 4))) if (l.getBlockState(q).is(Blocks.OAK_PLANKS)) planks++; if (p.kind().equals(Anchor.LANDING) && !(l.getBlockState(p.pos()).getCollisionShape(l, p.pos()).isEmpty() && !l.getBlockState(p.pos().below()).isAir())) dry += p; } check(key + ": the landing is free, no raft of the drawing", planks == 0 && dry.isEmpty(), planks + " planks " + dry); });
+            then(60, () -> { if (h[0] != null) stand(one, h[0].at("reward")); });
+            then(1, () -> { if (h[0] == null) return; Trial t = h[0].trial(); check(key + ": wakes on its island, not won", t != null && !t.won(), t == null ? "asleep" : t.state()); StringBuilder gone = new StringBuilder(); int n = 0; for (Isle.Place p : h[0].places) { String a = p.arg().replaceAll("\\d+$", ""); if (!p.kind().equals(Anchor.HOOK) || !STATIONS.contains(a)) continue; n++; BlockState s = l.getBlockState(p.pos()); if (!(s.is(Reg.MIRROR.get()) || s.is(Blocks.LEVER) || s.is(Blocks.BELL) || s.is(Blocks.WAXED_COPPER_TRAPDOOR))) gone.append(p.arg()).append('=').append(s.getBlock()).append(' '); } check(key + ": every station stands as drawn", n > 1 && gone.isEmpty(), n + " stations " + gone);
+                int blank = 0, signs = 0; for (Isle.Place p : h[0].places) if (p.arg().startsWith("sign:")) { if (!l.isLoaded(p.pos())) continue; signs++; if (!(l.getBlockEntity(p.pos()) instanceof net.minecraft.world.level.block.entity.SignBlockEntity e) || !e.isWaxed()) blank++; } check(key + ": its inscriptions are written", signs > 1 && blank == 0, signs + " signs, " + blank + " blank"); check(key + ": nothing to take before the win", h[0].chest() == null && l.getBlockEntity(h[0].at("reward")) == null, t == null ? "" : t.payout()); });
+            then(1, () -> { if (h[0] != null) solve(key, h[0]); });
+            await(key + ": is won on its own island", 2400, () -> h[0] != null && h[0].won()); await(key + ": pays there", 60, () -> h[0].chest() != null); then(1, () -> { if (h[0] == null || h[0].chest() == null) return; List<ItemStack> in = LootTest.look(l, one, h[0].chest(), false); String w = in == null ? "stays shut" : TempleTest.wrong(key.toUpperCase(Locale.ROOT), in); check(key + ": the right things", w == null, w == null ? in.size() + " stacks" : w); }); }
+    }
+    /** Plays a trial through with the clicks of one player; steps go in front of those still waiting. */
+    private static void solve(String key, Hall h) {
+        List<Runnable> todo = new ArrayList<>(); java.util.function.BiConsumer<Integer, Runnable> add = (t, r) -> todo.add(() -> { r.run(); wait = t; });
+        switch (key) {
+            case "prism_chapel" -> { for (int i = 0; i < 3; i++) { int k = i; add.accept(15, () -> h.turn(one, k, h.right[k])); } }
+            case "salt_weighhouse" -> { for (int i = 0; i < 2; i++) { int k = i; add.accept(120, () -> lay(h, (int) hook(h, "round" + k).r(), one)); } }
+            case "moth_archive" -> { add.accept(160, () -> stand(one, h.at("cord").below(2))); for (int i = 0; i < 4; i++) { int k = i; add.accept(12, () -> touch(one, h.at("scale" + (int) hook(h, "order" + k).r()))); } }
+            case "sowers_stair" -> { for (int i = 0; i < 3; i++) { int k = i; add.accept(230, () -> { forks(h, one, k > 0, k > 1); hit(one, h.at("hopper")); }); } }
+            default -> check(key + " has a player in this test", false, "");
+        }
+        for (int i = todo.size() - 1; i >= 0; i--) STEPS.addFirst(todo.get(i));
+    }
+
     // ------------------------------------------------------------ the Salt Weighhouse
     private static void hit(ServerPlayer p, BlockPos b) { stand(p, b.offset(0, -1, 0).relative(Direction.NORTH, 2)); p.gameMode.useItemOn(p, l, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(b), Direction.UP, b, false)); }
     /** Lays exactly the salt that sum asks for. */

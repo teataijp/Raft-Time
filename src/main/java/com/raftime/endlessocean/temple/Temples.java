@@ -57,7 +57,7 @@ public final class Temples {
         if (!(e.getLevel() instanceof ServerLevel l) || l.dimension() != Level.OVERWORLD) return; long now = l.getGameTime();
         if (now % 40 == 0) {
             AWAKE.values().removeIf(t -> { if (l.players().stream().anyMatch(p -> near(t, p, SLEEP))) return false; t.sleep(); return true; });
-            for (ServerPlayer p : l.players()) for (Isle i : Isles.near(l, p.blockPosition(), 240)) if (Site.key(i) != null && !AWAKE.containsKey(i.id()) && Math.hypot(p.getX() - i.x, p.getZ() - i.z) < i.radius + WAKE) open(l, i);
+            for (ServerPlayer p : l.players()) for (Isle i : Isles.near(l, p.blockPosition(), 240)) if (Site.key(i) != null && !AWAKE.containsKey(i.id()) && Math.hypot(p.getX() - i.x, p.getZ() - i.z) < i.radius() + WAKE) open(l, i);
             for (Site q : EXTRA.values()) if (!AWAKE.containsKey(q.id())) for (ServerPlayer p : l.players()) if (Math.hypot(p.getX() - q.x(), p.getZ() - q.z()) < q.radius() + WAKE) { open(l, q); break; }
         }
         if (AWAKE.isEmpty()) return;
@@ -87,7 +87,7 @@ public final class Temples {
         ServerPlayer p = c.getSource().getPlayerOrException(); for (Trial t : AWAKE.values()) if (near(t, p, WAKE)) { String s = a.on(p, t); c.getSource().sendSuccess(() -> Component.literal(t.site.title() + ": " + s), true); return 1; }
         c.getSource().sendFailure(Component.literal("No temple is awake here. /temple find <name> tells where the nearest one lies.")); return 0;
     }
-    @Nullable public static Isle nearest(ServerLevel l, BlockPos from, String name) { for (Isle i : Isles.near(l, from, 9000)) if (name.equalsIgnoreCase(Site.key(i))) return i; return null; }
+    @Nullable public static Isle nearest(ServerLevel l, BlockPos from, String name) { for (Isle i : Isles.near(l, from, 14000)) if (name.equalsIgnoreCase(Site.key(i))) return i; return null; }
     @SubscribeEvent
     public static void commands(RegisterCommandsEvent e) {
         var name = Commands.argument("name", StringArgumentType.word()).suggests((c, b) -> { for (String t : KEYS) b.suggest(t); return b.buildFuture(); });
@@ -95,9 +95,9 @@ public final class Temples {
             .then(Commands.literal("state").executes(c -> here(c, (p, t) -> (t.won() ? "won, " : "") + t.state() + ", " + t.payout())))
             .then(Commands.literal("win").executes(c -> here(c, (p, t) -> { t.win(); return "won"; })))
             .then(Commands.literal("reset").executes(c -> here(c, (p, t) -> { t.sleep(); t.reward.clear(); t.reset(); AWAKE.remove(t.site.id()); return "forgotten. Lamps go out; opened gates and placed chests stay as they are"; })))
-            .then(Commands.literal("find").then(name.executes(c -> { ServerLevel l = c.getSource().getLevel(); Isle i = nearest(l, BlockPos.containing(c.getSource().getPosition()), StringArgumentType.getString(c, "name")); if (i == null) { c.getSource().sendFailure(Component.literal("None within 9,000 blocks.")); return 0; } c.getSource().sendSuccess(() -> Component.literal(i.type.title() + " lies at " + i.x + " " + i.z), false); return 1; })))
+            .then(Commands.literal("find").then(name.executes(c -> { ServerLevel l = c.getSource().getLevel(); Isle i = nearest(l, BlockPos.containing(c.getSource().getPosition()), StringArgumentType.getString(c, "name")); if (i == null) { c.getSource().sendFailure(Component.literal("None within 14,000 blocks.")); return 0; } c.getSource().sendSuccess(() -> Component.literal(i.plan().title() + " lies at " + i.x + " " + i.z), false); return 1; })))
             .then(Commands.literal("go").then(Commands.argument("name", StringArgumentType.word()).suggests((c, b) -> { for (String t : KEYS) b.suggest(t); return b.buildFuture(); }).executes(c -> {
-                ServerPlayer p = c.getSource().getPlayerOrException(); ServerLevel l = p.serverLevel(); Isle i = nearest(l, p.blockPosition(), StringArgumentType.getString(c, "name")); if (i == null) { c.getSource().sendFailure(Component.literal("None within 9,000 blocks.")); return 0; }
+                ServerPlayer p = c.getSource().getPlayerOrException(); ServerLevel l = p.serverLevel(); Isle i = nearest(l, p.blockPosition(), StringArgumentType.getString(c, "name")); if (i == null) { c.getSource().sendFailure(Component.literal("None within 14,000 blocks.")); return 0; }
                 BlockPos b = i.places(Anchor.LANDING).get(0).pos(); p.teleportTo(l, b.getX() + .5, b.getY() + .2, b.getZ() + .5, p.getYRot(), 0); return 1; }))));
     }
 }
