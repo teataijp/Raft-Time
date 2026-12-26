@@ -59,7 +59,7 @@ public final class TrialTest {
             if (key.equals("prism_chapel")) { BlockPos[] p = {at("source"), at("mirror0"), at("mirror1"), at("mirror2"), at("eye")}; int[] h = new int[4]; for (int i = 0; i < 4; i++) for (int d = 0; d < 8; d++) if (Light.D[d][0] == Integer.signum(p[i + 1].getX() - p[i].getX()) && Light.D[d][1] == Integer.signum(p[i + 1].getZ() - p[i].getZ())) h[i] = d; for (int i = 0; i < 3; i++) right[i] = Light.pose(h[i], h[i + 1]); }
             double[] b = box(); for (int cx = x + (int) b[0] >> 4; cx <= x + (int) b[3] >> 4; cx++) for (int cz = z + (int) b[2] >> 4; cz <= z + (int) b[5] >> 4; cz++) l.setChunkForced(cx, cz, true);
         }
-        double[] box() { double[] b = v.boxes.get(v.boxes.size() - 1); return new double[]{b[0] - 2, 0, b[2] - 2, b[3] + 2, 0, b[5] + 2}; }
+        double[] box() { double[] o = {1e9, 0, 1e9, -1e9, 0, -1e9}; for (double[] b : v.boxes) { o[0] = Math.min(o[0], b[0] - 2); o[2] = Math.min(o[2], b[2] - 2); o[3] = Math.max(o[3], b[3] + 2); o[5] = Math.max(o[5], b[5] + 2); } return o; }
         BlockPos pos(double px, int py, double pz) { return new BlockPos(x + (int) Math.floor(px), y + py, z + (int) Math.floor(pz)); }
         BlockPos at(String n) { for (Isle.Place p : places) if (p.arg().equals(n)) return p.pos(); throw new IllegalStateException(n); }
         void build() {
@@ -116,7 +116,7 @@ public final class TrialTest {
         then(100, () -> { for (int i = 0; i < 3; i++) c.turn(one, i, c.right[i]); }); then(1, () -> { int gone = 0; for (BlockPos q : FILLED) if (!l.getBlockState(q).is(Blocks.COBBLESTONE)) gone++; check("a room built full: won, nothing broken, the reward waits", c.won() && c.chest() == null && gone == 0, c.trial().payout() + ", " + gone + " of " + FILLED.size() + " blocks gone"); });
         then(60, Temples::rest); then(1, () -> check("the debt outlives a restart", c.won() && c.trial().payout().contains("owed"), c.trial().payout())); then(60, () -> { l.removeBlock(c.at("reward2").above(), false); l.removeBlock(c.at("reward2"), false); }); then(1, () -> check("once there is room it is paid, at the spare place", c.at("reward2").equals(c.chest()), c.trial().payout()));
         then(60, () -> { Temples.Book.of(l).pages.remove(c.id); Temples.rest(); }); then(1, () -> check("a win lost in a crash is known by its chest", c.won() && c.chest() != null, c.trial().payout()));
-        salt();
+        salt(); moth();
         // the next start of this world looks at what is left; one mirror of the third hall is no use any more, so a fresh page keeps a half played one
         then(5, () -> { Hall d = new Hall("trialtest_d", 11, 3584, 0); d.build(); HALF.add(d); }); then(60, () -> stand(one, beside(HALF.get(0).at("mirror0")))); then(20, () -> HALF.get(0).turn(one, 0, HALF.get(0).right[0])); then(1, () -> check("a fourth hall is left half played", HALF.get(0).lit(1) && !HALF.get(0).won(), HALF.get(0).state()));
     }
@@ -138,6 +138,23 @@ public final class TrialTest {
         then(40, () -> { stand(one, g.at("lever0").above(2)); stand(two, g.at("lever2").above(2)); BlockPos m = g.at("scale"); for (BlockPos q : BlockPos.betweenClosed(m.offset(-11, 3, -11), m.offset(11, 3, 11))) if (l.getBlockState(q).isAir()) { l.setBlock(q, Blocks.GLASS.defaultBlockState(), 3); FILLED2.add(q.immutable()); } });
         then(1, () -> lay(g, (int) hook(g, "round0").r(), one, two)); await("weighhouse: two players, first load, with a floor of glass in the way", 160, () -> g.state().startsWith("load 2")); then(1, () -> lay(g, (int) hook(g, "round1").r(), two, one)); await("weighhouse: and the second", 160, g::won); then(1, () -> { int gone = 0; for (BlockPos q : FILLED2) if (!l.getBlockState(q).is(Blocks.GLASS)) gone++; check("weighhouse: what was built in its way stays", gone == 0, gone + " of " + FILLED2.size() + " gone"); });
     }
+    // ------------------------------------------------------------ the Moth Archive
+    private static void touch(ServerPlayer p, BlockPos b) { stand(p, b.offset(0, -2, 0)); p.gameMode.useItemOn(p, l, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(b), Direction.UP, b, false)); }
+    private static void moth() {
+        Hall h = new Hall("trialtest_moth", 4, 5120, 0, "moth_archive", new com.raftime.endlessocean.isles.design2.MothArchive()); int[] o = new int[4]; for (int i = 0; i < 4; i++) o[i] = (int) hook(h, "order" + i).r(); List<Integer> seen = new ArrayList<>(); boolean[] was = new boolean[4], eye = {true};
+        then(60, () -> { h.build(); stand(one, h.at("cord").below(2)); });
+        for (int k = 0; k < 130; k++) then(0, () -> { for (int i = 0; i < 4; i++) { boolean on = bulb(h.at("lamp" + i)); if (on && !was[i]) seen.add(i); was[i] = on; eye[0] &= on == bulb(h.at("eye" + i)); } });
+        then(1, () -> check("moth: a second showing is asked for with the cord", h.state().contains("0 of 4") || h.state().contains("showing"), h.state())); await("moth: the showing ends", 200, () -> !h.state().contains("showing"));
+        then(1, () -> { seen.clear(); Arrays.fill(was, false); touch(one, h.at("cord")); }); then(5, () -> touch(one, h.at("scale" + o[0]))); then(1, () -> check("moth: touching while the wings read does nothing", h.state().contains("showing"), h.state()));
+        for (int k = 0; k < 110; k++) then(0, () -> { for (int i = 0; i < 4; i++) { boolean on = bulb(h.at("lamp" + i)); if (on && !was[i]) seen.add(i); was[i] = on; eye[0] &= on == bulb(h.at("eye" + i)); } });
+        then(1, () -> check("moth: lamps and eyes show the order together", seen.equals(List.of(o[0], o[1], o[2], o[3])) && eye[0], seen + " for " + Arrays.toString(o)));
+        then(40, () -> stand(one, h.at("reward"))); then(1, () -> check("moth: standing in the store wins nothing", !h.won() && h.chest() == null, h.trial().payout()));
+        then(8, () -> touch(one, h.at("scale" + o[0]))); then(8, () -> touch(one, h.at("scale" + o[2]))); then(1, () -> check("moth: a slip clears the attempt", h.state().startsWith("0"), h.state()));
+        then(8, () -> { touch(one, h.at("scale" + o[0])); touch(two, h.at("scale" + o[0])); }); then(1, () -> check("moth: two hands in one moment count once", h.state().startsWith("1"), h.state())); then(20, () -> { stand(one, h.at("scale" + o[1]).below(2)); one.gameMode.destroyBlock(h.at("scale" + o[1])); }); then(1, () -> check("moth: a broken scale drops nothing", items(h.at("scale" + o[1])) == 0, "")); then(60, () -> { stand(one, h.at("scale" + o[1]).below(2)); one.setShiftKeyDown(true); }); then(1, () -> { one.setShiftKeyDown(false); check("moth: and is hung again", l.getBlockState(h.at("scale" + o[1])).is(Blocks.WAXED_COPPER_TRAPDOOR), l.getBlockState(h.at("scale" + o[1]))); });
+        then(8, () -> { stand(two, h.at("scale" + o[1]).below(2)); touch(two, h.at("scale" + o[1])); }); then(20, Temples::rest); then(1, () -> check("moth: the attempt outlives a restart", h.state().startsWith("2"), h.state())); then(8, () -> touch(one, h.at("scale" + o[2]))); then(8, () -> touch(two, h.at("scale" + o[3]))); await("moth: two players, in order, win", 20, h::won); await("moth: the chest stands", 40, () -> h.chest() != null);
+        then(40, () -> { }); then(1, () -> { boolean shut = false; for (BlockPos q : BlockPos.betweenClosed(h.at("panel.a"), h.at("panel.b"))) shut |= !l.getBlockState(q).isAir(); List<ItemStack> in = LootTest.look(l, one, h.trial().rewardAt(), false); String w = in == null ? "stays shut" : TempleTest.wrong("MOTH_ARCHIVE", in); check("moth: the panels are folded and the chest pays right", !shut && w == null, w); });
+    }
+    private static boolean bulb(BlockPos p) { BlockState s = l.getBlockState(p); return s.getBlock() instanceof CopperBulbBlock && s.getValue(CopperBulbBlock.LIT); }
     private static final List<BlockPos> FILLED2 = new ArrayList<>();
     private static final List<BlockPos> FILLED = new ArrayList<>(); private static final List<Hall> HALF = new ArrayList<>();
 

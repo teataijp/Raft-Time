@@ -75,13 +75,7 @@ public final class PrismChapel implements Blueprint {
         }
         boolean[] ice; double[] fall;
         boolean inHull(int c) { double u = F.U(X[c], Z[c]), v = F.V(X[c], Z[c]); return v > -9 && v < 40 && Math.abs(u) < 24; }
-        /** A six sided splinter of ice that leans. head: 0 a point, 1 broken off flat, 2 sheared at a slant, 3 a chisel. */
-        void shard(double x, double z, double y0, double len, double R, double a, double lean, int head) {
-            double lx = Math.cos(a) * lean, lz = Math.sin(a) * lean, tip = len * (head == 0 ? .34 : .14), rot = hash((long) x, (long) z, seed) * 2, ca = Math.cos(rot + a), sa = Math.sin(rot + a), top = head == 0 ? len : len * (.68 + .14 * hash((long) x, (long) z, seed + 3)), rough = seed + 77;
-            sdf((X, y, Z) -> { double t = y - y0, u = X - x - lx * t, v = Z - z - lz * t, s = u * ca + v * sa, o = -u * sa + v * ca, lid = switch (head) { case 1 -> top + 1.6 * fbm(X / 3, Z / 3, (long) rough, 2); case 2 -> top + 1.5 * s; case 3 -> top + 2.4 * R - 2.6 * Math.abs(o); default -> len; }; if (t > lid) return 9;
-                double r = R * (head == 0 && t > len - tip ? (len - t) / tip : .8 + .22 * (1 - t / len)), d = 0; for (int i = 0; i < 3; i++) d = Math.max(d, Math.abs(u * Math.cos(rot + i * PI / 3) + v * Math.sin(rot + i * PI / 3))); return d - r; }, STONE,
-                x + Math.min(0, lx * len) - R - 2, x + Math.max(0, lx * len) + R + 2, y0, y0 + len + 9, z + Math.min(0, lz * len) - R - 2, z + Math.max(0, lz * len) + R + 2, false);
-        }
+        void shard(double x, double z, double y0, double len, double R, double a, double lean, int head) { shard(x, z, y0, len, R, a, lean, head, STONE); }
         int head() { double q = r.random(); return q < .3 ? 0 : q < .52 ? 1 : q < .8 ? 2 : 3; }
         void shards() {
             double[][] a = S.line("2443"), b = S.line("4352"), e = S.line("5365"); double[] nd = S.spot("72");

@@ -96,6 +96,13 @@ class TrialKit extends Volume {
         edit(p, (e, x, z, c) -> { double in = (x - X[b]) * nx0 + (z - Z[b]) * nz0, al = -(x - X[b]) * nz0 + (z - Z[b]) * nx0; return Math.abs(al + 1.5 * fine[c]) < half && in + .35 * al * skew < deep && in > -30 && safe[c] > .5 ? Math.min(e, -.5 + .12 * Math.min(0, in - deep)) : e; });
         return new double[]{X[b], Z[b], nx0, nz0, half};
     }
+    /** A six sided splinter of ice or crystal that leans. head: 0 a point, 1 broken off flat, 2 sheared at a slant, 3 a chisel. */
+    void shard(double x, double z, double y0, double len, double R, double a, double lean, int head, Mat m) {
+        double lx = Math.cos(a) * lean, lz = Math.sin(a) * lean, tip = len * (head == 0 ? .34 : .14), rot = hash((long) x, (long) z, seed) * 2, ca = Math.cos(rot + a), sa = Math.sin(rot + a), top = head == 0 ? len : len * (.68 + .14 * hash((long) x, (long) z, seed + 3)), rough = seed + 77;
+        sdf((X, y, Z) -> { double t = y - y0, u = X - x - lx * t, v = Z - z - lz * t, s = u * ca + v * sa, o = -u * sa + v * ca, lid = switch (head) { case 1 -> top + 1.6 * fbm(X / 3, Z / 3, (long) rough, 2); case 2 -> top + 1.5 * s; case 3 -> top + 2.4 * R - 2.6 * Math.abs(o); default -> len; }; if (t > lid) return 9;
+            double r = R * (head == 0 && t > len - tip ? (len - t) / tip : .8 + .22 * (1 - t / len)), d = 0; for (int i = 0; i < 3; i++) d = Math.max(d, Math.abs(u * Math.cos(rot + i * PI / 3) + v * Math.sin(rot + i * PI / 3))); return d - r; }, m,
+            x + Math.min(0, lx * len) - R - 2, x + Math.max(0, lx * len) + R + 2, y0, y0 + len + 9, z + Math.min(0, lz * len) - R - 2, z + Math.max(0, lz * len) + R + 2, false);
+    }
     /** A crooked passage a player can walk, from (x, z) in direction (dx, dz) until it comes out of the rock. y = height of the air over its floor. Returns points along its floor, the last one outside. */
     double[][] cleft(double x, double z, double dx, double dz, int y, double rad, Mat floor) {
         int n = 0; while (n < 90 && inside(x + dx * (n + 4), z + dz * (n + 4)) && at(x + dx * (n + 2), z + dz * (n + 2)) > y) n++; int len = n + 4; double ph = r.uniform(0, 6); double[][] t = new double[9][];

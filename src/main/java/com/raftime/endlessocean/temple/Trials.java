@@ -23,7 +23,7 @@ import java.util.*;
 final class Trials {
     private Trials() {}
     static Trial of(ServerLevel l, Site i, CompoundTag s, Runnable d) {
-        return switch (i.key()) { case "heart_of_the_tide" -> new Heart(l, i, s, d); case "stormspire" -> new Spire(l, i, s, d); case "drowned_foundry" -> new Foundry(l, i, s, d); case "divers_well" -> new Well(l, i, s, d); case "causeway" -> new Causeway(l, i, s, d); case "reef_vault" -> new Vault(l, i, s, d); case "broadside_bastion" -> new Bastion(l, i, s, d); case "prism_chapel" -> new Prism(l, i, s, d); case "salt_weighhouse" -> new Weigh(l, i, s, d); default -> throw new IllegalArgumentException(i + " is no temple"); };
+        return switch (i.key()) { case "heart_of_the_tide" -> new Heart(l, i, s, d); case "stormspire" -> new Spire(l, i, s, d); case "drowned_foundry" -> new Foundry(l, i, s, d); case "divers_well" -> new Well(l, i, s, d); case "causeway" -> new Causeway(l, i, s, d); case "reef_vault" -> new Vault(l, i, s, d); case "broadside_bastion" -> new Bastion(l, i, s, d); case "prism_chapel" -> new Prism(l, i, s, d); case "moth_archive" -> new Moth(l, i, s, d); case "salt_weighhouse" -> new Weigh(l, i, s, d); default -> throw new IllegalArgumentException(i + " is no temple"); };
     }
 
     /** Three seals wake at low, middle and high water. When all burn, the petals over the Heart open. */
