@@ -1,0 +1,75 @@
+10-chunks.log exit 0 after 632 s, up after 232 s, at most 6286 MB of memory
+18-sail-new-1.log exit 0 after 613 s, up after 243 s, at most 6383 MB of memory
+SKIPPED 19-sail-old-1.log no time left on this machine
+
+mods set aside as client only: none
+
+===== 10-chunks.log
+[PACKREPORT] world ocean, generator net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator, biome source dev.worldgen.lithostitched.impl.worldgen.biomeinjector.internal.InjectorBiomeSource, possible biomes 113, structure sets 187
+[PACKTEST] ok   a new world becomes an ocean: chart file true
+[PACKTEST] ok   ground at [233, 353] follows the chart: 1 of 400 columns differ
+[PACKTEST] ok   ground at [13, -214] follows the chart: 0 of 400 columns differ
+[PACKREPORT] island: 39.74 ores per 1000 stone below zero, 42.24 above, 342 ms per chunk, stone 2593142
+[PACKREPORT] seabed: 37.78 ores per 1000 stone below zero, 53.66 above, 196 ms per chunk, stone 5859714
+[PACKREPORT] ores took 182549 ms, heap 3768 MB
+[PACKREPORT] plants of Coral Atoll at 347 1854 (61329 ms), share of columns in percent, biomes {minecraft:bamboo_jungle=47, minecraft:beach=11, minecraft:deep_lukewarm_ocean=1317, minecraft:deep_ocean=9, minecraft:lukewarm_ocean=462, minecraft:ocean=2, regions_unexplored:bamboo_forest=1}
+[PACKREPORT]   CORAL_ATOLL in the water: tall_seagrass 12.9, seagrass 4.7, kelp 3.4, kelp_plant 3.4, supplementaries:barnacles 1.3
+[PACKREPORT]   CORAL_ATOLL on land: jungle_leaves 25.2, oak_leaves 17.6, vine 14.7, short_grass 10.7, fern 3.3, azalea_leaves 0.6, regions_unexplored:bamboo_leaves 0.4, flowering_azalea_leaves 0.3, regions_unexplored:grass_sprouts 0.3, supplementaries:barnacles 0.2, brown_mushroom 0.1, regions_unexplored:hibiscus 0.1, regions_unexplored:jungle_shrub 0.1, herbsandharvest:thistle 0.0, supplementaries:wild_flax 0.0, sugar_cane 0.0, naturesaura:aura_cactus 0.0, regions_unexplored:elephant_ear 0.0
+[PACKREPORT] plants of Crescent Bay at 0 0 (45103 ms), share of columns in percent, biomes {minecraft:cherry_grove=274, minecraft:ocean=1544, minecraft:plains=4, regions_unexplored:gravel_beach=27}
+[PACKREPORT]   CRESCENT_BAY in the water: seagrass 9.3, kelp 6.0, kelp_plant 6.0, tall_seagrass 3.9, supplementaries:barnacles 2.8
+[PACKREPORT]   CRESCENT_BAY on land: pink_petals 20.7, cherry_leaves 19.2, regions_unexplored:grass_sprouts 10.4, short_grass 9.4, tall_grass 0.9, ars_elemental:yellow_archwood_leaves 0.3, ars_nouveau:red_archwood_leaves 0.3, supplementaries:barnacles 0.3, herbsandharvest:fruit_leaves 0.1, white_wall_banner 0.1, herbsandharvest:lemon_fruit_leaves 0.1, farmersdelight:wild_carrots 0.0, actuallyadditions:rice 0.0, regions_unexplored:cherry_shrub 0.0, oak_button 0.0, white_banner 0.0, herbsandharvest:thistle 0.0, naturesaura:aura_bloom 0.0, lever 0.0, wall_torch 0.0, silentgear:wild_flax_plant 0.0
+[PACKREPORT] plants of Shattered Crown at -2726 -1970 (85673 ms), share of columns in percent, biomes {minecraft:deep_ocean=1112, minecraft:ocean=1211, regions_unexplored:autumnal_maple_forest=366, regions_unexplored:grassy_beach=5, regions_unexplored:highland_fields=10}
+[PACKREPORT]   SHATTERED_CROWN in the water: tall_seagrass 8.0, seagrass 6.8, kelp 6.5, kelp_plant 6.3, supplementaries:barnacles 2.3
+[PACKREPORT]   SHATTERED_CROWN on land: regions_unexplored:orange_maple_leaves 10.9, regions_unexplored:red_maple_leaves 9.8, regions_unexplored:maple_leaves 4.9, regions_unexplored:silver_birch_leaves 3.4, regions_unexplored:orange_maple_leaf_litter 2.5, regions_unexplored:grass_sprouts 2.3, regions_unexplored:maple_leaf_litter 1.8, regions_unexplored:red_maple_leaf_litter 1.8, short_grass 1.8, regions_unexplored:silver_birch_leaf_litter 1.4, lily_of_the_valley 0.3, dandelion 0.3, regions_unexplored:white_trillium 0.3, ars_nouveau:red_archwood_leaves 0.3, oak_leaves 0.2, supplementaries:barnacles 0.1, peony 0.1, lilac 0.0, rose_bush 0.0, oak_button 0.0, silentgear:wild_flax_plant 0.0, fern 0.0, white_wall_banner 0.0, farmersdelight:wild_potatoes 0.0, black_wall_banner 0.0, herbsandharvest:thistle 0.0
+[PACKREPORT] plants took 194479 ms, heap 3808 MB
+[PACKTEST] DONE 3 checks, 0 failed
+islands drawn: 1, 4903 ms each, slowest (4903, 'Terraces', 1564), 1564 KB each
+   Terraces 1 drawn, 4903 ms
+lines of trouble that name us: 0
+
+===== 18-sail-new-1.log
+[XTEST] note alone, view 16: 1459 blocks in 122 s, 501 new chunks (4.1 a second), ready ahead 5.0 chunks on average, 0 at worst, 42.7 ms a tick, 3.6 ticks a second
+[XTEST] note   thread Endless Ocean islands: 130 samples, 100.0% in our code
+[XTEST] note   thread Server thread: 561 samples, 60.1% in our code
+[XTEST] note   thread Worker-Main: 3671 samples, 10.5% in our code
+[XTEST] note   server, 331 samples: Entity.setPos > Entity.setPosRaw > Level.getChunk > LevelReader.getChunk > Level.getChunk > ServerChunkCache.getChunk > ServerChunkCache$MainThreadExecutor.managedBlock > BlockableEventLoop.managedBlock > ServerChunkCache$MainThreadExecutor.pollTask > 
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > ChunkMap.updateChunkTracking > ChunkMap.applyChunkTrackingView > ChunkTrackingView.difference > 0x00007fa55133e788.accept > ChunkMap.lambda$applyChunkTrackingView$40 > ChunkMap.dropChunk > 
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > ChunkMap$TrackedEntity.updatePlayers > 
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > ChunkMap$TrackedEntity.updatePlayer > ChunkMap$TrackedEntity.getEffectiveRange > Spliterators$1Adapter.hasNext > StreamSpliterators$WrappingSpliterator.tryAdvance > StreamSpliterators$AbstractWrappingSpliterator.doAdvance > 
+[XTEST] note   stages of making, % of those threads: other 57.0, generateFeatures 15.3, other (ours) 12.0, generateSurface 8.0, runUpdate 2.7, generateStructureStarts 1.8, generateCarvers 1.4, generateStructureStarts (ours) 0.6, generateFeatures (ours) 0.6, generateCarvers (ours) 0.4, lambda$lightChunk$23 0.2, generateStructureReferences 0.1, lambda$initializeLight$19 0.1, generateBiomes 0.0, initializeLight 0.0
+[XTEST] note   our code by entry: server: SailTest.post 8.7, making: IsleRouter$Fn.climate 3.5, making: Baked.code 1.6, making: Baked.depth 1.4, making: IsleRouter$Fn.compute 0.9, making: Terrain.drain 0.8, making: Atlas$Tile.col 0.8, making: Terrain$Heap.pop 0.6, making: Atlas.tile 0.5, making: TheSpine.build 0.5, making: IsleRouter$Fn.mapAll 0.2, making: Terrain$Heap.push 0.2, making: WorldGenRegion.handler$emm000$endlessocean$eo$keep 0.2, making: Grid.extreme 0.2, making: Atlas.bed 0.1, making: Isle.temp 0.1, making: Atlas.charted 0.1, making: Noise.fbm 0.1, making: Grid.fbm 0.1, making: Grid.edt 0.1, making: LargeKit.gau 0.1, making: LargeKit.lambda$seabed$1 0.1, making: Terrain.walk 0.1, making: IslePlacer.lambda$place$1 0.1
+[XTEST] note   busiest methods: Aquifer$NoiseBasedAquifer.getAquiferStatus 9.0, PerlinNoise.getValue 7.8, ImprovedNoise.p 5.0, Aquifer$NoiseBasedAquifer.computeSubstance 4.4, ArrayList.forEach 3.5, Holder$Reference.equals 2.4, Objects.hashCode 2.3, Climate$RTree$SubTree.search 2.2, GenerationChunkHolder.getChunkIfPresentUnchecked 2.1, FluidState.isEmpty 2.0, ImmutableCollections$SetN.probe 1.8, NoiseChunk.lambda$new$0 1.7, Baked.code 1.6, Mth.lerp 1.6, SurfaceRules$SequenceRule.tryApply 1.5, Baked.depth 1.4, NoiseChunk$NoiseInterpolator.compute 1.3, BlockBehaviour$BlockStateBase.isAir 1.3, InjectorBiomeSource.getNoiseBiome 1.3, WorldgenRandom.next 1.2, NoiseChunk$NoiseInterpolator.updateForZ 0.9, DensityFunctions$Ap2.compute 0.9, DensityFunctions$PureTransformer.compute 0.9, WorldGenRegion.getChunk 0.9
+[XTEST] note   by package: net.minecraft.world 66.1, com.raftime.endlessocean 9.6, net.minecraft.core 6.3, net.minecraft.server 4.6, dev.worldgen.lithostitched 4.3, net.minecraft.util 3.4, org.embeddedt.modernfix 1.0, com.finndog.moogs_structures 0.5, com.github.L_Ender 0.5, com.google.common 0.5, org.apache.commons 0.4, net.minecraft.nbt 0.4, com.yungnickyoung.minecraft 0.3, dev.aaronhowser.mods 0.3, com.mojang.datafixers 0.2, net.minecraft.tags 0.2
+islands drawn: 1, 5504 ms each, slowest (5504, 'Terraces', 1564), 1564 KB each
+   Terraces 1 drawn, 5504 ms
+lines of trouble that name us: 0
+NO RESULT; last error lines:
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_garnet specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_heliodor specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_iolite specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_kyanite specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_moldavite specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_opal specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_pearl specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_peridot specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_rose_quartz specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_ruby specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_sapphire specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_tanzanite specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_topaz specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_turquoise specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_white_diamond specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID enderio:xpjuice specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:48] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID reliquary:xp_juice_still specified in data map for registry minecraft:fluid doesn't exist
+   [07:47:49] [main/WARN] [Supplementaries/]: Error white registering dispenser behavior for item justdirethings:fuel_canister: java.lang.IllegalStateException: Cannot get config value before config is loaded.
+   [07:48:46] [Server thread/ERROR] [FTB Library/]: Failed to read /tmp/srv/config/ftbquests/quests/lang/pt_br/image.snbt: java.lang.ClassCastException: class net.minecraft.nbt.StringTag cannot be cast to class dev.ftb.mods.ftblibrary.snbt.SNBTCompoundTag (net.mi
+   [07:48:46] [Server thread/INFO] [STDERR/]: [java.lang.Throwable:printStackTrace:651]: java.lang.ClassCastException: class net.minecraft.nbt.StringTag cannot be cast to class dev.ftb.mods.ftblibrary.snbt.SNBTCompoundTag (net.minecraft.nbt.StringTag is in module
+   [07:48:46] [Server thread/ERROR] [de.un.ft.FTBQuestsLangSplitter/]: can't read lang file /tmp/srv/config/ftbquests/quests/lang/pt_br/image.snbt
+   [07:48:46] [Server thread/ERROR] [FTB Library/]: Failed to read /tmp/srv/config/ftbquests/quests/lang/pt_br/chapters/image.snbt: java.lang.ClassCastException: class net.minecraft.nbt.StringTag cannot be cast to class dev.ftb.mods.ftblibrary.snbt.SNBTCompoundTa
+   [07:48:46] [Server thread/INFO] [STDERR/]: [java.lang.Throwable:printStackTrace:651]: java.lang.ClassCastException: class net.minecraft.nbt.StringTag cannot be cast to class dev.ftb.mods.ftblibrary.snbt.SNBTCompoundTag (net.minecraft.nbt.StringTag is in module
+   [07:48:46] [Server thread/ERROR] [de.un.ft.FTBQuestsLangSplitter/]: can't read lang file /tmp/srv/config/ftbquests/quests/lang/pt_br/chapters/image.snbt
+   [07:49:11] [Server thread/ERROR] [io.wi.lm.LMFTCommon/]: [Load My F***ing Tags]: It seems that some tags are a bit cooked. Look at the Logs for more details on broken functions. 
+
+===== gaps (whole list in gaps.txt)
+
+
