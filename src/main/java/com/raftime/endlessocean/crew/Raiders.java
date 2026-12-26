@@ -75,14 +75,19 @@ public final class Raiders {
     /** When an enemy gunner last lit a fuse, for the tests. */
     public static long LAST_WARNING = -1;
     static Raider of(UUID ship) { return AFLOAT.get(ship); }
-    static void clear() { AFLOAT.clear(); COMING.clear(); REST.clear(); BATTLE.clear(); }
+    static void clear() { AFLOAT.clear(); COMING.clear(); REST.clear(); BATTLE.clear(); SONGS.clear(); SONG.clear(); }
     /** Players in a fight with pirates, and until when that lasts unless it is renewed. */
     private static final Map<UUID, Long> BATTLE = new HashMap<>();
     /** Whether a pirate ship is attacking this player or the ship they belong to. True from the horn until the last attacker has lost interest or her crew, or is going down, and five seconds more. */
     public static boolean battling(ServerPlayer p) { Long t = BATTLE.get(p.getUUID()); return t != null && t > p.level().getGameTime(); }
+    /** One song for each ship attacked, and the one each player got with their battle. */
+    public static final com.raftime.endlessocean.session.Songs SONGS = new com.raftime.endlessocean.session.Songs(n -> java.util.concurrent.ThreadLocalRandom.current().nextInt(n)); private static final Map<UUID, Integer> SONG = new HashMap<>();
+    static int song(ServerPlayer p) { return SONG.getOrDefault(p.getUUID(), 0); }
+    /** Puts a player into the battle of the ship that is attacked. */
+    public static void engage(ServerPlayer p, UUID prey, long until) { SONG.put(p.getUUID(), SONGS.of(prey, p.level().getGameTime(), until)); BATTLE.put(p.getUUID(), until); }
     private static void battle(ServerLevel l, Vessel v, Raider r) {
         Vessel t = Fleet.of(l).get(r.prey); if (!r.hostile || r.beaten >= 0 || v.sinking || t == null || t.sinking) return; long until = l.getGameTime() + 100;
-        for (ServerPlayer p : l.players()) if (p.isAlive() && !p.isSpectator()) { Vessel on = Fleet.under(p); if (on == t || on == v || on == null && Diplomacy.owns(t, p.getUUID()) && p.position().distanceTo(t.at) < 60) BATTLE.put(p.getUUID(), until); }
+        for (ServerPlayer p : l.players()) if (p.isAlive() && !p.isSpectator()) { Vessel on = Fleet.under(p); if (on == t || on == v || on == null && Diplomacy.owns(t, p.getUUID()) && p.position().distanceTo(t.at) < 60) engage(p, t.id, until); }
     }
     /** Level of an enemy ship, or 0. */
     public static int levelOf(UUID ship) { Raider r = AFLOAT.get(ship); return r == null ? 0 : r.level; }

@@ -30,7 +30,8 @@ import java.util.concurrent.*;
 public final class Music {
     private Music() {}
     private static final Score SCORE = new Score(); private static final Map<Score.Part, Deck> DECKS = new ConcurrentHashMap<>();
-    private static final Map<Score.Part, Reel.Track> FIRST = Map.of(Score.Part.GREAT_EXIT, Reel.GREAT_EXIT, Score.Part.PIRATE_BATTLE, Reel.PIRATE_BATTLE, Score.Part.LEVIATHAN_FIGHT, Reel.LEVIATHAN_FIGHT);
+    /** What a part begins with. The song of a pirate battle comes from the server and is asked for only here, so it stays until its music has faded. */
+    private static Reel.Track first(Score.Part p) { return switch (p) { case GREAT_EXIT -> Reel.GREAT_EXIT; case PIRATE_BATTLE -> Reel.PIRATES.get(Math.floorMod(CrewClient.song(), Reel.PIRATES.size())); case LEVIATHAN_FIGHT -> Reel.LEVIATHAN_FIGHT; }; }
     private static final ExecutorService HELPER = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "Endless Ocean music"); t.setDaemon(true); return t; });
     private static long clock; private static boolean fight, leap; private static float room = 1;
 
@@ -40,7 +41,7 @@ public final class Music {
     /** One recording on its way into the engine. Survives the loss of its channel. */
     private static final class Deck {
         final Score.Part part; final Reel reel; volatile Play play; int wait;
-        Deck(Score.Part p) { part = p; reel = new Reel(n -> new Vorbis(Minecraft.getInstance().getResourceManager().open(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "sounds/music/" + n + ".ogg"))), HELPER, FIRST.get(p)); }
+        Deck(Score.Part p) { part = p; reel = new Reel(n -> new Vorbis(Minecraft.getInstance().getResourceManager().open(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "sounds/music/" + n + ".ogg"))), HELPER, first(p)); }
     }
 
     public static void tick(Minecraft mc) {
@@ -48,7 +49,7 @@ public final class Music {
         for (Score.Part p : Score.Part.values()) SCORE.allow(p, on(p)); SCORE.step(dt, scene(mc, mc.player)); leap = false;
         for (Score.Part p : Score.Part.values()) {
             Deck d = DECKS.get(p); if (!SCORE.voice(p).on()) { if (d != null) { log(p, "falls silent"); drop(mc, d); } continue; }
-            if (d == null) { DECKS.put(p, d = new Deck(p)); log(p, "begins"); }
+            if (d == null) { DECKS.put(p, d = new Deck(p)); log(p, "begins with " + d.reel.name()); }
             if (p == Score.Part.GREAT_EXIT) { if (d.reel.moved()) SCORE.climax(); if (d.reel.onward != SCORE.onward()) { log(p, SCORE.onward() ? "will go on" : d.reel.moved() ? "has gone on to its climax" : "stays in its loop"); d.reel.onward = SCORE.onward(); } }
             keep(mc, d);
         }
@@ -139,6 +140,8 @@ public final class Music {
     public static String state() { StringBuilder b = new StringBuilder(); for (Score.Part p : Score.Part.values()) if (playing(p)) b.append(b.isEmpty() ? "" : " ").append(p).append(p == Score.Part.GREAT_EXIT && moved() ? " climax" : "").append(SCORE.voice(p).wanted() ? " in" : " out"); return b.isEmpty() ? "none" : b.toString(); }
     /** All music the engine is playing, whosever it is. */
     public static String heard(Minecraft mc) { StringBuilder b = new StringBuilder(); Muffle.playing(mc).forEach((s, h) -> { if (s.getSource() == SoundSource.MUSIC || s.getSource() == SoundSource.RECORDS || s.getLocation().getPath().contains("music")) b.append(s.getLocation()).append(' ').append(s.getSource()).append(' ').append(s.getClass().getName()).append("; "); }); return b.toString(); }
+    /** The recording a part is playing, or "none". */
+    public static String track(Score.Part p) { Deck d = DECKS.get(p); return d == null || d.play == null ? "none" : d.reel.name(); }
     public static boolean playing(Score.Part p) { Deck d = DECKS.get(p); return d != null && d.play != null; }
     public static boolean moved() { Deck d = DECKS.get(Score.Part.GREAT_EXIT); return d != null && d.reel.moved(); }
 }

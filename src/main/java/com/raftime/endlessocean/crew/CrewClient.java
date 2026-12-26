@@ -27,9 +27,11 @@ public final class CrewClient {
     static void receive(CrewNet.Sight s) { sight = s; }
     private static final double REACH = 170;
     private static Map<UUID, CrewNet.Enemy> enemies = Map.of(); private static CrewNet.Enemy looked; private static float shown, bar = 1;
-    private static boolean battle; static void receive(CrewNet.Battle b) { battle = b.on(); }
+    private static boolean battle; private static int song; static void receive(CrewNet.Battle b) { battle = b.on(); if (battle) song = b.song(); }
     /** Whether pirates are attacking this player or their ship, for the music. */
     public static boolean battle() { return battle; }
+    /** The song the server drew for the battle. */
+    public static int song() { return song; }
     static void receive(CrewNet.Enemies e) { Map<UUID, CrewNet.Enemy> m = new HashMap<>(); e.ships().forEach(x -> m.put(x.ship(), x)); enemies = m; if (looked != null && m.get(looked.ship()) != null) looked = m.get(looked.ship()); }
     /** For the tests: the ship whose label is up, or null. */
     public static String label() { return looked == null || shown < 0.5f ? null : EnemyYard.Type.values()[looked.type()] + " " + looked.level() + " " + looked.hull() + "% danger " + looked.danger(); }

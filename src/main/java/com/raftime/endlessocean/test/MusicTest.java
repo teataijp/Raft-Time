@@ -2,6 +2,7 @@ package com.raftime.endlessocean.test;
 
 import com.raftime.endlessocean.client.music.*;
 import com.raftime.endlessocean.client.music.Score.*;
+import com.raftime.endlessocean.session.Songs;
 
 import java.io.*;
 import java.nio.*;
@@ -16,7 +17,7 @@ public final class MusicTest {
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
 
     public static void main(String[] a) throws Exception {
-        score(); if (a.length > 0) { Reel.Library l = n -> new Vorbis(new BufferedInputStream(Files.newInputStream(Path.of(a[0], n + ".ogg")))); joins(l); if (a.length > 1) voyage(l, Path.of(a[1])); }
+        score(); songs(); if (a.length > 0) { Reel.Library l = n -> new Vorbis(new BufferedInputStream(Files.newInputStream(Path.of(a[0], n + ".ogg")))); joins(l); if (a.length > 1) voyage(l, Path.of(a[1])); }
         System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); if (failed > 0) System.exit(1);
     }
 
@@ -41,6 +42,14 @@ public final class MusicTest {
         q = new Score(); q.allow(X, false); q.allow(P, false); run(q, 5, true, 0, false, false); run(q, 5, true, 0, true, false); check("what is switched off stays silent", q.silent(), "");
     }
 
+    private static void songs() {
+        check("as many songs as are drawn from", Songs.COUNT == Reel.PIRATES.size() && Reel.PIRATES.stream().map(Reel.Track::name).distinct().count() == 4, Reel.PIRATES.size() + "");
+        Random chance = new Random(5); Songs s = new Songs(chance::nextInt); UUID a = new UUID(1, 1), b = new UUID(2, 2); int[] n = new int[4]; long now = 0; boolean same = true;
+        for (int i = 0; i < 4000; i++) { int k = s.of(a, now, now + 100); n[k]++; for (int q = 0; q < 5; q++) same &= s.of(a, now += 90, now + 100) == k; now += 199; same &= s.of(a, now, now + 100) == k; now += 200; }
+        check("all four come up, equally often", Arrays.stream(n).allMatch(k -> k > 900 && k < 1100), Arrays.toString(n) + " of 4000 battles"); check("a battle keeps its song, also when it drops out for less than the fade", same, "");
+        int differ = 0; for (int i = 0; i < 400; i++) { now += 1000; if (s.of(a, now, now + 100) != s.of(b, now, now + 100)) differ++; } check("two ships draw for themselves", differ > 250 && differ < 350, differ + " of 400 differ");
+    }
+
     // ---------------------------------------------------------------- the joins
 
     private static float[] whole(Reel.Library l, String n) throws IOException { float[] b = new float[1 << 24]; int k = 0; try (Reel.Source s = l.open(n)) { for (int r; (r = s.read(b, k, 4096)) >= 0; k += r) if ((k + 8192) * 2 > b.length) b = Arrays.copyOf(b, b.length * 2); } return Arrays.copyOf(b, k * 2); }
@@ -49,9 +58,11 @@ public final class MusicTest {
     private static double step(float[] a, int i, int n) { double m = 0; for (int k = 0; k < n; k++) for (int c = 0; c < 2; c++) m = Math.max(m, Math.abs(a[(i + k) * 2 + c] - a[(i + k - 1) * 2 + c])); return m; }
     /** Plays frames and compares them with the files: the same everywhere but in the blends, which must fit in unheard. */
     private static void joins(Reel.Library l) throws Exception {
-        for (Reel.Track t : List.of(Reel.GREAT_EXIT, Reel.PIRATE_BATTLE, Reel.LEVIATHAN_FIGHT)) {
+        List<Reel.Track> all = new ArrayList<>(Reel.PIRATES); all.add(0, Reel.GREAT_EXIT); all.add(Reel.LEVIATHAN_FIGHT); for (Reel.Track t : all) {
             float[] f = whole(l, t.name()); int len = t.end() - t.start(), B = 882; double energy = 0; for (float v : f) energy += v * v; int[] at = {1000, f.length / 6, f.length / 3}; StringBuilder probe = new StringBuilder(); for (int i : at) probe.append(String.format(Locale.ROOT, " %.6f", f[i * 2]));
             System.out.println("[XTEST] note " + t.name() + ": " + f.length / 2 + " frames, level " + Math.sqrt(energy / f.length) + ", at " + Arrays.toString(at) + probe);
+            // the bars after the start and those after the end are the same music: only the encoder makes a difference
+            double diff = 0, loud = 0; int more = Math.min(2100, f.length / 2 - t.end()); for (int i = 0; i < more * 2; i++) { double x = f[t.start() * 2 + i], y = f[t.end() * 2 + i]; diff += (x - y) * (x - y); loud += x * x; } double db = 10 * Math.log10(diff / loud); check(t.name() + " comes round at the right place", more > B && db < -12, String.format(Locale.ROOT, "%.1f dB", db));
             try (Reel r = new Reel(l, ForkJoinPool.commonPool(), t)) {
                 int n = t.end() + len + len / 3; float[] o = new float[n * 2]; int k = 0, call = 0; float[] b = new float[22050]; while (k < n) { int m = r.read(b, Math.min(n - k, 11025 - call++ % 7 * 311)); System.arraycopy(b, 0, o, k * 2, m * 2); k += m; }
                 double first = apart(o, 0, f, 0, t.end()), second = apart(o, t.end() + B, f, t.start() + B, len - B), third = apart(o, t.end() + len + B, f, t.start() + B, len / 3 - B), jump = Math.max(step(o, t.end() - 2, B + 4), step(o, t.end() + len - 2, B + 4)), usual = step(f, t.end() - 22050, 22050);
@@ -74,7 +85,7 @@ public final class MusicTest {
             for (int i = 0; i * DT < 420; i++) {
                 double t = i * DT; boolean aboard = t > 2 && !(t > 40 && t < 45) && t < 320 || t > 330, pirates = t > 350 && t < 380; double off = t < 85 ? 10 : t < 320 ? 110 + t : 10; s.step(DT, new Scene(aboard, off, pirates, false, false)); Arrays.fill(mix, 0);
                 for (Part p : Part.values()) {
-                    if (!s.voice(p).on()) { Reel r = on.remove(p); if (r != null) r.close(); was.remove(p); continue; } Reel r = on.computeIfAbsent(p, q -> new Reel(l, ForkJoinPool.commonPool(), q == X ? Reel.GREAT_EXIT : q == P ? Reel.PIRATE_BATTLE : Reel.LEVIATHAN_FIGHT)); if (p == X) { if (r.moved()) s.climax(); r.onward = s.onward(); }
+                    if (!s.voice(p).on()) { Reel r = on.remove(p); if (r != null) r.close(); was.remove(p); continue; } Reel r = on.computeIfAbsent(p, q -> new Reel(l, ForkJoinPool.commonPool(), q == X ? Reel.GREAT_EXIT : q == P ? Reel.PIRATES.get(0) : Reel.LEVIATHAN_FIGHT)); if (p == X) { if (r.moved()) s.climax(); r.onward = s.onward(); }
                     int m = r.read(b, n); if (m < 0) { s.ended(p); continue; } float g0 = was.getOrDefault(p, 0f), g1 = s.voice(p).gain(); was.put(p, g1); for (int k = 0; k < m * 2; k++) mix[k] += b[k] * (g0 + (g1 - g0) * (k / 2) / n);
                 }
                 String now = ""; for (Part p : Part.values()) if (s.voice(p).on()) now += p + (s.voice(p).wanted() ? " in " : " out ") + (p == X && on.get(p).moved() ? "climax " : ""); if (!now.equals(told)) { told = now; System.out.printf(Locale.ROOT, "[XTEST] note voyage %.2f s: %s%n", t, now.isEmpty() ? "silence" : now); }
