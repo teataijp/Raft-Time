@@ -146,7 +146,7 @@ public final class House {
                 case 'B' -> { for (int e = 0; e < 4; e++) if (at(m, u + LU[e], d + LD[e]) == 'b') { char f = LN[e + 2 & 3]; String b = k.list("beds")[(bedColour + beds.size()) % 3] + "_bed[facing=@" + f + ",part="; put(u, y, d, b + "head]"); put(u + LU[e], y, d + LD[e], b + "foot]"); beds.add(new Spot(c(u, d), y, "bed")); break; } }
                 case 'J', 'K', 'Q' -> { String[] j = p.jobs()[q == 'J' ? 0 : q == 'K' ? 1 : 2].split(":"); put(u, y, d, station(j[0], o)); jobs.add(new Spot(c(u, d), y, j[0] + "|" + j[1])); }
                 case 'r' -> put(u, y, d, Grid.hash(u, d, 3 + ox) < .5 ? "barrel[facing=up]" : "barrel[facing=@" + o + "]");
-                case 'R' -> { put(u, y, d, "barrel[facing=@" + o + "]"); put(u, y + 1, d, Grid.hash(u, d, 9 + oz) < .6 ? "barrel[facing=@" + o + "]" : p.get("z", "barrel[facing=up]")); }
+                case 'R' -> { put(u, y, d, "barrel[facing=@" + o + "]"); put(u, y + 1, d, Grid.hash(u, d, 9 + oz) < .6 ? "barrel[facing=@" + o + "]" : p.get("z", "barrel[facing=up]").split(";")[0].replace("@I", "@" + o)); }
                 case 'C' -> { put(u, y, d, "chest" + to); chests.add(new Spot(c(u, d), y, "side")); }
                 case 't' -> { put(u, y, d, wood + "_fence"); put(u, y + 1, d, k.list("cloth")[1] + "_carpet"); }
                 case 'T' -> { put(u, y, d, wood + "_slab[type=top]"); if (Grid.hash(u, d, 4 + ox) < .5) put(u, y + 1, d, Grid.hash(u, d, 5) < .5 ? "potted_" + plant() : "candle[candles=2,lit=" + (wear == Wear.LIVED) + "]"); }
