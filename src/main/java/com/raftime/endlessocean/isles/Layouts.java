@@ -48,7 +48,10 @@ public final class Layouts {
             // ---- trials 101-112
 
             // ---- End Portals 113-116 and Nether 117-124
-            of(113, "end_temple", 260, 308, Kind.PORTAL, Setting.END, new com.raftime.endlessocean.isles.design2.EndTemple())
+            of(113, "end_temple", 260, 308, Kind.PORTAL, Setting.END, new com.raftime.endlessocean.isles.design2.EndTemple()),
+            of(114, "the_inverted_observatory", 284, 332, Kind.PORTAL, Setting.END, new com.raftime.endlessocean.isles.design2.TheInvertedObservatory()),
+            of(115, "the_kings_keel", 320, 368, Kind.PORTAL, Setting.END, new com.raftime.endlessocean.isles.design2.TheKingsKeel()),
+            of(116, "the_twin_sentinels", 248, 296, Kind.PORTAL, Setting.END, new com.raftime.endlessocean.isles.design2.TheTwinSentinels())
         );
     }
     /** Built when first asked for, after IsleType. */

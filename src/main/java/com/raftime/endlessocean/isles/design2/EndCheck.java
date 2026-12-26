@@ -17,9 +17,9 @@ public final class EndCheck {
     private static boolean hard(int m) { int k = Mat.kind(m); return k == 1 || k == 3; }
 
     /** Everywhere somebody gets to who walks, falls, climbs one block at a time and swims in any direction. */
-    private static BitSet dive(Volume v, Anchor g) {
+    private static BitSet dive(Volume v, Anchor g, int top) {
         BitSet o = new BitSet(); int[] q = new int[1 << 18], D = {v.ny, -v.ny, v.nx * v.ny, -v.nx * v.ny}, n = new int[10]; int a = 0, b = 0, s = v.cell(g.x(), g.z()) * v.ny + g.y() + v.sea; o.set(s); q[b++] = s;
-        while (a < b) { int i = q[a++], y = i % v.ny, c = i / v.ny, x = c % v.nx, z = c / v.nx, k = 0; if (x < 1 || z < 1 || x > v.nx - 2 || z > v.nz - 2 || y < v.sea - 14 || y > v.sea + 14) continue; boolean wet = Mat.kind(v.v[i]) == 2, on = hard(v.v[i - 1]);
+        while (a < b) { int i = q[a++], y = i % v.ny, c = i / v.ny, x = c % v.nx, z = c / v.nx, k = 0; if (x < 1 || z < 1 || x > v.nx - 2 || z > v.nz - 2 || y < v.sea - 14 || y > top) continue; boolean wet = Mat.kind(v.v[i]) == 2, on = hard(v.v[i - 1]);
             if (room(v, i - 1)) n[k++] = i - 1; if (wet && room(v, i + 1)) n[k++] = i + 1; for (int d : D) { if (room(v, i + d) && (on || wet || Mat.kind(v.v[i - 1]) == 2)) n[k++] = i + d; if ((on || wet) && room(v, i + 1) && hard(v.v[i + d]) && room(v, i + d + 1)) n[k++] = i + d + 1; }
             for (int e = 0; e < k; e++) if (!o.get(n[e])) { o.set(n[e]); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = n[e]; } }
         return o;
@@ -36,7 +36,7 @@ public final class EndCheck {
         BitSet seen = new BitSet(); int[] q = new int[1 << 16], D = {1, -1, v.ny, -v.ny, v.nx * v.ny, -v.nx * v.ny}; int a = 0, b = 0, s = (fz * v.nx + fx) * v.ny + fy + 1; q[b++] = s; seen.set(s); boolean out = false, wet = false, thin = false;
         while (a < b && !out) { int i = q[a++], y = i % v.ny, x = i / v.ny % v.nx, z = i / v.ny / v.nx; boolean ok = false; for (int[] h : halls) ok |= in(h, x, y, z); if (!ok) out = true; wet |= Mat.kind(v.v[i]) == 2; for (int d : D) { int j = i + d; if (hard(v.v[j])) { int Y = j % v.ny, X = j / v.ny % v.nx, Z = j / v.ny / v.nx; boolean kept = false; for (int[] h : seals) kept |= in(h, X, Y, Z); thin |= !kept; continue; } if (!seen.get(j)) { seen.set(j); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = j; } } }
         if (out) bad.add("a way out of the shut hall"); if (wet) bad.add("water in the hall"); if (thin) bad.add("walls of the hall outside the seal"); if (b < 300) bad.add("hardly any room at the frames");
-        Anchor from = hook(v, "quay"); for (Anchor g : v.anchors) if (g.kind().equals(Anchor.SECRET)) { BitSet w = dive(v, from); int c = v.cell(g.x(), g.z()) * v.ny + g.y() + v.sea; if (!w.get(c) && !w.get(c + 1)) bad.add("the secret cannot be reached"); }
+        Anchor from = hook(v, "quay"); for (Anchor g : v.anchors) if (g.kind().equals(Anchor.SECRET)) { BitSet w = dive(v, from, v.sea + Math.max(14, g.y() + 22)); int c = v.cell(g.x(), g.z()) * v.ny + g.y() + v.sea; if (!w.get(c) && !w.get(c + 1)) bad.add("the secret cannot be reached"); }
         double r = hook(v, "ring").r(); int low = 0; for (int c = 0; c < v.n2; c++) if (hypot(v.X[c], v.Z[c]) >= r && v.sea - v.floor(c) - 1 < 25) low++; if (low > 0) bad.add("shallows in the fight water"); return bad;
     }
 }

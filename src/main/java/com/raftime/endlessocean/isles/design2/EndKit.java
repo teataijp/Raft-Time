@@ -69,9 +69,53 @@ abstract class EndKit extends NetherKit {
     /** Which side of an open cell has a full wall for a lantern bracket and the like. */
     boolean solidAt(double x, int y, double z) { int k = Mat.kind(get(cell(x, z), y + sea)); return k == 1 || k == 3; }
 
+    /** Fills from under a level down to the rock, so that nothing hangs in the air. */
+    void foot(int c, int y, Mat m) { for (int k = y - 1 + sea; k > 0 && Mat.kind(get(c, k)) != 1; k--) set(c, k, m); }
+    /** A straight flight along z. zLow, yLow = the floor before the first step, up = -1 climbs to the north (-z), 1 to the south; n steps of one block, 2 * half wide round x. Returns the z of the floor it ends on. */
+    int flight(int x, int zLow, int yLow, int up, int n, int half, String family, Mat m, Mat under) {
+        for (int k = 1; k <= n; k++) for (int a = -half; a < half; a++) { int z = zLow + up * k, y = yLow + k; block(x + a + .5, y, z + .5, family + "_stairs[facing=" + (up < 0 ? "north" : "south") + ",half=bottom]", m); int c = cell(x + a + .5, z + .5); foot(c, y, under); set(c, y - 1 + sea, under); for (int q = 1; q < 6; q++) if (y + q + sea < ny) set(c, y + q + sea, AIR); } return zLow + up * n;
+    }
+    /** A paved level. Clears high blocks above and stands on masonry down to the rock. */
+    void pave(int x0, int z0, int x1, int z1, int y, Mat a, Mat b, Mat under, int high) { for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) { int c = cell(x + .5, z + .5); foot(c, y, under); set(c, y - 1 + sea, under); set(c, y + sea, (Math.floorDiv(x, 3) + Math.floorDiv(z, 3) & 1) == 0 ? a : b); for (int q = 1; q <= high && y + q + sea < ny; q++) set(c, y + q + sea, AIR); } }
+    /** The door: a full box of masonry with pale bars and a seam of light, declared as such. along x if it closes a way that runs along z. */
+    void door(int x0, int y0, int z0, int x1, int y1, int z1, Mat m, Mat bar) {
+        box(x0, y0, z0, x1, y1, z1, m); boolean ew = x1 - x0 > z1 - z0; int mid = ew ? x0 + x1 + 1 >> 1 : z0 + z1 + 1 >> 1; for (int y = y0; y <= y1; y++) for (int a = ew ? x0 : z0; a <= (ew ? x1 : z1); a++) for (int b = ew ? z0 : x0; b <= (ew ? z1 : x1); b++) { double x = (ew ? a : b) + .5, z = (ew ? b : a) + .5; if ((y - y0) % 4 == 2) set(cell(x, z), y + sea, bar); else if (a == mid || a == mid - 1) block(x, y, z, lamp.light, lamp.mat); } zone("door", x0, y0, z0, x1, y1, z1);
+    }
+    static double oct(double x, double z) { double a = Math.abs(x), b = Math.abs(z); return Math.max(Math.max(a, b), (a + b) * .71); }
+    /** The dais with the twelve frames: two steps up from the floor F on every side, frames at F + 3 on black, a pale rim, lamps in its corners. */
+    void dais(int F, Mat body, Mat pale, String family, Mat edge) {
+        for (int k = 0; k < 2; k++) for (int a = -6 + k; a <= 6 - k; a++) for (int b = -6 + k; b <= 6 - k; b++) { int m = Math.max(Math.abs(a), Math.abs(b)), y = F + 1 + k; if (m < 6 - k) { box(a, y, b, a, y, b, body); continue; } String up = Math.abs(a) == m && Math.abs(b) == m ? null : a == -m ? "east" : a == m ? "west" : b == -m ? "south" : "north"; if (up == null) box(a, y, b, a, y, b, edge); else step(a + .5, y, b + .5, up, family, edge, 0); }
+        for (int a = -4; a < 5; a++) for (int b = -4; b < 5; b++) if (Math.max(Math.abs(a), Math.abs(b)) >= 3) set(cell(a + .5, b + .5), F + 2 + sea, Math.max(Math.abs(a), Math.abs(b)) == 4 ? pale : body); for (int a = -4; a < 5; a += 8) for (int b = -4; b < 5; b += 8) block(a + .5, F + 2, b + .5, lamp.light, lamp.mat);
+    }
+    /** A tall slot of light in a wall, glass flush with it, lamps behind, masonry behind those. (dx, dz) points out of the wall into the room. */
+    void slot(double x, int y0, int y1, double z, int dx, int dz, Mat frame) { for (int y = y0; y <= y1; y++) { set(cell(x - 2 * dx, z - 2 * dz), y + sea, BRICK_DEEP); if (y == y0 || y == y1) { set(cell(x, z), y + sea, frame); set(cell(x - dx, z - dz), y + sea, frame); continue; } block(x, y, z, lamp.glass, GLASS_BLUE); block(x - dx, y, z - dz, y % 2 == 0 ? lamp.light : "minecraft:ochre_froglight", lamp.mat); } }
+    /** Everything an End island must say about itself. ring = how far out the open fight water begins. */
+    void end(int gateX, int gateY, int gateZ, double quayX, int quayY, double quayZ, double mooringZ, double ring) { hook("gate", gateX + .5, gateY, gateZ + .5, 5); hook("quay", quayX, quayY, quayZ, 8); hook("mooring", quayX, 0, mooringZ, 8); hook("pass", 0, 0, mooringZ + 14, 12); hook("ring", 0, 0, 0, ring); landing(quayX, quayZ, 10); mustSail("to the quay", quayX, mooringZ, 6); }
+
     // ---------------------------------------------------------------- ground
+    /** Big plates of rock: middle and a random number of the one a point lies on. */
+    static double[] plate(double x, double z, double size, long s) {
+        double gx = Math.floor(x / size), gz = Math.floor(z / size), best = 1e9; double[] o = new double[3]; for (int i = -1; i < 2; i++) for (int k = -1; k < 2; k++) { long a = (long) gx + i, b = (long) gz + k; double px = (a + .18 + .64 * hash(a, b, s)) * size, pz = (b + .18 + .64 * hash(a, b, s + 50)) * size, d = hypot(x - px, z - pz); if (d < best) { best = d; o[0] = px; o[1] = pz; o[2] = hash(a, b, s + 99); } } return o;
+    }
+    /** Shapes a coast for shape(): p = plate (middle x, z, number), rel = relief of the plan at its middle. */
+    interface Base { double at(double[] p, double rel); }
+    double[] coast; Cells chip;
+    /** Ground of big tilted plates with quiet tops and columnar edges, wet ledges at the foot and a sea floor 33 deep. */
+    double[] shape(Sketch sk, double size, double dipX, double dipZ, double ledge, Base base) {
+        double[] wx = noise(24, seed + 1, 3), wz = noise(24, seed + 2, 3); chip = vor(5, 0); coast = field((x, z, c) -> sk.at(x + 8 * wx[c], z + 8 * wz[c])); double out = nx / 2. - 3;
+        return field((x, z, c) -> { double qx = chip.x()[c], qz = chip.z()[c]; int q = cell(qx, qz); double v = coast[q]; double[] P = plate(qx + 7 * wz[q], qz + 7 * wx[q], size, seed + 20); double y = v > 0 ? base.at(P, sk.at(P[0], P[1])) - (x - P[0]) * dipX - (z - P[1]) * dipZ : -2 - 31 * sm(0, -.55, v);
+            if (v > 0 && v < .34 && fbm(qx / 38, qz / 38, seed + 31, 2) > ledge) y = Math.min(y, 2 + 1.6 * chip.rd()[c]); if (v > 0) y = Math.max(y, 1.4) + .7 * fbm(x / 15, z / 15, seed + 4, 2); return Math.max(-33, Math.min(y, -33 + 70 * sm(out, out - 16, hypot(x, z)))); });
+    }
+    /** Lays the ground and its beds: body rock with a pale and a middle bed that run tilted through every cliff, dark at the foot, chips along the edges only, gravel on the sea floor. */
+    void beds(double[] h, double dipX, double dipZ, double off, Mat body, Mat pale, Mat mid, Mat dark, Test quiet) {
+        double[] tone = noise(30, seed + 9, 3), gr = noise(9, seed + 12, 3); double[] sheer = field((x, z, c) -> h[c] - Math.min(samp(h, x + 4, z), Math.min(samp(h, x - 4, z), Math.min(samp(h, x, z + 4), samp(h, x, z - 4))))); ground(h, body); int[] top = floor();
+        paint((c, y, m) -> { if (m != body.id) return null; double e = y - sea - off + X[c] * dipX + Z[c] * dipZ + 1.2 * tone[c]; boolean under = y < top[c]; return under && e > 0 && e < 1.7 ? pale : under && e >= 1.7 && e < 5 ? mid : y < sea - 1 || e < -14 ? dark : tone[c] > .3 ? mid : null; });
+        for (int c = 0; c < n2; c++) { int y = top[c] - sea; if (y < -8 && gr[c] > -.1) for (int k = 0; k < 2; k++) set(c, Math.max(1, top[c] - k), GRAVEL); else if (y >= -3 && y <= 0 && chip.rd()[c] > .6) set(c, top[c], PRISMARINE_DARK); else if (y > 2 && sheer[c] > 7 && chip.rd()[c] > .55 && chip.e()[c] > 1 && (quiet == null || !quiet.at(X[c], Z[c], c))) set(c, top[c] + 1, chip.rd()[c] > .8 ? mid : body); }
+    }
     /** Columns of dark rock five blocks wide that step up from the shore; h is the wanted ground, in blocks over the sea. */
     double[] columns(double[] h, Cells q, double rough) { return edit(h, (v, x, z, c) -> { if (v < -12) return v; double w = samp(h0(h), q.x()[c], q.z()[c]); w = w * .7 + .3 * 4 * Math.rint(w / 4); return Math.rint(w * .85 + v * .15 + (q.rd()[c] - .5) * rough * sm(-14, 4, v)); }); }
     private double[] copy; private double[] h0(double[] h) { if (copy == null) copy = h.clone(); return copy; }
+    /** The sea takes every open place below its level that nobody built as a dry room. */
+    void sea() { for (int c = 0; c < n2; c++) for (int y = 0; y < sea; y++) { int i = c * ny + y; if (v[i] == 0 && tag[i] != BUILT) v[i] = WATER.id; } }
     void last(int k) { sweep(); hook("turn", 0, 0, 0, k); turn(k); }
 }
