@@ -1,7 +1,7 @@
 # Change this file to start a pack run, or use ci/pack.sh.
 # JOBS: machines separated by |, each does its parts one after the other (22 minutes of testing at most).
 # Parts: base existing (in this order on one machine) isles big ships loot world again (after world) chunks temples nether temple crews wheel (orders, ship menu and berths) enemy plain (no test switch, left running)
-# run 25
-JOBS="pirates"
+# run 26
+JOBS="crews | pirates"
 ISLES=CRESCENT_BAY,CORAL_ATOLL,VOLCANO,THE_MAW,TERRACES,SPLIT_CANYON,STEPPING_STONES,SUNDERED_GEODE
 BIG=SPIRAL_ARMS,DRAGON_MOUNTAINS,FJORDLAND,CONTINENT
