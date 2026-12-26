@@ -100,6 +100,13 @@ public final class Net {
         @Override public Type<Lean> type() { return TYPE; }
     }
 
+    /** The fight with the guardian of the End temple begins or ends for this player. leap: it bursts out of the sea this moment. */
+    public record Fight(boolean on, boolean leap) implements CustomPacketPayload {
+        public static final Type<Fight> TYPE = id("fight");
+        public static final StreamCodec<ByteBuf, Fight> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Fight::on, ByteBufCodecs.BOOL, Fight::leap, Fight::new);
+        @Override public Type<Fight> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent e) {
         PayloadRegistrar r = e.registrar("5");
         r.playToClient(Sea.TYPE, Sea.CODEC, (p, c) -> com.raftime.endlessocean.client.ClientState.receive(p));
@@ -109,6 +116,7 @@ public final class Net {
         r.playToClient(Strike.TYPE, Strike.CODEC, (p, c) -> com.raftime.endlessocean.client.StormSky.strike(p));
         r.playToClient(Gust.TYPE, Gust.CODEC, (p, c) -> com.raftime.endlessocean.client.StormSky.gust(p));
         r.playToClient(Lean.TYPE, Lean.CODEC, (p, c) -> com.raftime.endlessocean.ship.DeckWash.gust(p.strength(), p.dirX(), p.dirZ(), c.player().level().getGameTime()));
+        r.playToClient(Fight.TYPE, Fight.CODEC, (p, c) -> com.raftime.endlessocean.client.music.Music.receive(p));
         r.playToServer(Input.TYPE, Input.CODEC, Net::input);
         r.playToServer(AcceptReturn.TYPE, AcceptReturn.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer s) Voyage.acceptRescue(s); });
     }

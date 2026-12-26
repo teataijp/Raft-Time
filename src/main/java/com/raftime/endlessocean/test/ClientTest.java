@@ -70,6 +70,7 @@ public final class ClientTest {
             // jitter NAME SECONDS: writes down for every frame where the ship and her helmsman really are on the screen, view bobbing and all, as on a screen of 1080 lines
             case "jitter" -> { TRACE.clear(); traced = a[1]; traceUntil = System.nanoTime() + (long) (Double.parseDouble(a[2]) * 1e9); }
             case "pace" -> HelmCamera.pace = Double.parseDouble(a[1]);
+            case "lagging" -> { helmed = Integer.parseInt(a[1]); }
             case "film" -> { film = a[1]; frames = Integer.parseInt(a[2]); every = Integer.parseInt(a[3]); filmed = 0; }
             case "orbit" -> mc.player.turn(Double.parseDouble(a[1]) / 0.15, Double.parseDouble(a[2]) / 0.15);
             case "scroll" -> net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new InputEvent.MouseScrollingEvent(0, Double.parseDouble(a[1]), false, false, false, 0, 0));
@@ -98,6 +99,13 @@ public final class ClientTest {
             // mates SHIP NUMBER: how many Echoes this client sees, all of them standing on the deck of the ship
             case "mates" -> { var q = ClientState.FLEET.get(UUID.fromString(a[1])); int n = 0, on = 0; StringBuilder d = new StringBuilder(); for (var x : mc.level.entitiesForRendering()) if (com.raftime.endlessocean.crew.Echoes.real(x)) { n++; boolean here = q != null && q.sub() != null && Ships.under(x) == q.sub(); if (here) on++; d.append(' ').append(x.getType().toShortString()).append(here ? "" : " OFF at " + x.position()); } check("this client sees " + a[2] + " Echoes on deck", n == on && on == Integer.parseInt(a[2]), n + " seen, " + on + " on deck:" + d); }
             case "free" -> follow = null;
+            case "music" -> { String w = String.join(" ", Arrays.copyOfRange(a, 2, a.length)), q = com.raftime.endlessocean.client.music.Music.state(); check("music, " + a[1].replace('_', ' '), q.equals(w), q + " | " + com.raftime.endlessocean.client.music.Music.report() + " | " + com.raftime.endlessocean.client.music.Music.heard(mc)); }
+            case "hear" -> { String q = com.raftime.endlessocean.client.music.Music.heard(mc); check("music, " + a[1].replace('_', ' '), q.contains(a[3]) == a[2].equals("1"), q); }
+            case "volume" -> mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(Double.parseDouble(a[1]));
+            case "vanilla" -> mc.getMusicManager().startPlaying(net.minecraft.sounds.Musics.CREATIVE);
+            case "pause" -> { // by the clock, since the server stands still meanwhile
+                mc.setScreen(null); mc.pauseGame(false); long ms = Long.parseLong(a[1]); Thread t = new Thread(() -> { try { Thread.sleep(1500); String[] r = new String[1]; mc.submit(() -> { r[0] = com.raftime.endlessocean.client.music.Music.report(); }).join(); Thread.sleep(ms); mc.submit(() -> { String q = com.raftime.endlessocean.client.music.Music.report(); check("a paused game holds its music", mc.isPaused() && q.equals(r[0]), r[0] + " then " + q); mc.setScreen(null); }).join(); } catch (InterruptedException e) { } }); t.setDaemon(true); t.start();
+            }
             case "trace" -> trace = a[1].equals("1");
             case "assets" -> assets(mc);
             case "sounds" -> sounds(mc);
@@ -138,6 +146,7 @@ public final class ClientTest {
         if (System.nanoTime() < traceUntil) return; StringBuilder o = new StringBuilder("t,dt,pt,camx,camy,camz,yaw,pitch,shipx,shipy,shipz,held,corex,corey,ax,ay,bx,by,topx,topy,bodyx,bodyy,wheelx,wheely,shipyaw,slip\n"); for (double[] x : TRACE) { for (int k = 0; k < x.length; k++) o.append(k > 0 ? "," : "").append(String.format(Locale.ROOT, "%.5f", x[k])); o.append('\n'); }
         try { java.nio.file.Files.writeString(new File("screenshots", "trace_" + traced + ".csv").toPath(), o); } catch (java.io.IOException x) { say(x + ""); } say("traced " + traced + ", " + TRACE.size() + " frames"); traced = null;
     }
+    private static int helmed; private static long watched;
     private static String film; private static int frames, every, filmed;
     public static void before(RenderFrameEvent.Pre e) {
         if (drift != null && Minecraft.getInstance().player instanceof net.minecraft.client.player.LocalPlayer q) { long n = System.nanoTime(); double s = Math.min(.5, (n - drifted) / 1e9); drifted = n; q.setPos(q.getX() + drift.x * s, q.getY() + net.minecraft.util.Mth.clamp(drift.z - q.getEyeHeight() - q.getY(), -5 * s, 5 * s), q.getZ() + drift.y * s); q.xo = q.xOld = q.getX(); q.yo = q.yOld = q.getY(); q.zo = q.zOld = q.getZ(); q.setDeltaMovement(Vec3.ZERO); return; }
@@ -151,7 +160,8 @@ public final class ClientTest {
     private static Vec3 spot(Vec3 c, double yaw, Vec3 q) { return new Vec3(c.x - Math.cos(yaw) * q.x + Math.sin(yaw) * q.z, c.y + q.y, c.z + Math.sin(yaw) * q.x + Math.cos(yaw) * q.z); }
 
     public static void after(RenderFrameEvent.Post e) {
-        Minecraft mc = Minecraft.getInstance(); if (film != null && mc.level != null) { if (filmed % every == 0) { String n = String.format(Locale.ROOT, "%s_%02d", film, filmed / every); Screenshot.grab(new File("."), n + ".png", mc.getMainRenderTarget(), x -> {}); say(n + ": " + HelmCamera.report()); } if (++filmed >= frames * every) { say("film " + film + " done"); film = null; } }
+        Minecraft mc = Minecraft.getInstance(); if (helmed > 0) { helmed--; long n = System.nanoTime(); say(String.format(Locale.ROOT, "watch %.3f yaw %.1f %s", (n - watched) / 1e9, mc.gameRenderer.getMainCamera().getYRot(), HelmCamera.report())); watched = n; }
+        if (film != null && mc.level != null) { if (filmed % every == 0) { String n = String.format(Locale.ROOT, "%s_%02d", film, filmed / every); Screenshot.grab(new File("."), n + ".png", mc.getMainRenderTarget(), x -> {}); say(n + ": " + HelmCamera.report()); } if (++filmed >= frames * every) { say("film " + film + " done"); film = null; } }
         String[] a = SHOTS.peek(); if (a == null || mc.level == null) return;
         double most = a.length > 2 ? Double.parseDouble(a[2]) : 0, age = (System.nanoTime() - asked) / 1e9; waited++; String st = mc.levelRenderer.getSectionStatistics(); boolean same = st != null && st.equals(stats); stats = st; built = mc.levelRenderer.hasRenderedAllSections() && (same || !SODIUM) ? built + 1 : 0; if (built == 0) since = System.nanoTime();
         // drawn NAME SECONDS SHIP: waits until a ship is on the screen

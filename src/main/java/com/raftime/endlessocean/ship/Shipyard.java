@@ -115,8 +115,11 @@ public final class Shipyard {
      * splits or a stopping server's save would trip over it. Never call this while Sable walks through its structures.
      */
     public static void discard(ServerLevel l, ServerSubLevel s) {
-        var c = SubLevelContainer.getContainer(l); if (c.getSubLevel(s.getUniqueId()) == s) c.removeSubLevel(s, dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);
+        var c = SubLevelContainer.getContainer(l); if (c.getSubLevel(s.getUniqueId()) != s) return; free(l, s); c.removeSubLevel(s, dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);
     }
+
+    /** Lets go of every creature that holds on to a structure. One that still did when the structure was gone would stop the server in its next step ("Body has been removed"). */
+    private static void free(ServerLevel l, ServerSubLevel s) { for (var e : l.getAllEntities()) if (e instanceof net.minecraft.world.entity.LivingEntity && !(e instanceof net.minecraft.world.entity.player.Player) && e instanceof dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension m && m.sable$getTrackingSubLevel() == s) m.sable$setTrackingSubLevel(null); }
 
     /** Takes a whole ship out of the world without a sound and without dropping anything. */
     public static void dissolve(ServerLevel l, Vessel v) {
@@ -152,8 +155,8 @@ public final class Shipyard {
         SubLevelAssemblyHelper.moveBlocks(l, t, all);
         for (BlockPos p : blocks(l, s)) l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
         discard(l, s); Fittings.salvage(l, v, all.stream().map(t::apply).toList(), t.apply(heart));
-        LAST_WRECK = t.apply(heart);
+        LAST_WRECK = t.apply(heart); if (WRECKS.size() > 32) WRECKS.clear(); WRECKS.put(v.id, LAST_WRECK);
     }
     /** Where the latest wreck came to rest, for the log and the tests. */
-    public static BlockPos LAST_WRECK;
+    public static BlockPos LAST_WRECK; public static final java.util.Map<java.util.UUID, BlockPos> WRECKS = new java.util.HashMap<>();
 }

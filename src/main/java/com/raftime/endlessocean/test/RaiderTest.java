@@ -77,6 +77,9 @@ public final class RaiderTest {
         }
     }
 
+    /** A ship that is only a place on the chart. */
+    private static Vessel ghostly(double x, double z) { Vessel v = new Vessel(UUID.randomUUID(), Vessel.Kind.CREWED, null); v.at = new Vec3(x, 63, z); return v; }
+
     private static void script() {
         step(0, "world", () -> {
             for (int d : new int[]{0, 500, 1200, 3300, 7500, 20000}) note("level at " + d + " blocks: " + Raiders.level(d)); check("levels rise with the distance from the start", Raiders.level(400) == 1 && Raiders.level(1300) == 2 && Raiders.level(14000) == 20 && Raiders.level(100000) == 20, "");
@@ -84,6 +87,7 @@ public final class RaiderTest {
             search: for (int r = 2200; r < 9000; r += 100) for (int k = 0; k < 24; k++) { int x = (int) (Math.cos(k * .2618) * r), z = (int) (Math.sin(k * .2618) * r); if (Ocean.chart(l, x, z, 700).length > 0) continue; boolean deep = true; for (int q = -240; q <= 240 && deep; q += 24) for (int w = -240; w <= 240 && deep; w += 24) deep = t.ground(x + w, z + q) < 50; if (deep) { sea = new Vec3(x, 63, z); break search; } }
             check("open water found", sea != null, sea + ""); alice = ShipTest.mock(srv, "Alice"); alice.setGameMode(GameType.SURVIVAL); alice.setInvulnerable(false); alice.setNoGravity(true); alice.teleportTo(l, sea.x, 90, sea.z, 0, 0); l.getChunkSource().move(alice); for (int x = -13; x <= 13; x++) for (int z = -13; z <= 13; z++) l.setChunkForced(((int) sea.x >> 4) + x, ((int) sea.z >> 4) + z, true);
         });
+        step(5, "guardian", () -> { Isle t = Isles.of(l).temple(); if (t == null) { note("no End temple in this world"); return; } double e = t.type.size / 2.0; boolean all = true; for (double d : new double[]{0, 100, 250, 340}) all &= Raiders.guarded(l, t.x + e + d, t.z) && Raiders.guarded(l, t.x, t.z - e - d); check("the End guardian's sea is closed to pirates, and only that", all && !Raiders.guarded(l, t.x + e + 360, t.z) && Raiders.send(l, a == null ? ghostly(t.x + e + 150, t.z) : a, Type.FIGHTER, 3) == false, "temple at " + t.x + " " + t.z + ", " + t.type.size + " wide"); });
         until(12000, "sea", () -> { for (int x = -13; x <= 13; x++) for (int z = -13; z <= 13; z++) if (!l.hasChunk(((int) sea.x >> 4) + x, ((int) sea.z >> 4) + z)) return false; return true; });
         step(5, "small raft", () -> { for (int x = -13; x <= 13; x++) for (int z = -13; z <= 13; z++) l.setChunkForced(((int) sea.x >> 4) + x, ((int) sea.z >> 4) + z, false); at = sea; a = ship(5, 5, 0, 1, false); });
 
@@ -121,7 +125,12 @@ public final class RaiderTest {
     private static void stuck() {
         ServerSubLevel s = g.sub(l); var h = SubLevelContainer.getContainer(l).physicsSystem().getPhysicsHandle(s); StringBuilder d = new StringBuilder(); var b = s.boundingBox();
         for (var o : SubLevelContainer.getContainer(l).getAllSubLevels()) if (o != s && !o.isRemoved()) { var p = o.logicalPose().position(); double far = Math.sqrt(new AABB(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ()).distanceToSqr(new Vec3(p.x(), p.y(), p.z()))); if (far < 30) d.append(" [").append(Fleet.of(o) == null ? "loose" : Fleet.of(o).kind.name()).append(' ').append(Ships.profile((ServerSubLevel) o).blocks).append(" blocks ").append(f(far)).append(" off]"); }
-        note("STUCK pull " + f(g.sailPower()) + " thrust " + f(g.motion.thrust) + " ahead " + f(g.motion.ahead) + " leeway " + f(g.motion.leeway) + " velocity " + h.getLinearVelocity(new org.joml.Vector3d()) + " spin " + h.getAngularVelocity(new org.joml.Vector3d()) + " tilt " + f(Math.toDegrees(g.motion.tilt)) + " rudder " + f(g.rudder) + " yaw " + f(Math.toDegrees(g.yaw)) + " heading " + f(Math.toDegrees(g.heading(s))) + " y " + f(s.logicalPose().position().y()) + " mass " + f(s.getMassTracker().getMass()) + " blocks " + Ships.profile(s).blocks + " anchor " + g.anchorDown + g.holding + " edge " + f(g.edge) + " near:" + d);
+        note("STUCK pull " + f(g.sailPower()) + " thrust " + f(g.motion.thrust) + " ahead " + f(g.motion.ahead) + " leeway " + f(g.motion.leeway) + " velocity " + h.getLinearVelocity(new org.joml.Vector3d()) + " spin " + h.getAngularVelocity(new org.joml.Vector3d()) + " tilt " + f(Math.toDegrees(g.motion.tilt)) + " rudder " + f(g.rudder) + " yaw " + f(Math.toDegrees(g.yaw)) + " heading " + f(Math.toDegrees(g.heading(s))) + " y " + f(s.logicalPose().position().y()) + " mass " + f(s.getMassTracker().getMass()) + " blocks " + Ships.profile(s).blocks + " anchor " + g.anchorDown + g.holding + " edge " + f(g.edge) + " struck " + g.struckTimes + " near:" + d + " touching:" + touching(b));
+    }
+    /** Blocks of the world and large creatures in the way of a hull. */
+    private static String touching(dev.ryanhcode.sable.companion.math.BoundingBox3dc b) {
+        Map<String, Integer> n = new TreeMap<>(); for (BlockPos p : BlockPos.betweenClosed((int) b.minX() - 1, (int) b.minY() - 1, (int) b.minZ() - 1, (int) b.maxX() + 1, (int) b.maxY() + 1, (int) b.maxZ() + 1)) { var s = l.getBlockState(p); if (!s.getCollisionShape(l, p).isEmpty()) n.merge(s.getBlock().getDescriptionId() + " y" + p.getY(), 1, Integer::sum); }
+        for (Entity e : l.getEntities((Entity) null, new AABB(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ()).inflate(3), e -> !Crews.hands(g.id).contains(e))) n.merge(EntityType.getKey(e.getType()).toString() + " " + f(e.getBbWidth()), 1, Integer::sum); return n.toString();
     }
     private static long down, lost;
     private static void fight(String mine, int len, int wide, int walls, int guns, Type t, int level) {

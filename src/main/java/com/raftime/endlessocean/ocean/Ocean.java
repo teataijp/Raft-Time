@@ -187,6 +187,8 @@ public final class Ocean {
         for (int i = 0; i < near.size(); i++) { Isle s = near.get(i); out[i * 3] = s.x; out[i * 3 + 1] = s.z; out[i * 3 + 2] = s.radius; }
         return out;
     }
+    /** Client: the islands around, as x, z, radius of the shore. The spawn island lies at 0, 0. */
+    public double[] isles() { return isles; }
     public void chart(double[] v) { if (Arrays.equals(v, isles)) return; isles = v; synchronized (depthCache) { calmCache.clear(); } }
 
     /** Water, or lava in the Nether, at this very point. */

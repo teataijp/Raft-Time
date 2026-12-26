@@ -43,6 +43,9 @@ dependencies {
     if (System.getProperty('t.echo') != null && file('echo-warrior.jar').exists()) runtimeOnly files('echo-warrior.jar')
 }
 
+// the music's state machine and its joins, without the game
+tasks.register('musicTest', JavaExec) { classpath = sourceSets.main.runtimeClasspath; mainClass = 'com.raftime.endlessocean.test.MusicTest'; args file('src/main/resources/assets/endlessocean/sounds/music').path }
+
 processResources {
     def p = [mod_id: mod_id, mod_version: mod_version]
     inputs.properties p
