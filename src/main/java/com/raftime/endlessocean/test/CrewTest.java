@@ -190,7 +190,9 @@ public final class CrewTest {
         // the old one has broken off, as it should with nobody to fight; the next steps need one that means it
         step(1, "back aboard", () -> { HELM.put(a, alice); if (Fleet.of(l).get(g.id) != null) { check("it has broken off", Raiders.leaving(g.id), ""); remove(g); } g = null; });
         step(20, "recruits", () -> { crew.removeIf(m -> !m.isAlive()); n1 = crew.size(); for (int i = n1; i < 3; i++) crew.add(echo(a, alice.getUUID(), i % 2 == 0 ? 1 : -1, -3 + i)); });
-        step(30, "new one", () -> { if (n1 < 3) note((3 - n1) + " fell in the first fight; others take their places"); for (Mob m : crew.subList(n1, crew.size())) Crews.sign(alice, m); });
+        step(30, "new one", () -> { if (n1 < 3) note((3 - n1) + " fell in the first fight; others take their places"); });
+        during(80, () -> { for (Mob m : crew) if (m.isAlive() && Fleet.under(m) == a && !Crews.hands(a.id).contains(m)) Crews.sign(alice, m); });
+        step(1, "signed on", () -> note("hands " + Crews.hands(a.id).size() + ", people " + crew.stream().map(m -> (m.isAlive() ? "" : "dead ") + (Fleet.under(m) == a ? "aboard" : "at " + m.position()) + " " + Crews.duty(m)).toList() + ", ship at " + a.at + (a.sinking ? " sinking" : "") + ", water " + f(a.water) + ", berths " + Crews.berths(l, a)));
         recall(1); step(1, "again", () -> check("another enemy ship comes", g != null, ""));
         step(100, "alongside", () -> { chest(a).clearContent(); for (Mob m : crew) m.setHealth(m.getMaxHealth()); int fit = (int) crew.stream().filter(Mob::isAlive).count(); if (fit < 3) note("the guns cost us " + (3 - fit)); check("our crew is at its place", fit > 0 && Crews.hands(a.id).size() == fit && Crews.hands(g.id).size() == 5, Crews.hands(a.id).size() + " and " + Crews.hands(g.id).size()); Shipyard.afloat(l, g, a.at.add(11, 0, 0)); Crews.point(alice, g.id); over = n2 = 0; theirs = 9; d1 = life(crew); });
         during(300, () -> { int n = 0, k = 0; for (Mob m : crew) if (g.id.equals(Crews.place(m))) n++; for (Mob m : Crews.hands(g.id)) if (a.id.equals(Crews.place(m))) k++; over = Math.max(over, n); n2 = Math.max(n2, k); for (Mob m : Crews.hands(g.id)) theirs = Math.min(theirs, m.getHealth() / m.getMaxHealth()); });
@@ -203,7 +205,7 @@ public final class CrewTest {
         during(80, () -> { for (Mob m : Crews.hands(g.id)) if (l.getGameTime() % 11 == 0) { boolean by = m.hurt(new net.minecraft.world.damagesource.DamageSource(l.damageSources().genericKill().typeHolder(), alice), 1e6f); if (m.isAlive()) note("blow " + by + " leaves " + who(g) + " invulnerable for " + m.invulnerableTime); } });
         step(200, "beaten", () -> { check("a ship without her crew goes down", g.sinking || Fleet.of(l).get(g.id) == null, "sinking " + g.sinking + ", hands " + Crews.hands(g.id).stream().map(m -> m + " " + m.getHealth()).toList()); alice.teleportTo(l, g.at.x, 80, g.at.z, 0, 0); HELM.values().remove(alice); });
         during(3000, () -> { if (Fleet.of(l).get(g.id) != null) alice.setPos(g.at.x, 80, g.at.z); });
-        step(1, "wreck", () -> { BlockPos w = Shipyard.LAST_WRECK; int planks = 0, loot = 0; if (w != null) for (BlockPos p : BlockPos.betweenClosed(w.offset(-26, -12, -26), w.offset(26, 16, 26))) { if (l.getBlockState(p).is(net.minecraft.tags.BlockTags.PLANKS)) planks++; if (l.getBlockEntity(p) instanceof RandomizableContainer c && c.getLootTable() != null) loot++; } check("the wreck lies on the seabed with its chests", Fleet.of(l).get(g.id) == null && planks > 60 && loot >= 2, planks + " planks, " + loot + " chests at " + w); });
+        step(1, "wreck", () -> { BlockPos w = Shipyard.WRECKS.get(g.id); /* the latest wreck may be another ship's */ int planks = 0, loot = 0; if (w != null) for (BlockPos p : BlockPos.betweenClosed(w.offset(-26, -12, -26), w.offset(26, 16, 26))) { if (l.getBlockState(p).is(net.minecraft.tags.BlockTags.PLANKS)) planks++; if (l.getBlockEntity(p) instanceof RandomizableContainer c && c.getLootTable() != null) loot++; } check("the wreck lies on the seabed with its chests", Fleet.of(l).get(g.id) == null && planks > 60 && loot >= 2, planks + " planks, " + loot + " chests at " + w + ", our own ship " + (Fleet.of(l).get(a.id) == null ? "went down too, at " + Shipyard.WRECKS.get(a.id) : "is afloat")); });
 
         // ---- gone without a trace
         step(1, "return", () -> HELM.put(a, alice));
@@ -231,7 +233,7 @@ public final class CrewTest {
         step(260, "clear", () -> { check("when nobody is left to fight they come back by themselves", crew.stream().filter(Mob::isAlive).allMatch(m -> aboard(m, a)), ""); HELM.put(b, bob); });
         step(60, "third time", () -> { Crews.point(alice, b.id); Crews.point(alice, b.id); });
         step(140, "apart", () -> { n1 = (int) crew.stream().filter(m -> b.id.equals(Crews.place(m))).count(); Shipyard.afloat(l, b, a.at.add(45, 0, 0)); });
-        step(120, "separated", () -> { check("when the ships part the party returns", n1 > 0 && crew.stream().filter(Mob::isAlive).allMatch(m -> aboard(m, a)), n1 + " were over"); Crews.point(alice, b.id); });
+        step(120, "separated", () -> { check("when the ships part the party returns", n1 > 0 && crew.stream().filter(Mob::isAlive).allMatch(m -> aboard(m, a)), n1 + " were over, now " + crew.stream().map(m -> m.isAlive() ? Crews.duty(m) + (aboard(m, a) ? "" : " missing at " + m.position().subtract(a.at) + " placed on " + (a.id.equals(Crews.place(m)) ? "ours" : "theirs")) : "fell").toList() + ", gap " + f(Crew.gap(l, a, b))); Crews.point(alice, b.id); });
 
         // ---- teams, and shots
         step(20, "shots", () -> {

@@ -132,6 +132,10 @@ public final class ShipTest {
             for (String n : List.of("raft_core", "medium_sail", "large_sail", "grand_sail")) check("recipe " + n, srv.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("endlessocean", n)).isPresent(), "");
         });
         step(1, "arrive", () -> { ServerPlayer p = mock(srv, "Founder"); IDLE.add(p); p.teleportTo(l, sea.x, 66, sea.z, 0, 0); l.getChunkSource().move(p); });
+        // only a ship for the second start, for machines that are too slow for everything in one go
+        if ("restart".equals(System.getProperty("endlessocean.shiptest.only"))) {
+            step(200, "one ship", () -> giant = hull(sea.add(70, 0, 0), 26, 11, 5, 700)); step(5, "rig", () -> { for (int z : new int[]{-6, 6}) mast(giant, Reg.LARGE_SAIL.get(), 0, z); set(giant, -5, 6, 0, winch()); }); step(120, "settled", () -> check("she floats", !giant.sinking && Math.abs(ride(giant)) < 5, f(ride(giant)))); ending(); return;
+        }
         step(200, "launch", () -> {
             ServerPlayer p = IDLE.remove(0); p.setPos(sea.x, 63.5, sea.z); p.setXRot(70); p.setYRot(0); ItemStack core = new ItemStack(Reg.RAFT_CORE.get(), 2); p.setItemInHand(InteractionHand.MAIN_HAND, core);
             var r = core.use(l, p, InteractionHand.MAIN_HAND); raft = Fleet.of(l).ownedBy(p.getUUID()).stream().findFirst().orElse(null);
@@ -263,6 +267,10 @@ public final class ShipTest {
             other = Shipyard.launch(hell, b, Direction.NORTH, IDLE.get(0)); check("a raft core on lava launches an obsidian raft", other != null && other.sub(hell) != null && hell.getBlockState(other.core.north()).is(Blocks.OBSIDIAN), "at " + b); });
         step(120, "floats on lava", () -> { if (other == null || other.sub(hell) == null) { check("it floats on the lava", false, "gone"); return; } double y = Ships.worldCenter(hell, other.core).y; check("it floats on the lava", Math.abs(y - Ocean.rest(hell)) < 1 && !other.sinking, "core at " + f(y)); Fleet.of(hell).close(hell, other); });
 
+        ending();
+    }
+    /** What the second start will look at. */
+    private static void ending() {
         step(1, "save", () -> {
             check("the fleet knows its owners", Fleet.of(l).ownedBy(giant.owner).size() == 1, ""); ServerPlayer h = HELM.get(giant); BlockPos p = on(giant, 1, 0, 9); ShipDurability.damage(l, p, 30, ShipDurability.Cause.PLAYER); h.getInventory().clearContent(); h.getInventory().add(new ItemStack(Items.OAK_PLANKS, 2)); check("the hammer still repairs", RepairHammerItem.strike(l, h, p, new ItemStack(Reg.HAMMER.get())), "");
             ShipDurability.damage(l, on(giant, 2, 0, 9), 20, ShipDurability.Cause.PLAYER); Fleet.rename(l, giant, "Second Wind"); Fittings.fit(l, giant, new ItemStack(Reg.NETHERITE_HULL.get())); l.destroyBlock(on(giant, 1, 0, 11), false); ShipControl.toggleAnchor(l, giant, on(giant, -5, 6, 0)); chest(giant, 1, 1, 0).setItem(3, new ItemStack(Items.DIAMOND, 21));

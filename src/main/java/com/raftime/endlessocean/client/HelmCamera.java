@@ -34,7 +34,7 @@ public final class HelmCamera {
     private static double out, held; private static boolean bird = true, done; private static BlockPos wheel;
     /** The camera type the game goes back to, or null while it is left alone. */
     private static CameraType before; private static boolean apart; private static Vec3 eye = Vec3.ZERO, at = Vec3.ZERO; private static UUID ship; private static float health;
-    private static boolean stepped; private static double dt, real;
+    private static long ticks; private static double then; private static boolean stepped; private static double dt, real;
     /** For the tests: seconds the way up and down moves on with every frame, or 0 for real time. */
     public static double pace;
 
@@ -48,7 +48,7 @@ public final class HelmCamera {
     static float shown() { return (float) HelmRig.ease(out); }
     static double held() { return wheel == null ? 0 : held; }
     /** For the tests. */
-    public static String report() { return String.format(Locale.ROOT, "out %.2f apart %s type %s wheel %s zoom %.2f orbit %.1f away %.1f pitch %.1f seen %.2f", out, apart, Minecraft.getInstance().options.getCameraType(), wheel != null, RIG.zoom, RIG.orbit, RIG.shape == null ? 0 : RIG.away(), RIG.pitch, RIG.shape == null ? 0 : RIG.seen()); }
+    public static String report() { return String.format(Locale.ROOT, "out %.2f apart %s type %s wheel %s zoom %.2f orbit %.1f behind %.1f step %.3f away %.1f pitch %.1f seen %.2f", out, apart, Minecraft.getInstance().options.getCameraType(), wheel != null, RIG.zoom, RIG.orbit, HelmRig.wrap(RIG.shipYaw + RIG.orbit - RIG.yaw), real, RIG.shape == null ? 0 : RIG.away(), RIG.pitch, RIG.shape == null ? 0 : RIG.seen()); }
     /** Left, right, bottom and top of the ship on the screen, -1 to 1; null while the bird is not up. For the tests. */
     public static double[] extent() { if (out < 1 || RIG.shape == null) return null; double[] b = {9, -9, 9, -9}, p = RIG.shape.outline(); for (int i = 0; i < p.length; i += 3) { double[] q = RIG.screen(p[i], p[i + 1], p[i + 2]); if (q == null) return null; b[0] = Math.min(b[0], q[0]); b[1] = Math.max(b[1], q[0]); b[2] = Math.min(b[2], q[1]); b[3] = Math.max(b[3], q[1]); } return b; }
 
@@ -56,7 +56,7 @@ public final class HelmCamera {
 
     /** Before the game looks at its keys: the perspective key switches between the bird and the helmsman's own eyes. */
     public static void before(ClientTickEvent.Pre e) {
-        Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player; if (p == null || mc.level == null) return;
+        ticks++; Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player; if (p == null || mc.level == null) return;
         BlockPos w = p.isAlive() && !p.isSpectator() && mc.getCameraEntity() == p ? CrewPoses.wheel(p) : null;
         if (w != null && !w.equals(wheel)) { held = 0; bird = true; done = false; if (out <= 0) RIG.reset(); RIG.zoom = EOConfig.HELM_ZOOM.get(); }
         if (w == null && wheel != null && Math.abs(RIG.zoom - EOConfig.HELM_ZOOM.get()) > 0.01) { EOConfig.HELM_ZOOM.set(Math.round(RIG.zoom * 100) / 100.0); EOConfig.HELM_ZOOM.save(); }
@@ -76,7 +76,7 @@ public final class HelmCamera {
 
     /** Everything that moves on its own does so here, once a frame. */
     public static void frame(RenderFrameEvent.Pre e) {
-        Minecraft mc = Minecraft.getInstance(); real = mc.isPaused() ? 0 : Mth.clamp(mc.getTimer().getRealtimeDeltaTicks() / 20.0, 0, 2); // the clock the ships are drawn by, not another one
+        Minecraft mc = Minecraft.getInstance(); double now = ticks + (double) mc.getTimer().getGameTimeDeltaPartialTick(true); real = mc.isPaused() ? 0 : Mth.clamp((now - then) / 20, 0, 2); then = now; // the clock the ships are drawn by, not another one
         // a frame that took long moves the picture on by a tenth of a second at most: slow computers see the whole way too
         dt = real <= 0 ? 0 : pace > 0 ? pace : Math.min(real, 0.1); stepped = false; if (mc.player == null || mc.level == null) return; CrewPoses.hands(mc, dt);
         boolean on = EOConfig.HELM_VIEW.get(), up = on && bird && wheel != null && (before == null || mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK);

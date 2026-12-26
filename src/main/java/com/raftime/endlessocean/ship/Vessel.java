@@ -36,7 +36,7 @@ public final class Vessel {
     /** What the whole ship is fitted with; see Fittings. */
     net.minecraft.world.item.ItemStack fitting = net.minecraft.world.item.ItemStack.EMPTY;
     /** How much more every block of her bears than on any other ship. */
-    public float toughness = 1; EnemyYard.Plan plan; /** Still growing in the yard: nothing sails, floods or looks at her. */ boolean building; EnemyYard.Posts posts; BlockPos postsAt;
+    public float toughness = 1; EnemyYard.Plan plan; /** Still growing in the yard: nothing sails, floods or looks at her. */ public boolean building; EnemyYard.Posts posts; BlockPos postsAt;
     public double water, lost; public boolean sinking; public int sinkTicks;
     // ---- people
     public final Map<UUID, Vec3> lastLocal = new HashMap<>();
@@ -51,7 +51,7 @@ public final class Vessel {
     // ---- only while loaded
     public final Motion motion = new Motion(); Motion.Hull hull; HullProfile hullOf; final org.joml.Vector3d hullAt = new org.joml.Vector3d(); double hullMass;
     /** Share of the top speed the loaded world allows right now, whether the ground under the hull was alive at the last look, and creatures aboard. */
-    public double edge = 1; boolean wasReady = true; int riders, waiting;
+    public double edge = 1; boolean wasReady = true, lenient; int riders, waiting;
     boolean stirred; long steppedAt = -1, struckAt = -100; public int struckTimes;
     /** Sable's own flat-water push of this tick, straight and turning, and how the body moved right after the last step. */
     double bx, by, bz, bwx, bwy, bwz; final org.joml.Vector3d after = new org.joml.Vector3d(), afterSpin = new org.joml.Vector3d();
@@ -80,6 +80,8 @@ public final class Vessel {
     /** Share of the hold that is full, 0 to 1. */
     public double flooded() { return hull == null || hull.hold <= 0 ? 0 : Math.min(1, water / hull.hold); }
     public double hold() { return hull == null ? 0 : hull.hold; }
+    /** How far the sea stands above her rail, on average along it and over the last seconds. She ships water over the side from 0.1 on; negative while the rail is clear. */
+    public double awash() { return awash; }
     public double mass() { return hull == null ? 0 : hull.mass; }
     /** Ship blocks by weight, as the speed table counts them. */
     public double size() { return hull == null ? 0 : hull.mass / Motion.BLOCK; }

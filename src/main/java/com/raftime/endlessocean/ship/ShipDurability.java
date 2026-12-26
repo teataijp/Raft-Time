@@ -53,6 +53,8 @@ public final class ShipDurability {
         BlockState s = level.getBlockState(pos);
         if (s.isAir() || amount <= 0 || Float.isInfinite(maxHp(s))) return false;
         Vessel v = Fleet.at(level, pos); if (v == null || v.sinking || !mayHarm(v, cause) || (cause == Cause.WEATHER || cause == Cause.IMPACT) && Fittings.armoured(v)) return false;
+        // the loot of a pirate is what the fight is about: her chests go down with her instead of spilling into the sea
+        if (v.kind == Vessel.Kind.GHOST && s.hasBlockEntity() && level.getBlockEntity(pos) instanceof net.minecraft.world.RandomizableContainer) return false;
         if (cause == Cause.PLAYER || cause == Cause.CREATURE) v.foughtAt = level.getGameTime();
         float total = v.worn(pos) + amount;
         Fleet.of(level).setDirty();
@@ -60,7 +62,7 @@ public final class ShipDurability {
             v.damage.remove(pos.asLong());
             crack(level, pos, -1);
             if (s.blocksMotion()) v.lost += Motion.BLOCK;
-            level.destroyBlock(pos, true);
+            level.destroyBlock(pos, v == null || v.kind != Vessel.Kind.GHOST); // no litter of splinters around pirates: their loot is in their chests
             return true;
         }
         v.damage.put(pos.asLong(), total);

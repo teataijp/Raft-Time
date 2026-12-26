@@ -84,7 +84,12 @@ public final class ShipStructure {
         LongOpenHashSet kept = flood(level, v.core.asLong(), null);
         LongOpenHashSet lost = new LongOpenHashSet();
         for (long s : seeds) if (!kept.contains(s) && !lost.contains(s)) lost.addAll(flood(level, s, kept));
-        for (long l : lost.toLongArray()) { BlockPos p = BlockPos.of(l); if (!level.getBlockState(p).isAir()) level.destroyBlock(p, true); }
+        for (long l : lost.toLongArray()) v.chests.remove(BlockPos.of(l));
+        for (long l : lost.toLongArray()) { BlockPos p = BlockPos.of(l); if (!level.getBlockState(p).isAir()) {
+            // what lay in a chest of a pirate's piece that breaks off is found in those that are left
+            if (v.kind == Vessel.Kind.GHOST && level.getBlockEntity(p) instanceof net.minecraft.world.RandomizableContainer c) { for (int i = 0; i < c.getContainerSize(); i++) { var s = c.removeItemNoUpdate(i); if (!s.isEmpty()) Crew.put(level, v, s); } }
+            level.destroyBlock(p, v.kind != Vessel.Kind.GHOST);
+        } }
         // every drop above also reported a removal; those positions are already accounted for
         for (long l : lost.toLongArray()) v.removed.remove(l);
     }

@@ -24,21 +24,23 @@ Looks, guns and sails change at levels 4, 8 and 13 (`ship/ShipPlans`). Every blo
 | Fighter | 20 to 22 | 420 to 475 | 2, 3, 4, 4 | 5.8 to 6.8 |
 
 ### Pirates in a fight
-Level: `1 + (distance from spawn - 500) / 700`, give or take one. By level, 1 / 5 / 10 / 20: damage of a shot to a hull 0.35 / 0.71 / 1.16 / 2.06 of a player's cannon; most a direct hit takes from a person 3 / 4.4 / 6.1 / 9.6 before armour; health of the crew 0.59 / 0.95 / 1.4 / 2.3 and their blows 0.53 / 0.83 / 1.2 / 1.95 of the creature's own; planks 0.6 / 0.8 / 1.05 / 1.55 (`Raiders.tough`, which replaces the yard's value). Hands: fighter 2 to 6, carrier 3 to 7, battleship 4 to 10.
+Level: `1 + (distance from spawn - 500) / 700`, give or take one. By level, 1 / 5 / 10 / 20: damage of a shot to a hull 0.35 / 0.71 / 1.16 / 2.06 of a player's cannon; most a direct hit takes from a person 3 / 4.4 / 6.1 / 9.6 before armour; health of the crew 0.59 / 0.95 / 1.4 / 2.3 and their blows 0.53 / 0.83 / 1.2 / 1.95 of the creature's own; planks 0.6 / 0.8 / 1.05 / 1.55 (`Raiders.tough`, which replaces the yard's value). The first levels have hulls that give way sooner still: 1.7 / 1.5 / 1.3 / 1.1 times the loss at levels 1 to 4. Hands: fighter 2 to 6, carrier 3 to 7, battleship 4 to 10.
 
 Measured by `test/RaiderTest`: one captain serves all guns alone, does not steer and mends nothing, so these times are the worst case for the player. One run each; expect a third more or less.
 
 | Ship | Against | Result |
 |---|---|---|
-| Raft, 1 cannon | Fighter 1 | sunk after 150 s |
-| Raft, 1 cannon | Carrier 1 | sunk after 368 s (before her hull was made weaker) |
-| Raft, 1 cannon | Battleship 1 | sunk after 300 s |
-| Sloop, 2 cannons | Fighter 5 | sunk after 152 s |
-| Sloop, 4 cannons | Battleship 5 | sunk after 214 s, boarded meanwhile |
-| Sloop, 4 cannons | Carrier 7 | sunk after 183 s |
-| Ship, 6 cannons | Battleship 10 | sunk after 216 s, 79 blocks lost |
-| Ship, 6 cannons | Fighter 15 | sunk after 94 s |
-| Ship, 6 cannons | Battleship 20 | the player goes down after 207 s |
+| Raft, 1 cannon | Fighter 1 | sunk after 99 s |
+| Raft, 1 cannon | Carrier 1 | sunk after about 230 s, three light hits on the captain |
+| Raft, 1 cannon | Battleship 1 | sunk after 284 s |
+| Sloop, 2 cannons | Fighter 5 | sunk after 156 s |
+| Sloop, 4 cannons | Battleship 5 | sunk after 172 s, boarded meanwhile |
+| Sloop, 4 cannons | Carrier 7 | sunk after 167 s |
+| Ship, 6 cannons | Battleship 10 | usually sunk after about 190 s, with 60 to 100 blocks lost; twice the player went down |
+| Ship, 6 cannons | Fighter 15 | sunk after 131 s |
+| Ship, 6 cannons | Battleship 20 | the player mostly goes down after about 210 s |
+
+Cannonballs do not break the chests of a pirate, so her loot always reaches the seabed with her. No pirate comes within 340 blocks of the End temple's shore.
 
 ## Crates and nets (2.0)
 One crate every 20 to 30 minutes under way (`crateMinMinutes`, `crateMaxMinutes`; time at rest or at anchor does not count), and one catch per net every four minutes (`netMinutes`), for at most four nets a ship. `python3 tools/simulate_economy.py` rolls the game's own loot tables; its share of time spent sailing and of crates missed are assumptions:

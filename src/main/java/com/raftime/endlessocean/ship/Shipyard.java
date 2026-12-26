@@ -155,8 +155,8 @@ public final class Shipyard {
         SubLevelAssemblyHelper.moveBlocks(l, t, all);
         for (BlockPos p : blocks(l, s)) l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
         discard(l, s); Fittings.salvage(l, v, all.stream().map(t::apply).toList(), t.apply(heart));
-        LAST_WRECK = t.apply(heart);
+        LAST_WRECK = t.apply(heart); if (WRECKS.size() > 32) WRECKS.clear(); WRECKS.put(v.id, LAST_WRECK);
     }
     /** Where the latest wreck came to rest, for the log and the tests. */
-    public static BlockPos LAST_WRECK;
+    public static BlockPos LAST_WRECK; public static final java.util.Map<java.util.UUID, BlockPos> WRECKS = new java.util.HashMap<>();
 }

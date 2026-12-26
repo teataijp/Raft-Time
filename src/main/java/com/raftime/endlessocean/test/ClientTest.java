@@ -42,7 +42,7 @@ public final class ClientTest {
     private static void order(Minecraft mc, String[] a) {
         switch (a[0]) {
             // shot NAME [settle seconds]: waits until the chunks in sight are built, at most that long
-            case "shot", "wait" -> { SHOTS.add(a); if (SHOTS.size() == 1) { waited = 0; asked = System.nanoTime(); } }
+            case "shot", "wait", "drawn" -> { SHOTS.add(a); if (SHOTS.size() == 1) { waited = 0; asked = System.nanoTime(); } }
             case "cam" -> mc.options.setCameraType(CameraType.valueOf(a[1]));
             case "hud" -> mc.options.hideGui = a[1].equals("0");
             case "far" -> mc.options.renderDistance().set(Integer.parseInt(a[1]));
@@ -70,6 +70,7 @@ public final class ClientTest {
             // jitter NAME SECONDS: writes down for every frame where the ship and her helmsman really are on the screen, view bobbing and all, as on a screen of 1080 lines
             case "jitter" -> { TRACE.clear(); traced = a[1]; traceUntil = System.nanoTime() + (long) (Double.parseDouble(a[2]) * 1e9); }
             case "pace" -> HelmCamera.pace = Double.parseDouble(a[1]);
+            case "lagging" -> { helmed = Integer.parseInt(a[1]); }
             case "film" -> { film = a[1]; frames = Integer.parseInt(a[2]); every = Integer.parseInt(a[3]); filmed = 0; }
             case "orbit" -> mc.player.turn(Double.parseDouble(a[1]) / 0.15, Double.parseDouble(a[2]) / 0.15);
             case "scroll" -> net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new InputEvent.MouseScrollingEvent(0, Double.parseDouble(a[1]), false, false, false, 0, 0));
@@ -145,6 +146,7 @@ public final class ClientTest {
         if (System.nanoTime() < traceUntil) return; StringBuilder o = new StringBuilder("t,dt,pt,camx,camy,camz,yaw,pitch,shipx,shipy,shipz,held,corex,corey,ax,ay,bx,by,topx,topy,bodyx,bodyy,wheelx,wheely,shipyaw,slip\n"); for (double[] x : TRACE) { for (int k = 0; k < x.length; k++) o.append(k > 0 ? "," : "").append(String.format(Locale.ROOT, "%.5f", x[k])); o.append('\n'); }
         try { java.nio.file.Files.writeString(new File("screenshots", "trace_" + traced + ".csv").toPath(), o); } catch (java.io.IOException x) { say(x + ""); } say("traced " + traced + ", " + TRACE.size() + " frames"); traced = null;
     }
+    private static int helmed; private static long watched;
     private static String film; private static int frames, every, filmed;
     public static void before(RenderFrameEvent.Pre e) {
         if (drift != null && Minecraft.getInstance().player instanceof net.minecraft.client.player.LocalPlayer q) { long n = System.nanoTime(); double s = Math.min(.5, (n - drifted) / 1e9); drifted = n; q.setPos(q.getX() + drift.x * s, q.getY() + net.minecraft.util.Mth.clamp(drift.z - q.getEyeHeight() - q.getY(), -5 * s, 5 * s), q.getZ() + drift.y * s); q.xo = q.xOld = q.getX(); q.yo = q.yOld = q.getY(); q.zo = q.zOld = q.getZ(); q.setDeltaMovement(Vec3.ZERO); return; }
@@ -158,9 +160,15 @@ public final class ClientTest {
     private static Vec3 spot(Vec3 c, double yaw, Vec3 q) { return new Vec3(c.x - Math.cos(yaw) * q.x + Math.sin(yaw) * q.z, c.y + q.y, c.z + Math.sin(yaw) * q.x + Math.cos(yaw) * q.z); }
 
     public static void after(RenderFrameEvent.Post e) {
-        Minecraft mc = Minecraft.getInstance(); if (film != null && mc.level != null) { if (filmed % every == 0) { String n = String.format(Locale.ROOT, "%s_%02d", film, filmed / every); Screenshot.grab(new File("."), n + ".png", mc.getMainRenderTarget(), x -> {}); say(n + ": " + HelmCamera.report()); } if (++filmed >= frames * every) { say("film " + film + " done"); film = null; } }
+        Minecraft mc = Minecraft.getInstance(); if (helmed > 0) { helmed--; long n = System.nanoTime(); say(String.format(Locale.ROOT, "watch %.3f yaw %.1f %s", (n - watched) / 1e9, mc.gameRenderer.getMainCamera().getYRot(), HelmCamera.report())); watched = n; }
+        if (film != null && mc.level != null) { if (filmed % every == 0) { String n = String.format(Locale.ROOT, "%s_%02d", film, filmed / every); Screenshot.grab(new File("."), n + ".png", mc.getMainRenderTarget(), x -> {}); say(n + ": " + HelmCamera.report()); } if (++filmed >= frames * every) { say("film " + film + " done"); film = null; } }
         String[] a = SHOTS.peek(); if (a == null || mc.level == null) return;
         double most = a.length > 2 ? Double.parseDouble(a[2]) : 0, age = (System.nanoTime() - asked) / 1e9; waited++; String st = mc.levelRenderer.getSectionStatistics(); boolean same = st != null && st.equals(stats); stats = st; built = mc.levelRenderer.hasRenderedAllSections() && (same || !SODIUM) ? built + 1 : 0; if (built == 0) since = System.nanoTime();
+        // drawn NAME SECONDS SHIP: waits until a ship is on the screen
+        if (a[0].equals("drawn")) {
+            var q = ClientState.FLEET.get(UUID.fromString(a[3])); boolean on = q != null && q.drawn(); if (!on && age < most) return; SHOTS.poll(); waited = 0; asked = System.nanoTime(); try { new File("screenshots", a[1] + ".ok").createNewFile(); } catch (java.io.IOException x) { say(x + ""); }
+            check("the client has drawn the ship", on, String.format(Locale.ROOT, "after %.1f s%s", age, q == null ? ", not in sight" : q.sub() == null ? ", no structure" : "")); return;
+        }
         if (waited < 3 || most > 0 && age < most && (age < 2 || built < 8 || SODIUM && System.nanoTime() - since < 6e9)) return;
         SHOTS.poll(); waited = 0; asked = System.nanoTime();
         // "wait" leaves an empty file instead of a picture

@@ -66,7 +66,7 @@ public final class Raiders {
     // ---------------------------------------------------------------- those afloat
 
     static final class Raider {
-        final UUID id; final Type type; final int level; UUID prey; double heading; int crew, side; boolean hostile, leaving, held, near; long born, beaten = -1, alone, bored, calmUntil, turned;
+        final UUID id; final Type type; final int level; UUID prey; double heading; int crew, side, thrown; Vec3 well; boolean hostile, leaving, held, near; long born, beaten = -1, alone, bored, calmUntil, turned;
         Raider(UUID id, Type type, int level, UUID prey, long born) { this.id = id; this.type = type; this.level = level; this.prey = prey; this.born = born; crew = hands(type, level); }
     }
     /** A ship that is still being built. */
@@ -92,7 +92,8 @@ public final class Raiders {
     static float worst(Vessel v) { Raider r = AFLOAT.get(v.id); return wound(r == null ? 1 : r.level) * CrewConfig.ENEMY_DAMAGE.get().floatValue(); }
     static float blow(Sailor s) { Raider r = AFLOAT.get(s.home); return blow(r == null ? 1 : r.level) * CrewConfig.ENEMY_DAMAGE.get().floatValue(); }
     static int slow(Sailor s) { Raider r = AFLOAT.get(s.home); return slow(r == null ? 1 : r.level); }
-    static double stray(Sailor s) { Raider r = AFLOAT.get(s.home); return stray(r == null ? 1 : r.level); }
+    /** A carrier fires from far off and with few guns, so she takes more care, or none of her shots would tell. */
+    static double stray(Sailor s) { Raider r = AFLOAT.get(s.home); return stray(r == null ? 1 : r.level) * (r != null && r.type == Type.CARRIER ? 0.62 : 1); }
     private static final String[] NAMES = {"Black Heron", "Salt Widow", "Red Lantern", "Iron Petrel", "Grim Tide", "Last Bargain", "Cold Harbour", "Broken Oath", "Tar Queen", "Storm Crow", "Gallows Wind", "Brine Wolf", "Copper Jack", "Lost Wager", "Night Heron", "Sharp Eel"};
 
     static void tick(ServerLevel l, Fleet f) {
@@ -100,6 +101,7 @@ public final class Raiders {
         for (Raider r : List.copyOf(AFLOAT.values())) {
             Vessel v = f.get(r.id); if (v == null) { if (elsewhere(l, r.id)) continue; end(l, r); continue; }
             if (!v.loaded(l)) { if (++r.alone > 600) { f.close(l, v); end(l, r); } continue; }
+            if (now % 5 == 0 && !v.sinking && flung(l, f, v, r)) continue;
             if (now % 5 == 0) sail(l, f, v, r); if (now % 20 == 0) watch(l, f, v, r);
         }
         if (now % 100 != 0) return;
@@ -112,13 +114,18 @@ public final class Raiders {
     // ---------------------------------------------------------------- coming
 
     private static double fromSpawn(ServerLevel l, Vec3 p) { BlockPos s = l.getSharedSpawnPos(); return Math.hypot(p.x - s.getX(), p.z - s.getZ()); }
-    private static boolean safe(ServerLevel l, Vec3 p) { Atlas a = Isles.of(l); Isle s = a == null ? null : a.start(); return s != null && Math.hypot(p.x - s.x, p.z - s.z) < CrewConfig.SAFE.get() || fromSpawn(l, p) < CrewConfig.SAFE.get(); }
+    /** The sea of the End temple's guardian, 340 blocks out from its shore, belongs to that fight alone: no pirate comes there or follows anybody in. */
+    public static boolean guarded(ServerLevel l, double x, double z) { Atlas a = Isles.of(l); Isle t = a == null ? null : a.temple(); return t != null && Math.hypot(Math.max(0, Math.abs(x - t.x) - t.type.size / 2.0), Math.max(0, Math.abs(z - t.z) - t.type.size / 2.0)) < 345; }
+    private static boolean safe(ServerLevel l, Vec3 p) { if (guarded(l, p.x, p.z)) return true; Atlas a = Isles.of(l); Isle s = a == null ? null : a.start(); return s != null && Math.hypot(p.x - s.x, p.z - s.z) < CrewConfig.SAFE.get() || fromSpawn(l, p) < CrewConfig.SAFE.get(); }
     /** Whether a ship at sea can meet enemies at all. */
     public static boolean hunts(ServerLevel l, Vessel v) {
         if (!CrewConfig.ENEMIES.get() || !Ocean.of(l).appliesTo(l) || l.getDifficulty() == Difficulty.PEACEFUL) return false;
         return SeaData.get(l.getServer()).phase == SeaData.Phase.NONE && v.kind == Vessel.Kind.CREWED && !v.sinking && v.loaded(l) && Rules.attended(v) && !safe(l, v.at) && Ocean.of(l).damping(l, v.at.x, v.at.z) > 0.6;
     }
+    /** Tests of other things sail for an hour and more; a chance meeting would spoil what they measure. Those about pirates call them themselves. */
+    private static final boolean QUIET = System.getProperty("endlessocean.scenes") != null || System.getProperties().stringPropertyNames().stream().anyMatch(k -> k.startsWith("endlessocean.") && k.endsWith("test") && !k.equals("endlessocean.raidertest") && Boolean.getBoolean(k));
     private static void come(ServerLevel l, Fleet f) {
+        if (QUIET) return;
         long now = l.getGameTime(); if (AFLOAT.size() + COMING.size() >= CrewConfig.ENEMY_LIMIT.get()) return; int mean = CrewConfig.ENEMY_MINUTES.get() * 1200;
         for (Vessel v : f.all()) {
             if (v.crew.isEmpty() || !hunts(l, v)) continue;
@@ -163,9 +170,20 @@ public final class Raiders {
     }
     private static Vessel launch(ServerLevel l, Vessel v, Type t, int level, UUID prey) {
         Raider r = new Raider(v.id, t, level, prey, l.getGameTime()); AFLOAT.put(v.id, r); v.name = NAMES[l.random.nextInt(NAMES.length)]; Vessel p = Fleet.of(l).get(prey);
-        // she has somewhere to go, and it leads past the other ship, not at her
-        double to = p == null ? l.random.nextDouble() * 6 : bearing(v.at, p.at); r.heading = to + (l.random.nextBoolean() ? 1 : -1) * (0.35 + l.random.nextDouble() * 0.35); turn(l, v, r.heading); stock(l, v, level); Crews.companyOf(v.id).holdFire = Long.MAX_VALUE; v.toughness = tough(level);
+        // she has somewhere to go, and it leads past the other ship within sight of her guns, not at her
+        double to = p == null ? l.random.nextDouble() * 6 : bearing(v.at, p.at); r.heading = to + (l.random.nextBoolean() ? 1 : -1) * Math.asin(Mth.clamp(range(t) * (0.35 + l.random.nextDouble() * 0.5) / Math.max(60, p == null ? 150 : v.at.distanceTo(p.at)), 0, 0.9)); turn(l, v, r.heading); stock(l, v, level); Crews.companyOf(v.id).holdFire = Long.MAX_VALUE; v.toughness = tough(level);
+        com.raftime.endlessocean.isles.Isles.LOG.info("[Pirates] {} of level {} at {} {}, {} blocks from {}", t, level, (int) v.at.x, (int) v.at.z, p == null ? 0 : (int) v.at.distanceTo(p.at), p == null ? "nobody" : Fleet.title(p).getString());
         return v;
+    }
+    /** How often a pirate had to be put back on the water, for the tests. */
+    public static int FLUNG;
+    /** Two hulls pushed into each other can throw one of them out of the sea. She is set down again where she last lay well; one that will not stay goes. */
+    private static boolean flung(ServerLevel l, Fleet f, Vessel v, Raider r) {
+        ServerSubLevel s = v.sub(l); if (s == null) return false; var h = SubLevelContainer.getContainer(l).physicsSystem().getPhysicsHandle(s); var u = h.getLinearVelocity(new org.joml.Vector3d()); var w = h.getAngularVelocity(new org.joml.Vector3d()); var pos = s.logicalPose().position(); double sea = Ocean.of(l).surfaceNear(l, pos.x, pos.y, pos.z); if (sea < -1e6) sea = Ocean.seaLevel(l);
+        if (u.length() < 26 && pos.y < sea + 14) { if (u.length() < 12) r.well = new Vec3(pos.x, sea, pos.z); return false; }
+        FLUNG++; StringBuilder d = new StringBuilder(); for (Vessel o : f.all()) if (o != v && o.at.distanceTo(v.at) < 90) d.append(' ').append(o.kind).append(o.building ? " (building)" : "").append(" at ").append(o.at); com.raftime.endlessocean.isles.Isles.LOG.warn("[Pirates] {} {} thrown up at {} {} {}, velocity {}, turning {}, {} ticks old, last well at {}, near her:{}", r.type, r.level, pos.x, pos.y, pos.z, u, w, l.getGameTime() - r.born, r.well, d);
+        if (++r.thrown > 3) { scuttle(l, v); return true; } Vec3 to = r.well != null && r.well.distanceTo(new Vec3(pos.x, sea, pos.z)) > 40 ? r.well : new Vec3(pos.x, sea, pos.z);
+        var q = new org.joml.Quaterniond().rotationY(v.yaw - Math.atan2(v.facing.getStepX(), v.facing.getStepZ())); SubLevelContainer.getContainer(l).physicsSystem().getPipeline().teleport(s, new org.joml.Vector3d(pos), q); s.logicalPose().orientation().set(q); h.addLinearAndAngularVelocity(u.negate(), w.negate()); Shipyard.afloat(l, v, to); return true;
     }
     /** Points a new ship along her course. */
     private static void turn(ServerLevel l, Vessel v, double yaw) {
@@ -200,12 +218,12 @@ public final class Raiders {
         if (r.hostile) {
             // enough of it when the other one is out of reach for a while, or has nobody left aboard
             r.bored = !fit || far > range(r.type) * 1.2 + 15 ? r.bored + 5 : 0; if (r.bored >= (fit ? 200 : 60)) calm(l, v, r, c, now + 1200);
-        } else if (!r.leaving && now >= r.calmUntil && now - r.born > 60) {
+        } else if (!r.leaving && now >= r.calmUntil && now - r.born > 100) {
             Vessel n = fit && far < range(r.type) ? t : null; if (n == null && now % 20 == 0) for (Vessel o : f.near(l, v.at, range(r.type))) if (o.kind == Vessel.Kind.CREWED && !o.sinking && Rules.attended(o) && !safe(l, o.at)) { n = o; break; }
             if (n != null) { provoke(l, v, r, n); t = n; far = v.at.distanceTo(t.at); }
         }
         if (!r.hostile || t == null) {
-            if (t != null && far < 200) r.near = true; want = r.heading; if (r.leaving && t != null) want = bearing(t.at, v.at);
+            if (t != null && far < 125) r.near = true; want = r.heading; if (r.leaving && t != null) want = bearing(t.at, v.at);
         } else {
             double to = bearing(v.at, t.at); if (r.side == 0 || far > 70) r.side = ShipPhysics.wrap(v.yaw - to) >= 0 ? 1 : -1;
             want = switch (r.type) {
@@ -214,9 +232,10 @@ public final class Raiders {
                 // round and round, and now and then right across her bow or stern
                 case FIGHTER -> { if (now > r.turned) { r.turned = now + 500 + l.random.nextInt(300); if (far < 60) r.side = -r.side; } double in = Mth.clamp((far - 24) / 26, -0.6, 1); yield to + r.side * (Math.PI / 2) * (1 - in); }
                 // away from here, with the guns of one side bearing astern; cornered, she turns and fights
-                case CARRIER -> far < 26 ? to + r.side * Math.PI / 2 : to + r.side * (Math.PI - 0.85);
+                case CARRIER -> far < 26 ? to + r.side * Math.PI / 2 : to + r.side * (Math.PI - 1.05);
             };
-            if (r.type != Type.CARRIER && r.level >= 3 && CrewConfig.ENEMY_BOARDERS.get() && now > c.holdFire && Crew.gap(l, v, t) < 5 && Rules.mayHit(l, v, t)) { if (!c.boarding() || !c.boards(t.id)) { c.order(l, t.id, true); for (ServerPlayer p : t.crew) Crews.say(p, "endlessocean.enemy.boarders"); } }
+            // whoever is boarded answers at once, warning or not
+            Company their = Crews.company(t.id); if (r.type != Type.CARRIER && r.level >= 3 && CrewConfig.ENEMY_BOARDERS.get() && (now > c.holdFire || their != null && their.boarding() && their.boards(v.id)) && Crew.gap(l, v, t) < 5 && Rules.mayHit(l, v, t)) { if (!c.boarding() || !c.boards(t.id)) { c.order(l, t.id, true); for (ServerPlayer p : t.crew) Crews.say(p, "endlessocean.enemy.boarders"); } }
             else if (c.boards(t.id) && Crew.gap(l, v, t) > 12) c.recall(l);
         }
         want = around(l, f, v, t, want, r.hostile && Crews.companyOf(v.id).boards(t == null ? null : t.id) || boarding(r, now) ? 8 : 17); v.rudder = Mth.clamp(-ShipPhysics.wrap(want - v.yaw) * 1.4, -1, 1); canvas(l, v, sails);
@@ -240,8 +259,9 @@ public final class Raiders {
     /** The closest course to the wanted one that keeps deep water ahead and clear of other hulls. */
     private static double around(ServerLevel l, Fleet f, Vessel v, Vessel prey, double want, double room) {
         Atlas a = Isles.of(l); List<Vessel> close = new ArrayList<>(); for (Vessel o : f.all()) if (o != v && !o.sinking && o.at.distanceToSqr(v.at) < 60 * 60) close.add(o);
+        boolean in = guarded(l, v.at.x, v.at.z); // once inside, any way out will do
         for (double d : new double[]{0, 0.45, -0.45, 0.9, -0.9, 1.5, -1.5, 2.3, -2.3, Math.PI}) {
-            boolean clear = true; for (int r = 12; r <= 84 && clear; r += 12) { double x = v.at.x + Math.sin(want + d) * r, z = v.at.z + Math.cos(want + d) * r; if (r > 12 && a != null) clear = a.ground(Mth.floor(x), Mth.floor(z)) < 52; if (r <= 36) for (Vessel o : close) clear &= Math.hypot(o.at.x - x, o.at.z - z) > (o == prey ? room : 22); }
+            boolean clear = true; for (int r = 12; r <= 84 && clear; r += 12) { double x = v.at.x + Math.sin(want + d) * r, z = v.at.z + Math.cos(want + d) * r; if (r > 12 && a != null) clear = a.ground(Mth.floor(x), Mth.floor(z)) < 52 && (in || !guarded(l, x, z)); if (r <= 36) for (Vessel o : close) clear &= Math.hypot(o.at.x - x, o.at.z - z) > (o == prey ? room : 22); }
             if (clear) return want + d;
         }
         return want;
@@ -256,7 +276,7 @@ public final class Raiders {
         if (near < 260) { ChunkPos m = new ChunkPos(BlockPos.containing(v.at.x + Math.sin(v.yaw) * 16, 63, v.at.z + Math.cos(v.yaw) * 16)); l.getChunkSource().addRegionTicket(SEA, m, 5, m); }
         if (v.sinking) { if (v.sinkTicks > 80) for (Sailor h : List.copyOf(c.hands.values())) fade(l, h); return; }
         r.alone = near > (r.hostile ? 260 : 190) ? r.alone + 20 : 0; if (r.alone >= 160 || near > 330 || l.getGameTime() - r.born > 24000 && !r.hostile && near > 120) { scuttle(l, v); return; }
-        if (!r.hostile && r.near && near > 150) r.leaving = true;
+        if (!r.hostile && r.near && near > 160) r.leaving = true;
         // what the bar says is what happens: with nothing left of it she breaks up
         if (hull(l, v) <= 0) { Flooding.founder(l, v, s); return; }
         if (r.crew > 0) return; boolean any = false; for (Sailor h : c.hands.values()) any |= !h.dead();
@@ -266,11 +286,13 @@ public final class Raiders {
     private static void fade(ServerLevel l, Sailor h) { if (h.here()) l.sendParticles(ParticleTypes.POOF, h.mob.getX(), h.mob.getY() + 1, h.mob.getZ(), 12, 0.3, 0.7, 0.3, 0.02); Mob m = h.mob; Crews.discharge(m); m.discard(); }
     private static void end(ServerLevel l, Raider r) { AFLOAT.remove(r.id); Company c = Crews.company(r.id); if (c != null) for (Sailor h : List.copyOf(c.hands.values())) fade(l, h); }
 
+    /** The first pirates are barely held together, so that one gun is enough for them. */
+    private static double weak(int level) { return Math.max(1, 1.7 - 0.2 * (level - 1)); }
     /** What is left of her: 1 for a sound ship, 0 for one that goes down. Water counts as much as missing planks, whichever is worse. */
     public static float hull(ServerLevel l, Vessel v) {
         EnemyYard.Posts p = EnemyYard.posts(v); if (v.sinking) return 0; if (p == null || v.sub(l) == null) return 1; double worn = 0; for (long k : v.damage.keySet()) { var b = l.getBlockState(BlockPos.of(k)); if (!b.isAir()) worn += Math.min(1, v.damage.get(k) / ShipDurability.maxHp(v, b)); }
         // a hull that has lost a sixth of its blocks is a wreck in all but name, and a large one before that
-        double gone = (v.lost / 0.5 + worn * 0.5) / Math.max(20, p.blocks() / (p.type() == Type.CARRIER ? 10.0 : p.type() == Type.WARSHIP ? 7.0 : 6.0)); return (float) Mth.clamp(1 - Math.max(gone, v.flooded()), 0, 1);
+        double gone = (v.lost / 0.5 + worn * 0.5) / Math.max(20, p.blocks() / (p.type() == Type.CARRIER ? 14.0 : p.type() == Type.WARSHIP ? 7.0 : 6.0) / weak(p.level())); return (float) Mth.clamp(1 - Math.max(gone, v.flooded()), 0, 1);
     }
 
     /** For the tests. */
