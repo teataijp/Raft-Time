@@ -73,12 +73,17 @@ public final class ShipPhysics {
         // the way of the next eight seconds is asked for first, in a narrow lane: every ticket makes work around it
         if ((l.getGameTime() + v.id.hashCode()) % 20 == 0) for (double d = 0; d <= bow + Math.max(4, speed) * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
         // the ground under the hull itself, and as far ahead as she needs to lose her way
-        boolean here = true; for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, cx + hx * i, cz + hz * k);
-        double free = 0, most = speed + 2; if (here) while (free < most && alive(l, cx + ux * (bow + free + 2), cz + uz * (bow + free + 2))) free += 2;
+        boolean here = true; for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, v, cx + hx * i, cz + hz * k);
+        double free = 0, most = speed + 2; if (here) while (free < most && alive(l, v, cx + ux * (bow + free + 2), cz + uz * (bow + free + 2))) free += 2;
         v.wasReady = here; v.edge = here ? Math.min(1, free / most) : 0;
         v.waiting = v.edge > 0 ? 0 : v.waiting + 1; if (v.waiting % 60 == 40) for (var p : v.crew) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.ship.waiting"), true);
     }
-    private static boolean alive(ServerLevel l, double x, double z) { return l.isPositionEntityTicking(BlockPos.containing(x, 0, z)); }
+    private static boolean alive(ServerLevel l, Vessel v, double x, double z) {
+        BlockPos p = BlockPos.containing(x, 0, z); if (l.isPositionEntityTicking(p)) return true;
+        // on a busy server a chunk can be there and in range for many seconds before the game lets creatures move in it. A pirate does not lie still for that, her
+        // crew finds its feet again, and nobody else does so for longer than three seconds
+        if (v.kind != Vessel.Kind.GHOST && v.waiting < 60) return false; var c = l.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4); return c != null && c.getFullStatus().isOrAfter(net.minecraft.server.level.FullChunkStatus.ENTITY_TICKING);
+    }
 
     private static void step(ServerLevel level, Vessel v, ServerSubLevel s, RigidBodyHandle h, double dt) {
         MassData md = s.getMassTracker(); if (md == null || md.isInvalid()) return;
