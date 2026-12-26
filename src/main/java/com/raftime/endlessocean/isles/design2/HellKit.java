@@ -68,6 +68,6 @@ abstract class HellKit extends EndKit {
     void mood(double x, double z, double[] t) { moods.add(new double[]{x, z, t[0], t[1]}); }
     /** Drops what hangs in the air, turns the island by k quarter turns, then sets the zones and the real fire. */
     void close(int k) {
-        clean(); sweep(); land = null; turn(k); for (double[] m : moods) { double x = m[0], z = m[1]; for (int q = 0; q < k; q++) { double t = x; x = z; z = -t; } climate(x, z, m[2], m[3]); } finish();
+        clean(); boolean[] on = kinds(1, 3, 4); on[LAVA.id] = false; loose(on, false, 0, true); sweep(); land = null; turn(k); for (double[] m : moods) { double x = m[0], z = m[1]; for (int q = 0; q < k; q++) { double t = x; x = z; z = -t; } climate(x, z, m[2], m[3]); } finish();
     }
 }
