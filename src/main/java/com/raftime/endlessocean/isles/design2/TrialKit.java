@@ -67,6 +67,50 @@ class TrialKit extends Volume {
     boolean disc(int c, double x, double z, double R) { return hypot(X[c] - x, Z[c] - z) < R; }
     void look(double a, double off, double y) { yaw = Math.toDegrees(Math.atan2(-Math.cos(a), Math.sin(a))) - off; atY = y; int[] f = floor(); double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (int c = 0; c < n2; c++) if (f[c] > sea) { x0 = Math.min(x0, X[c]); x1 = Math.max(x1, X[c]); z0 = Math.min(z0, Z[c]); z1 = Math.max(z1, Z[c]); } atX = (x0 + x1) / 2; atZ = (z0 + z1) / 2; }
 
+    // ---------------------------------------------------------------- things that must hold together
+    /** A palm whose trunk is joined block to block and whose fronds all hang on the crown. */
+    void palm(double x, double z, int h) {
+        x = Math.floor(x) + .5; z = Math.floor(z) + .5; int y = at(x, z), dir = r.integers(0, 4), bend = r.integers(1, 4); if (y < 1) return; int[][] D = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}}; double X = x, Z = z; List<double[]> t = new ArrayList<>(); for (int i = 0; i < h; i++) { t.add(new double[]{X, y + i, Z}); if (bend > 0 && i > h / 3 && i < h - 1 && (i - h / 3) % 2 == 0) { bend--; X += D[dir][0]; Z += D[dir][1]; t.add(new double[]{X, y + i, Z}); } }
+        for (double[] q : t) block(q[0], q[1], q[2], "minecraft:jungle_log[axis=y]", LOG); int top = y + h; List<double[]> f = new ArrayList<>(); f.add(new double[]{X, top, Z}); for (int d = 0; d < 4; d++) { int a = D[d][0], b = D[d][1], c = D[(d + 1) % 4][0], e = D[(d + 1) % 4][1]; for (int i = 1; i <= 3; i++) f.add(new double[]{X + a * i, top, Z + b * i}); f.add(new double[]{X + a * 3, top - 1, Z + b * 3}); f.add(new double[]{X + a * 4, top - 1, Z + b * 4}); f.add(new double[]{X + a + c, top, Z + b + e}); f.add(new double[]{X + a * 2 + c, top, Z + b * 2 + e}); f.add(new double[]{X + a * 2 + c * 2, top, Z + b * 2 + e * 2}); f.add(new double[]{X + a * 2 + c * 2, top - 1, Z + b * 2 + e * 2}); }
+        for (double[] q : f) if (inside(q[0], q[2]) && kindOf(cell(q[0], q[2]), (int) q[1] + sea) == 0) block(q[0], q[1], q[2], "minecraft:jungle_leaves[distance=1,persistent=true,waterlogged=false]", LEAVES_JUNGLE);
+    }
+    /** Walls and fences say which sides they join, as they would when a player sets them. */
+    private void join() {
+        int[] step = {-nx, nx, 1, -1}; String[] name = {"north", "south", "east", "west"}; Map<Integer, String> now = new HashMap<>();
+        for (var q : blocks.entrySet()) { String t = q.getValue(); int at = t.indexOf('['); String id = at < 0 ? t : t.substring(0, at); boolean wall = id.endsWith("_wall"), fence = id.endsWith("_fence"); if (!wall && !fence) continue; int c = q.getKey() / ny, y = q.getKey() % ny; StringBuilder o = new StringBuilder(id).append('['); boolean ns = true, ew = true; int n = 0;
+            for (int d = 0; d < 4; d++) { int e = c + step[d]; boolean on = false; if (e >= 0 && e < n2) { String u = blocks.get(e * ny + y); int k = kindOf(e, y); on = u != null && (u.contains("_wall[") || u.contains("_fence[") || u.endsWith("_wall") || u.endsWith("_fence")) ? u.contains("_wall") == wall && !u.contains("_sign") && !u.contains("torch") : k == 1 && (u == null || !u.contains("slab") && !u.contains("stairs") && !u.contains("chain") && !u.contains("lantern") && !u.contains("barrel") && !u.contains("pot[")); } if (on) n++; if (d < 2) ns &= on; else ew &= on; o.append(name[d]).append('=').append(wall ? on ? "low" : "none" : on ? "true" : "false").append(','); }
+            if (wall) { String up = y + 1 < ny ? blocks.get(q.getKey() + 1) : null; boolean over = kindOf(c, y + 1) != 0 || up != null; o.append("up=").append(over || !(n == 2 && (ns || ew))).append(','); } now.put(q.getKey(), o.append("waterlogged=false]").toString()); }
+        blocks.putAll(now);
+    }
+
+    // ---------------------------------------------------------------- coast and caves
+    /** 1 where the coast may be broken, 0 within `near` blocks of the way and rising over 7 more. */
+    double[] free(double[][] way, double near) { Line l = seg(way); return field((x, z, c) -> sm(near, near + 7, l.d()[c])); }
+    /** Bays, narrow notches and one corner that fell into the sea. p is a plan's relief (0 = shore), safe says where it may happen. Returns the broken corner: x, z, inward direction, half width. */
+    double[] weather(double[] p, double[] safe, double bays, int notches) {
+        double[] wide = noise(34, seed + 21, 2), fine = noise(9, seed + 22, 3); edit(p, (e, x, z, c) -> e + safe[c] * (bays * wide[c] + .4 * bays * fine[c]) * sm(2.6, .6, Math.abs(e)));
+        int[] edge = cells((x, z, c) -> Math.abs(p[c]) < .12 && safe[c] > .8); if (edge.length == 0) return new double[]{0, 0, 1, 0, 0}; double[] gx = gradX(p), gz = gradZ(p); Near q = new Near();
+        for (int i = 0; i < notches; i++) { int c = edge[r.integers(edge.length)]; double L = hypot(gx[c], gz[c]) + 1e-6, a = Math.atan2(gz[c] / L, gx[c] / L) + r.uniform(-.6, .6), len = r.uniform(7, 17), rad = r.uniform(1.6, 3.8), x0 = X[c] - 5 * Math.cos(a), z0 = Z[c] - 5 * Math.sin(a); double[][] cut = {{x0, z0}, {x0 + Math.cos(a) * (len + 5), z0 + Math.sin(a) * (len + 5)}};
+            edit(p, (e, x, z, d) -> { if (hypot(x - x0, z - z0) > 40 || safe[d] < .3) return e; Grid.seg(x, z, cut, q); double wd = rad * (1.25 - .85 * q.t); return q.d < wd + 1.6 ? Math.min(e, -.55 + .7 * Math.max(0, q.d - wd) + (1 - safe[d]) * 2) : e; }); }
+        int b = edge[r.integers(edge.length)]; double L = hypot(gx[b], gz[b]) + 1e-6, nx0 = gx[b] / L, nz0 = gz[b] / L, deep = r.uniform(6, 12), half = r.uniform(10, 18), skew = hash(seed, 4, 9) - .5;
+        edit(p, (e, x, z, c) -> { double in = (x - X[b]) * nx0 + (z - Z[b]) * nz0, al = -(x - X[b]) * nz0 + (z - Z[b]) * nx0; return Math.abs(al + 1.5 * fine[c]) < half && in + .35 * al * skew < deep && in > -30 && safe[c] > .5 ? Math.min(e, -.5 + .12 * Math.min(0, in - deep)) : e; });
+        return new double[]{X[b], Z[b], nx0, nz0, half};
+    }
+    /** A crooked passage a player can walk, from (x, z) in direction (dx, dz) until it comes out of the rock. y = height of the air over its floor. Returns points along its floor, the last one outside. */
+    double[][] cleft(double x, double z, double dx, double dz, int y, double rad, Mat floor) {
+        int n = 0; while (n < 90 && inside(x + dx * (n + 4), z + dz * (n + 4)) && at(x + dx * (n + 2), z + dz * (n + 2)) > y) n++; int len = n + 4; double ph = r.uniform(0, 6); double[][] t = new double[9][];
+        for (int i = 0; i < 9; i++) { double e = len * i / 8., w = 2.4 * Math.sin(ph + i * .9) * Math.min(1, i / 2.); t[i] = new double[]{x + dx * e - dz * w, y + 1.3, z + dz * e + dx * w}; } tube(t, rad, null);
+        for (int i = 0; i + 1 < 9; i++) for (double e = 0; e < 1; e += .05) { double X = t[i][0] + (t[i + 1][0] - t[i][0]) * e, Z = t[i][2] + (t[i + 1][2] - t[i][2]) * e; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { int c = cell(X + a, Z + b), h = y - 1 + sea; if (kindOf(c, h) == 1 || kindOf(c, h - 1) == 1) set(c, h, floor); } } return t;
+    }
+    int kindOf(int c, int y) { return Mat.kind(v[c * ny + y] & 255); }
+    /** Deep water all round a moored raft. */
+    boolean open(double x, double z) { for (int i = -6; i <= 6; i += 2) for (int j = -6; j <= 6; j += 2) if (at(x + i, z + j) > -2) return false; return true; }
+    /** Raft, landing and the first view: out to sea from the landing, away from (fx, fz). Returns the direction seaward and the raft. */
+    double[] moor(double[] land, double fx, double fz) {
+        double a0 = Math.atan2(land[1] - fz, land[0] - fx), best = 1e9, ax = Math.cos(a0), az = Math.sin(a0); for (int i = 0; i < 9; i++) { double a = a0 + (i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * .2; int k = 0; while (k < 60 && !open(land[0] + Math.cos(a) * (k + 6), land[1] + Math.sin(a) * (k + 6))) k++; if (k + i * 1.5 < best) { best = k + i * 1.5; ax = Math.cos(a); az = Math.sin(a); } }
+        double k = 0; while (k < 60 && !open(land[0] + ax * (k + 6), land[1] + az * (k + 6))) k++; double mx = land[0] + ax * (k + 6), mz = land[1] + az * (k + 6); raft(mx, mz); mustSail("landing", mx, mz, 9); return new double[]{ax, az, mx, mz};
+    }
+
     // ---------------------------------------------------------------- finish
     /** Moss, vines and stains on masonry. */
     void age(Test where, double pr, Mat[] to, double lo, double hi, Mat... on) {
@@ -94,7 +138,7 @@ class TrialKit extends Volume {
     final List<String> unreached = new ArrayList<>(); String note = "";
     /** Last step of every temple: falls that hold still, coral that does not die in the air, nothing floating, every route walked. An unreachable goal makes the engine draw the island again. */
     void finish() {
-        stale();        drop(); settle(); coral(); byte[] k = null; Map<Integer, BitSet> seen = new HashMap<>();
+        stale();        drop(); join(); settle(); coral(); byte[] k = null; Map<Integer, BitSet> seen = new HashMap<>();
         for (Goal g : goals) { if (k == null) k = TrialRoute.look(this); byte[] K = k; BitSet b = seen.computeIfAbsent(g.gap, n -> TrialRoute.from(this, K, from[0], (int) from[1], from[2], n, 3)); if (!TrialRoute.hits(this, b, g.x, g.y, g.z, g.r)) { unreached.add(g.name); needs.add(new Need(false, from[0], from[2], 1e6, Double.NaN, 1e6, 0, g.name)); } }
     }
     /** Built water and lava with more of itself above and open air beside or below it is a fall: placed as one, so it does not spread when touched. */

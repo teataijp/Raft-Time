@@ -53,9 +53,10 @@ public final class TrialTest {
     /** One chapel hung in the air over the sea, with nothing of the world around it. Only the building and the ice next to it. */
     private static final class Hall {
         final String id; final Volume v; final int x, z, y; final Site site; final List<Isle.Place> places = new ArrayList<>(); final int[] right = new int[3];
-        Hall(String id, long seed, int x, int z) {
-            this.id = id; this.x = x; this.z = z; v = new PrismChapel().build(seed); y = 170; for (Anchor a : v.anchors) places.add(new Isle.Place(a.kind(), pos(a.x(), a.y(), a.z()), a.arg(), a.r())); site = new Site("prism_chapel", id, x, z, 71, places); Temples.put(site);
-            BlockPos[] p = {at("source"), at("mirror0"), at("mirror1"), at("mirror2"), at("eye")}; int[] h = new int[4]; for (int i = 0; i < 4; i++) for (int d = 0; d < 8; d++) if (Light.D[d][0] == Integer.signum(p[i + 1].getX() - p[i].getX()) && Light.D[d][1] == Integer.signum(p[i + 1].getZ() - p[i].getZ())) h[i] = d; for (int i = 0; i < 3; i++) right[i] = Light.pose(h[i], h[i + 1]);
+        Hall(String id, long seed, int x, int z) { this(id, seed, x, z, "prism_chapel", new PrismChapel()); }
+        Hall(String id, long seed, int x, int z, String key, Blueprint art) {
+            this.id = id; this.x = x; this.z = z; v = art.build(seed); y = 170; for (Anchor a : v.anchors) places.add(new Isle.Place(a.kind(), pos(a.x(), a.y(), a.z()), a.arg(), a.r())); site = new Site(key, id, x, z, 71, places); Temples.put(site);
+            if (key.equals("prism_chapel")) { BlockPos[] p = {at("source"), at("mirror0"), at("mirror1"), at("mirror2"), at("eye")}; int[] h = new int[4]; for (int i = 0; i < 4; i++) for (int d = 0; d < 8; d++) if (Light.D[d][0] == Integer.signum(p[i + 1].getX() - p[i].getX()) && Light.D[d][1] == Integer.signum(p[i + 1].getZ() - p[i].getZ())) h[i] = d; for (int i = 0; i < 3; i++) right[i] = Light.pose(h[i], h[i + 1]); }
             double[] b = box(); for (int cx = x + (int) b[0] >> 4; cx <= x + (int) b[3] >> 4; cx++) for (int cz = z + (int) b[2] >> 4; cz <= z + (int) b[5] >> 4; cz++) l.setChunkForced(cx, cz, true);
         }
         double[] box() { double[] b = v.boxes.get(v.boxes.size() - 1); return new double[]{b[0] - 2, 0, b[2] - 2, b[3] + 2, 0, b[5] + 2}; }
@@ -63,7 +64,7 @@ public final class TrialTest {
         BlockPos at(String n) { for (Isle.Place p : places) if (p.arg().equals(n)) return p.pos(); throw new IllegalStateException(n); }
         void build() {
             double[] b = box(); int n = 0, odd = 0; BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
-            for (int c = 0; c < v.n2; c++) { if (v.X[c] < b[0] || v.X[c] > b[3] || v.Z[c] < b[2] || v.Z[c] > b[5]) continue; for (int k = v.sea; k < v.ny; k++) {
+            for (int c = 0; c < v.n2; c++) { if (v.X[c] < b[0] || v.X[c] > b[3] || v.Z[c] < b[2] || v.Z[c] > b[5]) continue; for (int k = Math.max(1, v.sea - 6); k < v.ny; k++) {
                 int i = c * v.ny + k; if (v.v[i] == 0) continue; String t = v.blocks.get(i); BlockState s; Mat m = Mat.of(v.v[i] & 255); if (t == null) s = BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(m.block)).defaultBlockState(); else try { s = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), t, false).blockState(); } catch (Exception e) { odd++; System.out.println("[TRIALTEST] no such block: " + t); continue; }
                 l.setBlock(q.set(x + (int) Math.floor(v.X[c]), y + k - v.sea, z + (int) Math.floor(v.Z[c])), s, 2 | 16); n++; } }
             check(id + " is built of real blocks", odd == 0, n + " blocks, " + odd + " unknown states");
@@ -115,9 +116,29 @@ public final class TrialTest {
         then(100, () -> { for (int i = 0; i < 3; i++) c.turn(one, i, c.right[i]); }); then(1, () -> { int gone = 0; for (BlockPos q : FILLED) if (!l.getBlockState(q).is(Blocks.COBBLESTONE)) gone++; check("a room built full: won, nothing broken, the reward waits", c.won() && c.chest() == null && gone == 0, c.trial().payout() + ", " + gone + " of " + FILLED.size() + " blocks gone"); });
         then(60, Temples::rest); then(1, () -> check("the debt outlives a restart", c.won() && c.trial().payout().contains("owed"), c.trial().payout())); then(60, () -> { l.removeBlock(c.at("reward2").above(), false); l.removeBlock(c.at("reward2"), false); }); then(1, () -> check("once there is room it is paid, at the spare place", c.at("reward2").equals(c.chest()), c.trial().payout()));
         then(60, () -> { Temples.Book.of(l).pages.remove(c.id); Temples.rest(); }); then(1, () -> check("a win lost in a crash is known by its chest", c.won() && c.chest() != null, c.trial().payout()));
+        salt();
         // the next start of this world looks at what is left; one mirror of the third hall is no use any more, so a fresh page keeps a half played one
         then(5, () -> { Hall d = new Hall("trialtest_d", 11, 3584, 0); d.build(); HALF.add(d); }); then(60, () -> stand(one, beside(HALF.get(0).at("mirror0")))); then(20, () -> HALF.get(0).turn(one, 0, HALF.get(0).right[0])); then(1, () -> check("a fourth hall is left half played", HALF.get(0).lit(1) && !HALF.get(0).won(), HALF.get(0).state()));
     }
+    // ------------------------------------------------------------ the Salt Weighhouse
+    private static void hit(ServerPlayer p, BlockPos b) { stand(p, b.offset(0, -1, 0).relative(Direction.NORTH, 2)); p.gameMode.useItemOn(p, l, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(b), Direction.UP, b, false)); }
+    /** Lays exactly the salt that sum asks for. */
+    private static void lay(Hall h, int sum, ServerPlayer... p) { hit(p[0], h.at("clear")); for (int i = 0; i < 3; i++) if ((sum >> i & 1) == 1) hit(p[i % p.length], h.at("lever" + i)); }
+    private static int copper(Hall h) { BlockPos m = h.at("scale"); int n = 0; for (BlockPos q : BlockPos.betweenClosed(m.offset(-13, 1, -13), m.offset(13, 20, 13))) if (l.getBlockState(q).is(Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB)) n++; return n; }
+    private static void salt() {
+        Hall h = new Hall("trialtest_salt", 5, 4096, 0, "salt_weighhouse", new com.raftime.endlessocean.isles.design2.SaltWeighhouse()), g = new Hall("trialtest_salt2", 9, 4608, 0, "salt_weighhouse", new com.raftime.endlessocean.isles.design2.SaltWeighhouse()); int a = (int) hook(h, "round0").r(), b = (int) hook(h, "round1").r();
+        then(60, () -> { h.build(); g.build(); stand(one, h.at("lever1").above(2)); }); then(1, () -> check("weighhouse: wakes unsolved, inscriptions written", !h.won() && h.state().contains("against 0"), h.state())); then(40, () -> stand(one, h.at("reward"))); then(1, () -> check("weighhouse: standing in the safe wins nothing", !h.won() && h.chest() == null, h.trial().payout()));
+        then(80, () -> lay(h, a == 7 ? 6 : a + 1, one)); then(1, () -> check("weighhouse: a wrong weight does not count", h.state().startsWith("load 1") && !h.state().contains("level"), h.state()));
+        then(12, () -> { lay(h, a, one); }); then(12, () -> hit(one, h.at("lever0"))); then(60, () -> { }); then(1, () -> check("weighhouse: passing the right sum for a moment does not count", h.state().startsWith("load 1"), h.state()));
+        int[] pan = new int[1]; then(90, () -> { pan[0] = copper(h); lay(h, a, one); }); then(1, () -> check("weighhouse: the first load counts, the pan is cleared", h.state().startsWith("load 2") && h.state().contains("against 0"), h.state()));
+        then(60, () -> stand(one, new BlockPos(4000, 200, 4000))); then(60, () -> { Temples.rest(); stand(one, h.at("lever1").above(2)); }); then(1, () -> check("weighhouse: after leaving and a restart the first load still counts", h.state().startsWith("load 2") && copper(h) == pan[0], h.state() + ", " + copper(h) + " of " + pan[0] + " blocks of pan"));
+        then(20, () -> { stand(one, h.at("lever1").above(2)); one.gameMode.destroyBlock(h.at("lever1")); }); then(1, () -> check("weighhouse: a broken lever drops nothing", items(h.at("lever1")) == 0, items(h.at("lever1")) + " items")); then(60, () -> { stand(one, h.at("lever1").offset(1, -1, 1)); one.setShiftKeyDown(true); }); then(1, () -> { one.setShiftKeyDown(false); check("weighhouse: crouching sets it right", l.getBlockState(h.at("lever1")).is(Blocks.LEVER), h.state()); });
+        then(1, () -> lay(h, b, one)); await("weighhouse: the second load wins", 160, h::won); await("weighhouse: the chest stands", 40, () -> h.chest() != null); then(1, () -> { boolean shut = false; for (BlockPos q : BlockPos.betweenClosed(h.at("safe.a"), h.at("safe.b"))) shut |= !l.getBlockState(q).isAir(); List<ItemStack> in = LootTest.look(l, one, h.trial().rewardAt(), false); String w = in == null ? "stays shut" : TempleTest.wrong("SALT_WEIGHHOUSE", in); check("weighhouse: the safe is open and pays right", !shut && w == null, w); });
+        // two at the levers, and a stranger's wall in the way of a pan
+        then(40, () -> { stand(one, g.at("lever0").above(2)); stand(two, g.at("lever2").above(2)); BlockPos m = g.at("scale"); for (BlockPos q : BlockPos.betweenClosed(m.offset(-11, 3, -11), m.offset(11, 3, 11))) if (l.getBlockState(q).isAir()) { l.setBlock(q, Blocks.GLASS.defaultBlockState(), 3); FILLED2.add(q.immutable()); } });
+        then(1, () -> lay(g, (int) hook(g, "round0").r(), one, two)); await("weighhouse: two players, first load, with a floor of glass in the way", 160, () -> g.state().startsWith("load 2")); then(1, () -> lay(g, (int) hook(g, "round1").r(), two, one)); await("weighhouse: and the second", 160, g::won); then(1, () -> { int gone = 0; for (BlockPos q : FILLED2) if (!l.getBlockState(q).is(Blocks.GLASS)) gone++; check("weighhouse: what was built in its way stays", gone == 0, gone + " of " + FILLED2.size() + " gone"); });
+    }
+    private static final List<BlockPos> FILLED2 = new ArrayList<>();
     private static final List<BlockPos> FILLED = new ArrayList<>(); private static final List<Hall> HALF = new ArrayList<>();
 
     /** The same world after a real restart. */

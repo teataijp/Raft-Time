@@ -125,7 +125,9 @@ public abstract class Trial {
     final Collection<Station> parts() { return stations.values(); }
     public final Collection<BlockPos> stations() { return stations.values().stream().map(q -> q.home).toList(); }
     /** Whether a block belongs to the trial, so that breaking it again and again pays nothing. */
-    final boolean owns(BlockPos p) { for (Station q : stations.values()) if (q.home.equals(p)) return true; return won() && p.equals(reward.at()); }
+    final boolean owns(BlockPos p) { for (Station q : stations.values()) if (q.home.equals(p)) return true; return prop(p) || won() && p.equals(reward.at()); }
+    /** Moving scenery the trial sets again by itself. */
+    boolean prop(BlockPos p) { return false; }
     /**
      * A broken station costs nothing to repair: crouch beside its place for a moment. If a block was built there, crouching works the station through that block.
      * No tool, no part and no second player is ever needed, and nothing anybody built is touched.

@@ -155,7 +155,6 @@ public final class PrismChapel implements Blueprint {
             back = new double[]{t[8][0], t[8][2]};
         }
         double[] back;
-        int kindOf(int c, int y) { return Mat.kind(v[c * ny + y] & 255); }
 
         /** The room over the door: the lamp, its keeper's shelf, the shaft up through the ridge. */
         void lampRoom() {
@@ -222,8 +221,6 @@ public final class PrismChapel implements Blueprint {
             label(mx + ax * 34, mz + az * 34, "eye: deck", 3); label(F.X(0, 0), F.Z(0, 0), "aim: deck", 20); double[] a = F.P(1, -26), b = F.P(0, -2); label(a[0], a[1], "eye: court", FLOOR); label(b[0], b[1], "aim: court", FLOOR + 8); a = F.P(-3, 1); b = F.P(1, 24); label(a[0], a[1], "eye: nave", FLOOR); label(b[0], b[1], "aim: nave", FLOOR + 4); a = F.P(3, 22); b = F.P(-1, 0); label(a[0], a[1], "eye: lamp", FLOOR); label(b[0], b[1], "aim: lamp", FLOOR + 6);
             a = F.P(side * 9, 3); b = F.P(side * 10, 20); label(a[0], a[1], "eye: aisle", FLOOR); label(b[0], b[1], "aim: aisle", FLOOR + 2);
         }
-        /** Deep water all round a moored raft. */
-        boolean open(double x, double z) { for (int i = -6; i <= 6; i += 2) for (int j = -6; j <= 6; j += 2) if (at(x + i, z + j) > -2) return false; return true; }
         void post(double x, double z) { int y = at(x, z); if (y < 1 || y > FLOOR + 4) return; built(() -> { block(x, y, z, "minecraft:polished_deepslate_wall[up=true]", DEEPSLATE); block(x, y + 1, z, "minecraft:polished_deepslate_wall[up=true]", DEEPSLATE); block(x, y + 2, z, "minecraft:soul_lantern[hanging=false]", SOUL_FIRE); }); }
 
         void done() {
