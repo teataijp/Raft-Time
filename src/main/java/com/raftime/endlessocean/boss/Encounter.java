@@ -1,5 +1,6 @@
 package com.raftime.endlessocean.boss;
 
+import com.mojang.logging.LogUtils;
 import com.raftime.endlessocean.EOConfig;
 import com.raftime.endlessocean.Reg;
 import com.raftime.endlessocean.entity.*;
@@ -40,7 +41,7 @@ public final class Encounter {
     private static final Map<UUID, Long> CUSTOM_HIT = new HashMap<>();
     private static boolean exposed, bitten;
     /** The last place in the temple's sea with room for it, and for how long it has had nobody within reach. */
-    private static Vec3 good; private static int away;
+    private static Vec3 good, seen; private static int away;
 
     private Encounter() {}
 
@@ -76,7 +77,8 @@ public final class Encounter {
     /** The guardian's entrance. One that was cut short by a restart begins again when it finds somebody. */
     private static void opening(ServerLevel l, SeaData d) {
         Mob b = boss(l, d); if (b == null && d.bossId == null) { b = spawnBoss(l, d, new Vec3(d.portalPos.x, Waters.SEA - 16, d.portalPos.z)); if (b != null) { b.setNoAi(true); b.setSilent(true); Opening.bar(b, false); } }
-        if (b == null && ++missing < 60) return; if (b != null) missing = 0; // its patch of sea may be out of the world for a moment
+        if (b != null) { missing = 0; seen = b.position(); } else if (++missing % 8 != 0) return; else if (missing < 200) { // its patch of sea has left the world: it goes on from beside them, and the lost copy is refused should it ever load
+            LogUtils.getLogger().info("The guardian was lost at {} during its entrance (loaded {}, ticking {}), it goes on", seen, seen != null && l.hasChunkAt(BlockPos.containing(seen)), seen != null && l.isPositionEntityTicking(BlockPos.containing(seen))); Vec3 at = Opening.beside(); if (at != null) d.portalPos = at; d.bossId = null; return; }
         Boolean done = b == null || b.isDeadOrDying() ? null : Opening.tick(l, d, b); if (done == null) { if (b != null) b.discard(); rest(l, d); return; } if (!done) return;
         b.noPhysics = false; b.setNoAi(false); b.setInvulnerable(false); b.setSilent(false); d.phase = Phase.COMBAT; d.phaseStart = d.activeTicks; d.setDirty(); nextMove = 200; retarget = 16; good = b.position();
     }
@@ -125,7 +127,7 @@ public final class Encounter {
     private static Mob boss(ServerLevel l, SeaData d) { return d.bossId != null && l.getEntity(d.bossId) instanceof Mob m && !m.isRemoved() ? m : null; }
 
     static void place(Mob b, Vec3 p) {
-        if (b.level() instanceof ServerLevel l) { int deep = Waters.depth(l, p.x, p.z); if (deep > 3 && p.y < Waters.SEA - deep + .5) p = new Vec3(p.x, Waters.SEA - deep + .5, p.z); } // never under the seabed
+        if (b.level() instanceof ServerLevel l) { if (!l.isPositionEntityTicking(BlockPos.containing(p))) return; int deep = Waters.depth(l, p.x, p.z); if (deep > 3 && p.y < Waters.SEA - deep + .5) p = new Vec3(p.x, Waters.SEA - deep + .5, p.z); } // never under the seabed
         Vec3 v = p.subtract(b.position());
         if (v.horizontalDistanceSqr() > 1e-4) { float y = (float) Math.toDegrees(Math.atan2(-v.x, v.z)); b.setYRot(y); b.yBodyRot = y; b.yHeadRot = y; }
         b.setXRot((float) Mth.clamp(-Math.toDegrees(Math.atan2(v.y, Math.max(0.01, v.horizontalDistance()))), -70, 70));
@@ -155,7 +157,7 @@ public final class Encounter {
             }
             return;
         }
-        missing = 0;
+        missing = 0; if (b instanceof dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension m && m.sable$getTrackingSubLevel() != null && m.sable$getTrackingSubLevel().isRemoved()) m.sable$setTrackingSubLevel(null); // a ship it lay against has been put away
         if (b.isDeadOrDying()) return;
         Guardian.mark(b);
         // wounds stay: whatever tries to heal it, its health only ever goes down

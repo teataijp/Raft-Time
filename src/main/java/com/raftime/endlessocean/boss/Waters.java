@@ -1,6 +1,7 @@
 package com.raftime.endlessocean.boss;
 
 import com.raftime.endlessocean.ship.*;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -13,8 +14,8 @@ final class Waters {
     /** How deep the sea should be for it, best first: the last is the least it can turn round in. */
     static final int[] DEPTHS = {24, 18, 13};
 
-    /** Blocks of water over the bed; 0 on land and where nothing is loaded. */
-    static int depth(ServerLevel l, double x, double z) { int X = Mth.floor(x), Z = Mth.floor(z); return l.hasChunk(X >> 4, Z >> 4) ? Math.max(0, SEA - l.getHeight(Heightmap.Types.OCEAN_FLOOR, X, Z)) : 0; }
+    /** Blocks of water over the bed; 0 on land and where no creature lives yet: moved past the edge of the living world, it would be gone. */
+    static int depth(ServerLevel l, double x, double z) { int X = Mth.floor(x), Z = Mth.floor(z); return l.isPositionEntityTicking(new BlockPos(X, SEA, Z)) ? Math.max(0, SEA - l.getHeight(Heightmap.Types.OCEAN_FLOOR, X, Z)) : 0; }
     /** Least depth within r of a point. */
     static int least(ServerLevel l, double x, double z, double r) { int d = depth(l, x, z); for (int i = 0; i < 16 && d > 0; i++) { double a = i * Math.PI / 8, q = i % 2 == 0 ? r : r * .55; d = Math.min(d, depth(l, x + Math.cos(a) * q, z + Math.sin(a) * q)); } return d; }
     /** Whether a straight way crosses nothing that comes near the surface. */
