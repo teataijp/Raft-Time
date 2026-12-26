@@ -25,17 +25,26 @@ import java.util.function.BooleanSupplier;
 public final class TempleTest {
     private static int checks, failed; private static long time = 1000;
     private static void check(String n, boolean ok, Object d) { checks++; if (!ok) failed++; System.out.println("[TEMPLETEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
-    static final Map<String, Set<String>> FINDS = Map.of("HEART_OF_THE_TIDE", Set.of("tidal_heart"), "STORMSPIRE", Set.of("stormcaller", "gale"), "DROWNED_FOUNDRY", Set.of("hull_plate", "mastfeller"), "DIVERS_WELL", Set.of("divers_crown", "undertow"), "CAUSEWAY", Set.of("wavewalkers", "long_arm"), "REEF_VAULT", Set.of("reefsplitter", "old_faithful"), "BROADSIDE_BASTION", Set.of("broadside", "tidebreaker"));
+    /** The two legendaries each trial may give, never both. */
+    static final Map<String, Set<String>> FINDS = Map.ofEntries(Map.entry("HEART_OF_THE_TIDE", Set.of("divers_crown", "undertow")), Map.entry("STORMSPIRE", Set.of("stormcaller", "gale")), Map.entry("DROWNED_FOUNDRY", Set.of("hull_plate", "mastfeller")), Map.entry("DIVERS_WELL", Set.of("divers_crown", "undertow")), Map.entry("CAUSEWAY", Set.of("wavewalkers", "long_arm")), Map.entry("REEF_VAULT", Set.of("reefsplitter", "old_faithful")), Map.entry("BROADSIDE_BASTION", Set.of("broadside", "tidebreaker")),
+        Map.entry("PRISM_CHAPEL", Set.of("gale", "divers_crown")), Map.entry("SOWERS_STAIR", Set.of("mastfeller", "reefsplitter")), Map.entry("SALT_WEIGHHOUSE", Set.of("reefsplitter", "hull_plate")), Map.entry("MOTH_ARCHIVE", Set.of("wavewalkers", "undertow")), Map.entry("BELLOWS_OF_THE_SUN", Set.of("broadside", "stormcaller")));
+    static final List<String> FIRST = List.of("HEART_OF_THE_TIDE", "STORMSPIRE", "DROWNED_FOUNDRY", "DIVERS_WELL", "CAUSEWAY", "REEF_VAULT", "BROADSIDE_BASTION");
+    static String legend(ItemStack s) { var q = s.get(DataComponents.ITEM_NAME); return q != null && q.getContents() instanceof TranslatableContents x && x.getKey().startsWith("endlessocean.legend.") ? x.getKey().substring(20) : null; }
+    /** Exactly one sure piece, at most one legendary and only of this trial's two, the Tidal Heart from the Heart alone. Null when all is well; what other mods add is no fault. */
+    static String wrong(String n, Iterable<ItemStack> in) {
+        int gear = 0, legends = 0, hearts = 0, other = 0; for (ItemStack s : in) { if (s.isEmpty()) continue; String g = legend(s); if (g != null) { legends++; if (!FINDS.get(n).contains(g)) return "holds " + g; } else if (s.is(com.raftime.endlessocean.Reg.TIDAL_HEART.get())) hearts += s.getCount(); else if (s.isDamageableItem() && s.isEnchanted()) gear++; else other++; }
+        return gear < 1 || gear > 1 && !net.neoforged.fml.ModList.get().isLoaded("lootr") ? gear + " sure pieces" : legends > 1 ? legends + " legendaries" : hearts != (n.equals("HEART_OF_THE_TIDE") ? 1 : 0) ? hearts + " Tidal Hearts" : other < 1 ? "no supplies" : null;
+    }
 
     @SubscribeEvent
     public static void started(ServerStartedEvent e) {
         ServerLevel l = e.getServer().overworld(); checks = failed = 0; Atlas a = Isles.of(l);
-        if (a == null) check("ocean", false, "none"); else { spread(a); String only = System.getProperty("endlessocean.templetest.types", ""); for (String n : List.of("HEART_OF_THE_TIDE", "STORMSPIRE", "DROWNED_FOUNDRY", "DIVERS_WELL", "CAUSEWAY", "REEF_VAULT", "BROADSIDE_BASTION")) if (only.isEmpty() || only.contains(n)) try { play(l, n); } catch (Throwable x) { x.printStackTrace(); check(n + " without an exception", false, x); } }
+        if (a == null) check("ocean", false, "none"); else { spread(a); String only = System.getProperty("endlessocean.templetest.types", ""); for (String n : FIRST) if (only.isEmpty() || only.contains(n)) try { play(l, n); } catch (Throwable x) { x.printStackTrace(); check(n + " without an exception", false, x); } }
         System.out.println("[TEMPLETEST] DONE " + checks + " checks, " + failed + " failed"); e.getServer().halt(false);
     }
     /** Where the temples lie on twenty charts: every kind in reach, none on the doorstep, Hearts about one in ten. */
     private static void spread(Atlas real) {
-        int all = 0, hearts = 0, missing = 0, early = 0; StringBuilder w = new StringBuilder(); for (int s = 0; s < 20; s++) { Atlas a = s == 0 ? real : new Atlas(s * 7919L); Set<IsleType> seen = EnumSet.noneOf(IsleType.class); for (Isle i : a.near(0, 0, 9000)) { double d = Math.hypot(i.x, i.z); all++; if (i.type == IsleType.HEART_OF_THE_TIDE) hearts++; if (FINDS.containsKey(i.type.name())) { if (d < 6000) seen.add(i.type); if (d < 1000 && i.type != IsleType.HEART_OF_THE_TIDE) early++; } } if (seen.size() < 7) { missing++; w.append(s).append(seen).append(' '); } }
+        int all = 0, hearts = 0, missing = 0, early = 0; StringBuilder w = new StringBuilder(); for (int s = 0; s < 20; s++) { Atlas a = s == 0 ? real : new Atlas(s * 7919L); Set<IsleType> seen = EnumSet.noneOf(IsleType.class); for (Isle i : a.near(0, 0, 9000)) { double d = Math.hypot(i.x, i.z); all++; if (i.type == IsleType.HEART_OF_THE_TIDE) hearts++; if (FIRST.contains(i.type.name())) { if (d < 6000) seen.add(i.type); if (d < 1000 && i.type != IsleType.HEART_OF_THE_TIDE) early++; } } if (seen.size() < 7) { missing++; w.append(s).append(seen).append(' '); } }
         check("each temple lies within 6,000 blocks on 20 charts", missing == 0, missing + " charts lack one " + w); check("no rare temple within 1,000 blocks", early == 0, early); check("Hearts are about one island in ten", hearts > all * .06 && hearts < all * .14, hearts + " of " + all);
     }
 
@@ -55,14 +64,13 @@ public final class TempleTest {
         t = Temples.open(l, isle); check(n + " wakes", t != null, isle); if (t == null) return; f = FakePlayerFactory.getMinecraft(l); f.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); stand(new BlockPos(isle.x + 100, 90, isle.z)); run(41);
         int signs = 0, dumb = 0; for (Isle.Place p : isle.placesNow()) if (p.arg().startsWith("sign:")) { signs++; if (!(l.getBlockEntity(p.pos()) instanceof SignBlockEntity s) || !s.isWaxed() || s.getFrontText().getMessage(0, false).getString().isEmpty()) { dumb++; System.out.println("[TEMPLETEST] sign " + p + " is " + l.getBlockState(p.pos())); } } check(n + " inscriptions are written", signs > 1 && dumb == 0, signs + " signs, " + dumb + " blank");
         switch (n) { case "HEART_OF_THE_TIDE" -> heart(n); case "STORMSPIRE" -> spire(n); case "DROWNED_FOUNDRY" -> foundry(n); case "DIVERS_WELL" -> well(n); case "CAUSEWAY" -> causeway(n); case "REEF_VAULT" -> vault(n); default -> bastion(n); }
-        check(n + " is won", t.won(), t.state()); BlockPos c = null; for (Isle.Place p : isle.placesNow()) if (p.arg().equals("reward") || p.arg().equals("temple:" + n.toLowerCase(Locale.ROOT))) c = p.pos(); loot(n, c);
+        check(n + " is won", t.won(), t.state()); loot(n, t.rewardAt());
         CompoundTag k = Temples.Book.of(l).save(new CompoundTag(), l.registryAccess()); check(n + " is remembered", k.getCompound(isle.id()).getBoolean("won"), k.getCompound(isle.id()));
     }
     private static void loot(String n, BlockPos p) {
-        if (!(l.getBlockEntity(p) instanceof ChestBlockEntity c) || c.getLootTable() == null) { check(n + " chest", false, l.getBlockState(p) + " at " + p); return; } check(n + " chest can be opened", !l.getBlockState(p.above()).isRedstoneConductor(l, p.above()), l.getBlockState(p.above())); List<ItemStack> in = new ArrayList<>(); Set<String> got = new TreeSet<>();
-        if (net.neoforged.fml.ModList.get().isLoaded("lootr")) { System.out.println("[TEMPLETEST] " + n + ": Lootr fills chests for the player who opens them, see the loot test"); return; }
+        if (net.neoforged.fml.ModList.get().isLoaded("lootr")) { check(n + " chest is Lootr's own", l.getBlockState(p).getBlock().toString().contains("lootr:lootr_chest"), l.getBlockState(p)); return; } if (!(l.getBlockEntity(p) instanceof ChestBlockEntity c) || c.getLootTable() == null) { check(n + " chest", false, l.getBlockState(p) + " at " + p); return; } check(n + " chest can be opened", !l.getBlockState(p.above()).isRedstoneConductor(l, p.above()), l.getBlockState(p.above())); List<ItemStack> in = new ArrayList<>(); Set<String> got = new TreeSet<>();
         { c.unpackLootTable(f); for (int i = 0; i < c.getContainerSize(); i++) in.add(c.getItem(i)); }
-        for (ItemStack s : in) { if (s.isEmpty()) continue; got.add(BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()); var q = s.get(DataComponents.ITEM_NAME); if (q != null && q.getContents() instanceof TranslatableContents x && x.getKey().startsWith("endlessocean.legend.")) got.add(x.getKey().substring(20)); } check(n + " chest holds its finds", got.containsAll(FINDS.get(n)), got);
+        for (ItemStack s : in) if (!s.isEmpty()) got.add(legend(s) != null ? legend(s) : BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()); String bad = wrong(n, in); check(n + " chest holds what it should", bad == null, bad == null ? got : bad + " in " + got);
     }
 
     private static void heart(String n) {

@@ -22,17 +22,16 @@ import java.util.*;
 /** The seven trials. */
 final class Trials {
     private Trials() {}
-    static boolean temple(IsleType t) { return switch (t) { case HEART_OF_THE_TIDE, STORMSPIRE, DROWNED_FOUNDRY, DIVERS_WELL, CAUSEWAY, REEF_VAULT, BROADSIDE_BASTION -> true; default -> false; }; }
-    static Trial of(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) {
-        return switch (i.type) { case HEART_OF_THE_TIDE -> new Heart(l, i, p, s, d); case STORMSPIRE -> new Spire(l, i, p, s, d); case DROWNED_FOUNDRY -> new Foundry(l, i, p, s, d); case DIVERS_WELL -> new Well(l, i, p, s, d); case CAUSEWAY -> new Causeway(l, i, p, s, d); case REEF_VAULT -> new Vault(l, i, p, s, d); case BROADSIDE_BASTION -> new Bastion(l, i, p, s, d); default -> throw new IllegalArgumentException(i + " is no temple"); };
+    static Trial of(ServerLevel l, Site i, CompoundTag s, Runnable d) {
+        return switch (i.key()) { case "heart_of_the_tide" -> new Heart(l, i, s, d); case "stormspire" -> new Spire(l, i, s, d); case "drowned_foundry" -> new Foundry(l, i, s, d); case "divers_well" -> new Well(l, i, s, d); case "causeway" -> new Causeway(l, i, s, d); case "reef_vault" -> new Vault(l, i, s, d); case "broadside_bastion" -> new Bastion(l, i, s, d); case "prism_chapel" -> new Prism(l, i, s, d); default -> throw new IllegalArgumentException(i + " is no temple"); };
     }
 
     /** Three seals wake at low, middle and high water. When all burn, the petals over the Heart open. */
     static final class Heart extends Trial {
         private final List<BlockPos> seals = all("seal"); private final int[] at; private final Tide tide; private final int spout;
-        Heart(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) {
-            super(l, i, p, s, d); BlockPos c = at("tide"); int lo = c.getY(); at = new int[]{lo, lo + 4, lo + 9}; spout = at("fall.a").getY();
-            tide = new Tide(c, r("tide"), r("gallery"), lo + 3, at[1], 30, new int[]{at[1], 460}, new int[]{at[2], 600}, new int[]{at[1], 460}, new int[]{at[0], 900}) { @Override void moved() { fall(); } };
+        Heart(ServerLevel l, Site i, CompoundTag s, Runnable d) {
+            super(l, i, s, d); BlockPos c = at("tide"); int lo = c.getY(); at = new int[]{lo, lo + 4, lo + 9}; spout = at("fall.a").getY();
+            tide = new Tide(c, r("tide"), r("gallery"), lo + 3, at[1], 30, new int[]{at[1], 460}, new int[]{at[2], 600}, new int[]{at[1], 460}, new int[]{at[0], 900}) { @Override void moved() { fall(); } }; lamps("seal", seals);
         }
         private void fall() { for (BlockPos q : span("fall")) for (int y = spout - 1; y > tide.level; y--) { BlockPos w = q.atY(y); if (l.isLoaded(w) && l.getBlockState(w).isAir()) l.setBlock(w, FALL, QUIET); } }
         @Override String name() { return "heart"; }
@@ -52,7 +51,7 @@ final class Trials {
     /** Bells on copper hoops, rung from the lowest up, while the storm picks out whoever stands under the sky. Metal draws it. */
     static final class Spire extends Trial {
         private final List<BlockPos> bells = all("hoop"); private BlockPos aim; private long strike, rest;
-        Spire(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) { super(l, i, p, s, d); }
+        Spire(ServerLevel l, Site i, CompoundTag s, Runnable d) { super(l, i, s, d); for (int k = 0; k < bells.size(); k++) station("hoop" + k, bells.get(k), () -> Blocks.BELL.defaultBlockState()); }
         @Override String name() { return "spire"; }
         @Override void restore() { for (BlockPos b : bells) if (l.isLoaded(b) && l.getBlockEntity(b) != null) l.sendBlockUpdated(b, l.getBlockState(b), l.getBlockState(b), 3); }
         private static int metal(LivingEntity e) { int n = 0; for (ItemStack a : e.getArmorSlots()) if (a.getItem() instanceof ArmorItem q && (q.getMaterial() == ArmorMaterials.IRON || q.getMaterial() == ArmorMaterials.GOLD || q.getMaterial() == ArmorMaterials.CHAIN || q.getMaterial() == ArmorMaterials.NETHERITE)) n++; return n; }
@@ -80,7 +79,7 @@ final class Trials {
     /** The sluice lets lava into the crucible and the trip hammers wake. A lamp is set in every hammer's block: light it while the head is up. */
     static final class Foundry extends Trial {
         private static final int BEAT = 90, WARN = 55, FALLS = 70; private static final BlockState HEAD = Blocks.IRON_BLOCK.defaultBlockState(); private final List<BlockPos> hammers = all("hammer"); private final int[] up;
-        Foundry(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) { super(l, i, p, s, d); up = new int[hammers.size()]; Arrays.fill(up, -1); }
+        Foundry(ServerLevel l, Site i, CompoundTag s, Runnable d) { super(l, i, s, d); up = new int[hammers.size()]; Arrays.fill(up, -1); lamps("hammer", hammers); station("sluice", at("sluice"), () -> lamp(hot())); }
         @Override String name() { return "foundry"; }
         private boolean hot() { return s.getBoolean("hot"); }
         @Override void restore() { bulb(at("sluice"), hot()); for (int i = 0; i < hammers.size(); i++) bulb(hammers.get(i), lit(i)); }
@@ -116,7 +115,7 @@ final class Trials {
     /** Lamps burn in three bells of air on the way down. Once all are lit the altar in the drowned hall opens. */
     static final class Well extends Trial {
         private final List<BlockPos> bells = all("air");
-        Well(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) { super(l, i, p, s, d); }
+        Well(ServerLevel l, Site i, CompoundTag s, Runnable d) { super(l, i, s, d); lamps("air", bells); }
         @Override String name() { return "well"; }
         @Override void restore() { for (int i = 0; i < bells.size(); i++) bulb(bells.get(i), lit(i)); }
         private void touch(int i) { light(i, bells.get(i)); if (Integer.bitCount(lit()) == bells.size()) win(); }
@@ -131,7 +130,7 @@ final class Trials {
     /** Broken towers over the sea. A lamp wakes under whoever lands on the next tower; when the last one burns, the shrine opens. */
     static final class Causeway extends Trial {
         private final List<BlockPos> towers = all("tower");
-        Causeway(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) { super(l, i, p, s, d); }
+        Causeway(ServerLevel l, Site i, CompoundTag s, Runnable d) { super(l, i, s, d); lamps("tower", towers); }
         @Override String name() { return "causeway"; }
         @Override void restore() { for (int i = 0; i < towers.size(); i++) bulb(towers.get(i), lit(i)); }
         @Override void run(List<ServerPlayer> near, long t) {
@@ -146,8 +145,8 @@ final class Trials {
     /** The strongroom drains at low water and its hatch falls open. A key fished from the lagoon opens it for good; a pickaxe works as well. */
     static final class Vault extends Trial {
         private static final BlockState LID = Blocks.WAXED_OXIDIZED_COPPER.defaultBlockState(); private final Tide tide; private final int lo; private long latch; private int[] cells;
-        Vault(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) {
-            super(l, i, p, s, d); BlockPos c = at("well"); lo = c.getY() + 4; tide = new Tide(c, r("well"), 0, -999, lo, 20, new int[]{lo, 1100}, new int[]{c.getY() + 11, 2200}); cells = s.getIntArray("cells");
+        Vault(ServerLevel l, Site i, CompoundTag s, Runnable d) {
+            super(l, i, s, d); BlockPos c = at("well"); lo = c.getY() + 4; tide = new Tide(c, r("well"), 0, -999, lo, 20, new int[]{lo, 1100}, new int[]{c.getY() + 11, 2200}); cells = s.getIntArray("cells"); station("lock", at("lock"), () -> lamp(won())); station("latch", at("latch"), () -> lamp(false));
         }
         @Override String name() { return "reef"; }
         /** The hatch is drawn open; its holes are remembered the first time anybody comes. */
@@ -176,7 +175,7 @@ final class Trials {
     /** The garrison rises when somebody enters the court. When it is nearly beaten the captain comes out of the keep; the arms chest opens when the captain falls. */
     static final class Bastion extends Trial {
         private List<Mob> men = List.of(); private int empty;
-        Bastion(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) { super(l, i, p, s, d); }
+        Bastion(ServerLevel l, Site i, CompoundTag s, Runnable d) { super(l, i, s, d); }
         @Override String name() { return "bastion"; }
         private int phase() { return s.getInt("phase"); }
         private void phase(int n) { s.putInt("phase", n); save(); }
