@@ -693,5 +693,17 @@ w(D+'damage_type/ghost_blade.json',{'message_id':'endlessocean.ghost_blade','exh
 # ---- weights for Sable: the speed table counts a plank (0.5) as one ship block
 def weigh(n,ids,mass): w(f'{D}physics_block_properties/{n}.json',{'selector':ids,'priority':1200,'properties':{'sable:mass':mass}})
 for n,m in dict(port_bench=1,raft_core=1,foundation=.5,reinforced_foundation=.8,sail=.3,medium_sail=.6,large_sail=1,grand_sail=1.5,ship_wheel=.5,rudder=.5,anchor=2,collection_net=.1,rope_coil=.2,cannon=3,harpoon_launcher=1.5,ballista=1).items(): weigh(n,E+n,float(m))
+# ---- the people of the island villages: names of their trades, and the one trade the game does not know
+L=json.load(open(A+'lang/en_us.json')); L['entity.minecraft.villager.endlessocean.shipwright']='Shipwright'
+for t in 'shipwright boatbuilder sailmaker ferryman fisher fishmonger smoker pearl_diver shell_trader grocer fruit_seller date_seller cheesemonger mushroom_grower beekeeper herbalist brewer trap_maker cook shepherd wool_trader outfitter leatherworker furrier toolsmith quarry_worker armorer cutler mason ice_cutter prospector potter gem_cutter lapidary guild_master glassworker glass_seller cartographer pilot surveyor mineral_surveyor harbour_master factor elder warden water_warden keeper clerk'.split(): L['resident.endlessocean.'+t]={'factor':'Island Factor','keeper':'Light Keeper','warden':'Fire Warden','cook':'Cook'}.get(t,t.replace('_',' ').title())
+w(A+'lang/en_us.json',L); w(R+'data/minecraft/tags/point_of_interest_type/acquirable_job_site.json',{'values':[E+'shipwright']})
+def shipwright(): # laid over the villager of the climate: a blue headcloth, a dark jacket and a leather apron with a rule in its pocket
+    g=np.random.default_rng(77); i=np.zeros((64,64,4))
+    def f(x0,y0,x1,y1,c): i[y0:y1,x0:x1,:3]=np.array(c)+g.normal(0,5,(y1-y0,x1-x0,1)); i[y0:y1,x0:x1,3]=255
+    f(40,0,48,8,(52,84,122)); f(32,8,64,11,(52,84,122)); f(32,11,64,12,(36,60,92)); f(59,12,61,15,(44,72,106)) # headcloth, its knot behind
+    f(16,26,44,38,(46,54,66)); f(22,20,28,26,(46,54,66)); f(0,44,28,62,(46,54,66)); f(6,38,14,44,(46,54,66)) # jacket
+    f(23,28,29,38,(134,92,54)); f(7,47,13,61,(134,92,54)); f(0,52,28,53,(78,52,32)); f(8,55,12,58,(110,74,42)); f(10,53,11,57,(222,190,92)) # apron, belt, pocket, rule
+    f(44,22,60,34,(46,54,66)); return Image.fromarray(np.clip(i,0,255).astype('uint8'),'RGBA')
+for k in ('villager','zombie_villager'): p=f'{A}textures/entity/{k}/profession/shipwright.png'; os.makedirs(os.path.dirname(p),exist_ok=True); shipwright().save(p)
 w(R+'pack.mcmeta',{'pack':{'description':'Endless Ocean','pack_format':34}})
 print(len(M),'models;',FIXED[0],'flickering face pairs found,',FIXED[1],'left')

@@ -15,7 +15,7 @@ public enum IsleType {
     BASALT_SPIRES(200, 6, 1, new BasaltSpires()), CRIMSON_BAY(220, 6, 1, new CrimsonBay()), WARPED_CROWN(250, 6, 1, new WarpedCrown()), MAGMA_PEAK(260, 6, 1, new MagmaPeak()), THE_RIFT(250, 6, 2, new TheRift()), SOUL_TERRACES(250, 6, 1, new SoulTerraces()), STILLED_WAVE(230, 6, 1, new StilledWave()),
     NETHER_MAINLAND(420, 7, 3, new NetherMainland()), END_TEMPLE(260, 8, 0, new EndTemple()),
     /** Only in test worlds. */
-    PROVING_GROUND(180, 8, 0, new ProvingGround());
+    PROVING_GROUND(180, 8, 0, new ProvingGround()), SETTLEMENT_GROUND(600, 8, 0, new com.raftime.endlessocean.isles.design2.SettlementGround());
 
     /** Groups: 0 small, 1 medium, 2 clusters, 3 huge, 4 the common temple, 5 the rare temples, 6 Nether, 7 huge Nether, 8 set apart (placed by name). */
     private static final int COUNT = 9;

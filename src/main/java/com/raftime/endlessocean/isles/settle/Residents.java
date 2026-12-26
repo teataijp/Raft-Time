@@ -1,0 +1,93 @@
+package com.raftime.endlessocean.isles.settle;
+
+import com.google.common.collect.ImmutableSet;
+import com.raftime.endlessocean.*;
+import com.raftime.endlessocean.isles.*;
+import com.raftime.endlessocean.isles.design2.Settlement;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.*;
+import net.minecraft.nbt.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.*;
+import net.minecraft.server.level.*;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.village.poi.*;
+import net.minecraft.world.entity.npc.*;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.*;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.village.VillagerTradesEvent;
+import net.neoforged.neoforge.registries.*;
+
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+
+/**
+ * The people of the settlements the designs name with "resident" anchors: ordinary villagers with a bed, a work place and wares of their own. Each moves in once in the
+ * life of a world. Who has done so is kept with the save, so neither a reload nor a death brings anybody twice.
+ */
+public final class Residents extends SavedData {
+    private static final DeferredRegister<PoiType> POI = DeferredRegister.create(Registries.POINT_OF_INTEREST_TYPE, EndlessOcean.ID); private static final DeferredRegister<VillagerProfession> JOBS = DeferredRegister.create(Registries.VILLAGER_PROFESSION, EndlessOcean.ID);
+    private static final ResourceKey<PoiType> BENCH = ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "shipwright"));
+    /** The one trade the game does not know: works at a Port Bench. */
+    public static final DeferredHolder<VillagerProfession, VillagerProfession> SHIPWRIGHT = JOBS.register("shipwright", () -> new VillagerProfession("shipwright", h -> h.is(BENCH), h -> h.is(BENCH), ImmutableSet.of(), ImmutableSet.of(), SoundEvents.VILLAGER_WORK_FLETCHER));
+    static { POI.register("shipwright", () -> new PoiType(Set.copyOf(Reg.PORT_BENCH.get().getStateDefinition().getPossibleStates()), 1, 1)); }
+    public static void register(IEventBus bus) { POI.register(bus); JOBS.register(bus); }
+
+    private static final int EVERY = 60, NEAR = 120; public static final String TAG = "endlessocean.resident";
+    private final Set<String> in = new HashSet<>();
+    public static Residents of(ServerLevel l) { return l.getDataStorage().computeIfAbsent(new Factory<>(Residents::new, Residents::load, null), "endlessocean_residents"); }
+    private static Residents load(CompoundTag t, HolderLookup.Provider p) { Residents r = new Residents(); for (Tag s : t.getList("in", Tag.TAG_STRING)) r.in.add(s.getAsString()); return r; }
+    @Override public CompoundTag save(CompoundTag t, HolderLookup.Provider p) { ListTag l = new ListTag(); for (String s : in) l.add(StringTag.valueOf(s)); t.put("in", l); return t; }
+    public int count() { return in.size(); }
+
+    /** Somebody who belongs to a bed: stays the same however often the island is loaded. */
+    public static UUID id(Isle i, BlockPos bed) { return UUID.nameUUIDFromBytes((EndlessOcean.ID + " " + key(i, bed)).getBytes(StandardCharsets.UTF_8)); }
+    private static String key(Isle i, BlockPos bed) { return i.id() + " " + bed.getX() + " " + bed.getY() + " " + bed.getZ(); }
+
+    @SubscribeEvent
+    public static void tick(LevelTickEvent.Post e) {
+        if (!(e.getLevel() instanceof ServerLevel l) || l.players().isEmpty()) return; long t = l.getGameTime();
+        for (ServerPlayer p : l.players()) if ((t + p.getId()) % EVERY == 0) arrive(l, p.blockPosition());
+    }
+    /** Moves in everybody near a place whose home and work place are loaded. Never makes an island be drawn or a chunk be loaded. */
+    public static void arrive(ServerLevel l, BlockPos at) {
+        Residents r = null; for (Isle i : Isles.near(l, at, 600)) { // most islands have no people and are passed over at once
+            if (!i.drawn() || Math.max(Math.abs(i.x - at.getX()), Math.abs(i.z - at.getZ())) > i.type.size / 2 + NEAR) continue; List<Isle.Place> all = i.placesNow(); if (all == null) continue; BlockPos bell = null;
+            for (Isle.Place q : all) if (q.kind().equals(Settlement.RESIDENT) && Math.hypot(q.pos().getX() - at.getX(), q.pos().getZ() - at.getZ()) < NEAR) {
+                if (r == null) r = of(l); String k = key(i, q.pos()); if (r.in.contains(k)) continue; if (bell == null) for (Isle.Place b : all) if (b.kind().equals(Settlement.BELL) && (bell == null || b.pos().distSqr(q.pos()) < bell.distSqr(q.pos()))) bell = b.pos();
+                if (moveIn(l, i, q, bell)) { r.in.add(k); r.setDirty(); } }
+        }
+    }
+    private static boolean ready(ServerLevel l, BlockPos p) { return l.isPositionEntityTicking(p) && l.areEntitiesLoaded(ChunkPos.asLong(p)); }
+    /** True when this place needs no more looking after. */
+    private static boolean moveIn(ServerLevel l, Isle i, Isle.Place q, BlockPos bell) {
+        String[] w = q.arg().split("\\|"), d = w[3].split(","); BlockPos bed = q.pos(), job = bed.offset(Integer.parseInt(d[0]), Integer.parseInt(d[1]), Integer.parseInt(d[2])); if (!ready(l, bed) || !ready(l, job)) return false;
+        UUID id = id(i, bed); if (l.getEntity(id) != null) return true; BlockState b = l.getBlockState(bed); if (!(b.getBlock() instanceof BedBlock)) return true; // somebody took the house apart before anyone came
+        ResourceLocation name = w[0].equals("shipwright") ? SHIPWRIGHT.getId() : ResourceLocation.withDefaultNamespace(w[0]); VillagerProfession prof = BuiltInRegistries.VILLAGER_PROFESSION.get(name);
+        Vec3 at = BedBlock.findStandUpPosition(EntityType.VILLAGER, l, bed, b.getValue(BedBlock.FACING), 0).orElse(Vec3.atBottomCenterOf(bed.above())); Villager v = EntityType.VILLAGER.create(l); if (v == null) return false;
+        v.setUUID(id); v.moveTo(at.x, at.y, at.z, l.random.nextFloat() * 360, 0); v.setVillagerData(new VillagerData(VillagerType.byBiome(l.getBiome(bed)), prof, 5).setType(BuiltInRegistries.VILLAGER_TYPE.get(ResourceLocation.withDefaultNamespace(look(w[2]))))); // masters of a small trade: the game adds no wares of its own to them
+        v.setVillagerXp(250); v.setOffers(Wares.of(w[1], w[2])); v.setCustomName(Component.translatable("resident.endlessocean." + w[1])); v.setPersistenceRequired(); v.addTag(TAG);
+        PoiManager poi = l.getPoiManager(); GlobalPos home = claim(l, poi, bed), work = claim(l, poi, job), meet = bell != null && ready(l, bell) ? claim(l, poi, bell) : null;
+        if (home != null) v.getBrain().setMemory(MemoryModuleType.HOME, home); if (work != null) v.getBrain().setMemory(MemoryModuleType.JOB_SITE, work); if (meet != null) v.getBrain().setMemory(MemoryModuleType.MEETING_POINT, meet);
+        if (l.addFreshEntity(v)) return true; for (GlobalPos g : new GlobalPos[]{home, work, meet}) if (g != null) poi.release(g.pos()); return l.getEntity(id) != null;
+    }
+    private static String look(String setting) { return com.raftime.endlessocean.isles.design2.Setting.valueOf(setting.toUpperCase(Locale.ROOT)).look; }
+    /** Takes a bed, a work place or a seat at the bell. Blocks laid while a chunk is made are not on the game's list of such places before its next loading, so they are put there first. */
+    private static GlobalPos claim(ServerLevel l, PoiManager poi, BlockPos p) {
+        Optional<Holder<PoiType>> h = PoiTypes.forState(l.getBlockState(p)); if (h.isEmpty()) return null; if (poi.getType(p).isEmpty()) poi.add(p, h.get());
+        return poi.take(t -> t.equals(h.get()), (t, q) -> q.equals(p), p, 1).isPresent() ? GlobalPos.of(l.dimension(), p) : null;
+    }
+
+    /** Anybody who takes up the trade at a Port Bench somewhere else learns it step by step. */
+    @SubscribeEvent
+    public static void trades(VillagerTradesEvent e) {
+        if (e.getType() != SHIPWRIGHT.get()) return; var o = Wares.of("shipwright", ""); for (int i = 0; i < o.size(); i++) { var x = o.get(i); e.getTrades().get(Math.min(5, i / 2 + 1)).add((who, r) -> new net.minecraft.world.item.trading.MerchantOffer(x.getItemCostA(), x.getResult().copy(), 12, 2 + 4 * r.nextInt(2), .05f)); }
+    }
+}

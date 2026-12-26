@@ -223,12 +223,8 @@ public final class House {
         }
         for (int j : own) { int q = j / w.I.ny, y = j % w.I.ny - w.I.sea; if (!w.mine.get(j)) continue; String n = w.at(q, y), id = Masonry.id(n); double e = Grid.hash(q, y, 31);
             if (id.endsWith("_pane") && e < .55) w.set(q, y, e < .2 ? "cobweb" : "air"); else if (id.endsWith("carpet") && e < .6 || id.startsWith("potted") && e < .8 || id.startsWith("candle")) w.set(q, y, "air"); else if (id.equals("water_cauldron")) w.set(q, y, "cauldron"); else if (id.equals("cobblestone") && e < .5) w.set(q, y, "mossy_cobblestone"); else if (id.equals("stone_bricks") && e < .5) w.set(q, y, e < .25 ? "mossy_stone_bricks" : "cracked_stone_bricks"); else if (id.equals("polished_blackstone_bricks") && e < .5) w.set(q, y, "cracked_polished_blackstone_bricks"); else if (id.equals("mud_bricks") && e < .4) w.set(q, y, "packed_mud"); }
-        for (int n = 0; n < 40 && prune(); n++) ; // whatever lost its hold comes down too
         // webs in the corners, moss on what is left
         for (int d = 0; d < D; d++) for (int u = 0; u < U; u++) if (at(g, u, d) == '.' && r.random() < .10) { int y = y0 + p.h - 1; if (hard(u, y + 1, d) && !hard(u, y, d)) { int n = 0; for (int e = 0; e < 4; e++) if (hard(u + LU[e], y, d + LD[e])) n++; if (n > 0) put(u, y, d, "cobweb"); } else if (hard(u, y0 - 1, d) && !hard(u, y0, d) && w.mat(c(u, d), y0 - 1).kind == 1) put(u, y0, d, "moss_carpet"); }
         beds.clear(); jobs.clear();
-    }
-    private boolean prune() {
-        boolean any = false; BitSet box = new BitSet(); for (int d = -3; d <= D + 2; d++) for (int u = -3; u <= U + 2; u++) { int q = c(u, d); if (q >= 0) for (int y = y0 - 3; y < y0 + 24 && y + w.I.sea < w.I.ny; y++) if (w.mine.get(w.i(q, y))) box.set(w.i(q, y)); } for (int j : w.unheld(box)) { int q = j / w.I.ny, y = j % w.I.ny - w.I.sea; w.set(q, y, "air"); any = true; } return any;
     }
 }
