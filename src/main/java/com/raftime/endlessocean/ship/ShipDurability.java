@@ -60,7 +60,7 @@ public final class ShipDurability {
             v.damage.remove(pos.asLong());
             crack(level, pos, -1);
             if (s.blocksMotion()) v.lost += Motion.BLOCK;
-            level.destroyBlock(pos, true);
+            level.destroyBlock(pos, v == null || v.kind != Vessel.Kind.GHOST); // no litter of splinters around pirates: their loot is in their chests
             return true;
         }
         v.damage.put(pos.asLong(), total);

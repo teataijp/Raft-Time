@@ -146,7 +146,7 @@ public final class Net {
         if (l.getGameTime() % 4 != 0 || l.players().isEmpty()) return;
         java.util.List<Ship> all = new java.util.ArrayList<>(); java.util.List<Vessel> of = new java.util.ArrayList<>();
         for (Vessel v : f.all()) {
-            var s = v.sub(l); if (s == null) continue; float flood = Ships.profile(s).flood;
+            var s = v.sub(l); if (s == null || v.building) continue; /* nobody hears of a ship before she is whole */ float flood = Ships.profile(s).flood;
             all.add(new Ship(v.id, v.heart(s), v.facing.get3DDataValue(), (float) v.rudder, v.anchorProgress, v.anchorDown, v.holding, v.ironX, v.ironZ, (float) v.speed(), flood, v.holes.toLongArray(), Fittings.armoured(v))); of.add(v);
         }
         for (ServerPlayer p : l.players()) {

@@ -52,6 +52,8 @@ public final class CrewClient {
         if (mc.player == null || mc.level == null || mc.screen != null || mc.player.isSpectator() || sight.foes().isEmpty() && sight.own().isEmpty()) return false;
         UUID at = aimed(mc); if (at == null) return false; PacketDistributor.sendToServer(new CrewNet.Point(at)); return true;
     }
+    /** Nothing is said about a ship that is not on the screen yet. */
+    private static boolean drawn(UUID ship) { var q = com.raftime.endlessocean.client.ClientState.FLEET.get(ship); return q != null && q.drawn(); }
     private static UUID aimed(Minecraft mc) {
         boolean bird = com.raftime.endlessocean.client.HelmCamera.active(); var cam = mc.gameRenderer.getMainCamera(); // from the bird's-eye view one points with the middle of the picture
         Vec3 a = bird ? cam.getPosition() : mc.player.getEyePosition(), b = a.add((bird ? new Vec3(cam.getLookVector()) : mc.player.getViewVector(1)).scale(REACH));
@@ -64,7 +66,9 @@ public final class CrewClient {
             return sight.mark().isPresent() && sight.own().contains(id) && Ships.worldCenter(mc.level, h.getBlockPos()).distanceTo(a) > mc.player.blockInteractionRange() + 4 && Ships.under(mc.player) != s ? id : null;
         }
         // rigging and rails are thin at a distance, so a ship counts as a whole there
-        UUID best = null; double bd = 1e18; for (UUID id : sight.foes()) { if (!(Ships.byId(mc.level, id) instanceof ClientSubLevel s)) continue; var x = s.boundingBox(); Optional<Vec3> p = new AABB(x.minX(), x.minY(), x.minZ(), x.maxX(), x.maxY(), x.maxZ()).inflate(1).clip(a, b); if (p.isPresent() && p.get().distanceToSqr(a) < bd) { bd = p.get().distanceToSqr(a); best = id; } }
+        UUID best = null; double bd = 1e18; for (UUID id : sight.foes()) { if (!drawn(id) || !(Ships.byId(mc.level, id) instanceof ClientSubLevel s)) continue; var x = s.boundingBox(); Optional<Vec3> p = new AABB(x.minX(), x.minY(), x.minZ(), x.maxX(), x.maxY(), x.maxZ()).inflate(1).clip(a, b); if (p.isPresent() && p.get().distanceToSqr(a) < bd) { bd = p.get().distanceToSqr(a); best = id; } }
+        // the camera over the ship looks down at her own deck and shows no crosshair: there the ship straight ahead in the picture is meant
+        if (best == null && bird) { double wide = 0.24, yaw = Math.atan2(b.x - a.x, b.z - a.z); for (UUID id : sight.foes()) { if (!drawn(id) || !(Ships.byId(mc.level, id) instanceof ClientSubLevel s)) continue; var p = s.logicalPose().position(); double dx = p.x() - a.x, dz = p.z() - a.z, off = Math.abs(net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(dx, dz) - yaw))) * Math.PI / 180; if (off < wide && dx * dx + dz * dz < REACH * REACH) { wide = off; best = id; } } }
         return best;
     }
 
@@ -73,7 +77,7 @@ public final class CrewClient {
     /** Where the top of her masts is on the screen, found with the very matrices the world is drawn with, so it fits every camera and field of view. */
     @SubscribeEvent
     public static void label(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || looked == null) return; Minecraft mc = Minecraft.getInstance(); ahead = false; if (mc.level == null || !(Ships.byId(mc.level, looked.ship()) instanceof ClientSubLevel s)) return;
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || looked == null) return; Minecraft mc = Minecraft.getInstance(); ahead = false; if (mc.level == null || !drawn(looked.ship()) || !(Ships.byId(mc.level, looked.ship()) instanceof ClientSubLevel s)) return;
         var x = s.boundingBox(); var q = s.renderPose(e.getPartialTick().getGameTimeDeltaPartialTick(false)).position(); Vec3 w = new Vec3(q.x(), x.maxY() + 1.5, q.z()).subtract(e.getCamera().getPosition());
         var v = new org.joml.Vector4f((float) w.x, (float) w.y, (float) w.z, 1).mul(e.getModelViewMatrix()).mul(e.getProjectionMatrix()); if (v.w <= 0.05f) return; ahead = true; px = v.x / v.w; py = v.y / v.w;
     }

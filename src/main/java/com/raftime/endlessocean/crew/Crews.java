@@ -32,7 +32,7 @@ public final class Crews {
     static Company company(UUID ship) { return COMPANIES.get(ship); }
     static Company companyOf(UUID ship) { return COMPANIES.computeIfAbsent(ship, Company::new); }
     static Sailor sailor(Entity e) { return HANDS.get(e.getUUID()); }
-    static boolean ghostly(Entity e) { Sailor s = HANDS.get(e.getUUID()); return s != null && s.ghost; }
+    public static boolean ghostly(Entity e) { Sailor s = HANDS.get(e.getUUID()); return s != null && s.ghost; }
     static Collection<Company> companies() { return COMPANIES.values(); }
     static Deck deck(ServerLevel l, Vessel v) { Deck d = DECKS.get(v.id); if (d == null || l.getGameTime() - d.made > 100 || l.getGameTime() < d.made) DECKS.put(v.id, d = new Deck(l, v)); return d; }
 
