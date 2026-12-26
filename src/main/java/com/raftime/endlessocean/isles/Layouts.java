@@ -83,6 +83,18 @@ public final class Layouts {
             of(112, "bellows_of_the_sun", 312, 362, Kind.TRIAL, Setting.ASH, new BellowsOfTheSun())
 
             // ---- End Portals 113-116 and Nether 117-124
+            of(113, "end_temple", 260, 308, Kind.PORTAL, Setting.END, new com.raftime.endlessocean.isles.design2.EndTemple()),
+            of(114, "the_inverted_observatory", 284, 332, Kind.PORTAL, Setting.END, new com.raftime.endlessocean.isles.design2.TheInvertedObservatory()),
+            of(115, "the_kings_keel", 320, 368, Kind.PORTAL, Setting.END, new com.raftime.endlessocean.isles.design2.TheKingsKeel()),
+            of(116, "the_twin_sentinels", 248, 296, Kind.PORTAL, Setting.END, new com.raftime.endlessocean.isles.design2.TheTwinSentinels()),
+            of(117, "basalt_spires", 200, 252, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.BasaltSpires()),
+            of(118, "crimson_bay", 220, 272, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.CrimsonBay()),
+            of(119, "warped_crown", 250, 300, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.WarpedCrown()),
+            of(120, "magma_peak", 260, 312, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.MagmaPeak()),
+            of(121, "the_rift", 250, 304, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.TheRift()),
+            of(122, "soul_terraces", 250, 300, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.SoulTerraces()),
+            of(123, "stilled_wave", 230, 280, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.StilledWave()),
+            of(124, "nether_mainland", 420, 440, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.NetherMainland()).withSites(3)
         );
     }
     /** Built when first asked for, after IsleType. */

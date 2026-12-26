@@ -41,6 +41,8 @@ final class IsleStore {
         if (f != null) try { Files.createDirectories(dir); Path t = Files.createTempFile(dir, i.id(), ".part"); try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(t))))) { b.write(o); } Files.move(t, f, StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { Isles.LOG.warn("[Isles] could not keep {}: {}", f, e.toString()); }
         return b;
     }
+    /** What keeps a new End layout from being used: blocked routes, and anything the way to the End needs. */
+    private static List<String> unfit(Volume v, List<String> bad) { List<String> o = new ArrayList<>(bad); o.addAll(com.raftime.endlessocean.isles.design2.EndCheck.problems(v)); if (Boolean.getBoolean("endlessocean.rejectend")) o.add("refused for a test"); return o; }
     /** The way to the End must always be there: when a new design of the temple cannot be drawn, the one of 2.0 stands in its place, for good. */
     private static Layout spare(Isle i) { return i.plan().kind() == Layout.Kind.PORTAL && i.plan().gen() > 1 ? Layouts.game().get("old/" + i.place.name().toLowerCase(Locale.ROOT)) : null; }
     private Baked fallBack(Isle i, String why) { Layout old = spare(i); Isles.LOG.error("[Isles] {} cannot be drawn as {} ({}); it gets the design of 2.0", i, i.plan().key(), why); i.settle(old); Ledger.keep(dir, i.id(), old.key()); return build(i); }
@@ -48,7 +50,7 @@ final class IsleStore {
         boolean big = i.size() > 420; Semaphore s = big ? BIG : ANY; s.acquireUninterruptibly();
         try {
             long t = System.nanoTime(); Volume v = null; List<String> bad = List.of(); int n = 0;
-            for (; n < TRIES; n++) { long seed = i.drawing(n); v = null; v = i.plan().design().build(seed); bad = Check.problems(v); if (bad.isEmpty()) break; Isles.LOG.info("[Isles] {} seed {} drawn again, blocked: {}", i.name(), seed, bad); }
+            for (; n < TRIES; n++) { long seed = i.drawing(n); v = null; v = i.plan().design().build(seed); bad = Check.problems(v); if (spare(i) != null) bad = unfit(v, bad); if (bad.isEmpty()) break; Isles.LOG.info("[Isles] {} seed {} drawn again, blocked: {}", i.name(), seed, bad); }
             if ((!bad.isEmpty() || v == null) && spare(i) != null) return fallBack(i, bad.toString());
             if (!bad.isEmpty()) Isles.LOG.warn("[Isles] {} keeps a blocked route after {} tries: {}", i, TRIES, bad);
             Baked b = Baked.of(v); if (b.leaks > 0) Isles.LOG.warn("[Isles] {}: {} blocks of built dry air touch still water and will flood", i, b.leaks); if (Thread.currentThread().getName().startsWith("Endless Ocean")) EARLY.incrementAndGet(); else LATE.incrementAndGet(); Isles.LOG.info("[Isles] drew {} ({}) in {} ms, {} KB", i, v.pal, (System.nanoTime() - t) / 1000000, b.weight() / 1024); return b;

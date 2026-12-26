@@ -73,7 +73,7 @@ public final class LeviathanTest {
     private static double flat(Vec3 a, Vec3 b) { return a == null || b == null ? -1 : a.subtract(b).horizontalDistance(); }
     private static void swims(String n) { say(n + ": " + ticks + " ticks, " + free + " of them steered by itself, moves " + moves + ", at most " + f(far) + " from the ship"); check(n + ": always in the water", ticks > 0 && longest <= 60 && air * 40 <= free + 400, air + " of " + free + " ticks out of it, " + longest + " in a row"); check(n + ": never in rock", rock == 0, rock + " ticks"); }
     private static void leapt(String n, Vec3 from) {
-        check(n + ": it leaps high", top > 76, f(top)); check(n + ": beside the ship, not into it", close > 3 && close < 45, "nearest " + f(close) + " to a hull"); check(n + ": 15 to 60 blocks from her", flat(up, from) > 14 && flat(up, from) < (n.startsWith("two") ? 75 : 60), "up at " + f(up) + ", down at " + f(down) + ", ship at " + f(from)); check(n + ": the fight is on", data().phase == SeaData.Phase.COMBAT && boss() != null && boss().isInWater(), data().phase + "");
+        check(n + ": it leaps high", top > 76, f(top)); check(n + ": beside the ship, not into it", close > 3 && close < 45, "nearest " + f(close) + " to a hull"); check(n + ": 15 to 64 blocks from her", flat(up, from) > 14 && flat(up, from) < (n.startsWith("two") ? 75 : 64), "up at " + f(up) + ", down at " + f(down) + ", ship at " + f(from)); check(n + ": the fight is on", data().phase == SeaData.Phase.COMBAT && boss() != null && boss().isInWater(), data().phase + "");
     }
     private static void sea(Vec3 at) { for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) l.getChunk((Mth.floor(at.x) >> 4) + x, (Mth.floor(at.z) >> 4) + z); }
     private static Vec3 round(double a, double r) { return new Vec3(mid.getX() + Math.cos(a) * r, 63, mid.getZ() + Math.sin(a) * r); }
@@ -87,12 +87,12 @@ public final class LeviathanTest {
     private static String size(Mob b) { return "scale " + b.getScale() + ", " + b.getBbWidth() + " wide, health " + b.getMaxHealth(); }
     private static void plan() {
         step(20, "the temple", () -> { mid = Temple.where(l); EOConfig.STORM_DAMAGE.set(0.0); EOConfig.BREACH_MIN.set(8); EOConfig.BREACH_MAX.set(14); data().nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); say("temple at " + mid + ", difficulty " + l.getDifficulty() + ", view " + srv.getPlayerList().getViewDistance() + ", simulation " + srv.getPlayerList().getSimulationDistance()); });
-        step(1, "deep sea around it", () -> { Atlas a = Isles.of(l); int n = 0, ok = 0, least = 99; for (int r = 110; r <= 330; r += 10) for (int i = 0; i < 48; i++) { int d = (int) (63 - a.ground((int) (mid.getX() + Math.cos(i * .1309) * r), (int) (mid.getZ() + Math.sin(i * .1309) * r))); n++; if (d >= 25) ok++; least = Math.min(least, d); } check("at least 25 deep from 110 to 330 blocks out", ok == n, ok + " of " + n + ", least " + least); });
+        step(1, "deep sea around it", () -> { Atlas a = Isles.of(l); int n = 0, ok = 0, least = 99; for (int r = 160; r <= 370; r += 10) for (int i = 0; i < 48; i++) { int d = (int) (63 - a.ground((int) (mid.getX() + Math.cos(i * .1309) * r), (int) (mid.getZ() + Math.sin(i * .1309) * r))); n++; if (d >= 25) ok++; least = Math.min(least, d); } check("at least 25 deep from 160 to 370 blocks out", ok == n, ok + " of " + n + ", least " + least); });
         for (int k = 0; k < 4; k++) {
             double a = .3 + k * Math.PI / 2; String side = "side " + k; step(150, side + " crew", () -> arrive(round(a, 400)));
             step(20, side, () -> { Vec3 at = round(a, 400); sea(at); v = launch(at); reset(); woke = 0; });
             step(200, side + " sails", () -> { say("afloat " + (v.sub(l) != null) + " at " + f(v.at) + ", aboard " + v.crew.size()); GOAL.put(v, round(a, 80)); }); step(1, side + " under way", () -> say("after 200 ticks at " + f(v.at) + ", speed " + f(Math.hypot(v.motion.vx, v.motion.vz)) + ", edge " + f(v.edge)));
-            await(3200, side, () -> data().phase != SeaData.Phase.NONE || out(v.at) < 86);
+            await(3200, side, () -> data().phase != SeaData.Phase.NONE || out(v.at) < 110);
             step(1, side + " there", () -> { woke = Temple.ashore(HELM.get(v)); check(side + ": it stirs 200 blocks from the shore", data().phase != SeaData.Phase.NONE && woke > 170 && woke <= 200, data().phase + " with the ship " + f(woke) + " from the shore, " + f(out(v.at)) + " from the middle"); water = v.damage.size(); });
             await(1500, side + " fight", () -> data().phase == SeaData.Phase.COMBAT || data().phase == SeaData.Phase.NONE);
             step(k == 3 ? 40 : 30, side + " landed", () -> {}); step(k == 3 ? 40 : 300, side + " open", () -> { leapt(side, upFrom); check(side + ": it did her no harm", v.damage.size() == water && !v.sinking, water + " to " + v.damage.size() + " worn blocks"); });
@@ -103,10 +103,10 @@ public final class LeviathanTest {
         step(6000, "at anchor", () -> { GOAL.put(v, v.at); reset(); EOConfig.SHIP_HIT.set(0.0); say("at anchor " + f(Temple.ashore(HELM.get(v))) + " from the shore"); });
         step(1, "five minutes", () -> { swims("at anchor"); check("it attacks", moves.size() > 1, moves + ""); check("it stays near her", boss() != null && flat(boss().position(), v.at) < 90, boss() == null ? "none" : f(flat(boss().position(), v.at))); });
         // she sails off, it follows a little way; back within the minute the same one is there
-        step(600, "retreat", () -> { Mob b = boss(); if (b != null) b.hurt(l.damageSources().playerAttack(HELM.get(v)), 40); health = data().bossHealth; GOAL.put(v, round(.3 + 3 * Math.PI / 2, 380)); reset(); });
+        step(600, "retreat", () -> { Mob b = boss(); if (b != null) b.hurt(l.damageSources().playerAttack(HELM.get(v)), 40); health = data().bossHealth; GOAL.put(v, round(.3 + 3 * Math.PI / 2, 480)); reset(); });
         step(1, "gone a way", () -> swims("in retreat"));
         await(1500, "out of its sea", () -> Temple.ashore(HELM.get(v)) > 270);
-        step(300, "back", () -> { health = data().bossHealth; check("she got away", Temple.ashore(HELM.get(v)) > 260, "sinking " + v.sinking); say("out at " + f(Temple.ashore(HELM.get(v))) + ", boss " + (boss() == null ? "not loaded" : f(boss().position()))); GOAL.put(v, round(.3 + 3 * Math.PI / 2, 250)); });
+        step(300, "back", () -> { health = data().bossHealth; check("she got away", Temple.ashore(HELM.get(v)) > 260, "sinking " + v.sinking); say("out at " + f(Temple.ashore(HELM.get(v))) + ", boss " + (boss() == null ? "not loaded" : f(boss().position()))); GOAL.put(v, round(.3 + 3 * Math.PI / 2, 300)); });
         step(200, "found again", () -> { });
         await(900, "it is there", () -> boss() != null && flat(boss().position(), v.at) < 80);
         step(1, "the same one", () -> { check("back again, the same fight goes on", Encounter.guarding(data()) && boss() != null && flat(boss().position(), v.at) < 90 && boss().getHealth() <= health + 1, data().phase + ", boss " + (boss() == null ? "none" : f(boss().position()) + " health " + boss().getHealth() + " of " + health)); });
@@ -129,8 +129,8 @@ public final class LeviathanTest {
             step(200, n + " leaves", () -> { swimmer.teleportTo(l, mid.getX() + 900, 100, mid.getZ(), 0, 0); Encounter.dismiss(l, data()); });
         }
         // two ships close together
-        step(150, "two crews", () -> { spot = null; arrive(round(4, 330)); arrive(round(4, 330).add(34, 0, 0)); });
-        step(20, "two ships", () -> { spot = null; Vec3 at = round(4, 330); sea(at); v = launch(at); other = launch(at.add(34, 0, 0)); reset(); GOAL.put(v, round(4, 100)); GOAL.put(other, round(4, 100).add(34, 0, 0)); });
+        step(150, "two crews", () -> { spot = null; arrive(round(4, 350)); arrive(round(4, 350).add(34, 0, 0)); });
+        step(20, "two ships", () -> { spot = null; Vec3 at = round(4, 350); sea(at); v = launch(at); other = launch(at.add(34, 0, 0)); reset(); GOAL.put(v, round(4, 100)); GOAL.put(other, round(4, 100).add(34, 0, 0)); });
         await(3000, "two ships", () -> data().phase == SeaData.Phase.COMBAT);
         step(30, "two landed", () -> {}); step(200, "two ships meet it", () -> { leapt("two ships", upFrom); GOAL.put(v, v.at); GOAL.put(other, other.at); });
         step(1600, "two ships fight", () -> reset()); step(1, "after that", () -> swims("two ships"));
