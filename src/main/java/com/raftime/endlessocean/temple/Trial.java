@@ -57,8 +57,8 @@ public abstract class Trial {
     /** The trial is over: the way opens and the chest stands there, once and for all. */
     public final void win() {
         if (won()) return; s.putBoolean("won", true); save(); open(); Isle.Place r = hooks.get("reward");
-        if (r != null) { boolean wet = l.getFluidState(r.pos()).isSource() || l.getFluidState(r.pos().above()).isSource(); l.setBlock(r.pos(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.WATERLOGGED, wet), 3); if (l.getBlockEntity(r.pos()) instanceof RandomizableContainerBlockEntity c) { c.setLootTable(IslePlacer.loot("temple:" + isle.type.name()), l.random.nextLong()); c.setChanged(); } glow(r.pos(), ParticleTypes.END_ROD, 60, 1.2); }
-        BlockPos at = r == null ? new BlockPos(isle.x, 70, isle.z) : r.pos(); l.playSound(null, at, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 3, .8f); l.playSound(null, at, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1.5f, 1); for (ServerPlayer p : l.players()) if (Math.hypot(p.getX() - isle.x, p.getZ() - isle.z) < isle.radius + 20) p.displayClientMessage(text(name() + ".won"), false);
+        if (r != null) { boolean wet = l.getFluidState(r.pos()).isSource() || l.getFluidState(r.pos().above()).isSource(); l.setBlock(r.pos(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.WATERLOGGED, wet), 3); if (l.getBlockEntity(r.pos()) instanceof RandomizableContainerBlockEntity c) { c.setLootTable(IslePlacer.loot("temple:" + isle.type().name()), l.random.nextLong()); c.setChanged(); } glow(r.pos(), ParticleTypes.END_ROD, 60, 1.2); }
+        BlockPos at = r == null ? new BlockPos(isle.x, 70, isle.z) : r.pos(); l.playSound(null, at, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 3, .8f); l.playSound(null, at, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1.5f, 1); for (ServerPlayer p : l.players()) if (Math.hypot(p.getX() - isle.x, p.getZ() - isle.z) < isle.radius() + 20) p.displayClientMessage(text(name() + ".won"), false);
     }
     void save() { dirty.run(); }
     abstract String name();
@@ -96,7 +96,7 @@ public abstract class Trial {
         for (int i = 0; i < guards.size() && i < 31; i++) { Isle.Place g = guards.get(i); if ((up >> i & 1) == 1 || !l.isLoaded(g.pos())) continue; boolean seen = false; for (ServerPlayer p : near) seen |= close(p, g.pos(), 40); if (seen && Guardians.stand(l, g.pos(), g.arg(), mark()) != null) { up |= 1 << i; s.putInt("up", up); save(); } }
     }
     List<Isle.Place> guards() { return guards; }
-    List<Mob> alive() { return l.getEntitiesOfClass(Mob.class, new AABB(isle.x - isle.radius - 30, l.getMinBuildHeight(), isle.z - isle.radius - 30, isle.x + isle.radius + 30, l.getMaxBuildHeight(), isle.z + isle.radius + 30), m -> m.isAlive() && m.getTags().contains(mark())); }
+    List<Mob> alive() { return l.getEntitiesOfClass(Mob.class, new AABB(isle.x - isle.radius() - 30, l.getMinBuildHeight(), isle.z - isle.radius() - 30, isle.x + isle.radius() + 30, l.getMaxBuildHeight(), isle.z + isle.radius() + 30), m -> m.isAlive() && m.getTags().contains(mark())); }
 
     // ------------------------------------------------------------ water that comes and goes
     /** A round basin whose water stands at `level` (world height of the highest wet layer) and moves one layer at a time between the heights of a timetable. */

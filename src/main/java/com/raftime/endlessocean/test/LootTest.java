@@ -44,7 +44,7 @@ public final class LootTest {
     private static void begin(MinecraftServer s, ServerLevel l) {
         Atlas a = Isles.of(l); List<Isle> isles = new ArrayList<>(a.near(0, 0, 7000).stream().filter(Isle::drawn).toList()); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z)));
         Set<IsleType> seen = EnumSet.noneOf(IsleType.class); int left = Integer.getInteger("endlessocean.loottest.islands", 4);
-        for (Isle i : isles) { if (left == 0) break; if (!seen.add(i.type)) continue; List<Isle.Place> c = i.places(Anchor.CHEST); if (c.isEmpty()) continue; left--; CHESTS.addAll(c); System.out.println("[LOOTTEST] " + i + " has " + c.size() + " chests"); }
+        for (Isle i : isles) { if (left == 0) break; if (!seen.add(i.type())) continue; List<Isle.Place> c = i.places(Anchor.CHEST); if (c.isEmpty()) continue; left--; CHESTS.addAll(c); System.out.println("[LOOTTEST] " + i + " has " + c.size() + " chests"); }
         for (Isle.Place c : CHESTS) hold(l, new ChunkPos(c.pos()));
         for (String n : TempleTest.FINDS.keySet()) { // temples: won by order, the chest is what matters here
             Isle i = com.raftime.endlessocean.temple.Temples.nearest(l, BlockPos.ZERO, n); if (i == null) { check(n + " exists", false, ""); continue; } i.places(); BlockPos c = null; for (Isle.Place p : i.places()) if (p.arg().equals("reward") || p.arg().equals("temple:" + n.toLowerCase(Locale.ROOT))) c = p.pos(); if (c == null) { check(n + " has a reward", false, ""); continue; }
