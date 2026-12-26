@@ -83,6 +83,7 @@ public final class Temples {
     @SubscribeEvent
     public static void impact(net.neoforged.neoforge.event.entity.ProjectileImpactEvent e) {
         if (!(e.getProjectile() instanceof net.minecraft.world.entity.projectile.AbstractArrow a) || !(a.level() instanceof ServerLevel) || !(e.getRayTraceResult() instanceof net.minecraft.world.phys.BlockHitResult h)) return; if (Vanes.loan(a.getPickupItemStackOrigin())) a.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.DISALLOWED;
+        if (!a.addTag("eo_spent")) return; // it hit something before: an arrow stuck in a shutter does not strike when the shutter opens
         if (!(a.getOwner() instanceof ServerPlayer p) || p instanceof FakePlayer) return; for (Trial t : List.copyOf(AWAKE.values())) if (t instanceof Vanes v && near(t, p, WAKE)) v.struck(p, a, h.getBlockPos());
     }
     /** What a trial lends does not lie about: thrown away, dropped in death or spilled from a chest, it is gone. */
