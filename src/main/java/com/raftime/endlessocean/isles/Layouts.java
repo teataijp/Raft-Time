@@ -38,8 +38,30 @@ public final class Layouts {
     private static List<Layout> register() {
         return List.of(
             // ---- skerries 1-20
+            of(1, "the_last_mooring", 36, 92, Kind.SKERRY, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheLastMooring()),
+            of(2, "whalebone_rest", 48, 104, Kind.SKERRY, Setting.DESERT, new com.raftime.endlessocean.isles.design2.WhaleboneRest()),
+            of(3, "gulls_needle", 42, 98, Kind.SKERRY, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.GullsNeedle()),
+            of(4, "sunken_orchard", 68, 124, Kind.SKERRY, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.SunkenOrchard()),
+            of(5, "candlewick", 38, 94, Kind.SKERRY, Setting.ASH, new com.raftime.endlessocean.isles.design2.Candlewick()),
+            of(6, "pearl_pocket", 52, 108, Kind.SKERRY, Setting.REEF, new com.raftime.endlessocean.isles.design2.PearlPocket()),
+            of(7, "torn_pennant", 46, 102, Kind.SKERRY, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TornPennant()),
+            of(8, "foxfire_cairn", 56, 112, Kind.SKERRY, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.FoxfireCairn()),
+            of(9, "glassfin_shoal", 72, 128, Kind.SKERRY, Setting.REEF, new com.raftime.endlessocean.isles.design2.GlassfinShoal()),
+            of(10, "turtleback", 64, 120, Kind.SKERRY, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.Turtleback()),
+            of(11, "the_brass_ear", 44, 100, Kind.SKERRY, Setting.DESERT, new com.raftime.endlessocean.isles.design2.TheBrassEar()),
+            of(12, "snowmelt_step", 60, 116, Kind.SKERRY, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.SnowmeltStep()),
+            of(13, "the_ships_nail", 34, 90, Kind.SKERRY, Setting.ASH, new com.raftime.endlessocean.isles.design2.TheShipsNail()),
+            of(14, "wishing_stones", 58, 114, Kind.SKERRY, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.WishingStones()),
+            of(15, "frost_lantern", 48, 104, Kind.SKERRY, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.FrostLantern()),
+            of(16, "salt_lyre", 74, 130, Kind.SKERRY, Setting.DESERT, new com.raftime.endlessocean.isles.design2.SaltLyre()),
+            of(17, "mossbell", 50, 106, Kind.SKERRY, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.Mossbell()),
+            of(18, "kelp_loom", 66, 122, Kind.SKERRY, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.KelpLoom()),
+            of(19, "cinder_rose", 54, 110, Kind.SKERRY, Setting.ASH, new com.raftime.endlessocean.isles.design2.CinderRose()),
+            of(20, "the_blue_hour", 80, 136, Kind.SKERRY, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.TheBlueHour()),
 
             // ---- small 21-46
+            of(25, "glacier_shards", 210, 264, Kind.SMALL, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.GlacierShards()),
+            of(26, "crescent_bay", 230, 286, Kind.SMALL, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CrescentBay())
 
             // ---- medium 47-70
 

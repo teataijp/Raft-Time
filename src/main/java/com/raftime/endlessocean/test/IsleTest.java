@@ -84,7 +84,7 @@ public final class IsleTest {
 
     private static void live(ServerLevel l) {
         Atlas a = Isles.of(l); for (String n : System.getProperty("endlessocean.isletest.fluids", "CRESCENT_BAY,PROVING_GROUND").split(",")) if (!n.isBlank()) {
-            Isle i = nearest(a, IsleType.valueOf(n.trim())); if (i == null) continue; Fluids[] f = new Fluids[1]; int[] left = {0};
+            Isle i = pick(a, n.trim()); if (i == null) continue; Fluids[] f = new Fluids[1]; int[] left = {0};
             after(0, () -> { f[0] = new Fluids(l, a, i); f[0].force(true); });
             after(60, () -> { f[0].compare("when chunks tick"); f[0].fill(Blocks.STONE); });
             after(40, () -> f[0].fill(Blocks.AIR));
@@ -123,7 +123,7 @@ public final class IsleTest {
         double least = 1e9, sum = 0; String who = ""; for (Isle i : isles) { double[] g = isles.stream().filter(k -> k != i).mapToDouble(k -> Math.hypot(i.x - k.x, i.z - k.z) - i.radius() - k.radius()).sorted().toArray(); if (g[0] < least) { least = g[0]; who = i.toString(); } for (int k = 0; k < 4; k++) sum += g[k] / 4; }
         check("open sea between any two islands", least >= 350, String.format(Locale.ROOT, "least %.0f blocks edge to edge (%s), %.0f on average to the four nearest", least, who, sum / isles.size()));
         BlockPos sp = l.getSharedSpawnPos(); BlockPos want = a.start().places(Anchor.SPAWN).get(0).pos(); l.getChunk(sp); BlockState under = l.getBlockState(sp.below()); check("spawn is on the start island's beach", sp.equals(want) && under.is(BlockTags.SAND) && sp.getY() <= Atlas.SEA + 3 && l.getBlockState(sp).getCollisionShape(l, sp).isEmpty(), sp + " standing on " + under);
-        for (String n : System.getProperty("endlessocean.isletest.types", "CRESCENT_BAY,HANGING_ISLES,PROVING_GROUND").split(",")) if (!n.isBlank()) { Isle i = nearest(a, IsleType.valueOf(n.trim())); if (i == null) check(n + " exists within 30,000 blocks", false, ""); else whole(l, a, i); }
+        for (String n : System.getProperty("endlessocean.isletest.types", "CRESCENT_BAY,HANGING_ISLES,PROVING_GROUND").split(",")) if (!n.isBlank()) { Isle i = pick(a, n.trim()); if (i == null) check(n + " exists within 30,000 blocks", false, ""); else whole(l, a, i); }
         int budget = Integer.getInteger("endlessocean.isletest.islands", 0); for (Isle i : isles.subList(0, Math.min(budget, isles.size()))) if (!i.drawn()) old(l, a, i);
     }
     private static final Map<net.minecraft.tags.TagKey<Structure>, BlockPos> FOUND = new LinkedHashMap<>();
@@ -137,11 +137,13 @@ public final class IsleTest {
             before = Isles.drawn(); BlockPos from = new BlockPos(20000, 63, -20000); long s = System.nanoTime(); BlockPos p = l.findNearestMapStructure(tag, from, 50, false); long ms = (System.nanoTime() - s) / 1000000; after = Isles.drawn(); boolean first = tag == StructureTags.VILLAGE; // the first call also loads classes and lists
             check("locate " + tag.location().getPath() + " answers at once", p != null && ms < (first ? 1500 : 80) && after[2] == before[2], ms + " ms, found " + p + (p == null ? "" : ", " + (int) Math.hypot(p.getX() - from.getX(), p.getZ() - from.getZ()) + " blocks away") + ", server thread waited for " + (after[2] - before[2])); if (p != null) FOUND.put(tag, p); }
     }
+    /** An island by type (CRESCENT_BAY) or by the key of its layout (the_last_mooring). */
+    private static Isle pick(Atlas a, String n) { return n.equals(n.toLowerCase(Locale.ROOT)) ? a.near(0, 0, 30000).stream().filter(q -> q.layout().equals(n)).min(Comparator.comparingDouble(q -> Math.hypot(q.x, q.z))).orElse(null) : nearest(a, IsleType.valueOf(n)); }
     private static Isle nearest(Atlas a, IsleType t) { return a.near(0, 0, 30000).stream().filter(i -> i.type() == t).min(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))).orElse(null); }
 
     /** Generates one drawn island to the end and holds it against its design. */
     static void whole(ServerLevel l, Atlas a, Isle i) throws IOException {
-        long t = System.nanoTime(); Baked b = i.baked(); long drew = (System.nanoTime() - t) / 1000000; String n = i.type().name(); int x0 = i.x - b.nx / 2, z0 = i.z - b.nz / 2, y0 = a.sea.level() - b.sea; t = System.nanoTime(); int chunks = 0; Registry<Structure> sr = l.registryAccess().registryOrThrow(Registries.STRUCTURE); Map<String, Integer> found = new TreeMap<>(); List<BoundingBox> built = new ArrayList<>();
+        long t = System.nanoTime(); Baked b = i.baked(); long drew = (System.nanoTime() - t) / 1000000; String n = i.layout().isEmpty() ? i.type().name() : i.layout(); int x0 = i.x - b.nx / 2, z0 = i.z - b.nz / 2, y0 = a.sea.level() - b.sea; t = System.nanoTime(); int chunks = 0; Registry<Structure> sr = l.registryAccess().registryOrThrow(Registries.STRUCTURE); Map<String, Integer> found = new TreeMap<>(); List<BoundingBox> built = new ArrayList<>();
         for (int cx = x0 >> 4; cx <= x0 + b.nx - 1 >> 4; cx++) for (int cz = z0 >> 4; cz <= z0 + b.nz - 1 >> 4; cz++) { ChunkAccess c = l.getChunk(cx, cz); chunks++; for (var en : c.getAllStarts().entrySet()) if (en.getValue().isValid()) { found.merge(String.valueOf(sr.getKey(en.getKey())), 1, Integer::sum); for (StructurePiece q : en.getValue().getPieces()) built.add(q.getBoundingBox()); } }
         System.out.printf("[ISLETEST] %s %s at %d %d: drawn in %d ms, %d chunks in %d ms, sites %d, structures %s%n", n, b.pal, i.x, i.z, drew, chunks, (System.nanoTime() - t) / 1000000, i.sites(a).size(), found);
         Volume v = new Volume(b.nx, b.nz, b.ny, 1, b.sea, Mat.WATER, Mat.STONE); BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(); int rock = 0, holes = 0, extra = 0, open = 0, made = 0, lost = 0; Map<String, Integer> gone = new TreeMap<>(), tops = new TreeMap<>(), life = new TreeMap<>(); String firstHole = "", firstExtra = "";
