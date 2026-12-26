@@ -38,6 +38,11 @@ public final class Layouts {
     private static List<Layout> register() {
         return List.of(
             // ---- skerries 1-20
+            of(1, "the_last_mooring", 36, 92, Kind.SKERRY, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheLastMooring()),
+            of(2, "whalebone_rest", 48, 104, Kind.SKERRY, Setting.DESERT, new com.raftime.endlessocean.isles.design2.WhaleboneRest()),
+            of(3, "gulls_needle", 42, 98, Kind.SKERRY, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.GullsNeedle()),
+            of(4, "sunken_orchard", 68, 124, Kind.SKERRY, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.SunkenOrchard()),
+            of(5, "candlewick", 38, 94, Kind.SKERRY, Setting.ASH, new com.raftime.endlessocean.isles.design2.Candlewick()),
 
             // ---- small 21-46
             of(25, "glacier_shards", 210, 264, Kind.SMALL, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.GlacierShards()),

@@ -72,6 +72,77 @@ public class ShoreKit extends SmallKit {
     /** Keeps the top two blocks of water free of weed, so that a raft floats over it. */
     public void trim() { for (int c = 0; c < n2; c++) for (int y = sea - 2; y < sea; y++) if (is(c, y, KELP)) set(c, y, WATER); }
 
+    // ---------------------------------------------------------------- skerries: a whole rock in a few calls
+    /** Kit for a small rock: grid with room for its foot, sea at 24, high = room above the water. */
+    public static ShoreKit skerry(String strokes, int span, long seed, int high) { ShoreKit I = new ShoreKit(strokes, span, span + 56, 24 + high, seed, 24); I.pitch = 24; I.zoom = 1.25; I.atY = high * .22; return I; }
+    /** The same, turned so that the line between two places of the plan runs along a compass axis: for things built of ribs, frames and beams that must read cleanly. */
+    public static ShoreKit skerry(String strokes, int span, long seed, int high, String from, String to) {
+        double dx = to.charAt(0) - from.charAt(0), dz = to.charAt(1) - from.charAt(1); boolean m = hash(seed, 7, 41) < .5; double a = Math.atan2(dz, m ? -dx : dx), t = Math.floor(hash(seed, 3, 17) * 4) * Math.PI / 2 - a; ShoreKit I = new ShoreKit(new Sketch(strokes, span, seed, .03, m, t), span + 56, 24 + high, seed, 24); I.pitch = 24; I.zoom = 1.25; I.atY = high * .22; return I;
+    }
+    /** Height on the plan (0 = shore) with a coast broken by the sea, amp blocks in and out. */
+    public double[] outline(double amp) { return field((x, z, c) -> plan.at(x + amp * fbm(x / 9, z / 9, sd + 1, 3), z + amp * fbm(x / 9, z / 9, sd + 2, 3))); }
+    /** Blocks from the shore, + on land. */
+    public double[] shore(double[] s) { return sdist(mask((x, z, c) -> s[c] > 0)); }
+    /** Rock rising per blocks for every unit of the plan, sinking away in uneven steps below the water. rough = height of its facets. */
+    public double[] crag(double[] s, double[] e, double per, double rough) {
+        double[] f = facets(7, 31), g = facets(4, 41); return field((x, z, c) -> { double o = -e[c] + 2 * fbm(x / 7, z / 7, sd + 5, 2); return s[c] > 0 ? .7 + per * s[c] + rough * (f[c] + .5 * g[c]) * Math.min(1, e[c] / 4) : Math.max(2 - sea, pick(o, 0, -.7, 2, -2, 6, -3.2, 9, -6, 14, -8, 24, -18, 34, -22) + rough * .4 * f[c]); });
+    }
+    /** Breaks slopes into ledges that all dip the same way: size = height of a ledge, dip = blocks of tilt per block along (cos a, sin a). */
+    public double[] ledges(double[] h, double size, double dip, double a, double mix) { double cx = Math.cos(a) * dip, cz = Math.sin(a) * dip; return edit(h, (v, x, z, c) -> { if (v < .6) return v; double t = x * cx + z * cz, q = v - t, b = Math.floor(q / size) * size; return Math.max(.6, v * (1 - mix) + mix * (b + size * sm(.55, 1, (q - b) / size) + t)); }); }
+    /** Paints rock (one material) in tilted beds: list of materials, thick blocks each. */
+    public void beds(Mat only, double thick, double dip, double a, Mat... m) { double cx = Math.cos(a) * dip, cz = Math.sin(a) * dip; paint((c, y, k) -> { if (k != only.id) return null; double q = y - sea - X[c] * cx - Z[c] * cz + 1.1 * fbm(X[c] / 14, Z[c] / 14, sd + 6, 2); return m[Math.floorMod((int) Math.floor(q / thick), m.length)]; }); }
+    /**
+     * Where one comes ashore: from the plan's landing point outward. Grades a small level place at the water's edge and dredges a berth and a lane for a raft. Call on the height field.
+     * Returns {shore x, z, berth x, z, outward x, z}.
+     */
+    public double[] berth(double[] h, double[] at) {
+        double[] f = h.clone(); int b = best((x, z, c) -> f[c] > .4 && f[c] < 9 && open(f, c), (x, z, c) -> hypot(x - at[0], z - at[1])); double sx = X[b], sz = Z[b], ox = 0, oz = 0; for (int i = 0; i < 48; i++) { double q = i * TAU / 48; int w = 0; for (int k = 2; k < 26; k++) if (f[cell(sx + Math.cos(q) * k, sz + Math.sin(q) * k)] < 0) w++; double k = Math.pow(w / 24., 3); ox += k * Math.cos(q); oz += k * Math.sin(q); } double l = Math.max(hypot(ox, oz), 1e-6), dx = ox / l, dz = oz / l;
+        edit(h, (v, x, z, c) -> { double a = (x - sx) * dx + (z - sz) * dz, w = Math.abs(-(x - sx) * dz + (z - sz) * dx) + 1.2 * fbm(x / 5, z / 5, sd + 7, 2); if (a > 3 && w < 6.5 + .12 * a) v = Math.min(v, -4.2 + 3 * sm(4.5, 7, w)); double d = hypot(x - sx + dx * 2, z - sz + dz * 2); if (d < 7 && a < 3.4 && v > -3) { double k = 1 - sm(3, 7, d); v = v * (1 - k) + k * clip(1.2 - a * .28, a > 2 ? -.8 : .7, 2.4); } return v; });
+        return new double[]{sx - dx * 1.5, sz - dz * 1.5, sx + dx * 9.5, sz + dz * 9.5, dx, dz};
+    }
+    private boolean open(double[] f, int c) { int i = c % nx, j = c / nx; if (i < 2 || j < 2 || i > nx - 3 || j > nz - 3) return false; return f[c + 1] < 0 || f[c - 1] < 0 || f[c + nx] < 0 || f[c - nx] < 0; }
+    /** Column with the lowest cost among those ok accepts, or -1. */
+    public int best(Test ok, Cell cost) { int b = -1; double m = 1e18; for (int c = 0; c < n2; c++) if (ok.at(X[c], Z[c], c)) { double q = cost.at(X[c], Z[c], c); if (q < m) { m = q; b = c; } } return b; }
+    /** Declares what berth() made: landing, raft, the sail route, cameras from the deck and from farther out. */
+    public void ashore(double[] b, double[] sight, double sy) {
+        int c = best((x, z, q) -> { int y = floor(q); return y >= sea && y < sea + 4 && Mat.kind(get(q, Math.min(ny - 1, y + 1))) != 2; }, (x, z, q) -> hypot(x - b[0], z - b[1])); landing(X[c], Z[c], 4); raft(b[2], b[3]); mustSail("berth", b[2], b[3], 5);
+        double k0 = (sight[0] - b[2]) * -b[5] + (sight[1] - b[3]) * b[4] > 0 ? 1 : -1, ex = b[2] + b[4] * 10 - b[5] * 14 * k0, ez = b[3] + b[5] * 10 + b[4] * 14 * k0; camera("deck", new double[]{ex, ez}, 3, sight, sy); camera("ashore", new double[]{X[c], Z[c]}, floor(c) + 1 - sea, sight, sy); camera("far", new double[]{b[2] + b[4] * 34 - b[5] * 22, b[3] + b[5] * 34 + b[4] * 22}, 4, sight, sy * .7);
+    }
+    public double[] land() { for (Anchor a : anchors) if (a.kind().equals(Anchor.LANDING)) return new double[]{a.x(), a.z()}; throw new IllegalStateException("no landing"); }
+    /** A walk from the landing to a place at a height, required. */
+    public void reach(String name, double x, double y, double z, double r) { double[] l = land(); mustWalk(name, l[0], l[1], x, y, z, r); }
+    /** Path from the landing to a point, laid on the ground as it is and dug in where it is too steep. Only surface blocks of these grounds are repainted; null = keep the ground. */
+    public double[][] trail(double[][] q, double wide, Mat top, Mat fill, String half) {
+        int m = q.length; double[] y = new double[m], at = new double[m]; for (int i = 0; i < m; i++) { y[i] = Math.max(1, feet(q[i][0], q[i][1])); if (i > 0) at[i] = at[i - 1] + hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); }
+        for (int i = 1; i < m; i++) y[i] = Math.min(y[i], y[i - 1] + .8 * (at[i] - at[i - 1])); for (int i = m - 2; i >= 0; i--) y[i] = Math.min(y[i], y[i + 1] + .8 * (at[i + 1] - at[i])); double[][] p = new double[m][]; for (int i = 0; i < m; i++) p[i] = new double[]{q[i][0], y[i], q[i][1]}; road(p, wide, 5, 40, top, fill, half); return p;
+    }
+
+    // ---------------------------------------------------------------- things made of single blocks
+    /** What stands at a step along a wire: position 0..1 and the direction it runs in ("x", "y" or "z"). Null leaves the block as it is. */
+    public interface Bit { String at(double t, String axis); }
+    /** Lays blocks one after another so that every one shares a face with the last: ribs, chains, pipes, ropes. Points are x, y, z. */
+    public void wire(double[][] p, Bit b, Mat m) {
+        built(() -> { int px = 0, py = 0, pz = 0; boolean first = true; double L = 0, run = 0; for (int i = 1; i < p.length; i++) L += Math.sqrt(sq(p[i][0] - p[i - 1][0]) + sq(p[i][1] - p[i - 1][1]) + sq(p[i][2] - p[i - 1][2]));
+            for (int i = 1; i < p.length; i++) { double l = Math.sqrt(sq(p[i][0] - p[i - 1][0]) + sq(p[i][1] - p[i - 1][1]) + sq(p[i][2] - p[i - 1][2])); int n = Math.max(1, (int) (l * 5)); for (int k = 0; k <= n; k++) { double t = k / (double) n, x = p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t, y = p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t, z = p[i - 1][2] + (p[i][2] - p[i - 1][2]) * t; int X = (int) Math.floor(x), Y = (int) Math.floor(y), Z = (int) Math.floor(z); double f = (run + l * t) / Math.max(L, 1e-9);
+                if (first) { lay(X, Y, Z, b.at(0, axis(p, i)), m); first = false; px = X; py = Y; pz = Z; continue; } int guard = 0; while ((px != X || py != Y || pz != Z) && guard++ < 9) { String a; if (py != Y && (Math.abs(p[i][1] - p[i - 1][1]) >= .5 * l || px == X && pz == Z)) { py += Integer.signum(Y - py); a = "y"; } else if (px != X && (pz == Z || Math.abs(p[i][0] - p[i - 1][0]) >= Math.abs(p[i][2] - p[i - 1][2]))) { px += Integer.signum(X - px); a = "x"; } else if (pz != Z) { pz += Integer.signum(Z - pz); a = "z"; } else { py += Integer.signum(Y - py); a = "y"; } lay(px, py, pz, b.at(f, a), m); } } run += l; } });
+    }
+    private static double sq(double a) { return a * a; }
+    private static String axis(double[][] p, int i) { double a = Math.abs(p[i][0] - p[i - 1][0]), b = Math.abs(p[i][1] - p[i - 1][1]), c = Math.abs(p[i][2] - p[i - 1][2]); return b >= a && b >= c ? "y" : a >= c ? "x" : "z"; }
+    private void lay(int x, int y, int z, String s, Mat m) { if (s != null) block(x + .5, y, z + .5, "minecraft:" + s, m); }
+    /** The same with one block all the way; {a} is replaced by the axis. */
+    public void wire(double[][] p, String state, Mat m) { wire(p, (t, a) -> state.replace("{a}", a), m); }
+    /** A curved bone, beam or horn in one upright plane: points are (a, y) steps from an origin, thick at each end in blocks. Drawn whole, so the curve is smooth and every part touches the next. state: "{a}" = axis. */
+    public void curve(Lot L, int f, double[][] p, double t0, double t1, String state, Mat m) {
+        double a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (double[] q : p) { a0 = Math.min(a0, q[0]); a1 = Math.max(a1, q[0]); b0 = Math.min(b0, q[1]); b1 = Math.max(b1, q[1]); } Near n = new Near(); String side = L.dx == 0 ? "x" : "z";
+        for (int a = (int) Math.floor(a0) - 2; a <= a1 + 2; a++) for (int h = (int) Math.floor(b0) - 2; h <= b1 + 2; h++) { Grid.seg(a, h, p, n); if (n.d > t0 + (t1 - t0) * n.t) continue; double e = .02, u = clip(n.t + e, 0, 1), w = clip(n.t - e, 0, 1); int k = p.length - 1; double[] A = p[(int) Math.min(k, Math.ceil(u * k))], B = p[(int) Math.floor(w * k)]; L.state(a, h, f, state.replace("{a}", Math.abs(A[0] - B[0]) > Math.abs(A[1] - B[1]) ? side : "y"), m); }
+    }
+    /** Chest in the water: it fills with sea, its loot does not mind. */
+    public void sunken(double x, int y, double z, String tier) { chest(x, y, z, tier); block(x, y, z, "minecraft:chest[waterlogged=true]", CHEST); int c = cell(x, z); for (int k = 1; k < 3; k++) if (y + k < 0 && solidAt(c, y + k + sea)) set(c, y + k + sea, WATER); }
+    /** Exact block, if there is nothing solid yet. */
+    public void add(double x, double y, double z, String state, Mat m) { if (!solidAt(cell(x, z), (int) Math.floor(y) + sea)) block(x, Math.floor(y), z, "minecraft:" + state, m); }
+    /** Blocks standing on the sea floor under a point: where a pile or a wreck would rest. */
+    public int bedAt(double x, double z) { return feet(x, z); }
+
     // ---------------------------------------------------------------- exact blocks
     /** Compass word for a direction. */
     public static String face(double dx, double dz) { return Math.abs(dx) > Math.abs(dz) ? dx > 0 ? "east" : "west" : dz > 0 ? "south" : "north"; }
@@ -79,7 +150,7 @@ public class ShoreKit extends SmallKit {
     public void stairs(double x, double y, double z, String kind, double dx, double dz, boolean under, Mat m) { block(x, y, z, "minecraft:" + kind + "_stairs[facing=" + face(dx, dz) + ",half=" + (under ? "top" : "bottom") + "]", m); }
     public void slab(double x, double y, double z, String kind, boolean upper, Mat m) { block(x, y, z, "minecraft:" + kind + "_slab[type=" + (upper ? "top" : "bottom") + "]", m); }
     /** Snow lying n eighths high; only on ground, and never on more than it can carry. */
-    public void drift(double x, double z, int n) { int y = feet(x, z), c = cell(x, z); if (y < 1 || y + sea >= ny || get(c, y + sea) != 0 || blocks.containsKey(c * ny + y + sea - 1)) return; block(c, y + sea, "minecraft:snow[layers=" + clip(n, 1, 7) + "]", SNOW); }
+    public void drift(double x, double z, int n) { int y = feet(x, z), c = cell(x, z); if (y < 1 || y + sea >= ny || get(c, y + sea) != 0 || blocks.containsKey(c * ny + y + sea - 1)) return; block(c, y + sea, "minecraft:snow[layers=" + clip(n, 1, 7) + "]", FLOWERS); }
 
     /**
      * A lamp let into a wall: a stepped alcove three wide and four high, coloured glass in its back and the light one block behind the glass, all in sound rock. Seen from a room point toward (dx, dz) (one of the four compass directions).
