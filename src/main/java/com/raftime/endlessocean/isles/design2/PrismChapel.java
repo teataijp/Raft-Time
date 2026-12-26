@@ -49,7 +49,7 @@ public final class PrismChapel implements Blueprint {
             edit(h, (a, x, z, c) -> { if (F.V(x, z) > -10 || a < 0) return a; double cap = FLOOR + 1 + Math.max(0, sight.d()[mid[c]] - 13) * .75 + n[c]; return a > cap ? cap + Math.min(2, (a - cap) * .08) : a; });
             edit(h, (a, x, z, c) -> { double t = clip(l.t()[c], 0, 1), want = 2.4 + (FLOOR - 2.4) * sm(.25, .85, t) - Math.max(0, l.d()[c] - 4.5) * .8 + .5 * n[c]; return l.d()[c] < 14 && want > a ? want : a; });
             edit(h, (a, x, z, c) -> { double u = F.U(x, z), v = F.V(x, z); if (Math.abs(u) < 9 && v > -20 && v <= -7) return FLOOR; return a; });
-            ground(h); shards(); loose(kinds(1), false, 12, false); int[] f = floor(); double[] sl = slope(real(f)); N3 b = noise3(26, 9, 26, 2, 8);
+            ground(h); shards(); loose(kinds(1), false, 0, false); int[] f = floor(); double[] sl = slope(real(f)); N3 b = noise3(26, 9, 26, 2, 8);
             paint((c, Y, m) -> { if (m != STONE.id) return null; int y = Y - sea; double e = p[c], low = 3.5 + 2.5 * n[c]; boolean hull = inHull(c); if (!ice[c] && !hull && (e < 1.05 && y < low + 2 + (Y == f[c] ? 9 : 0) || y < low)) return Y == f[c] && y > 1 + 1.4 * n[c] && sl[c] < 1.3 ? SNOW : y > -3 && y < 2 && e < .8 ? GRAVEL : (Math.floorMod((int) (y + 3 * n[c]), 9) < 3 ? TUFF : DEEPSLATE);
                 if (y < low && !ice[c]) return Math.floorMod(y, 7) < 2 ? TUFF : DEEPSLATE; if (Y == f[c] && sl[c] < 1.25) return SNOW; if (ice[c] && y > -4) return Y == f[c] && hash(c, 3, seed) < .55 ? SNOW : y > -2 ? PACKED_ICE : BLUE_ICE; double q = b.at(c, Y) + .13 * Math.sin((y + .5 * X[c] + .3 * Z[c]) / 3.2); return q > .02 ? BLUE_ICE : PACKED_ICE; });
             flood();
