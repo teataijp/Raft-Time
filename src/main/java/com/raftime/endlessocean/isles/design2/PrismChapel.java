@@ -25,7 +25,7 @@ public final class PrismChapel implements Blueprint {
             double ax = focus[0] - land[0], az = focus[1] - land[1]; int q = Math.abs(az) >= Math.abs(ax) ? az > 0 ? 0 : 2 : ax > 0 ? 3 : 1; Frame a = new Frame(focus[0], focus[1], FLOOR, q); F = new Frame(a.X(0, -13), a.Z(0, -13), FLOOR, q);
             side = hash(seed, 5, 108) < .5 ? 1 : -1; path = PATHS[(int) (hash(seed, 6, 108) * PATHS.length)]; lie = (int) (hash(seed, 8, 108) * 4); court = (int) (hash(seed, 9, 108) * 3);
             double wx = F.X(0, -27) - land[0], wz = F.Z(0, -27) - land[1], bow = (court - 1) * (.16 + .16 * hash(seed, 10, 108)); way = new double[][]{land, {land[0] + wx * .5 - wz * bow, land[1] + wz * .5 + wx * bow}, F.P(0, -24), F.P(0, -14), F.P(0, -10)};
-            ridge(); front(); hall(); aisles(); lampRoom(); eye(); puzzle(); approach(); done();
+            ridge(); front(); hall(); aisles(); lampRoom(); eye(); puzzle(); loose(kinds(1, 3, 4), false, 0, false); approach(); done();
         }
 
         // ------------------------------------------------------------ the island
@@ -217,11 +217,13 @@ public final class PrismChapel implements Blueprint {
             for (double t : new double[]{.16, .4, .64, .86}) { double L = 0; for (int i = 0; i < 3; i++) L += hypot(way[i + 1][0] - way[i][0], way[i + 1][1] - way[i][1]); double q = t * L; int i = 0; while (i < 2 && q > hypot(way[i + 1][0] - way[i][0], way[i + 1][1] - way[i][1])) { q -= hypot(way[i + 1][0] - way[i][0], way[i + 1][1] - way[i][1]); i++; }
                 double dx = way[i + 1][0] - way[i][0], dz = way[i + 1][1] - way[i][1], l = hypot(dx, dz); dx /= l; dz /= l; post(way[i][0] + dx * q - dz * 3.6, way[i][1] + dz * q + dx * 3.6); post(way[i][0] + dx * q + dz * 3.6, way[i][1] + dz * q - dx * 3.6); }
             begin(land[0], land[1], 7); F.reach("door", 0, 0, -3, 1.6, 0); F.reach("eye", 0, 0, 24, 2, 0); F.reach("mirror", path[1][0] * side, 0, path[1][1] + 2, 2, 0); reach("way back", back[0], FLOOR - 1, back[1], 5, 0);
-            double ax = land[0] - F.X(0, -14), az = land[1] - F.Z(0, -14), l = hypot(ax, az); ax /= l; az /= l; double k = 0; while (k < 70 && !(at(land[0] + ax * k, land[1] + az * k) < -3)) k++; double mx = land[0] + ax * (k + 6), mz = land[1] + az * (k + 6); raft(mx, mz); mustSail("landing", land[0] + ax * (k + 4), land[1] + az * (k + 4), 9);
+            double ax = land[0] - F.X(0, -14), az = land[1] - F.Z(0, -14), l = hypot(ax, az); ax /= l; az /= l; double k = 0; while (k < 60 && !open(land[0] + ax * (k + 6), land[1] + az * (k + 6))) k++; double mx = land[0] + ax * (k + 6), mz = land[1] + az * (k + 6); raft(mx, mz); mustSail("landing", land[0] + ax * (k + 4), land[1] + az * (k + 4), 9);
             double[] sg = {land[0] + (bend[0] - land[0]) * .14, land[1] + (bend[1] - land[1]) * .14}; sign(sg[0] + 2 * az, sg[1] - 2 * ax, F, "prism.landing");
             label(mx + ax * 34, mz + az * 34, "eye: deck", 3); label(F.X(0, 0), F.Z(0, 0), "aim: deck", 20); double[] a = F.P(1, -26), b = F.P(0, -2); label(a[0], a[1], "eye: court", FLOOR); label(b[0], b[1], "aim: court", FLOOR + 8); a = F.P(-3, 1); b = F.P(1, 24); label(a[0], a[1], "eye: nave", FLOOR); label(b[0], b[1], "aim: nave", FLOOR + 4); a = F.P(3, 22); b = F.P(-1, 0); label(a[0], a[1], "eye: lamp", FLOOR); label(b[0], b[1], "aim: lamp", FLOOR + 6);
             a = F.P(side * 9, 3); b = F.P(side * 10, 20); label(a[0], a[1], "eye: aisle", FLOOR); label(b[0], b[1], "aim: aisle", FLOOR + 2);
         }
+        /** Deep water all round a moored raft. */
+        boolean open(double x, double z) { for (int i = -6; i <= 6; i += 2) for (int j = -6; j <= 6; j += 2) if (at(x + i, z + j) > -2) return false; return true; }
         void post(double x, double z) { int y = at(x, z); if (y < 1 || y > FLOOR + 4) return; built(() -> { block(x, y, z, "minecraft:polished_deepslate_wall[up=true]", DEEPSLATE); block(x, y + 1, z, "minecraft:polished_deepslate_wall[up=true]", DEEPSLATE); block(x, y + 2, z, "minecraft:soul_lantern[hanging=false]", SOUL_FIRE); }); }
 
         void done() {
