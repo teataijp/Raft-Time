@@ -41,7 +41,7 @@ public final class BasaltSpires implements Blueprint {
         double[][] path = way.toArray(double[][]::new); I.road(h, path, 6, 4); I.ground(h, T.a);
         I.paint((c, y, m) -> m == T.a.id ? rd[c] * 7 % 1 < .3 ? T.b : y - S < 1 && rd[c] > .6 ? OBSIDIAN : null : null);
         pipes(I, T, half, peak, lean, curl, slot); I.sea(); spill(I, sx, sz, b);
-        floor(I); bridge(I, T, b, far); heart(I, hx, hz, peak, a1, path, b);
+        floor(I); bridge(I, T, b, far); heart(I, hx, hz, peak, a1, path, b, lean, curl);
         // the seam: a thread of magma in the middle of the way back, broken here and there
         double[][] line = spline(path, 6); I.built(() -> { for (double[] p : line) if (fbm(p[0] / 7, p[1] / 7, seed + 77, 2) > -.35) { int c = I.cell(p[0], p[1]), y = I.floor(c); if (y >= S) I.set(c, y, MAGMA); } });
         I.quay(72, 84, 14, BLACKSTONE, BRICK_BLACK); I.stairs(0, 72, 2, -1, 4, 6, HellKit.BB, BRICK_BLACK, BLACKSTONE, BASALT); I.pave(-6, 46, 5, 67, FLOOR, BLACKSTONE, BRICK_BLACK, BLACKSTONE, 8);
@@ -53,6 +53,8 @@ public final class BasaltSpires implements Blueprint {
     private static double DEEP(double z, double x) { return -13 + 10 * sm(26, 44, Math.abs(x)) * sm(96, 84, z); }
 
     private static double top(double n, int k, double o, long s) { double t = (14 + 17 * k + (k == 3 ? 7 : 0)) * (1 - .62 * Math.pow(Math.min(1.2, Math.abs(o)), 1.25)) + 9 * (hash((long) n, k, s + 5) - .5); return hash((long) n, k, s + 6) < .09 ? t * .55 : t; }
+    /** Number of the pipe a place belongs to. */
+    private static int pipe(double x, double y, double z, double lean, double curl) { double q = y + 8, r = hypot(x, z - OZ), g = r - lean * q * (1 + q * .004); int k = 0; for (int i = 1; i < 4; i++) if (Math.abs(g - RANK[i]) < Math.abs(g - RANK[k])) k = i; return k * 1000 + (int) Math.rint((bearing(x, z) + curl * q) * RANK[k] / (6.4 + k * .35)); }
     /** Four ranks of pipes, each column its own height, highest at one bearing and falling away to both sides; a few are missing, and through those gaps the spill shows. */
     private static void pipes(Kit I, Tone T, double half, double peak, double lean, double curl, double slot) {
         long s = I.seed; I.sdf((x, y, z) -> {
@@ -79,14 +81,16 @@ public final class BasaltSpires implements Blueprint {
             for (int y = 0; y < thick; y++) { double lim = y < thick - 3 ? 4.6 : y < thick - 2 ? 3.8 : y < thick - 1 ? 2.8 : 1.8; if (w < lim || y == 0 && w < 4.6) I.set(c, top - y + S, y == 0 && w < 2.4 ? BLACKSTONE : y >= thick - 3 ? T.b() : T.a()); } if (w >= 3.6 && w < 4.6 && Math.floorMod((int) Math.floor(u), 4) != 0) I.set(c, top + 1 + S, T.a()); } });
     }
     /** The heart: a low vault of embers under the tallest pipes. A grille of basalt bars lets its glow out over the floor; the way in is the seam at its side. */
-    private static void heart(Kit I, double hx, double hz, double peak, double a1, double[][] path, int b) {
+    private static void heart(Kit I, double hx, double hz, double peak, double a1, double[][] path, int b, double lean, double curl) {
         double sx = Math.sin(peak), sz = -Math.cos(peak); double[] in = path[path.length - 1];
         I.built(() -> { I.sdf((x, y, z) -> Math.max(Math.sqrt((x - hx) * (x - hx) + (z - hz) * (z - hz) + (y - 4) * (y - 4) * 2.6) - 10, 0 - y), BLACKSTONE, hx - 11, hx + 11, 0, 12, hz - 11, hz + 11); I.sdf((x, y, z) -> Math.max(Math.sqrt((x - hx) * (x - hx) + (z - hz) * (z - hz) + (y - 3) * (y - 3) * 2.6) - 7.6, 3 - y - .01), null, hx - 9, hx + 9, 3, 10, hz - 9, hz + 9);
             I.tube(new double[][]{{in[0], 9, in[1]}, {in[0] * .55 + hx * .45, 6.5, in[1] * .55 + hz * .45}, {hx, 5, hz}}, new double[]{2.4, 2.2, 2.4}, null); double[][] fl = {{in[0], in[1], 8}, {in[0] * .55 + hx * .45, in[1] * .55 + hz * .45, 5}, {hx, hz, 3}}; I.trail(fl, 3.2, BLACKSTONE, BLACKSTONE, 2);
             for (int c = 0; c < I.n2; c++) { double x = I.X[c] - hx, z = I.Z[c] - hz, q = hypot(x, z); if (q < 7.4) I.set(c, 2 + S, q > 5.8 || Math.abs(fbm(x / 4, z / 4, I.seed + 88, 2)) < .13 ? MAGMA : BLACKSTONE);
                 double u = I.X[c] * sx + (I.Z[c] - OZ) * sz, w = Math.abs(I.X[c] * sz - (I.Z[c] - OZ) * sx); if (u > 26.6 && u < 41 && w < 5.2) { for (int y = FLOOR + 1; y < (u < 35 ? FLOOR + 10 : FLOOR + 5); y++) I.set(c, y + S, y == FLOOR + 4 && w > 4 && u > 35 ? BASALT : AIR); if (u < 37) I.set(c, FLOOR + S, w < 1 && u > 28 ? MAGMA : BLACKSTONE); if (u > 35.6 && u < 36.8) for (int y = FLOOR + 1; y < FLOOR + 5; y++) if (Math.floorMod((int) Math.floor(w * 1.0001), 2) == 0) I.block(c, y + S, "minecraft:polished_basalt[axis=y]", BASALT); if (u > 38) for (int y = 3; y < FLOOR + 1; y++) I.set(c, y + S, AIR); } } });
+        Set<Integer> borne = new HashSet<>();
         // a thick lintel over the grille and the vault of the heart carry the pipes above them
-        for (int c = 0; c < I.n2; c++) { double u = I.X[c] * sx + (I.Z[c] - OZ) * sz, w = Math.abs(I.X[c] * sz - (I.Z[c] - OZ) * sx), q = hypot(I.X[c] - hx, I.Z[c] - hz); int C = c; boolean lintel = u > 34.6 && u < 43 && w < 8; if (lintel) I.built(() -> { for (int y = FLOOR + 5; y < FLOOR + 9; y++) I.set(C, y + S, BLACKSTONE); if (w >= 5.2) for (int y = -2; y < FLOOR + 5; y++) if (I.get(C, y + S) == 0 && hypot(I.X[C] - hx, I.Z[C] - hz) > 8) I.set(C, y + S, BLACKSTONE); }); if (lintel || q < 14 || u > 26 && u < 43 && w < 9) for (int y = 1; y < I.ny - S; y++) if (I.get(c, y + S) != 0) I.tag[c * I.ny + y + S] = Volume.BUILT; }
+        for (int c = 0; c < I.n2; c++) { double u = I.X[c] * sx + (I.Z[c] - OZ) * sz, w = Math.abs(I.X[c] * sz - (I.Z[c] - OZ) * sx), q = hypot(I.X[c] - hx, I.Z[c] - hz); int C = c; boolean lintel = u > 34.6 && u < 43 && w < 8; if (lintel) I.built(() -> { for (int y = FLOOR + 5; y < FLOOR + 9; y++) I.set(C, y + S, BLACKSTONE); if (w >= 5.2) for (int y = -2; y < FLOOR + 5; y++) if (I.get(C, y + S) == 0 && hypot(I.X[C] - hx, I.Z[C] - hz) > 8) I.set(C, y + S, BLACKSTONE); }); if (lintel || q < 14 || u > 26 && u < 43 && w < 9) for (int y = 1; y < I.ny - S; y++) if (I.get(c, y + S) != 0) { I.tag[c * I.ny + y + S] = Volume.BUILT; if (y > FLOOR + 3 && y < FLOOR + 14) borne.add(pipe(I.X[c], y, I.Z[c], lean, curl)); } }
+        for (int c = 0; c < I.n2; c++) if (hypot(I.X[c], I.Z[c] - OZ) > 27) for (int y = FLOOR + 1; y < I.ny - S; y++) if (I.get(c, y + S) != 0 && borne.contains(pipe(I.X[c], y, I.Z[c], lean, curl))) I.tag[c * I.ny + y + S] = Volume.BUILT;
         I.chest(hx + sx * 5, 3, hz + sz * 5, "secret"); I.secret(hx, 3, hz);
     }
 }
