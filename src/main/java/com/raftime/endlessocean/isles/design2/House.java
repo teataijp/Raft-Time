@@ -148,7 +148,7 @@ public final class House {
                 case 'r' -> put(u, y, d, Grid.hash(u, d, 3 + ox) < .5 ? "barrel[facing=up]" : "barrel[facing=@" + o + "]");
                 case 'R' -> { put(u, y, d, "barrel[facing=@" + o + "]"); put(u, y + 1, d, Grid.hash(u, d, 9 + oz) < .6 ? "barrel[facing=@" + o + "]" : p.get("z", "barrel[facing=up]").split(";")[0].replace("@I", "@" + o)); }
                 case 'C' -> { put(u, y, d, "chest" + to); chests.add(new Spot(c(u, d), y, "side")); }
-                case 't' -> { put(u, y, d, wood + "_fence"); put(u, y + 1, d, k.list("cloth")[1] + "_carpet"); }
+                case 't' -> { put(u, y, d, wood + "_stairs[facing=@" + turn(o) + ",half=top]"); /* a fence as a leg is higher than a villager can step down from */ put(u, y + 1, d, k.list("cloth")[1] + "_carpet"); }
                 case 'T' -> { put(u, y, d, wood + "_stairs[facing=@" + turn(o) + ",half=top]"); if (Grid.hash(u, d, 4 + ox) < .5) put(u, y + 1, d, Grid.hash(u, d, 5) < .5 ? "potted_" + plant() : "candle[candles=2,lit=" + (wear == Wear.LIVED) + "]"); }
                 case 'c' -> { char f = 'F'; for (int e = 0; e < 4; e++) { char a = at(m, u + LU[e], d + LD[e]); if (a == 't' || a == 'T') f = LN[e]; } put(u, y, d, wood + "_stairs[facing=@" + turn(f) + "]"); } // the back of the seat is away from the table
                 case 'h' -> { put(u, y, d, "furnace[facing=@" + o + ",lit=" + (wear == Wear.LIVED) + "]"); flue(u, y + 1, d); }
@@ -163,7 +163,7 @@ public final class House {
                 case 'x', 'y', 'z' -> { String[] z = p.get(String.valueOf(q), "barrel[facing=up]").split(";"); String b = z[(u + d + r.integers(2)) % z.length].replace("@I", "@" + o); put(u, y, d, b); if (q != 'y' && z.length > 1 && Grid.hash(u, d, 11 + ox) < .45 && Masonry.look(Masonry.id(b)).kind == 1 && b.indexOf("slab") < 0 && !b.startsWith("sea_pickle")) put(u, y + 1, d, z[0].replace("@I", "@" + o)); }
                 case '-' -> put(u, y, d, k.list("beds")[bedColour] + "_carpet");
                 case '+' -> put(u, y, d, p.get("mat", "brown") + "_carpet");
-                case 'l' -> { for (int i = 0; i < h; i++) put(u, y + i, d, "ladder[facing=@" + o + "]"); put(u, y + h, d, wood + "_trapdoor[facing=@" + o + ",half=top,open=false]"); } // villagers climb what they bump into and never find the way down: a hatch
+                case 'l' -> { for (int i = 0; i <= h; i++) put(u, y + i, d, "scaffolding[bottom=false,distance=0]"); } // players climb it, villagers go round it; a ladder carries them up and never down
                 case 'a' -> put(u, y, d, "hay_block[axis=@U]");
                 case 'g' -> { put(u, y, d, k == Setting.DESERT || k == Setting.TROPICAL ? "sand" : "farmland[moisture=7]"); }
                 case 'u' -> { put(u, y - 1, d, "water"); put(u, y - 2, d, k.g("base2")); }
