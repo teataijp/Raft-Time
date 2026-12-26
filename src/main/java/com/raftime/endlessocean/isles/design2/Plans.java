@@ -418,7 +418,7 @@ W...-...W
 O###DD##O
  #r...r#
  O##DD#O
-  o,,eo 
+  oe,,o 
 
 * volcanic home vaulted roof=vault stone feat=buttress,shade h=3
 O#W#W#O

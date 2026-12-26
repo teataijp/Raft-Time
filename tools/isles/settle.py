@@ -1,6 +1,7 @@
 """Pictures of settlements with real block shapes: stairs, slabs, doors, fences, beds, lanterns.
   settle.py sheet OUT.jpg [setting ...]     every house plan, outside and with the roof lifted
   settle.py village OUT.jpg setting seed [LIVED|ABANDONED|RUINED] [yaw= pitch= zoom= at=x,y,z w= h=]
+  settle.py audit FROM TO LIVED|ABANDONED|RUINED [setting]   (the engine's support audit)
   settle.py check FROM TO [setting]         faults over many seeds, no pictures
 Each block is drawn as N x N x N little cubes, so a fence is a fence. Needs the design kit's vox.so (STUDIO)."""
 import os,sys,subprocess,struct,gzip,numpy as np
@@ -126,7 +127,7 @@ def house(fn,W=250,H=200,N=8):
     a=shot(d,1,W,H,28,28,.80*min(1.,m*.95/hh),(.5,.44,.5),N=N);b=shot(o[2*N:-2*N,2*N:-2*N,(sea+y0-1)*N:(sea+y0+2)*N],1,W,H,0,80,min(.95,.95*(nx+nz-8)*.61*H/W/((nz-4)*1.04)*1.0),(.5,.3,.5),N=N);return a,b
 if __name__=='__main__':
     m,args=sys.argv[1],sys.argv[2:]
-    if m=='check':run('check',*args)
+    if m in('check','audit'):run(m,*args)
     elif m=='sheet':
         ks=args[1:] or ['temperate','tropical','mangrove','glacial','volcanic','desert','highland','crystal'];rows=[]
         for k in ks:

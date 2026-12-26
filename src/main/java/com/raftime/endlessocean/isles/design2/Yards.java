@@ -40,7 +40,7 @@ final class Yards {
     }
     private String log() { return k == Setting.DESERT ? "acacia_log" : k == Setting.VOLCANIC ? "dark_oak_log" : k == Setting.CRYSTAL ? "stripped_birch_log" : k.g("post").endsWith("_log") ? k.g("post") : "spruce_log"; }
     private String fence() { String f = k.g("wood") + "_fence"; return f; }
-    private void ring(int U, int D, int gate) { for (int u = 0; u < U; u++) for (int d = 0; d < D; d++) if (u == 0 || d == 0 || u == U - 1 || d == D - 1) { if (worn && r.random() < .3) continue; put(u, d, 0, d == 0 && u == gate ? k.g("wood") + "_fence_gate[facing=@d]" : fence()); } }
+    private void ring(int U, int D, int gate) { for (int u = 0; u < U; u++) for (int d = 0; d < D; d++) if (u == 0 || d == 0 || u == U - 1 || d == D - 1) { if (worn && !(d == 0 && Math.abs(u - gate) < 2) && r.random() < .3) continue; put(u, d, 0, d == 0 && u == gate ? k.g("wood") + "_fence_gate[facing=@d]" : fence()); } }
 
     private void make(String f, int U, int D) {
         String wd = k.g("wood"), rail = fence(); switch (f) {

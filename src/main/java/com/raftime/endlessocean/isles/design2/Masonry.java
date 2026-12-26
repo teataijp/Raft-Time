@@ -66,7 +66,7 @@ public final class Masonry {
     private static boolean wall(String n) { return n.endsWith("_wall"); }
     /** Joins everything set through here. Call once when all is built. */
     public void join() {
-        for (int k = mine.nextSetBit(0); k >= 0; k = mine.nextSetBit(k + 1)) if (at(k / I.ny, k % I.ny - I.sea).startsWith("lantern[hanging=true")) { // a lamp needs a block that is whole underneath
+        for (int k = mine.nextSetBit(0); k >= 0; k = mine.nextSetBit(k + 1)) if (at(k / I.ny, k % I.ny - I.sea).matches("lantern\\[hanging=true.*|chain\\[axis=y.*")) { // a lamp needs a block that is whole underneath
             int c = k / I.ny, y = k % I.ny - I.sea + 1; String s = at(c, y), n = id(s); if (n.endsWith("_slab") && prop(s, "type").equals("top") || n.endsWith("_stairs") && half(s).equals("top")) set(c, y, n.replace("_stairs", "_slab") + "[type=double]"); }
         for (int k = mine.nextSetBit(0); k >= 0; k = mine.nextSetBit(k + 1)) { // corners first, fences look at them
             int c = k / I.ny, y = k % I.ny - I.sea; String s = at(c, y), n = id(s); if (n.endsWith("_stairs")) { String t = corner(c, y, s); if (!t.equals("straight")) set(c, y, with(s, "shape", t)); } }
@@ -99,11 +99,12 @@ public final class Masonry {
     List<Integer> unheld(BitSet part) { List<Integer> l = new ArrayList<>(); fault(part, (k, why) -> l.add(k)); return l; }
     private void fault(BitSet mine, java.util.function.BiConsumer<Integer, String> bad) {
         BitSet ok = new BitSet(); ArrayDeque<Integer> q = new ArrayDeque<>();
-        for (int k = mine.nextSetBit(0); k >= 0; k = mine.nextSetBit(k + 1)) { int c = k / I.ny, y = k % I.ny - I.sea; if (!hard(c, y)) continue; boolean g = own(c, y - 1); for (int d = 0; d < 4 && !g; d++) { int e = by(c, d); g = e >= 0 && own(e, y); } if (g) { ok.set(k); q.add(k); } }
-        while (!q.isEmpty()) { int k = q.poll(), c = k / I.ny, y = k % I.ny - I.sea; for (int d = 0; d < 6; d++) { int e = d < 4 ? by(c, d) : c, f = d == 4 ? y - 1 : d == 5 ? y + 1 : y; if (e < 0 || !in(e, f)) continue; int j = i(e, f); if (mine.get(j) && !ok.get(j) && hard(e, f)) { ok.set(j); q.add(j); } } }
+        for (int k = mine.nextSetBit(0); k >= 0; k = mine.nextSetBit(k + 1)) { int c = k / I.ny, y = k % I.ny - I.sea; if (!hard(c, y)) continue; boolean g = own(c, y - 1) && !at(c, y).endsWith("_slab[type=top]"); for (int d = 0; d < 4 && !g; d++) { int e = by(c, d); g = e >= 0 && own(e, y); } if (g) { ok.set(k); q.add(k); } }
+        while (!q.isEmpty()) { int k = q.poll(), c = k / I.ny, y = k % I.ny - I.sea; for (int d = 0; d < 6; d++) { int e = d < 4 ? by(c, d) : c, f = d == 4 ? y - 1 : d == 5 ? y + 1 : y; if (e < 0 || !in(e, f) || d == 4 && (at(c, y).endsWith("_slab[type=top]") || at(e, f).endsWith("_slab[type=bottom]")) || d == 5 && (at(c, y).endsWith("_slab[type=bottom]") || at(e, f).endsWith("_slab[type=top]"))) continue; int j = i(e, f); if (mine.get(j) && !ok.get(j) && hard(e, f)) { ok.set(j); q.add(j); } } }
         for (int k = mine.nextSetBit(0); k >= 0; k = mine.nextSetBit(k + 1)) { int c = k / I.ny, y = k % I.ny - I.sea; String s = at(c, y), n = id(s), why = null; if (hard(c, y) && !ok.get(k)) why = "floats";
             else if (n.endsWith("lantern") && !n.startsWith("sea")) { if (prop(s, "hanging").equals("true") ? !hard(c, y + 1) : !hard(c, y - 1)) why = "hangs on nothing"; } else if (n.equals("chain") && !hard(c, y + 1) && prop(s, "axis").matches("|y")) why = "hangs on nothing"; else if (n.contains("carpet") || n.contains("pressure_plate") || n.endsWith("_door") && prop(s, "half").equals("lower") || n.endsWith("candle") || n.startsWith("potted") || n.equals("flower_pot")) { if (!hard(c, y - 1)) why = "stands on nothing"; }
             else if (n.contains("wall_") && !prop(s, "facing").isEmpty() || n.equals("ladder")) { int e = by(c, dir(prop(s, "facing")) + 2 & 3); if (e < 0 || !hard(e, y)) why = "has no wall"; }
+            if (why == null && n.endsWith("_door") && !id(at(c, prop(s, "half").equals("lower") ? y + 1 : y - 1)).equals(n)) why = "is half a door"; if (why == null && n.endsWith("_fence_gate") && !hard(c, y - 1)) { boolean on = false; for (int d = 0; d < 4; d++) { int e = by(c, d); on |= e >= 0 && hard(e, y); } if (!on) why = "hangs on nothing"; }
             if (why != null) bad.accept(k, why); }
     }
 }
