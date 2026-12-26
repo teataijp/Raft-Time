@@ -72,7 +72,7 @@ public final class Atlas {
     }
 
     /** The ocean's own floor. Around the temple it lies at least 27 deep for 250 blocks off its shore: its guardian fights there. */
-    double bed(double x, double z) { double h = sea.bed().at(x, z, seed), d; return temple == null || h <= -27 || (d = Math.hypot(x - temple.x, z - temple.z) - temple.radius()) > 330 ? h : h + (-27 - h) * smooth(330, 210, d); }
+    double bed(double x, double z) { double h = sea.bed().at(x, z, seed), d; return temple == null || h <= -27 || (d = Math.hypot(x - temple.x, z - temple.z) - temple.radius() - (temple.plan().gen() > 1 ? 50 : 0)) > 330 ? h : h + (-27 - h) * smooth(330, 210, d); } // the new End layouts reach out further
 
     /** Heights of a 64 x 64 patch with two rows of margin, so slopes can be read at its edge. Holds on to the drawn island in it, so that one stays while chunks are made. */
     private final class Tile {

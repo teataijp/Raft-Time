@@ -48,6 +48,7 @@ public final class Layouts {
             // ---- trials 101-112
 
             // ---- End Portals 113-116 and Nether 117-124
+            of(113, "end_temple", 260, 308, Kind.PORTAL, Setting.END, new com.raftime.endlessocean.isles.design2.EndTemple())
         );
     }
     /** Built when first asked for, after IsleType. */

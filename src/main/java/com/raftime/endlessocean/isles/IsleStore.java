@@ -41,11 +41,16 @@ final class IsleStore {
         if (f != null) try { Files.createDirectories(dir); Path t = Files.createTempFile(dir, i.id(), ".part"); try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(t))))) { b.write(o); } Files.move(t, f, StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { Isles.LOG.warn("[Isles] could not keep {}: {}", f, e.toString()); }
         return b;
     }
+    /** A new End layout that holds what the way to the End needs, or null: then the temple of 2.0 stands in at the same place, and the encounter reads from the drawing itself which of them it has. */
+    private static Volume end(Isle i) {
+        for (int n = 0; n < TRIES; n++) try { long seed = i.drawing(n); Volume v = i.plan().design().build(seed); List<String> bad = new ArrayList<>(Check.problems(v)); bad.addAll(com.raftime.endlessocean.isles.design2.EndCheck.problems(v)); if (Boolean.getBoolean("endlessocean.rejectend")) bad.add("rejected for a test"); if (bad.isEmpty()) return v; Isles.LOG.warn("[Isles] {} seed {} is not fit for the End portal: {}", i.name(), seed, bad); } catch (RuntimeException e) { Isles.LOG.error("[Isles] {} could not be drawn", i.name(), e); }
+        Isles.LOG.warn("[Isles] {} falls back to the temple of 2.0", i); return null;
+    }
     private static Baked build(Isle i) {
         boolean big = i.size() > 420; Semaphore s = big ? BIG : ANY; s.acquireUninterruptibly();
         try {
             long t = System.nanoTime(); Volume v = null; List<String> bad = List.of(); int n = 0;
-            for (; n < TRIES; n++) { long seed = i.drawing(n); v = null; v = i.plan().design().build(seed); bad = Check.problems(v); if (bad.isEmpty()) break; Isles.LOG.info("[Isles] {} seed {} drawn again, blocked: {}", i.name(), seed, bad); }
+            boolean end = i.plan().kind() == Layout.Kind.PORTAL && i.plan().gen() > 1; if (end) { v = end(i); end = v != null; } for (; !end && n < TRIES; n++) { long seed = i.drawing(n); v = null; v = (i.plan().kind() == Layout.Kind.PORTAL ? Layouts.game().get("old/end_temple") : i.plan()).design().build(seed); bad = Check.problems(v); if (bad.isEmpty()) break; Isles.LOG.info("[Isles] {} seed {} drawn again, blocked: {}", i.name(), seed, bad); }
             if (!bad.isEmpty()) Isles.LOG.warn("[Isles] {} keeps a blocked route after {} tries: {}", i, TRIES, bad);
             Baked b = Baked.of(v); if (b.leaks > 0) Isles.LOG.warn("[Isles] {}: {} blocks of built dry air touch still water and will flood", i, b.leaks); if (Thread.currentThread().getName().startsWith("Endless Ocean")) EARLY.incrementAndGet(); else LATE.incrementAndGet(); Isles.LOG.info("[Isles] drew {} ({}) in {} ms, {} KB", i, v.pal, (System.nanoTime() - t) / 1000000, b.weight() / 1024); return b;
         } catch (RuntimeException | OutOfMemoryError e) { // a design that fails must not take the world with it: a low green island stands in
