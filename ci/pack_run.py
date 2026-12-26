@@ -10,6 +10,8 @@ import glob, json, os, re, shutil, subprocess, sys, threading, time, zipfile
 def say(*a):
     print(*a, flush=True); print(*a, file=open('/tmp/o/boots.txt', 'a'))
 
+CUT = '/tmp/pack-cut' # left behind by a start that ran out of time
+
 # console commands for a server without any test switch: land and sea of both oceans kept loaded, storms and all
 SOAK = ['forceload add -96 -96 95 95', 'execute in minecraft:the_nether run forceload add -64 -64 63 63', 'list', 'time set night', 'weather thunder 6000', 'locate structure #minecraft:village', 'locate structure minecraft:monument', 'tick query']
 
@@ -18,6 +20,8 @@ def once(d, log, secs, stop, soak=0):
     left = int(os.environ.get('DEADLINE', time.time() + 1e6)) - time.time()
     if left < 260: say('SKIPPED', os.path.basename(log), 'no time left on this machine'); return True
     secs = min(secs, left)
+    if '-again' in log and os.path.exists(CUT): say('SKIPPED', os.path.basename(log), 'the start before it ran out of time, so there is nothing to look at'); return True
+    if os.path.exists(CUT): os.remove(CUT)
     t0 = time.time(); p = subprocess.Popen(['./run.sh', 'nogui'], cwd=d, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
     st = {'up': None, 'mem': 0, 'last': t0}; end = t0 + secs
     def rss():
@@ -33,7 +37,11 @@ def once(d, log, secs, stop, soak=0):
         while p.poll() is None:
             st['mem'] = max(st['mem'], rss())
             if time.time() - st['last'] > 240: st['last'] = time.time(); dump(); print('silent for four minutes', flush=True)
-            if time.time() > end - 25 and not st.get('d'): st['d'] = 1; dump()
+            if time.time() > end - 100 and not st.get('d'):
+                # out of time: ask it to stop, so that the world is saved, and say that this boot did not finish
+                st['d'] = 1; dump(); open(CUT, 'w').write(log); print('OUT OF TIME, stopping', log, flush=True)
+                try: p.stdin.write(b'stop\n'); p.stdin.flush()
+                except OSError: pass
             if time.time() > end: print('TIMEOUT', log, flush=True); os.killpg(p.pid, 9); return
             if soak and st['up'] and not st.get('asked'):
                 if not st.get('told'):

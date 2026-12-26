@@ -80,6 +80,8 @@ public final class Vessel {
     /** Share of the hold that is full, 0 to 1. */
     public double flooded() { return hull == null || hull.hold <= 0 ? 0 : Math.min(1, water / hull.hold); }
     public double hold() { return hull == null ? 0 : hull.hold; }
+    /** How far the sea stands above her rail, on average along it and over the last seconds. She ships water over the side from 0.1 on; negative while the rail is clear. */
+    public double awash() { return awash; }
     public double mass() { return hull == null ? 0 : hull.mass; }
     /** Ship blocks by weight, as the speed table counts them. */
     public double size() { return hull == null ? 0 : hull.mass / Motion.BLOCK; }
