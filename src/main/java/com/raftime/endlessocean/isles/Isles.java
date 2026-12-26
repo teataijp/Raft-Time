@@ -2,6 +2,7 @@ package com.raftime.endlessocean.isles;
 
 import com.google.gson.*;
 import com.mojang.logging.LogUtils;
+import com.raftime.endlessocean.isles.build.Anchor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -85,14 +86,23 @@ public final class Isles {
 
     /** Whether a structure the game just laid out has ground to stand on. Land buildings need four fifths of their footprint on an island. */
     public static boolean stands(Atlas a, Structure s, StructureStart start) {
-        Kind kind = kind(a, s); if (kind != Kind.LAND && kind != Kind.SHORE) return true;
-        BoundingBox b = start.getBoundingBox(); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; double g = a.ground(cx, cz); if (a.temple() != null && a.isle(cx, cz) == a.temple()) return false;
+        BoundingBox b = start.getBoundingBox(); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; if (!a.sea.allSurface() && s.terrainAdaptation() == net.minecraft.world.level.levelgen.structure.TerrainAdjustment.BURY && !buried(a, b)) return false;
+        Kind kind = kind(a, s); if (kind != Kind.LAND && kind != Kind.SHORE) return true; if (!a.sea.allSurface() && blocks(a, b, cx, cz)) return false; double g = a.ground(cx, cz); if (a.temple() != null && a.isle(cx, cz) == a.temple()) return false;
         if (a.sea.allSurface()) { Isle i = a.isle(cx, cz); if (i == null || g < a.sea.level() || i.group() != 7 && Math.max(b.getXSpan(), b.getZSpan()) > i.radius() * 1.05) return false; }
         if (!a.sea.allSurface()) if (b.maxY() < g - 4 || b.minY() > Math.max(g, a.sea.level()) + 24) return true;
         int dry = 0; for (int i = 0; i < 7; i++) for (int k = 0; k < 7; k++) if (a.ground(b.minX() + (b.maxX() - b.minX()) * i / 6, b.minZ() + (b.maxZ() - b.minZ()) * k / 6) > a.sea.level() - .5) dry++;
         boolean town = Math.max(b.getXSpan(), b.getZSpan()) >= 64; // villages and the big dungeons are wider than most level ground; their outskirts may reach the shore, their middle may not
         if (REFUSED != null) { int d = dry; REFUSED.merge(s, new int[]{1, d, Math.max(b.getXSpan(), b.getZSpan())}, (x, y) -> new int[]{x[0] + 1, Math.max(x[1], y[1]), y[2]}); }
         return dry >= (a.sea.allSurface() ? 15 : kind == Kind.SHORE ? 24 : town ? 30 : 39) && (!town || a.sea.allSurface() || g > a.sea.level()); // a fortress is wider than most islands, and its piers may stand in the lava
+    }
+
+    /** Trail ruins bring their own hill along: where they would stick out of a slope the game heaps dirt around them, over paths and into bays. On islands they stay where the ground hides them. */
+    private static boolean buried(Atlas a, BoundingBox b) {
+        boolean isle = false; for (int i = 0; i < 5; i++) for (int k = 0; k < 5; k++) { int x = b.minX() + (b.maxX() - b.minX()) * i / 4, z = b.minZ() + (b.maxZ() - b.minZ()) * k / 4; if (!isle && a.over(x, z) != null) isle = true; if (isle && a.ground(x, z) < b.minY() + 3) return false; } return true;
+    }
+    /** Whether a building would stand on an island's landing, its moorings or something a trial needs. */
+    private static boolean blocks(Atlas a, BoundingBox b, int cx, int cz) {
+        Isle i = a.isle(cx, cz); if (i == null || !i.drawn() || !a.book.owed(i, null).isEmpty()) return false; List<Isle.Place> l = i.placesNow(); if (l == null && a.serving()) return false; /* only a guess for a map */ for (Isle.Place p : l != null ? l : i.places()) { boolean land = p.kind().equals(Anchor.LANDING) || p.kind().equals(Anchor.SPAWN); if (!land && !p.kind().equals(Anchor.MOORING) && !p.kind().equals(Anchor.HOOK)) continue; double r = land ? Math.max(3, p.r() * .6) : 1; if (p.pos().getX() + r >= b.minX() && p.pos().getX() - r <= b.maxX() && p.pos().getZ() + r >= b.minZ() && p.pos().getZ() - r <= b.maxZ() && (land || p.pos().getY() >= b.minY() - 1 && p.pos().getY() <= b.maxY() + 1)) return true; } return false;
     }
 
     /** The flat place in this chunk that is kept for a building, if any. */
