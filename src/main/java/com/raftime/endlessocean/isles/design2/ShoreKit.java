@@ -63,7 +63,7 @@ public class ShoreKit extends SmallKit {
             double x = X[c], z = Z[c]; if (x < x0 - wide || x > x1 + wide || z < z0 - wide || z > z1 + wide) continue; Grid.seg(x, z, f, n); if (n.d > wide || n.d > .9 && (n.t <= 0 || n.t >= 1)) continue;
             double q = along(n.t, ys) + .02; int lo = (int) Math.floor(q), y = lo + sea; boolean step = half != null && q - lo >= .5; if (q - lo >= .5 && !step) { lo++; y++; } if (y < 2 || y + head + 1 >= ny) continue;
             for (int k = y; k < y + head + (step ? 1 : 0); k++) if (k >= sea || get(c, k) != 0) { blocks.remove(c * ny + k); set(c, k, AIR); } if (top != null) { blocks.remove(c * ny + y - 1); set(c, y - 1, top); } for (int k = y - (top == null ? 1 : 2); k >= Math.max(1, y - under); k--) { if (solidAt(c, k)) break; set(c, k, fill); }
-            if (step) block(c, y, half, top == null ? fill : top);
+            if (step) block(c, y, half, half.contains(":snow[") ? LEAVES_PALE : top == null ? fill : top);
         }
     }
 
@@ -291,20 +291,28 @@ public class ShoreKit extends SmallKit {
         return super.shelf(h, a, b);
     }
     /** A chest always stands on something: what is missing below it is filled. */
-    @Override public void chest(double x, int y, double z, String tier) { int c = cell(x, z); String on = blocks.get(c * ny + y - 1 + sea); if (on != null && (on.contains("_slab") || on.contains("_stairs"))) blocks.remove(c * ny + y - 1 + sea); if (!solidAt(c, y - 1 + sea)) built(() -> { for (int j = y - 1 + sea, n = 0; j > 0 && !solidAt(c, j); j--, n++) set(c, j, n < 1 && y < 0 ? GRAVEL : STONE); }); super.chest(x, y, z, tier); }
+    @Override public void chest(double x, int y, double z, String tier) { int c = cell(x, z); String on = blocks.get(c * ny + y - 1 + sea); if (on != null && (on.contains("_slab") || on.contains("_stairs") || on.contains(":snow["))) { blocks.remove(c * ny + y - 1 + sea); if (on.contains(":snow[")) set(c, y - 1 + sea, SNOW); } if (!solidAt(c, y - 1 + sea)) built(() -> { for (int j = y - 1 + sea, n = 0; j > 0 && !solidAt(c, j); j--, n++) set(c, j, n < 1 && y < 0 ? GRAVEL : STONE); }); super.chest(x, y, z, tier); }
     /** Takes away fungus caps whose stem is gone. Call after settle(). */
     public void caps() {
         int[] D = {1, -1, ny, -ny, nx * ny, -nx * ny}; boolean[] seen = new boolean[v.length]; for (int i = 0; i < v.length; i++) { if (seen[i] || !cap(i)) continue; List<Integer> w = new ArrayList<>(List.of(i)); seen[i] = true; boolean held = false; for (int a = 0; a < w.size(); a++) for (int d : D) { int j = w.get(a) + d; if (j < 0 || j >= v.length) continue; if (v[j] == WARPED_STEM.id || v[j] == CRIMSON_STEM.id) held = true; if (!seen[j] && cap(j)) { seen[j] = true; w.add(j); } } if (!held) for (int k : w) { v[k] = 0; blocks.remove(k); } }
     }
     private boolean cap(int i) { if (v[i] != WARPED_CAP.id && v[i] != CRIMSON_CAP.id) return false; String s = blocks.get(i); return s == null || s.endsWith("wart_block") || s.endsWith("shroomlight"); }
+    /** Draws an island and holds it against routes and support; one that fails is drawn again with the next seed derived from its own, at most three times. Always the same answer for a seed. */
+    public static Volume sound(long seed, java.util.function.LongFunction<Volume> draw) {
+        Volume v = draw.apply(seed); for (int i = 1; i < 4 && !(Check.problems(v).isEmpty() && Check.audit(v).stream().noneMatch(Support.Finding::must)); i++) v = draw.apply(seed * 31 + 1009L * i); return v;
+    }
+    /** Takes away natural rock one block thin that hangs free: plates held only by such a neck fall with the next settle(). */
+    public void necks(int from) {
+        for (int pass = 0; pass < 6; pass++) for (int c = 0; c < n2; c++) { int i = c % nx, j = c / nx; if (i < 1 || j < 1 || i >= nx - 1 || j >= nz - 1) continue; boolean hangs = false; for (int k = 1; k < ny - 1; k++) { if (!solidAt(c, k)) { hangs = true; continue; } if (!hangs || k < sea + from || tag[c * ny + k] == BUILT) continue; boolean w = solidAt(c - 1, k), e = solidAt(c + 1, k), n = solidAt(c - nx, k), o = solidAt(c + nx, k); if (!w && !e || !n && !o || !(w && n && solidAt(c - nx - 1, k) || e && n && solidAt(c - nx + 1, k) || w && o && solidAt(c + nx - 1, k) || e && o && solidAt(c + nx + 1, k))) set(c, k, AIR); /* what stays is part of a block of two by two */ } }
+    }
     /** Takes away leaves that no wood holds within seven steps. */
     public void prune() {
         boolean[] leaf = new boolean[256], wood = new boolean[256]; for (Mat m : Mat.values()) { leaf[m.ordinal()] = m.name().startsWith("LEAVES"); wood[m.ordinal()] = m.name().startsWith("LOG") || m.name().endsWith("_STEM"); } int[] D = {ny, -ny, nx * ny, -nx * ny, 1, -1}; byte[] far = new byte[v.length]; int[] q = new int[1024]; int a = 0, b = 0;
-        for (int i = ny; i < v.length; i++) if (leaf[v[i] & 255] && !blocks.containsKey(i)) for (int d : D) { int j = i + d; if (j >= 0 && j < v.length && wood[v[j] & 255]) { far[i] = 1; if (b == q.length) q = java.util.Arrays.copyOf(q, b * 2); q[b++] = i; break; } }
-        while (a < b) { int i = q[a++]; if (far[i] >= 6) continue; for (int d : D) { int j = i + d; if (j < 0 || j >= v.length || !leaf[v[j] & 255] || far[j] != 0) continue; far[j] = (byte) (far[i] + 1); if (b == q.length) q = java.util.Arrays.copyOf(q, b * 2); q[b++] = j; } }
+        for (int i = ny; i < v.length; i++) if (leaf[v[i] & 255] && tag[i] != WILD) for (int d : D) { int j = i + d; if (j >= 0 && j < v.length && tag[j] != WILD && wood[v[j] & 255]) { far[i] = 1; if (b == q.length) q = java.util.Arrays.copyOf(q, b * 2); q[b++] = i; break; } }
+        while (a < b) { int i = q[a++]; if (far[i] >= 6) continue; for (int d : D) { int j = i + d; if (j < 0 || j >= v.length || tag[j] == WILD || !leaf[v[j] & 255] || far[j] != 0) continue; far[j] = (byte) (far[i] + 1); if (b == q.length) q = java.util.Arrays.copyOf(q, b * 2); q[b++] = j; } }
         for (int i = 0; i < v.length; i++) if (leaf[v[i] & 255] && far[i] == 0 && tag[i] != WILD && !blocks.containsKey(i)) v[i] = 0;
     }
-    public int settle() { if (sea == 24) prune(); int k = loose(kinds(1, 3), false, 0, true); blocks.keySet().removeIf(q -> { int m = v[q]; return m == 0 || m == fluid.id; }); return k; }
+    public int settle() { prune(); int k = loose(kinds(1, 3), false, 0, true); blocks.keySet().removeIf(q -> { int m = v[q]; return m == 0 || m == fluid.id; }); blocks.entrySet().removeIf(q -> { int i = q.getKey(); if (!q.getValue().startsWith("minecraft:snow[") || solidAt(i / ny, i % ny - 1)) return false; v[i] = 0; return true; }); return k; }
     /** Camera places for tools/isles/view.py: feet height, only used by the previewer. */
     public void camera(String name, double[] eye, double ey, double[] aim, double ay) { label(eye[0], eye[eye.length - 1], "eye: " + name, (int) Math.round(ey)); label(aim[0], aim[aim.length - 1], "aim: " + name, (int) Math.round(ay)); }
 }
