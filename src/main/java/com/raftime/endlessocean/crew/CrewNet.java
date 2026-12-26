@@ -107,14 +107,14 @@ public final class CrewNet {
         public static final StreamCodec<RegistryFriendlyByteBuf, Enemies> CODEC = Enemy.CODEC.apply(ByteBufCodecs.list(64)).map(Enemies::new, Enemies::ships);
         @Override public Type<Enemies> type() { return TYPE; }
     }
-    /** Whether pirates are attacking this player right now. */
-    public record Battle(boolean on) implements CustomPacketPayload {
+    /** Whether pirates are attacking this player right now, and which of the songs belongs to that battle. */
+    public record Battle(boolean on, int song) implements CustomPacketPayload {
         public static final Type<Battle> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "battle"));
-        public static final StreamCodec<RegistryFriendlyByteBuf, Battle> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Battle::on, Battle::new);
+        public static final StreamCodec<RegistryFriendlyByteBuf, Battle> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Battle::on, ByteBufCodecs.VAR_INT, Battle::song, Battle::new);
         @Override public Type<Battle> type() { return TYPE; }
     }
     private static final Set<UUID> FIGHTING = new HashSet<>();
-    static void battles(net.minecraft.server.MinecraftServer s) { FIGHTING.removeIf(u -> s.getPlayerList().getPlayer(u) == null); for (ServerPlayer p : s.getPlayerList().getPlayers()) { boolean on = Raiders.battling(p); if (on == FIGHTING.contains(p.getUUID())) continue; if (on) FIGHTING.add(p.getUUID()); else FIGHTING.remove(p.getUUID()); PacketDistributor.sendToPlayer(p, new Battle(on)); } }
+    static void battles(net.minecraft.server.MinecraftServer s) { FIGHTING.removeIf(u -> s.getPlayerList().getPlayer(u) == null); for (ServerPlayer p : s.getPlayerList().getPlayers()) { boolean on = Raiders.battling(p); if (on == FIGHTING.contains(p.getUUID())) continue; if (on) FIGHTING.add(p.getUUID()); else FIGHTING.remove(p.getUUID()); PacketDistributor.sendToPlayer(p, new Battle(on, Raiders.song(p))); } }
     private static final Map<UUID, Enemies> SHOWN = new HashMap<>();
     static void enemies(ServerLevel l, Fleet f) {
         for (ServerPlayer p : l.players()) { Enemies now = new Enemies(Raiders.seen(l, f, p)), was = SHOWN.get(p.getUUID()); if (now.equals(was) || was == null && now.ships.isEmpty()) continue; if (now.ships.isEmpty()) SHOWN.remove(p.getUUID()); else SHOWN.put(p.getUUID(), now); PacketDistributor.sendToPlayer(p, now); }
