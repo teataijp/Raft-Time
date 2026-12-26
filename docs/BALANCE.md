@@ -13,6 +13,16 @@ Speed in blocks per second, by ship blocks (weight divided by 0.5) and sails:
 With x = sqrt(pull * 123 / blocks^(2/3)), the speed is (x^-6 + 12^-6)^(-1/6). The wind moves the pull by up to 15% either way (`windShift`).
 The forces are in `ship/Motion.java`, which needs no Minecraft and can be run alone to try other numbers.
 
+## Enemy ships
+
+Looks, guns and sails change at levels 4, 8 and 13 (`ship/ShipPlans`). Every block bears 0.6 times the usual at level 1 and 2.5 times at level 20 (`EnemyYard.toughness`).
+
+| | Length | Blocks | Guns by band | Speed, blocks per second |
+|---|---|---|---|---|
+| Cargo carrier | 37 to 41 | 1,680 to 1,830 | 2, 2, 4, 6 | 3.6 to 5.0 |
+| Battle ship | 35 to 39 | 1,365 to 1,520 | 4, 8, 10, 12 | 4.5 to 6.0 |
+| Fighter | 20 to 22 | 420 to 475 | 2, 3, 4, 4 | 5.8 to 6.8 |
+
 ## Crates and nets (2.0)
 One crate every 20 to 30 minutes under way (`crateMinMinutes`, `crateMaxMinutes`; time at rest or at anchor does not count), and one catch per net every four minutes (`netMinutes`), for at most four nets a ship. `python3 tools/simulate_economy.py` rolls the game's own loot tables; its share of time spent sailing and of crates missed are assumptions:
 ```

@@ -77,7 +77,7 @@ public final class ShipMenu extends AbstractContainerMenu {
 
     public CrewNet.Book book() {
         var s = v.sub(l); Berths.Board b = Berths.of(l.getServer()).look(v.id); int blocks = s == null ? 0 : Ships.profile(s).blocks, set = 0, worn = 0; double bad = v.holes.size();
-        for (long k : v.damage.keySet()) { BlockState q = l.getBlockState(BlockPos.of(k)); if (q.isAir()) continue; worn++; bad += Math.min(1, v.damage.get(k) / ShipDurability.maxHp(q)); }
+        for (long k : v.damage.keySet()) { BlockState q = l.getBlockState(BlockPos.of(k)); if (q.isAir()) continue; worn++; bad += Math.min(1, v.damage.get(k) / ShipDurability.maxHp(v, q)); }
         for (BlockPos p : v.sails) if (l.getBlockEntity(p) instanceof SailBlockEntity x && x.isOpen()) set++;
         int whole = bad <= 0 ? 100 : Math.max(0, Math.min(99, (int) Math.floor(100 - 100 * bad / Math.max(1, blocks)))), most = Math.min(Berths.MOST, Crews.berths(l, v)); List<CrewNet.Berth> out = new ArrayList<>(); int[] needs = new int[Berths.MOST];
         for (int i = 0; i < Berths.MOST; i++) { needs[i] = needs(i + 1); out.add(b == null || b.items[i].isEmpty() ? new CrewNet.Berth(0, 0, "", false) : new CrewNet.Berth(b.state[i], b.wait[i], b.name[i], who.getUUID().equals(b.by[i]))); }
