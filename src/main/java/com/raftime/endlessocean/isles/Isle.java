@@ -48,6 +48,8 @@ public final class Isle {
     /** The layout, chosen when first asked for and always the same (see Planner). */
     public Layout plan() { Layout l = plan; return l != null ? l : (plan = atlas.planner.choose(this)); }
     void forget() { plan = null; slack = -1; }
+    /** Another layout after all, for the End temple when its new design cannot be drawn. */
+    void settle(Layout l) { plan = l; }
     /** Key of the layout, "" for the islands of 2.0. */
     public String layout() { Layout l = plan(); return l.gen() == 1 ? "" : l.key(); }
     /** What the island is taken for: the kind of its design, IsleType.NEW for designs that came with 2.1. */
@@ -111,8 +113,8 @@ public final class Isle {
 
     /** The design this place was made for stands here. */
     private boolean home() { Layout l = plan(); return l.gen() == 1 && l.type() == place; }
-    double temp(double wx, double wz) { Climate c = zones; if (c != null) return c.temp(wx - x + 5 * fbm(wx / 11, wz / 11, seed + 15, 2), wz - z + 5 * fbm(wx / 11, wz / 11, seed + 16, 2)); if (ownTemp == ownTemp) return ownTemp; double g = plan().setting().temp; if (!home() && g == g) return g; return place.group < 3 ? temp : clamp(temp + 1.1 * fbm(wx / 260, wz / 260, seed + 11, 2), -1, 1); }
-    double humid(double wx, double wz) { Climate c = zones; if (c != null) return c.humid(wx - x + 5 * fbm(wx / 11, wz / 11, seed + 15, 2), wz - z + 5 * fbm(wx / 11, wz / 11, seed + 16, 2)); if (ownHumid == ownHumid) return ownHumid; double g = plan().setting().humid; if (!home() && g == g) return g; return place.group < 3 ? humid : clamp(humid + 1.2 * fbm(wx / 210, wz / 210, seed + 12, 2), -1, 1); }
+    double temp(double wx, double wz) { Climate c = zones; if (c != null) return c.temp(wx - x + 5 * fbm(wx / 11, wz / 11, seed + 15, 2), wz - z + 5 * fbm(wx / 11, wz / 11, seed + 16, 2)); if (ownTemp == ownTemp) return ownTemp; double g = place.group < 3 ? temp : clamp(temp + 1.1 * fbm(wx / 260, wz / 260, seed + 11, 2), -1, 1); return home() ? g : plan().setting().temp(g); }
+    double humid(double wx, double wz) { Climate c = zones; if (c != null) return c.humid(wx - x + 5 * fbm(wx / 11, wz / 11, seed + 15, 2), wz - z + 5 * fbm(wx / 11, wz / 11, seed + 16, 2)); if (ownHumid == ownHumid) return ownHumid; double g = place.group < 3 ? humid : clamp(humid + 1.2 * fbm(wx / 210, wz / 210, seed + 12, 2), -1, 1); return home() ? g : plan().setting().humid(g); }
     int side(double wx, double wz) { if (variant != 0) return variant; return group() < 3 ? side : fbm(wx / 240, wz / 240, seed + 13, 2) > 0 ? 1 : -1; }
 
     private static Mood mood(double q) { return q < .14 ? Mood.WINDSWEPT : q < .28 ? Mood.SWAMP : q < .46 ? Mood.HIGHLAND : Mood.CALM; }

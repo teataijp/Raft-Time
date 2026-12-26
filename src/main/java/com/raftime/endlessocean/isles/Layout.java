@@ -10,10 +10,12 @@ import com.raftime.endlessocean.isles.build.Blueprint;
 public record Layout(int no, String key, int span, int size, Kind kind, Setting setting, int sites, boolean rare, IsleType type, int gen, Blueprint design) {
     /** Class of size, and with it the places a layout may stand on. sites = flat places looked for when a design names none. */
     public enum Kind { SKERRY(0), SMALL(1), MEDIUM(2), LARGE(2), GRAND(12), TRIAL(0), PORTAL(0), NETHER(1); final int sites; Kind(int s) { sites = s; } }
-    /** Mood of a card. The climate is only a first guess, until the island is drawn and says for itself. */
+    /** Mood of a card: the climate it asks for and how far a place may stray from it. Only a guess where the design says for itself. */
     public enum Setting {
-        TEMPERATE(0, .1), DESERT(.78, -.6), HIGHLAND(-.2, 0), MANGROVE(.5, .6), ASH(.36, -.4), REEF(.5, .1), CRYSTAL(0, 0), GLACIAL(-.72, 0), NETHER(Double.NaN, Double.NaN), END(Double.NaN, Double.NaN);
-        final double temp, humid; Setting(double t, double h) { temp = t; humid = h; }
+        TEMPERATE(0, 0, .4, .7), DESERT(.78, -.6, .15, .2), HIGHLAND(-.2, 0, .3, .6), MANGROVE(.5, .5, .3, .2), ASH(.36, -.4, .3, .3), REEF(.5, .1, .3, .5), CRYSTAL(0, 0, .5, .7), GLACIAL(-.72, 0, .15, .6), NETHER(0, 0, 2, 2), END(0, 0, 2, 2);
+        final double temp, humid, warm, wet; Setting(double t, double h, double w, double r) { temp = t; humid = h; warm = w; wet = r; }
+        double temp(double t) { return Math.max(temp - warm, Math.min(temp + warm, t)); }
+        double humid(double h) { return Math.max(humid - wet, Math.min(humid + wet, h)); }
     }
     public Layout withRare() { return new Layout(no, key, span, size, kind, setting, sites, true, type, gen, design); }
     public Layout withSites(int n) { return new Layout(no, key, span, size, kind, setting, n, rare, type, gen, design); }

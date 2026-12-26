@@ -38,6 +38,8 @@ public final class Atlas {
     void promise(IsleType t) { for (int q = 1; q < 6; q++) if (!promised.containsKey(key(q, q)) && clearOfHuge(q * sea.cell() + sea.cell() / 2, q * sea.cell() + sea.cell() / 2, t.max + 900)) { promised.put(key(q, q), t); return; } }
     /** Island in the middle of the chart, or null. */
     public Isle start() { return start; }
+    /** Islands that keep the layout an earlier version gave them, by name: for tests. */
+    public Map<String, String> kept() { return planner.pins; }
     /** The one temple that is placed by name, or null. */
     public Isle temple() { return temple; }
 
@@ -71,8 +73,8 @@ public final class Atlas {
         return out;
     }
 
-    /** The ocean's own floor. Around the temple it lies at least 27 deep for 250 blocks off its shore: its guardian fights there. */
-    double bed(double x, double z) { double h = sea.bed().at(x, z, seed), d; return temple == null || h <= -27 || (d = Math.hypot(x - temple.x, z - temple.z) - temple.radius()) > 330 ? h : h + (-27 - h) * smooth(330, 210, d); }
+    /** The ocean's own floor. Around the temple it lies at least 27 deep, 340 blocks out from its middle (400 for the wider designs of 2.1): its guardian fights there. */
+    double bed(double x, double z) { double h = sea.bed().at(x, z, seed), d; return temple == null || h <= -27 || (d = Math.hypot(x - temple.x, z - temple.z) - (temple.plan().gen() == 1 ? 340 : 400)) > 120 ? h : h + (-27 - h) * smooth(120, 0, d); }
 
     /** Heights of a 64 x 64 patch with two rows of margin, so slopes can be read at its edge. Holds on to the drawn island in it, so that one stays while chunks are made. */
     private final class Tile {

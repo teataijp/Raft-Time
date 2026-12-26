@@ -39,12 +39,19 @@ final class Ledger {
     static Set<Isle> touched(Atlas a, Path dir, Path regions, Collection<String> promised) throws IOException {
         Set<Isle> out = new HashSet<>(); Set<String> ids = new HashSet<>(promised); if (Files.isDirectory(dir)) try (Stream<Path> s = Files.list(dir)) { s.map(p -> p.getFileName().toString()).filter(n -> n.endsWith(".isle")).forEach(n -> ids.add(n.substring(0, n.length() - 5))); }
         for (String id : ids) { Isle i = byId(a, id); if (i != null) out.add(i); }
-        for (var e : started(regions).entrySet()) {
+        Map<Long, BitSet> started = started(regions);
+        for (var e : started.entrySet()) {
             int rx = (int) (e.getKey() >> 32), rz = (int) (long) e.getKey(); BitSet b = e.getValue();
             for (Isle i : a.near(rx * 512 + 256, rz * 512 + 256, 1100)) { if (out.contains(i)) continue; int h = belt(a, i), x0 = Math.max(0, (i.x - h >> 4) - rx * 32), x1 = Math.min(31, (i.x + h >> 4) - rx * 32), z0 = Math.max(0, (i.z - h >> 4) - rz * 32), z1 = Math.min(31, (i.z + h >> 4) - rz * 32);
                 near: for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) if (b.get(z * 32 + x)) { out.add(i); break near; } }
         }
+        // a world in which anybody has been keeps its End temple whether or not it was seen: maps and eyes may already have led there
+        if (!started.isEmpty() && a.temple() != null) out.add(a.temple());
         return out;
+    }
+    /** Writes down that an island carries another layout than the chart would give it. A later line outweighs an earlier one. */
+    static synchronized void keep(Path dir, String id, String key) {
+        if (dir == null) return; try { Files.createDirectories(dir); Files.writeString(dir.resolve("layouts.txt"), "keep " + id + " " + key + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND); } catch (IOException e) { Isles.LOG.error("[Isles] could not note that {} is {}", id, key, e); }
     }
     /** Half the width of all a place can ever change: the widest layout on it, its slope and the sea that takes its climate. */
     static int belt(Atlas a, Isle i) { return i.place.size / 2 + Planner.SLACK + Planner.SLOPE / 2 + a.around() + 8; }
