@@ -72,7 +72,7 @@ public final class Music {
             // it may only have played everything there was
             if (d.reel.over()) { log(d.part, "has come to its end"); SCORE.ended(d.part); drop(mc, d); return; } log(d.part, "lost its channel"); d.play = null; d.wait = 10;
         }
-        if (d.wait-- > 0 || mc.options.getSoundSourceVolume(SoundSource.MASTER) <= 0 || mc.options.getSoundSourceVolume(SoundSource.MUSIC) <= 0) return;
+        if (d.wait-- > 0 || deaf(mc)) return;
         Play p = new Play(d.reel, d.part); p.level(level); mc.getSoundManager().play(p); p.channel = Muffle.playing(mc).get(p); if (p.channel == null) d.wait = 40; else { d.play = p; feed(); }
     }
     private static void drop(Minecraft mc, Deck d) { DECKS.remove(d.part); if (d.play != null) mc.getSoundManager().stop(d.play); Reel r = d.reel; HELPER.execute(r::close); }
@@ -88,12 +88,14 @@ public final class Music {
 
     private static final class Play extends AbstractTickableSoundInstance {
         private final Reel reel; private volatile ChannelAccess.ChannelHandle channel;
-        Play(Reel r, Score.Part p) { super(SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "music." + p.name().toLowerCase(Locale.ROOT))), SoundSource.MUSIC, SoundInstance.createUnseededRandom()); reel = r; relative = true; attenuation = Attenuation.NONE; looping = false; delay = 0; }
+        Play(Reel r, Score.Part p) { super(SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "music." + p.name().toLowerCase(Locale.ROOT))), SoundSource.RECORDS, SoundInstance.createUnseededRandom()); reel = r; relative = true; attenuation = Attenuation.NONE; looping = false; delay = 0; }
         void level(float v) { volume = v; }
         @Override public void tick() {} // the level is set by the score
         @Override public boolean canStartSilent() { return true; }
         @Override public CompletableFuture<AudioStream> getStream(SoundBufferLibrary l, Sound s, boolean loop) { return CompletableFuture.completedFuture(new Tape(reel)); }
     }
+    /** It plays through the Jukebox/Note Blocks slider, as the owner wants it. With that at 0 it is as if we had no music: nobody else has to make way for it. */
+    private static boolean deaf(Minecraft mc) { return mc.options.getSoundSourceVolume(SoundSource.MASTER) <= 0 || mc.options.getSoundSourceVolume(SoundSource.RECORDS) <= 0; }
     public static boolean ours(SoundInstance s) { return s instanceof Play; }
     /** Hands the reel to the engine in quarters of a second: four of them are always queued, so a decision is never more than a second old. */
     private static final class Tape implements AudioStream {
@@ -109,11 +111,11 @@ public final class Music {
     // ------------------------------------------------------------ everybody else's music
 
     /** While ours plays, no other background music begins. */
-    public static void select(SelectMusicEvent e) { if (!SCORE.silent() && e.getPlayingMusic() == null) e.setMusic(null); }
+    public static void select(SelectMusicEvent e) { if (!SCORE.silent() && !deaf(Minecraft.getInstance()) && e.getPlayingMusic() == null) e.setMusic(null); }
     /** What was playing already steps back, goes on unheard and returns afterwards. Jukeboxes are not background music and are left alone. */
     private static void others(Minecraft mc, double dt) {
-        boolean ours = Arrays.stream(Score.Part.values()).anyMatch(p -> SCORE.voice(p).wanted()); float old = room; room = (float) Math.max(0, Math.min(1, room + (ours ? -dt / 1.5 : SCORE.silent() ? dt / 4 : 0)));
-        if (fight && mc.level.getGameTime() % 10 == 0) hush(mc); if (room >= 1 && old >= 1) return; float slider = mc.options.getSoundSourceVolume(SoundSource.MUSIC);
+        boolean deaf = deaf(mc), ours = !deaf && Arrays.stream(Score.Part.values()).anyMatch(p -> SCORE.voice(p).wanted()); float old = room; room = (float) Math.max(0, Math.min(1, room + (ours ? -dt / 1.5 : deaf || SCORE.silent() ? dt / 4 : 0)));
+        if (fight && !deaf && mc.level.getGameTime() % 10 == 0) hush(mc); if (room >= 1 && old >= 1) return; float slider = mc.options.getSoundSourceVolume(SoundSource.MUSIC);
         Muffle.playing(mc).forEach((s, h) -> { if (s.getSource() == SoundSource.MUSIC && !ours(s)) { float v = Math.max(0, Math.min(1, s.getVolume() * slider)) * room; h.execute(c -> c.setVolume(v)); } });
     }
     /** Cataclysm gives every Leviathan its own boss music. For the guardian of the temple the owner's takes its place; any other keeps it. */
@@ -123,7 +125,7 @@ public final class Music {
         Entity best = null; for (Entity e : mc.level.entitiesForRendering()) if (com.raftime.endlessocean.boss.Encounter.LEVIATHAN.equals(EntityType.getKey(e.getType())) && (best == null || e.distanceToSqr(mc.player) < best.distanceToSqr(mc.player))) best = e; return best == null ? fight : Guardian.is(best);
     }
     /** For PlaySoundEvent. */
-    public static boolean silences(SoundInstance s) { Minecraft mc = Minecraft.getInstance(); return mc.player != null && mc.level != null && theirs(s) && guards(mc); }
+    public static boolean silences(SoundInstance s) { Minecraft mc = Minecraft.getInstance(); return mc.player != null && mc.level != null && theirs(s) && !deaf(mc) && guards(mc); }
     private static void hush(Minecraft mc) { List<SoundInstance> l = new ArrayList<>(); Muffle.playing(mc).forEach((s, h) -> { if (theirs(s)) l.add(s); }); if (!l.isEmpty() && guards(mc)) for (SoundInstance s : l) { LogUtils.getLogger().info("[Music] {} makes way", s.getLocation()); mc.getSoundManager().stop(s); } }
 
     // ------------------------------------------------------------ settings, tests
