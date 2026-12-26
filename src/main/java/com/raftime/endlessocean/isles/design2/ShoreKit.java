@@ -50,6 +50,9 @@ public class ShoreKit extends SmallKit {
     /** Height above the sea where feet stand, looking through preview trees. */
     public int feet(double x, double z) { int c = cell(x, z), y = ny - 1; while (y > 0 && !solidAt(c, y)) y--; return y + 1 - sea; }
 
+    /** The same below a ceiling: first floor at or under a height. */
+    public int feetUnder(double x, double z, int from) { int c = cell(x, z), y = Math.min(ny - 1, from + sea); while (y > 0 && !solidAt(c, y)) y--; return y + 1 - sea; }
+
     /**
      * A way to walk along (x, height of the feet, z) points. Cuts headroom, fills what is missing below down to solid ground (at most under blocks), and lays half steps where the height is between two blocks.
      * half: exact state of a block half as high ("minecraft:spruce_slab"), or null. The line must not cross itself seen from above: split it.
@@ -136,6 +139,16 @@ public class ShoreKit extends SmallKit {
         double a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (double[] q : p) { a0 = Math.min(a0, q[0]); a1 = Math.max(a1, q[0]); b0 = Math.min(b0, q[1]); b1 = Math.max(b1, q[1]); } Near n = new Near(); String side = L.dx == 0 ? "x" : "z";
         for (int a = (int) Math.floor(a0) - 2; a <= a1 + 2; a++) for (int h = (int) Math.floor(b0) - 2; h <= b1 + 2; h++) { Grid.seg(a, h, p, n); if (n.d > t0 + (t1 - t0) * n.t) continue; double e = .02, u = clip(n.t + e, 0, 1), w = clip(n.t - e, 0, 1); int k = p.length - 1; double[] A = p[(int) Math.min(k, Math.ceil(u * k))], B = p[(int) Math.floor(w * k)]; L.state(a, h, f, state.replace("{a}", Math.abs(A[0] - B[0]) > Math.abs(A[1] - B[1]) ? side : "y"), m); }
     }
+    /** Half steps where the ground rises by one block, so that rock looks worn and is easy to climb: stairs of this kind against the higher side. */
+    public void soften(Test ok, String kind, Mat m, double density) {
+        int[] f = floor(); int[][] D = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}; built(() -> { for (int c = 0; c < n2; c++) { int i = c % nx, j = c / nx; if (i < 1 || j < 1 || i > nx - 2 || j > nz - 2 || f[c] < sea || !ok.at(X[c], Z[c], c) || hash(c, 77, sd) > density || get(c, f[c] + 1) != 0 || tag[c * ny + f[c]] == BUILT) continue; int up = -1, n = 0; for (int k = 0; k < 4; k++) if (f[c + D[k][0] + D[k][1] * nx] == f[c] + 1) { up = k; n++; } if (n != 1 || f[c - D[up][0] - D[up][1] * nx] > f[c]) continue; block(c, f[c] + 1, "minecraft:" + kind + "_stairs[facing=" + face(D[up][0], D[up][1]) + "]", m); } });
+    }
+    /** Fans, corals and the like on the sides of rock under water. {f} = the side they look to. */
+    public void fans(Test ok, String[] states, double density, int y0, int y1) {
+        int[][] D = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}; for (int c = 0; c < n2; c++) { int i = c % nx, j = c / nx; if (i < 1 || j < 1 || i > nx - 2 || j > nz - 2 || !ok.at(X[c], Z[c], c)) continue; for (int y = y0; y <= y1; y++) { if (!is(c, y + sea, fluid) || hash(c, y, sd + 78) > density) continue; int k = (int) (hash(c, y, sd + 79) * 4), o = c + D[k][0] + D[k][1] * nx; if (solidAt(o, y + sea) && !blocks.containsKey(o * ny + y + sea)) block(c, y + sea, "minecraft:" + states[(int) (hash(c, y, sd + 80) * states.length)].replace("{f}", face(-D[k][0], -D[k][1])), KELP); } }
+    }
+    /** Fills down from a place to the first rock, so that nothing hangs. */
+    public void pile(double x, int y, double z, Mat m) { int c = cell(x, z); for (int j = y + sea; j > 0 && !solidAt(c, j); j--) set(c, j, m); }
     /** Chest in the water: it fills with sea, its loot does not mind. */
     public void sunken(double x, int y, double z, String tier) { chest(x, y, z, tier); block(x, y, z, "minecraft:chest[waterlogged=true]", CHEST); int c = cell(x, z); for (int k = 1; k < 3; k++) if (y + k < 0 && solidAt(c, y + k + sea)) set(c, y + k + sea, WATER); }
     /** Exact block, if there is nothing solid yet. */

@@ -43,6 +43,11 @@ public final class Layouts {
             of(3, "gulls_needle", 42, 98, Kind.SKERRY, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.GullsNeedle()),
             of(4, "sunken_orchard", 68, 124, Kind.SKERRY, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.SunkenOrchard()),
             of(5, "candlewick", 38, 94, Kind.SKERRY, Setting.ASH, new com.raftime.endlessocean.isles.design2.Candlewick()),
+            of(6, "pearl_pocket", 52, 108, Kind.SKERRY, Setting.REEF, new com.raftime.endlessocean.isles.design2.PearlPocket()),
+            of(7, "torn_pennant", 46, 102, Kind.SKERRY, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TornPennant()),
+            of(8, "foxfire_cairn", 56, 112, Kind.SKERRY, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.FoxfireCairn()),
+            of(9, "glassfin_shoal", 72, 128, Kind.SKERRY, Setting.REEF, new com.raftime.endlessocean.isles.design2.GlassfinShoal()),
+            of(10, "turtleback", 64, 120, Kind.SKERRY, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.Turtleback()),
 
             // ---- small 21-46
             of(25, "glacier_shards", 210, 264, Kind.SMALL, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.GlacierShards()),
