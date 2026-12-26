@@ -31,7 +31,7 @@ public final class Layouts {
             old(101, IsleType.HEART_OF_THE_TIDE, Kind.TRIAL, Setting.TEMPERATE), old(102, IsleType.STORMSPIRE, Kind.TRIAL, Setting.HIGHLAND), old(103, IsleType.DROWNED_FOUNDRY, Kind.TRIAL, Setting.ASH), old(104, IsleType.DIVERS_WELL, Kind.TRIAL, Setting.MANGROVE), old(105, IsleType.CAUSEWAY, Kind.TRIAL, Setting.HIGHLAND), old(106, IsleType.REEF_VAULT, Kind.TRIAL, Setting.REEF), old(107, IsleType.BROADSIDE_BASTION, Kind.TRIAL, Setting.TEMPERATE),
             old(113, IsleType.END_TEMPLE, Kind.PORTAL, Setting.END),
             old(117, IsleType.BASALT_SPIRES, Kind.NETHER, Setting.NETHER), old(118, IsleType.CRIMSON_BAY, Kind.NETHER, Setting.NETHER), old(119, IsleType.WARPED_CROWN, Kind.NETHER, Setting.NETHER), old(120, IsleType.MAGMA_PEAK, Kind.NETHER, Setting.NETHER), old(121, IsleType.THE_RIFT, Kind.NETHER, Setting.NETHER), old(122, IsleType.SOUL_TERRACES, Kind.NETHER, Setting.NETHER), old(123, IsleType.STILLED_WAVE, Kind.NETHER, Setting.NETHER), old(124, IsleType.NETHER_MAINLAND, Kind.NETHER, Setting.NETHER),
-            old(0, IsleType.PROVING_GROUND, Kind.SMALL, Setting.TEMPERATE));
+            old(0, IsleType.PROVING_GROUND, Kind.SMALL, Setting.TEMPERATE), old(0, IsleType.SETTLEMENT_GROUND, Kind.SMALL, Setting.TEMPERATE));
     }
 
     /** The register of 2.1. Example: of(108, "prism_chapel", 142, 190, Kind.TRIAL, Setting.GLACIAL, new PrismChapel()), with .withRare() for an extreme skyline and .withSites(n) for more or fewer building places. */
