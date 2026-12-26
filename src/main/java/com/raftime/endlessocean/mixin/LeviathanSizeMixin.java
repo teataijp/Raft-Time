@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * The size attribute only grows the Leviathan's picture and its main hit box. Its head and tail boxes, the reach of its
- * attacks and the places where it holds people are fixed numbers, so they grow by the same factor here. At size 1 nothing changes.
+ * attacks and the places where it holds people are fixed numbers, so they grow by the same factor here. Only the guardian of the End temple is touched.
  */
 @Pseudo
 @Mixin(targets = "com.github.L_Ender.cataclysm.entity.AnimationMonster.BossMonsters.The_Leviathan.The_Leviathan_Entity", remap = false)
@@ -18,11 +18,11 @@ public abstract class LeviathanSizeMixin {
     /** Head, tail and tail tip: how far along the body, and how far up or down when it pitches. */
     @Unique private static final double[][] EO_PARTS = {{-3.8, 3}, {3.3, -5}, {4.7, -8}};
     @Unique private LivingEntity eo$self() { return (LivingEntity) (Object) this; }
-    @Unique private float eo$size() { return eo$self().getScale(); }
+    @Unique private float eo$size() { return com.raftime.endlessocean.boss.Guardian.is(eo$self()) ? eo$self().getScale() : 1; }
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void eo$parts(CallbackInfo ci) {
-        LivingEntity e = eo$self();
+        LivingEntity e = eo$self(); if (!com.raftime.endlessocean.boss.Guardian.is(e)) return;
         var parts = e.getParts();
         if (parts == null) return;
         for (var p : parts) if (Math.abs(p.getBbWidth() - p.getDimensions(p.getPose()).width()) > 0.01) p.refreshDimensions();

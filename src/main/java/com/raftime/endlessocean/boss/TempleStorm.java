@@ -33,7 +33,17 @@ public final class TempleStorm {
         public static final StreamCodec<ByteBuf, Where> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Where::there, ByteBufCodecs.DOUBLE, Where::x, ByteBufCodecs.DOUBLE, Where::z, Where::new);
         @Override public Type<Where> type() { return TYPE; }
     }
-    public static void register(IEventBus bus) { bus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1").playToClient(Where.TYPE, Where.CODEC, (p, c) -> c.enqueueWork(() -> { client = p.there ? new Spot(p.x, p.z) : null; Ocean.client().rethink(); }))); }
+    /** The sea darkens before the guardian comes: told to those near it, for so many ticks. */
+    public record Gloom(int ticks) implements CustomPacketPayload {
+        public static final Type<Gloom> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "temple_gloom"));
+        public static final StreamCodec<ByteBuf, Gloom> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Gloom::ticks, Gloom::new);
+        @Override public Type<Gloom> type() { return TYPE; }
+    }
+    private static long dark, light;
+    /** Client: 0 as ever to 1 darkest, two seconds to come and four to go. */
+    public static float gloom() { long t = System.currentTimeMillis(); return t > light + 4000 || dark == 0 ? 0 : (float) (smooth((t - dark) / 2000.) * (1 - smooth((t - light) / 4000.))); }
+    public static void register(IEventBus bus) { bus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1").playToClient(Gloom.TYPE, Gloom.CODEC, (p, c) -> c.enqueueWork(() -> { dark = System.currentTimeMillis(); light = dark + p.ticks * 50L; })));
+        bus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1").playToClient(Where.TYPE, Where.CODEC, (p, c) -> c.enqueueWork(() -> { client = p.there ? new Spot(p.x, p.z) : null; Ocean.client().rethink(); }))); }
     static void init() { Ocean.localStorm(TempleStorm::strength); }
     static void server(ServerLevel l, int x, int z) { home = l; server = l == null ? null : new Spot(x, z); TOLD.clear(); if (l != null) Ocean.of(l).rethink(); }
 

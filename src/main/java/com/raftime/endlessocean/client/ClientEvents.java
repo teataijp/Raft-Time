@@ -50,9 +50,9 @@ public final class ClientEvents {
         NeoForge.EVENT_BUS.addListener(SeaChunks::loaded); NeoForge.EVENT_BUS.addListener(SeaChunks::unloaded); NeoForge.EVENT_BUS.addListener(SeaRenderer::frame); NeoForge.EVENT_BUS.addListener(HoldRenderer::render); NeoForge.EVENT_BUS.addListener(EntityRenderers2.Crate::shine); NeoForge.EVENT_BUS.addListener(StormSky::render); NeoForge.EVENT_BUS.addListener(StormSky::dazzle); NeoForge.EVENT_BUS.addListener(PlateRenderer::render); NeoForge.EVENT_BUS.addListener(PortClient::render);
         NeoForge.EVENT_BUS.addListener(Muffle::started); bus.addListener((SoundEngineLoadEvent e) -> Muffle.engineLoaded());
         NeoForge.EVENT_BUS.addListener(ClientEvents::wash); NeoForge.EVENT_BUS.addListener(ClientEvents::tick); NeoForge.EVENT_BUS.addListener(ClientEvents::move); NeoForge.EVENT_BUS.addListener(ClientEvents::click); NeoForge.EVENT_BUS.addListener(ClientEvents::camera);
-        NeoForge.EVENT_BUS.addListener(ClientEvents::hands); NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ClientEvents::fov); NeoForge.EVENT_BUS.addListener(ClientEvents::sound); NeoForge.EVENT_BUS.addListener(ClientEvents::sky);
+        NeoForge.EVENT_BUS.addListener(ClientEvents::hands); NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ClientEvents::fov); NeoForge.EVENT_BUS.addListener(ClientEvents::sound); NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.client.music.Music::select); NeoForge.EVENT_BUS.addListener(ClientEvents::sky); NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ClientEvents::gloom);
         NeoForge.EVENT_BUS.addListener(HelmCamera::before); NeoForge.EVENT_BUS.addListener(HelmCamera::frame); NeoForge.EVENT_BUS.addListener(HelmCamera::scroll); NeoForge.EVENT_BUS.addListener(HelmCamera::eyes); NeoForge.EVENT_BUS.addListener(HelmCamera::layers); NeoForge.EVENT_BUS.addListener(HelmCamera::outline); NeoForge.EVENT_BUS.addListener(HelmCamera::widen); bus.addListener(HelmHud::register);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { ClientState.reset(); PortClient.clear(); HelmCamera.reset(); CrewPoses.forget(); Soundscape.reset(); com.raftime.endlessocean.entity.HookEntity.clearCast(); });
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { ClientState.reset(); PortClient.clear(); HelmCamera.reset(); CrewPoses.forget(); Soundscape.reset(); com.raftime.endlessocean.client.music.Music.reset(Minecraft.getInstance()); com.raftime.endlessocean.entity.HookEntity.clearCast(); });
         if (System.getProperty("endlessocean.clienttest") != null) { NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::tick); NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::seen); NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::before); NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::after); NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, com.raftime.endlessocean.test.ClientTest::chat); }; NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.test.ClientTest::look);
     }
 
@@ -129,7 +129,7 @@ public final class ClientEvents {
     private static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
         while (RETURN.consumeClick()) if (mc.player != null) PacketDistributor.sendToServer(new Net.AcceptReturn());
-        Soundscape.tick(mc); StormSky.tick(mc); SeaChunks.tick(mc);
+        Soundscape.tick(mc); com.raftime.endlessocean.client.music.Music.tick(mc); StormSky.tick(mc); SeaChunks.tick(mc);
         if (mc.level == null) return;
         aboard(mc); ClientState.tick(); wake(mc);
     }
@@ -163,10 +163,12 @@ public final class ClientEvents {
         e.setRoll(e.getRoll() + (float) (Math.toDegrees(Math.asin(Mth.clamp(up.dot(r), -1, 1))) * k));
         e.setPitch(e.getPitch() + (float) (Math.toDegrees(Math.asin(Mth.clamp(up.dot(f), -1, 1))) * k));
     }
+    /** The haze draws in while the guardian of the End temple comes up. */
+    private static void gloom(ViewportEvent.RenderFog e) { float g = com.raftime.endlessocean.boss.TempleStorm.gloom(); if (g <= 0 || e.getCamera().getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return; e.setNearPlaneDistance(e.getNearPlaneDistance() * (1 - .8f * g)); e.setFarPlaneDistance(e.getFarPlaneDistance() * (1 - .35f * g)); e.setCanceled(true); }
     /** The storm darkens the horizon as it builds. */
     private static void sky(ViewportEvent.ComputeFogColor e) {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || !Ocean.client().appliesTo(mc.level)) return;
-        float s = (float) Ocean.client().state.storm * 0.3f; e.setRed(e.getRed() * (1 - s)); e.setGreen(e.getGreen() * (1 - s)); e.setBlue(e.getBlue() * (1 - s * 0.85f));
+        float s = Math.max((float) Ocean.client().state.storm * 0.3f, com.raftime.endlessocean.boss.TempleStorm.gloom() * 0.72f); e.setRed(e.getRed() * (1 - s)); e.setGreen(e.getGreen() * (1 - s)); e.setBlue(e.getBlue() * (1 - s * 0.85f));
         StormSky.fog(e);
     }
 
@@ -187,7 +189,7 @@ public final class ClientEvents {
 
     private static final Set<String> VANILLA_RAIN = Set.of("weather.rain", "weather.rain.above"), VANILLA_BOLT = Set.of("entity.lightning_bolt.thunder", "entity.lightning_bolt.impact");
     private static void sound(PlaySoundEvent e) {
-        SoundInstance s = e.getSound();
+        SoundInstance s = e.getSound(); if (com.raftime.endlessocean.client.music.Music.ours(s)) return; if (s != null && com.raftime.endlessocean.client.music.Music.silences(s)) { e.setSound(null); return; }
         // Sable wraps a sound that starts at a block of a ship, so that it travels along
         if (!((s instanceof dev.ryanhcode.sable.sound.MovingSoundInstanceDelegate d ? d.instance : s) instanceof AbstractSoundInstance a) || a instanceof Soundscape.Loop) return;
         ResourceLocation l = a.getLocation(); String p = l.getPath();
@@ -198,7 +200,7 @@ public final class ClientEvents {
             else if (VANILLA_BOLT.contains(p)) { e.setSound(null); if (p.endsWith("thunder")) StormSky.vanillaThunder(s.getX(), s.getY(), s.getZ()); }
             return;
         }
-        if (l.getNamespace().equals(EndlessOcean.ID)) a.volume *= (float) Soundscape.slider(p); else if (l.getNamespace().equals("cataclysm") && p.contains("leviathan")) a.volume *= EOConfig.V_BOSS.get().floatValue();
+        if (l.getNamespace().equals(EndlessOcean.ID)) a.volume *= (float) Soundscape.slider(p); else if (l.getNamespace().equals("cataclysm") && p.contains("leviathan") && Soundscape.guardian(s.getX(), s.getY(), s.getZ())) a.volume *= EOConfig.V_BOSS.get().floatValue();
         Muffle.prepare(s);
     }
 }
