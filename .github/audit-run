@@ -1,4 +1,10 @@
 # Change this file to audit again. SEEDS per design from FIRST on; OLD=old times the islands of 2.0 as well.
 SEEDS=32
 FIRST=1001
+<<<<<<< HEAD
 OLD=
+=======
+OLD=old
+# A lead's branch audits only the numbers in ONLY.
+case "$GITHUB_REF_NAME" in atm10-nether) SEEDS=44; OLD=; ONLY="59-70 113-124";; esac
+>>>>>>> origin/atm10-nether

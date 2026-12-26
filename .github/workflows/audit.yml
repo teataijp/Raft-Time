@@ -1,6 +1,6 @@
 name: audit
 # Every registered design with many seeds against the construction standard, and its drawing times. Runs when a design, the kit or .github/audit-run changes. The table goes to the branch out-audit-BRANCH.
-on: { push: { branches: ['atm10-isles'], paths: ['src/main/java/com/raftime/endlessocean/isles/**', '.github/audit-run', '.github/workflows/audit.yml'] } }
+on: { push: { branches: ['atm10-isles', 'atm10-nether'], paths: ['src/main/java/com/raftime/endlessocean/isles/**', '.github/audit-run', '.github/workflows/audit.yml'] } }
 concurrency: { group: "audit-${{ github.ref }}", cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
-      - run: . .github/audit-run; HEAP=6g tools/isles/auditor.sh ${{ matrix.shard }} 8 $SEEDS $FIRST /tmp/audit-${{ matrix.shard }}.tsv $OLD
+      - run: . .github/audit-run; export ONLY; HEAP=6g tools/isles/auditor.sh ${{ matrix.shard }} 8 $SEEDS $FIRST /tmp/audit-${{ matrix.shard }}.tsv $OLD
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "audit-${{ matrix.shard }}", path: '/tmp/audit-*.tsv', retention-days: 3 }

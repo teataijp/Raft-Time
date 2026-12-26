@@ -69,9 +69,10 @@ public final class LeviathanTest {
         if (data().phase != SeaData.Phase.EMERGING) return; top = Math.max(top, b.getY()); if (b.getY() > 56) for (Vessel x : HELM.keySet()) close = Math.min(close, gap(b, x)); if (b.getY() > 63 && up == null) { up = b.position(); upFrom = v == null ? null : v.at; } if (b.getY() > 63) down = b.position();
     }
     private static int free, longest, run, rock; private static double far; private static String last = ""; private static Vec3 up, upFrom, down; private static final Map<String, Integer> moves = new TreeMap<>();
+    private static Vec3 laid;
     private static void reset() { free = longest = run = rock = air = ticks = 0; far = 0; top = -99; close = 99; up = upFrom = down = null; last = ""; moves.clear(); }
     private static double flat(Vec3 a, Vec3 b) { return a == null || b == null ? -1 : a.subtract(b).horizontalDistance(); }
-    private static void swims(String n) { say(n + ": " + ticks + " ticks, " + free + " of them steered by itself, moves " + moves + ", at most " + f(far) + " from the ship"); check(n + ": always in the water", ticks > 0 && longest <= 60 && air * 40 <= free + 400, air + " of " + free + " ticks out of it, " + longest + " in a row"); check(n + ": never in rock", rock == 0, rock + " ticks"); }
+    private static void swims(String n) { say(n + ": " + ticks + " ticks, " + free + " of them steered by itself, moves " + moves + ", at most " + f(far) + " from the ship"); check(n + ": always in the water", ticks > 0 && longest <= 30 && air * 40 <= free + 400, air + " of " + free + " ticks out of it, " + longest + " in a row"); check(n + ": never in rock", rock == 0, rock + " ticks"); }
     private static void leapt(String n, Vec3 from) {
         check(n + ": it leaps high", top > 76, f(top)); check(n + ": beside the ship, not into it", close > 3 && close < 45, "nearest " + f(close) + " to a hull"); check(n + ": 15 to 64 blocks from her", flat(up, from) > 14 && flat(up, from) < (n.startsWith("two") ? 75 : 64), "up at " + f(up) + ", down at " + f(down) + ", ship at " + f(from)); check(n + ": the fight is on", data().phase == SeaData.Phase.COMBAT && boss() != null && boss().isInWater(), data().phase + "");
     }
@@ -134,6 +135,8 @@ public final class LeviathanTest {
         await(3000, "two ships", () -> data().phase == SeaData.Phase.COMBAT);
         step(30, "two landed", () -> {}); step(200, "two ships meet it", () -> { leapt("two ships", upFrom); GOAL.put(v, v.at); GOAL.put(other, other.at); });
         step(1600, "two ships fight", () -> reset()); step(1, "after that", () -> swims("two ships"));
+        step(1, "onto her deck", () -> { Mob b = boss(); ServerSubLevel h = v == null ? null : v.sub(l); if (b == null || h == null) return; Encounter.rest(l, b); var q = h.boundingBox(); b.setPos((q.minX() + q.maxX()) / 2, q.maxY() + .5, (q.minZ() + q.maxZ()) / 2); laid = b.position(); });
+        step(50, "off her deck", () -> { Mob b = boss(); check("laid on a hull, it slides off into the water", laid != null && b != null && b.isInWater() && b.getY() < 63, laid == null ? "no ship" : f(laid) + " to " + (b == null ? "none" : f(b.position())) + ", " + Encounter.doing()); });
         step(400, "win", () -> { Mob b = boss(); if (b == null) return; b.setInvulnerable(false); b.setNoAi(false); b.hurt(l.damageSources().genericKill(), Float.MAX_VALUE); if (b.isAlive()) b.kill(); });
         await(400, "won", () -> Temple.beaten(srv)); step(1, "won", () -> check("beaten, the temple is won", Temple.beaten(srv) && data().phase == SeaData.Phase.NONE, data().phase + ""));
         step(300, "quiet", () -> {}); step(1, "for good", () -> check("it never comes back", data().phase == SeaData.Phase.NONE, data().phase + ""));

@@ -12,11 +12,13 @@ import java.util.*;
 public final class Auditor {
     private Auditor() {}
     private static long at(List<Long> l, double p) { List<Long> s = new ArrayList<>(l); Collections.sort(s); return s.isEmpty() ? 0 : s.get((int) Math.min(s.size() - 1, Math.floor(s.size() * p))); }
+    /** ONLY="59-70 113-124" in the environment: just these numbers. */
+    private static boolean wanted(int no) { String o = System.getenv("ONLY"); if (o == null || o.isBlank()) return true; for (String p : o.trim().split(" +")) { String[] q = p.split("-"); if (no >= Integer.parseInt(q[0]) && no <= Integer.parseInt(q[q.length - 1])) return true; } return false; }
     public static void main(String[] a) throws Exception {
         int shard = Integer.parseInt(a[0]), of = Integer.parseInt(a[1]), seeds = Integer.parseInt(a[2]); long first = Long.parseLong(a[3]); boolean old = a.length > 5; int k = 0;
         try (PrintWriter out = new PrintWriter(Files.newBufferedWriter(Path.of(a[4])))) {
             for (Layout l : Layouts.game().all()) {
-                if (l.no() == 0 || l.gen() == 1 && !old || k++ % of != shard) continue; List<Long> draw = new ArrayList<>(), check = new ArrayList<>(); int ok = 0, routes = 0, loose = 0, leaks = 0, bad = 0, wide = 0; Map<String, Integer> kinds = new TreeMap<>(); String size = "";
+                if (l.no() == 0 || !wanted(l.no()) || l.gen() == 1 && !old || k++ % of != shard) continue; List<Long> draw = new ArrayList<>(), check = new ArrayList<>(); int ok = 0, routes = 0, loose = 0, leaks = 0, bad = 0, wide = 0; Map<String, Integer> kinds = new TreeMap<>(); String size = "";
                 for (long s = first; s < first + seeds; s++) try {
                     long t = System.nanoTime(); Volume v = l.design().build(s); long u = System.nanoTime(); List<String> r = Check.problems(v); long w = System.nanoTime(); List<Support.Finding> f = Check.audit(v); long x = System.nanoTime(); draw.add((u - t) / 1000000); check.add((x - w) / 1000000);
                     int leak = Baked.of(v).leaks; long must = f.stream().filter(Support.Finding::must).count(); size = v.nx + "x" + v.nz + "x" + v.ny; if (Math.max(v.nx, v.nz) > l.size()) wide++; if (!r.isEmpty()) routes++; if (must > 0) loose++; if (leak > 0) leaks++; if (r.isEmpty() && must == 0 && leak == 0) ok++;
