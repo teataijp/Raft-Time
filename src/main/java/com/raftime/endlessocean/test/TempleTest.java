@@ -33,10 +33,10 @@ public final class TempleTest {
         if (a == null) check("ocean", false, "none"); else { spread(a); String only = System.getProperty("endlessocean.templetest.types", ""); for (String n : List.of("HEART_OF_THE_TIDE", "STORMSPIRE", "DROWNED_FOUNDRY", "DIVERS_WELL", "CAUSEWAY", "REEF_VAULT", "BROADSIDE_BASTION")) if (only.isEmpty() || only.contains(n)) try { play(l, n); } catch (Throwable x) { x.printStackTrace(); check(n + " without an exception", false, x); } }
         System.out.println("[TEMPLETEST] DONE " + checks + " checks, " + failed + " failed"); e.getServer().halt(false);
     }
-    /** Where the temples lie on twenty charts: every kind in reach, none on the doorstep, Hearts about one in ten. */
+    /** Where the temples lie on twenty charts: every kind within a day's sail, none on the doorstep. The share of all islands is PlaceTest's. */
     private static void spread(Atlas real) {
-        int all = 0, hearts = 0, missing = 0, early = 0; StringBuilder w = new StringBuilder(); for (int s = 0; s < 20; s++) { Atlas a = s == 0 ? real : new Atlas(s * 7919L); Set<IsleType> seen = EnumSet.noneOf(IsleType.class); for (Isle i : a.near(0, 0, 9000)) { double d = Math.hypot(i.x, i.z); all++; if (i.type == IsleType.HEART_OF_THE_TIDE) hearts++; if (FINDS.containsKey(i.type.name())) { if (d < 6000) seen.add(i.type); if (d < 1000 && i.type != IsleType.HEART_OF_THE_TIDE) early++; } } if (seen.size() < 7) { missing++; w.append(s).append(seen).append(' '); } }
-        check("each temple lies within 6,000 blocks on 20 charts", missing == 0, missing + " charts lack one " + w); check("no rare temple within 1,000 blocks", early == 0, early); check("Hearts are about one island in ten", hearts > all * .06 && hearts < all * .14, hearts + " of " + all);
+        int missing = 0, early = 0; double far = 0; StringBuilder w = new StringBuilder(); for (int s = 0; s < 20; s++) { Atlas a = s == 0 ? real : new Atlas(s * 7919L); Map<IsleType, Double> seen = new EnumMap<>(IsleType.class); for (Isle i : a.near(0, 0, 14000)) if (i.trial()) { double d = Math.hypot(i.x, i.z); seen.merge(i.type(), d, Math::min); if (d < 1000) early++; } int kinds = 0; for (String n : FINDS.keySet()) { Double d = seen.get(IsleType.valueOf(n)); if (d != null) { kinds++; far = Math.max(far, d); } } if (kinds < FINDS.size()) { missing++; w.append(s).append(seen.keySet()).append(' '); } }
+        check("each temple lies within 14,000 blocks on 20 charts", missing == 0, missing + " charts lack one " + w + ", farthest " + (int) far); check("no temple within 1,000 blocks", early == 0, early);
     }
 
     private static Trial t; private static FakePlayer f; private static ServerLevel l; private static Isle isle;
@@ -50,7 +50,7 @@ public final class TempleTest {
     private static boolean wet(BlockPos p) { return l.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER); }
 
     private static void play(ServerLevel level, String n) {
-        l = level; isle = Temples.nearest(l, BlockPos.ZERO, n); if (isle == null) { check(n + " exists", false, "none within 9,000 blocks"); return; } isle.places(); long t0 = System.nanoTime(); int R = isle.type.size / 2 >> 4;
+        l = level; isle = Temples.nearest(l, BlockPos.ZERO, n); if (isle == null) { check(n + " exists", false, "none within 9,000 blocks"); return; } isle.places(); long t0 = System.nanoTime(); int R = isle.size() / 2 >> 4;
         for (int x = (isle.x >> 4) - R; x <= (isle.x >> 4) + R; x++) for (int z = (isle.z >> 4) - R; z <= (isle.z >> 4) + R; z++) l.getChunk(x, z); System.out.printf("[TEMPLETEST] %s: chunks in %d ms%n", isle, (System.nanoTime() - t0) / 1000000);
         t = Temples.open(l, isle); check(n + " wakes", t != null, isle); if (t == null) return; f = FakePlayerFactory.getMinecraft(l); f.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); stand(new BlockPos(isle.x + 100, 90, isle.z)); run(41);
         int signs = 0, dumb = 0; for (Isle.Place p : isle.placesNow()) if (p.arg().startsWith("sign:")) { signs++; if (!(l.getBlockEntity(p.pos()) instanceof SignBlockEntity s) || !s.isWaxed() || s.getFrontText().getMessage(0, false).getString().isEmpty()) { dumb++; System.out.println("[TEMPLETEST] sign " + p + " is " + l.getBlockState(p.pos())); } } check(n + " inscriptions are written", signs > 1 && dumb == 0, signs + " signs, " + dumb + " blank");

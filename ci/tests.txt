@@ -1,29 +1,8 @@
-# name  level-type  seconds  gradle properties (-Dt.NAME=v reaches the server as -Dendlessocean.NAME=v). A name with + in front keeps the world of the test before it.
-# The tests are dealt out over four machines (ci/shard.py): "@n" in front of the name says which one.
-@1 isles minecraft:normal 1500 -Dt.isletest=true -Dt.isletest.types=CRESCENT_BAY,CORAL_ATOLL,MANGROVE_MAZE,HANGING_ISLES,PROVING_GROUND
-@2 medium1 minecraft:normal 1100 -Dt.isletest=true -Dt.isletest.types=VOLCANO,THE_MAW,TERRACES
-@3 medium2 minecraft:normal 1100 -Dt.isletest=true -Dt.isletest.types=SPLIT_CANYON,STEPPING_STONES,SUNDERED_GEODE
-@4 ships minecraft:normal 900 -Dt.shiptest=true
-@4 +restart minecraft:normal 240 -Dt.shiptest=true
+# name  level-type  seconds  gradle properties (short list while the layouts are built; the full one is in atm10)
+@1 places minecraft:normal 600 -Dt.placetest=true
+@1 isles minecraft:normal 1500 -Dt.isletest=true -Dt.isletest.types=CRESCENT_BAY,CORAL_ATOLL,HANGING_ISLES,PROVING_GROUND
 @3 temples minecraft:normal 900 -Dt.templetest=true
 @2 nether minecraft:normal 900 -Dt.nethertest=true -Dt.nethertest.only=nether
-@1 temple minecraft:normal 600 -Dt.nethertest=true -Dt.nethertest.only=temple
+@4 temple minecraft:normal 600 -Dt.nethertest=true -Dt.nethertest.only=temple
 @4 leviathan minecraft:normal 1400 -Dt.leviathantest=true
-@4 crews minecraft:normal 900 -Dt.crewtest=true
-@4 +crewsagain minecraft:normal 240 -Dt.crewtest=true
-@3 echoes minecraft:normal 900 -Dt.crewtest=true -Dt.echo=true
-@3 +echoesagain minecraft:normal 240 -Dt.crewtest=true -Dt.echo=true
-@1 deck minecraft:normal 1100 -Dt.decktest=true
-@4 cost minecraft:normal 900 -Dt.costtest=true
-@4 loot minecraft:normal 400 -Dt.loottest=true
-@2 effects minecraft:normal 1100 -Dt.effecttest=true
-@4 wheel minecraft:normal 500 -Dt.wheeltest=true
-@3 echowheel minecraft:normal 900 -Dt.wheeltest=true -Dt.echo=true
-@3 +echowheelagain minecraft:normal 240 -Dt.wheeltest=true -Dt.echo=true
-@2 port minecraft:normal 900 -Dt.porttest=true
-@2 +portagain minecraft:normal 300 -Dt.porttest=true
-@1 salvage minecraft:normal 1100 -Dt.salvagetest=true
-@1 +salvageagain minecraft:normal 240 -Dt.salvagetest=true
-@2 grapple minecraft:normal 600 -Dt.grappletest=true
-@1 enemy minecraft:normal 1300 -Dt.enemytest=true
 @2 raiders minecraft:normal 2400 -Dt.raidertest=true

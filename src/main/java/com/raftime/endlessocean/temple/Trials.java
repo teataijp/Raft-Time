@@ -24,7 +24,7 @@ final class Trials {
     private Trials() {}
     static boolean temple(IsleType t) { return switch (t) { case HEART_OF_THE_TIDE, STORMSPIRE, DROWNED_FOUNDRY, DIVERS_WELL, CAUSEWAY, REEF_VAULT, BROADSIDE_BASTION -> true; default -> false; }; }
     static Trial of(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) {
-        return switch (i.type) { case HEART_OF_THE_TIDE -> new Heart(l, i, p, s, d); case STORMSPIRE -> new Spire(l, i, p, s, d); case DROWNED_FOUNDRY -> new Foundry(l, i, p, s, d); case DIVERS_WELL -> new Well(l, i, p, s, d); case CAUSEWAY -> new Causeway(l, i, p, s, d); case REEF_VAULT -> new Vault(l, i, p, s, d); case BROADSIDE_BASTION -> new Bastion(l, i, p, s, d); default -> throw new IllegalArgumentException(i + " is no temple"); };
+        return switch (i.type()) { case HEART_OF_THE_TIDE -> new Heart(l, i, p, s, d); case STORMSPIRE -> new Spire(l, i, p, s, d); case DROWNED_FOUNDRY -> new Foundry(l, i, p, s, d); case DIVERS_WELL -> new Well(l, i, p, s, d); case CAUSEWAY -> new Causeway(l, i, p, s, d); case REEF_VAULT -> new Vault(l, i, p, s, d); case BROADSIDE_BASTION -> new Bastion(l, i, p, s, d); default -> throw new IllegalArgumentException(i + " is no temple"); };
     }
 
     /** Three seals wake at low, middle and high water. When all burn, the petals over the Heart open. */
