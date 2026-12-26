@@ -1,7 +1,9 @@
 package com.raftime.endlessocean.isles;
 
 import com.raftime.endlessocean.isles.Layout.*;
+import com.raftime.endlessocean.isles.Layout.Setting; // design2 has a Setting of its own, for villages
 import com.raftime.endlessocean.isles.build.Blueprint;
+import com.raftime.endlessocean.isles.design2.*;
 import java.util.*;
 
 /**
@@ -61,13 +63,25 @@ public final class Layouts {
 
             // ---- small 21-46
             of(25, "glacier_shards", 210, 264, Kind.SMALL, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.GlacierShards()),
-            of(26, "crescent_bay", 230, 286, Kind.SMALL, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CrescentBay())
+            of(26, "crescent_bay", 230, 286, Kind.SMALL, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CrescentBay()),
 
             // ---- medium 47-70
 
             // ---- large and grand 71-100
+            of(71, "shattered_crown", 350, 398, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.ShatteredCrown()),
+            of(72, "hanging_isles", 370, 446, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.HangingIsles()),
+            of(73, "spiral_arms", 360, 408, Kind.LARGE, Setting.REEF, new com.raftime.endlessocean.isles.design2.SpiralArms()),
+            of(74, "the_spine", 370, 418, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.TheSpine()),
+            of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()),
 
             // ---- trials 101-112
+            of(101, "heart_of_the_tide", 216, 266, Kind.TRIAL, Setting.TEMPERATE, new HeartOfTheTide()),
+            of(102, "stormspire", 180, 230, Kind.TRIAL, Setting.HIGHLAND, new Stormspire()),
+            of(108, "prism_chapel", 142, 190, Kind.TRIAL, Setting.GLACIAL, new PrismChapel()),
+            of(109, "sowers_stair", 268, 316, Kind.TRIAL, Setting.MANGROVE, new SowersStair()),
+            of(110, "salt_weighhouse", 116, 166, Kind.TRIAL, Setting.DESERT, new SaltWeighhouse()),
+            of(111, "moth_archive", 196, 246, Kind.TRIAL, Setting.CRYSTAL, new MothArchive()),
+            of(112, "bellows_of_the_sun", 312, 362, Kind.TRIAL, Setting.ASH, new BellowsOfTheSun()),
 
             // ---- End Portals 113-116 and Nether 117-124
             of(113, "end_temple", 260, 308, Kind.PORTAL, Setting.END, new com.raftime.endlessocean.isles.design2.EndTemple()),

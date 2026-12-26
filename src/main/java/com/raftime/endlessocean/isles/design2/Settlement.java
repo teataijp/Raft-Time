@@ -172,7 +172,7 @@ public final class Settlement {
     /** Heaps earth at the edge of every hole near the lanes, until whoever falls in can walk out again. */
     private void ramps() {
         if (bell < 0) return; for (int turn = 0; turn < 12; turn++) {
-            Feet f = new Feet(w, bell, bellY); Set<Long> in = new HashSet<>(); List<int[]> t = f.traps(); for (int[] p : t) in.add(p[0] * 1000L + p[1] + 500); int done = 0; Set<Integer> hit = new HashSet<>();
+            Feet f = new Feet(w, bell, bellY); for (House h : houses) for (House.Spot q : h.beds) for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int v = -3; v <= 1; v++) { int e = q.c() + dz * I.nx + dx; if (e >= 0 && e < I.n2 && !h.within(e)) f.also(e, q.y() + v); } /* the game may set a sleeper down on the far side of a wall */ Set<Long> in = new HashSet<>(); List<int[]> t = f.traps(); for (int[] p : t) in.add(p[0] * 1000L + p[1] + 500); int done = 0; Set<Integer> hit = new HashSet<>();
             for (int[] p : t) { if (done > 30) break; int c = p[0], y = p[1]; if (y < 1 || plot[c] || lane[c] > -999 || !w.own(c, y - 1) && !w.at(c, y - 1).contains("dirt") || hit.contains(c)) continue; boolean edge = false; for (int d = 0; d < 4 && !edge; d++) { int e = w.by(c, d); if (e >= 0) for (int v = 2; v <= 3; v++) edge |= f.reached(e, y + v) && !in.contains(e * 1000L + y + v + 500); } if (!edge) continue; w.set(c, y, w.at(c, y - 1)); hit.add(c); for (int d = 0; d < 4; d++) if (w.by(c, d) >= 0) hit.add(w.by(c, d)); done++; }
             if (done == 0) return; }
     }

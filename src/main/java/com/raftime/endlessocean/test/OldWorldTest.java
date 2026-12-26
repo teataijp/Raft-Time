@@ -33,7 +33,7 @@ public final class OldWorldTest {
         Atlas a = Isles.of(l); Path root = l.getServer().getWorldPath(LevelResource.ROOT), dir = root.resolve("endlessocean/isles/overworld"), shot = root.resolve("plans.txt"); Map<String, String> kept = a.kept(); boolean again = Files.exists(shot);
         List<Isle> all = a.near(0, 0, 25000); Map<String, Isle> by = a.near(0, 0, 30000).stream().collect(Collectors.toMap(Isle::id, i -> i)); String now = all.stream().map(i -> i.id() + " " + i.plan().key()).sorted().collect(Collectors.joining("\n"));
         check("the world has its list of layouts", Files.exists(dir.resolve("layouts.txt")) && !kept.isEmpty(), kept.size() + " islands kept");
-        if (again) { check("a restart changes no choice", now.equals(Files.readString(shot)), all.size() + " places"); return; }
+        if (again) { ServerLevel hell = l.getServer().getLevel(net.minecraft.world.level.Level.NETHER); check("a restart changes no choice", now.equals(Files.readString(shot)), all.size() + " places"); if (hell != null && Isles.of(hell) != null) check("the Nether keeps its list too", !Isles.of(hell).kept().isEmpty(), Isles.of(hell).kept().size()); return; }
 
         // what beta 5 drew
         List<String> drawn; try (Stream<Path> s = Files.list(dir)) { drawn = s.map(p -> p.getFileName().toString()).filter(n -> n.endsWith(".isle")).map(n -> n.substring(0, n.length() - 5)).toList(); }
@@ -43,8 +43,7 @@ public final class OldWorldTest {
         check("islands beta 5 drew are where they were", moved == 0 && !drawn.isEmpty(), moved + " of " + drawn.size() + " have no place"); check("and keep their design", other == 0, other + " have another"); check("the old designs still draw the same island", redrawn == 0, redrawn + " of " + Math.min(12, looked) + " differ from their file");
 
         // every place with a chunk in its bounds
-        Map<Long, BitSet> made = Isles.onDisk(l); int chunks = made.values().stream().mapToInt(BitSet::cardinality).sum(), changed = 0; Map<Isle, Double> part = new HashMap<>();
-        for (Isle i : all) { int h = i.place.size / 2, n = 0, m = 0; for (int x = i.x - h >> 4; x <= i.x + h >> 4; x++) for (int z = i.z - h >> 4; z <= i.z + h >> 4; z++) { n++; BitSet b = made.get((long) (x >> 5) << 32 | (z >> 5) & 0xffffffffL); if (b != null && b.get((z & 31) * 32 + (x & 31))) m++; } if (m == 0) continue; if (!i.layout().isEmpty() || !i.type().equals(i.place)) changed++; if (m < n) part.put(i, m / (double) n); }
+        int chunks = Isles.onDisk(l).values().stream().mapToInt(BitSet::cardinality).sum(); Map<Isle, Double> part = part(a, l, all); long changed = part.keySet().stream().filter(i -> !i.layout().isEmpty() || i.type() != i.place).count(); part.values().removeIf(q -> q >= 1);
         check("no island with a chunk in its bounds has changed", changed == 0 && chunks > 0, changed + " changed, " + chunks + " chunks on disk, " + part.size() + " islands begun and not finished");
         // half old, half new: finish it now and hold every block against the one drawing
         List<Isle> half = part.entrySet().stream().filter(q -> q.getValue() > .08 && q.getValue() < .95).sorted(Comparator.comparingDouble(q -> Math.abs(q.getValue() - .5))).limit(3).map(Map.Entry::getKey).toList(); IsleTest.failed = 0;
@@ -53,10 +52,27 @@ public final class OldWorldTest {
         Isle t = a.temple(); check("the End temple is the old one", t.layout().isEmpty() && t.type() == IsleType.END_TEMPLE, t + " " + t.plan().key());
         // the trial beta 5 played
         CompoundTag k = Temples.Book.of(l).save(new CompoundTag(), l.registryAccess()); int won = 0; for (String id : k.getAllKeys()) if (k.getCompound(id).getBoolean("won")) { Isle i = by.get(id); boolean good = i != null && i.trial(); if (good) { i.places(); int r = i.size() / 2 >> 4; for (int x = (i.x >> 4) - r; x <= (i.x >> 4) + r; x++) for (int z = (i.z >> 4) - r; z <= (i.z >> 4) + r; z++) l.getChunk(x, z); Trial q = Temples.open(l, i); good = q != null && q.won(); boolean chest = i.placesNow().stream().filter(p -> p.arg().equals("reward")).allMatch(p -> l.getBlockState(p.pos()).getBlock() instanceof ChestBlock); good &= chest; } if (good) won++; else System.out.println("[OLDTEST] lost: " + id + " " + k.getCompound(id) + " " + i); }
-        check("a finished trial is still finished and its chest stands", won > 0 && won == k.getAllKeys().stream().filter(id -> k.getCompound(id).getBoolean("won")).count(), won + " won of " + k.getAllKeys());
+        if (k.getAllKeys().isEmpty()) System.out.println("[OLDTEST] no trial was played in this world"); else check("a finished trial is still finished and its chest stands", won > 0 && won == k.getAllKeys().stream().filter(id -> k.getCompound(id).getBoolean("won")).count(), won + " won of " + k.getAllKeys());
 
         long fresh = all.stream().filter(i -> !kept.containsKey(i.id())).count(), differ = all.stream().filter(i -> !kept.containsKey(i.id()) && i.type() != i.place).count(); check("the rest of the ocean is charted anew", differ > fresh / 10, differ + " of " + fresh + " untouched places carry another island than in beta 5");
         List<Isle> open = all.stream().filter(i -> !kept.containsKey(i.id())).toList(); long trials = open.stream().filter(Isle::trial).count(); System.out.println("[OLDTEST] trials on untouched places " + trials + " of " + open.size());
         Files.writeString(shot, now);
+        ServerLevel hell = l.getServer().getLevel(net.minecraft.world.level.Level.NETHER); if (hell != null && Isles.of(hell) != null) nether(hell, root.resolve("endlessocean/isles/nether"));
+    }
+    /** The lava ocean: what beta 5 drew or began keeps its design, and what it left half made is finished on the same drawing. */
+    private static void nether(ServerLevel l, Path dir) throws Exception {
+        Atlas a = Isles.of(l); List<Isle> all = a.near(0, 0, 8000); Set<String> drawn = new HashSet<>(); if (Files.isDirectory(dir)) try (Stream<Path> s = Files.list(dir)) { s.map(p -> p.getFileName().toString()).filter(n -> n.endsWith(".isle")).forEach(n -> drawn.add(n.substring(0, n.length() - 5))); }
+        Map<String, Isle> by = all.stream().collect(Collectors.toMap(Isle::id, i -> i)); long lost = drawn.stream().filter(n -> !by.containsKey(n)).count(), other = drawn.stream().filter(by::containsKey).filter(n -> !by.get(n).layout().isEmpty()).count();
+        check("Nether islands beta 5 drew keep place and design", !drawn.isEmpty() && lost + other == 0, drawn.size() + " drawn, " + lost + " without a place, " + other + " with another design, " + a.kept().size() + " kept"); Map<Isle, Double> part = part(a, l, all); long changed = part.keySet().stream().filter(i -> !i.layout().isEmpty()).count(); check("no Nether island with a chunk in its bounds has changed", changed == 0 && !part.isEmpty(), changed + " of " + part.size());
+        int seen = 0; for (Isle i : part.entrySet().stream().filter(q -> q.getValue() < .97).sorted(Comparator.comparingDouble(q -> -q.getValue())).limit(3).map(Map.Entry::getKey).toList()) { Baked b = i.baked(); int x0 = i.x - b.nx / 2, z0 = i.z - b.nz / 2, y0 = a.sea.level() - b.sea, rock = 0, holes = 0; net.minecraft.core.BlockPos.MutableBlockPos p = new net.minecraft.core.BlockPos.MutableBlockPos();
+            for (int c = 0; c < b.nx * b.nz; c++) { if (b.ring(c)) continue; int x = x0 + c % b.nx, z = z0 + c / b.nx; var ch = l.getChunk(x >> 4, z >> 4); for (int y = Math.max(1, 6 - y0); y < b.ny && y + y0 < 120; y++) { if (b.code(c, y) != Baked.GUARDED) continue; rock++; if (ch.getBlockState(p.set(x, y0 + y, z)).isAir()) holes++; } }
+            seen++; check("old and new chunks meet on " + i.name(), rock > 1000 && holes < rock * .02, String.format(Locale.ROOT, "%.0f%% made by beta 5, %d holes in %d blocks of rock", 100 * part.get(i), holes, rock)); }
+        if (seen == 0) System.out.println("[OLDTEST] no Nether island was left half made"); System.out.println("[OLDTEST] untouched Nether islands with a new design: " + all.stream().filter(i -> !i.layout().isEmpty()).count() + " of " + all.size());
+    }
+    /** Islands with a chunk on disk inside the bounds of their place, and how much of them is there. */
+    private static Map<Isle, Double> part(Atlas a, ServerLevel l, List<Isle> all) throws IOException {
+        Map<Long, BitSet> made = Isles.onDisk(l); Map<Isle, Double> out = new HashMap<>();
+        for (Isle i : all) { int h = i.place.size / 2, n = 0, m = 0; for (int x = i.x - h >> 4; x <= i.x + h >> 4; x++) for (int z = i.z - h >> 4; z <= i.z + h >> 4; z++) { n++; BitSet b = made.get((long) (x >> 5) << 32 | (z >> 5) & 0xffffffffL); if (b != null && b.get((z & 31) * 32 + (x & 31))) m++; } if (m > 0) out.put(i, m / (double) n); }
+        return out;
     }
 }

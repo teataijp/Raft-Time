@@ -10,6 +10,11 @@ final class Feet {
     /** From everywhere a villager can stand beside or on this block. */
     Feet(Masonry w, int c, int y) {
         this.w = w; I = w.I; x0 = c % I.nx - R; z0 = c / I.nx - R; base = Math.max(1, y + I.sea - 48); ny = Math.min(I.ny, y + I.sea + 48) - base; far = new short[(2 * R + 1) * (2 * R + 1) * ny]; kind = new byte[far.length]; Arrays.fill(far, (short) -1); ArrayDeque<int[]> q = new ArrayDeque<>(); for (int d = 0; d < 5; d++) for (int v = d < 4 ? 0 : 1; v <= 1; v++) { int e = d < 4 ? w.by(c, d) : c; if (e >= 0 && stand(e, y + v)) { far[at(e, y + v)] = 0; q.add(new int[]{e, y + v}); } }
+        run(q);
+    }
+    /** Everything that can be got to from here as well, though perhaps with no way back. */
+    void also(int c, int y) { int k = at(c, y); if (k < 0 || far[k] >= 0 || !stand(c, y)) return; far[k] = 9000; ArrayDeque<int[]> q = new ArrayDeque<>(); q.add(new int[]{c, y}); run(q); }
+    private void run(ArrayDeque<int[]> q) {
         while (!q.isEmpty()) { int[] p = q.poll(); int a = p[0], b = p[1], k = at(a, b); double f = b - 1 + top(a, b - 1); for (int d = 0; d < 4; d++) { int e = w.by(a, d); if (e < 0) continue;
             for (int v = 1; v >= -3; v--) { int g = b + v; if (v == 1 && !clear(a, b + 2) || !w.in(e, g) || !stand(e, g) || g - 1 + top(e, g - 1) - f > 1.125) continue; boolean ok = true; for (int h = g + 2; h < b + 2 && ok; h++) ok = clear(e, h); if (!ok) continue; int n = at(e, g); if (n >= 0 && far[n] < 0) { far[n] = (short) (far[k] + 1); q.add(new int[]{e, g}); } break; } } }
     }

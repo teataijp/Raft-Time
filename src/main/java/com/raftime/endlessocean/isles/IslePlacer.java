@@ -56,7 +56,8 @@ public final class IslePlacer {
     }
     private static void chests(Atlas a, Isle isle, Baked b, ChunkAccess chunk) {
         for (Isle.Place q : isle.places(Anchor.CHEST)) {
-            BlockPos p = q.pos(); if (p.getX() >> 4 != chunk.getPos().x || p.getZ() >> 4 != chunk.getPos().z) continue; BlockState s = chunk.getBlockState(p); if (!(s.getBlock() instanceof ChestBlock)) { Isles.LOG.warn("[Isles] {} lost its chest at {}", isle, p); continue; }
+            BlockPos p = q.pos(); if (p.getX() >> 4 != chunk.getPos().x || p.getZ() >> 4 != chunk.getPos().z) continue; BlockState s = chunk.getBlockState(p); if (q.arg().startsWith("temple:")) { chunk.setBlockState(p, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 0), false); continue; } // the trial sets this chest after the win; the unseen block tells it that none was drawn
+            if (!(s.getBlock() instanceof ChestBlock)) { Isles.LOG.warn("[Isles] {} lost its chest at {}", isle, p); continue; }
             ChestBlockEntity e = new ChestBlockEntity(p, s); e.setLootTable(loot(q.arg()), isle.seed ^ p.asLong() * 0x9E3779B97F4A7C15L); chunk.setBlockEntity(e);
         }
     }
