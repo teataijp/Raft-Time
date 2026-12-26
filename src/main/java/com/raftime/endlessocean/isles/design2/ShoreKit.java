@@ -215,6 +215,13 @@ public class ShoreKit extends SmallKit {
     public void sow(String state, int count, double x, double z, double within) { for (int i = 0, k = 0; i < count * 12 && k < count; i++) { double a = r.uniform(0, TAU), d = within * Math.sqrt(r.random()), px = x + d * Math.cos(a), pz = z + d * Math.sin(a); int c = cell(px, pz), y = feet(px, pz) + sea; if (y < sea + 2 || get(c, y) != 0 || !Mat.of(get(c, y - 1)).name().startsWith("GRASS") || blocks.containsKey(c * ny + y - 1)) continue; block(c, y, state, WHEAT); k++; } }
     // ---------------------------------------------------------------- small buildings
     /** Local axes of a small building: along = the way its front looks. */
+    /** Lot that looks from one point toward another along the nearest compass direction. */
+    public Lot lot(double x, double z, int y, double tx, double tz) { boolean ew = Math.abs(tx - x) > Math.abs(tz - z); return new Lot(x, z, y, ew ? tx > x ? 1 : -1 : 0, ew ? 0 : tz > z ? 1 : -1); }
+    /** Room below ground with a straight stair down to it from the side: inner half width 1, walls of a state, feet at L.y. Returns nothing; the way in lies toward +a. */
+    public void cellar(Lot L, int half, int tall, int upTo, String wall, Mat wm, String floor, Mat fm, String slab) {
+        built(() -> { int w = half + 1; for (int a = -w; a <= w; a++) for (int f = -w; f <= w; f++) for (int j = -1; j <= tall; j++) { boolean in = Math.abs(a) < w && Math.abs(f) < w && j >= 0 && j < tall; if (in) L.put(a, j, f, AIR); else L.state(a, j, f, j < 0 ? floor : wall, j < 0 ? fm : wm); } });
+        int up = Math.max(1, upTo - L.y), far = half + 3 + (int) Math.ceil(up * 1.35); road(new double[][]{{L.px(half, 0), L.y, L.pz(half, 0)}, {L.px(half + 2, 0), L.y, L.pz(half + 2, 0)}, {L.px(far, 0), upTo, L.pz(far, 0)}}, .9, 3, 8, fm, wm, slab); for (int j = 0; j < 2; j++) L.put(half + 1, j, 0, AIR);
+    }
     public final class Lot {
         public final double x, z; public final int y, dx, dz;
         public Lot(double x, double z, int y, int dx, int dz) { this.x = Math.floor(x) + .5; this.z = Math.floor(z) + .5; this.y = y; this.dx = dx; this.dz = dz; }
