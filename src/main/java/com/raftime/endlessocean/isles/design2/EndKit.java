@@ -23,11 +23,14 @@ abstract class EndKit extends NetherKit {
 
     EndKit(int n, int high, long seed) { super(n, SEA + high, seed, SEA, WATER, DEEPSLATE); light = "storm"; face = Math.PI / 2; axes(); lamp = LAMPS[r.integers(0, LAMPS.length)]; pal = lamp.name; }
 
+    /** The same tools on another sea, for the Nether. */
+    EndKit(int n, int ny, long seed, int sea, Mat fluid, Mat bed) { super(n, ny, seed, sea, fluid, bed); face = Math.PI / 2; axes(); lamp = LAMPS[r.integers(0, LAMPS.length)]; }
+
     private final Map<Integer, Byte> meant = new HashMap<>();
     @Override public void block(double x, double y, double z, String state, Mat m) { super.block(x, y, z, state, m); if (inside(x, z)) meant.put(cell(x, z) * ny + (int) (y + sea), m.id); }
     @Override public void block(int c, int y, String state, Mat m) { super.block(c, y, state, m); meant.put(c * ny + y, m.id); }
     /** Forgets exact states of blocks that something else was built over later. */
-    private void sweep() { blocks.keySet().removeIf(i -> { Byte m = meant.get(i); return m == null || m != v[i]; }); }
+    void sweep() { blocks.keySet().removeIf(i -> { Byte m = meant.get(i); return m == null || m != v[i]; }); }
 
     // ---------------------------------------------------------------- anchors
     /** A box of whole blocks, both corners included. */
@@ -116,6 +119,6 @@ abstract class EndKit extends NetherKit {
     double[] columns(double[] h, Cells q, double rough) { return edit(h, (v, x, z, c) -> { if (v < -12) return v; double w = samp(h0(h), q.x()[c], q.z()[c]); w = w * .7 + .3 * 4 * Math.rint(w / 4); return Math.rint(w * .85 + v * .15 + (q.rd()[c] - .5) * rough * sm(-14, 4, v)); }); }
     private double[] copy; private double[] h0(double[] h) { if (copy == null) copy = h.clone(); return copy; }
     /** The sea takes every open place below its level that nobody built as a dry room. */
-    void sea() { for (int c = 0; c < n2; c++) for (int y = 0; y < sea; y++) { int i = c * ny + y; if (v[i] == 0 && tag[i] != BUILT) v[i] = WATER.id; } }
+    void sea() { for (int c = 0; c < n2; c++) for (int y = 0; y < sea; y++) { int i = c * ny + y; if (v[i] == 0 && tag[i] != BUILT) v[i] = fluid.id; } }
     void last(int k) { sweep(); hook("turn", 0, 0, 0, k); turn(k); }
 }

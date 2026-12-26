@@ -41,7 +41,7 @@ public final class TheTwinSentinels implements Blueprint {
     private static void watchman(Kit I, int s, int crest, boolean worn, int drop) {
         double cx = s * CX, cz = CZ; int H = drop; double[] rot = I.noise(6, I.seed + 60 + s, 2); long sd = I.seed + s;
         // plinth down into the rock
-        I.sdf((x, y, z) -> Math.max(Math.max(Math.abs(x - cx) - 23, Math.abs(z - cz - 2) - 19), y - F - (Math.max(Math.abs(x - cx) - 21, Math.abs(z - cz - 2) - 17) > 0 ? -2 : 0)), BRICK_DEEP, cx - 24, cx + 24, -20, F, cz - 20, cz + 22);
+        I.sdf((x, y, z) -> Math.max(Math.max(Math.abs(x - cx) - 23, Math.abs(z - cz - 2) - 19), y - F - (Math.max(Math.abs(x - cx) - 21, Math.abs(z - cz - 2) - 17) > 0 ? -2 : 0)), BRICK_DEEP, cx - 24, cx + 24, -20, F, cz - 20, cz + 22, false);
         // robe with deep folds that open toward the hem
         I.sdf((x, y, z) -> { double q = y - F, t = q / (58. + H), w = 15 - 3.5 * Math.sin(Math.PI * clip(t, 0, 1) * .9) + 2.5 * sm(.75, 1, t), d = 10.5 - 2 * sm(0, .6, t); double u = (x - cx) / w, v = (z - cz) / d, f = .055 * Math.sin((x - cx) * 1.25 + 1.4 * Math.sin(q / 17)) * sm(.95, .5, t); return Math.sqrt(u * u + v * v) - 1 + f; }, ANDESITE, cx - 18, cx + 18, F + 1, F + 58 + H, cz - 12, cz + 13);
         I.sdf((x, y, z) -> { double q = y - F; double u = (x - cx) / 13.2, v = (z - cz) / 10.4; return Math.max(Math.sqrt(u * u + v * v) - 1, Math.abs(q - 40 - H) - 2); }, BRICK_END, cx - 16, cx + 16, F + 36, F + 44, cz - 12, cz + 13); // girdle
@@ -111,8 +111,10 @@ public final class TheTwinSentinels implements Blueprint {
         double hx = s * 47; I.sdf((x, y, z) -> Math.max(hypot(x - hx, z) - 10.5, Math.abs(y - DECK - 4) - 6), BRICK_DEEP, hx - 11, hx + 11, DECK - 2, DECK + 10, -11, 11); I.sdf((x, y, z) -> Math.max(Math.abs(x - s * 33) - 8, Math.max(Math.abs(z) - 4.5, Math.abs(y - DECK - 3) - 4)), BRICK_DEEP, s * 33 - 9, s * 33 + 9, DECK - 1, DECK + 7, -5, 5);
         I.sdf((x, y, z) -> { double q = y - DECK, d = hypot(x - hx, z); return Math.max(d - 7.6 + Math.max(0, q - 5) * 1.3, Math.max(.6 - q, q - 9)); }, null, hx - 9, hx + 9, DECK + 1, DECK + 9, -9, 9); I.sdf((x, y, z) -> Math.max(Math.abs(x - s * 33) - 9, Math.max(Math.abs(z) - 2.5, Math.max(DECK + .6 - y, y - DECK - 5 + Math.max(0, Math.abs(z) - 1)))), null, s * 33 - 10, s * 33 + 10, DECK + 1, DECK + 6, -4, 4);
         for (int c = 0; c < I.n2; c++) { double d = hypot(I.X[c] - hx, I.Z[c]); if (d < 7.6) I.set(c, DECK + S, Math.abs(d - 5.5) < .6 ? BRICK_END : d < 2.4 ? PURPUR : BRICK); }
+        // the rock over the masonry shell rests on it
+        for (int c = 0; c < I.n2; c++) if (hypot(I.X[c] - hx, I.Z[c]) < 11.5 || Math.abs(I.X[c] - s * 33) < 9 && Math.abs(I.Z[c]) < 6) for (int y = DECK + 6 + S; y < I.ny && I.get(c, y) != 0; y++) I.tag[c * I.ny + y] = Volume.BUILT;
         for (int k = 0; k < 4; k++) { double a = (k + .5) * TAU / 4, x = hx + 6.2 * Math.sin(a), z = 6.2 * Math.cos(a); I.box(x, DECK + 1, z, x, DECK + 1, z, BRICK_END); I.block(x, DECK + 2, z, I.lamp.light(), I.lamp.mat()); }
-        I.chest(hx + s * 4, DECK + 1, .5, "secret"); I.secret(hx, DECK + 1, .5); I.mustWalk("over the bridge into the heart of the cliff", 0, 94.5, hx, DECK + 1, .5, 3); I.block(hx + s * 5, DECK + 1, 2.5, "minecraft:bookshelf", PLANKS); I.block(hx + s * 5, DECK + 1, -1.5, "minecraft:lectern[facing=" + (s > 0 ? "west" : "east") + "]", PLANKS);
+        I.chest(hx + s * 4.5, DECK + 1, .5, "secret"); I.secret(hx, DECK + 1, .5); I.mustWalk("over the bridge into the heart of the cliff", 0, 94.5, hx, DECK + 1, .5, 3); I.block(hx + s * 5, DECK + 1, 2.5, "minecraft:bookshelf", PLANKS); I.block(hx + s * 5, DECK + 1, -1.5, "minecraft:lectern[facing=" + (s > 0 ? "west" : "east") + "]", PLANKS);
     }
     private static void marks(Kit I, double[][] path, int lee) { for (int i = 1; i < path.length - 2; i++) { double x = path[i][0], z = path[i][1], d = hypot(x, z), px = x + x / d * 2.6, pz = z + z / d * 2.6; int y = (int) Math.rint(path[i][2]); for (int k = -4; k < 3; k++) I.put(px, y + k, pz, BRICK_END); I.block(Math.floor(px) + .5, y + 3, Math.floor(pz) + .5, "minecraft:soul_lantern[hanging=false]", SOUL_FIRE); } }
 }

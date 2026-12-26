@@ -94,6 +94,7 @@ public final class TheKingsKeel implements Blueprint {
     private static void aisle(Kit I, List<double[]> ribs, double rake) {
         for (int c = 0; c < I.n2; c++) { double x = I.X[c], z = I.Z[c], w = Math.abs(x); boolean aft = z > AFT + 3 && z < STERN + 3; if (!aft && !(z < FORE && z > BOW + 14)) continue; double s = side(1, z); if (w > (z > STERN - 4 ? 9 : s - 2)) continue; int y = F + S; for (int k = -4; k < 0; k++) I.set(c, y + k, DRIPSTONE);
             boolean keel = w > 3 && w < 6; I.set(c, y, keel ? END_STONE : w < 3 ? ((int) Math.floor(z / 2) & 1) == 0 ? BRICK_DEEP : DRIPSTONE : w < 9 ? BRICK_DEEP : hash(c, 5, I.seed) < .3 ? GRAVEL : DRIPSTONE); if (aft && w < 9) for (int k = 1; k < 14; k++) I.set(c, y + k, AIR);
+            for (int k = 1; k < 20; k++) if (I.tag[c * I.ny + y + k] != Volume.BUILT) I.set(c, y + k, AIR); // no rock of the ridge inside the hull
             double heap = w > 11 ? 2.6 * fbm(x / 5, z / 7, I.seed + 55, 2) + (w - 13) * .28 : 0; if (aft) for (int k = 1; k <= heap; k++) if (I.get(c, y + k) == 0) I.set(c, y + k, k == (int) heap ? GRAVEL : TUFF); }
         for (int i = 0; i < ribs.size(); i++) { double z = ribs.get(i)[0]; if (z < AFT + 9 || z > STERN - 8) continue; for (int s = -1; s < 2; s += 2) { double x = s * 9.5; I.box(x, F + 1, z, x, F + 2, z, BRICK_END); I.block(x, F + 3, Math.floor(z) + .5, I.lamp.light(), I.lamp.mat()); } }
     }

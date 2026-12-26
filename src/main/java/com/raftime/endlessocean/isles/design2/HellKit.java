@@ -1,0 +1,70 @@
+package com.raftime.endlessocean.isles.design2;
+
+import com.raftime.endlessocean.isles.build.*;
+import java.util.*;
+import static com.raftime.endlessocean.isles.build.Grid.*;
+import static com.raftime.endlessocean.isles.build.Mat.*;
+
+/** What the eight islands of the lava sea (117 to 124) share. Drawn like the End islands with the approach from the south (+z) and turned as a whole at the end. No water anywhere; nothing higher than the ceiling and a mast allow. */
+abstract class HellKit extends EndKit {
+    static final int SEA = 16, DEEP = -15;
+    /** Prefix of the stairs, slabs and walls of the masonry down here. */
+    static final String BB = "minecraft:polished_blackstone_brick", RB = "minecraft:red_nether_brick", NB = "minecraft:nether_brick";
+    Cells hex; double[] coast; Sketch plan;
+    HellKit(int n, long seed) { super(n, SEA + TOP, seed, SEA, LAVA, NETHERRACK); light = "nether"; hex = vor(4.6, 0); }
+
+    /** Reads the plan of the card, turned so that the landing it names lies due south; coast = its relief with a slightly bent edge. */
+    void plan(String strokes, double span, String land) {
+        boolean mirror = r.random() < .5; double[] p = new Sketch(strokes, span, seed, .05, mirror, 0).spot(land); plan = new Sketch(strokes, span, seed, .05, mirror, Math.atan2(p[0], p[1])); double[] a = noise(22, seed + 1, 3), b = noise(22, seed + 2, 3); coast = field((x, z, c) -> plan.at(x + 7 * a[c], z + 7 * b[c]));
+    }
+    /** The value of a field at the middle of the column a cell belongs to, so that rock stands in columns. */
+    double col(double[] f, int c) { return samp(f, hex.x()[c], hex.z()[c]); }
+    /** The last word on a height: deep lava at the rim of the grid, never through its floor. */
+    double rim(double v, double x, double z) { double o = nx / 2. - 4; return Math.max(DEEP, Math.min(v, DEEP + 110 * sm(o, o - 22, hypot(x, z)))); }
+
+    /** A landing of blackstone on obsidian feet: deck at 2, front edge at z1, bollards, a lamp at each corner and steps down at both ends for low hulls. */
+    void quay(int z0, int z1, int half, Mat a, Mat b) {
+        pave(-half, z0, half - 1, z1, 2, a, b, BRICK_BLACK, 9); for (int x = -half; x < half; x++) { int c = cell(x + .5, z1 + .5); set(c, 2 + SEA, BLACKSTONE); for (int y = DEEP; y < 2; y++) set(c, y + SEA, Math.floorMod(x, 6) < 3 ? OBSIDIAN : BRICK_BLACK); }
+        for (int x = -half + 3; x < half - 2; x += 5) { box(x, 3, z1 - 1, x, 3, z1 - 1, BASALT); block(x + .5, 4, z1 - .5, BB + "_slab[type=bottom]", BRICK_BLACK); }
+        for (int s = -1; s < 2; s += 2) { int x = s < 0 ? -half : half - 1; for (int z : new int[]{z0 + 1, z1}) { box(x, 3, z, x, 5, z, BRICK_BLACK); block(x + .5, 6, z + .5, "minecraft:lantern[hanging=false]", LANTERN); } }
+        landing(0, z1 - 4.5, 9); mustSail("open lava to the quay", 0, z1 + 14, 10); protect(-half - 2, DEEP, z0, half + 2, 40, z1 + 2); hook("quay", 0, 3, z1 - 4.5, 8);
+    }
+    /** A flight between two paved levels, as long as the difference asks; walls of the given height along it. */
+    void stairs(int x, int zLow, int yLow, int up, int n, int half, String family, Mat m, Mat under, Mat cheek) {
+        flight(x, zLow, yLow, up, n, half, family, m, under); for (int k = 1; k <= n; k++) for (int s = -1; s < 2; s += 2) for (int w = 0; w < 2; w++) { int c = cell(x + s * (half + w + .5), zLow + up * k + .5), y = yLow + k + 1; foot(c, y, under); set(c, y + sea, cheek); }
+    }
+    void lantern(double x, int y, double z) { block(Math.floor(x) + .5, y, Math.floor(z) + .5, "minecraft:lantern[hanging=false]", LANTERN); }
+    /** A way post beside a path: three blocks of stone and a lantern. */
+    void post(double x, double z, Mat m) { int y = at(x, z); if (y < 1) return; built(() -> { box(x, y - 2, z, x, y + 1, z, m); }); lantern(x, y + 2, z); }
+
+    // ---------------------------------------------------------------- growth
+    /** Colours of one kind of forest. */
+    record Wood(Mat top, Mat cap, Mat stem, String name, String vine, String roots) {}
+    static final Wood RED = new Wood(CRIMSON, CRIMSON_CAP, CRIMSON_STEM, "crimson", "weeping_vines", "crimson_roots"), BLUE = new Wood(WARPED, WARPED_CAP, WARPED_STEM, "warped", null, "warped_roots");
+    /**
+     * A giant fungus. Its stem flares into a round pedestal of roots five high, a few of them running out over the ground; the cap is a thick shell with a waved rim, and under it ribs run
+     * outward with lights set back between them. (lx, lz) = how far the head leans away from the foot.
+     */
+    void giant(Wood w, double x, double z, double H, double R, double lx, double lz, int roots, int strands) {
+        int y0 = at(x, z); double tr = Math.max(1.8, R * .115), cx = x + lx, cz = z + lz, cy = y0 + H, Hc = R * .44; long s = seed + (int) (x * 31 + z * 7); double[] ph = r.uniform(0, TAU, 3); int nr = Math.max(9, (int) (R * .62));
+        double[][] p = new double[9][]; double[] rad = new double[9]; for (int i = 0; i < 9; i++) { double t = i / 8., b = Math.pow(t, 1.8); p[i] = new double[]{x + lx * b, y0 - 5 + (H + 5 + Hc * .25) * t, z + lz * b}; rad[i] = tr * (1 + .5 * Math.pow(1 - t, 3) + .25 * t * t); }
+        tube(p, rad, w.stem); sdf((a, b, c) -> { double q = b - y0; return hypot(a - x, c - z) - tr * (2.5 - .27 * Math.max(0, q)) - .5 * Math.sin(Math.atan2(a - x, c - z) * 7 + s % 7); }, w.stem, x - tr * 4, x + tr * 4, y0 - 6, y0 + 4, z - tr * 4, z + tr * 4);
+        for (int k = 0; k < roots; k++) { double a = (k + r.uniform(-.25, .25)) / roots * TAU, l = tr * r.uniform(3, 4.8), ex = x + Math.cos(a) * l, ez = z + Math.sin(a) * l; if (!inside(ex, ez) || Math.abs(at(ex, ez) - y0) > 7) continue; tube(new double[][]{{x + Math.cos(a) * tr, y0 + 3.4, z + Math.sin(a) * tr}, {x + Math.cos(a) * l * .6, y0 + 1.6, z + Math.sin(a) * l * .6}, {ex, at(ex, ez) - 2, ez}}, new double[]{tr * .62, tr * .45, tr * .3}, w.stem); }
+        int M = (int) (R * 1.15) + 2; for (int i = -M; i <= M; i++) for (int j = -M; j <= M; j++) { double px = cx + i, pz = cz + j; if (!inside(px, pz)) continue; int c = cell(px, pz); double dx = X[c] - cx, dz = Z[c] - cz, a = Math.atan2(dz, dx), Ra = R * (1 + .07 * Math.sin(3 * a + ph[0]) + .05 * Math.sin(5 * a + ph[1]) + .025 * Math.sin(11 * a + ph[2])), d = hypot(dx, dz) / Ra; if (d > 1) continue;
+            double top = cy + Hc * (1.02 * Math.sqrt(1 - d * d) - .16) + .8 * fbm(X[c] / 7, Z[c] / 7, s, 2), low = cy + Hc * (.72 * Math.sqrt(Math.max(0, 1 - d * d * 1.12)) - .28), g = a / TAU * nr, e = Math.abs(g - Math.rint(g)) * TAU / nr * d * Ra; boolean rib = e < .8 && d > .16 && d < .97; int lo = (int) Math.rint(low - (rib ? 1 + 1.6 * (1 - d) : 0)), hi = (int) Math.rint(Math.max(top, low + 1)); if (hi + sea > ny - 2) hi = ny - 2 - sea;
+            for (int y = lo; y <= hi; y++) if (y > 1 && get(c, y + sea) == 0) set(c, y + sea, rib && y < low ? w.stem : y == hi && fbm(X[c] / 4.5, Z[c] / 4.5, s + 3, 2) > .42 ? w.cap == CRIMSON_CAP ? BRICK_RED : PRISMARINE_DARK : w.cap);
+            if (!rib && e > 1 && (d * Ra + 2) % 7 < 1.3 && d > .25 && d < .88 && hi > lo + 1 && hash(i, j, s) < .5 && get(c, lo + sea) == w.cap.id) { set(c, lo + sea + 1, SHROOMLIGHT); set(c, lo + sea, AIR); } }
+        if (w.vine != null) for (int k = 0; k < strands; k++) { double a = r.uniform(0, TAU), q = r.uniform(.5, .93) * R, vx = cx + Math.cos(a) * q, vz = cz + Math.sin(a) * q; if (!inside(vx, vz)) continue; int c = cell(vx, vz), y = (int) cy + sea - 8; while (y < ny - 2 && get(c, y) != w.cap.id) y++; int n = (int) (r.uniform(.12, .42) * H); if (y >= ny - 2) continue; for (int e = 1; e <= n; e++) if (get(c, y - e) != 0) { n = e - 1; break; } for (int e = 1; e <= n; e++) block(c, y - e, "minecraft:" + w.vine + (e == n ? "[age=25]" : "_plant"), VINE); }
+    }
+    /** Small growth on nylium: roots and fungi one block high. */
+    void undergrowth(Wood w, double p, Test where) { int[] f = floor(); for (int c = 0; c < n2; c++) { int y = f[c]; if (y < sea + 1 || !is(c, y, w.top) || get(c, y + 1) != 0 || r.random() > p || where != null && !where.at(X[c], Z[c], c)) continue; double q = r.random(); block(c, y + 1, "minecraft:" + (q < .75 ? w.roots : q < .93 || w == RED ? w.name + "_fungus" : "nether_sprouts"), FLOWERS); } }
+
+    // ---------------------------------------------------------------- the end
+    private final List<double[]> moods = new ArrayList<>();
+    /** A living zone, see climate(); given in the coordinates of the drawing. */
+    void mood(double x, double z, double[] t) { moods.add(new double[]{x, z, t[0], t[1]}); }
+    /** Drops what hangs in the air, turns the island by k quarter turns, then sets the zones and the real fire. */
+    void close(int k) {
+        clean(); sweep(); turn(k); for (double[] m : moods) { double x = m[0], z = m[1]; for (int q = 0; q < k; q++) { double t = x; x = z; z = -t; } climate(x, z, m[2], m[3]); } finish();
+    }
+}
