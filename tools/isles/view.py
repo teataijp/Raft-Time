@@ -75,8 +75,8 @@ def shape(n,p):
     if n=='grindstone': return [(4,4,2,12,16,14)]
     if n=='tripwire_hook': return turn([(6,2,10,10,10,16)],f)
     return FULL
-PLANTS=('short_grass','grass','fern','poppy','dandelion','cornflower','oxeye_daisy','azure_bluet','allium','tulip','sugar_cane','sweet_berry_bush','kelp','seagrass','sapling','large_fern','tall_grass','dead_bush','cobweb','brown_mushroom','red_mushroom','lilac','peony','rose_bush','amethyst_cluster','bamboo_sapling','_coral','_coral_fan','wheat','nether_sprouts','roots','fungus','glow_lichen','sea_pickle','torchflower')
-FLOWER=dict(poppy='e0402a',dandelion='f4d840',cornflower='466aeb',oxeye_daisy='e6e6da',azure_bluet='e2eadf',allium='b878ec',tulip='e07030',lilac='c69ac8',peony='e6b8e2',rose_bush='a82a1e',red_mushroom='c02020',brown_mushroom='99745a')
+PLANTS=('short_grass','grass','fern','poppy','dandelion','cornflower','oxeye_daisy','azure_bluet','allium','tulip','sugar_cane','sweet_berry_bush','kelp','seagrass','sapling','large_fern','tall_grass','dead_bush','cobweb','brown_mushroom','red_mushroom','lilac','peony','rose_bush','amethyst_cluster','bamboo_sapling','_coral','_coral_fan','wheat','nether_sprouts','roots','fungus','glow_lichen','sea_pickle','torchflower','cave_vines','cave_vines_plant')
+FLOWER=dict(poppy='e0402a',dandelion='f4d840',cornflower='466aeb',oxeye_daisy='e6e6da',azure_bluet='e2eadf',allium='b878ec',tulip='e07030',lilac='c69ac8',peony='e6b8e2',rose_bush='a82a1e',red_mushroom='c02020',brown_mushroom='99745a',cave_vines='c8862a')
 def look(state,stand):
     "T for an exact state; stand = the T of the material that stands in for it"
     s=state.split(':')[-1];n,_,q=s.partition('[');p=dict(k.split('=') for k in q.rstrip(']').split(',') if '=' in k);t=T();t.kind=1;t.glow=0;b=n;col=None;tex=0;ns=state.split(':')[0]
@@ -109,7 +109,8 @@ def look(state,stand):
     if b in('coal_ore','iron_ore','copper_ore'): t.b[7][:3]=[int(255*v) for v in hexc(B[b][2])]
     bx=shape(n,p);t.n=len(bx)
     for i,q in enumerate(bx[:7]): t.b[i][:]=q
-    g=dict(sea_lantern=15,glowstone=15,lantern=15,shroomlight=15,torch=14,wall_torch=14,campfire=15,soul_lantern=10,soul_torch=10,end_rod=14,ochre_froglight=15,pearlescent_froglight=15,verdant_froglight=15,redstone_torch=7,amethyst_cluster=5,sea_pickle=9,jack_o_lantern=15,lava=15,magma_block=3,crying_obsidian=10,glow_lichen=7).get(n,0)
+    g=dict(sea_lantern=15,glowstone=15,lantern=15,shroomlight=15,torch=14,wall_torch=14,campfire=15,soul_lantern=10,soul_torch=10,end_rod=14,ochre_froglight=15,pearlescent_froglight=15,verdant_froglight=15,redstone_torch=7,amethyst_cluster=5,sea_pickle=9,jack_o_lantern=15,lava=15,magma_block=3,crying_obsidian=10,glow_lichen=7,cave_vines=14,cave_vines_plant=14).get(n,0)
+    if p.get('berries')=='false': g=0
     if p.get('lit')=='false': g=0
     if n in('furnace','smoker','blast_furnace') and p.get('lit')=='true': g=13
     if n.endswith('candle') and p.get('lit')=='true': g=3*int(p.get('candles',1))

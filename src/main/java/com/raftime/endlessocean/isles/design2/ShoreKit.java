@@ -64,6 +64,14 @@ public class ShoreKit extends SmallKit {
         }
     }
 
+    /** Middle and room of the widest level dry ground where ok holds, or null when it is narrower than min each way. Ask before trees are planted. */
+    public double[] flat(boolean[] ok, int min, int max) {
+        double[] f = real(floor()), bad = field((x, z, c) -> ok[c] && f[c] >= sea ? 0 : 1), got = null;
+        while (min <= max) { int R = min + max + 1 >> 1, k = 2 * R + 1; double[] hi = maximum(f, k), lo = minimum(f, k), b = maximum(bad, k); int best = -1; for (int c = 0; c < n2; c++) if (b[c] == 0 && hi[c] - lo[c] <= 3 && (best < 0 || hi[c] - lo[c] < hi[best] - lo[best])) best = c; if (best >= 0) { got = new double[]{X[best], Z[best], R}; min = R + 1; } else max = R - 1; } return got;
+    }
+    /** Keeps the top two blocks of water free of weed, so that a raft floats over it. */
+    public void trim() { for (int c = 0; c < n2; c++) for (int y = sea - 2; y < sea; y++) if (is(c, y, KELP)) set(c, y, WATER); }
+
     // ---------------------------------------------------------------- exact blocks
     /** Compass word for a direction. */
     public static String face(double dx, double dz) { return Math.abs(dx) > Math.abs(dz) ? dx > 0 ? "east" : "west" : dz > 0 ? "south" : "north"; }
@@ -103,6 +111,24 @@ public class ShoreKit extends SmallKit {
         sdf((X, Y, Z) -> { double p = X - x, q = Z - z, i = (p * c + q * s) * 1.15, j = -p * s + q * c, d = flat ? Math.pow(Math.pow(Math.abs(i), 4) + Math.pow(Math.abs(j), 4), .25) : hypot(i, j), h = Y - y0; return Math.max(d - rad * (1.35 - .5 * clip(h / tall, 0, 1)) + 1.2 * (vn(X / 2.6 + Y * .2, Z / 2.6, salt) - .5), h - tall - tx * p - tz * q); }, m, x - rad * 1.6, x + rad * 1.6, y0 - 2, y0 + tall + rad * .7, z - rad * 1.6, z + rad * 1.6, false);
     }
 
+    /**
+     * An old tree with a leaning trunk, a root flare that grips the ground, and limbs that carry every cloud of leaves. tall = blocks from the ground to the top of the crown. wood: "oak", bark on every side.
+     * free: directions (radians) where no root may grow, NaN for none. Real in the game.
+     */
+    public void oldTree(double x, double z, double tall, double spread, String wood, Mat log, Mat leaf, double free) {
+        int y0 = feet(x, z); double la = r.uniform(0, TAU), lean = r.uniform(1.5, 3), fork = tall * r.uniform(.36, .44), fx = x + Math.cos(la) * lean, fz = z + Math.sin(la) * lean; boolean[] before = new boolean[n2 * ny]; int R = (int) spread + 9, cx = cell(x, z) % nx, cz = cell(x, z) / nx;
+        for (int j = Math.max(0, cz - R); j <= Math.min(nz - 1, cz + R); j++) for (int i = Math.max(0, cx - R); i <= Math.min(nx - 1, cx + R); i++) for (int k = 0; k < ny; k++) { int q = col(i, j) * ny + k; before[q] = v[q] == log.id; }
+        built(() -> {
+            double base = tall / 13.; tube(spline(new double[][]{{x, y0 - 2, z}, {x + (fx - x) * .35, y0 + fork * .45, z + (fz - z) * .35}, {fx, y0 + fork, fz}}, 5), new double[]{base * 1.25, base * 1.2, base * 1.1, base, base * .92, base * .88, base * .85, base * .82, base * .8, base * .78, base * .75}, log);
+            int nr = 8; double a0 = r.uniform(0, TAU); for (int i = 0; i < nr; i++) { double a = a0 + i * TAU / nr + r.uniform(-.22, .22); if (free == free && adiff(a, free) < .5) continue; double L = base * r.uniform(2.4, 4.2), bend = r.uniform(-.35, .35), ex = x + Math.cos(a + bend) * L, ez = z + Math.sin(a + bend) * L, mx = x + Math.cos(a) * L * .5, mz = z + Math.sin(a) * L * .5; tube(new double[][]{{x + Math.cos(a) * base * .5, y0 + base * 1.3, z + Math.sin(a) * base * .5}, {mx, Math.max(feet(mx, mz), y0 - 3) + .1, mz}, {ex, Math.max(y0 - 5, Math.min(y0 + 2, feet(ex, ez))) - 1.2, ez}}, new double[]{base * .5, base * .44, .9}, log); }
+            int nl = 6; for (int i = 0; i < nl; i++) { double a = a0 + i * TAU / nl + r.uniform(-.3, .3), L = spread * r.uniform(.62, .95), up = tall * r.uniform(.24, .42), ex = fx + Math.cos(a) * L, ez = fz + Math.sin(a) * L, ey = y0 + fork + up; double[][] b = spline(new double[][]{{fx, y0 + fork - 1.5, fz}, {fx + Math.cos(a + .25) * L * .45, y0 + fork + up * .35, fz + Math.sin(a + .25) * L * .45}, {ex, ey, ez}}, 4); tube(b, new double[]{base * .62, base * .55, base * .48, base * .42, base * .38, base * .36, .95, .9, .85}, log); cloud(ex, ey + 1, ez, spread * r.uniform(.36, .46), leaf); double[] h = b[5]; cloud(h[0] + r.uniform(-2, 2), h[1] + 3, h[2] + r.uniform(-2, 2), spread * r.uniform(.28, .38), leaf); }
+            tube(new double[][]{{fx, y0 + fork - 1, fz}, {fx + r.uniform(-1, 1), y0 + tall * .86, fz + r.uniform(-1, 1)}}, new double[]{base * .7, .95}, log); cloud(fx, y0 + tall * .88, fz, spread * .5, leaf); });
+        for (int j = Math.max(0, cz - R); j <= Math.min(nz - 1, cz + R); j++) for (int i = Math.max(0, cx - R); i <= Math.min(nx - 1, cx + R); i++) for (int k = 0; k < ny; k++) { int q = col(i, j) * ny + k; if (v[q] == log.id && !before[q]) block(col(i, j), k, "minecraft:" + wood + "_wood[axis=y]", log); }
+    }
+    /** Flat-bottomed cloud of leaves round the end of a limb. */
+    public void cloud(double x, double y, double z, double rad, Mat leaf) { int salt = r.integers(100000); double ry = rad * .55; sdf((X, Y, Z) -> { double a = (X - x) / rad, b = (Y - y) / (Y < y ? ry * .7 : ry), c = (Z - z) / rad; return Math.sqrt(a * a + b * b + c * c) - 1 + .42 * (vn(X / 2.4 + Y * .3, Z / 2.4 - Y * .2, salt) - .45); }, leaf, x - rad * 1.3, x + rad * 1.3, y - ry - 1, y + ry * 1.4, z - rad * 1.3, z + rad * 1.3, false); }
+    /** Ground cover by exact name on grass, dry and open. */
+    public void sow(String state, int count, double x, double z, double within) { for (int i = 0, k = 0; i < count * 12 && k < count; i++) { double a = r.uniform(0, TAU), d = within * Math.sqrt(r.random()), px = x + d * Math.cos(a), pz = z + d * Math.sin(a); int c = cell(px, pz), y = feet(px, pz) + sea; if (y < sea + 2 || get(c, y) != 0 || !Mat.of(get(c, y - 1)).name().startsWith("GRASS") || blocks.containsKey(c * ny + y - 1)) continue; block(c, y, state, WHEAT); k++; } }
     // ---------------------------------------------------------------- small buildings
     /** Local axes of a small building: along = the way its front looks. */
     public final class Lot {
