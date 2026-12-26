@@ -84,7 +84,7 @@ public final class ShipStructure {
         LongOpenHashSet kept = flood(level, v.core.asLong(), null);
         LongOpenHashSet lost = new LongOpenHashSet();
         for (long s : seeds) if (!kept.contains(s) && !lost.contains(s)) lost.addAll(flood(level, s, kept));
-        for (long l : lost.toLongArray()) { BlockPos p = BlockPos.of(l); if (!level.getBlockState(p).isAir()) level.destroyBlock(p, true); }
+        for (long l : lost.toLongArray()) { BlockPos p = BlockPos.of(l); if (!level.getBlockState(p).isAir()) level.destroyBlock(p, v.kind != Vessel.Kind.GHOST); }
         // every drop above also reported a removal; those positions are already accounted for
         for (long l : lost.toLongArray()) v.removed.remove(l);
     }

@@ -119,7 +119,10 @@ public final class Raiders {
         if (!CrewConfig.ENEMIES.get() || !Ocean.of(l).appliesTo(l) || l.getDifficulty() == Difficulty.PEACEFUL) return false;
         return SeaData.get(l.getServer()).phase == SeaData.Phase.NONE && v.kind == Vessel.Kind.CREWED && !v.sinking && v.loaded(l) && Rules.attended(v) && !safe(l, v.at) && Ocean.of(l).damping(l, v.at.x, v.at.z) > 0.6;
     }
+    /** Tests of other things sail for an hour and more; a chance meeting would spoil what they measure. Those about pirates call them themselves. */
+    private static final boolean QUIET = System.getProperty("endlessocean.scenes") != null || System.getProperties().stringPropertyNames().stream().anyMatch(k -> k.startsWith("endlessocean.") && k.endsWith("test") && !k.equals("endlessocean.raidertest") && Boolean.getBoolean(k));
     private static void come(ServerLevel l, Fleet f) {
+        if (QUIET) return;
         long now = l.getGameTime(); if (AFLOAT.size() + COMING.size() >= CrewConfig.ENEMY_LIMIT.get()) return; int mean = CrewConfig.ENEMY_MINUTES.get() * 1200;
         for (Vessel v : f.all()) {
             if (v.crew.isEmpty() || !hunts(l, v)) continue;
@@ -166,6 +169,7 @@ public final class Raiders {
         Raider r = new Raider(v.id, t, level, prey, l.getGameTime()); AFLOAT.put(v.id, r); v.name = NAMES[l.random.nextInt(NAMES.length)]; Vessel p = Fleet.of(l).get(prey);
         // she has somewhere to go, and it leads past the other ship within sight of her guns, not at her
         double to = p == null ? l.random.nextDouble() * 6 : bearing(v.at, p.at); r.heading = to + (l.random.nextBoolean() ? 1 : -1) * Math.asin(Mth.clamp(range(t) * (0.35 + l.random.nextDouble() * 0.5) / Math.max(60, p == null ? 150 : v.at.distanceTo(p.at)), 0, 0.9)); turn(l, v, r.heading); stock(l, v, level); Crews.companyOf(v.id).holdFire = Long.MAX_VALUE; v.toughness = tough(level);
+        com.raftime.endlessocean.isles.Isles.LOG.info("[Pirates] {} of level {} at {} {}, {} blocks from {}", t, level, (int) v.at.x, (int) v.at.z, p == null ? 0 : (int) v.at.distanceTo(p.at), p == null ? "nobody" : Fleet.title(p).getString());
         return v;
     }
     /** How often a pirate had to be put back on the water, for the tests. */
@@ -227,7 +231,8 @@ public final class Raiders {
                 // away from here, with the guns of one side bearing astern; cornered, she turns and fights
                 case CARRIER -> far < 26 ? to + r.side * Math.PI / 2 : to + r.side * (Math.PI - 0.85);
             };
-            if (r.type != Type.CARRIER && r.level >= 3 && CrewConfig.ENEMY_BOARDERS.get() && now > c.holdFire && Crew.gap(l, v, t) < 5 && Rules.mayHit(l, v, t)) { if (!c.boarding() || !c.boards(t.id)) { c.order(l, t.id, true); for (ServerPlayer p : t.crew) Crews.say(p, "endlessocean.enemy.boarders"); } }
+            // whoever is boarded answers at once, warning or not
+            Company their = Crews.company(t.id); if (r.type != Type.CARRIER && r.level >= 3 && CrewConfig.ENEMY_BOARDERS.get() && (now > c.holdFire || their != null && their.boarding() && their.boards(v.id)) && Crew.gap(l, v, t) < 5 && Rules.mayHit(l, v, t)) { if (!c.boarding() || !c.boards(t.id)) { c.order(l, t.id, true); for (ServerPlayer p : t.crew) Crews.say(p, "endlessocean.enemy.boarders"); } }
             else if (c.boards(t.id) && Crew.gap(l, v, t) > 12) c.recall(l);
         }
         want = around(l, f, v, t, want, r.hostile && Crews.companyOf(v.id).boards(t == null ? null : t.id) || boarding(r, now) ? 8 : 17); v.rudder = Mth.clamp(-ShipPhysics.wrap(want - v.yaw) * 1.4, -1, 1); canvas(l, v, sails);
