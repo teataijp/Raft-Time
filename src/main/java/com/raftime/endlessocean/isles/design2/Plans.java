@@ -148,7 +148,7 @@ W.tc...ct.W
 O.tc.-.ct.O
 W.tc.-.ct.W
 #....-....#
-O###DD####O
+O###GG####O
 o,,,,,,,,,o
 o==,,,==e,o
 
@@ -319,7 +319,7 @@ o,,,,,,,,,,,o
 ,#..tccccc.#,
 ,O.........O,
 ,W....-....W,
-,O#W#DDD#W#O,
+,O#W#GGG#W#O,
 o,,,,,,,,,,,o
 o==,,,,,,e==o
 
@@ -375,7 +375,7 @@ O##W##W##O
 W........h
 #..FFfF..#
 #........#
-O#W#DD#W#O
+O#W#GG#W#O
  O#.  .#O 
  o,,,,,,o 
 * glacial stall furs roof=lean over=1 stone job=leatherworker:furrier top=brown_carpet;white_carpet
@@ -417,7 +417,7 @@ O.......O
 W...-...W
 O###GG##O
  #r...r#
- O##DD#O
+ O##D##O
   oe,,o 
 
 * volcanic home vaulted roof=vault stone feat=buttress,shade h=3
@@ -469,7 +469,7 @@ O#W#W#H#O
 O.FFFF.xO
 W.......W
 #z.m...r#
-O#W#DD##O
+O#W#GG##O
 * volcanic work assay h=4 roof=vault stone feat=buttress job=mason:prospector x=tuff;basalt[axis=y] y=raw_copper_block z=raw_iron_block top=potted_red_mushroom;raw_copper_block
 O##W##O
 #Jx.xh#
@@ -511,7 +511,7 @@ W.........W
 O..tc.ct..O
 W..tc.ct..W
 #.........#
-O###DDD###O
+O###GGG###O
 o,,,,,,,,,o
 o_________o
 o_e_____v_o
@@ -569,7 +569,7 @@ O#H#W#W#O
 Ox.FFF.zO
 W.......W
 #r.m...z#
-O#W#DD#WO
+O#W#GG#WO
 * desert work survey_tower h2=4 roof=flat feat=shade band=blue_terracotta job=cartographer:surveyor
 O#W#W#O
 #s....#
@@ -619,7 +619,7 @@ W..uuuuu..W
 O..uuuuu..O
 W.........W
 #.tc...ct.#
-O#W#DDD#W#O
+O#W#GGG#W#O
 o,,,,,,,,,o
 o__e______o
 * highland home croft roof=gable over=1 stone feat=boxes
@@ -718,7 +718,7 @@ W..tccct.4W
 #........5#
 O.........O
 W.r..-..r.W
-O###DDD###O
+O###GGG###O
 o,,,,,,,,,o
 o,,,,,,,e,o
 --
@@ -760,7 +760,7 @@ W.......W
 O.FFfFF.O
 #z.....z#
 Ws.....r#
-O#W#DD##O
+O#W#GG##O
 * crystal work brewery h=4 roof=vault job=cleric:brewer x=barrel[facing=up];water_cauldron[level=3] top=potted_brown_mushroom;potted_red_mushroom
 O#W#h#W#O
 #J.x.x.s#
@@ -809,7 +809,7 @@ W.gg...gg.W
 O.tc.-.ct.O
 W.tc.-.ct.W
 #....-....#
-O###DDD###O
+O###GGG###O
 o,,,,,,,,,o
 o__e______o
 """;

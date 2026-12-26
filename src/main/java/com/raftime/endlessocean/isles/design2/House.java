@@ -129,7 +129,8 @@ public final class House {
                 int d = lo + (int) ((hi - lo + 1) * (i + .5) / n); for (int t = 0; t < 9; t++) { int e = d + ((t & 1) == 0 ? t / 2 : -(t + 1) / 2); if (e < lo || e > hi) continue; boolean clear = true; for (int u = 0; u < U; u++) if (Character.isDigit(at(m, u, e)) || at(m, u, e) == 'l') clear = false; if (clear) { d = e; break; } } int a = 99, b = -1; for (int[] t : room) if (t[1] == d) { a = Math.min(a, t[0]); b = Math.max(b, t[0]); } if (b < 0) continue; int e = b; for (int u = a; u <= b; u++) if (!inside(m, u, d)) { e = u - 1; break; } // the first unbroken stretch
                 if (e - a > 11) e = a + 11; boolean roofed = true; for (int u = a; u <= e; u++) if (at(m, u, d) == '_') roofed = false; if (!roofed) continue;
                 if (!ceiling) for (int u = a; u <= e; u++) if (!hard(u, y + h, d)) put(u, y + h, d, w1("beam", "@U")); // a tie beam from wall to wall
-                int u = (a + e) / 2; if (Character.isDigit(at(m, u, d))) u++; if (hard(u, y + h, d) && !hard(u, y + h - 1, d)) { if (wear == Wear.LIVED) put(u, y + h - 1, d, "lantern[hanging=true]"); else if (wear == Wear.ABANDONED) put(u, y + h - 1, d, "chain[axis=y]"); }
+                int u = (a + e) / 2; if (Character.isDigit(at(m, u, d))) u++; for (int t = 0; t <= e - a; t++) { int v = (a + e) / 2 + ((t & 1) == 0 ? t / 2 : -(t + 1) / 2); if (v >= a && v <= e && ".-+".indexOf(at(m, v, d)) >= 0) { u = v; break; } } // over free floor: whoever climbs on a table must not get stuck under the lamp
+                if (hard(u, y + h, d) && !hard(u, y + h - 1, d)) { if (wear == Wear.LIVED) put(u, y + h - 1, d, "lantern[hanging=true]"); else if (wear == Wear.ABANDONED) put(u, y + h - 1, d, "chain[axis=y]"); }
             }
         }
     }
@@ -148,7 +149,7 @@ public final class House {
                 case 'r' -> put(u, y, d, Grid.hash(u, d, 3 + ox) < .5 ? "barrel[facing=up]" : "barrel[facing=@" + o + "]");
                 case 'R' -> { put(u, y, d, "barrel[facing=@" + o + "]"); put(u, y + 1, d, Grid.hash(u, d, 9 + oz) < .6 ? "barrel[facing=@" + o + "]" : p.get("z", "barrel[facing=up]").split(";")[0].replace("@I", "@" + o)); }
                 case 'C' -> { put(u, y, d, "chest" + to); chests.add(new Spot(c(u, d), y, "side")); }
-                case 't' -> { put(u, y, d, wood + "_stairs[facing=@" + turn(o) + ",half=top]"); /* a fence as a leg is higher than a villager can step down from */ put(u, y + 1, d, k.list("cloth")[1] + "_carpet"); }
+                case 't' -> { put(u, y, d, wood + "_stairs[facing=@" + turn(o) + ",half=top]"); /* a fence as a leg is higher than a villager can step down from */ }
                 case 'T' -> { put(u, y, d, wood + "_stairs[facing=@" + turn(o) + ",half=top]"); if (Grid.hash(u, d, 4 + ox) < .5) put(u, y + 1, d, Grid.hash(u, d, 5) < .5 ? "potted_" + plant() : "candle[candles=2,lit=" + (wear == Wear.LIVED) + "]"); }
                 case 'c' -> { char f = 'F'; for (int e = 0; e < 4; e++) { char a = at(m, u + LU[e], d + LD[e]); if (a == 't' || a == 'T') f = LN[e]; } put(u, y, d, wood + "_stairs[facing=@" + turn(f) + "]"); } // the back of the seat is away from the table
                 case 'h' -> { put(u, y, d, "furnace[facing=@" + o + ",lit=" + (wear == Wear.LIVED) + "]"); flue(u, y + 1, d); }
@@ -161,8 +162,8 @@ public final class House {
                 case 'f' -> put(u, y, d, wood + "_stairs[facing=@" + turn(o) + ",half=top]");
                 case 'F' -> { put(u, y, d, wood + "_stairs[facing=@" + turn(o) + ",half=top]"); String z = p.get("top", ""); if (!z.isEmpty()) put(u, y + 1, d, z.split(";")[(u + d) % z.split(";").length]); }
                 case 'x', 'y', 'z' -> { String[] z = p.get(String.valueOf(q), "barrel[facing=up]").split(";"); String b = z[(u + d + r.integers(2)) % z.length].replace("@I", "@" + o); put(u, y, d, b); if (q != 'y' && z.length > 1 && Grid.hash(u, d, 11 + ox) < .45 && Masonry.look(Masonry.id(b)).kind == 1 && b.indexOf("slab") < 0 && !b.startsWith("sea_pickle")) put(u, y + 1, d, z[0].replace("@I", "@" + o)); }
-                case '-' -> put(u, y, d, k.list("beds")[bedColour] + "_carpet");
-                case '+' -> put(u, y, d, p.get("mat", "brown") + "_carpet");
+                case '-' -> put(u, y - 1, d, k.list("beds")[bedColour] + "_wool"); // let into the floor: villagers hop at the edge of a carpet
+                case '+' -> put(u, y - 1, d, p.get("mat", "brown") + "_wool");
                 case 'l' -> { for (int i = 0; i <= h; i++) put(u, y + i, d, "scaffolding[bottom=false,distance=0]"); } // players climb it, villagers go round it; a ladder carries them up and never down
                 case 'a' -> put(u, y, d, "hay_block[axis=@U]");
                 case 'g' -> { put(u, y, d, k == Setting.DESERT || k == Setting.TROPICAL ? "sand" : "farmland[moisture=7]"); }
