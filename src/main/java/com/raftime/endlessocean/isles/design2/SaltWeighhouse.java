@@ -123,7 +123,7 @@ public final class SaltWeighhouse implements Blueprint {
             for (int i = 0; i < 3; i++) { int u = 4 + 2 * i; b(u, 0, -6, "chiseled_sandstone", SANDSTONE); b(u, 1, -6, "lever[face=floor,facing=" + F.dir(0, 1) + ",powered=false]", LEAVES); F.hook("lever" + i, u, 1, -6, 0); wall(u, 0, -7, "weigh.mark" + Scale.MASS[i]); } b(10, 0, -6, "waxed_cut_copper", COPPER); b(10, 1, -6, "lever[face=floor,facing=" + F.dir(0, 1) + ",powered=false]", LEAVES); F.hook("clear", 10, 1, -6, 0); wall(10, 0, -7, "weigh.clear");
             for (int u : new int[]{4, 6, 8, 9}) b(u, 0, -4, "smooth_sandstone", SANDSTONE); F.sign(-5, 0, -7, 0, -1, "weigh.trial");
             for (int i = 0; i < 2; i++) { b(-3 + 6 * i, 4, -6 + 0, "smooth_sandstone", SANDSTONE); b(i == 0 ? -1 : 1, 7, -5, "waxed_copper_bulb[lit=false,powered=false]", COPPER); F.hook("round" + i, i == 0 ? -1 : 1, 7, -5, load[i]); }
-            for (Scale.Cell q : Scale.cells(Scale.tilt(0, load[0]), 0, load[0])) F.block(q.u(), q.y(), q.v(), q.state(), q.state().contains("calcite") ? CALCITE : q.state().contains("wool") ? PLANKS_DARK : q.state().contains("chain") ? IRON : COPPER); F.hook("scale", 0, 0, 0, F.q);
+            for (Scale.Cell q : Scale.cells(Scale.tilt(0, load[0]), 0, load[0])) F.block(q.u(), q.y(), q.v(), q.state(), q.state().contains("calcite") ? CALCITE : q.state().contains("wool") ? PLANKS_DARK : q.state().contains("chain") ? IRON : q.state().contains("blackstone") ? BRICK_BLACK : COPPER); F.hook("scale", 0, 0, 0, F.q);
         }
         /** A short text on the front of a block. */
         void wall(double u, double y, double v, String key) { b(u, y, v, "oak_wall_sign[facing=" + F.dir(0, -1) + ",waterlogged=false]", LEAVES); F.hook("sign:" + key, u, y, v, 0); }

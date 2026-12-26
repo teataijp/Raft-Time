@@ -10,7 +10,7 @@ public final class Scale {
     private Scale() {}
     public static final int ARM = 9, AXLE = 17, PAN = 5, MOST = 3; public static final int[] MASS = {1, 2, 4};
     public record Cell(int u, int y, int v, String state) {}
-    private static final String BEAM = "minecraft:waxed_cut_copper", TRIM = "minecraft:waxed_copper_block", CHAIN = "minecraft:chain[axis=y,waterlogged=false]", RIM = "minecraft:waxed_cut_copper_slab[type=top,waterlogged=false]", DISH = "minecraft:waxed_exposed_cut_copper_slab[type=top,waterlogged=false]", SALT = "minecraft:calcite", SACK = "minecraft:brown_wool";
+    private static final String BEAM = "minecraft:polished_blackstone", TRIM = "minecraft:waxed_copper_block", CHAIN = "minecraft:chain[axis=y,waterlogged=false]", RIM = "minecraft:waxed_cut_copper_slab[type=top,waterlogged=false]", DISH = "minecraft:waxed_exposed_cut_copper_slab[type=top,waterlogged=false]", SALT = "minecraft:calcite", SACK = "minecraft:brown_wool";
     /** Where the weights rest beside their levers: 1, 2 and 4 blocks of salt. */
     private static final int[][][] SHELF = {{{4, 1, -4}}, {{6, 1, -4}, {6, 2, -4}}, {{8, 1, -4}, {9, 1, -4}, {8, 2, -4}, {9, 2, -4}}}, LOADED = {{{-1, 1, 1}}, {{1, 1, 1}, {1, 2, 1}}, {{-1, 1, -1}, {0, 1, -1}, {-1, 2, -1}, {0, 2, -1}}};
     private static final int[][] SACKS = {{0, 0, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {1, 1, 0}};
