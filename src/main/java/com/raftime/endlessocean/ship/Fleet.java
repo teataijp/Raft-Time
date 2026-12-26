@@ -76,7 +76,7 @@ public final class Fleet extends SavedData {
             if (v.crew.isEmpty()) v.emptyTicks++; else v.emptyTicks = 0;
             keepLoaded(l, v, s); if (v.building) continue;
             ShipStructure.tick(l, v, s);
-            if (v.emptyTicks > 0 && (l.getGameTime() + v.id.hashCode()) % 20 == 0) { var b = s.boundingBox(); v.riders = l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY() + 2, b.maxZ()), e -> Ships.under(e) == s).size(); }
+            if ((l.getGameTime() + v.id.hashCode()) % 20 == 0) { var b = s.boundingBox(); v.riders = l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY() + 2, b.maxZ()), e -> !(e instanceof net.minecraft.world.entity.player.Player) && Ships.under(e) == s).size(); }
             ShipPhysics.lookout(l, v, s);
             Flooding.tick(l, v, s);
             if (ships.get(v.id) != v) continue; // settled on the seabed just now

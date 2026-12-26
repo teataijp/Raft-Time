@@ -81,8 +81,8 @@ public final class ShipPhysics {
     private static boolean alive(ServerLevel l, Vessel v, double x, double z) {
         BlockPos p = BlockPos.containing(x, 0, z); if (l.isPositionEntityTicking(p)) return true;
         // on a busy server a chunk can be there and in range for many seconds before the game lets creatures move in it. A pirate does not lie still for that, her
-        // crew finds its feet again, and nobody else does so for longer than three seconds
-        if (v.kind != Vessel.Kind.GHOST && v.waiting < 60) return false; var c = l.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4); boolean there = c != null && c.getFullStatus().isOrAfter(net.minecraft.server.level.FullChunkStatus.ENTITY_TICKING); v.lenient |= there; return there;
+        // crew finds its feet again, and nobody else does so for longer than three seconds, unless there are creatures aboard: she would sail out from under them
+        if (v.kind != Vessel.Kind.GHOST && (v.waiting < 60 || v.riders > 0)) return false; var c = l.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4); boolean there = c != null && c.getFullStatus().isOrAfter(net.minecraft.server.level.FullChunkStatus.ENTITY_TICKING); v.lenient |= there; return there;
     }
 
     private static void step(ServerLevel level, Vessel v, ServerSubLevel s, RigidBodyHandle h, double dt) {
