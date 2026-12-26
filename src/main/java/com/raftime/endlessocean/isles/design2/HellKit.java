@@ -22,13 +22,14 @@ abstract class HellKit extends EndKit {
     @Override public int at(double x, double z) { return land == null ? super.at(x, z) : land[cell(x, z)] - sea + 1; }
     /** The value of a field at the middle of the column a cell belongs to, so that rock stands in columns. */
     double col(double[] f, int c) { return samp(f, hex.x()[c], hex.z()[c]); }
-    /** A climb never ends below the point before its last. */
-    @Override public double[][] climb(double[] h, double[][] pts, double y0, double y1, double grade) { double[][] p = super.climb(h, pts, y0, y1, grade); int n = p.length; p[n - 1][2] = Math.max(p[n - 1][2], p[n - 2][2]); return p; }
+    /** A climb always arrives at the height it was asked for. */
+    @Override public double[][] climb(double[] h, double[][] pts, double y0, double y1, double grade) { double[][] p = super.climb(h, pts, y0, y1, grade); int n = p.length; p[n - 1][2] = y1; for (int i = n - 2; i > 0; i--) p[i][2] = Math.max(p[i][2], p[i + 1][2] - grade * hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1])); return p; }
     /** The last word on a height: deep lava at the rim of the grid, never through its floor. */
     double rim(double v, double x, double z) { double o = nx / 2. - 4; return Math.max(DEEP, Math.min(v, DEEP + 110 * sm(o, o - 22, hypot(x, z)))); }
 
     /** A landing of blackstone on obsidian feet: deck at 2, front edge at z1, bollards, a lamp at each corner and steps down at both ends for low hulls. */
     void quay(int z0, int z1, int half, Mat a, Mat b) {
+        for (int c = 0; c < n2; c++) if (Math.abs(X[c]) < half + 1 && Z[c] > z0 - 1 && Z[c] < z1 + 3) for (int y = 3 + SEA; y < ny; y++) if (tag[c * ny + y] != BUILT) set(c, y, AIR); // open sky over it
         pave(-half, z0, half - 1, z1, 2, a, b, BRICK_BLACK, 9); for (int x = -half; x < half; x++) { int c = cell(x + .5, z1 + .5); set(c, 2 + SEA, BLACKSTONE); for (int y = DEEP; y < 2; y++) set(c, y + SEA, Math.floorMod(x, 6) < 3 ? OBSIDIAN : BRICK_BLACK); }
         for (int x = -half + 3; x < half - 2; x += 5) { box(x, 3, z1 - 1, x, 3, z1 - 1, BASALT); block(x + .5, 4, z1 - .5, BB + "_slab[type=bottom]", BRICK_BLACK); }
         for (int s = -1; s < 2; s += 2) { int x = s < 0 ? -half : half - 1; for (int z : new int[]{z0 + 1, z1}) { box(x, 3, z, x, 5, z, BRICK_BLACK); block(x + .5, 6, z + .5, "minecraft:lantern[hanging=false]", LANTERN); } }
@@ -65,13 +66,14 @@ abstract class HellKit extends EndKit {
     void undergrowth(Wood w, double p, Test where) { int[] f = floor(); for (int c = 0; c < n2; c++) { int y = f[c]; if (y < sea + 1 || !is(c, y, w.top) || get(c, y + 1) != 0 || r.random() > p || where != null && !where.at(X[c], Z[c], c)) continue; double q = r.random(); block(c, y + 1, "minecraft:" + (q < .75 ? w.roots : q < .93 || w == RED ? w.name + "_fungus" : "nether_sprouts"), FLOWERS); } }
 
     // ---------------------------------------------------------------- the end
+    private boolean solid(int c, int y) { int m = get(c, y), k = Mat.kind(m); return m != LANTERN.id && (k == 1 || k == 3 || m == IRON.id); }
     private final List<double[]> moods = new ArrayList<>();
     /** A living zone, see climate(); given in the coordinates of the drawing. */
     void mood(double x, double z, double[] t) { moods.add(new double[]{x, z, t[0], t[1]}); }
     /** Drops what hangs in the air, turns the island by k quarter turns, then sets the zones and the real fire. */
     void close(int k) {
         for (int c = nx + 1; c < n2 - nx - 1; c++) for (int y = sea; y < ny - 1; y++) if (v[c * ny + y] == LAVA.id) for (int d : new int[]{ny, -ny, nx * ny, -nx * ny, -1}) if (v[c * ny + y + d] == 0 && tag[c * ny + y + d] == BUILT) { set(c, y, BLACKSTONE); break; } // no lava over the wall of a room
-        clean(); boolean[] on = kinds(1, 3, 4); on[LAVA.id] = on[VINE.id] = on[FLOWERS.id] = false; loose(on, false, 0, true); for (int c = 0; c < n2; c++) for (int y = ny - 2; y > 0; y--) if (is(c, y, VINE) && !is(c, y + 1, VINE) && Mat.kind(get(c, y + 1)) != 1 && Mat.kind(get(c, y + 1)) != 4) set(c, y, AIR); /* vines hang from something, or go */
+        clean(); boolean[] on = kinds(1, 3, 4); on[LAVA.id] = on[VINE.id] = on[FLOWERS.id] = on[LANTERN.id] = false; loose(on, false, 0, true); for (int c = 0; c < n2; c++) for (int y = ny - 2; y > 0; y--) if (is(c, y, VINE) && !is(c, y + 1, VINE) && Mat.kind(get(c, y + 1)) != 1 && Mat.kind(get(c, y + 1)) != 4) set(c, y, AIR); /* vines hang from something, or go */ else if (is(c, y, LANTERN) && !solid(c, y - 1) && !solid(c, y + 1)) set(c, y, AIR); else if (is(c, y, FLOWERS) && Mat.kind(get(c, y - 1)) != 1) set(c, y, AIR);
         sweep(); land = null; turn(k); for (double[] m : moods) { double x = m[0], z = m[1]; for (int q = 0; q < k; q++) { double t = x; x = z; z = -t; } climate(x, z, m[2], m[3]); } finish();
     }
 }

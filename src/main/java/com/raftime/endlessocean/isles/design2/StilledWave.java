@@ -28,7 +28,7 @@ public final class StilledWave implements Blueprint {
         /** The curl is as thick as the crest where it leaves it and thins out to three blocks at the lip. */
         double thick(double a, double z) { double o = top(at(z), z) - Y - in(z); return 2.6 + (o - 2.6) * sm(tip(z), 1.35, a); }
         /** True where the breaker is hollow or open: the barrel, and all that lies past the lip. */
-        boolean open(double u, double y, double z) { double v = u - at(z); if (v > in(z) + 2) return false; if (size(z) < .3) return y > 4 && v < -9; double r = r(u, y, z), a = ang(u, y, z), R = in(z); if (a > -Math.PI / 2 && a < .5) R -= 2.2 * Math.floor(2.4 * (.5 - a)) ; if (y < Y && v < 0) return true; if (v < 0 && r > R + thick(a, z)) return true; return r < R || a > tip(z) && v < R || a < -Math.PI / 2; }
+        boolean open(double u, double y, double z) { double v = u - at(z); if (v > in(z) + 2) return false; if (y < 11 && Math.abs(v + 3) < 11 && z < 84 && z > -58) return true; /* room for a hull and its mast */ if (size(z) < .3) return y > 4 && v < -9; double r = r(u, y, z), a = ang(u, y, z), R = in(z); if (a > -Math.PI / 2 && a < .5) R -= 2.2 * Math.floor(2.4 * (.5 - a)) ; if (y < Y && v < 0) return true; if (v < 0 && r > R + thick(a, z)) return true; return r < R || a > tip(z) && v < R || a < -Math.PI / 2; }
     }
 
     @Override public Volume build(long seed) {
