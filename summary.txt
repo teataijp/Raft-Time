@@ -1,0 +1,126 @@
+10-chunks.log exit 0 after 499 s, up after 187 s, at most 6310 MB of memory
+18-sail-new-1.log exit 0 after 588 s, up after 188 s, at most 6301 MB of memory
+19-sail-old-1.log exit 0 after 301 s, up after 188 s, at most 5968 MB of memory
+
+mods set aside as client only: none
+
+===== 10-chunks.log
+[PACKREPORT] world ocean, generator net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator, biome source dev.worldgen.lithostitched.impl.worldgen.biomeinjector.internal.InjectorBiomeSource, possible biomes 113, structure sets 187
+[PACKTEST] ok   a new world becomes an ocean: chart file true
+[PACKTEST] ok   ground at [233, 353] follows the chart: 1 of 400 columns differ
+[PACKTEST] ok   ground at [13, -214] follows the chart: 0 of 400 columns differ
+[PACKREPORT] island: 39.62 ores per 1000 stone below zero, 41.40 above, 255 ms per chunk, stone 3098165
+[PACKREPORT] seabed: 37.78 ores per 1000 stone below zero, 53.66 above, 162 ms per chunk, stone 5859712
+[PACKREPORT] ores took 143622 ms, heap 3358 MB
+[PACKREPORT] plants of CORAL_ATOLL at 2689 3914 (46416 ms), share of columns in percent, biomes {minecraft:beach=6, minecraft:deep_lukewarm_ocean=1513, minecraft:jungle=43, minecraft:lukewarm_ocean=287}
+[PACKREPORT]   CORAL_ATOLL in the water: tall_seagrass 14.8, seagrass 4.1, kelp 3.8, kelp_plant 3.8, supplementaries:barnacles 1.1
+[PACKREPORT]   CORAL_ATOLL on land: oak_leaves 37.9, jungle_leaves 28.2, vine 19.5, short_grass 10.8, fern 3.2, azalea_leaves 0.7, regions_unexplored:grass_sprouts 0.5, flowering_azalea_leaves 0.3, supplementaries:barnacles 0.2, regions_unexplored:elephant_ear 0.1, regions_unexplored:hibiscus 0.1, sugar_cane 0.0, regions_unexplored:jungle_shrub 0.0, silentgear:wild_flax_plant 0.0
+[PACKREPORT] plants of CRESCENT_BAY at 0 0 (35765 ms), share of columns in percent, biomes {minecraft:cherry_grove=274, minecraft:ocean=1544, minecraft:plains=4, regions_unexplored:gravel_beach=27}
+[PACKREPORT]   CRESCENT_BAY in the water: seagrass 9.3, kelp 6.0, kelp_plant 6.0, tall_seagrass 3.9, supplementaries:barnacles 2.8
+[PACKREPORT]   CRESCENT_BAY on land: pink_petals 20.9, cherry_leaves 19.3, regions_unexplored:grass_sprouts 10.2, short_grass 9.4, tall_grass 0.8, ars_elemental:yellow_archwood_leaves 0.3, supplementaries:barnacles 0.3, ars_nouveau:red_archwood_leaves 0.3, herbsandharvest:fruit_leaves 0.1, white_wall_banner 0.1, herbsandharvest:lemon_fruit_leaves 0.1, regions_unexplored:cherry_shrub 0.0, actuallyadditions:rice 0.0, oak_button 0.0, farmersdelight:wild_carrots 0.0, white_banner 0.0, herbsandharvest:thistle 0.0, naturesaura:aura_bloom 0.0, lever 0.0, wall_torch 0.0, silentgear:wild_flax_plant 0.0
+[PACKREPORT] plants of SHATTERED_CROWN at 1557 572 (63973 ms), share of columns in percent, biomes {minecraft:beach=5, minecraft:cherry_grove=321, minecraft:deep_ocean=991, minecraft:ocean=1386, regions_unexplored:clover_plains=1}
+[PACKREPORT]   SHATTERED_CROWN in the water: tall_seagrass 7.6, seagrass 7.6, kelp 7.0, kelp_plant 6.7, supplementaries:barnacles 2.2, horn_coral 0.0, tube_coral_fan 0.0, fire_coral 0.0, brain_coral 0.0, brain_coral_fan 0.0, bubble_coral 0.0, fire_coral_fan 0.0
+[PACKREPORT]   SHATTERED_CROWN on land: pink_petals 22.5, cherry_leaves 18.7, regions_unexplored:grass_sprouts 9.9, short_grass 8.5, tall_grass 0.6, herbsandharvest:fruit_leaves 0.2, supplementaries:barnacles 0.1, oak_leaves 0.1, herbsandharvest:cherry_fruit_leaves 0.1, herbsandharvest:orange_fruit_leaves 0.1, white_wall_banner 0.1, large_fern 0.1, regions_unexplored:cherry_shrub 0.0, oak_button 0.0, wheat 0.0, sugar_cane 0.0, white_banner 0.0, herbsandharvest:thistle 0.0, silentgear:wild_flax_plant 0.0, naturesaura:aura_bloom 0.0, lever 0.0, wall_torch 0.0, naturesaura:aura_cactus 0.0, supplementaries:wild_flax 0.0
+[PACKREPORT] plants took 147838 ms, heap 4741 MB
+[PACKTEST] DONE 3 checks, 0 failed
+islands drawn: 13, 3451 ms each, slowest (10719, 'INLAND_SEA', 5936), 1944 KB each
+   CORAL_ATOLL 1 drawn, 880 ms
+   CRESCENT_BAY 1 drawn, 3846 ms
+   DRAGON_MOUNTAINS 1 drawn, 5535 ms
+   END_TEMPLE 1 drawn, 4553 ms
+   INLAND_SEA 1 drawn, 10719 ms
+   SEA_STACKS 2 drawn, 1049 ms
+   SHATTERED_CROWN 1 drawn, 3736 ms
+   SOUL_TERRACES 1 drawn, 3623 ms
+   SPLIT_CANYON 2 drawn, 2407 ms
+   THE_SPINE 1 drawn, 3168 ms
+   VOLCANO 1 drawn, 1887 ms
+lines of trouble that name us: 0
+
+===== 18-sail-new-1.log
+[XTEST] note alone, view 16: 1440 blocks in 120 s, 570 new chunks (4.7 a second), ready ahead 1.5 chunks on average, 0 at worst, 26.2 ms a tick, 12.2 ticks a second
+[XTEST] note   thread Endless Ocean gazetteer: 575 samples, 100.0% in our code
+[XTEST] note   thread Endless Ocean islands: 257 samples, 100.0% in our code
+[XTEST] note   thread Server thread: 774 samples, 25.6% in our code
+[XTEST] note   thread Worker-Main: 3098 samples, 12.8% in our code
+[XTEST] note   server, 192 samples: Entity.setPos > Entity.setPosRaw > Level.getChunk > LevelReader.getChunk > Level.getChunk > ServerChunkCache.getChunk > ServerChunkCache$MainThreadExecutor.managedBlock > BlockableEventLoop.managedBlock > ServerChunkCache$MainThreadExecutor.pollTask > 
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > PlayerMap.ignored > Object2BooleanOpenHashMap.getBoolean > 
+[XTEST] note   stages of making, % of those threads: other 46.7, other (ours) 28.8, generateFeatures 11.9, generateSurface 5.1, runUpdate 1.8, generateStructureStarts 1.6, generateCarvers 1.3, generateFeatures (ours) 1.2, generateStructureStarts (ours) 0.8, lambda$lightChunk$23 0.3, generateStructureReferences 0.2, generateCarvers (ours) 0.2, lambda$updateChunkStatus$3 0.0, generateSpawn 0.0, initializeLight 0.0
+[XTEST] note   our code by entry: server: SailTest.post 4.9, making: Baked.depth 3.0, making: IsleRouter$Fn.climate 3.0, making: Baked.of 2.6, making: Flow.run 2.5, making: LargeKit.build 1.6, making: Baked.code 1.5, making: Flow.wake 1.2, making: Check.stands 1.0, making: Flow.at 0.9, making: Check.walk 0.8, making: Volume.loose 0.7, making: LargeKit.rebed 0.7, making: Flow.touch 0.6, making: Grid.fbm 0.6, making: IsleRouter$Fn.fillArray 0.5, making: Grid.hf 0.5, making: Grid.extreme 0.5, making: ShatteredCrown.build 0.5, making: Volume.floor 0.5, making: Grid.mirror 0.4, making: HangingIsles.lambda$stack$0 0.4, making: LargeKit.gau 0.3, making: Rng.step 0.3
+[XTEST] note   busiest methods: Aquifer$NoiseBasedAquifer.getAquiferStatus 7.1, PerlinNoise.getValue 5.7, ImprovedNoise.p 5.2, Aquifer$NoiseBasedAquifer.computeSubstance 3.9, ArrayList.forEach 3.1, Baked.depth 3.0, PalettedContainer.get 3.0, Baked.of 2.6, Flow.run 2.5, Climate$RTree$SubTree.search 1.9, GenerationChunkHolder.getChunkIfPresentUnchecked 1.9, Objects.hashCode 1.7, FluidState.isEmpty 1.7, NoiseChunk.lambda$new$0 1.6, Baked.code 1.5, SurfaceRules$SequenceRule.tryApply 1.4, BlockBehaviour$BlockStateBase.isAir 1.3, LargeKit.build 1.3, NoiseChunk$NoiseInterpolator.compute 1.2, Flow.wake 1.2, Check.stands 1.0, Holder$Reference.equals 1.0, Flow.at 0.9, EnhancedBeardifierHelper.computeDensity 0.9
+[XTEST] note   by package: net.minecraft.world 56.9, com.raftime.endlessocean 27.7, dev.worldgen.lithostitched 3.8, net.minecraft.server 3.3, net.minecraft.core 2.5, net.minecraft.util 1.6, net.minecraft.nbt 0.7, net.minecraft.tags 0.7, com.finndog.moogs_structures 0.5, com.google.common 0.5, com.yungnickyoung.minecraft 0.4, org.embeddedt.modernfix 0.3, com.mojang.datafixers 0.2, dev.aaronhowser.mods 0.2, de.keksuccino.fancymenu 0.1, net.neoforged.neoforge 0.1
+[XTEST] note with a ship, view 16: 1440 blocks in 120 s, 1121 new chunks (9.3 a second), ready ahead 3.3 chunks on average, 1 at worst, 14.6 ms a tick, 20.0 ticks a second
+[XTEST] note   thread Endless Ocean islands: 123 samples, 100.0% in our code
+[XTEST] note   thread Server thread: 998 samples, 1.7% in our code
+[XTEST] note   thread Worker-Main: 4015 samples, 11.8% in our code
+[XTEST] note   server, 1 samples: 
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > PlayerMap.ignored > Object2BooleanOpenHashMap.getBoolean > Entity.equals > 
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > ChunkMap$TrackedEntity.updatePlayers > 
+[XTEST] note   server, 1 samples: ServerChunkCache.move > ChunkMap.move > ChunkMap$TrackedEntity.updatePlayer > ChunkMap$TrackedEntity.getEffectiveRange > Spliterators$1Adapter.hasNext > 
+[XTEST] note   stages of making, % of those threads: other 57.0, generateFeatures 15.9, other (ours) 12.4, generateSurface 6.8, runUpdate 2.2, generateStructureStarts 2.1, generateCarvers 1.2, generateStructureStarts (ours) 1.0, generateFeatures (ours) 0.9, lambda$lightChunk$23 0.2, lambda$updateChunkStatus$3 0.1, generateStructureReferences 0.0, lambda$initializeLight$19 0.0, generateCarvers (ours) 0.0
+[XTEST] note   our code by entry: making: IsleRouter$Fn.climate 4.0, making: Baked.depth 3.8, making: Baked.code 1.1, making: Baked.of 0.5, making: Atlas.isle 0.4, making: IsleRouter$Fn.fillArray 0.4, making: Flow.at 0.4, making: Atlas.bed 0.3, making: Flow.run 0.3, making: Atlas.solid 0.3, making: Atlas.charted 0.3, making: WorldGenRegion.handler$emm000$endlessocean$eo$keep 0.2, making: Atlas.tile 0.2, making: Grid.extreme 0.2, server: Ocean.open 0.1, making: Noise.fbm 0.1, making: IsleRouter$Fn.compute 0.1, making: MediumKit.dips 0.1, making: Volume.floor 0.1, making: MediumKit.vines 0.1, making: Check.walk 0.1, making: Flow.touch 0.1, making: SplitCanyon.build 0.1, making: SplitCanyon.lambda$build$6 0.1
+[XTEST] note   busiest methods: PerlinNoise.getValue 8.9, Aquifer$NoiseBasedAquifer.getAquiferStatus 8.9, ImprovedNoise.p 7.2, Aquifer$NoiseBasedAquifer.computeSubstance 5.5, PalettedContainer.get 4.6, ArrayList.forEach 4.0, Baked.depth 3.8, GenerationChunkHolder.getChunkIfPresentUnchecked 2.9, Objects.hashCode 2.3, FluidState.isEmpty 2.3, NoiseChunk.lambda$new$0 2.0, Beardifier.getBeardContribution 1.9, NoiseChunk$NoiseInterpolator.compute 1.8, ObjectArrayList$1.next 1.8, Climate$RTree$SubTree.search 1.7, SurfaceRules$SequenceRule.tryApply 1.6, Holder$Reference.equals 1.6, BlockBehaviour$BlockStateBase.isAir 1.3, WorldgenRandom.next 1.2, Baked.code 1.1, InjectorBiomeSource.getNoiseBiome 1.0, DataLayerStorageMap.getLayer 1.0, LinearPalette.idFor 0.9, 0x00007f23a4251000.guard 0.9
+[XTEST] note   by package: net.minecraft.world 72.5, com.raftime.endlessocean 10.2, net.minecraft.server 4.5, dev.worldgen.lithostitched 3.7, net.minecraft.core 3.3, net.minecraft.util 1.0, net.minecraft.nbt 0.9, net.minecraft.tags 0.9, org.embeddedt.modernfix 0.5, com.google.common 0.5, com.finndog.moogs_structures 0.4, com.mojang.datafixers 0.3, com.yungnickyoung.minecraft 0.3, net.mehvahdjukaar.supplementaries 0.2, net.minecraft.Util 0.2, com.mojang.serialization 0.1
+[XTEST] DONE 1 checks, 0 failed
+islands drawn: 18, 4616 ms each, slowest (22163, 'HANGING_ISLES', 2439), 1384 KB each
+   CRESCENT_BAY 1 drawn, 3661 ms
+   DIVERS_WELL 2 drawn, 2521 ms
+   END_TEMPLE 1 drawn, 8812 ms
+   HANGING_ISLES 1 drawn, 22163 ms
+   SEA_STACKS 2 drawn, 1175 ms
+   SHATTERED_CROWN 3 drawn, 4675 ms
+   SOUL_TERRACES 1 drawn, 5290 ms
+   SPLIT_CANYON 3 drawn, 3628 ms
+   THE_SPINE 1 drawn, 5622 ms
+   TIDELANDS 2 drawn, 871 ms
+   VOLCANO 1 drawn, 3488 ms
+lines of trouble that name us: 2
+   [07:25:47] [Endless Ocean islands/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1604 -697: 319 blocks of built dry air touch still water and will flood
+   [07:29:28] [Endless Ocean islands/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1685 2070: 466 blocks of built dry air touch still water and will flood
+
+===== 19-sail-old-1.log
+islands drawn: 15, 3528 ms each, slowest (6669, 'THE_SPINE', 2464), 1398 KB each
+   CRESCENT_BAY 1 drawn, 3514 ms
+   DIVERS_WELL 1 drawn, 2577 ms
+   END_TEMPLE 1 drawn, 4117 ms
+   HANGING_ISLES 1 drawn, 6424 ms
+   SEA_STACKS 2 drawn, 1103 ms
+   SHATTERED_CROWN 2 drawn, 3259 ms
+   SOUL_TERRACES 1 drawn, 4758 ms
+   SPLIT_CANYON 2 drawn, 4462 ms
+   THE_MAW 1 drawn, 2178 ms
+   THE_SPINE 1 drawn, 6669 ms
+   TIDELANDS 1 drawn, 818 ms
+   VOLCANO 1 drawn, 4213 ms
+lines of trouble that name us: 1
+   [07:35:33] [Endless Ocean islands/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1604 -697: 319 blocks of built dry air touch still water and will flood
+NO RESULT; last error lines:
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_carnelian specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_citrine specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_garnet specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_heliodor specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_iolite specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_kyanite specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_moldavite specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_opal specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_pearl specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_peridot specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_rose_quartz specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_ruby specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_sapphire specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_tanzanite specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_topaz specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_turquoise specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:04] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_white_diamond specified in data map for registry minecraft:fluid doesn't exist
+   [07:34:06] [main/WARN] [Supplementaries/]: Error white registering dispenser behavior for item justdirethings:fuel_canister: java.lang.IllegalStateException: Cannot get config value before config is loaded.
+   [07:34:49] [Server thread/ERROR] [FTB Library/]: Failed to read /tmp/srv/config/ftbquests/quests/lang/pt_br/image.snbt: java.lang.ClassCastException: class net.minecraft.nbt.StringTag cannot be cast to class dev.ftb.mods.ftblibrary.snbt.SNBTCompoundTag (net.mi
+   [07:34:49] [Server thread/INFO] [STDERR/]: [java.lang.Throwable:printStackTrace:651]: java.lang.ClassCastException: class net.minecraft.nbt.StringTag cannot be cast to class dev.ftb.mods.ftblibrary.snbt.SNBTCompoundTag (net.minecraft.nbt.StringTag is in module
+   [07:34:49] [Server thread/ERROR] [de.un.ft.FTBQuestsLangSplitter/]: can't read lang file /tmp/srv/config/ftbquests/quests/lang/pt_br/image.snbt
+   [07:34:49] [Server thread/ERROR] [FTB Library/]: Failed to read /tmp/srv/config/ftbquests/quests/lang/pt_br/chapters/image.snbt: java.lang.ClassCastException: class net.minecraft.nbt.StringTag cannot be cast to class dev.ftb.mods.ftblibrary.snbt.SNBTCompoundTa
+   [07:34:49] [Server thread/INFO] [STDERR/]: [java.lang.Throwable:printStackTrace:651]: java.lang.ClassCastException: class net.minecraft.nbt.StringTag cannot be cast to class dev.ftb.mods.ftblibrary.snbt.SNBTCompoundTag (net.minecraft.nbt.StringTag is in module
+   [07:34:49] [Server thread/ERROR] [de.un.ft.FTBQuestsLangSplitter/]: can't read lang file /tmp/srv/config/ftbquests/quests/lang/pt_br/chapters/image.snbt
+   [07:35:06] [Server thread/ERROR] [io.wi.lm.LMFTCommon/]: [Load My F***ing Tags]: It seems that some tags are a bit cooked. Look at the Logs for more details on broken functions. 
+
+===== gaps (whole list in gaps.txt)
+
+
