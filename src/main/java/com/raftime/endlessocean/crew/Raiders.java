@@ -92,7 +92,8 @@ public final class Raiders {
     static float worst(Vessel v) { Raider r = AFLOAT.get(v.id); return wound(r == null ? 1 : r.level) * CrewConfig.ENEMY_DAMAGE.get().floatValue(); }
     static float blow(Sailor s) { Raider r = AFLOAT.get(s.home); return blow(r == null ? 1 : r.level) * CrewConfig.ENEMY_DAMAGE.get().floatValue(); }
     static int slow(Sailor s) { Raider r = AFLOAT.get(s.home); return slow(r == null ? 1 : r.level); }
-    static double stray(Sailor s) { Raider r = AFLOAT.get(s.home); return stray(r == null ? 1 : r.level); }
+    /** A carrier fires from far off and with few guns, so she takes more care, or none of her shots would tell. */
+    static double stray(Sailor s) { Raider r = AFLOAT.get(s.home); return stray(r == null ? 1 : r.level) * (r != null && r.type == Type.CARRIER ? 0.62 : 1); }
     private static final String[] NAMES = {"Black Heron", "Salt Widow", "Red Lantern", "Iron Petrel", "Grim Tide", "Last Bargain", "Cold Harbour", "Broken Oath", "Tar Queen", "Storm Crow", "Gallows Wind", "Brine Wolf", "Copper Jack", "Lost Wager", "Night Heron", "Sharp Eel"};
 
     static void tick(ServerLevel l, Fleet f) {
@@ -288,7 +289,7 @@ public final class Raiders {
     public static float hull(ServerLevel l, Vessel v) {
         EnemyYard.Posts p = EnemyYard.posts(v); if (v.sinking) return 0; if (p == null || v.sub(l) == null) return 1; double worn = 0; for (long k : v.damage.keySet()) { var b = l.getBlockState(BlockPos.of(k)); if (!b.isAir()) worn += Math.min(1, v.damage.get(k) / ShipDurability.maxHp(v, b)); }
         // a hull that has lost a sixth of its blocks is a wreck in all but name, and a large one before that
-        double gone = (v.lost / 0.5 + worn * 0.5) / Math.max(20, p.blocks() / (p.type() == Type.CARRIER ? 10.0 : p.type() == Type.WARSHIP ? 7.0 : 6.0) / weak(p.level())); return (float) Mth.clamp(1 - Math.max(gone, v.flooded()), 0, 1);
+        double gone = (v.lost / 0.5 + worn * 0.5) / Math.max(20, p.blocks() / (p.type() == Type.CARRIER ? 12.5 : p.type() == Type.WARSHIP ? 7.0 : 6.0) / weak(p.level())); return (float) Mth.clamp(1 - Math.max(gone, v.flooded()), 0, 1);
     }
 
     /** For the tests. */
