@@ -56,7 +56,7 @@ public final class Isles {
     }
     /** Called while the overworld is being set up; null leaves the world as it is. */
     public static RandomState create(ServerLevel level, NoiseGeneratorSettings settings, net.minecraft.core.HolderGetter<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noises, long seed) {
-        if (!ocean(level)) return null; Atlas a = new Atlas(seed); if (Boolean.getBoolean("endlessocean.isletest")) a.promise(IsleType.PROVING_GROUND); RandomState s = RandomState.create(IsleRouter.reshape(settings, a, level.registryAccess().lookupOrThrow(Registries.DENSITY_FUNCTION), noises), noises, seed);
+        if (!ocean(level)) return null; Atlas a = new Atlas(seed); if (Boolean.getBoolean("endlessocean.isletest") || Boolean.getBoolean("endlessocean.oldworldtest")) a.promise(IsleType.PROVING_GROUND); RandomState s = RandomState.create(IsleRouter.reshape(settings, a, level.registryAccess().lookupOrThrow(Registries.DENSITY_FUNCTION), noises), noises, seed);
         register(s, a, level); LOG.info("[Isles] the overworld is an ocean of islands"); return s;
     }
 
