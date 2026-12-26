@@ -51,7 +51,7 @@ final class Trials {
     /** Bells on copper hoops, rung from the lowest up, while the storm picks out whoever stands under the sky. Metal draws it. */
     static final class Spire extends Trial {
         private final List<BlockPos> bells = all("hoop"); private BlockPos aim; private long strike, rest;
-        Spire(ServerLevel l, Site i, CompoundTag s, Runnable d) { super(l, i, s, d); for (int k = 0; k < bells.size(); k++) station("hoop" + k, bells.get(k), () -> Blocks.BELL.defaultBlockState()); }
+        Spire(ServerLevel l, Site i, CompoundTag s, Runnable d) { super(l, i, s, d); for (int k = 0; k < bells.size(); k++) { BlockState now = l.getBlockState(bells.get(k)), look = now.is(Blocks.BELL) ? now : l.getBlockState(bells.get(k).above()).isAir() ? Blocks.BELL.defaultBlockState() : Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.CEILING); station("hoop" + k, bells.get(k), () -> look); } }
         @Override String name() { return "spire"; }
         @Override void restore() { for (BlockPos b : bells) if (l.isLoaded(b) && l.getBlockEntity(b) != null) l.sendBlockUpdated(b, l.getBlockState(b), l.getBlockState(b), 3); }
         private static int metal(LivingEntity e) { int n = 0; for (ItemStack a : e.getArmorSlots()) if (a.getItem() instanceof ArmorItem q && (q.getMaterial() == ArmorMaterials.IRON || q.getMaterial() == ArmorMaterials.GOLD || q.getMaterial() == ArmorMaterials.CHAIN || q.getMaterial() == ArmorMaterials.NETHERITE)) n++; return n; }
