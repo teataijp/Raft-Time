@@ -2,6 +2,7 @@ package com.raftime.endlessocean.isles;
 
 import com.raftime.endlessocean.isles.Layout.*;
 import com.raftime.endlessocean.isles.build.Blueprint;
+import com.raftime.endlessocean.isles.design2.*;
 import java.util.*;
 
 /**
@@ -73,6 +74,13 @@ public final class Layouts {
             of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest())
 
             // ---- trials 101-112
+            of(101, "heart_of_the_tide", 216, 266, Kind.TRIAL, Setting.TEMPERATE, new HeartOfTheTide()),
+            of(102, "stormspire", 180, 230, Kind.TRIAL, Setting.HIGHLAND, new Stormspire()),
+            of(108, "prism_chapel", 142, 190, Kind.TRIAL, Setting.GLACIAL, new PrismChapel()),
+            of(109, "sowers_stair", 268, 316, Kind.TRIAL, Setting.MANGROVE, new SowersStair()),
+            of(110, "salt_weighhouse", 116, 166, Kind.TRIAL, Setting.DESERT, new SaltWeighhouse()),
+            of(111, "moth_archive", 196, 246, Kind.TRIAL, Setting.CRYSTAL, new MothArchive()),
+            of(112, "bellows_of_the_sun", 312, 362, Kind.TRIAL, Setting.ASH, new BellowsOfTheSun())
 
             // ---- End Portals 113-116 and Nether 117-124
         );

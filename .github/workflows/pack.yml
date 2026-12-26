@@ -65,6 +65,7 @@ jobs:
             pirates) boot 24-pirates.log 1400 $E.raidertest=true $E.echo=true $E.raidertest.short=true;;
             plain) rm -rf crash-reports; printf -- '-Xmx%s\n' "${HEAP:-5000m}" > user_jvm_args.txt; $R soak $S $O/16-plain.log 1000 360; $R soak $S $O/17-plain-again.log 480 60;;
             temples) boot 11-temples.log 900 $E.templetest=true;;
+            trials) boot 25-trials.log 900 $E.trialtest=true; boot 26-trials-again.log 500 $E.trialtest=true;;
             nether) boot 12-nether.log 1200 $E.nethertest=true $E.nethertest.only=nether;;
             sail) sed -i "s/^view-distance=.*/view-distance=16/" server.properties; for n in 1; do rm -rf world; boot 18-sail-new-$n.log 700 $E.sailtest=true -XX:FlightRecorderOptions=stackdepth=200; rm -rf world; boot 19-sail-old-$n.log 700 $E.sailtest=true $E.gazetteer.always=true -XX:FlightRecorderOptions=stackdepth=200; done;;
             temple) boot 13-end-temple.log 800 $E.nethertest=true $E.nethertest.only=temple;;
