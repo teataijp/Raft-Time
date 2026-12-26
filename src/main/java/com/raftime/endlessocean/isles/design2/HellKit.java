@@ -65,6 +65,11 @@ abstract class HellKit extends EndKit {
     /** Small growth on nylium: roots and fungi one block high. */
     void undergrowth(Wood w, double p, Test where) { int[] f = floor(); for (int c = 0; c < n2; c++) { int y = f[c]; if (y < sea + 1 || !is(c, y, w.top) || get(c, y + 1) != 0 || r.random() > p || where != null && !where.at(X[c], Z[c], c)) continue; double q = r.random(); block(c, y + 1, "minecraft:" + (q < .75 ? w.roots : q < .93 || w == RED ? w.name + "_fungus" : "nether_sprouts"), FLOWERS); } }
 
+    /** A lamp set flush into a wall, held by a frame of dark brick on all four sides. */
+    void inset(int c, int y) { for (int[] d : new int[][]{{0, 1}, {0, -1}, {1, 0}, {-1, 0}, {nx, 0}, {-nx, 0}}) { int q = c + d[0]; if (Mat.kind(get(q, y + d[1])) == 1) { set(q, y + d[1], BRICK_BLACK); tag[q * ny + y + d[1]] = BUILT; } } block(c, y, "minecraft:shroomlight", SHROOMLIGHT); }
+    /** Ribs of something that died on the soul sand. */
+    void bones(double x, double z, double a, double k) { double ca = Math.cos(a), sa = Math.sin(a); for (int i = 0; i < 7; i++) { double u = (i - 3) * 5.5 * k, H = k * (7 + 6 * Math.sin(Math.PI * (i + .7) / 7)), w = k * (4.5 + 3 * Math.sin(Math.PI * (i + .7) / 7)); for (int q = -1; q < 2; q += 2) { if (hash(i, q, seed) < .12) continue; double bx = x + ca * u - sa * w * q, bz = z + sa * u + ca * w * q; int y = at(bx, bz); if (y < 3 || Math.abs(y - at(x, z)) > 6) continue; tube(new double[][]{{bx, y - 4, bz}, {x + ca * u - sa * w * 1.25 * q, y + H * .45, z + sa * u + ca * w * 1.25 * q}, {x + ca * u - sa * w * .8 * q, y + H * .9, z + sa * u + ca * w * .8 * q}, {x + ca * u - sa * q, y + H, z + sa * u + ca * q}}, new double[]{1.5, 1.4, 1.1, .8}, BONE); } } }
+
     // ---------------------------------------------------------------- the end
     private boolean solid(int c, int y) { int m = get(c, y), k = Mat.kind(m); return m != LANTERN.id && (k == 1 || k == 3 || m == IRON.id); }
     private final List<double[]> moods = new ArrayList<>();
