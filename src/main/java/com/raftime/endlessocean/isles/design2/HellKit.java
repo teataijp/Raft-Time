@@ -22,6 +22,8 @@ abstract class HellKit extends EndKit {
     @Override public int at(double x, double z) { return land == null ? super.at(x, z) : land[cell(x, z)] - sea + 1; }
     /** The value of a field at the middle of the column a cell belongs to, so that rock stands in columns. */
     double col(double[] f, int c) { return samp(f, hex.x()[c], hex.z()[c]); }
+    /** A climb never ends below the point before its last. */
+    @Override public double[][] climb(double[] h, double[][] pts, double y0, double y1, double grade) { double[][] p = super.climb(h, pts, y0, y1, grade); int n = p.length; p[n - 1][2] = Math.max(p[n - 1][2], p[n - 2][2]); return p; }
     /** The last word on a height: deep lava at the rim of the grid, never through its floor. */
     double rim(double v, double x, double z) { double o = nx / 2. - 4; return Math.max(DEEP, Math.min(v, DEEP + 110 * sm(o, o - 22, hypot(x, z)))); }
 
