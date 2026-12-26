@@ -122,5 +122,17 @@ abstract class EndKit extends NetherKit {
     private double[] copy; private double[] h0(double[] h) { if (copy == null) copy = h.clone(); return copy; }
     /** The sea takes every open place below its level that nobody built as a dry room. */
     void sea() { for (int c = 0; c < n2; c++) for (int y = 0; y < sea; y++) { int i = c * ny + y; if (v[i] == 0 && tag[i] != BUILT) v[i] = fluid.id; } }
-    void last(int k) { sweep(); hook("turn", 0, 0, 0, k); turn(k); }
+    private boolean crag(int i) { int m = v[i] & 255, k = Mat.kind(m); return (k == 1 || k == 3) && tag[i] == AUTO && Mat.of(m).use != 'B' && m != LAVA.id; }
+    /** Breaks off natural ledges that hang on too thin a neck, by the same measure as the audit: arm = blocks sideways to rock that stands on the sea floor. Whatever carries a building or stands in the sea is left alone. */
+    void shed() {
+        byte[] arm = new byte[v.length]; int[] q = new int[1 << 16], D = {nx * ny, -nx * ny, ny, -ny}; int a = 0, b = 0; for (int c = 0; c < n2; c++) for (int i = c * ny, e = i + ny; i < e && crag(i); i++) arm[i] = 1;
+        for (int i = 0; i < arm.length; i++) if (arm[i] == 1) for (int d : D) { int j = i + d; if (j >= 0 && j < arm.length && arm[j] == 0 && crag(j)) { if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = i; break; } }
+        int first = b; while (a < b) { int stop = b; for (; a < stop; a++) for (int d : D) { int i = q[a], j = i + d; if (j < 0 || j >= arm.length || arm[j] != 0 || !crag(j)) continue; arm[j] = (byte) Math.min(126, arm[i] + 1); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = j; }
+            for (int k = stop, e = b; k < e; k++) for (int d = -1; d < 2; d += 2) for (int j = q[k] + d; j % ny != 0 && j % ny != ny - 1 && arm[j] == 0 && crag(j); j += d) { arm[j] = arm[q[k]]; if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = j; } }
+        // q now holds the overhangs ring by ring; from every ring outward: what hangs beyond, and by how much
+        int[] seen = new int[arm.length], all = {ny, -ny, nx * ny, -nx * ny, 1, -1}, w = new int[2048]; int id = 0, from = 1, ring = 0;
+        for (int f = first; f < b; f++) { int k = arm[q[f]], i0 = q[f]; if (k < 2 || k > 16) continue; if (k != ring) { ring = k; from = id + 1; } if (seen[i0] >= from) continue; id++; int e = 0, cut = 0; Set<Integer> cols = new HashSet<>(); boolean keep = false; w[e++] = i0; seen[i0] = id; for (int g = 0; g < e && !keep; g++) { int i = w[g]; if (arm[i] == k) { cut++; cols.add(i / ny); } else if (i % ny <= sea || v[i + 1] != 0 && tag[i + 1] == BUILT) keep = true; if (e > 1900) keep = true; for (int d : all) { int j = i + d; if (j < 0 || j >= arm.length || arm[j] < k || seen[j] == id) continue; if (seen[j] >= from) { keep = true; break; } /* the rest of a large one already met */ seen[j] = id; w[e++] = j; } }
+            int beyond = e - cut; if (keep || beyond < 60 || cut == 0 || beyond / (double) cut <= 1.5 * (5 + 2.5 * cut / cols.size())) continue; for (int g = 0; g < e; g++) if (arm[w[g]] > k) { v[w[g]] = 0; blocks.remove(w[g]); arm[w[g]] = 0; } }
+    }
+    void last(int k) { shed(); sweep(); hook("turn", 0, 0, 0, k); turn(k); }
 }
