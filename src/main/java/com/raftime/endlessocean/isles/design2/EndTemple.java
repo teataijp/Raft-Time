@@ -72,11 +72,11 @@ public final class EndTemple implements Blueprint {
         for (int a = -1; a < 1; a++) for (int b = -1; b < 1; b++) I.block(a + .5, T + 6, b + .5, I.lamp.light(), I.lamp.mat());
         for (int q = -1; q < 2; q++) { I.niche(-29.5 + 0, F + 14, q * 8 + .5, -1, 0); I.niche(28.5, F + 14, q * 8 + .5, 1, 0); }
     }
-    /** Seven stones lean over the temple like a hand; one broke long ago and lies where it fell. */
+    /** Five to eight stones lean over the temple like a hand; one broke long ago and lies where it fell. */
     private static void crown(Kit I, long seed, int side) {
-        Rng r = I.r; int n = 7, gone = r.integers(1, 3); double lean = r.uniform(.85, 1.15), twist = side * r.uniform(.1, .22);
+        Rng r = I.r; int n = r.choice(5, 7, 7, 8), peak = r.integers(1, n - 1), gone = (peak + r.integers(1, 3)) % n; double lean = r.uniform(.85, 1.15), twist = side * r.uniform(.1, .22);
         for (int i = 0; i < n; i++) {
-            double a = Math.PI * (.33 + 1.34 * i / (n - 1)) + r.uniform(-.05, .05), H = (i == 3 ? 125 : 88 + 27 * Math.sin(Math.PI * (i + .5) / n) + r.uniform(-7, 7)), cut = i == (side > 0 ? gone : n - 1 - gone) ? r.uniform(.5, .6) : 1; int id = i;
+            double a = Math.PI * (.33 + 1.34 * i / (n - 1)) + r.uniform(-.05, .05), H = (i == peak ? 125 : 88 + 27 * Math.sin(Math.PI * (i + .5) / n) + r.uniform(-7, 7)), cut = i == gone ? r.uniform(.5, .6) : 1; int id = i;
             // a = 0 is south, so the approach stays open
             I.sdf((x, y, z) -> {
                 double t = (y + 12) / (H + 12); if (t < 0 || t > 1) return 1; double A = a + twist * t * t, sx = Math.sin(A), sz = Math.cos(A), R = 45 + 7 * Math.sin(Math.PI * Math.min(1, t * 1.25)) - 30 * lean * Math.pow(t, 2.3), u = x * sx + z * sz - R, w = x * sz - z * sx;
