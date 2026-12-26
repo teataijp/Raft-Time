@@ -105,6 +105,15 @@ class TrialKit extends Volume {
             double r = R * (head == 0 && t > len - tip ? (len - t) / tip : .8 + .22 * (1 - t / len)), d = 0; for (int i = 0; i < 3; i++) d = Math.max(d, Math.abs(u * Math.cos(rot + i * PI / 3) + v * Math.sin(rot + i * PI / 3))); return d - r; }, m,
             x + Math.min(0, lx * len) - R - 2, x + Math.max(0, lx * len) + R + 2, y0, y0 + len + 9, z + Math.min(0, lz * len) - R - 2, z + Math.max(0, lz * len) + R + 2, false);
     }
+    /** Keeps hills from being cones: broken faces of rock on one side of a line through the island, and slips with a steep back. ok = 1 where the hill may change. Returns 1 where bare rock should show. */
+    double[] scars(double[] h, double[] ok, double dir, int slips) {
+        double[] bare = new double[n2], m = noise(30, seed + 41, 3), k = noise(11, seed + 42, 2); double cd = Math.cos(dir), sd = Math.sin(dir);
+        edit(h, (a, x, z, c) -> { if (a < 6 || ok[c] < .5) return a; if (x * cd + z * sd + 26 * m[c] < 0) { double st = 6 + 2.5 * m[c], t = (a + 7 * m[c] + 2 * k[c]) / st, f = Math.floor(t), q = st * (f + sm(.3, .62, t - f)) - 3 * m[c] + 1.6 * k[c]; if (m[c] > .22) { q = 5 * Math.floor((a + 2 * k[c]) / 5) + 1; } bare[c] = k[c] > .1 ? .8 : 0; return a + (Math.max(3, q) - a) * ok[c]; } double st = 10 + 4 * m[c], t = (a + 4 * m[c]) / st, f = Math.floor(t), q = st * (f + sm(.16, .36, t - f) * .9 + .1 * (t - f)) + 1.2 * k[c]; bare[c] = 1; return a + (Math.max(3, q) - a) * ok[c]; });
+        int[] at = cells((x, z, c) -> h[c] > 13 && ok[c] > .9); if (at.length == 0) return bare; double[] sx = gradX(h), sz = gradZ(h);
+        for (int i = 0; i < slips; i++) { int c0 = at[r.integers(at.length)]; double L = hypot(sx[c0], sz[c0]) + 1e-6, dx = sx[c0] / L, dz = sz[c0] / L, R = r.uniform(10, 19), y0 = h[c0], x0 = X[c0], z0 = Z[c0]; if (L < .3) continue;
+            edit(h, (a, x, z, c) -> { double in = (x - x0) * dx + (z - z0) * dz, al = Math.abs(-(x - x0) * dz + (z - z0) * dx) + 2.5 * k[c]; if (a < 3 || ok[c] < .5 || al > R || in > R * .9 || in < -R * 2.2) return a; double e = sm(R, R * .72, al) * ok[c], bed = y0 - 7 + in * .28 + 1.5 * k[c]; if (in < -R * .6) bed = Math.min(a + 2.2 * e, bed + 3); bare[c] = Math.max(bare[c], e); return Math.max(2, a + (Math.min(a, bed) - a) * e); }); }
+        return bare;
+    }
     /** A crooked passage a player can walk, from (x, z) in direction (dx, dz) until it comes out of the rock. y = height of the air over its floor. Returns points along its floor, the last one outside. */
     double[][] cleft(double x, double z, double dx, double dz, int y, double rad, Mat floor) {
         int n = 0; while (n < 90 && inside(x + dx * (n + 4), z + dz * (n + 4)) && at(x + dx * (n + 2), z + dz * (n + 2)) > y) n++; int len = n + 4; double ph = r.uniform(0, 6); double[][] t = new double[9][];
