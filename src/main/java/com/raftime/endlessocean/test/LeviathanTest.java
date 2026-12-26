@@ -110,7 +110,7 @@ public final class LeviathanTest {
         step(200, "found again", () -> { });
         await(900, "it is there", () -> boss() != null && flat(boss().position(), v.at) < 80);
         step(1, "the same one", () -> { check("back again, the same fight goes on", Encounter.guarding(data()) && boss() != null && flat(boss().position(), v.at) < 90 && boss().getHealth() <= health + 1, data().phase + ", boss " + (boss() == null ? "none" : f(boss().position()) + " health " + boss().getHealth() + " of " + health)); });
-        step(1, "everybody leaves", () -> { ServerPlayer p = HELM.get(v); remove(v); v = null; });
+        step(1, "everybody leaves", () -> { if (boss() instanceof dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension m) m.sable$setTrackingSubLevel(v.sub(l)); /* lying against her as she goes: this once stopped a server */ remove(v); v = null; });
         step(1, "a watcher", () -> { swimmer = ShipTest.mock(srv, "Watcher"); swimmer.setNoGravity(true); swimmer.setGameMode(GameType.SURVIVAL); swimmer.teleportTo(l, mid.getX() + 900, 100, mid.getZ(), 0, 0); });
         step(1400, "alone for a minute", () -> {}); step(100, "asleep", () -> { check("nobody is in the fight", !Encounter.fighting(swimmer), ""); check("it goes back to sleep when all have left", data().phase == SeaData.Phase.NONE && !Temple.beaten(srv), data().phase + ""); });
         // a swimmer, then somebody who only looks on in creative mode

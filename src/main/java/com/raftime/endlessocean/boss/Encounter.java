@@ -157,7 +157,7 @@ public final class Encounter {
             }
             return;
         }
-        missing = 0;
+        missing = 0; if (b instanceof dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension m && m.sable$getTrackingSubLevel() != null && m.sable$getTrackingSubLevel().isRemoved()) m.sable$setTrackingSubLevel(null); // a ship it lay against has been put away
         if (b.isDeadOrDying()) return;
         Guardian.mark(b);
         // wounds stay: whatever tries to heal it, its health only ever goes down
