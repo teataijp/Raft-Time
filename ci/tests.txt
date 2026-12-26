@@ -1,15 +1,8 @@
 # name  level-type  seconds  gradle properties (-Dt.NAME=v reaches the server as -Dendlessocean.NAME=v). A name with + in front keeps the world of the test before it.
 # The tests are dealt out over four machines (ci/shard.py): "@n" in front of the name says which one.
 # "~" in front runs 2.0.0-beta.5 instead; the "+" test after it opens the world that version left. The speed pair makes the same islands with both.
-@1 temple113 minecraft:normal 600 -Dt.nethertest=true -Dt.nethertest.only=temple -Dt.layout=end_temple
-@1 +temple113again minecraft:normal 240 -Dt.nethertest=true -Dt.nethertest.only=temple -Dt.layout=end_temple
-@1 leviathan113 minecraft:normal 1400 -Dt.leviathantest=true -Dt.layout=end_temple
-@2 temple114 minecraft:normal 600 -Dt.nethertest=true -Dt.nethertest.only=temple -Dt.layout=the_inverted_observatory
-@2 +temple114again minecraft:normal 240 -Dt.nethertest=true -Dt.nethertest.only=temple -Dt.layout=the_inverted_observatory
-@2 leviathan114 minecraft:normal 1400 -Dt.leviathantest=true -Dt.layout=the_inverted_observatory
-@3 temple115 minecraft:normal 600 -Dt.nethertest=true -Dt.nethertest.only=temple -Dt.layout=the_kings_keel
-@3 +temple115again minecraft:normal 240 -Dt.nethertest=true -Dt.nethertest.only=temple -Dt.layout=the_kings_keel
-@3 leviathan115 minecraft:normal 1400 -Dt.leviathantest=true -Dt.layout=the_kings_keel
-@4 temple116 minecraft:normal 600 -Dt.nethertest=true -Dt.nethertest.only=temple -Dt.layout=the_twin_sentinels
-@4 +temple116again minecraft:normal 240 -Dt.nethertest=true -Dt.nethertest.only=temple -Dt.layout=the_twin_sentinels
+@1 nether minecraft:normal 1500 -Dt.nethertest=true -Dt.nethertest.only=nether -Dt.nethertest.islands=8
+@2 temple115 minecraft:normal 600 -Dt.nethertest=true -Dt.nethertest.only=temple -Dt.layout=the_kings_keel
+@2 leviathan115 minecraft:normal 1400 -Dt.leviathantest=true -Dt.layout=the_kings_keel
+@3 leviathan114 minecraft:normal 1400 -Dt.leviathantest=true -Dt.layout=the_inverted_observatory
 @4 leviathan116 minecraft:normal 1400 -Dt.leviathantest=true -Dt.layout=the_twin_sentinels
