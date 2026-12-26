@@ -49,6 +49,10 @@ public class Volume {
         X = new double[n2]; Z = new double[n2]; for (int c = 0; c < n2; c++) { X[c] = c % nx - nx / 2. + .5; Z[c] = c / nx - nz / 2. + .5; v[c * ny] = bed.id; }
     }
 
+    /** What a material looks like on this island: look(LOG, "minecraft:mangrove_wood"). For large masses; single blocks take block(). */
+    public void look(Mat m, String state) { looks.put(m, state); }
+    public final Map<Mat, String> looks = new EnumMap<>(Mat.class);
+
     // ---------------------------------------------------------------- ownership
     /** Everything written inside is part of a building: placed in the game whatever its material (its air too), and never overgrown. */
     public void built(Runnable f) { as(BUILT, f); }
