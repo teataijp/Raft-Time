@@ -227,9 +227,10 @@ public final class WheelTest {
 
         // ---- sinking: with a second ship, so that the first is there for the restart
         step(5, "bob's ship", () -> { note("bob's ship is " + (b.sub(l) == null ? "not loaded" : "there")); HELM.put(b, bob); });
-        until(1200, "bob back", () -> b.sub(l) != null);
+        // a crew is only called where the sea around the ship is alive, and a busy server takes its time to make it
+        until(12000, "bob back", () -> b.sub(l) != null && l.isPositionEntityTicking(BlockPos.containing(b.at)));
         step(20, "berth", () -> { ShipControl.operate(bob, on(b, 0, 1, 2)); CrewNet.act(bob, CrewNet.Act.MENU); int i = 0; while (i < 36 && !Echoes.summoner(bob.getInventory().getItem(i))) i++; if (i == 36) { ItemStack s = summoner("viking_berserker_relic"); id2 = Echoes.id(s); bob.getInventory().setItem(i = 0, s); } ItemStack s = bob.getInventory().getItem(i); bob.getInventory().setItem(i, ItemStack.EMPTY); bob.getInventory().setItem(0, s); click(bob, HOTBAR, 0, ClickType.QUICK_MOVE); bob.closeContainer(); });
-        until(300, "crew two", () -> berths().state(b.id, 0) == Berths.ABOARD); step(5, "sink", () -> { check("the other ship has her Echo", echoes(bob.getUUID()).size() == 1, berths().state(b.id, 0) + ""); b.sinking = true; });
+        until(300, "crew two", () -> berths().state(b.id, 0) == Berths.ABOARD); step(5, "sink", () -> { check("the other ship has her Echo", echoes(bob.getUUID()).size() == 1, berths().state(b.id, 0) + ", loaded " + b.loaded(l) + ", sea alive " + l.isPositionEntityTicking(BlockPos.containing(b.at))); b.sinking = true; });
         step(40, "sunk", () -> check("when a ship goes down her summoners go back to their owners", copies(id2) == 1 && bob.getInventory().items.stream().anyMatch(s -> is(s, id2)) && echoes(bob.getUUID()).isEmpty() && berths().in(b.id, 0).isEmpty(), copies(id2) + " copies"));
         step(5, "orders kept", () -> { held(alice); CrewNet.act(alice, CrewNet.Act.REPAIRS); note("left aboard: " + how()); });
     }

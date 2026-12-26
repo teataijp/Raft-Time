@@ -114,7 +114,9 @@ public final class Raiders {
     // ---------------------------------------------------------------- coming
 
     private static double fromSpawn(ServerLevel l, Vec3 p) { BlockPos s = l.getSharedSpawnPos(); return Math.hypot(p.x - s.getX(), p.z - s.getZ()); }
-    private static boolean safe(ServerLevel l, Vec3 p) { Atlas a = Isles.of(l); Isle s = a == null ? null : a.start(); return s != null && Math.hypot(p.x - s.x, p.z - s.z) < CrewConfig.SAFE.get() || fromSpawn(l, p) < CrewConfig.SAFE.get(); }
+    /** The sea of the End temple's guardian, 340 blocks out from its shore, belongs to that fight alone: no pirate comes there or follows anybody in. */
+    public static boolean guarded(ServerLevel l, double x, double z) { Atlas a = Isles.of(l); Isle t = a == null ? null : a.temple(); return t != null && Math.hypot(Math.max(0, Math.abs(x - t.x) - t.type.size / 2.0), Math.max(0, Math.abs(z - t.z) - t.type.size / 2.0)) < 345; }
+    private static boolean safe(ServerLevel l, Vec3 p) { if (guarded(l, p.x, p.z)) return true; Atlas a = Isles.of(l); Isle s = a == null ? null : a.start(); return s != null && Math.hypot(p.x - s.x, p.z - s.z) < CrewConfig.SAFE.get() || fromSpawn(l, p) < CrewConfig.SAFE.get(); }
     /** Whether a ship at sea can meet enemies at all. */
     public static boolean hunts(ServerLevel l, Vessel v) {
         if (!CrewConfig.ENEMIES.get() || !Ocean.of(l).appliesTo(l) || l.getDifficulty() == Difficulty.PEACEFUL) return false;
@@ -230,7 +232,7 @@ public final class Raiders {
                 // round and round, and now and then right across her bow or stern
                 case FIGHTER -> { if (now > r.turned) { r.turned = now + 500 + l.random.nextInt(300); if (far < 60) r.side = -r.side; } double in = Mth.clamp((far - 24) / 26, -0.6, 1); yield to + r.side * (Math.PI / 2) * (1 - in); }
                 // away from here, with the guns of one side bearing astern; cornered, she turns and fights
-                case CARRIER -> far < 26 ? to + r.side * Math.PI / 2 : to + r.side * (Math.PI - 0.85);
+                case CARRIER -> far < 26 ? to + r.side * Math.PI / 2 : to + r.side * (Math.PI - 1.05);
             };
             // whoever is boarded answers at once, warning or not
             Company their = Crews.company(t.id); if (r.type != Type.CARRIER && r.level >= 3 && CrewConfig.ENEMY_BOARDERS.get() && (now > c.holdFire || their != null && their.boarding() && their.boards(v.id)) && Crew.gap(l, v, t) < 5 && Rules.mayHit(l, v, t)) { if (!c.boarding() || !c.boards(t.id)) { c.order(l, t.id, true); for (ServerPlayer p : t.crew) Crews.say(p, "endlessocean.enemy.boarders"); } }
@@ -257,8 +259,9 @@ public final class Raiders {
     /** The closest course to the wanted one that keeps deep water ahead and clear of other hulls. */
     private static double around(ServerLevel l, Fleet f, Vessel v, Vessel prey, double want, double room) {
         Atlas a = Isles.of(l); List<Vessel> close = new ArrayList<>(); for (Vessel o : f.all()) if (o != v && !o.sinking && o.at.distanceToSqr(v.at) < 60 * 60) close.add(o);
+        boolean in = guarded(l, v.at.x, v.at.z); // once inside, any way out will do
         for (double d : new double[]{0, 0.45, -0.45, 0.9, -0.9, 1.5, -1.5, 2.3, -2.3, Math.PI}) {
-            boolean clear = true; for (int r = 12; r <= 84 && clear; r += 12) { double x = v.at.x + Math.sin(want + d) * r, z = v.at.z + Math.cos(want + d) * r; if (r > 12 && a != null) clear = a.ground(Mth.floor(x), Mth.floor(z)) < 52; if (r <= 36) for (Vessel o : close) clear &= Math.hypot(o.at.x - x, o.at.z - z) > (o == prey ? room : 22); }
+            boolean clear = true; for (int r = 12; r <= 84 && clear; r += 12) { double x = v.at.x + Math.sin(want + d) * r, z = v.at.z + Math.cos(want + d) * r; if (r > 12 && a != null) clear = a.ground(Mth.floor(x), Mth.floor(z)) < 52 && (in || !guarded(l, x, z)); if (r <= 36) for (Vessel o : close) clear &= Math.hypot(o.at.x - x, o.at.z - z) > (o == prey ? room : 22); }
             if (clear) return want + d;
         }
         return want;
@@ -289,7 +292,7 @@ public final class Raiders {
     public static float hull(ServerLevel l, Vessel v) {
         EnemyYard.Posts p = EnemyYard.posts(v); if (v.sinking) return 0; if (p == null || v.sub(l) == null) return 1; double worn = 0; for (long k : v.damage.keySet()) { var b = l.getBlockState(BlockPos.of(k)); if (!b.isAir()) worn += Math.min(1, v.damage.get(k) / ShipDurability.maxHp(v, b)); }
         // a hull that has lost a sixth of its blocks is a wreck in all but name, and a large one before that
-        double gone = (v.lost / 0.5 + worn * 0.5) / Math.max(20, p.blocks() / (p.type() == Type.CARRIER ? 12.5 : p.type() == Type.WARSHIP ? 7.0 : 6.0) / weak(p.level())); return (float) Mth.clamp(1 - Math.max(gone, v.flooded()), 0, 1);
+        double gone = (v.lost / 0.5 + worn * 0.5) / Math.max(20, p.blocks() / (p.type() == Type.CARRIER ? 14.0 : p.type() == Type.WARSHIP ? 7.0 : 6.0) / weak(p.level())); return (float) Mth.clamp(1 - Math.max(gone, v.flooded()), 0, 1);
     }
 
     /** For the tests. */

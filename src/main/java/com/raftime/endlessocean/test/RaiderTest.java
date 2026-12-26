@@ -9,6 +9,7 @@ import com.raftime.endlessocean.ocean.*;
 import com.raftime.endlessocean.session.*;
 import com.raftime.endlessocean.ship.*;
 import com.raftime.endlessocean.ship.EnemyYard.Type;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.*;
 import net.minecraft.core.*;
 import net.minecraft.server.MinecraftServer;
@@ -35,8 +36,9 @@ public final class RaiderTest {
     private static void until(int most, String n, java.util.function.BooleanSupplier c) { for (int i = 0; i < most / 5; i++) step(5, n, () -> { if (c.getAsBoolean()) while (!STEPS.isEmpty() && STEPS.peek()[1].equals(n)) STEPS.poll(); }); }
 
     /** What the pirate fired in this fight, and how near her best shot came to the middle of our ship. */
+    private static final boolean STUCK = Boolean.getBoolean("endlessocean.raidertest.stuck"); private static final Map<net.minecraft.world.entity.Entity, Vec3> FROM = new WeakHashMap<>();
     private static int fired; private static double nearest; private static final List<com.raftime.endlessocean.entity.ShipProjectile> BALLS = new ArrayList<>();
-    @SubscribeEvent public static void shot(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) { if (g != null && e.getEntity() instanceof com.raftime.endlessocean.entity.ShipProjectile q && !e.getLevel().isClientSide && Fleet.at(l, q.from()) == g) { fired++; BALLS.add(q); } }
+    @SubscribeEvent public static void shot(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) { if (g != null && e.getEntity() instanceof com.raftime.endlessocean.entity.ShipProjectile q && !e.getLevel().isClientSide && Fleet.at(l, q.from()) == g) { fired++; BALLS.add(q); FROM.put(q, Ships.worldCenter(l, q.from())); } }
     private static final Set<String> OTHERS = new TreeSet<>();
     @SubscribeEvent public static void harm(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) { if (e.getEntity() == alice) {
         var q = e.getSource(); String by = q.getMsgId() + (q.getDirectEntity() == null ? "" : " by " + net.minecraft.world.entity.EntityType.getKey(q.getDirectEntity().getType()));
@@ -47,9 +49,14 @@ public final class RaiderTest {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
         if (!built) { built = true; srv = e.getServer(); l = srv.overworld(); srv.tickRateManager().setTickRate(200); try { script(); } catch (Throwable t) { t.printStackTrace(); check("script", false, t + ""); } }
+        // ten times the usual speed is too fast for the world to be made in: while she has to wait for it, time runs as it does for players
+        if (g != null && g.sub(l) != null && !g.sinking && Fleet.of(l).get(g.id) == g && g.edge < 0.95) slow = 100; else if (slow > 0) slow--; if (slow > 0) slowly++; float rate = slow > 0 ? 20 : 200; if (srv.tickRateManager().tickrate() != rate) srv.tickRateManager().setTickRate(rate);
         for (ServerPlayer p : srv.getPlayerList().getPlayers()) if (p.connection != null) p.connection.resetPosition();
         if (a != null && alice != null && a.sub(l) != null) { ShipSpots.put(alice, a.sub(l), new Vec3(a.core.getX() + .5, a.core.getY() + 1, a.core.getZ() + .5)); l.getChunkSource().move(alice); }
-        if (a != null) { BALLS.removeIf(net.minecraft.world.entity.Entity::isRemoved); for (var q : BALLS) nearest = Math.min(nearest, q.position().distanceTo(a.at)); }
+        if (a != null) {
+            // where each of her balls ended, seen from her gun: long or short, left or right, and how old it was
+            if (STUCK) for (var q : BALLS) if (q.isRemoved() && FROM.get(q) instanceof Vec3 from) { Vec3 to = a.at.subtract(from), p = q.position().subtract(from); double d = to.horizontalDistance(), ux = to.x / d, uz = to.z / d; note("BALL range " + f(d) + " long " + f(p.x * ux + p.z * uz - d) + " side " + f(p.x * uz - p.z * ux) + " y " + f(q.getY()) + " age " + q.tickCount + " her speed " + f(g == null ? 0 : g.speed())); }
+            BALLS.removeIf(net.minecraft.world.entity.Entity::isRemoved); for (var q : BALLS) nearest = Math.min(nearest, q.position().distanceTo(a.at)); }
         if (wait-- > 0) return; if (STEPS.isEmpty()) { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); wait = Integer.MAX_VALUE; srv.halt(false); return; }
         Object[] s = STEPS.poll(); try { ((Runnable) s[2]).run(); } catch (Throwable t) { check((String) s[1], false, "threw " + t); t.printStackTrace(); } wait = STEPS.isEmpty() ? 1 : (int) STEPS.peek()[0];
     }
@@ -72,6 +79,9 @@ public final class RaiderTest {
         }
     }
 
+    /** A ship that is only a place on the chart. */
+    private static Vessel ghostly(double x, double z) { Vessel v = new Vessel(UUID.randomUUID(), Vessel.Kind.CREWED, null); v.at = new Vec3(x, 63, z); return v; }
+
     private static void script() {
         step(0, "world", () -> {
             for (int d : new int[]{0, 500, 1200, 3300, 7500, 20000}) note("level at " + d + " blocks: " + Raiders.level(d)); check("levels rise with the distance from the start", Raiders.level(400) == 1 && Raiders.level(1300) == 2 && Raiders.level(14000) == 20 && Raiders.level(100000) == 20, "");
@@ -79,6 +89,7 @@ public final class RaiderTest {
             search: for (int r = 2200; r < 9000; r += 100) for (int k = 0; k < 24; k++) { int x = (int) (Math.cos(k * .2618) * r), z = (int) (Math.sin(k * .2618) * r); if (Ocean.chart(l, x, z, 700).length > 0) continue; boolean deep = true; for (int q = -240; q <= 240 && deep; q += 24) for (int w = -240; w <= 240 && deep; w += 24) deep = t.ground(x + w, z + q) < 50; if (deep) { sea = new Vec3(x, 63, z); break search; } }
             check("open water found", sea != null, sea + ""); alice = ShipTest.mock(srv, "Alice"); alice.setGameMode(GameType.SURVIVAL); alice.setInvulnerable(false); alice.setNoGravity(true); alice.teleportTo(l, sea.x, 90, sea.z, 0, 0); l.getChunkSource().move(alice); for (int x = -13; x <= 13; x++) for (int z = -13; z <= 13; z++) l.setChunkForced(((int) sea.x >> 4) + x, ((int) sea.z >> 4) + z, true);
         });
+        step(5, "guardian", () -> { Isle t = Isles.of(l).temple(); if (t == null) { note("no End temple in this world"); return; } double e = t.type.size / 2.0; boolean all = true; for (double d : new double[]{0, 100, 250, 340}) all &= Raiders.guarded(l, t.x + e + d, t.z) && Raiders.guarded(l, t.x, t.z - e - d); check("the End guardian's sea is closed to pirates, and only that", all && !Raiders.guarded(l, t.x + e + 360, t.z) && Raiders.send(l, a == null ? ghostly(t.x + e + 150, t.z) : a, Type.FIGHTER, 3) == false, "temple at " + t.x + " " + t.z + ", " + t.type.size + " wide"); });
         until(12000, "sea", () -> { for (int x = -13; x <= 13; x++) for (int z = -13; z <= 13; z++) if (!l.hasChunk(((int) sea.x >> 4) + x, ((int) sea.z >> 4) + z)) return false; return true; });
         step(5, "small raft", () -> { for (int x = -13; x <= 13; x++) for (int z = -13; z <= 13; z++) l.setChunkForced(((int) sea.x >> 4) + x, ((int) sea.z >> 4) + z, false); at = sea; a = ship(5, 5, 0, 1, false); });
 
@@ -98,6 +109,7 @@ public final class RaiderTest {
         step(5, "trips", () -> { check("most trips of ten minutes meet somebody", n1 >= trips * 0.8, n1 + " of " + trips); CrewConfig.ENEMIES.set(false); });
 
         // ---- fights
+        if (STUCK) { fight("sloop with four cannons", 15, 7, 3, 4, Type.CARRIER, 7); fight("raft with one cannon", 5, 5, 0, 1, Type.CARRIER, 1); for (int i = 0; i < 4; i++) { fight("sloop with four cannons", 15, 7, 3, 4, Type.WARSHIP, 5); fight("raft with one cannon", 5, 5, 0, 1, Type.WARSHIP, 1); } step(20, "end", () -> {}); return; }
         fight("raft with one cannon", 5, 5, 0, 1, Type.FIGHTER, 1); fight("raft with one cannon", 5, 5, 0, 1, Type.CARRIER, 1); fight("raft with one cannon", 5, 5, 0, 1, Type.WARSHIP, 1);
         if (trips > 2) fight("sloop with two cannons", 15, 7, 3, 2, Type.FIGHTER, 5); fight("sloop with four cannons", 15, 7, 3, 4, Type.WARSHIP, 5); fight("sloop with four cannons", 15, 7, 3, 4, Type.CARRIER, 7); fight("ship with six cannons", 27, 11, 5, 6, Type.WARSHIP, 10); fight("ship with six cannons", 27, 11, 5, 6, Type.FIGHTER, 15); fight("ship with six cannons", 27, 11, 5, 6, Type.WARSHIP, 20);
         // ---- one after another in the same place, large ones too, close to a player's ship: none may be thrown about
@@ -109,13 +121,31 @@ public final class RaiderTest {
         step(600, "cost alone", () -> { long n = l.getGameTime() - t0; note("COST without pirates: ships " + f(Fleet.spentSoFar() / n) + " ms a tick, crews and pirates " + f(Crews.cost / 1e6 / n) + ", whole tick " + f(srv.getAverageTickTimeNanos() / 1e6)); for (int i = 0; i < 3; i++) if (Raiders.spawn(l, a, Type.values()[i], 6, a.at.add(i * 60 - 60, 0, 66)) == null) note("one was not built"); });
         step(200, "three", () -> { Fleet.spentSoFar(); Crews.cost = 0; t0 = l.getGameTime(); });
         step(800, "cost", () -> { long n = l.getGameTime() - t0; double c = Crews.cost / 1e6 / n; n1 = (int) Fleet.of(l).all().stream().filter(v -> Raiders.levelOf(v.id) > 0).count(); note("COST with " + n1 + " pirates: ships " + f(Fleet.spentSoFar() / n) + " ms a tick, crews and pirates " + f(c) + ", whole tick " + f(srv.getAverageTickTimeNanos() / 1e6)); check("crews and courses of three pirates cost little", n1 == 3 && c < 3, f(c) + " ms a tick"); });
-        step(20, "end", () -> {});
+        step(20, "end", () -> note("ticks at the speed of play, waiting for the world: " + slowly));
     }
+    /** A pirate under full sail that makes no way: what holds her. */
+    private static void stuck() {
+        ServerSubLevel s = g.sub(l); var h = SubLevelContainer.getContainer(l).physicsSystem().getPhysicsHandle(s); StringBuilder d = new StringBuilder(); var b = s.boundingBox();
+        for (var o : SubLevelContainer.getContainer(l).getAllSubLevels()) if (o != s && !o.isRemoved()) { var p = o.logicalPose().position(); double far = Math.sqrt(new AABB(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ()).distanceToSqr(new Vec3(p.x(), p.y(), p.z()))); if (far < 30) d.append(" [").append(Fleet.of(o) == null ? "loose" : Fleet.of(o).kind.name()).append(' ').append(Ships.profile((ServerSubLevel) o).blocks).append(" blocks ").append(f(far)).append(" off]"); }
+        note("STUCK pull " + f(g.sailPower()) + " thrust " + f(g.motion.thrust) + " ahead " + f(g.motion.ahead) + " leeway " + f(g.motion.leeway) + " velocity " + h.getLinearVelocity(new org.joml.Vector3d()) + " spin " + h.getAngularVelocity(new org.joml.Vector3d()) + " tilt " + f(Math.toDegrees(g.motion.tilt)) + " rudder " + f(g.rudder) + " yaw " + f(Math.toDegrees(g.yaw)) + " heading " + f(Math.toDegrees(g.heading(s))) + " y " + f(s.logicalPose().position().y()) + " mass " + f(s.getMassTracker().getMass()) + " blocks " + Ships.profile(s).blocks + " anchor " + g.anchorDown + g.holding + " edge " + f(g.edge) + " struck " + g.struckTimes + " near:" + d + " touching:" + touching(b)); if (g.edge < 0.5) note("WAITS " + world(b));
+    }
+    /** The chunks under and before a hull that waits: which are alive, and what the game says about those that are not. */
+    private static String world(dev.ryanhcode.sable.companion.math.BoundingBox3dc b) {
+        StringBuilder d = new StringBuilder(); double cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2, hx = (b.maxX() - b.minX()) / 2, hz = (b.maxZ() - b.minZ()) / 2; int dead = 0;
+        for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) { BlockPos p = BlockPos.containing(cx + hx * i, 0, cz + hz * k); if (l.isPositionEntityTicking(p)) { d.append(" +"); continue; } var c = new net.minecraft.world.level.ChunkPos(p); d.append(" -").append(c).append(l.getChunkSource().getChunkNow(c.x, c.z) != null ? " full" : " missing").append(l.isNaturalSpawningAllowed(p) ? " open to creatures, out of range" : " in range, closed to creatures"); if (dead++ < 2) d.append(" {").append(l.getChunkSource().getChunkDebugData(c).replace('\n', ' ')).append("}"); }
+        d.append("; hull ").append(f(hx * 2)).append(" by ").append(f(hz * 2)).append("; people:"); for (ServerPlayer p : l.players()) d.append(' ').append(p.getGameProfile().getName()).append(" at ").append(p.position()).append(l.isPositionEntityTicking(p.blockPosition()) ? " alive" : " in dead water"); return d + ", tick " + l.getGameTime() + ", pending " + l.getChunkSource().getPendingTasksCount();
+    }
+    /** Blocks of the world and large creatures in the way of a hull. */
+    private static String touching(dev.ryanhcode.sable.companion.math.BoundingBox3dc b) {
+        Map<String, Integer> n = new TreeMap<>(); for (BlockPos p : BlockPos.betweenClosed((int) b.minX() - 1, (int) b.minY() - 1, (int) b.minZ() - 1, (int) b.maxX() + 1, (int) b.maxY() + 1, (int) b.maxZ() + 1)) { var s = l.getBlockState(p); if (!s.getCollisionShape(l, p).isEmpty()) n.merge(s.getBlock().getDescriptionId() + " y" + p.getY(), 1, Integer::sum); }
+        for (Entity e : l.getEntities((Entity) null, new AABB(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ()).inflate(3), e -> !Crews.hands(g.id).contains(e))) n.merge(EntityType.getKey(e.getType()).toString() + " " + f(e.getBbWidth()), 1, Integer::sum); return n.toString();
+    }
+    private static int slow, slowly;
     private static long down, lost;
     private static void fight(String mine, int len, int wide, int walls, int guns, Type t, int level) {
         step(30, "prepare", () -> { at = new Vec3(a.at.x, 63, a.at.z); remove(a); a = null; }); step(5, "launch", () -> a = ship(len, wide, walls, guns, false));
         step(60, "meet", () -> { hurt = worst = 0; n1 = fired = 0; nearest = 1e9; BALLS.clear(); down = lost = -1; t0 = l.getGameTime(); g = Raiders.spawn(l, a, t, level, a.at.add(60, 0, 40)); if (g == null) check("a " + t + " of level " + level + " is there", false, ""); });
-        until(7200, "fight", () -> { if (g == null) return true; guns(); long now = l.getGameTime() - t0; if (now % 400 < 5) note(t + " " + level + " at " + now / 20 + " s: apart " + f(g.at.distanceTo(a.at)) + " speed " + f(g.speed()) + ", hers " + f(Raiders.hull(l, g)) + " water " + f(g.flooded()) + " hands " + Crews.hands(g.id).size() + " sails " + g.sails.size() + " pull " + f(g.sailPower()) + " edge " + f(g.edge) + ", ours lost " + f(a.lost) + " water " + f(a.flooded()) + " holes " + a.holes.size() + ", shots " + n1 + ", hurt " + f(hurt)); if (t == Type.CARRIER && g.at.distanceTo(a.at) > 60 && !g.sinking) { a.anchorDown = false; Shipyard.afloat(l, a, new Vec3(g.at.x - Math.sin(g.yaw + .5) * 42, 63, g.at.z - Math.cos(g.yaw + .5) * 42)); } if (down < 0 && (g.sinking || Fleet.of(l).get(g.id) == null)) down = now; if (lost < 0 && (a.sinking || a.sub(l) == null)) lost = now; return down >= 0 || lost >= 0; });
+        until(7200, "fight", () -> { if (g == null) return true; guns(); long now = l.getGameTime() - t0; if (now % 200 < 5 && now > 200 && g.sub(l) != null && !g.sinking && g.sailPower() > 0 && Math.abs(g.speed()) < 0.9) stuck(); if (now % 400 < 5) note(t + " " + level + " at " + now / 20 + " s: apart " + f(g.at.distanceTo(a.at)) + " speed " + f(g.speed()) + ", hers " + f(Raiders.hull(l, g)) + " water " + f(g.flooded()) + " hands " + Crews.hands(g.id).size() + " sails " + g.sails.size() + " pull " + f(g.sailPower()) + " edge " + f(g.edge) + ", ours lost " + f(a.lost) + " water " + f(a.flooded()) + " holes " + a.holes.size() + ", shots " + n1 + ", hurt " + f(hurt)); if (t == Type.CARRIER && g.at.distanceTo(a.at) > 60 && !g.sinking) { /* we give chase, straight at her */ a.anchorDown = false; Vec3 d = a.at.subtract(g.at).multiply(1, 0, 1).normalize(); Shipyard.afloat(l, a, new Vec3(g.at.x + d.x * 42, 63, g.at.z + d.z * 42)); } if (down < 0 && (g.sinking || Fleet.of(l).get(g.id) == null)) down = now; if (lost < 0 && (a.sinking || a.sub(l) == null)) lost = now; return down >= 0 || lost >= 0; });
         step(5, "result", () -> {
             if (g == null) return; String hull = "hers " + f(Raiders.hull(l, g)) + ", ours lost " + f(a.lost) + " water " + f(a.flooded()); note("BALANCE | " + mine + " | " + t + " " + level + " | " + (down >= 0 ? "sunk after " + down / 20 + " s" : lost >= 0 ? "we go down after " + lost / 20 + " s" : "undecided after 360 s") + " | " + n1 + " shots, hers " + fired + ", nearest " + f(nearest) + ", " + a.damage.size() + " of our blocks worn | " + hull + " | " + f(hurt) + " damage to the captain, worst blow " + f(worst));
             check(t + " " + level + " fights back", fired >= 4 && nearest < 9, fired + " shots, nearest " + f(nearest));
