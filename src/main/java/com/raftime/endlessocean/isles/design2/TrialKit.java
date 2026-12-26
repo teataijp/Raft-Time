@@ -76,8 +76,8 @@ class TrialKit extends Volume {
     }
     /** Small bits not joined to the island, above the sea. */
     void drop() {
-        byte[] low = new byte[n2 * (sea + 1)]; for (int c = 0; c < n2; c++) System.arraycopy(v, c * ny, low, c * (sea + 1), sea + 1);
-        Map<Integer, String> keep = new LinkedHashMap<>(blocks); loose(kinds(1, 3, 4), true, 0, false); for (int c = 0; c < n2; c++) System.arraycopy(low, c * (sea + 1), v, c * ny, sea + 1);
+        byte[] low = new byte[n2 * (sea + 1)], own = new byte[low.length]; for (int c = 0; c < n2; c++) { System.arraycopy(v, c * ny, low, c * (sea + 1), sea + 1); System.arraycopy(tag, c * ny, own, c * (sea + 1), sea + 1); } // the marks go with the blocks, or a preview raft turns real
+        Map<Integer, String> keep = new LinkedHashMap<>(blocks); loose(kinds(1, 3, 4), true, 0, false); for (int c = 0; c < n2; c++) { System.arraycopy(low, c * (sea + 1), v, c * ny, sea + 1); System.arraycopy(own, c * (sea + 1), tag, c * ny, sea + 1); }
         blocks.keySet().removeIf(q -> v[q] == 0 && !keep.get(q).contains("air"));
     }
 
