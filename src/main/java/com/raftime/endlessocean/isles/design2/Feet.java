@@ -8,7 +8,11 @@ final class Feet {
     private static final String[] THIN = {"carpet", "trapdoor", "ladder", "cobweb", "cluster", "_bud", "fern", "dead_bush", "wheat", "carrots", "potatoes", "beetroots", "allium", "orchid", "bluet", "banner", "torch", "_stem"};
     private final Masonry w; private final Volume I; private static final int R = 100; /** Steps from the start within R blocks of it, -1 = no way. */ private final short[] far; private final int x0, z0, ny, base; private final byte[] kind;
     /** From everywhere a villager can stand beside or on this block. */
-    Feet(Masonry w, int c, int y) {
+    Feet(Masonry w, int c, int y) { this(w, c, y, false); }
+    private final boolean even;
+    /** even = only ways that can be walked in both directions. */
+    Feet(Masonry w, int c, int y, boolean even) {
+        this.even = even;
         this.w = w; I = w.I; x0 = c % I.nx - R; z0 = c / I.nx - R; base = Math.max(1, y + I.sea - 48); ny = Math.min(I.ny, y + I.sea + 48) - base; far = new short[(2 * R + 1) * (2 * R + 1) * ny]; kind = new byte[far.length]; Arrays.fill(far, (short) -1); ArrayDeque<int[]> q = new ArrayDeque<>(); for (int d = 0; d < 5; d++) for (int v = d < 4 ? 0 : 1; v <= 1; v++) { int e = d < 4 ? w.by(c, d) : c; if (e >= 0 && stand(e, y + v)) { far[at(e, y + v)] = 0; q.add(new int[]{e, y + v}); } }
         run(q);
     }
@@ -16,9 +20,14 @@ final class Feet {
     void also(int c, int y) { int k = at(c, y); if (k < 0 || far[k] >= 0 || !stand(c, y)) return; far[k] = 9000; ArrayDeque<int[]> q = new ArrayDeque<>(); q.add(new int[]{c, y}); run(q); }
     private void run(ArrayDeque<int[]> q) {
         while (!q.isEmpty()) { int[] p = q.poll(); int a = p[0], b = p[1], k = at(a, b); double f = b - 1 + top(a, b - 1); for (int d = 0; d < 4; d++) { int e = w.by(a, d); if (e < 0) continue;
-            for (int v = 1; v >= -3; v--) { int g = b + v; if (v == 1 && !clear(a, b + 2) || !w.in(e, g) || !stand(e, g) || g - 1 + top(e, g - 1) - f > 1.125) continue; boolean ok = true; for (int h = g + 2; h < b + 2 && ok; h++) ok = clear(e, h); if (!ok) continue; int n = at(e, g); if (n >= 0 && far[n] < 0) { far[n] = (short) (far[k] + 1); q.add(new int[]{e, g}); } break; } } }
+            for (int v = 1; v >= (even ? -1 : -3); v--) { int g = b + v; if (v == 1 && !clear(a, b + 2) || even && v == -1 && (!w.in(e, g) || !clear(e, g + 2) || f - (g - 1 + top(e, g - 1)) > 1.125) || !w.in(e, g) || !stand(e, g) || g - 1 + top(e, g - 1) - f > 1.125) continue; boolean ok = true; for (int h = g + 2; h < b + 2 && ok; h++) ok = clear(e, h); if (!ok) continue; int n = at(e, g); if (n >= 0 && far[n] < 0) { far[n] = (short) (far[k] + 1); q.add(new int[]{e, g}); } break; } } }
     }
     private int at(int c, int y) { int x = c % I.nx - x0, z = c / I.nx - z0, v = y + I.sea - base; return x < 0 || z < 0 || x > 2 * R || z > 2 * R || v < 0 || v >= ny ? -1 : (z * (2 * R + 1) + x) * ny + v; }
+    /** The way from a place to where this began, every sixth step of it, as {column, level}. */
+    List<int[]> way(int c, int y) {
+        List<int[]> o = new ArrayList<>(); int[] p = null; int n = 99999; for (int d = 0; d < 5; d++) { int e = d < 4 ? w.by(c, d) : c, v = d < 4 ? 0 : 1, k = e < 0 ? -1 : at(e, y + v); if (k >= 0 && far[k] >= 0 && far[k] < n) { n = far[k]; p = new int[]{e, y + v}; } }
+        for (int i = 0; p != null; i++) { if (i % 6 == 0 || n == 0) o.add(p); if (n == 0) break; int[] q = null; for (int d = 0; d < 4 && q == null; d++) { int e = w.by(p[0], d); for (int v = -1; v <= 1 && e >= 0; v++) { int k = at(e, p[1] + v); if (k >= 0 && far[k] == n - 1) { q = new int[]{e, p[1] + v}; break; } } } p = q; n--; } return o;
+    }
     boolean reached(int c, int y) { int k = at(c, y); return k >= 0 && far[k] >= 0; }
     /** Steps to a place beside a block, or onto it; -1 = cannot be reached. */
     int to(int c, int y) { int n = -1; for (int d = 0; d < 5; d++) for (int v = d < 4 ? 0 : 1; v <= 1; v++) { int e = d < 4 ? w.by(c, d) : c; if (e < 0 || d < 4 && v == 1 || at(e, y + v) < 0) continue; int f = far[at(e, y + v)]; if (f >= 0 && (n < 0 || f < n)) n = f; } return n; }
