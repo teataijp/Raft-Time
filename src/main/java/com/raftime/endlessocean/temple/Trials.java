@@ -39,7 +39,7 @@ final class Trials {
         private void touch(int i) { light(i, seals.get(i)); if (lit() == 7) win(); }
         @Override void run(List<ServerPlayer> near, long t) {
             tide.run(t); if (won() || t % 5 != 0) return;
-            for (int i = 0; i < 3; i++) if (!lit(i) && tide.level == at[i]) { if (t % 10 == 0) glow(seals.get(i), i == 0 ? ParticleTypes.GLOW : ParticleTypes.BUBBLE_POP, 4, .5); for (ServerPlayer p : near) if (close(p, seals.get(i), 1.9)) { touch(i); break; } }
+            for (int i = 0; i < 3; i++) if (!lit(i) && tide.level == at[i]) { if (t % 10 == 0) glow(seals.get(i), i == 0 ? ParticleTypes.GLOW : ParticleTypes.BUBBLE_POP, 4, .5); if (t % 40 == 0) for (ServerPlayer p : near) if (close(p, seals.get(i), 6)) tell(p, "awake"); }
         }
         @Override public boolean use(ServerPlayer p, BlockPos b, ItemStack held) {
             int i = seals.indexOf(b); if (i < 0) return false; if (lit(i) || won()) return true; if (tide.level == at[i]) touch(i); else tell(p, i == 0 ? "wait_low" : i == 1 ? "wait_middle" : "wait_high"); return true;
