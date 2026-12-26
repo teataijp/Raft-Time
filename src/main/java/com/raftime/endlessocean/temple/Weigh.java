@@ -62,5 +62,5 @@ final class Weigh extends Trial {
     private static BlockState state(String t) { return STATES.computeIfAbsent(t, k -> { try { return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), k, false).blockState(); } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) { throw new IllegalStateException(k, e); } }); }
     private void hang(Map<BlockPos, BlockState> old, Map<BlockPos, BlockState> now) { old.forEach((p, b) -> { if (!now.containsKey(p) && l.isLoaded(p) && l.getBlockState(p).is(b.getBlock())) set(p, AIR); }); now.forEach((p, b) -> { if (!l.isLoaded(p)) return; BlockState q = l.getBlockState(p); BlockState was = old.get(p); if (q != b && (q.isAir() || q.canBeReplaced() && q.getFluidState().isEmpty() || was != null && q.is(was.getBlock()))) set(p, b); }); }
     /** Copper, salt and sacks come back with the next move, so they drop nothing. */
-    @Override boolean prop(BlockPos p) { return shown != null && shown.containsKey(p); }
+    @Override boolean prop(BlockPos p, BlockState b) { BlockState q = shown == null ? null : shown.get(p); return q != null && q.is(b.getBlock()); }
 }

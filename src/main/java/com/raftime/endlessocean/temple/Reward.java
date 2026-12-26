@@ -43,6 +43,7 @@ final class Reward {
     UUID id() { return s.hasUUID("id") ? s.getUUID("id") : UUID.nameUUIDFromBytes(("endlessocean reward " + t.l.dimension().location() + " " + t.site.id()).getBytes(StandardCharsets.UTF_8)); }
     @Nullable BlockPos at() { return s.contains("at") ? BlockPos.of(s.getLong("at")) : first; }
     boolean owed() { return stage() == OWED; }
+    static boolean chest(BlockState b) { return b.is(Blocks.CHEST) || BuiltInRegistries.BLOCK.getKey(b.getBlock()).equals(LOOTR); }
     static boolean lootr() { return ModList.get().isLoaded("lootr") && BuiltInRegistries.BLOCK.containsKey(LOOTR); }
 
     /** The win is written down first, on disk too; the chest follows and can be made good at any later time. */

@@ -73,12 +73,21 @@ public final class Temples {
         for (Trial t : AWAKE.values()) if (near(t, p, WAKE) && t.use(p, b, e.getItemStack())) { e.setCanceled(true); e.setCancellationResult(InteractionResult.SUCCESS); p.swing(InteractionHand.MAIN_HAND, true); return; }
     }
     /** Parts of a trial and its chest can be broken like anything else, but they yield nothing: they cost nothing to repair either. */
-    @SubscribeEvent public static void drops(BlockDropsEvent e) { for (Trial t : AWAKE.values()) if (t.l == e.getLevel() && t.owns(e.getPos())) { e.getDrops().clear(); e.setDroppedExperience(0); return; } }
+    @SubscribeEvent public static void drops(BlockDropsEvent e) { for (Trial t : AWAKE.values()) if (t.l == e.getLevel() && t.owns(e.getPos(), e.getState())) { e.getDrops().clear(); e.setDroppedExperience(0); return; } }
     @SubscribeEvent public static void death(LivingDeathEvent e) { if (AWAKE.isEmpty() || !(e.getEntity().level() instanceof ServerLevel)) return; for (Trial t : List.copyOf(AWAKE.values())) if (e.getEntity().getTags().contains(t.mark())) t.slain(e.getEntity()); }
     @SubscribeEvent
     public static void fish(ItemFishedEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return; for (Trial t : AWAKE.values()) if (near(t, p, WAKE)) { ItemStack k = t.fished(p); if (k.isEmpty()) continue; ItemEntity i = new ItemEntity(p.level(), p.getX(), p.getY() + .5, p.getZ(), k); i.setNoPickUpDelay(); p.level().addFreshEntity(i); t.tell(p, "caught"); }
     }
+    /** An arrow in a vane counts for the player who shot it; one from a machine does not. */
+    @SubscribeEvent
+    public static void impact(net.neoforged.neoforge.event.entity.ProjectileImpactEvent e) {
+        if (!(e.getProjectile() instanceof net.minecraft.world.entity.projectile.AbstractArrow a) || !(a.level() instanceof ServerLevel) || !(e.getRayTraceResult() instanceof net.minecraft.world.phys.BlockHitResult h)) return; if (Vanes.loan(a.getPickupItemStackOrigin())) a.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.DISALLOWED;
+        if (!(a.getOwner() instanceof ServerPlayer p) || p instanceof FakePlayer) return; for (Trial t : List.copyOf(AWAKE.values())) if (t instanceof Vanes v && near(t, p, WAKE)) v.struck(p, a, h.getBlockPos());
+    }
+    /** What a trial lends does not lie about: thrown away, dropped in death or spilled from a chest, it is gone. */
+    @SubscribeEvent public static void join(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) { if (!e.getLevel().isClientSide() && e.getEntity() instanceof ItemEntity i && Vanes.loan(i.getItem())) e.setCanceled(true); }
+    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e) { if (e.getEntity() instanceof ServerPlayer p) Vanes.back(p); }
     @SubscribeEvent public static void stopped(ServerStoppedEvent e) { AWAKE.clear(); EXTRA.clear(); }
 
     // ------------------------------------------------------------ /temple, for testing and for lost server owners

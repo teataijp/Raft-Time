@@ -124,10 +124,10 @@ public abstract class Trial {
     Station station(String key, BlockPos home, Supplier<BlockState> look) { Station q = new Station(key, home, look); stations.put(key, q); return q; }
     final Collection<Station> parts() { return stations.values(); }
     public final Collection<BlockPos> stations() { return stations.values().stream().map(q -> q.home).toList(); }
-    /** Whether a block belongs to the trial, so that breaking it again and again pays nothing. */
-    final boolean owns(BlockPos p) { for (Station q : stations.values()) if (q.home.equals(p)) return true; return prop(p) || won() && p.equals(reward.at()); }
+    /** Whether a broken block belonged to the trial, so that breaking it again and again pays nothing. What somebody built in the same place is theirs. */
+    final boolean owns(BlockPos p, BlockState b) { for (Station q : stations.values()) if (q.home.equals(p)) return b.is(q.look.get().getBlock()); return prop(p, b) || won() && p.equals(reward.at()) && Reward.chest(b); }
     /** Moving scenery the trial sets again by itself. */
-    boolean prop(BlockPos p) { return false; }
+    boolean prop(BlockPos p, BlockState b) { return false; }
     /**
      * A broken station costs nothing to repair: crouch beside its place for a moment. If a block was built there, crouching works the station through that block.
      * No tool, no part and no second player is ever needed, and nothing anybody built is touched.
