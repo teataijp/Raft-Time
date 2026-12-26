@@ -105,7 +105,7 @@ public final class EOConfig {
         V_CREAK = c.defineInRange("shipDamage", 1.0, 0, 1); V_SAIL = c.defineInRange("sailingEquipment", 1.0, 0, 1); V_WEAPON = c.defineInRange("weapons", 1.0, 0, 1);
         V_HOOK = c.defineInRange("hooks", 1.0, 0, 1); V_BOSS = c.defineInRange("bossAudio", 1.0, 0, 1);
         c.pop().push("music");
-        M_EXIT = c.comment("Music by Derelictive. Great Exit builds up while you are on a ship at the spawn island and breaks free once you are 100 blocks out").define("greatExit", true); MV_EXIT = c.defineInRange("greatExitVolume", 1.0, 0, 1);
+        M_EXIT = c.comment("Music by Derelictive. Great Exit builds up while you are on a ship at the spawn island and breaks free once you are 30 blocks out").define("greatExit", true); MV_EXIT = c.defineInRange("greatExitVolume", 1.0, 0, 1);
         M_PIRATES = c.comment("Plays while an enemy ship is attacking you").define("pirateBattle", true); MV_PIRATES = c.defineInRange("pirateBattleVolume", 1.0, 0, 1);
         M_LEVIATHAN = c.comment("Plays during the fight with the guardian of the End temple").define("leviathanFight", true); MV_LEVIATHAN = c.defineInRange("leviathanFightVolume", 1.0, 0, 1);
         c.pop().push("graphics");
