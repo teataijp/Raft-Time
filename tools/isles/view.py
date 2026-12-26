@@ -92,7 +92,7 @@ def look(state,stand):
     if col is None:
         w=b.replace('stripped_','')
         for k in WOOD:
-            if w in(k+'_log',k+'_wood'): col=WOOD[k][1 if b.startswith('stripped') else 0];tex=3
+            if w in(k+'_log',k+'_wood'): col=WOOD[k][1 if b.startswith('stripped') else 0];tex=3 if w.endswith('_log') else 11
             if w==k+'_leaves': col=LEAF[k];tex=6;t.kind=5
         if b in('azalea_leaves','flowering_azalea_leaves'): col=LEAF[b[:-7]];tex=6;t.kind=5
         for k in DYE:
