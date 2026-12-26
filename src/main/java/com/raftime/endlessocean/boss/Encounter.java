@@ -76,7 +76,7 @@ public final class Encounter {
     }
     /** The guardian's entrance. One that was cut short by a restart begins again when it finds somebody. */
     private static void opening(ServerLevel l, SeaData d) {
-        Mob b = boss(l, d); if (b == null && d.bossId == null) { b = spawnBoss(l, d, new Vec3(d.portalPos.x, Waters.SEA - 16, d.portalPos.z)); if (b != null) { b.setNoAi(true); b.setSilent(true); Opening.bar(b, false); } }
+        Mob b = boss(l, d); if (b != null) loosen(b); if (b == null && d.bossId == null) { b = spawnBoss(l, d, new Vec3(d.portalPos.x, Waters.SEA - 16, d.portalPos.z)); if (b != null) { b.setNoAi(true); b.setSilent(true); Opening.bar(b, false); } }
         if (b != null) { missing = 0; seen = b.position(); } else if (++missing % 8 != 0) return; else if (missing < 200) { // its patch of sea has left the world: it goes on from beside them, and the lost copy is refused should it ever load
             LogUtils.getLogger().info("The guardian was lost at {} during its entrance (loaded {}, ticking {}), it goes on", seen, seen != null && l.hasChunkAt(BlockPos.containing(seen)), seen != null && l.isPositionEntityTicking(BlockPos.containing(seen))); Vec3 at = Opening.beside(); if (at != null) d.portalPos = at; d.bossId = null; return; }
         Boolean done = b == null || b.isDeadOrDying() ? null : Opening.tick(l, d, b); if (done == null) { if (b != null) b.discard(); rest(l, d); return; } if (!done) return;
@@ -126,6 +126,11 @@ public final class Encounter {
 
     private static Mob boss(ServerLevel l, SeaData d) { return d.bossId != null && l.getEntity(d.bossId) instanceof Mob m && !m.isRemoved() ? m : null; }
 
+    /** During its attacks it passes through everything, and then nobody tells it that a ship it once touched is gone: the next step would stop the server ("Body has been removed"). */
+    private static void loosen(Mob b) {
+        if (!(b instanceof dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension m)) return; if (m.sable$getTrackingSubLevel() != null && m.sable$getTrackingSubLevel().isRemoved()) m.sable$setTrackingSubLevel(null); var c = m.sable$getCollisionInfo(); if (c == null || c.firstCollisions == null || c.firstCollisions.isEmpty()) return;
+        if (b.noPhysics) c.firstCollisions.clear(); else c.firstCollisions.keySet().removeIf(SubLevel::isRemoved);
+    }
     static void place(Mob b, Vec3 p) {
         if (b.level() instanceof ServerLevel l) { if (!l.isPositionEntityTicking(BlockPos.containing(p))) return; int deep = Waters.depth(l, p.x, p.z); if (deep > 3 && p.y < Waters.SEA - deep + .5) p = new Vec3(p.x, Waters.SEA - deep + .5, p.z); } // never under the seabed
         Vec3 v = p.subtract(b.position());
@@ -157,7 +162,7 @@ public final class Encounter {
             }
             return;
         }
-        missing = 0; if (b instanceof dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension m && m.sable$getTrackingSubLevel() != null && m.sable$getTrackingSubLevel().isRemoved()) m.sable$setTrackingSubLevel(null); // a ship it lay against has been put away
+        missing = 0; loosen(b);
         if (b.isDeadOrDying()) return;
         Guardian.mark(b);
         // wounds stay: whatever tries to heal it, its health only ever goes down

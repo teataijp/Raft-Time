@@ -119,7 +119,9 @@ public final class Shipyard {
     }
 
     /** Lets go of every creature that holds on to a structure. One that still did when the structure was gone would stop the server in its next step ("Body has been removed"). */
-    private static void free(ServerLevel l, ServerSubLevel s) { for (var e : l.getAllEntities()) if (e instanceof net.minecraft.world.entity.LivingEntity && !(e instanceof net.minecraft.world.entity.player.Player) && e instanceof dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension m && m.sable$getTrackingSubLevel() == s) m.sable$setTrackingSubLevel(null); }
+    private static void free(ServerLevel l, ServerSubLevel s) { for (var e : l.getAllEntities()) if (e instanceof net.minecraft.world.entity.LivingEntity && !(e instanceof net.minecraft.world.entity.player.Player) && e instanceof dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension m) letGo(m, s); }
+    /** What it stands on, and what it last bumped into: the second is kept until it moves again, which may be long after the ship is gone. */
+    private static void letGo(dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension m, SubLevel s) { if (m.sable$getTrackingSubLevel() == s) m.sable$setTrackingSubLevel(null); var c = m.sable$getCollisionInfo(); if (c != null && c.firstCollisions != null) c.firstCollisions.remove(s); }
 
     /** Takes a whole ship out of the world without a sound and without dropping anything. */
     public static void dissolve(ServerLevel l, Vessel v) {
