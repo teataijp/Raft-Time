@@ -48,8 +48,11 @@ public final class Isles {
         } catch (Exception e) { LOG.error("[Isles] could not read or write {}", file, e); return false; }
     }
     /** Makes a chart known, so the rest of the game finds it by the dimension's random state. */
+    /** Chunks a dimension has on disk in any state, by region (x << 32 | z): for tests. */
+    public static Map<Long, BitSet> onDisk(ServerLevel l) throws java.io.IOException { return Ledger.started(regions(l)); }
+    private static java.nio.file.Path regions(ServerLevel l) { return net.minecraft.world.level.dimension.DimensionType.getStorageFolder(l.dimension(), l.getServer().getWorldPath(LevelResource.ROOT)).resolve("region"); }
     public static void register(RandomState s, Atlas a, ServerLevel level) {
-        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); a.serve(level.getServer().getRunningThread()); a.book.open(a.store.dir.resolve("buildings.txt")); Ledger.open(a, a.store.dir, net.minecraft.world.level.dimension.DimensionType.getStorageFolder(level.dimension(), level.getServer().getWorldPath(LevelResource.ROOT)).resolve("region"), a.book.promised()); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
+        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); a.serve(level.getServer().getRunningThread()); a.book.open(a.store.dir.resolve("buildings.txt")); Ledger.open(a, a.store.dir, regions(level), a.book.promised()); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
     }
     /** Called while the overworld is being set up; null leaves the world as it is. */
     public static RandomState create(ServerLevel level, NoiseGeneratorSettings settings, net.minecraft.core.HolderGetter<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noises, long seed) {

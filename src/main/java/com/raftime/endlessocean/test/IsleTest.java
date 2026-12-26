@@ -34,7 +34,7 @@ import java.util.zip.GZIPOutputStream;
  * for tools/isles/preview.py --file. -Dendlessocean.isletest.islands=N adds the N nearest islands of any kind.
  */
 public final class IsleTest {
-    private static int checks, failed;
+    private static int checks; static int failed;
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[ISLETEST] " + (ok ? "ok   " : "FAIL ") + n + (d.isEmpty() ? "" : ": " + d)); }
 
     @SubscribeEvent
@@ -140,7 +140,7 @@ public final class IsleTest {
     private static Isle nearest(Atlas a, IsleType t) { return a.near(0, 0, 30000).stream().filter(i -> i.type() == t).min(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))).orElse(null); }
 
     /** Generates one drawn island to the end and holds it against its design. */
-    private static void whole(ServerLevel l, Atlas a, Isle i) throws IOException {
+    static void whole(ServerLevel l, Atlas a, Isle i) throws IOException {
         long t = System.nanoTime(); Baked b = i.baked(); long drew = (System.nanoTime() - t) / 1000000; String n = i.type().name(); int x0 = i.x - b.nx / 2, z0 = i.z - b.nz / 2, y0 = a.sea.level() - b.sea; t = System.nanoTime(); int chunks = 0; Registry<Structure> sr = l.registryAccess().registryOrThrow(Registries.STRUCTURE); Map<String, Integer> found = new TreeMap<>(); List<BoundingBox> built = new ArrayList<>();
         for (int cx = x0 >> 4; cx <= x0 + b.nx - 1 >> 4; cx++) for (int cz = z0 >> 4; cz <= z0 + b.nz - 1 >> 4; cz++) { ChunkAccess c = l.getChunk(cx, cz); chunks++; for (var en : c.getAllStarts().entrySet()) if (en.getValue().isValid()) { found.merge(String.valueOf(sr.getKey(en.getKey())), 1, Integer::sum); for (StructurePiece q : en.getValue().getPieces()) built.add(q.getBoundingBox()); } }
         System.out.printf("[ISLETEST] %s %s at %d %d: drawn in %d ms, %d chunks in %d ms, sites %d, structures %s%n", n, b.pal, i.x, i.z, drew, chunks, (System.nanoTime() - t) / 1000000, i.sites(a).size(), found);
