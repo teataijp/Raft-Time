@@ -40,6 +40,8 @@ public final class Layouts {
             // ---- skerries 1-20
 
             // ---- small 21-46
+            of(25, "glacier_shards", 210, 264, Kind.SMALL, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.GlacierShards()),
+            of(26, "crescent_bay", 230, 286, Kind.SMALL, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CrescentBay())
 
             // ---- medium 47-70
 
