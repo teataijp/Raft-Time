@@ -17,6 +17,9 @@ abstract class HellKit extends EndKit {
     void plan(String strokes, double span, String land) {
         boolean mirror = r.random() < .5; double[] p = new Sketch(strokes, span, seed, .05, mirror, 0).spot(land); plan = new Sketch(strokes, span, seed, .05, mirror, Math.atan2(p[0], p[1])); double[] a = noise(22, seed + 1, 3), b = noise(22, seed + 2, 3); coast = field((x, z, c) -> plan.at(x + 7 * a[c], z + 7 * b[c]));
     }
+    /** The ground before anything grew or was built over it; once kept, at() answers from it. */
+    int[] land; void keep() { land = floor(); }
+    @Override public int at(double x, double z) { return land == null ? super.at(x, z) : land[cell(x, z)] - sea + 1; }
     /** The value of a field at the middle of the column a cell belongs to, so that rock stands in columns. */
     double col(double[] f, int c) { return samp(f, hex.x()[c], hex.z()[c]); }
     /** The last word on a height: deep lava at the rim of the grid, never through its floor. */
@@ -48,7 +51,7 @@ abstract class HellKit extends EndKit {
     void giant(Wood w, double x, double z, double H, double R, double lx, double lz, int roots, int strands) {
         int y0 = at(x, z); double tr = Math.max(1.8, R * .115), cx = x + lx, cz = z + lz, cy = y0 + H, Hc = R * .44; long s = seed + (int) (x * 31 + z * 7); double[] ph = r.uniform(0, TAU, 3); int nr = Math.max(9, (int) (R * .62));
         double[][] p = new double[9][]; double[] rad = new double[9]; for (int i = 0; i < 9; i++) { double t = i / 8., b = Math.pow(t, 1.8); p[i] = new double[]{x + lx * b, y0 - 5 + (H + 5 + Hc * .25) * t, z + lz * b}; rad[i] = tr * (1 + .5 * Math.pow(1 - t, 3) + .25 * t * t); }
-        tube(p, rad, w.stem); sdf((a, b, c) -> { double q = b - y0; return hypot(a - x, c - z) - tr * (2.5 - .27 * Math.max(0, q)) - .5 * Math.sin(Math.atan2(a - x, c - z) * 7 + s % 7); }, w.stem, x - tr * 4, x + tr * 4, y0 - 6, y0 + 4, z - tr * 4, z + tr * 4);
+        tube(p, rad, w.stem); sdf((a, b, c) -> { double q = b - y0; return hypot(a - x, c - z) - tr * (2.5 - .27 * Math.max(0, q)) - .5 * Math.sin(Math.atan2(a - x, c - z) * 7 + s % 7); }, w.stem, x - tr * 4, x + tr * 4, y0 - 6, y0 + 4, z - tr * 4, z + tr * 4); for (double a = -tr * 2.4; a <= tr * 2.4; a++) for (double b = -tr * 2.4; b <= tr * 2.4; b++) if (hypot(a, b) < tr * 2.3 && inside(x + a, z + b)) foot(cell(x + a, z + b), y0 - 6, w.stem); // on a slope the collar reaches down to the rock
         for (int k = 0; k < roots; k++) { double a = (k + r.uniform(-.25, .25)) / roots * TAU, l = tr * r.uniform(3, 4.8), ex = x + Math.cos(a) * l, ez = z + Math.sin(a) * l; if (!inside(ex, ez) || Math.abs(at(ex, ez) - y0) > 7) continue; tube(new double[][]{{x + Math.cos(a) * tr, y0 + 3.4, z + Math.sin(a) * tr}, {x + Math.cos(a) * l * .6, y0 + 1.6, z + Math.sin(a) * l * .6}, {ex, at(ex, ez) - 2, ez}}, new double[]{tr * .62, tr * .45, tr * .3}, w.stem); }
         int M = (int) (R * 1.15) + 2; for (int i = -M; i <= M; i++) for (int j = -M; j <= M; j++) { double px = cx + i, pz = cz + j; if (!inside(px, pz)) continue; int c = cell(px, pz); double dx = X[c] - cx, dz = Z[c] - cz, a = Math.atan2(dz, dx), Ra = R * (1 + .07 * Math.sin(3 * a + ph[0]) + .05 * Math.sin(5 * a + ph[1]) + .025 * Math.sin(11 * a + ph[2])), d = hypot(dx, dz) / Ra; if (d > 1) continue;
             double top = cy + Hc * (1.02 * Math.sqrt(1 - d * d) - .16) + .8 * fbm(X[c] / 7, Z[c] / 7, s, 2), low = cy + Hc * (.72 * Math.sqrt(Math.max(0, 1 - d * d * 1.12)) - .28), g = a / TAU * nr, e = Math.abs(g - Math.rint(g)) * TAU / nr * d * Ra; boolean rib = e < .8 && d > .16 && d < .97; int lo = (int) Math.rint(low - (rib ? 1 + 1.6 * (1 - d) : 0)), hi = (int) Math.rint(Math.max(top, low + 1)); if (hi + sea > ny - 2) hi = ny - 2 - sea;
@@ -65,6 +68,6 @@ abstract class HellKit extends EndKit {
     void mood(double x, double z, double[] t) { moods.add(new double[]{x, z, t[0], t[1]}); }
     /** Drops what hangs in the air, turns the island by k quarter turns, then sets the zones and the real fire. */
     void close(int k) {
-        clean(); sweep(); turn(k); for (double[] m : moods) { double x = m[0], z = m[1]; for (int q = 0; q < k; q++) { double t = x; x = z; z = -t; } climate(x, z, m[2], m[3]); } finish();
+        clean(); sweep(); land = null; turn(k); for (double[] m : moods) { double x = m[0], z = m[1]; for (int q = 0; q < k; q++) { double t = x; x = z; z = -t; } climate(x, z, m[2], m[3]); } finish();
     }
 }

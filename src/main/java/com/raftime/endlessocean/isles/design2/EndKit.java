@@ -33,6 +33,8 @@ abstract class EndKit extends NetherKit {
     void sweep() { blocks.keySet().removeIf(i -> { Byte m = meant.get(i); return m == null || m != v[i]; }); }
 
     // ---------------------------------------------------------------- anchors
+    /** Chests stand in the middle of their cell, so that the mark still names it after a turn. */
+    @Override public void chest(double x, int y, double z, String tier) { super.chest(Math.floor(x) + .5, y, Math.floor(z) + .5, tier); }
     /** A box of whole blocks, both corners included. */
     void zone(String kind, int x0, int y0, int z0, int x1, int y1, int z1) { hook(kind, x0 + .5, y0, z0 + .5, 0); hook(kind, x1 + .5, y1, z1 + .5, 1); }
 

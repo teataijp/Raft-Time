@@ -32,7 +32,7 @@ public final class TheKingsKeel implements Blueprint {
             double rock = d < 12 ? Math.max(ridge, Math.min(v, F - 1 - d * .9)) : Math.max(ridge, v); if (z < -122) rock = Math.min(rock, 4 + 18 * sm(-138, -122, z) - 2 * jag - Math.max(0, a - 12) * .4);
             if (weather) { double q = hypot(x + lee * 78, (z - bay) * .8) + 9 * n; if (q < 26) rock = Math.min(rock, -14 + 20 * sm(12, 26, q)); } // a small sound in the weather shore
             if (z > 97) { double st = z < 99 ? F - 1 : z < 109 ? F - 2 - (z - 99) : z < 113 ? 10 : z < 123 ? 10 - (z - 113) : 1, e = a - (z > 121 ? 18 : 12); if (e < 26) rock = e < 0 ? st - 1 : Math.min(rock, st + e * (.7 + .6 * jag)); if (e < 9) rock = Math.max(rock, (z < 141 ? st - 1 : -33) - Math.max(0, e) * 2.6); if (z > 141) rock = Math.min(rock, a < 48 ? -30 + 10 * sm(26, 48, a) * sm(152, 141, z) : rock); }
-            return Math.max(-33, Math.min(rock, -33 + 70 * sm(166, 150, hypot(x, z)))); });
+            return Math.max(-33, Math.min(rock, -33 + 70 * sm(157, 142, hypot(x, z)))); });
         I.road(h, path, 5, 4); I.beds(h, dx, dz, r.uniform(4, 9), DEEPSLATE, END_STONE, TUFF, BASALT, (x, z, c) -> Math.abs(x) < 30 || z > 90 || (x * lee > 0 && Math.abs(x) < 54));
 
         List<double[]> ribs = new ArrayList<>(); double step = r.uniform(14.5, 16.5); for (double z = STERN - 6; z > BOW + 12; z -= step, step = Math.max(6.5, step * .915)) ribs.add(new double[]{z, r.random(), r.random()}); int gone = r.integers(1, 4), bow = ribs.size() - r.integers(4, 7);
