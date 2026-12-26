@@ -29,7 +29,7 @@ final class Planner {
     }
     /** For tests: the nearest free place a layout fits on gets it. */
     private void force(String key) {
-        Layout l = all.get(key); if (l == null) { Isles.LOG.warn("[Isles] no layout is called {}", key); return; } boolean grand = l.kind() == Kind.GRAND;
+        Layout l = all.get(key); if (l == null) { Isles.LOG.warn("[Isles] no layout is called {}", key); return; } if (l.kind() == Kind.PORTAL) { if (atlas.temple() != null && !pins.containsKey(atlas.temple().id())) forced.put(atlas.temple().id(), key); return; } boolean grand = l.kind() == Kind.GRAND;
         atlas.near(0, 0, 30000).stream().filter(i -> !special(i) && !pins.containsKey(i.id()) && !forced.containsKey(i.id()) && (i.place.group == 3) == grand && fits(i, l)).min(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))).ifPresentOrElse(i -> { forced.put(i.id(), key); Isles.LOG.info("[Isles] {} stands at {} {} for a test", key, i.x, i.z); }, () -> Isles.LOG.warn("[Isles] no place fits {}", key));
     }
 
