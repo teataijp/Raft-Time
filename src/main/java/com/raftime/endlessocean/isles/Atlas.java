@@ -38,6 +38,8 @@ public final class Atlas {
     void promise(IsleType t) { for (int q = 1; q < 6; q++) if (!promised.containsKey(key(q, q)) && clearOfHuge(q * sea.cell() + sea.cell() / 2, q * sea.cell() + sea.cell() / 2, t.max + 900)) { promised.put(key(q, q), t); return; } }
     /** Island in the middle of the chart, or null. */
     public Isle start() { return start; }
+    /** Islands that keep the layout an earlier version gave them, by name: for tests. */
+    public Map<String, String> kept() { return planner.pins; }
     /** The one temple that is placed by name, or null. */
     public Isle temple() { return temple; }
 

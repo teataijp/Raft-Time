@@ -50,7 +50,7 @@ abstract class EndKit extends NetherKit {
     // ---------------------------------------------------------------- the frames
     /** The twelve empty frames round the middle, all on the level y and looking inward; the nine cells inside are air over a lit floor, and nothing stands within the ring or 4 blocks above it. */
     void frames(int y) {
-        built(() -> { box(-2.5, y, -2.5, 3.5, y + 5, 3.5, AIR); box(-2.5, y - 1, -2.5, 3.5, y - 1, 3.5, END_STONE); });
+        built(() -> { box(-2.5, y, -2.5, 3.5, y + 5, 3.5, AIR); box(-2.5, y - 1, -2.5, 3.5, y - 1, 3.5, BRICK_BLACK); for (int a = -2; a < 3; a += 4) for (int b = -2; b < 3; b += 4) block(a + .5, y - 1, b + .5, "minecraft:sea_lantern", SEA_LANTERN); }); // pale frames on black, lit from the four empty corners
         for (int a = -1; a < 2; a++) { frame(a, y, -2, "south"); frame(a, y, 2, "north"); frame(-2, y, a, "east"); frame(2, y, a, "west"); for (int b = -1; b < 2; b++) block(a + .5, y - 1, b + .5, a == 0 && b == 0 ? lamp.light : "minecraft:crying_obsidian", a == 0 && b == 0 ? lamp.mat : OBSIDIAN); }
         hook("frame", .5, y, .5, 2);
     }

@@ -32,6 +32,7 @@ public final class EndlessOcean {
         if (Boolean.getBoolean("endlessocean.leviathantest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.LeviathanTest.class);
         if (Boolean.getBoolean("endlessocean.effecttest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.EffectTest.class);
         if (Boolean.getBoolean("endlessocean.isletest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.IsleTest.class);
+        if (Boolean.getBoolean("endlessocean.oldworldtest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.OldWorldTest.class);
         if (Boolean.getBoolean("endlessocean.placetest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.PlaceTest.class);
         if (Boolean.getBoolean("endlessocean.packreport")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.PackReport.class);
         if (Boolean.getBoolean("endlessocean.loottest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.LootTest.class);

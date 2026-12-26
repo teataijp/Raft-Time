@@ -68,7 +68,7 @@ public final class EndTemple implements Blueprint {
         I.landing(0, 97.5, 10); I.protect(-40, -S, -40, 40, HIGH - 1, 108); I.raft(side * 14, 111);
         I.mustSail("through the reef to the quay", 0, 113, 6); I.mustWalk("along the shore to the postern", 0, 97.5, L.mouth[0], 3, L.mouth[1], 4); I.mustWalk("quay to the gate", 0, 97.5, 0, F + 1, 42.5, 3);
         I.label(0, 97, "Unloading quay"); I.label(0, 76, "First landing"); I.label(0, 59, "Guardian relief"); I.label(0, 41, "Sealed gate", F + 1); I.label(0, 0, "End Portal hall", F + 3);
-        I.loose(Volume.kinds(1, 3), true, 0, true); I.pitch = 20; I.zoom = 1.1; I.yaw = 0; I.atY = 40; I.last(r.integers(0, 4)); return I;
+        I.loose(Volume.kinds(1, 3), false, 0, true); I.pitch = 20; I.zoom = 1.1; I.yaw = 0; I.atY = 40; I.last(r.integers(0, 4)); return I;
     }
 
     // ---------------------------------------------------------------- the temple
@@ -128,7 +128,7 @@ public final class EndTemple implements Blueprint {
         for (int a = -4; a < 5; a++) for (int b = -4; b < 5; b++) if (Math.max(Math.abs(a), Math.abs(b)) == 4) I.set(I.cell(a + .5, b + .5), F + 2 + S, BRICK_END); for (int a = -4; a < 5; a += 8) for (int b = -4; b < 5; b += 8) I.block(a + .5, F + 2, b + .5, I.lamp.light(), I.lamp.mat());
         // tall slots of light in the three closed walls, glass flush with the stone and the lamps behind it; a ring of lamps set into the vault, and one great lens in its crown
         for (int i = 1; i < 4; i++) for (int k = -1; k < 2; k++) { int dx = i == 1 ? -1 : i == 3 ? 1 : 0, dz = i == 2 ? 1 : 0, wall = dx + dz > 0 ? -20 : 19; for (int y = F + 3; y < F + 12; y++) { double x = dx != 0 ? wall + .5 : k * 4 + .5, z = dx != 0 ? k * 4 + .5 : wall + .5; if (y == F + 3 || y == F + 11) { I.set(I.cell(x, z), y + S, BRICK_END); continue; } I.block(x, y, z, I.lamp.glass(), GLASS_BLUE); I.block(x - dx, y, z - dz, y % 2 == 0 ? I.lamp.light() : "minecraft:ochre_froglight", I.lamp.mat()); I.set(I.cell(x - 2 * dx, z - 2 * dz), y + S, BRICK_DEEP); } }
-        for (int c = 0; c < I.n2; c++) { double x = I.X[c], z = I.Z[c], q = oct(x, z); if (q > 16) continue; int y = F + S + 12; while (y < H + S + 3 && I.get(c, y) == 0) y++; if (Mat.kind(I.get(c, y)) != 1) continue; boolean lens = hypot(x, z) < 3, ring = q > 12.6 && q < 13.6 && (Math.floorMod((int) Math.floor(x), 5) == 0 || Math.floorMod((int) Math.floor(z), 5) == 0); if (lens || ring) I.block(c, y, lens ? I.lamp.light() : "minecraft:ochre_froglight", lens ? I.lamp.mat() : GLOWSTONE); else if (hypot(x, z) < 4.4) I.set(c, y, BRICK_END); }
+        for (int c = 0; c < I.n2; c++) { double x = I.X[c], z = I.Z[c], q = oct(x, z); if (q > 16) continue; int y = F + S + 12; while (y < H + S + 3 && I.get(c, y) == 0) y++; if (Mat.kind(I.get(c, y)) != 1) continue; boolean lens = hypot(x, z) < 3, ring = q > 12.6 && q < 13.6 && (Math.floorMod((int) Math.floor(x), 3) == 0 || Math.floorMod((int) Math.floor(z), 3) == 0); if (lens || ring) I.block(c, y, lens ? I.lamp.light() : "minecraft:ochre_froglight", lens ? I.lamp.mat() : GLOWSTONE); else if (hypot(x, z) < 4.4) I.set(c, y, BRICK_END); }
     }
 
     // ---------------------------------------------------------------- the way up

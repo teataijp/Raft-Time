@@ -25,6 +25,7 @@ public final class PlaceTest {
             check("shores keep their distance", c.least() >= 350, String.format(Locale.ROOT, "least %.0f, on average %.0f", c.least(), c.nearest()));
             int least = Integer.MAX_VALUE, most = 0; for (Layout l : Layouts.game().all()) if (l.kind() == Layout.Kind.TRIAL) { int n = c.layouts().getOrDefault(String.format("%03d %s", l.no(), l.key()), 0); if (n == 0 && l.gen() == 1) continue; least = Math.min(least, n); most = Math.max(most, n); }
             check("no trial is much rarer than another", least > most * .7, least + " to " + most);
+            List<String> wrong = SupportCases.mistakes(); check("the support audit tells right from wrong", wrong.isEmpty(), SupportCases.cases() + " scenes " + wrong);
             // the answer must not hang on who asks first
             Atlas a = new Atlas(Census.seed(3)), b = new Atlas(Census.seed(3)); List<Isle> x = new ArrayList<>(a.near(0, 0, 20000)); Collections.shuffle(x, new Random(5)); Map<String, String> m = new HashMap<>(); for (Isle i : x) m.put(i.id(), i.layout()); int d = 0; for (Isle i : b.near(0, 0, 20000)) if (!i.layout().equals(m.get(i.id()))) d++;
             check("layouts do not hang on the order of visits", d == 0, d + " of " + x.size() + " differ");

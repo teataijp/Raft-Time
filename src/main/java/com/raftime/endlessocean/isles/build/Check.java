@@ -15,6 +15,8 @@ public final class Check {
         }
         return bad;
     }
+    /** Whether everything is held up, block by block (see Support). For designers: tools/isles/check.sh runs it over many seeds. */
+    public static List<Support.Finding> audit(Volume v) { return Support.findings(v); }
     /** Columns a raft of the given width and mast height can reach from the open sea. */
     public static boolean[] sail(Volume v, int width, int mast) {
         double[] ok = new double[v.n2]; for (int c = 0; c < v.n2; c++) { boolean g = floats(v, v.get(c, v.sea - 1)) && floats(v, v.get(c, v.sea - 2)); for (int y = v.sea; g && y < Math.min(v.ny, v.sea + mast); y++) { int k = Mat.KIND[v.get(c, y)]; if (k == 1 || k == 3) { int t = v.tag[c * v.ny + y]; g = t == Volume.WILD; } } ok[c] = g ? 1 : 0; }
