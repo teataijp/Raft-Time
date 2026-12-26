@@ -37,7 +37,7 @@ final class Planner {
     Layout choose(Isle i) {
         Layout own = own(i), l; String pin = pins.get(i.id()); if (pin == null) pin = forced.get(i.id());
         if (pin != null) { l = all.get(pin); if (l != null) return l; Isles.LOG.warn("[Isles] {} was drawn as {}, which this version does not know", i.id(), pin); return own; }
-        if (legacy || i.place == IsleType.PROVING_GROUND) return own;
+        if (legacy || i.place == IsleType.PROVING_GROUND || i.place == IsleType.SETTLEMENT_GROUND) return own;
         if (i == atlas.temple()) return ranked(i, pool.get(Kind.PORTAL).stream().filter(q -> fits(i, q)).toList(), 4).stream().findFirst().orElse(own);
         if (i == atlas.start() || i.place.group > 5) return newest.getOrDefault(own.no(), own);
         if (trial(i)) return kindOfTrial(i, own);
