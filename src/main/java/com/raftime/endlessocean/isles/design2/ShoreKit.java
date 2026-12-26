@@ -168,6 +168,10 @@ public class ShoreKit extends SmallKit {
     }
     /** Cargo: barrels and crates that stand on what is under them. */
     public void barrels(double x, double z, int n) { built(() -> { for (int i = 0; i < n; i++) { double a = x + r.uniform(-1.6, 1.6), b = z + r.uniform(-1.6, 1.6); int y = feet(a, b); if (y < 1 || solidAt(cell(a, b), y + sea)) continue; block(a, y, b, "minecraft:barrel[facing=" + (r.random() < .6 ? "up" : r.pick("north", "east", "south", "west")) + "]", PLANKS); } }); }
+    /** Knocks off single blocks that hang from a roof or stick out of a wall with nothing under them: held, but they look like mistakes. Before anything is built. */
+    public void chips(int from) {
+        for (int pass = 0; pass < 4; pass++) for (int c = 0; c < n2; c++) { int i = c % nx, j = c / nx; if (i < 1 || j < 1 || i >= nx - 1 || j >= nz - 1) continue; for (int k = sea + from; k < ny - 1; k++) { if (!solidAt(c, k) || solidAt(c, k - 1)) continue; int s = (solidAt(c - 1, k) ? 1 : 0) + (solidAt(c + 1, k) ? 1 : 0) + (solidAt(c - nx, k) ? 1 : 0) + (solidAt(c + nx, k) ? 1 : 0); if (s < 2) set(c, k, AIR); } }
+    }
     /** Last look before the anchors: whatever still has no way down to the sea floor, face to face, goes. Returns how much that was. */
     public int settle() { int k = loose(kinds(1, 3), false, 0, true); blocks.keySet().removeIf(q -> { int m = v[q]; return m == 0 || m == fluid.id; }); return k; }
     /** Camera places for tools/isles/view.py: feet height, only used by the previewer. */

@@ -1,6 +1,7 @@
 """See an island the way a player does: perspective, exact stairs, slabs, glass and lanterns, sky and lamp light as in the game (no shaders).
-  view.py ISLAND.vol out.jpg "eye=x,y,z look=x,y,z" ...      several cameras make a sheet; more keys: fov=70 light=day|sunset|storm|night|cold label=text
+  view.py ISLAND.vol out.jpg "eye=x,y,z look=x,y,z" ...      several cameras make a sheet; more keys: fov=70 haze=900 light=day|sunset|storm|night|cold label=text
   view.py ISLAND.vol out.jpg "cam=tunnel"                    from the labels "eye: tunnel" and "aim: tunnel" of the design
+  view.py ISLAND.vol out.jpg "around=High_lip dist=80 to=90 pitch=-20"   a label (or x,y,z) seen from a distance
   view.py ISLAND.vol - check                                 lists what is not joined to the ground
 from another script: import view; I=view.load(fn); I.shot(eye,look)"""
 import os,sys,struct,gzip,ctypes,subprocess,numpy as np
@@ -14,11 +15,11 @@ def lib():
     return ctypes.CDLL(so)
 class T(ctypes.Structure): _fields_=[('rgb',ctypes.c_float*3),('kind',ctypes.c_uint8),('tex',ctypes.c_uint8),('n',ctypes.c_uint8),('glow',ctypes.c_uint8),('b',(ctypes.c_uint8*6)*8)]
 F3=ctypes.c_float*3
-class Cam(ctypes.Structure): _fields_=[(k,F3) for k in('eye','r','u','f')]+[('tan',ctypes.c_float)]+[(k,F3) for k in('sun','sc','amb','zen','hor','deep','shal')]+[('night',ctypes.c_float),('sea',ctypes.c_int)]
+class Cam(ctypes.Structure): _fields_=[(k,F3) for k in('eye','r','u','f')]+[('tan',ctypes.c_float)]+[(k,F3) for k in('sun','sc','amb','zen','hor','deep','shal')]+[('haze',ctypes.c_float),('sea',ctypes.c_int)]
 # colour (hex) and pattern of blocks named exactly; patterns: 1 planks 2 bricks 3 log 4 ice 5 grass 6 leaves 7 soft 8 glass 9 cobble 10 ore 11 bedded
 B={'spruce_planks':('735431',1),'oak_planks':('a88754',1),'dark_oak_planks':('432b14',1),'birch_planks':('c5b77b',1),'jungle_planks':('a17350',1),'acacia_planks':('a95b33',1),'mangrove_planks':('763731',1),'cherry_planks':('e3b3ad',1),'bamboo_planks':('c3ae51',1),'crimson_planks':('653147',1),'warped_planks':('2b6963',1),
  'cobblestone':('807f80',9),'mossy_cobblestone':('6e775f',9),'stone':('7e7e7e',0),'smooth_stone':('9f9f9f',0),'andesite':('898989',0),'polished_andesite':('858786',0),'diorite':('bdbdbe',0),'polished_diorite':('c1c1c3',0),'granite':('966856',0),'tuff':('6d6e67',0),'polished_tuff':('626963',0),'tuff_brick':('636761',2),'deepslate':('515154',11),'cobbled_deepslate':('4e4e51',9),'polished_deepslate':('494949',0),'deepslate_brick':('474747',2),'deepslate_tile':('373738',2),'blackstone':('2b242a',9),'polished_blackstone':('36313a',0),'polished_blackstone_brick':('312c36',2),'stone_brick':('7b7a7b',2),'mossy_stone_brick':('747a6a',2),'brick':('976253',2),'mud_brick':('8a6950',2),'sandstone':('d9cc9d',11),'smooth_sandstone':('e0d6aa',0),'cut_sandstone':('dacf9f',2),'red_sandstone':('bb6320',11),'smooth_red_sandstone':('b5611f',0),'prismarine':('63a394',9),'prismarine_brick':('63ac9e',2),'dark_prismarine':('345b4c',2),'quartz':('ece6df',0),'smooth_quartz':('ece6df',0),'purpur':('aa7eaa',2),'end_stone_brick':('dbe2a4',2),'nether_brick':('2c151a',2),'red_nether_brick':('460709',2),'cut_copper':('c06b4f',2),'exposed_cut_copper':('9b7a65',2),'weathered_cut_copper':('6d917b',2),'oxidized_cut_copper':('509a7e',2),
- 'coal_ore':('7e7e7e',10,'1c1c1c'),'iron_ore':('7e7e7e',10,'d8a88a'),'copper_ore':('7e7e7e',10,'d0764a'),'raw_iron_block':('a88a6c',9),'chain':('333a4a',0),'iron_bars':('8a8c8a',0),'iron':('dcdcdc',0),'hay_block':('b2971d',3),'barrel':('86633a',1),'chest':('a5702d',1),'crafting_table':('8a6138',1),'furnace':('707070',9),'smoker':('5a5145',9),'campfire':('4a3a28',3),'bookshelf':('77603a',1),'lectern':('a5814f',1),'cartography_table':('5d4a37',1),'composter':('70461f',1),'cauldron':('4a4a4a',0),'grindstone':('8c8c8c',0),'stonecutter':('7a7572',0),'loom':('8e7458',1),'fletching_table':('c5b485',1),'smithing_table':('3a3a47',0),'anvil':('484848',0),'bell':('fdd84a',0),'ladder':('7d6237',1),'scaffolding':('ab8544',1),'snow':('f6fbfb',7),'snow_block':('f6fbfb',7),'powder_snow':('f6fbfb',7),'packed_ice':('8db4fa',4),'blue_ice':('74a8fd',4),'ice':('91b7fd',4),'moss':('596d2d',7),'moss_block':('596d2d',7),'moss_carpet':('596d2d',7),'rooted_dirt':('906d50',0),'coarse_dirt':('775539',0),'dirt':('866043',0),'mud':('3c393c',7),'packed_mud':('8e6a50',7),'clay':('a0a6b3',7),'bone_block':('e5e1cf',3),'melon':('6f9023',6),'pumpkin':('c67618',3),'sugar_cane':('94c065',0),'sweet_berry_bush':('3a6b34',0),'fern':('5f8f3e',0),'large_fern':('5f8f3e',0),'azalea':('657b2f',6),'flowering_azalea':('8a7a55',6),'lily_pad':('208030',7),'cobweb':('e4e9ea',0),'candle':('e8cb9a',0),'flower_pot':('7c4535',0),'decorated_pot':('925940',0),'target':('e2aa9e',0),'note_block':('583a28',1),'jukebox':('5d4033',1),'sponge':('c3c04a',9),'dried_kelp_block':('32372a',7),'honeycomb_block':('e5941d',2),'amethyst_cluster':('a47fcf',0),'pointed_dripstone':('866b5c',11),'dripstone_block':('866b5c',11),'conduit':('9f8b71',0),'lodestone':('939598',2),'respawn_anchor':('26183f',2),'beacon':('76ddd7',8),'tripwire_hook':('8b7a5a',0),'rail':('7d7056',0),'lever':('6f5a3a',0)}
+ 'coal_ore':('7e7e7e',10,'1c1c1c'),'iron_ore':('7e7e7e',10,'d8a88a'),'copper_ore':('7e7e7e',10,'d0764a'),'lightning_rod':('c56e54',0),'chiseled_deepslate':('363637',2),'cracked_deepslate_brick':('404041',2),'chiseled_stone_brick':('777677',2),'cracked_stone_brick':('767576',2),'chiseled_tuff':('595f57',2),'chiseled_tuff_brick':('636961',2),'gravel':('837f7e',9),'lantern':('ffcc73',0),'soul_lantern':('56e0e8',0),'glowstone':('ffd682',0),'sea_lantern':('ccecdf',0),'raw_iron_block':('a88a6c',9),'chain':('333a4a',0),'iron_bars':('8a8c8a',0),'iron':('dcdcdc',0),'hay_block':('b2971d',3),'barrel':('86633a',1),'chest':('a5702d',1),'crafting_table':('8a6138',1),'furnace':('707070',9),'smoker':('5a5145',9),'campfire':('4a3a28',3),'bookshelf':('77603a',1),'lectern':('a5814f',1),'cartography_table':('5d4a37',1),'composter':('70461f',1),'cauldron':('4a4a4a',0),'grindstone':('8c8c8c',0),'stonecutter':('7a7572',0),'loom':('8e7458',1),'fletching_table':('c5b485',1),'smithing_table':('3a3a47',0),'anvil':('484848',0),'bell':('fdd84a',0),'ladder':('7d6237',1),'scaffolding':('ab8544',1),'snow':('f6fbfb',7),'snow_block':('f6fbfb',7),'powder_snow':('f6fbfb',7),'packed_ice':('8db4fa',4),'blue_ice':('74a8fd',4),'ice':('91b7fd',4),'moss':('596d2d',7),'moss_block':('596d2d',7),'moss_carpet':('596d2d',7),'rooted_dirt':('906d50',0),'coarse_dirt':('775539',0),'dirt':('866043',0),'mud':('3c393c',7),'packed_mud':('8e6a50',7),'clay':('a0a6b3',7),'bone_block':('e5e1cf',3),'melon':('6f9023',6),'pumpkin':('c67618',3),'sugar_cane':('94c065',0),'sweet_berry_bush':('3a6b34',0),'fern':('5f8f3e',0),'large_fern':('5f8f3e',0),'azalea':('657b2f',6),'flowering_azalea':('8a7a55',6),'lily_pad':('208030',7),'cobweb':('e4e9ea',0),'candle':('e8cb9a',0),'flower_pot':('7c4535',0),'decorated_pot':('925940',0),'target':('e2aa9e',0),'note_block':('583a28',1),'jukebox':('5d4033',1),'sponge':('c3c04a',9),'dried_kelp_block':('32372a',7),'honeycomb_block':('e5941d',2),'amethyst_cluster':('a47fcf',0),'pointed_dripstone':('866b5c',11),'dripstone_block':('866b5c',11),'conduit':('9f8b71',0),'lodestone':('939598',2),'respawn_anchor':('26183f',2),'beacon':('76ddd7',8),'tripwire_hook':('8b7a5a',0),'rail':('7d7056',0),'lever':('6f5a3a',0)}
 DYE=dict(white='cfd5d6',orange='e06101',magenta='a9309f',light_blue='2489c7',yellow='f1af15',lime='5ea919',pink='d6658f',gray='373a3e',light_gray='7d7d73',cyan='157788',purple='651f9c',blue='2d2f8f',brown='603c20',green='495b24',red='8e2121',black='080a0f')
 WOOL=dict(white='eaeded',orange='f17614',light_blue='3aafd9',yellow='f9c628',lime='70b91a',gray='3f4448',light_gray='8e8e87',cyan='158a91',blue='35399d',brown='724829',green='556e1c',red='a12723',black='15151a',pink='ee8dac',purple='7a2aad',magenta='be45b4')
 WOOD=dict(oak=('6d5533','b8945f'),spruce=('3b2611','735431'),birch=('d8d7d2','c5b77b'),jungle=('554420','a17350'),acacia=('676157','a95b33'),dark_oak=('3c2f1a','4a3218'),mangrove=('544329','763731'),cherry=('37212c','d9918d'))
@@ -53,6 +54,7 @@ def shape(n,p):
     if n.endswith('_door'): return turn([(0,0,13,16,16,16)],f+(1 if p.get('open')=='true' else 0))
     if n.endswith('_carpet') : return [(0,0,0,16,1,16)]
     if n=='snow': return [(0,0,0,16,2*int(p.get('layers','1')),16)]
+    if n=='lightning_rod': return [(7,0,7,9,12,9),(6,12,6,10,16,10)]
     if n=='chest': return [(1,0,1,15,14,15)]
     if n.endswith('_bed'): return [(0,3,0,16,9,16)]
     if n=='ladder': return turn([(0,0,13,16,16,16)],f)
@@ -79,7 +81,7 @@ PLANTS=('short_grass','grass','fern','poppy','dandelion','cornflower','oxeye_dai
 FLOWER=dict(poppy='e0402a',dandelion='f4d840',cornflower='466aeb',oxeye_daisy='e6e6da',azure_bluet='e2eadf',allium='b878ec',tulip='e07030',lilac='c69ac8',peony='e6b8e2',rose_bush='a82a1e',red_mushroom='c02020',brown_mushroom='99745a',cave_vines='c8862a')
 def look(state,stand):
     "T for an exact state; stand = the T of the material that stands in for it"
-    s=state.split(':')[-1];n,_,q=s.partition('[');p=dict(k.split('=') for k in q.rstrip(']').split(',') if '=' in k);t=T();t.kind=1;t.glow=0;b=n;col=None;tex=0;ns=state.split(':')[0]
+    s=state.split(':')[-1].replace('potted_','') if 'potted_' in state else state.split(':')[-1];pot='potted_' in state;n,_,q=s.partition('[');p=dict(k.split('=') for k in q.rstrip(']').split(',') if '=' in k);t=T();t.kind=1;t.glow=0;b=n;col=None;tex=0;ns=state.split(':')[0]
     if ns!='minecraft' and ':' in state: b='?'
     for suf in('_slab','_stairs','_wall','_fence_gate','_fence','_trapdoor','_door','_button','_pressure_plate','_wall_sign','_wall_hanging_sign','_hanging_sign','_sign'):
         if b.endswith(suf): b=b[:-len(suf)];break
@@ -117,7 +119,9 @@ def look(state,stand):
     if g>9 and n in('lantern','torch','wall_torch'): t.rgb=F3(1,.80,.45)
     if g>9 and n=='sea_lantern': t.rgb=F3(.80,.93,.90)
     if n in('campfire',): t.rgb=F3(.85,.45,.15)
-    t.glow=g;return t
+    t.glow=g
+    if pot: t.kind=1;t.n=2;t.b[0][:]=(5,0,5,11,6,11);t.b[1][:]=(6,6,6,10,14,10)
+    return t
 class LOOK: miss=set()
 def base():
     o=[]
@@ -132,6 +136,8 @@ SKY=dict(day=((.55,.70,.42),(1.02,.94,.78),(.62,.70,.80),(.22,.44,.80),(.70,.82,
 class View:
     def __init__(s,fn):
         s.v,s.tag,s.sea,s.view,s.L=pv.load(fn);b=open(fn,'rb').read();b=gzip.decompress(b) if b[:2]==b'\x1f\x8b' else b;s.nz,s.nx,s.ny=s.v.shape;at=4+struct.unpack('>i',b[:4])[0]+2*s.v.size;s.types=base();a=s.v.astype(np.uint16).copy();s.states={};s.exact={}
+        for l in s.L[1:]:
+            if l.startswith('look='): k,_,w=l[5:].partition('>');i=pv.NAMES.index(k.lower());s.types[i]=look(w,s.types[i])
         if len(b)>at+4:
             n,=struct.unpack('>i',b[at:at+4]);at+=4;f=a.reshape(-1)
             for _ in range(n):
@@ -142,21 +148,25 @@ class View:
         for l in s.L[1:]:
             f=l.split('|')
             if len(f)>4: s.labels.setdefault(f[4] or f[0],(float(f[1]),float(f[2]),float(f[3])))
-    def shot(s,eye,to,W=960,H=540,fov=70,light=None,ss=2,expo=1.):
+    def shot(s,eye,to,W=960,H=540,fov=70,light=None,ss=2,expo=1.,haze=900):
         light=light or s.view['light'];light=light if light in SKY else 'day';sun,sc,amb,zen,hor,deep,shal=SKY[light];e=np.array([eye[0]+s.nx/2,eye[1]+s.sea,eye[2]+s.nz/2],float);t=np.array([to[0]+s.nx/2,to[1]+s.sea,to[2]+s.nz/2],float);f=t-e;f/=np.linalg.norm(f);r=np.cross(f,(0,1,0));r/=np.linalg.norm(r);u=np.cross(r,f);sn=np.array(sun);sn=sn/np.linalg.norm(sn)
         q=Cam();s.lib.prepare(s.nx,s.ny,s.nz,s.a.ctypes.data_as(ctypes.c_void_p),s.T) if View.last is not s else None;View.last=s
         for k,x in dict(eye=e,r=r,u=u,f=f,sun=sn,sc=sc,amb=amb,zen=zen,hor=hor,deep=deep,shal=shal).items(): setattr(q,k,F3(*[float(c) for c in x]))
-        q.tan=float(np.tan(np.radians(fov/2)));q.sea=s.sea;out=np.empty((H*ss,W*ss,3),np.uint8);s.lib.picture(ctypes.byref(q),out.ctypes.data_as(ctypes.c_void_p),W*ss,H*ss,ctypes.c_float(expo));return Image.fromarray(out).resize((W,H),Image.BOX)
+        q.tan=float(np.tan(np.radians(fov/2)));q.sea=s.sea;q.haze=float(haze);out=np.empty((H*ss,W*ss,3),np.uint8);s.lib.picture(ctypes.byref(q),out.ctypes.data_as(ctypes.c_void_p),W*ss,H*ss,ctypes.c_float(expo));return Image.fromarray(out).resize((W,H),Image.BOX)
+    def around(s,at,dist=100,to=0,pitch=-25,**k):
+        "look at a place (or label) from dist blocks away; to = compass direction of the view in degrees (0 north, 90 east), pitch below the horizon is negative"
+        at=at if not isinstance(at,str) else next(v for n,v in s.labels.items() if at in n);y,p=np.radians(to),np.radians(pitch);f=np.array([np.sin(y)*np.cos(p),np.sin(p),-np.cos(y)*np.cos(p)]);return s.shot(tuple(np.array(at,float)-f*dist),at,**k)
     def cam(s,text,**k):
         o=dict(k);lab=None
         for w in text.split():
             a,_,x=w.partition('=')
             if a in('eye','look'): o['eye' if a=='eye' else 'to']=tuple(map(float,x.split(',')))
             elif a=='cam': x=x.replace('_',' ');o['eye'],o['to']=s.labels['eye: '+x],s.labels['aim: '+x];o['eye']=(o['eye'][0],o['eye'][1]+1.62,o['eye'][2]);lab=lab or x
+            elif a=='around': o['around']=x.replace('_',' ') if ',' not in x else tuple(map(float,x.split(',')))
             elif a=='label': lab=x.replace('_',' ')
             elif a=='light': o[a]=x
             else: o[a]=float(x) if a!='ss' else int(x)
-        im=s.shot(**o);return pv.titled(im,lab) if lab else im
+        at=o.pop('around',None);im=s.around(at,**o) if at is not None else s.shot(**o);return pv.titled(im,lab) if lab else im
     def loose(s):
         "solid blocks not joined face to face to the bottom, as clusters: (count, x, y, z, names)"
         skip=np.ascontiguousarray((s.tag==2).astype(np.uint8));m=np.zeros(s.v.shape,np.uint8);s.lib.floating.restype=ctypes.c_long;n=s.lib.floating(s.nx,s.ny,s.nz,s.a.ctypes.data_as(ctypes.c_void_p),s.T,skip.ctypes.data_as(ctypes.c_void_p),m.ctypes.data_as(ctypes.c_void_p));from scipy import ndimage as nd
