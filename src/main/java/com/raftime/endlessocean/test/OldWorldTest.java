@@ -31,7 +31,7 @@ public final class OldWorldTest {
     }
     private static void run(ServerLevel l) throws Exception {
         Atlas a = Isles.of(l); Path root = l.getServer().getWorldPath(LevelResource.ROOT), dir = root.resolve("endlessocean/isles/overworld"), shot = root.resolve("plans.txt"); Map<String, String> kept = a.kept(); boolean again = Files.exists(shot);
-        List<Isle> all = a.near(0, 0, 25000); Map<String, Isle> by = all.stream().collect(Collectors.toMap(Isle::id, i -> i)); String now = all.stream().map(i -> i.id() + " " + i.plan().key()).sorted().collect(Collectors.joining("\n"));
+        List<Isle> all = a.near(0, 0, 25000); Map<String, Isle> by = a.near(0, 0, 30000).stream().collect(Collectors.toMap(Isle::id, i -> i)); String now = all.stream().map(i -> i.id() + " " + i.plan().key()).sorted().collect(Collectors.joining("\n"));
         check("the world has its list of layouts", Files.exists(dir.resolve("layouts.txt")) && !kept.isEmpty(), kept.size() + " islands kept");
         if (again) { check("a restart changes no choice", now.equals(Files.readString(shot)), all.size() + " places"); return; }
 
