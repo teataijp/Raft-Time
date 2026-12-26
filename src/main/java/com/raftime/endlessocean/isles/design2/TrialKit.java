@@ -68,6 +68,8 @@ class TrialKit extends Volume {
     void look(double a, double off, double y) { yaw = Math.toDegrees(Math.atan2(-Math.cos(a), Math.sin(a))) - off; atY = y; int[] f = floor(); double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (int c = 0; c < n2; c++) if (f[c] > sea) { x0 = Math.min(x0, X[c]); x1 = Math.max(x1, X[c]); z0 = Math.min(z0, Z[c]); z1 = Math.max(z1, Z[c]); } atX = (x0 + x1) / 2; atZ = (z0 + z1) / 2; }
 
     // ---------------------------------------------------------------- things that must hold together
+    /** Trees of the picture must not eat into the ground: the game leaves them out, and their trunks would stay as holes. */
+    void woods(Runnable f) { byte[] was = v.clone(), own = tag.clone(); f.run(); for (int i = 0; i < v.length; i++) if (tag[i] == WILD && Mat.kind(was[i]) != 0) { v[i] = was[i]; tag[i] = own[i]; } }
     /** A palm whose trunk is joined block to block and whose fronds all hang on the crown. */
     void palm(double x, double z, int h) {
         x = Math.floor(x) + .5; z = Math.floor(z) + .5; int y = at(x, z), dir = r.integers(0, 4), bend = r.integers(1, 4); if (y < 1) return; int[][] D = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}}; double X = x, Z = z; List<double[]> t = new ArrayList<>(); for (int i = 0; i < h; i++) { t.add(new double[]{X, y + i, Z}); if (bend > 0 && i > h / 3 && i < h - 1 && (i - h / 3) % 2 == 0) { bend--; X += D[dir][0]; Z += D[dir][1]; t.add(new double[]{X, y + i, Z}); } }
