@@ -36,6 +36,9 @@ public final class ShipDurability {
         return 25;
     }
 
+    /** The same on a certain ship, which may be tougher than others. Null for no ship. */
+    public static float maxHp(Vessel v, BlockState s) { return v == null ? maxHp(s) : maxHp(s) * v.toughness; }
+
     /** Where a blow comes from. Unless one of its own people is aboard, only other players may harm a ship: a stranger on deck does not lay it open to storms and ghosts. */
     public enum Cause { PLAYER, CREATURE, WEATHER, IMPACT }
     public static boolean mayHarm(Vessel v, Cause c) {
@@ -43,7 +46,7 @@ public final class ShipDurability {
         return v.kind == Vessel.Kind.CREWED && v.owner != null ? v.crew.stream().anyMatch(p -> Diplomacy.owns(v, p.getUUID())) : !v.crew.isEmpty();
     }
 
-    public static float hp(ServerLevel level, BlockPos pos) { Vessel v = Fleet.at(level, pos); return maxHp(level.getBlockState(pos)) - (v == null ? 0 : v.worn(pos)); }
+    public static float hp(ServerLevel level, BlockPos pos) { Vessel v = Fleet.at(level, pos); return maxHp(v, level.getBlockState(pos)) - (v == null ? 0 : v.worn(pos)); }
 
     /** Applies damage at a block inside a vessel. Returns true when the block broke. */
     public static boolean damage(ServerLevel level, BlockPos pos, float amount, Cause cause) {
@@ -53,7 +56,7 @@ public final class ShipDurability {
         if (cause == Cause.PLAYER || cause == Cause.CREATURE) v.foughtAt = level.getGameTime();
         float total = v.worn(pos) + amount;
         Fleet.of(level).setDirty();
-        if (total >= maxHp(s)) {
+        if (total >= maxHp(v, s)) {
             v.damage.remove(pos.asLong());
             crack(level, pos, -1);
             if (s.blocksMotion()) v.lost += Motion.BLOCK;
@@ -61,7 +64,7 @@ public final class ShipDurability {
             return true;
         }
         v.damage.put(pos.asLong(), total);
-        crack(level, pos, stage(total, maxHp(s)));
+        crack(level, pos, stage(total, maxHp(v, s)));
         return false;
     }
 
@@ -90,6 +93,8 @@ public final class ShipDurability {
         for (Vessel o : Fleet.of(level).near(level, v.at, 160)) { SubLevel s = o == v ? null : o.sub(level); if (s == null) continue; var c = s.boundingBox(); if (c.minX() < b.maxX() + 1 && c.maxX() > b.minX() - 1 && c.minZ() < b.maxZ() + 1 && c.maxZ() > b.minZ() - 1) { other = o; break; } }
         Cause cause = other != null && other.kind == Vessel.Kind.CREWED && !other.crew.isEmpty() ? Cause.PLAYER : other != null && other.kind == Vessel.Kind.GHOST ? Cause.CREATURE : Cause.IMPACT;
         if (cause == Cause.PLAYER) Diplomacy.wrong(level, v, other);
+        // pirates handle their ships badly enough to bump into people, which should cost those a plank and not the ship
+        if (other != null && other.kind == Vessel.Kind.GHOST && v.kind == Vessel.Kind.CREWED) blow *= 0.15;
         double radius = Math.min(4.5, 2 + Math.sqrt(blow) / 25);
         // netherite plates: the other side takes the blow, whoever it is
         if (!Fittings.armoured(v)) blast(level, ship, at, radius, (float) ((8 + 6 * Math.sqrt(blow)) * EOConfig.RAM_DAMAGE.get()), (int) Math.min(40, 5 + blow / 60), cause);
@@ -114,7 +119,7 @@ public final class ShipDurability {
         if (cur <= 0) return false;
         cur -= amount;
         if (cur <= 0) { v.damage.remove(pos.asLong()); crack(level, pos, -1); }
-        else { v.damage.put(pos.asLong(), cur); crack(level, pos, stage(cur, maxHp(level.getBlockState(pos)))); }
+        else { v.damage.put(pos.asLong(), cur); crack(level, pos, stage(cur, maxHp(v, level.getBlockState(pos)))); }
         Fleet.of(level).setDirty();
         return true;
     }
@@ -134,7 +139,7 @@ public final class ShipDurability {
             BlockPos pos = BlockPos.of(k);
             if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) continue;
             BlockState s = level.getBlockState(pos);
-            if (s.isAir()) v.damage.remove(k); else crack(level, pos, stage(v.damage.get(k), maxHp(s)));
+            if (s.isAir()) v.damage.remove(k); else crack(level, pos, stage(v.damage.get(k), maxHp(v, s)));
         }
     }
 }

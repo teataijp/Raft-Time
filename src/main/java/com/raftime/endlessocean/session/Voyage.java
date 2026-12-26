@@ -43,7 +43,7 @@ public final class Voyage {
         Ocean o = Ocean.of(l); o.active = true; SeaData d = SeaData.get(e.getServer());
         o.state.storm = Weather.target(d); if (d.stormStart >= 0 || d.bossStorm) o.state.waveHeight = (d.bossStorm ? EOConfig.BOSS_SEA.get() : d.stormHeight) * Weather.target(d);
     }
-    private static void reset() { Ocean.clearServer(); Ships.clear(false); Fleet.clear(); ShipControl.clear(); HookEntity.clear(); Encounter.clear(); StormDanger.clear(); BOARDING.clear(); STRANDED.clear(); LAST.clear(); OFFERED.clear(); }
+    private static void reset() { Ocean.clearServer(); Ships.clear(false); Fleet.clear(); ShipControl.clear(); HookEntity.clear(); Encounter.clear(); Battles.clear(); StormDanger.clear(); BOARDING.clear(); STRANDED.clear(); LAST.clear(); OFFERED.clear(); }
     @SubscribeEvent public static void stopping(ServerStoppingEvent e) { for (ServerLevel l : e.getServer().getAllLevels()) Fleet.of(l).letGo(l); }
     @SubscribeEvent public static void stopped(ServerStoppedEvent e) { reset(); Port.clear(); }
 
@@ -52,7 +52,7 @@ public final class Voyage {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
         MinecraftServer server = e.getServer(); if (server.tickRateManager().isFrozen()) return;
-        ShipControl.check(server); Fleet.tally();
+        ShipControl.check(server); Fleet.tally(); if (server.getTickCount() % 2 == 0) Battles.tick(server);
         for (ServerLevel l : server.getAllLevels()) {
             Fleet f = Fleet.of(l); f.tick(l); Net.syncShips(l, f);
             if (l.players().isEmpty() || f.all().isEmpty()) continue;

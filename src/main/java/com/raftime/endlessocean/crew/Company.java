@@ -9,6 +9,7 @@ import net.minecraft.server.level.*;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 
@@ -19,11 +20,11 @@ final class Company {
     UUID mark; private long markUntil; private boolean boarding; private int calm;
     /** Players who struck somebody of this ship, until when. */
     private final Map<UUID, Long> angry = new HashMap<>();
-    /** Ghost gunners wait until this time before the first shot. */
+    /** Enemy gunners wait until this time before the first shot. */
     long holdFire; private long scarce;
 
     Company(UUID ship) { this.ship = ship; }
-    boolean boards(UUID other) { return other.equals(mark); }
+    boolean boards(UUID other) { return other != null && other.equals(mark); }
     boolean angryAt(UUID who, long now) { Long t = angry.get(who); return t != null && t > now; }
     void anger(UUID who, long now) { angry.values().removeIf(t -> t < now); angry.put(who, now + 1200); }
 
@@ -74,14 +75,19 @@ final class Company {
     }
     private static Sailor closest(ServerLevel l, List<Sailor> of, BlockPos p) { var w = Crew.world(l, p); return of.stream().min(Comparator.comparingDouble(s -> s.mob.position().distanceToSqr(w))).orElseThrow(); }
     private static void fight(Sailor s, List<LivingEntity> foes) { LivingEntity e = foes.stream().min(Comparator.comparingDouble(f -> f.distanceToSqr(s.mob))).orElseThrow(); s.order(Sailor.Job.FIGHT, null, null, e); }
+    /** Nothing to do: a while at the rail, by a gun or the wheel, or in the middle of the deck, then somewhere else. */
     private static void rest(ServerLevel l, Sailor s, Deck d, Set<BlockPos> taken) {
-        if (d.main.isEmpty()) return; BlockPos at = s.job == Sailor.Job.REST && s.stand != null && d.has(s.stand) && !taken.contains(s.stand) && l.random.nextInt(14) != 0 ? s.stand : d.main.get(l.random.nextInt(d.main.size()));
-        taken.add(at); s.order(Sailor.Job.REST, null, at, null);
+        if (d.main.isEmpty()) return; long now = l.getGameTime();
+        if (s.job == Sailor.Job.REST && s.stand != null && d.has(s.stand) && !taken.contains(s.stand) && now < s.linger) { taken.add(s.stand); return; }
+        BlockPos at = null; Vec3 view = null;
+        if (!d.posts.isEmpty() && l.random.nextInt(4) != 0) for (int i = 0; i < 6 && at == null; i++) { Deck.Post p = d.posts.get(l.random.nextInt(d.posts.size())); if (!taken.contains(p.at())) { at = p.at(); view = p.view(); } }
+        if (at == null) at = d.main.get(l.random.nextInt(d.main.size()));
+        taken.add(at); s.order(Sailor.Job.REST, null, at, null); s.view = view; s.linger = now + 160 + l.random.nextInt(360);
     }
 
     private List<Vessel> prey(ServerLevel l, Vessel v) {
         if (v.weapons.isEmpty()) return List.of(); List<Vessel> out = new ArrayList<>();
-        if (v.kind == Vessel.Kind.GHOST) { Ghosts.Ghost g = Ghosts.of(v.id); Vessel t = g == null ? null : Fleet.of(l).get(g.prey); if (t != null && t.loaded(l) && Rules.mayFire(l, v, t, true)) out.add(t); return out; }
+        if (v.kind == Vessel.Kind.GHOST) { Raiders.Raider g = Raiders.of(v.id); Vessel t = g == null || !g.hostile ? null : Fleet.of(l).get(g.prey); if (t != null && t.loaded(l) && Rules.mayFire(l, v, t, true)) out.add(t); return out; }
         for (Vessel o : Fleet.of(l).near(l, v.at, 125)) if (o != v && Rules.mayFire(l, v, o, boards(o.id))) out.add(o);
         out.sort(Comparator.comparing((Vessel o) -> !boards(o.id))); return out;
     }

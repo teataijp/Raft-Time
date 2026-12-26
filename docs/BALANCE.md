@@ -13,6 +13,33 @@ Speed in blocks per second, by ship blocks (weight divided by 0.5) and sails:
 With x = sqrt(pull * 123 / blocks^(2/3)), the speed is (x^-6 + 12^-6)^(-1/6). The wind moves the pull by up to 15% either way (`windShift`).
 The forces are in `ship/Motion.java`, which needs no Minecraft and can be run alone to try other numbers.
 
+## Enemy ships
+
+Looks, guns and sails change at levels 4, 8 and 13 (`ship/ShipPlans`). Every block bears 0.6 times the usual at level 1 and 2.5 times at level 20 (`EnemyYard.toughness`).
+
+| | Length | Blocks | Guns by band | Speed, blocks per second |
+|---|---|---|---|---|
+| Cargo carrier | 37 to 41 | 1,680 to 1,830 | 2, 2, 4, 6 | 3.6 to 5.0 |
+| Battle ship | 35 to 39 | 1,365 to 1,520 | 4, 8, 10, 12 | 4.5 to 6.0 |
+| Fighter | 20 to 22 | 420 to 475 | 2, 3, 4, 4 | 5.8 to 6.8 |
+
+### Pirates in a fight
+Level: `1 + (distance from spawn - 500) / 700`, give or take one. By level, 1 / 5 / 10 / 20: damage of a shot to a hull 0.35 / 0.71 / 1.16 / 2.06 of a player's cannon; most a direct hit takes from a person 3 / 4.4 / 6.1 / 9.6 before armour; health of the crew 0.59 / 0.95 / 1.4 / 2.3 and their blows 0.53 / 0.83 / 1.2 / 1.95 of the creature's own; planks 0.6 / 0.8 / 1.05 / 1.55 (`Raiders.tough`, which replaces the yard's value). Hands: fighter 2 to 6, carrier 3 to 7, battleship 4 to 10.
+
+Measured by `test/RaiderTest`: one captain serves all guns alone, does not steer and mends nothing, so these times are the worst case for the player. One run each; expect a third more or less.
+
+| Ship | Against | Result |
+|---|---|---|
+| Raft, 1 cannon | Fighter 1 | sunk after 150 s |
+| Raft, 1 cannon | Carrier 1 | sunk after 368 s (before her hull was made weaker) |
+| Raft, 1 cannon | Battleship 1 | sunk after 300 s |
+| Sloop, 2 cannons | Fighter 5 | sunk after 152 s |
+| Sloop, 4 cannons | Battleship 5 | sunk after 214 s, boarded meanwhile |
+| Sloop, 4 cannons | Carrier 7 | sunk after 183 s |
+| Ship, 6 cannons | Battleship 10 | sunk after 216 s, 79 blocks lost |
+| Ship, 6 cannons | Fighter 15 | sunk after 94 s |
+| Ship, 6 cannons | Battleship 20 | the player goes down after 207 s |
+
 ## Crates and nets (2.0)
 One crate every 20 to 30 minutes under way (`crateMinMinutes`, `crateMaxMinutes`; time at rest or at anchor does not count), and one catch per net every four minutes (`netMinutes`), for at most four nets a ship. `python3 tools/simulate_economy.py` rolls the game's own loot tables; its share of time spent sailing and of crates missed are assumptions:
 ```

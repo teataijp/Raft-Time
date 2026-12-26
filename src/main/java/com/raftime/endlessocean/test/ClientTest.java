@@ -67,6 +67,8 @@ public final class ClientTest {
             case "gaps" -> { gaps = looks = seen = holed = theirs = 0; watch = true; }
             case "report" -> { watch = false; if (SeaRenderer.packed()) say("no hole check with a shader pack; look at the pictures"); else check("the sea has a surface as far as one can see", holed == 0 && looks > 5, gaps + " of " + seen + " points without water in " + looks + " looks, " + holed + " of them with a hole larger than a few points; " + theirs + " more where the game draws its own water and had not listed the chunk yet"); }
             // the helm: pace SECONDS a frame counts for; film NAME PICTURES EVERY: pictures of frames in a row; orbit, scroll and perspective go through the game's own mouse and key handling
+            // jitter NAME SECONDS: writes down for every frame where the ship and her helmsman really are on the screen, view bobbing and all, as on a screen of 1080 lines
+            case "jitter" -> { TRACE.clear(); traced = a[1]; traceUntil = System.nanoTime() + (long) (Double.parseDouble(a[2]) * 1e9); }
             case "pace" -> HelmCamera.pace = Double.parseDouble(a[1]);
             case "film" -> { film = a[1]; frames = Integer.parseInt(a[2]); every = Integer.parseInt(a[3]); filmed = 0; }
             case "orbit" -> mc.player.turn(Double.parseDouble(a[1]) / 0.15, Double.parseDouble(a[2]) / 0.15);
@@ -89,7 +91,20 @@ public final class ClientTest {
             case "hover", "press" -> { if (!(mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> c)) { check(a[0], false, "no window"); return; } var q = c.getMenu().getSlot(Integer.parseInt(a[1])); double x = c.getGuiLeft() + q.x + 8, y = c.getGuiTop() + q.y + 8; if (a[0].equals("press")) { c.mouseClicked(x, y, Integer.parseInt(a[2])); c.mouseReleased(x, y, Integer.parseInt(a[2])); } else try { var m = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class); m.setAccessible(true); m.invoke(mc.mouseHandler, mc.getWindow().getWindow(), x * mc.getWindow().getGuiScale(), y * mc.getWindow().getGuiScale()); } catch (ReflectiveOperationException r) { check("hover", false, r + ""); } }
             case "type" -> { for (char q : String.join(" ", Arrays.copyOfRange(a, 1, a.length)).toCharArray()) mc.screen.charTyped(q, 0); }
             case "close" -> { if (mc.screen != null) mc.screen.onClose(); }
+            case "battle" -> check("the music hears of a battle: " + a[1], com.raftime.endlessocean.crew.CrewClient.battle() == a[1].equals("1"), "");
+            case "label" -> { String q = com.raftime.endlessocean.crew.CrewClient.label(); check("her label is up, " + a[1] + " " + a[2], q != null && q.startsWith(a[1] + " " + a[2] + " "), q + ""); }
+            // turns the helm's view until some enemy ship is in the middle
+            case "aimbird" -> { for (var q : ClientState.FLEET.values()) if (q.sub() != null && q.sub() != Ships.under(mc.player)) { var c = mc.gameRenderer.getMainCamera(); var b = q.sub().logicalPose().position(); double yaw = Math.toDegrees(Math.atan2(-(b.x() - c.getPosition().x), b.z() - c.getPosition().z)); double far = Math.hypot(b.x() - c.getPosition().x, b.z() - c.getPosition().z), pitch = -Math.toDegrees(Math.atan2(b.y() + 3 - c.getPosition().y, far)); mc.player.turn(net.minecraft.util.Mth.wrapDegrees(yaw - c.getYRot()) / 0.15, (pitch - c.getXRot()) / 0.15); return; } }
+            // mates SHIP NUMBER: how many Echoes this client sees, all of them standing on the deck of the ship
+            case "mates" -> { var q = ClientState.FLEET.get(UUID.fromString(a[1])); int n = 0, on = 0; StringBuilder d = new StringBuilder(); for (var x : mc.level.entitiesForRendering()) if (com.raftime.endlessocean.crew.Echoes.real(x)) { n++; boolean here = q != null && q.sub() != null && Ships.under(x) == q.sub(); if (here) on++; d.append(' ').append(x.getType().toShortString()).append(here ? "" : " OFF at " + x.position()); } check("this client sees " + a[2] + " Echoes on deck", n == on && on == Integer.parseInt(a[2]), n + " seen, " + on + " on deck:" + d); }
             case "free" -> follow = null;
+            case "music" -> { String w = String.join(" ", Arrays.copyOfRange(a, 2, a.length)), q = com.raftime.endlessocean.client.music.Music.state(); check("music, " + a[1].replace('_', ' '), q.equals(w), q + " | " + com.raftime.endlessocean.client.music.Music.report() + " | " + com.raftime.endlessocean.client.music.Music.heard(mc)); }
+            case "hear" -> { String q = com.raftime.endlessocean.client.music.Music.heard(mc); check("music, " + a[1].replace('_', ' '), q.contains(a[3]) == a[2].equals("1"), q); }
+            case "volume" -> mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(Double.parseDouble(a[1]));
+            case "vanilla" -> mc.getMusicManager().startPlaying(net.minecraft.sounds.Musics.CREATIVE);
+            case "pause" -> { // by the clock, since the server stands still meanwhile
+                mc.setScreen(null); mc.pauseGame(false); long ms = Long.parseLong(a[1]); Thread t = new Thread(() -> { try { Thread.sleep(1500); String[] r = new String[1]; mc.submit(() -> { r[0] = com.raftime.endlessocean.client.music.Music.report(); }).join(); Thread.sleep(ms); mc.submit(() -> { String q = com.raftime.endlessocean.client.music.Music.report(); check("a paused game holds its music", mc.isPaused() && q.equals(r[0]), r[0] + " then " + q); mc.setScreen(null); }).join(); } catch (InterruptedException e) { } }); t.setDaemon(true); t.start();
+            }
             case "trace" -> trace = a[1].equals("1");
             case "assets" -> assets(mc);
             case "sounds" -> sounds(mc);
@@ -119,6 +134,17 @@ public final class ClientTest {
         } finally { org.lwjgl.system.MemoryUtil.memFree(b); main.bindWrite(false); }
     }
 
+    private static final List<double[]> TRACE = new ArrayList<>(); private static String traced; private static long traceUntil;
+    public static void seen(RenderLevelStageEvent e) {
+        if (traced == null || e.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return; Minecraft mc = Minecraft.getInstance(); BlockPos w = CrewPoses.wheel(mc.player); var q = w == null ? null : ClientState.at(w); var s = q == null ? null : q.sub(); if (s == null) return;
+        var pose = s.renderPose(); Vec3 cam = e.getCamera().getPosition(); var m = new org.joml.Matrix4f(e.getProjectionMatrix()).mul(e.getModelViewMatrix()); var b = s.getPlot().getBoundingBox(); float pt = mc.getTimer().getGameTimeDeltaPartialTick(true); BlockPos c = q.is.core();
+        Vec3 a = Ships.toLocal(s.lastPose(), new Vec3(mc.player.xOld, mc.player.yOld, mc.player.zOld)), z = Ships.toLocal(s.logicalPose(), mc.player.position()); boolean held = dev.ryanhcode.sable.Sable.HELPER.getTrackingSubLevel(mc.player) == s; Vec3 body = held ? Ships.toWorld(pose, a.lerp(z, pt)) : mc.player.getPosition(pt);
+        Vec3[] p = {c.getCenter(), new Vec3(b.minX(), c.getY(), b.minZ()), new Vec3(b.maxX() + 1, c.getY(), b.maxZ() + 1), new Vec3(c.getX() + .5, b.maxY() + 1, c.getZ() + .5), null, w.getCenter()}; double[] r = new double[26]; int i = 0;
+        r[i++] = System.nanoTime() / 1e9; r[i++] = mc.getTimer().getRealtimeDeltaTicks() / 20; r[i++] = pt; r[i++] = cam.x; r[i++] = cam.y; r[i++] = cam.z; r[i++] = e.getCamera().getYRot(); r[i++] = e.getCamera().getXRot(); r[i++] = pose.position().x(); r[i++] = pose.position().y(); r[i++] = pose.position().z(); r[i++] = held ? 1 : 0;
+        for (Vec3 x : p) { Vec3 o = (x == null ? body : Ships.toWorld(pose, x)).subtract(cam); var v = m.transform(new org.joml.Vector4f((float) o.x, (float) o.y, (float) o.z, 1)); r[i++] = v.x / v.w * 540 * mc.getWindow().getWidth() / mc.getWindow().getHeight(); r[i++] = v.y / v.w * 540; } r[i++] = -Math.toDegrees(ShipPhysics.heading(pose, q.facing())); r[i++] = a.lerp(z, pt).distanceTo(Vec3.atBottomCenterOf(w)); TRACE.add(r);
+        if (System.nanoTime() < traceUntil) return; StringBuilder o = new StringBuilder("t,dt,pt,camx,camy,camz,yaw,pitch,shipx,shipy,shipz,held,corex,corey,ax,ay,bx,by,topx,topy,bodyx,bodyy,wheelx,wheely,shipyaw,slip\n"); for (double[] x : TRACE) { for (int k = 0; k < x.length; k++) o.append(k > 0 ? "," : "").append(String.format(Locale.ROOT, "%.5f", x[k])); o.append('\n'); }
+        try { java.nio.file.Files.writeString(new File("screenshots", "trace_" + traced + ".csv").toPath(), o); } catch (java.io.IOException x) { say(x + ""); } say("traced " + traced + ", " + TRACE.size() + " frames"); traced = null;
+    }
     private static String film; private static int frames, every, filmed;
     public static void before(RenderFrameEvent.Pre e) {
         if (drift != null && Minecraft.getInstance().player instanceof net.minecraft.client.player.LocalPlayer q) { long n = System.nanoTime(); double s = Math.min(.5, (n - drifted) / 1e9); drifted = n; q.setPos(q.getX() + drift.x * s, q.getY() + net.minecraft.util.Mth.clamp(drift.z - q.getEyeHeight() - q.getY(), -5 * s, 5 * s), q.getZ() + drift.y * s); q.xo = q.xOld = q.getX(); q.yo = q.yOld = q.getY(); q.zo = q.zOld = q.getZ(); q.setDeltaMovement(Vec3.ZERO); return; }

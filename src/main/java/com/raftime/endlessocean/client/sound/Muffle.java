@@ -94,6 +94,8 @@ public final class Muffle {
         h.execute(c -> filter(c.source, g, f));
     }
 
+    /** Everything that has a channel of the engine right now. */
+    public static Map<SoundInstance, ChannelAccess.ChannelHandle> playing(Minecraft mc) { return mc.getSoundManager().soundEngine.instanceToChannel; }
     static ChannelAccess.ChannelHandle handle(Minecraft mc, SoundInstance s) { return mc.getSoundManager().soundEngine.instanceToChannel.get(s); }
 
     static void forget() { LIVE.clear(); TONES.clear(); }

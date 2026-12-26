@@ -32,6 +32,7 @@ public final class EOConfig {
     // client
     public static final ModConfigSpec.BooleanValue WAVES; public static final ModConfigSpec.IntValue WAVE_RANGE; public static final ModConfigSpec.DoubleValue CAMERA_ROCK;
     public static final ModConfigSpec.BooleanValue HELM_VIEW, HELM_RECENTRE, HELM_REDUCE, HELM_HUD; public static final ModConfigSpec.DoubleValue HELM_DISTANCE, HELM_TIME, HELM_ZOOM; public static final ModConfigSpec.IntValue HELM_HINTS;
+    public static final ModConfigSpec.BooleanValue M_EXIT, M_PIRATES, M_LEVIATHAN; public static final ModConfigSpec.DoubleValue MV_EXIT, MV_PIRATES, MV_LEVIATHAN;
     public static final ModConfigSpec.DoubleValue V_OCEAN, V_WAVES, V_STORM, V_CREAK, V_SAIL, V_WEAPON, V_HOOK, V_BOSS;
 
     static {
@@ -103,6 +104,10 @@ public final class EOConfig {
         V_OCEAN = c.defineInRange("oceanAmbience", 1.0, 0, 1); V_WAVES = c.defineInRange("waves", 1.0, 0, 1); V_STORM = c.defineInRange("storms", 1.0, 0, 1);
         V_CREAK = c.defineInRange("shipDamage", 1.0, 0, 1); V_SAIL = c.defineInRange("sailingEquipment", 1.0, 0, 1); V_WEAPON = c.defineInRange("weapons", 1.0, 0, 1);
         V_HOOK = c.defineInRange("hooks", 1.0, 0, 1); V_BOSS = c.defineInRange("bossAudio", 1.0, 0, 1);
+        c.pop().push("music");
+        M_EXIT = c.comment("Music by Derelictive. Great Exit builds up while you are on a ship at the spawn island and breaks free once you are 100 blocks out").define("greatExit", true); MV_EXIT = c.defineInRange("greatExitVolume", 1.0, 0, 1);
+        M_PIRATES = c.comment("Plays while an enemy ship is attacking you").define("pirateBattle", true); MV_PIRATES = c.defineInRange("pirateBattleVolume", 1.0, 0, 1);
+        M_LEVIATHAN = c.comment("Plays during the fight with the guardian of the End temple").define("leviathanFight", true); MV_LEVIATHAN = c.defineInRange("leviathanFightVolume", 1.0, 0, 1);
         c.pop().push("graphics");
         WAVES = c.comment("Draw the moving sea. Turning this off never changes physics").define("renderWaves", true);
         WAVE_RANGE = c.comment("How far from you the waves are drawn, in chunks. Water further out lies still").defineInRange("waveRange", 8, 4, 12);

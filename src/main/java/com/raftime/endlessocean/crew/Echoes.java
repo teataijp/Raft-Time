@@ -103,13 +103,28 @@ public final class Echoes {
         for (ServerLevel o : l.getServer().getAllLevels()) if (o.getEntity(t.getUUID("EchoWarriorSpiritId")) instanceof Mob m && m.isAlive() && real(m) && key(m).equals("s" + id(s))) return m; return null;
     }
     /**
-     * Calls an Echo as if its owner stood at a place of the ship's own blocks. The mod looks for firm ground around the player and knows
-     * nothing of ships, whose blocks lie elsewhere in the world; for this one call the player is counted as being there, and no client hears
-     * of it. The answer is the mod's own: SUMMONED, RECALLED, COOLDOWN, NO_RELIC, NOT_ENOUGH_FUEL, NO_SAFE_POSITION, LIMIT_REACHED, CREATE_FAILED.
+     * Calls an Echo as a hand of the ship, for its owner, who need not be near or even in the game. The mod looks for firm ground around a
+     * player and knows nothing of ships, whose blocks lie elsewhere in the world, so somebody with the owner's name stands there for this one
+     * call. A ship's crew costs no fuel and is not held back by the limits a server sets for Echoes that follow people; how long a fallen one
+     * has to recover stays as the server has it. The answer is the mod's own: SUMMONED, RECALLED, COOLDOWN, NO_RELIC, NOT_ENOUGH_FUEL,
+     * NO_SAFE_POSITION, LIMIT_REACHED, CREATE_FAILED.
      */
-    static String call(ServerPlayer p, ItemStack s, Vec3 at) {
-        Vec3 was = p.position(); try { p.setPosRaw(at.x, at.y, at.z); return String.valueOf(ask(ITEM, "summonFromMenu", p, s)); } finally { p.setPosRaw(was.x, was.y, was.z); }
+    static String call(ServerLevel l, com.mojang.authlib.GameProfile owner, ItemStack s, Vec3 at) {
+        var p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(l, owner); p.setPos(at.x, at.y, at.z); String[] said = {"CREATE_FAILED"}; boolean[] ran = {false}; Runnable r = () -> { ran[0] = true; said[0] = String.valueOf(ask(ITEM, "summonFromMenu", p, s)); };
+        try {
+            Object now = ask(TUNER, "server"); Map<String, Double> set = new HashMap<>(); if (now != null && now.getClass().getMethod("overrides").invoke(now) instanceof Map<?, ?> m) m.forEach((k, v) -> set.put((String) k, (Double) v));
+            set.put("summonCost", 0.0); set.put("maxLivingEchoesPerController", 0.0); set.put("maxSame", 0.0); ask(TUNER, "withTestValues", set, r);
+        } catch (ReflectiveOperationException | RuntimeException e) { warn(e); }
+        if (!ran[0]) r.run(); return said[0];
     }
+    private static final String TUNER = "com.yuriscat.echowarrior.config.TunerConfig", FUEL = P + "item.SummonerFuel1211";
+    /** Fuel in a summoner, after the mod has brought the item up to date. */
+    static int fuel(ServerLevel l, ItemStack s) { ask(BIND, "synchronize", l, s); return ask(FUEL, "amount", s) instanceof Integer n ? n : 0; }
+    static void refuel(ServerLevel l, ItemStack s, int n) { if (n > 0) ask(BIND, "addFuel", l, s, n); }
+    /** A relic by itself, which holds a hero but cannot call one. */
+    static boolean relicAlone(ItemStack s) { ResourceLocation k = BuiltInRegistries.ITEM.getKey(s.getItem()); return !s.isEmpty() && k.getNamespace().equals(MOD) && k.getPath().endsWith("_relic"); }
+    /** For the tests: what the mod itself says when this player uses this summoner where they stand. */
+    public static String plain(ServerPlayer p, ItemStack s) { return String.valueOf(ask(ITEM, "summonFromMenu", p, s)); }
     /** Sends the Echo home and brings the item up to date with all it carried. */
     static void home(ServerLevel l, ItemStack s) { ask(BIND, "synchronize", l, s); ask(BIND, "dismiss", l, s); }
     private static java.lang.reflect.Constructor<?> menu;
@@ -117,7 +132,7 @@ public final class Echoes {
     static AbstractContainerMenu menu(int id, Inventory inv, int slot, ItemStack s) {
         try { if (menu == null) menu = Class.forName(MENU).getConstructor(int.class, Inventory.class, int.class, ItemStack.class); return (AbstractContainerMenu) menu.newInstance(id, inv, slot, s); } catch (ReflectiveOperationException | RuntimeException e) { warn(e); return null; }
     }
-    static final int DISMISSED = 2, NO_GROUND = 7;
+    static final int DISMISSED = 2, TOO_LITTLE_FUEL = 6, NO_GROUND = 7, TOO_MANY = 13;
     /** The latest answer in that window: a running number and, in the lowest eight bits, what happened. */
     static int answer(AbstractContainerMenu m) { try { return ((Number) m.getClass().getMethod("actionFeedbackValue").invoke(m)).intValue(); } catch (ReflectiveOperationException | RuntimeException e) { warn(e); return 0; } }
 }

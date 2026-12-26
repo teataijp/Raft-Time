@@ -24,7 +24,7 @@ neoForge {
     runs {
         configureEach { logLevel = org.slf4j.event.Level.INFO }
         // -Dclienttest=true: joins the local server by itself, takes orders from test/ClientDemo and keeps its files in run/client
-        client { client(); if (System.getProperty('clienttest') != null) { gameDirectory = file('run/client'); systemProperty('endlessocean.clienttest', 'true'); jvmArgument('-Xmx3g'); programArguments.addAll('--username', System.getProperty('crew') ?: 'Crew1', *(System.getProperty('clienttest') == 'single' ? ['--quickPlaySingleplayer', 'world'] : ['--quickPlayMultiplayer', 'localhost:25565']), '--width', System.getProperty('small') ? '854' : '1280', '--height', System.getProperty('small') ? '480' : '720'); System.properties.each { k, v -> if (k.toString().startsWith('t.')) systemProperty('endlessocean.' + k.toString().substring(2), v.toString()) } } }
+        client { client(); if (System.getProperty('clienttest') != null) { gameDirectory = file('run/client'); systemProperty('endlessocean.clienttest', 'true'); jvmArgument('-Xmx3g'); programArguments.addAll('--username', System.getProperty('crew') ?: 'Crew1', *(System.getProperty('clienttest') == 'single' ? ['--quickPlaySingleplayer', 'world'] : ['--quickPlayMultiplayer', 'localhost:25565']), '--width', System.getProperty('tiny') ? '426' : System.getProperty('small') ? '854' : '1280', '--height', System.getProperty('tiny') ? '240' : System.getProperty('small') ? '480' : '720'); System.properties.each { k, v -> if (k.toString().startsWith('t.')) systemProperty('endlessocean.' + k.toString().substring(2), v.toString()) } } }
         server { server(); System.properties.each { k, v -> if (k.toString().startsWith('t.')) systemProperty('endlessocean.' + k.toString().substring(2), v.toString()) }; programArgument '--nogui' }
     }
     mods { "${mod_id}" { sourceSet sourceSets.main } }
@@ -42,6 +42,9 @@ dependencies {
     // optional mod for one test, put there by ci/fetch_echo.py
     if (System.getProperty('t.echo') != null && file('echo-warrior.jar').exists()) runtimeOnly files('echo-warrior.jar')
 }
+
+// the music's state machine and its joins, without the game
+tasks.register('musicTest', JavaExec) { classpath = sourceSets.main.runtimeClasspath; mainClass = 'com.raftime.endlessocean.test.MusicTest'; args file('src/main/resources/assets/endlessocean/sounds/music').path }
 
 processResources {
     def p = [mod_id: mod_id, mod_version: mod_version]

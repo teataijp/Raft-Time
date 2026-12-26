@@ -38,7 +38,7 @@ public class RepairHammerItem extends Item {
         BlockPos pos = aimed(p);
         if (pos == null || Ships.containing(level, pos) == null) return;
         BlockState st = level.getBlockState(pos);
-        float max = ShipDurability.maxHp(st);
+        float max = ShipDurability.maxHp(Fleet.at(p.serverLevel(), pos), st);
         if (Float.isInfinite(max)) { p.displayClientMessage(Component.translatable("endlessocean.hammer.core"), true); return; }
         float hp = ShipDurability.hp(p.serverLevel(), pos);
         // the readout would otherwise cover the reason why nothing is being repaired
@@ -63,7 +63,7 @@ public class RepairHammerItem extends Item {
             if (slot < 0) { p.displayClientMessage(Component.translatable("endlessocean.hammer.no_material"), true); return false; }
             p.getInventory().getItem(slot).shrink(1);
         }
-        ShipDurability.repair(level, pos, Math.max(25, ShipDurability.maxHp(st) / 4));
+        ShipDurability.repair(level, pos, Math.max(25, ShipDurability.maxHp(v, st) / 4));
         Vec3 w = Ships.worldCenter(level, pos);
         level.playSound(null, w.x, w.y, w.z, Reg.SOUND_HAMMER.get(), SoundSource.PLAYERS, 0.8f, 0.9f + level.random.nextFloat() * 0.2f);
         level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, st), w.x, w.y + 0.5, w.z, 8, 0.3, 0.1, 0.3, 0.05);

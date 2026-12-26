@@ -40,7 +40,7 @@ public final class ActionWheel {
     static final class Setup {
         @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e) { e.register(KEY); }
         @SubscribeEvent public static void screens(RegisterMenuScreensEvent e) { e.register(ShipMenu.TYPE.get(), ShipScreen::new); }
-        @SubscribeEvent public static void layers(RegisterGuiLayersEvent e) { e.registerAbove(VanillaGuiLayers.TITLE, ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "orders"), ActionWheel::draw); }
+        @SubscribeEvent public static void layers(RegisterGuiLayersEvent e) { e.registerAbove(VanillaGuiLayers.TITLE, ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "orders"), ActionWheel::draw); e.registerBelow(VanillaGuiLayers.CROSSHAIR, ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "pirate_label"), CrewClient::draw); }
     }
 
     /** One choice: a picture, a word, what it does; live is false for things that cannot be done now, and on marks the order in force. */
