@@ -44,6 +44,8 @@ public final class Layouts {
             // ---- medium 47-70
 
             // ---- large and grand 71-100
+            of(72, "hanging_isles", 370, 446, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.HangingIsles()),
+            of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest())
 
             // ---- trials 101-112
 
