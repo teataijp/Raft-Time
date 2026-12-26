@@ -70,7 +70,7 @@ final class Yards {
     /** A well-head under a small roof, near the hall. */
     private void well() {
         String base = k.g("base"), st = k.g("step"); for (int u = 0; u < 5; u++) for (int d = 0; d < 5; d++) { boolean in = u > 0 && d > 0 && u < 4 && d < 4; if (!in) { if (u != 0 && u != 4 || d != 0 && d != 4) put(u, d, -1, k.g("path2")); continue; } for (int v = -3; v < 0; v++) put(u, d, v, u == 2 && d == 2 && v > -3 ? "water" : base); if (u == 2 && d == 2) put(u, d, 0, "water"); else put(u, d, 0, base); boolean corner = u != 2 && d != 2; if (corner) { put(u, d, 1, fence()); put(u, d, 2, fence()); } put(u, d, 3, u == 2 && d == 2 ? k.g("roofF") : k.g("roof") + "_slab[type=bottom]"); }
-        put(2, 2, 4, k.g("roof") + "_slab[type=bottom]"); put(2, 2, 2, "chain[axis=y]");
+        put(2, 2, 4, k.g("roof") + "_slab[type=bottom]"); put(2, 2, 2, "chain[axis=y]"); put(2, 2, 1, k.g("wood") + "_trapdoor[facing=@d,half=bottom,open=false]"); // the lid keeps people out of it
     }
     private void tree() {
         String kind = k.g("tree"); if (kind.equals("dead")) { int h = 3 + r.integers(3); for (int v = 0; v < h; v++) put(0, 0, v, "basalt[axis=y]"); int d = r.integers(4); w.fill(w.by(c(0, 0), d), y + h - 1, "basalt[axis=" + ((d & 1) == 0 ? "z" : "x") + "]"); return; }

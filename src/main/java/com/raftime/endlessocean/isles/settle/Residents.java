@@ -73,7 +73,7 @@ public final class Residents extends SavedData {
         ResourceLocation name = w[0].equals("shipwright") ? SHIPWRIGHT.getId() : ResourceLocation.withDefaultNamespace(w[0]); VillagerProfession prof = BuiltInRegistries.VILLAGER_PROFESSION.get(name);
         Vec3 at = BedBlock.findStandUpPosition(EntityType.VILLAGER, l, bed, b.getValue(BedBlock.FACING), 0).orElse(Vec3.atBottomCenterOf(bed.above())); Villager v = EntityType.VILLAGER.create(l); if (v == null) return false;
         v.setUUID(id); v.moveTo(at.x, at.y, at.z, l.random.nextFloat() * 360, 0); v.setVillagerData(new VillagerData(VillagerType.byBiome(l.getBiome(bed)), prof, 5).setType(BuiltInRegistries.VILLAGER_TYPE.get(ResourceLocation.withDefaultNamespace(look(w[2]))))); // masters of a small trade: the game adds no wares of its own to them
-        v.setVillagerXp(250); v.setOffers(Wares.of(w[1], w[2])); v.setCustomName(Component.translatable("resident.endlessocean." + w[1])); v.setPersistenceRequired(); v.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(96); /* how far they can see a way ahead: lanes wind more than village streets */ v.addTag(TAG);
+        v.refreshBrain(l); /* the brain was made for somebody without a trade and would forget the work place at once */ v.setVillagerXp(250); v.setOffers(Wares.of(w[1], w[2])); v.setCustomName(Component.translatable("resident.endlessocean." + w[1])); v.setPersistenceRequired(); v.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(96); /* how far they can see a way ahead: lanes wind more than village streets */ v.addTag(TAG);
         PoiManager poi = l.getPoiManager(); GlobalPos home = claim(l, poi, bed), work = claim(l, poi, job), meet = bell != null && ready(l, bell) ? claim(l, poi, bell) : null;
         if (home != null) v.getBrain().setMemory(MemoryModuleType.HOME, home); if (work != null) v.getBrain().setMemory(MemoryModuleType.JOB_SITE, work); if (meet != null) v.getBrain().setMemory(MemoryModuleType.MEETING_POINT, meet);
         if (l.addFreshEntity(v)) return true; for (GlobalPos g : new GlobalPos[]{home, work, meet}) if (g != null) poi.release(g.pos()); return l.getEntity(id) != null;
@@ -84,6 +84,10 @@ public final class Residents extends SavedData {
         Optional<Holder<PoiType>> h = PoiTypes.forState(l.getBlockState(p)); if (h.isEmpty()) return null; if (poi.getType(p).isEmpty()) poi.add(p, h.get());
         return poi.take(t -> t.equals(h.get()), (t, q) -> q.equals(p), p, 1).isPresent() ? GlobalPos.of(l.dimension(), p) : null;
     }
+
+    /** Monsters leave the people of the islands alone, or a village would stand empty after a week of nights near a player. Players can still do them harm. */
+    @SubscribeEvent
+    public static void target(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent e) { var t = e.getNewAboutToBeSetTarget(); if (t instanceof Villager && e.getEntity() instanceof net.minecraft.world.entity.monster.Enemy && t.getTags().contains(TAG)) e.setCanceled(true); }
 
     /** Anybody who takes up the trade at a Port Bench somewhere else learns it step by step. */
     @SubscribeEvent
