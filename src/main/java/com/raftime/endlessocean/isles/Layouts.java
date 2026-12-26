@@ -44,7 +44,10 @@ public final class Layouts {
             // ---- medium 47-70
 
             // ---- large and grand 71-100
+            of(71, "shattered_crown", 350, 398, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.ShatteredCrown()),
             of(72, "hanging_isles", 370, 446, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.HangingIsles()),
+            of(73, "spiral_arms", 360, 408, Kind.LARGE, Setting.REEF, new com.raftime.endlessocean.isles.design2.SpiralArms()),
+            of(74, "the_spine", 370, 418, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.TheSpine()),
             of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest())
 
             // ---- trials 101-112

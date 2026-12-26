@@ -123,4 +123,9 @@ final class Ground {
     private static int[] room(LargeKit I, int[] f, double[] free, int c) { int got = 0; double x = I.X[c], z = I.Z[c]; for (int q = 4; q <= 72 && q <= free[c]; q += 4) { int off = 0; for (int a = 0; a < 24; a++) if (Math.abs(f[I.lcell(x + q * Math.cos(a * .2618), z + q * Math.sin(a * .2618))] - f[c]) > 2 + q * .05) off++; if (off > 1) break; got = q; } return new int[]{c, got}; }
     /** Reef, kelp and rubble stay four blocks below the surface wherever the sea floor is deeper, so rafts pass over them. */
     static void draft(LargeKit I) { for (int c = 0; c < I.n2; c++) if (I.f[c] < I.sea - 4) for (int y = I.sea - 4; y < I.sea; y++) if (I.get(c, y) != 0 && I.tag[c * I.ny + y] != Volume.BUILT && I.get(c, y) != WATER.id) I.set(c, y, WATER); }
+    /** Deep water in front of a landing, from the shore at p straight out along (dx, dz) to the edge of the grid. Works on heights, before the rock is built. */
+    static void roadstead(LargeKit I, double[] h, double[] p, double dx, double dz, double half) {
+        double x = p[0], z = p[1]; for (int g = 0; g < 200 && I.inside(x, z) && at(I, h, new double[]{x, z}) > .4; g++) { x += dx; z += dz; } final double sx = x, sz = z; long sd = I.seed + 53;
+        I.edit(h, (q, X, Z, c) -> { double o = (X - sx) * dx + (Z - sz) * dz, w = Math.abs((X - sx) * dz - (Z - sz) * dx); return o > 1 && w < half + 9 ? Math.min(q, Math.max(-6.5, -.6 - (o - 1) * .75) + Math.max(0, w - half + 4 * fbm(X / 11, Z / 11, sd, 2)) * .85) : q; });
+    }
 }
