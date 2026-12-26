@@ -230,7 +230,7 @@ public final class Raiders {
                 // round and round, and now and then right across her bow or stern
                 case FIGHTER -> { if (now > r.turned) { r.turned = now + 500 + l.random.nextInt(300); if (far < 60) r.side = -r.side; } double in = Mth.clamp((far - 24) / 26, -0.6, 1); yield to + r.side * (Math.PI / 2) * (1 - in); }
                 // away from here, with the guns of one side bearing astern; cornered, she turns and fights
-                case CARRIER -> far < 26 ? to + r.side * Math.PI / 2 : to + r.side * (Math.PI - 0.85);
+                case CARRIER -> far < 26 ? to + r.side * Math.PI / 2 : to + r.side * (Math.PI - 1.05);
             };
             // whoever is boarded answers at once, warning or not
             Company their = Crews.company(t.id); if (r.type != Type.CARRIER && r.level >= 3 && CrewConfig.ENEMY_BOARDERS.get() && (now > c.holdFire || their != null && their.boarding() && their.boards(v.id)) && Crew.gap(l, v, t) < 5 && Rules.mayHit(l, v, t)) { if (!c.boarding() || !c.boards(t.id)) { c.order(l, t.id, true); for (ServerPlayer p : t.crew) Crews.say(p, "endlessocean.enemy.boarders"); } }

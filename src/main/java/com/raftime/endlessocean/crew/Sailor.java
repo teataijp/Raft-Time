@@ -128,8 +128,12 @@ final class Sailor {
     /** Within reach and arc, and not through the own ship. */
     static boolean clear(ServerLevel l, Vessel v, BlockPos gun, Vec3 at) {
         if (!Crew.covers(l, gun, at) || !(l.getBlockEntity(gun) instanceof WeaponBlockEntity w)) return false; Vec3 a = w.lead(l, at), m = Crew.world(l, gun).add(0, 0.55, 0);
-        BlockHitResult h = l.clip(new ClipContext(m.add(a.scale(1.3)), m.add(a.scale(14)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
-        return h.getType() == HitResult.Type.MISS || Fleet.at(l, h.getBlockPos()) != v;
+        // along the way the ball will really take, for the whole length of a large ship: a gun amidships can hit her own stern
+        double k = w.kind().speed, g = w.kind().gravity / 2; Vec3 from = m.add(a.scale(1.3)); for (double go = 12; go <= 48; go += 12) {
+            double t = go / k; Vec3 to = m.add(a.scale(go)).subtract(0, g * t * t, 0); BlockHitResult h = l.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+            if (h.getType() != HitResult.Type.MISS) return Fleet.at(l, h.getBlockPos()) != v; from = to;
+        }
+        return true;
     }
 
     // ---------------------------------------------------------------- from ship to ship, and back out of the water
