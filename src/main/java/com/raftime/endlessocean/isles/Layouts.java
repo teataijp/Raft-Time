@@ -1,6 +1,7 @@
 package com.raftime.endlessocean.isles;
 
 import com.raftime.endlessocean.isles.Layout.*;
+import com.raftime.endlessocean.isles.Layout.Setting; // design2 has a Setting of its own, for villages
 import com.raftime.endlessocean.isles.build.Blueprint;
 import com.raftime.endlessocean.isles.design2.*;
 import java.util.*;
