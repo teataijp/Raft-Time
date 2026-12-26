@@ -102,6 +102,12 @@ public class ShoreKit extends SmallKit {
     }
     /** Rounded stones, alone and in families, on ground that ok allows. */
     public int boulders(int n, Test ok, double big, Mat... m) { int k = 0; for (int i = 0; i < n * 40 && k < n; i++) { int c = r.integers(n2); if (!ok.at(X[c], Z[c], c) || tag[c * ny + floor(c)] == BUILT) continue; k++; int fam = 1 + r.integers(3); for (int j = 0; j < fam; j++) { double R = big * r.uniform(.45, 1) / (1 + .5 * j), a = r.uniform(0, TAU), x = X[c] + Math.cos(a) * big * 1.7 * j, z = Z[c] + Math.sin(a) * big * 1.7 * j; if (feet(x, z) > 0 && tag[cell(x, z) * ny + floor(cell(x, z))] != BUILT) lump(x, z, R, R * r.uniform(.8, 1.5), m[r.integers(m.length)], r.random() < .4); } } return k; }
+    /** Points of a climb round a rock: at radius rad(y) from k, from bearing a0, turning by sweep, from height y0 to y1. */
+    public double[][] helix(double[] k, java.util.function.DoubleUnaryOperator rad, double a0, int turn, double sweep, double y0, double y1, int n) { double[][] p = new double[n][]; for (int i = 0; i < n; i++) { double t = i / (n - 1.), a = a0 + turn * sweep * t, y = y0 + (y1 - y0) * t, R = rad.applyAsDouble(y); p[i] = new double[]{k[0] + Math.cos(a) * R, y, k[1] + Math.sin(a) * R}; } return p; }
+    /** Clusters and buds of amethyst on the walls of a hollow, clear of the way at its floor; under some of them the wall glows. */
+    public void crystals(double x, double z, int y, double rad, Mat wall, double density) {
+        int[][] D = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}; built(() -> { for (int c = 0; c < n2; c++) if (hypot(X[c] - x, Z[c] - z) < rad) for (int k = y + sea; k < y + sea + 7; k++) { if (get(c, k) != 0 || k < y + sea + 2 && hypot(X[c] - x, Z[c] - z) < rad * .55) continue; for (int[] d : D) { int o = c - d[0] - d[1] * nx; if (is(o, k, wall) && hash(c, k, sd + 81) < density) { if (hash(c, k, sd + 82) < .6) set(o, k, AMETHYST); block(c, k, "minecraft:" + (hash(c, k, sd + 83) < .5 ? "amethyst_cluster" : "large_amethyst_bud") + "[facing=" + face(d[0], d[1]) + "]", LEAVES_PALE); break; } } } });
+    }
     /** A palm: a bowed trunk and eight fronds that hang. */
     public void palm(double x, double z, double tall, double lean, double a) {
         int y = feet(x, z); double tx = x + Math.cos(a) * lean, tz = z + Math.sin(a) * lean; built(() -> { wire(new double[][]{{x, y - 1.5, z}, {x + Math.cos(a) * lean * .15, y + tall * .45, z + Math.sin(a) * lean * .15}, {x + Math.cos(a) * lean * .5, y + tall * .8, z + Math.sin(a) * lean * .5}, {tx, y + tall, tz}}, "jungle_log[axis={a}]", LOG);
@@ -109,7 +115,7 @@ public class ShoreKit extends SmallKit {
     }
     /** A mangrove as big as a house: a trunk lifted clear on arched roots, a wide flat crown. rad = how far the roots reach. */
     public void mangrove(double x, double z, double tall, double rad, double crown) {
-        int y = Math.max(1, feet(x, z)); double lift = rad * .75, la = r.uniform(0, TAU), fx = x + Math.cos(la) * 1.5, fz = z + Math.sin(la) * 1.5; int n = 6 + r.integers(3); double a0 = r.uniform(0, TAU); built(() -> { tube(new double[][]{{x, y + lift - 1, z}, {fx, y + tall, fz}}, new double[]{1.6, 1.15}, LOG); for (int i = 0; i < n; i++) { double a = a0 + i * TAU / n + r.uniform(-.25, .25), R = rad * r.uniform(.75, 1.15), ex = x + Math.cos(a) * R, ez = z + Math.sin(a) * R; int g = feetUnder(ex, ez, y); tube(spline(new double[][]{{x, y + lift, z}, {x + Math.cos(a) * R * .55, y + lift * .82, z + Math.sin(a) * R * .55}, {ex, g - 2, ez}}, 5), new double[]{1.05, .9}, LOG); }
+        int y = Math.max(1, feet(x, z)); double lift = rad * .75, la = r.uniform(0, TAU), fx = x + Math.cos(la) * 1.5, fz = z + Math.sin(la) * 1.5; int n = 6 + r.integers(3); double a0 = r.uniform(0, TAU); built(() -> { tube(new double[][]{{x, y + lift - 1, z}, {fx, y + tall, fz}}, new double[]{1.6, 1.15}, LOG); for (int i = 0; i < n; i++) { double a = a0 + i * TAU / n + r.uniform(-.25, .25), R = rad * r.uniform(.75, 1.15), ex = x + Math.cos(a) * R, ez = z + Math.sin(a) * R; int g = feetUnder(ex, ez, y); tube(spline(new double[][]{{x, y + lift, z}, {x + Math.cos(a) * R * .55, y + lift * .82, z + Math.sin(a) * R * .55}, {ex, g - 2, ez}}, 5), 1.0, LOG); }
             for (int i = 0; i < 5; i++) { double a = a0 + i * TAU / 5 + r.uniform(-.3, .3), R = crown * r.uniform(.45, .75); tube(new double[][]{{fx, y + tall * .8, fz}, {fx + Math.cos(a) * R, y + tall + 1.5, fz + Math.sin(a) * R}}, new double[]{1, .9}, LOG); cloud(fx + Math.cos(a) * R, y + tall + 2.5, fz + Math.sin(a) * R, crown * r.uniform(.48, .62), LEAVES); } cloud(fx, y + tall + 3, fz, crown * .6, LEAVES); });
     }
     /** Exact block for a material this rock is made of; states with axis become upright. */
@@ -162,7 +168,7 @@ public class ShoreKit extends SmallKit {
     public int best(Test ok, Cell cost) { int b = -1; double m = 1e18; for (int c = 0; c < n2; c++) if (ok.at(X[c], Z[c], c)) { double q = cost.at(X[c], Z[c], c); if (q < m) { m = q; b = c; } } return b; }
     /** Declares what berth() made: landing, raft, the sail route, cameras from the deck and from farther out. */
     public void ashore(double[] b, double[] sight, double sy) {
-        if (varied) flotsam(b);
+        if (varied) flotsam(b); join();
         int c = best((x, z, q) -> { int y = floor(q); return y >= sea && y < sea + 4 && Mat.kind(get(q, Math.min(ny - 1, y + 1))) != 2; }, (x, z, q) -> hypot(x - b[0], z - b[1])); landing(X[c], Z[c], 4); raft(b[2], b[3]); mustSail("berth", b[2], b[3], 5);
         double k0 = (sight[0] - b[2]) * -b[5] + (sight[1] - b[3]) * b[4] > 0 ? 1 : -1, ex = b[2] + b[4] * 10 - b[5] * 14 * k0, ez = b[3] + b[5] * 10 + b[4] * 14 * k0; camera("deck", eye != null ? eye : new double[]{ex, ez}, 3, sight, sy); camera("ashore", new double[]{X[c], Z[c]}, floor(c) + 1 - sea, sight, sy); camera("far", new double[]{b[2] + b[4] * 34 - b[5] * 22, b[3] + b[5] * 34 + b[4] * 22}, 4, sight, sy * .7);
     }
@@ -321,6 +327,7 @@ public class ShoreKit extends SmallKit {
     /** Last look before the anchors: whatever still has no way down to the sea floor, face to face, goes. Returns how much that was. */
     @Override public double[] shelf(double[] h, double a, double b) {
         if (varied) { /* a sea floor of humps, holes and broken steps instead of rings round the rock; never higher than a raft needs */ double[] f = facets(6, 91), g = facets(11, 95); edit(h, (v, x, z, c) -> v > -2.6 ? v : Math.min(-2.9, v + (3.2 * fbm(x / 8, z / 8, sd + 97, 3) + 1.3 * f[c] + 1.6 * g[c]) * sm(-2.6, -6, v))); }
+        double[] was = h.clone(); edit(h, (v, x, z, c) -> { int i = c % nx, j = c / nx; if (v < 1 || i < 1 || j < 1 || i > nx - 2 || j > nz - 2) return v; double[] q = {was[c - 1], was[c + 1], was[c - nx], was[c + nx]}; java.util.Arrays.sort(q); return v > q[2] + 1.6 ? q[2] + .5 : v; }); /* no lonely pillars */
         return super.shelf(h, a, b);
     }
     /** A chest always stands on something: what is missing below it is filled. */
@@ -338,6 +345,11 @@ public class ShoreKit extends SmallKit {
     public void necks(int from) {
         for (int pass = 0; pass < 6; pass++) for (int c = 0; c < n2; c++) { int i = c % nx, j = c / nx; if (i < 1 || j < 1 || i >= nx - 1 || j >= nz - 1) continue; boolean hangs = false; for (int k = 1; k < ny - 1; k++) { if (!solidAt(c, k)) { hangs = true; continue; } if (!hangs || k < sea + from || tag[c * ny + k] == BUILT) continue; boolean w = solidAt(c - 1, k), e = solidAt(c + 1, k), n = solidAt(c - nx, k), o = solidAt(c + nx, k); if (!w && !e || !n && !o || !(w && n && solidAt(c - nx - 1, k) || e && n && solidAt(c - nx + 1, k) || w && o && solidAt(c + nx - 1, k) || e && o && solidAt(c + nx + 1, k))) set(c, k, AIR); /* what stays is part of a block of two by two */ } }
     }
+    /** Fences, bars, panes and walls reach for their neighbours. States that name their sides stay as they are. */
+    public void join() {
+        int[][] D = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}}; String[] F = {"north", "east", "south", "west"}; Map<Integer, String> made = new HashMap<>(); for (var q : blocks.entrySet()) { String t = q.getValue(); int k = t.indexOf('['); String n = k < 0 ? t : t.substring(0, k); boolean post = n.endsWith("_fence"), thin = n.endsWith("iron_bars") || n.endsWith("glass_pane"); if (!post && !thin || t.contains("north=") || t.contains("east=") || t.contains("south=") || t.contains("west=")) continue; int i = q.getKey(), c = i / ny, y = i % ny; StringBuilder b = new StringBuilder(); for (int d = 0; d < 4; d++) { int x = c % nx + D[d][0], z = c / nx + D[d][1]; if (x < 0 || z < 0 || x >= nx || z >= nz) continue; int j = (z * nx + x) * ny + y; String o = blocks.get(j); boolean on = o == null ? tag[j] != WILD && Mat.kind(v[j]) == 1 : post ? o.contains("_fence") && !o.contains("gate") || full(o) : o.contains("iron_bars") || o.contains("glass_pane") || full(o); if (on) b.append(b.length() > 0 ? "," : "").append(F[d]).append("=true"); } if (b.length() > 0) made.put(i, n + "[" + (k < 0 ? "" : t.substring(k + 1, t.length() - 1) + ",") + b + "]"); } blocks.putAll(made);
+    }
+    private static boolean full(String s) { return s.endsWith("planks") || s.contains("_log") || s.contains("_wood") || s.endsWith("bricks") || s.endsWith("stone") || s.endsWith("_block") || s.endsWith("wool") || s.endsWith("terracotta") || s.endsWith("glass"); }
     /** Takes away leaves that no wood holds within seven steps. */
     public void prune() {
         boolean[] leaf = new boolean[256], wood = new boolean[256]; for (Mat m : Mat.values()) { leaf[m.ordinal()] = m.name().startsWith("LEAVES"); wood[m.ordinal()] = m.name().startsWith("LOG") || m.name().endsWith("_STEM"); } int[] D = {ny, -ny, nx * ny, -nx * ny, 1, -1}; byte[] far = new byte[v.length]; int[] q = new int[1024]; int a = 0, b = 0;
