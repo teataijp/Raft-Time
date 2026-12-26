@@ -85,10 +85,13 @@ public final class Residents extends SavedData {
         if (!b.hasMemoryValue(MemoryModuleType.JOB_SITE)) { var h = PoiTypes.forState(l.getBlockState(job)); if (h.isPresent() && v.getVillagerData().getProfession().heldJobSite().test(h.get())) { GlobalPos g = claim(l, poi, job); if (g != null) { b.eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE); b.setMemory(MemoryModuleType.JOB_SITE, g); } } }
         CompoundTag t = v.getPersistentData(); BlockPos at = v.blockPosition(); boolean night = b.isActive(net.minecraft.world.entity.schedule.Activity.REST), work = b.isActive(net.minecraft.world.entity.schedule.Activity.WORK), still = at.closerThan(BlockPos.of(t.getLong("eoAt")), 3);
         boolean lost = v.isInWater() || still && !v.isSleeping() && (night && !at.closerThan(bed, 3) || work && !at.closerThan(job, 4)) || !at.closerThan(bed, 150); int n = lost ? t.getInt("eoLost") + 1 : 0;
-        if (!still) t.putLong("eoAt", at.asLong()); if (n >= 10) { n = 0; BlockState s = l.getBlockState(bed); if (s.getBlock() instanceof BedBlock) BedBlock.findStandUpPosition(EntityType.VILLAGER, l, bed, s.getValue(BedBlock.FACING), 0).ifPresent(p -> { v.stopRiding(); v.getNavigation().stop(); v.teleportTo(p.x, p.y, p.z); BROUGHT[0]++; }); } t.putInt("eoLost", n);
+        if (!still) t.putLong("eoAt", at.asLong()); if (n >= 10 && !watched(l, at) && !watched(l, bed)) { n = 0; BlockState s = l.getBlockState(bed); if (s.getBlock() instanceof BedBlock) BedBlock.findStandUpPosition(EntityType.VILLAGER, l, bed, s.getValue(BedBlock.FACING), 0).ifPresent(p -> { v.stopRiding(); v.getNavigation().stop(); String why = v.isInWater() ? "in the water" : !at.closerThan(bed, 150) ? "far away" : night ? "not in bed" : "not at work"; if (BROUGHT.size() < 500) BROUGHT.add(q.arg().split("\\|")[2] + " " + q.arg().split("\\|")[1] + " " + why + " at " + at.toShortString() + " standing in " + name(l, at) + " on " + name(l, at.below()) + " bed " + bed.toShortString() + " work " + job.toShortString() + (v.getNavigation().getPath() == null ? " no path" : " path to " + v.getNavigation().getPath().getEndNode()) + " time " + l.getDayTime() % 24000); v.teleportTo(p.x, p.y, p.z); }); } t.putInt("eoLost", n);
     }
-    /** How often somebody had to be brought home, for the test. */
-    public static final int[] BROUGHT = {0};
+    /** Nobody is to see it happen. */
+    private static boolean watched(ServerLevel l, BlockPos p) { for (ServerPlayer q : l.players()) if (!q.isSpectator() && q.blockPosition().closerThan(p, 64)) return true; return false; }
+    private static String name(ServerLevel l, BlockPos p) { return BuiltInRegistries.BLOCK.getKey(l.getBlockState(p).getBlock()).getPath(); }
+    /** Who had to be brought home and from where, for the test. Bounded. */
+    public static final List<String> BROUGHT = new ArrayList<>();
     private static BlockPos job(Isle.Place q) { String[] d = q.arg().split("\\|")[3].split(","); return q.pos().offset(Integer.parseInt(d[0]), Integer.parseInt(d[1]), Integer.parseInt(d[2])); }
     private static String look(String setting) { return com.raftime.endlessocean.isles.design2.Setting.valueOf(setting.toUpperCase(Locale.ROOT)).look; }
     /** Takes a bed, a work place or a seat at the bell. Blocks laid while a chunk is made are not on the game's list of such places before its next loading, so they are put there first. */
