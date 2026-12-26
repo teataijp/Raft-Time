@@ -147,7 +147,7 @@ public final class TrialTest {
             case "prism_chapel" -> { for (int i = 0; i < 3; i++) { int k = i; add.accept(15, () -> h.turn(one, k, h.right[k])); } }
             case "salt_weighhouse" -> { for (int i = 0; i < 2; i++) { int k = i; add.accept(120, () -> lay(h, (int) hook(h, "round" + k).r(), one)); } }
             case "moth_archive" -> { add.accept(160, () -> stand(one, h.at("cord").below(2))); for (int i = 0; i < 4; i++) { int k = i; add.accept(12, () -> touch(one, h.at("scale" + (int) hook(h, "order" + k).r()))); } }
-            case "bellows_of_the_sun" -> { for (int i = 0; i < 3; i++) { int k = i; add.accept(0, () -> { stand(one, h.at("rack").above(2)); await0(() -> shut(h, k), () -> await0(() -> !shut(h, k), () -> { shoot(h, k, one); wait = 20; })); }); } }
+            case "bellows_of_the_sun" -> { for (int i = 0; i < 3; i++) { int k = i; add.accept(0, () -> { stand(one, h.at("rack").above(2)); await0(() -> shut(h, k), () -> await0(() -> !shut(h, k), () -> { shoot(h, k, one); wait = 12; STEPS.addFirst(() -> { BlockPos m = middle(h, k); StringBuilder w = new StringBuilder(); for (var q : l.getEntitiesOfClass(net.minecraft.world.entity.projectile.Arrow.class, new AABB(m).inflate(24))) w.append(q.blockPosition().subtract(m)).append(q.isNoGravity()).append(l.getBlockState(q.blockPosition()).getBlock()); System.out.println("[TRIALTEST] shot at vane " + k + ": " + h.state() + ", arrows " + w + ", ticking " + l.isPositionEntityTicking(m)); }); })); }); } }
             case "sowers_stair" -> { for (int i = 0; i < 3; i++) { int k = i; add.accept(230, () -> { forks(h, one, k > 0, k > 1); hit(one, h.at("hopper")); }); } }
             default -> check(key + " has a player in this test", false, "");
         }

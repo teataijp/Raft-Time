@@ -100,7 +100,7 @@ public final class SaltWeighhouse implements Blueprint {
             // desk and stores
             b(3, -8, -4, "lectern[facing=" + F.dir(0, 1) + ",has_book=false,powered=false]", PLANKS); b(4, -8, -4, "barrel[facing=up,open=false]", PLANKS); b(-1, -8, -5, "calcite", CALCITE); b(0, -8, -5, "calcite", CALCITE); b(0, -7, -5, "calcite", CALCITE); b(-5, -8, -5, "barrel[facing=up,open=false]", PLANKS); F.sign(-4, -8, 2, 1, 0, "weigh.trial2");
             double[] a = F.P(7, 0); double[][] t = cleft(a[0], a[1], F.X(1, 0) - F.X(0, 0), F.Z(1, 0) - F.Z(0, 0), FLOOR - 8, 1.8, SANDSTONE); out = t[8]; b(6, -8, -1, "barrel[facing=up,open=false]", PLANKS); b(6, -7, -1, "barrel[facing=up,open=false]", PLANKS); b(6, -8, 1, "white_wool", WOOL_WHITE);
-            double cx = t[3][0], cz = t[3][2]; tube(new double[][]{{cx, FLOOR - 6.6, cz}, {cx - (t[4][2] - cz) * .9, FLOOR - 6.6, cz + (t[4][0] - cx) * .9}}, 1.7, null); double ex = cx - (t[4][2] - cz) * .8, ez = cz + (t[4][0] - cx) * .8; int c = cell(ex, ez); set(c, FLOOR - 9 + sea, SANDSTONE); chest(X[c], FLOOR - 8, Z[c], "secret"); secret(X[c], FLOOR - 8, Z[c]); reach("hidden store", X[c], FLOOR - 8, Z[c], 2.5, 0);
+            double cx = t[3][0], cz = t[3][2]; tube(new double[][]{{cx, FLOOR - 6.6, cz}, {cx - (t[4][2] - cz) * .9, FLOOR - 6.6, cz + (t[4][0] - cx) * .9}}, 1.7, null); double ex = cx - (t[4][2] - cz) * .8, ez = cz + (t[4][0] - cx) * .8; int c = cell(ex, ez); set(c, FLOOR - 9 + sea, SANDSTONE); set(c, FLOOR - 8 + sea, AIR); set(c, FLOOR - 7 + sea, AIR); chest(X[c], FLOOR - 8, Z[c], "secret"); secret(X[c], FLOOR - 8, Z[c]); reach("hidden store", X[c], FLOOR - 8, Z[c], 2.5, 0);
         }
         double[] out;
         /** Solid box around the safe. */

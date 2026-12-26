@@ -98,7 +98,7 @@ public final class SowersStair implements Blueprint {
         void cave() {
             double[] a = F.P(9, 35); int y = FLOOR + 18; F.air(9, 18, 34, 9, 20, 36); for (int e = 34; e <= 36; e++) { b(9, 18, e, "muddy_mangrove_roots[axis=y]", LOG_CHERRY); b(9, 20, e, "muddy_mangrove_roots[axis=y]", LOG_CHERRY); b(9, 19, e, "muddy_mangrove_roots[axis=y]", LOG_CHERRY); }
             double s = side; double[] p = F.P(s * 18, 12); int fy = FLOOR + Flume.step(12); double[][] t = cleft(p[0], p[1], F.X(s, 0) - F.X(0, 0), F.Z(s, 0) - F.Z(0, 0), fy, 1.8, MUD); out = t[8]; double hx = t[4][0], hz = t[4][2]; if (at(hx, hz) > fy + 7) { ball(hx, fy + 2, hz, 4.2, null, 3); int c = cell(hx, hz); for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { set(c + j * nx + i, fy - 1 + sea, MOSS); set(c + j * nx + i, fy + sea, AIR); } built(() -> block(X[c] + 2, fy, Z[c], "minecraft:shroomlight", SHROOMLIGHT)); }
-            int c = cell(hx, hz); set(c, fy - 1 + sea, MOSS); set(c, fy + sea, AIR); chest(X[c], fy, Z[c], "secret"); secret(X[c], fy, Z[c]); reach("hidden seed store", X[c], fy, Z[c], 2.5, 0);
+            int c = cell(hx, hz); set(c, fy - 1 + sea, MOSS); set(c, fy + sea, AIR); set(c, fy + 1 + sea, AIR); chest(X[c], fy, Z[c], "secret"); secret(X[c], fy, Z[c]); reach("hidden seed store", X[c], fy, Z[c], 2.5, 0);
         }
         // ------------------------------------------------------------ the way there
         void approach() {
