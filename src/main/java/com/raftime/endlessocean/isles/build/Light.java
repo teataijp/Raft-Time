@@ -9,7 +9,7 @@ import java.util.*;
 public final class Light {
     private Light() {}
     public static final int[][] D = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
-    /** Heading after a mirror. Struck edge on, the beam runs past. */
+    /** Heading after a mirror. Struck edge on, the beam runs past, though the mirror has seen it. */
     public static int turn(int heading, int pose) { return Math.floorMod(pose - heading + 4, 8); }
     /** The pose that sends a beam from one heading to another. */
     public static int pose(int from, int to) { return Math.floorMod(to + from - 4, 8); }
@@ -27,7 +27,7 @@ public final class Light {
         for (int step = 0; step < far; step++) {
             int px = x, pz = z; x += D[heading][0]; z += D[heading][1];
             if (x == eye[0] && z == eye[1]) { c.add(new int[]{x, z}); return new Ray(c, hit, 1); } int m = -1; for (int i = 0; i < mirrors.length; i++) if (mirrors[i][0] == x && mirrors[i][1] == z) m = i;
-            if (m >= 0) { int next = turn(heading, mirrors[m][2]); if (next == heading) continue; hit.add(m); c.add(new int[]{x, z}); if (hit.size() > 12 || next == Math.floorMod(heading + 4, 8)) return new Ray(c, hit, 0); heading = next; continue; }
+            if (m >= 0) { int next = turn(heading, mirrors[m][2]); hit.add(m); if (next == heading) continue; c.add(new int[]{x, z}); if (hit.size() > 12 || next == Math.floorMod(heading + 4, 8)) return new Ray(c, hit, 0); heading = next; continue; }
             boolean pinched = heading % 2 == 1 && !clear.at(px, z) && !clear.at(x, pz); if (!clear.at(x, z) || pinched) { c.add(new int[]{px, pz}); return new Ray(c, hit, 0); }
         }
         c.add(new int[]{x, z}); return new Ray(c, hit, 2);
