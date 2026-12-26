@@ -6,18 +6,18 @@ import java.util.*;
 /** Where a villager can walk, by the rules of the game's own pathfinding: doors open, fences, flower pots and scaffolding do not, one block up needs headroom where the step begins, at most three down. */
 final class Feet {
     private static final String[] THIN = {"carpet", "trapdoor", "ladder", "cobweb", "cluster", "_bud", "fern", "dead_bush", "wheat", "carrots", "potatoes", "beetroots", "allium", "orchid", "bluet", "banner", "torch", "_stem"};
-    private final Masonry w; private final Volume I; /** Steps from the start, -1 = no way. */ final int[] far; private final Map<Integer, Integer> type = new HashMap<>();
+    private final Masonry w; private final Volume I; private static final int R = 80; /** Steps from the start within R blocks of it, -1 = no way. */ private final short[] far; private final int x0, z0, ny, base; private final Map<Integer, Integer> type = new HashMap<>();
     /** From everywhere a villager can stand beside or on this block. */
     Feet(Masonry w, int c, int y) {
-        this.w = w; I = w.I; far = new int[I.n2 * I.ny]; Arrays.fill(far, -1); ArrayDeque<Integer> q = new ArrayDeque<>(); for (int d = 0; d < 5; d++) for (int v = d < 4 ? 0 : 1; v <= 1; v++) { int e = d < 4 ? w.by(c, d) : c; if (e >= 0 && stand(e, y + v)) { far[at(e, y + v)] = 0; q.add(at(e, y + v)); } }
-        while (!q.isEmpty()) { int k = q.poll(), a = k / I.ny, b = k % I.ny - I.sea; double f = b - 1 + top(a, b - 1); for (int d = 0; d < 4; d++) { int e = w.by(a, d); if (e < 0) continue;
-            for (int v = 1; v >= -3; v--) { int g = b + v; if (v == 1 && !clear(a, b + 2) || !w.in(e, g) || !stand(e, g) || g - 1 + top(e, g - 1) - f > 1.125) continue; boolean ok = true; for (int h = g + 2; h < b + 2 && ok; h++) ok = clear(e, h); if (!ok) continue; int n = at(e, g); if (far[n] < 0) { far[n] = far[k] + 1; q.add(n); } break; } } }
+        this.w = w; I = w.I; x0 = c % I.nx - R; z0 = c / I.nx - R; base = Math.max(1, y + I.sea - 48); ny = Math.min(I.ny, y + I.sea + 48) - base; far = new short[(2 * R + 1) * (2 * R + 1) * ny]; Arrays.fill(far, -1); ArrayDeque<int[]> q = new ArrayDeque<>(); for (int d = 0; d < 5; d++) for (int v = d < 4 ? 0 : 1; v <= 1; v++) { int e = d < 4 ? w.by(c, d) : c; if (e >= 0 && stand(e, y + v)) { far[at(e, y + v)] = 0; q.add(new int[]{e, y + v}); } }
+        while (!q.isEmpty()) { int[] p = q.poll(); int a = p[0], b = p[1], k = at(a, b); double f = b - 1 + top(a, b - 1); for (int d = 0; d < 4; d++) { int e = w.by(a, d); if (e < 0) continue;
+            for (int v = 1; v >= -3; v--) { int g = b + v; if (v == 1 && !clear(a, b + 2) || !w.in(e, g) || !stand(e, g) || g - 1 + top(e, g - 1) - f > 1.125) continue; boolean ok = true; for (int h = g + 2; h < b + 2 && ok; h++) ok = clear(e, h); if (!ok) continue; int n = at(e, g); if (n >= 0 && far[n] < 0) { far[n] = (short) (far[k] + 1); q.add(new int[]{e, g}); } break; } } }
     }
-    private int at(int c, int y) { return c * I.ny + y + I.sea; }
+    private int at(int c, int y) { int x = c % I.nx - x0, z = c / I.nx - z0, v = y + I.sea - base; return x < 0 || z < 0 || x > 2 * R || z > 2 * R || v < 0 || v >= ny ? -1 : (z * (2 * R + 1) + x) * ny + v; }
     /** Steps to a place beside a block, or onto it; -1 = cannot be reached. */
-    int to(int c, int y) { int n = -1; for (int d = 0; d < 5; d++) for (int v = d < 4 ? 0 : 1; v <= 1; v++) { int e = d < 4 ? w.by(c, d) : c; if (e < 0 || d < 4 && v == 1) continue; int f = far[at(e, y + v)]; if (f >= 0 && (n < 0 || f < n)) n = f; } return n; }
+    int to(int c, int y) { int n = -1; for (int d = 0; d < 5; d++) for (int v = d < 4 ? 0 : 1; v <= 1; v++) { int e = d < 4 ? w.by(c, d) : c; if (e < 0 || d < 4 && v == 1 || at(e, y + v) < 0) continue; int f = far[at(e, y + v)]; if (f >= 0 && (n < 0 || f < n)) n = f; } return n; }
     /** 0 free, 1 shut, 2 as high as a fence. */
-    private int type(int c, int y) { return type.computeIfAbsent(at(c, y), k -> { Mat m = w.mat(c, y); if (m == Mat.AIR || m == Mat.WATER) return 0; String n = Masonry.id(w.at(c, y)); if (n.endsWith("_fence") || n.endsWith("_wall") || n.endsWith("_fence_gate")) return 2; if (n.endsWith("_door")) return 0; for (String s : THIN) if (n.contains(s)) return 0; return m.kind == 4 && !I.blocks.containsKey(k) ? 0 : 1; }); }
+    private int type(int c, int y) { return type.computeIfAbsent(c * I.ny + y + I.sea, k -> { Mat m = w.mat(c, y); if (m == Mat.AIR || m == Mat.WATER) return 0; String n = Masonry.id(w.at(c, y)); if (n.endsWith("_fence") || n.endsWith("_wall") || n.endsWith("_fence_gate")) return 2; if (n.endsWith("_door")) return 0; for (String s : THIN) if (n.contains(s)) return 0; return m.kind == 4 && !I.blocks.containsKey(k) ? 0 : 1; }); }
     private boolean clear(int c, int y) { return type(c, y) == 0; }
     private double top(int c, int y) { int t = type(c, y); if (t != 1) return t == 0 ? 0 : 1.5; String s = w.at(c, y); return s.endsWith("_slab[type=bottom]") ? .5 : s.contains("_bed[") ? .5625 : 1; }
     private boolean stand(int c, int y) { return clear(c, y) && clear(c, y + 1) && type(c, y - 1) == 1; }
