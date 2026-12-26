@@ -61,7 +61,7 @@ public abstract class Trial {
     public final void reset() { for (String k : List.copyOf(s.getAllKeys())) s.remove(k); save(); }
     /** The trial is over, once and for all. Only the last correct station may call this: being somewhere, or breaking in, never does. */
     public final void win() {
-        if (won()) return; s.putBoolean("won", true); save(); open(); reward.earned();
+        if (won()) return; reward.learn(); if (won()) return; s.putBoolean("won", true); save(); open(); reward.earned();
         BlockPos at = reward.at() == null ? new BlockPos(site.x(), 70, site.z()) : reward.at(); l.playSound(null, at, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 3, .8f); l.playSound(null, at, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1.5f, 1); for (ServerPlayer p : l.players()) if (Math.hypot(p.getX() - site.x(), p.getZ() - site.z()) < site.radius() + 20) p.displayClientMessage(text(name() + ".won"), false);
     }
     public final String payout() { return reward.state(); }

@@ -46,10 +46,10 @@ final class Reward {
     static boolean lootr() { return ModList.get().isLoaded("lootr") && BuiltInRegistries.BLOCK.containsKey(LOOTR); }
 
     /** The win is written down first, on disk too; the chest follows and can be made good at any later time. */
-    void earned() { learn(); if (stage() == NONE) stage(OWED); t.l.getDataStorage().save(); tick(List.of()); }
+    void earned() { if (stage() == NONE) stage(OWED); t.l.getDataStorage().save(); tick(List.of()); }
 
     /** Looks once at what stands there already: loot of earlier versions, or a chest whose win was lost in a crash. */
-    private void learn() {
+    void learn() {
         if (known || first == null || !t.l.isLoaded(at())) return; known = true; BlockEntity e = t.l.getBlockEntity(at());
         if (stage() == NONE && !t.won()) for (BlockPos p : seats()) if (t.l.isLoaded(p) && t.l.getBlockEntity(p) instanceof BlockEntity b && mine(b)) { Isles.LOG.info("[Temples] {} was won before the last crash; its chest is there", t.site); give(p, b); t.s.putBoolean("won", true); t.save(); t.open(); return; }
         if (stage() != NONE || !t.won() && !drawn) return;

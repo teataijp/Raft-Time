@@ -33,7 +33,7 @@ public final class Temples {
     public static final List<String> KEYS = List.of("heart_of_the_tide", "stormspire", "drowned_foundry", "divers_well", "causeway", "reef_vault", "broadside_bastion", "prism_chapel", "sowers_stair", "salt_weighhouse", "moth_archive", "bellows_of_the_sun");
 
     public static final class Book extends SavedData {
-        final Map<String, CompoundTag> pages = new HashMap<>();
+        public final Map<String, CompoundTag> pages = new HashMap<>();
         public static Book of(ServerLevel l) { return l.getDataStorage().computeIfAbsent(new Factory<>(Book::new, Book::load, null), "endlessocean_temples"); }
         static Book load(CompoundTag t, HolderLookup.Provider r) { Book b = new Book(); for (String k : t.getAllKeys()) b.pages.put(k, t.getCompound(k)); return b; }
         @Override public CompoundTag save(CompoundTag t, HolderLookup.Provider r) { pages.forEach((k, v) -> { if (!v.isEmpty()) t.put(k, v); }); return t; }

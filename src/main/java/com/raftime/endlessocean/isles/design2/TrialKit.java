@@ -1,0 +1,157 @@
+package com.raftime.endlessocean.isles.design2;
+
+import com.raftime.endlessocean.isles.build.*;
+import java.util.*;
+import static com.raftime.endlessocean.isles.build.Grid.*;
+import static com.raftime.endlessocean.isles.build.Mat.*;
+
+/**
+ * What the twelve trials of the second generation share: a building's own axes, falls and coral that hold still, routes that are walked before an island is accepted,
+ * hooks for the game (temple/). Grown out of design/TrialKit, which stays as it is for the islands of earlier versions.
+ */
+class TrialKit extends Volume {
+    static final double PI = Math.PI;
+    final long s;
+    TrialKit(int n, int ny, long seed, int sea) { super(n, ny, seed, sea); s = seed; }
+    /** What each exact state was drawn as: one that was painted over later must not come back through the list of states. */
+    private final Map<Integer, Mat> drawnAs = new HashMap<>();
+    @Override public void block(double x, double y, double z, String state, Mat m) { if (inside(x, z)) block(cell(x, z), (int) (y + sea), state, m); }
+    @Override public void block(int c, int y, String state, Mat m) { if (y < 0 || y >= ny) return; super.block(c, y, state, m); drawnAs.put(c * ny + y, m); }
+    void stale() { blocks.keySet().removeIf(q -> drawnAs.containsKey(q) && drawnAs.get(q).id != v[q]); }
+
+    // ---------------------------------------------------------------- terrain helpers
+    static double wrap(double a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
+    static int rint(double a) { return (int) Math.rint(a); }
+    double[] wob(double a, double b, int k) { return field((x, z, c) -> a * fbm(x / b, z / b, s + k) + a * .25 * fbm(x / 7, z / 7, s + k + 4, 2)); }
+    static double ell(double x, double z, double cx, double cz, double rx, double rz, double a) { double ca = Math.cos(a), sa = Math.sin(a), u = (x - cx) * ca + (z - cz) * sa, v = -(x - cx) * sa + (z - cz) * ca; return (hypot(u / rx, v / rz) - 1) * Math.min(rx, rz); }
+    /** Blocks to the coast: + inland, - at sea. */
+    double[] coast(double[] f) { return Grid.gauss(sdist(mask((x, z, c) -> f[c] < 0)), nx, nz, .8, false); }
+    /** H = height of the plateau, W = width of the shore ramp (small = cliff), out = slope of the seabed. */
+    double[] profile(double[] d, Cell H, Cell W, double out, double shelf, double rough) {
+        return field((x, z, c) -> { double e = d[c]; if (e > 0) return .9 + H.at(x, z, c) * sm(0, 1, Math.pow(clip(e / W.at(x, z, c), 0, 1), .85) * .999) + rough * fbm(x / 20, z / 20, s + 11) * clip(e / 9, 0, 1);
+            return Math.max(-(1.2 + Math.max(-e - shelf, 0) * out + Math.max(-e, 0) * .12) + 1.2 * fbm(x / 9, z / 9, s + 12) * clip(-e / 5, 0, 1), 2 - sea); });
+    }
+    static Cell k(double v) { return (x, z, c) -> v; }
+    void steps(double[] h, double st, double k, double lo) { edit(h, (v, x, z, c) -> { if (v <= lo) return v; double t = (v - lo) / st, f = Math.floor(t), q = lo + st * (f + sm(.55, 1, t - f)); return v * (1 - k) + q * k; }); }
+    void flat(double[] h, double cx, double cz, double r, double y, double b) { edit(h, (v, x, z, c) -> { double e = hypot(x - cx + 3 * fbm(x / 14, z / 14, s + 31), z - cz + 3 * fbm(x / 14, z / 14, s + 32)), k = 1 - sm(r, r + b, e); return v * (1 - k) + y * k; }); }
+    void flat(double[] h, double[] at, double r, double y, double b) { flat(h, at[0], at[1], r, y, b); }
+    /** Sea-cut notch at the waterline and broken cliff faces where w (0..1) says so. */
+    void erode(double[] d, double[] w, double sx, double sy, double sz) {
+        N3 N = noise3(sx, sy, sz, 3, 9); int ST = STONE.id;
+        carve((c, Y, m) -> { if (m != ST || Y <= 2 || w[c] <= .3 || d[c] >= 15) return false; int y = Y - sea; double e = d[c]; double n = 9;
+            if (e < 9 && y > 3) { n = N.at(c, Y); if (n > .27 + .05 * e / 3) return true; } if (e > -1 && w[c] > .35 && y > -3 && y < 6) { if (n == 9) n = N.at(c, Y); return e < (1.5 + 5 * w[c] + 4 * n) * clip(1 - Math.abs(y - 1.5) / 4.5, 0, 1); } return false; });
+    }
+    void erode(double[] d, double[] w) { erode(d, w, 13, 6, 13); }
+    void talus(double[] d, double[] w, int n, double r0, double r1) {
+        int[] k = cells((x, z, c) -> d[c] < 1 && d[c] > -9 && w[c] > .45); if (k.length == 0) return; int[] pick = r.integers(0, k.length, n);
+        for (int i : pick) { double q = r.uniform(r0, r1), x = X[k[i]], z = Z[k[i]]; ball(x, Math.max(at(x, z), -3) - .2 * q, z, q, STONE, q * .75); }
+    }
+    void talus(double[] d, double[] w, int n) { talus(d, w, n, 1, 3.2); }
+    int[] cells(Test t) { int[] k = new int[n2]; int n = 0; for (int c = 0; c < n2; c++) if (t.at(X[c], Z[c], c)) k[n++] = c; return Arrays.copyOf(k, n); }
+    void stack(double x, double z, double R, double h) {
+        double a = r.uniform(0, 6), lx = r.uniform(-.12, .12), lz = r.uniform(-.12, .12);
+        sdf((u, y, v) -> hypot(u - x - lx * y, v - z - lz * y) - (R * (1.05 - .35 * clip(y / h, 0, 1)) + R * .22 * Math.sin(Math.atan2(v - z, u - x) * 3 + a + y / 5) - 1.2 * Math.exp(-(y - 1) * (y - 1) / 5) + Math.max(0, -y) * .35), STONE, x - R * 3, x + R * 3, 1 - sea, h, z - R * 3, z + R * 3);
+    }
+    void stacks(List<double[]> q) { for (double[] a : q) stack(a[0], a[1], a[2], a[3]); }
+    void reefs(Cell w, double dens) { scatter(new Mat[]{CORAL_PINK, CORAL_YELLOW, CORAL_BLUE, CORAL_RED, KELP, KELP}, dens, Opt.o().where((x, z, c) -> w.at(x, z, c) * sm(-.05, .4, fbm(x / 13, z / 13, s + 51))).sea().height(1, 4)); }
+    /** A stream sunk one block into the ground that runs in direction a and drops as falls wherever the ground drops, until the sea. */
+    void cascade(double x, double z, double a, double L, int w, double wo) {
+        double ph = r.uniform(0, 6); int[] f = floor(); double[] ks = arange(-(w - 1) / 2., w / 2., .5); int[] prev = new int[ks.length]; Arrays.fill(prev, 999); double ca = Math.cos(a), sa = Math.sin(a);
+        for (double t : arange(0, L, .5)) { double b = wo * (Math.sin(t / 7 + ph) - Math.sin(ph)); for (int q = 0; q < ks.length; q++) {
+            double u = x + ca * t - sa * (b + ks[q]), v = z + sa * t + ca * (b + ks[q]); int i = (int) (v + nz / 2.), j = (int) (u + nx / 2.); if (i < 0 || j < 0 || i >= nz || j >= nx) continue; int c = i * nx + j, g = f[c] - sea + 1, y = Math.min(g, prev[q]);
+            if (g > 0) { for (int e = -1; e < 4; e++) raw(c, y + e, AIR); raw(c, y - 1, WATER); } if (prev[q] != 999 && prev[q] - y > 1) for (int e = Math.max(y, 0) - 1; e < prev[q]; e++) raw(c, e, WATER); prev[q] = y; } }
+    }
+    /** One block by column and height above the sea; outside is ignored. */
+    void raw(int c, int y, Mat m) { y += sea; if (y >= 0 && y < ny) set(c, y, m); }
+    double yawFrom(double a) { return Math.toDegrees(Math.atan2(Math.cos(a), -Math.sin(a))); }
+    boolean disc(int c, double x, double z, double R) { return hypot(X[c] - x, Z[c] - z) < R; }
+    void look(double a, double off, double y) { yaw = Math.toDegrees(Math.atan2(-Math.cos(a), Math.sin(a))) - off; atY = y; int[] f = floor(); double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (int c = 0; c < n2; c++) if (f[c] > sea) { x0 = Math.min(x0, X[c]); x1 = Math.max(x1, X[c]); z0 = Math.min(z0, Z[c]); z1 = Math.max(z1, Z[c]); } atX = (x0 + x1) / 2; atZ = (z0 + z1) / 2; }
+
+    // ---------------------------------------------------------------- finish
+    /** Moss, vines and stains on masonry. */
+    void age(Test where, double pr, Mat[] to, double lo, double hi, Mat... on) {
+        boolean[] k = Mat.set(on); int a = Math.max(0, sea + (int) lo), b = Math.min(ny, sea + (int) hi); int[] hit = new int[1 << 12]; int n = 0;
+        for (int c = 0; c < n2; c++) { boolean w = where.at(X[c], Z[c], c); double q = w ? pr * clip(1 + 1.6 * fbm(X[c] / 6, Z[c] / 6, s + 61), 0, 2) : 0; for (int y = 0; y < ny; y++) { double e = r.random(); if (w && y >= a && y < b && e < q && k[get(c, y) & 255]) { if (n == hit.length) hit = Arrays.copyOf(hit, n * 2); hit[n++] = c * ny + y; } } }
+        for (int i = 0; i < n; i++) { Mat m = to[r.integers(to.length)]; int c = hit[i] / ny, y = hit[i] % ny; built(() -> set(c, y, m)); }
+    }
+    /** Small bits not joined to the island, above the sea. */
+    void drop() {
+        byte[] low = new byte[n2 * (sea + 1)]; for (int c = 0; c < n2; c++) System.arraycopy(v, c * ny, low, c * (sea + 1), sea + 1);
+        Map<Integer, String> keep = new LinkedHashMap<>(blocks); loose(kinds(1, 3, 4), true, 0, false); for (int c = 0; c < n2; c++) System.arraycopy(low, c * (sea + 1), v, c * ny, sea + 1);
+        blocks.keySet().removeIf(q -> v[q] == 0 && !keep.get(q).contains("air"));
+    }
+
+    // ---------------------------------------------------------------- playable: what must hold before the island is accepted
+    private record Goal(String name, double x, double y, double z, double r, int gap) {}
+    private final List<Goal> goals = new ArrayList<>(); private double[] from;
+    /** Where the way in begins: a landing, kept clear. */
+    void begin(double x, double z, double r) {
+        int[] f = floor(); double b = 1e9; int best = cell(x, z); double[] rel = relief(f, 3); for (int c = 0; c < n2; c++) { double e = hypot(X[c] - x, Z[c] - z); if (e < b && e < 24 && rel[c] <= 1 && f[c] >= sea && f[c] < sea + 9 && tag[c * ny + f[c]] == AUTO) { b = e; best = c; } }
+        landing(X[best], Z[best], r); from = new double[]{X[best], f[best] + 1 - sea, Z[best]};
+    }
+    /** A spot players must be able to reach from the landing on foot, swimming, diving, climbing and with jumps over at most gap blocks. */
+    void reach(String name, double x, double y, double z, double r, int gap) { goals.add(new Goal(name, x, y, z, r, gap)); }
+    final List<String> unreached = new ArrayList<>(); String note = "";
+    /** Last step of every temple: falls that hold still, coral that does not die in the air, nothing floating, every route walked. An unreachable goal makes the engine draw the island again. */
+    void finish() {
+        stale();        drop(); settle(); coral(); byte[] k = null; Map<Integer, BitSet> seen = new HashMap<>();
+        for (Goal g : goals) { if (k == null) k = TrialRoute.look(this); byte[] K = k; BitSet b = seen.computeIfAbsent(g.gap, n -> TrialRoute.from(this, K, from[0], (int) from[1], from[2], n, 3)); if (!TrialRoute.hits(this, b, g.x, g.y, g.z, g.r)) { unreached.add(g.name); needs.add(new Need(false, from[0], from[2], 1e6, Double.NaN, 1e6, 0, g.name)); } }
+    }
+    /** Built water and lava with more of itself above and open air beside or below it is a fall: placed as one, so it does not spread when touched. */
+    private void settle() {
+        for (int c = 0; c < n2; c++) for (int y = 1; y < ny - 1; y++) { int i = c * ny + y, m = v[i]; if (tag[i] != BUILT || m != WATER.id && m != LAVA.id || v[i + 1] != m || blocks.containsKey(i)) continue; boolean open = v[i - 1] == 0; for (int d = 0; d < 4 && !open; d++) { int n = side(c, d); open = n >= 0 && Mat.kind(v[n * ny + y]) == 0; } if (open) blocks.put(i, m == WATER.id ? "minecraft:water[level=8]" : "minecraft:lava[level=8]"); }
+    }
+    private int side(int c, int d) { int x = c % nx + (d == 0 ? 1 : d == 1 ? -1 : 0), z = c / nx + (d == 2 ? 1 : d == 3 ? -1 : 0); return x < 0 || z < 0 || x >= nx || z >= nz ? -1 : z * nx + x; }
+    private void coral() {
+        for (int c = 0; c < n2; c++) for (int y = 1; y < ny - 1; y++) { int i = c * ny + y; String t = v[i] == CORAL_PINK.id ? "pink" : v[i] == CORAL_BLUE.id ? "blue" : v[i] == CORAL_YELLOW.id ? "yellow" : v[i] == CORAL_RED.id ? "red" : null; if (t == null) continue; boolean wet = v[i + 1] == WATER.id || v[i - 1] == WATER.id; for (int d = 0; d < 4 && !wet; d++) { int n = side(c, d); wet = n >= 0 && v[n * ny + y] == WATER.id; } if (!wet) blocks.put(i, "minecraft:" + t + "_concrete"); }
+    }
+
+    // ---------------------------------------------------------------- a building's own axes: u right, v forward, turned by quarter turns
+    interface F3 { double at(double u, double y, double v); }
+    final class Frame {
+        final double x, z, a; final int y, q, c, sn;
+        Frame(double x, double z, double y, int q) { this.x = Math.floor(x) + .5; this.z = Math.floor(z) + .5; this.y = rint(y); this.q = Math.floorMod(q, 4); c = new int[]{1, 0, -1, 0}[this.q]; sn = new int[]{0, 1, 0, -1}[this.q]; a = this.q * PI / 2; }
+        double X(double u, double v) { return x + u * c - v * sn; } double Z(double u, double v) { return z + u * sn + v * c; }
+        double[] P(double u, double v) { return new double[]{X(u, v), Z(u, v)}; }
+        double U(double X, double Z) { return (X - x) * c + (Z - z) * sn; } double V(double X, double Z) { return -(X - x) * sn + (Z - z) * c; }
+        void box(double u0, double y0, double v0, double u1, double y1, double v1, Mat m, boolean over) { built(() -> TrialKit.this.box(X(u0, v0), y0 + y, Z(u0, v0), X(u1, v1), y1 + y, Z(u1, v1), m, false, over)); }
+        void box(double u0, double y0, double v0, double u1, double y1, double v1, Mat m) { box(u0, y0, v0, u1, y1, v1, m, true); }
+        void air(double u0, double y0, double v0, double u1, double y1, double v1) { box(u0, y0, v0, u1, y1, v1, AIR, true); }
+        void put(double u, double Y, double v, Mat m) { built(() -> TrialKit.this.put(X(u, v), Y + y, Z(u, v), m, true)); }
+        void put(double u, double Y, double v, Mat m, boolean over) { built(() -> TrialKit.this.put(X(u, v), Y + y, Z(u, v), m, over)); }
+        void cyl(double u, double y0, double y1, double v, double r, Mat m, double r2, double hollow, boolean over) { built(() -> TrialKit.this.cyl(X(u, v), y0 + y, y1 + y, Z(u, v), r, m, r2, hollow, over)); }
+        void cyl(double u, double y0, double y1, double v, double r, Mat m) { cyl(u, y0, y1, v, r, m, r, 0, true); }
+        void cone(double u, double y0, double y1, double v, double r, double r2, Mat m) { cyl(u, y0, y1, v, r, m, r2, 0, true); }
+        void ring(double u, double y0, double y1, double v, double r, Mat m, double thick) { cyl(u, y0, y1, v, r, m, r, thick, true); }
+        void ball(double u, double Y, double v, double r, Mat m, double ry) { built(() -> TrialKit.this.ball(X(u, v), Y + y, Z(u, v), r, m, ry, true)); }
+        void ball(double u, double Y, double v, double r, Mat m) { ball(u, Y, v, r, m, r); }
+        void tube(double[][] p, double[] r, Mat m) { double[][] o = new double[p.length][]; for (int i = 0; i < p.length; i++) o[i] = new double[]{X(p[i][0], p[i][2]), p[i][1] + y, Z(p[i][0], p[i][2])}; built(() -> TrialKit.this.tube(o, r, m, true)); }
+        void tube(double r, Mat m, double[]... p) { tube(p, new double[]{r}, m); }
+        void sdf(F3 f, Mat m, double u0, double u1, double y0, double y1, double v0, double v1, boolean over) {
+            double a = X(u0, v0), b = Z(u0, v0), e = X(u1, v1), d = Z(u1, v1); built(() -> TrialKit.this.sdf((X, Y, Z) -> f.at(U(X, Z), Y - y, V(X, Z)), m, Math.min(a, e), Math.max(a, e), y0 + y, y1 + y, Math.min(b, d), Math.max(b, d), over)); }
+        void sdf(F3 f, Mat m, double u0, double u1, double y0, double y1, double v0, double v1) { sdf(f, m, u0, u1, y0, y1, v0, v1, true); }
+        int at(double u, double v) { return TrialKit.this.at(X(u, v), Z(u, v)) - y; }
+        void label(double u, double v, String t, double Y) { TrialKit.this.label(X(u, v), Z(u, v), t, (int) Y + y); }
+        void label(double u, double v, String t) { TrialKit.this.label(X(u, v), Z(u, v), t); }
+        void chest(double u, double Y, double v, String tier) { TrialKit.this.chest(X(u, v), (int) Y + y, Z(u, v), tier); }
+        void hook(String n, double u, double Y, double v, double r) { TrialKit.this.hook(n, X(u, v), (int) Y + y, Z(u, v), r); }
+        void guard(double u, double Y, double v, String n) { TrialKit.this.guard(X(u, v), (int) Y + y, Z(u, v), n); }
+        /** Compass name of the way a local direction points. */
+        String dir(double du, double dv) { double X = du * c - dv * sn, Z = du * sn + dv * c; return Math.abs(X) > Math.abs(Z) ? X > 0 ? "east" : "west" : Z > 0 ? "south" : "north"; }
+        void block(double u, double Y, double v, String st, Mat m) { TrialKit.this.block(X(u, v), Y + y, Z(u, v), st, m); }
+
+        void pillar(double u, double v, double y0, double h, double r, Mat m, Mat trim, double keep) { int H = Math.max(2, (int) (h * keep)); cyl(u, y0, y0 + 1, v, r + .9, m); cyl(u, y0 + 2, y0 + H - 1, v, r, m); if (keep >= 1) { cyl(u, y0 + h - 2, y0 + h - 2, v, r + .4, trim); cyl(u, y0 + h - 1, y0 + h - 1, v, r + .9, m); } }
+        /** A short text on a waxed sign; the words belong to the language file under this key. */
+        void sign(double u, double Y, double v, double du, double dv, String key) { int rot = switch (dir(du, dv)) { case "south" -> 0; case "west" -> 4; case "north" -> 8; default -> 12; }; if (Mat.kind(TrialKit.this.get(cell(X(u, v), Z(u, v)), (int) Y + y + sea - 1)) % 2 == 0) put(u, Y - 1, v, DEEPSLATE); boolean wet = TrialKit.this.get(cell(X(u, v), Z(u, v)), (int) Y + y + sea) == WATER.id; block(u, Y, v, "minecraft:dark_oak_sign[rotation=" + rot + ",waterlogged=" + wet + "]", LEAVES); hook("sign:" + key, u, Y, v, 0); }
+        void reach(String name, double u, double Y, double v, double r, int gap) { TrialKit.this.reach(name, X(u, v), Y + y, Z(u, v), r, gap); }
+        /** A ladder from y0 up to y1 against the wall that lies behind it; (du, dv) points away from the wall. */
+        void ladder(double u, double y0, double y1, double v, double du, double dv) { for (double e = y0; e <= y1; e++) block(u, e, v, "minecraft:ladder[facing=" + dir(du, dv) + "]", VINE); }
+        void protect(double u0, double y0, double v0, double u1, double y1, double v1) { TrialKit.this.protect(X(u0, v0), y0 + y, Z(u0, v0), X(u1, v1), y1 + y, Z(u1, v1)); }
+        /** Two opposite corners of a box the trial changes, as hooks name.a and name.b. */
+        void span(String n, double u0, double y0, double v0, double u1, double y1, double v1) { hook(n + ".a", u0, y0, v0, 0); hook(n + ".b", u1, y1, v1, 0); }
+        /** A copper bulb the trial lights. */
+        void bulb(String n, double u, double Y, double v) { block(u, Y, v, "minecraft:waxed_oxidized_copper_bulb[lit=false,powered=false]", VERDIGRIS); hook(n, u, Y, v, 0); }
+    }
+    /** A sign on the ground at a place in the open. */
+    void sign(double x, double z, Frame f, String key) { f.sign(f.U(x, z), at(x, z) - f.y, f.V(x, z), 0, 1, key); }
+}

@@ -1,17 +1,33 @@
 package com.raftime.endlessocean.test;
 
-import com.raftime.endlessocean.isles.IslePlacer;
+import com.raftime.endlessocean.Reg;
+import com.raftime.endlessocean.block.MirrorBlock;
+import com.raftime.endlessocean.isles.*;
+import com.raftime.endlessocean.isles.build.*;
+import com.raftime.endlessocean.isles.design2.PrismChapel;
 import com.raftime.endlessocean.temple.*;
-import net.minecraft.core.BlockPos;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.*;
+import net.minecraft.world.*;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.*;
 import net.minecraft.world.level.storage.loot.parameters.*;
+import net.minecraft.world.phys.*;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.*;
+import java.util.function.BooleanSupplier;
 
 /** Trials as players meet them, with real (mock) players, and 10,000 openings of every trial's chest. Enabled with -Dendlessocean.trialtest=true. */
 public final class TrialTest {
@@ -22,9 +38,97 @@ public final class TrialTest {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
         MinecraftServer s = e.getServer(); ServerLevel l = s.overworld(); tick++;
-        try { if (tick <= 20) return; int k = tick - 21; if (k < Temples.KEYS.size()) { rolls(l, Temples.KEYS.get(k)); return; } end(s); }
-        catch (Throwable t) { t.printStackTrace(); check("no exception", false, t); end(s); }
+        try {
+            if (tick <= 20) return; int k = tick - 21; if (k == 0) { again = Temples.Book.of(l).pages.containsKey("trialtest_a"); script(s, l); } boolean rolls = !again && !Boolean.getBoolean("endlessocean.trialtest.norolls"); if (rolls && k < Temples.KEYS.size()) { rolls(l, Temples.KEYS.get(k)); return; }
+            if (wait > 0) { wait--; return; } if (STEPS.isEmpty()) { end(s); return; } STEPS.poll().run();
+        } catch (Throwable t) { t.printStackTrace(); check("no exception", false, t); end(s); }
     }
+
+    // ------------------------------------------------------------ the Prism Chapel, played by real players
+    private static boolean again; private static int wait; private static final Deque<Runnable> STEPS = new ArrayDeque<>(); private static ServerLevel l; private static ServerPlayer one, two; private static final boolean LOOTR = ModList.get().isLoaded("lootr");
+    /** Does something, then lets the server run for a number of ticks. */
+    private static void then(int ticks, Runnable r) { STEPS.add(() -> { r.run(); wait = ticks; }); }
+    private static void await(String what, int most, BooleanSupplier b) { int[] n = {0}; Runnable[] r = new Runnable[1]; r[0] = () -> { if (b.getAsBoolean()) check(what, true, "after " + n[0] + " ticks"); else if (++n[0] > most) check(what, false, "not within " + most + " ticks"); else STEPS.addFirst(r[0]); }; STEPS.add(r[0]); }
+
+    /** One chapel hung in the air over the sea, with nothing of the world around it. Only the building and the ice next to it. */
+    private static final class Hall {
+        final String id; final Volume v; final int x, z, y; final Site site; final List<Isle.Place> places = new ArrayList<>(); final int[] right = new int[3];
+        Hall(String id, long seed, int x, int z) {
+            this.id = id; this.x = x; this.z = z; v = new PrismChapel().build(seed); y = 170; for (Anchor a : v.anchors) places.add(new Isle.Place(a.kind(), pos(a.x(), a.y(), a.z()), a.arg(), a.r())); site = new Site("prism_chapel", id, x, z, 71, places); Temples.put(site);
+            BlockPos[] p = {at("source"), at("mirror0"), at("mirror1"), at("mirror2"), at("eye")}; int[] h = new int[4]; for (int i = 0; i < 4; i++) for (int d = 0; d < 8; d++) if (Light.D[d][0] == Integer.signum(p[i + 1].getX() - p[i].getX()) && Light.D[d][1] == Integer.signum(p[i + 1].getZ() - p[i].getZ())) h[i] = d; for (int i = 0; i < 3; i++) right[i] = Light.pose(h[i], h[i + 1]);
+            double[] b = box(); for (int cx = x + (int) b[0] >> 4; cx <= x + (int) b[3] >> 4; cx++) for (int cz = z + (int) b[2] >> 4; cz <= z + (int) b[5] >> 4; cz++) l.setChunkForced(cx, cz, true);
+        }
+        double[] box() { double[] b = v.boxes.get(v.boxes.size() - 1); return new double[]{b[0] - 2, 0, b[2] - 2, b[3] + 2, 0, b[5] + 2}; }
+        BlockPos pos(double px, int py, double pz) { return new BlockPos(x + (int) Math.floor(px), y + py, z + (int) Math.floor(pz)); }
+        BlockPos at(String n) { for (Isle.Place p : places) if (p.arg().equals(n)) return p.pos(); throw new IllegalStateException(n); }
+        void build() {
+            double[] b = box(); int n = 0, odd = 0; BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+            for (int c = 0; c < v.n2; c++) { if (v.X[c] < b[0] || v.X[c] > b[3] || v.Z[c] < b[2] || v.Z[c] > b[5]) continue; for (int k = v.sea; k < v.ny; k++) {
+                int i = c * v.ny + k; if (v.v[i] == 0) continue; String t = v.blocks.get(i); BlockState s; Mat m = Mat.of(v.v[i] & 255); if (t == null) s = BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(m.block)).defaultBlockState(); else try { s = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), t, false).blockState(); } catch (Exception e) { odd++; System.out.println("[TRIALTEST] no such block: " + t); continue; }
+                l.setBlock(q.set(x + (int) Math.floor(v.X[c]), y + k - v.sea, z + (int) Math.floor(v.Z[c])), s, 2 | 16); n++; } }
+            check(id + " is built of real blocks", odd == 0, n + " blocks, " + odd + " unknown states");
+        }
+        Trial trial() { return Temples.open(l, site); }
+        String state() { return trial().state(); }
+        boolean won() { return trial().won(); }
+        int pose(int i) { BlockState s = l.getBlockState(at("mirror" + i)); return s.is(Reg.MIRROR.get()) ? s.getValue(MirrorBlock.POSE) : -1; }
+        boolean lit(int i) { BlockState s = l.getBlockState(at("receiver" + i)); return s.getBlock() instanceof CopperBulbBlock && s.getValue(CopperBulbBlock.LIT); }
+        void turn(ServerPlayer p, int i, int want) { for (int n = 0; n < 8 && pose(i) != want; n++) click(p, at("mirror" + i)); }
+        boolean chest(BlockPos p) { return p != null && l.getBlockState(p).is(LOOTR ? BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("lootr", "lootr_chest")) : Blocks.CHEST); }
+        BlockPos chest() { BlockPos p = trial().rewardAt(); return chest(p) ? p : null; }
+        int beams() { return l.getEntitiesOfClass(Display.BlockDisplay.class, new AABB(at("source")).inflate(60), e -> e.getTags().contains("eo_beam")).size(); }
+    }
+    private static void stand(ServerPlayer p, BlockPos b) { p.setShiftKeyDown(false); p.teleportTo(l, b.getX() + .5, b.getY(), b.getZ() + .5, 0, 0); }
+    /** Next to a block on a plinth three high. */
+    private static BlockPos beside(BlockPos m) { return m.offset(1, -2, 1); }
+    private static void click(ServerPlayer p, BlockPos b) { stand(p, beside(b)); p.gameMode.useItemOn(p, l, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(b), Direction.UP, b, false)); }
+    private static int items(BlockPos b) { return l.getEntitiesOfClass(ItemEntity.class, new AABB(b).inflate(5)).size(); }
+
+    private static void script(MinecraftServer s, ServerLevel level) {
+        l = level; one = ShipTest.mock(s, "Trial1"); two = ShipTest.mock(s, "Trial2"); one.setGameMode(GameType.SURVIVAL); two.setGameMode(GameType.SURVIVAL); stand(two, new BlockPos(4000, 200, 4000)); two.setNoGravity(true); one.setNoGravity(true);
+        Hall a = new Hall("trialtest_a", 1, 2048, 0), b = new Hall("trialtest_b", 3, 2560, 0), c = new Hall("trialtest_c", 7, 3072, 0); if (again) { second(a, b, c); return; }
+        then(40, () -> { a.build(); b.build(); c.build(); });
+        // ---- alone, with everything that can go wrong before the win
+        then(60, () -> stand(one, beside(a.at("mirror0")))); then(1, () -> { check("the trial wakes and shows its beam", a.beams() == 2, a.beams() + " rods, " + a.state()); check("the first pedestal is lit, the others are not", a.lit(0) && !a.lit(1) && !a.lit(2), a.state()); check("inscriptions are written", signs(a), ""); });
+        then(50, () -> stand(one, a.at("reward"))); then(1, () -> check("being in the prize room wins nothing", !a.won() && a.chest() == null && l.getBlockState(a.at("reward")).isAir(), a.trial().payout()));
+        then(30, () -> { for (BlockPos q : BlockPos.betweenClosed(a.at("iris.a"), a.at("iris.b"))) if (l.getBlockState(q).is(Blocks.WAXED_EXPOSED_CUT_COPPER)) { one.gameMode.destroyBlock(q.immutable()); break; } }); then(1, () -> check("breaking in wins nothing", !a.won() && a.chest() == null, a.trial().payout()));
+        then(15, () -> a.turn(one, 0, a.right[0])); then(1, () -> check("a right turn lights the next pedestal", a.lit(1), a.state()));
+        int[] kept = new int[3]; then(120, () -> { for (int i = 0; i < 3; i++) kept[i] = a.pose(i); stand(one, new BlockPos(4000, 200, 4000)); }); then(1, () -> check("nobody there: the beam is taken away", a.beams() == 0, a.beams() + " rods"));
+        then(60, () -> stand(one, beside(a.at("mirror0")))); then(1, () -> check("who comes back finds the mirrors as they were left", a.pose(0) == kept[0] && a.pose(1) == kept[1] && a.lit(1), a.state()));
+        then(60, Temples::rest); then(1, () -> check("and so after a restart of the trial", a.pose(0) == kept[0] && a.lit(1) && a.beams() == 4, a.state() + ", " + a.beams() + " rods"));
+        then(20, () -> { stand(one, beside(a.at("mirror1"))); one.gameMode.destroyBlock(a.at("mirror1")); }); then(1, () -> check("a broken mirror drops nothing", l.getBlockState(a.at("mirror1")).isAir() && items(a.at("mirror1")) == 0, items(a.at("mirror1")) + " items"));
+        then(60, () -> one.setShiftKeyDown(true)); then(1, () -> check("crouching beside its place brings it back as it was", a.pose(1) == kept[1], a.pose(1) + " was " + kept[1]));
+        then(10, () -> { stand(one, beside(a.at("mirror1"))); one.gameMode.destroyBlock(a.at("mirror1")); l.setBlock(a.at("mirror1"), Blocks.COBBLESTONE.defaultBlockState(), 3); });
+        String[] before = new String[1]; then(32, () -> { before[0] = a.state(); one.setShiftKeyDown(true); }); then(1, () -> { one.setShiftKeyDown(false); check("a mirror somebody built over still turns, and what was built stays", !a.state().equals(before[0]) && l.getBlockState(a.at("mirror1")).is(Blocks.COBBLESTONE), before[0] + " -> " + a.state()); });
+        then(5, () -> l.removeBlock(a.at("mirror1"), false)); then(60, () -> { stand(one, beside(a.at("mirror1"))); one.setShiftKeyDown(true); }); then(1, () -> { one.setShiftKeyDown(false); check("cleared, it comes back", a.pose(1) >= 0, a.state()); });
+        then(20, () -> { stand(one, beside(a.at("receiver1"))); one.gameMode.destroyBlock(a.at("receiver1")); }); then(20, () -> { a.turn(one, 0, a.right[0]); click(one, a.at("reset")); }); then(1, () -> check("the lever swings the mirrors back and nothing else", a.pose(0) == (int) hook(a, "mirror0").r() && a.pose(1) == (int) hook(a, "mirror1").r() && !a.won(), a.state()));
+        then(10, () -> { for (int i = 0; i < 3; i++) a.turn(one, i, a.right[i]); }); await("alone, with a broken pedestal, the trial is won", 80, a::won); await("the chest stands", 40, () -> a.chest() != null);
+        then(1, () -> { boolean shut = false; for (BlockPos q : BlockPos.betweenClosed(a.at("iris.a"), a.at("iris.b"))) shut |= l.getBlockState(q).is(Blocks.WAXED_EXPOSED_CUT_COPPER); check("the iris is open", !shut, ""); check("the chest is where the design wants it", a.at("reward").equals(a.trial().rewardAt()), a.trial().payout()); });
+        UUID[] id = new UUID[1]; then(5, () -> { id[0] = lootr(a.trial().rewardAt()); List<ItemStack> in = LootTest.look(l, one, a.trial().rewardAt(), false); String w = in == null ? "stays shut" : TempleTest.wrong("PRISM_CHAPEL", in); check("the chest pays right", w == null, w == null ? in.size() + " stacks" : w); if (LOOTR && in != null) LootTest.look(l, one, a.trial().rewardAt(), true); });
+        // broken by a player: with Lootr it comes back, the same chest; without it, it is gone for good and pays nobody twice
+        then(20, () -> { BlockPos q = a.trial().rewardAt(); l.removeBlock(q, false); }); then(220, () -> { }); then(1, () -> { if (LOOTR) { check("a broken chest comes back as the same chest", a.chest() != null && id[0].equals(lootr(a.chest())), a.trial().payout()); List<ItemStack> in = a.chest() == null ? null : LootTest.look(l, one, a.chest(), false); check("and stays empty for who emptied it", in != null && in.isEmpty(), in); } else check("a broken chest without Lootr is not paid twice", a.chest() == null, a.trial().payout()); });
+        // ---- two players share the work; one empties the chest, the other still gets hers
+        then(60, () -> { stand(one, beside(b.at("mirror0"))); stand(two, beside(b.at("mirror2"))); }); then(5, () -> { b.turn(two, 2, b.right[2]); b.turn(one, 1, b.right[1]); }); then(5, () -> b.turn(one, 0, b.right[0])); await("two players win together", 80, b::won); await("their chest stands", 40, () -> b.chest() != null);
+        then(5, () -> { List<ItemStack> A = LootTest.look(l, one, b.chest(), true), A2 = LootTest.look(l, one, b.chest(), false), B = LootTest.look(l, two, b.chest(), false); check("the first player empties the chest", A != null && !A.isEmpty() && A2 != null && A2.isEmpty(), A2); if (LOOTR) { String w = B == null ? "stays shut" : TempleTest.wrong("PRISM_CHAPEL", B); check("the second still finds hers, full", w == null, w == null ? B.size() + " stacks" : w); } });
+        // ---- everything built over, a crash on either side of the payment
+        then(60, () -> { stand(one, beside(c.at("mirror0"))); stand(two, new BlockPos(4000, 200, 4000)); for (BlockPos q : BlockPos.betweenClosed(c.at("reward").offset(-3, -1, -3), c.at("reward").offset(3, 2, 3))) if (l.getBlockState(q).canBeReplaced()) { l.setBlock(q, Blocks.COBBLESTONE.defaultBlockState(), 3); FILLED.add(q.immutable()); } BlockPos r2 = c.at("reward2"); for (int k = 0; k < 2; k++) if (l.getBlockState(r2.above(k)).canBeReplaced()) { l.setBlock(r2.above(k), Blocks.COBBLESTONE.defaultBlockState(), 3); FILLED.add(r2.above(k)); } });
+        then(100, () -> { for (int i = 0; i < 3; i++) c.turn(one, i, c.right[i]); }); then(1, () -> { int gone = 0; for (BlockPos q : FILLED) if (!l.getBlockState(q).is(Blocks.COBBLESTONE)) gone++; check("a room built full: won, nothing broken, the reward waits", c.won() && c.chest() == null && gone == 0, c.trial().payout() + ", " + gone + " of " + FILLED.size() + " blocks gone"); });
+        then(60, Temples::rest); then(1, () -> check("the debt outlives a restart", c.won() && c.trial().payout().contains("owed"), c.trial().payout())); then(60, () -> { l.removeBlock(c.at("reward2").above(), false); l.removeBlock(c.at("reward2"), false); }); then(1, () -> check("once there is room it is paid, at the spare place", c.at("reward2").equals(c.chest()), c.trial().payout()));
+        then(60, () -> { Temples.Book.of(l).pages.remove(c.id); Temples.rest(); }); then(1, () -> check("a win lost in a crash is known by its chest", c.won() && c.chest() != null, c.trial().payout()));
+        // the next start of this world looks at what is left; one mirror of the third hall is no use any more, so a fresh page keeps a half played one
+        then(5, () -> { Hall d = new Hall("trialtest_d", 11, 3584, 0); d.build(); HALF.add(d); }); then(60, () -> stand(one, beside(HALF.get(0).at("mirror0")))); then(20, () -> HALF.get(0).turn(one, 0, HALF.get(0).right[0])); then(1, () -> check("a fourth hall is left half played", HALF.get(0).lit(1) && !HALF.get(0).won(), HALF.get(0).state()));
+    }
+    private static final List<BlockPos> FILLED = new ArrayList<>(); private static final List<Hall> HALF = new ArrayList<>();
+
+    /** The same world after a real restart. */
+    private static void second(Hall a, Hall b, Hall c) {
+        Hall d = new Hall("trialtest_d", 11, 3584, 0); then(60, () -> stand(one, beside(d.at("mirror0")))); then(1, () -> check("restart: the half played hall is as it was", d.pose(0) == d.right[0] && d.lit(1) && !d.won() && d.chest() == null, d.state())); then(10, () -> { for (int i = 1; i < 3; i++) d.turn(one, i, d.right[i]); }); await("restart: it can be finished", 80, d::won); await("restart: and pays", 40, () -> d.chest() != null);
+        then(60, () -> stand(one, beside(b.at("mirror0")))); then(1, () -> { check("restart: a won hall stays won, its chest stands", b.won() && b.chest() != null, b.trial().payout()); List<ItemStack> A = LootTest.look(l, one, b.trial().rewardAt(), false), B = LootTest.look(l, two, b.trial().rewardAt(), true); check("restart: who emptied the chest finds it empty", A != null && A.isEmpty(), A); if (LOOTR) check("restart: the other's loot is still hers", B != null && !B.isEmpty(), B); });
+        then(60, () -> stand(one, beside(c.at("mirror0")))); then(1, () -> check("restart: the spare place is remembered", c.won() && c.at("reward2").equals(c.chest()), c.trial().payout())); then(60, () -> stand(one, beside(a.at("mirror0")))); then(1, () -> check("restart: a chest that was gone stays as it was", a.won() && (a.chest() != null) == LOOTR, a.trial().payout()));
+    }
+    private static Isle.Place hook(Hall h, String n) { for (Isle.Place p : h.places) if (p.arg().equals(n)) return p; throw new IllegalStateException(n); }
+    private static boolean signs(Hall h) { int n = 0; double[] b = h.box(); for (Isle.Place p : h.places) if (p.arg().startsWith("sign:") && p.pos().getX() - h.x > b[0] && p.pos().getX() - h.x < b[3] && p.pos().getZ() - h.z > b[2] && p.pos().getZ() - h.z < b[5]) { if (!(l.getBlockEntity(p.pos()) instanceof net.minecraft.world.level.block.entity.SignBlockEntity e) || !e.isWaxed()) return false; n++; } return n == 2; }
+    private static UUID lootr(BlockPos p) { var e = l.getBlockEntity(p); if (e == null) return new UUID(0, 0); var n = e.saveWithoutMetadata(l.registryAccess()); return n.hasUUID("LootrId") ? n.getUUID("LootrId") : new UUID(0, 0); }
 
     /** One sure piece every time, a legendary about once in ten, never two, whatever the other mods of the pack do to our chests. */
     private static void rolls(ServerLevel l, String key) {
