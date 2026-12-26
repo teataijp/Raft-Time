@@ -1,0 +1,276 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :downloadAssets UP-TO-DATE
+> Task :writeServerLegacyClasspath UP-TO-DATE
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[00:39:00] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --nogui]
+[00:39:00] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[00:39:00] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[00:39:01] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[00:39:01] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[00:39:01] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[00:39:01] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Echo Warrior 0.6.1 (echo_warrior)
+		Endless Ocean 2.0.0-beta.4.1 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+[00:39:03] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[00:39:03] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[00:39:03] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[00:39:03] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[00:39:03] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[00:39:03] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[00:39:03] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[00:39:03] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[00:39:03] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[00:39:06] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[00:39:19] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[00:39:19] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[00:39:19] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[00:39:19] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[00:39:19] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[00:39:19] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[00:39:19] [modloading-worker-0/INFO] [echo_warrior/]: Initializing Echo Warrior five-hero compatibility line for Minecraft 1.21.1
+[00:39:19] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[00:39:19] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[00:39:22] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[00:39:22] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[00:39:22] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[00:39:24] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[00:39:26] [main/INFO] [minecraft/RecipeManager]: Loaded 1611 recipes
+[00:39:26] [main/INFO] [minecraft/AdvancementTree]: Loaded 1458 advancements
+[00:39:26] [main/INFO] [Curios API/]: Loaded 14 curio slots
+[00:39:26] [main/WARN] [minecraft/MappedRegistry]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: cataclysm:needs_black_steel_tool, cataclysm:needs_monstrosity_tool
+[00:39:27] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[00:39:27] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[00:39:27] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[00:39:27] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[00:39:27] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[00:39:27] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[00:39:27] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[00:39:27] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[00:39:27] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[00:39:27] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[00:39:27] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[00:39:27] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[00:39:27] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[00:39:27] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[00:39:27] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[00:39:27] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Raft-Time/Raft-Time/run/.sable/natives
+[2026-12-26T00:39:28.150864228Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[00:39:28] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[00:39:28] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the overworld is an ocean of islands
+[00:39:32] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRESCENT_BAY at 0 0 (cherry blossom) in 4000 ms, 899 KB
+[00:39:32] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] spawn on the beach at BlockPos{x=-1, y=65, z=8}
+[00:39:32] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-26T00:39:32.697541417Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[00:39:32] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[00:39:32] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the Nether is a lava ocean
+[00:39:37] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew END_TEMPLE at 3002 208 (Black rock, green light) in 4498 ms, 1602 KB
+[00:39:39] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-26T00:39:39.252217242Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[00:39:39] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[00:39:39] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[00:39:39] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:39] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:40] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SOUL_TERRACES at 0 0 (Soul sand and basalt) in 3474 ms, 1169 KB
+[00:39:40] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:41] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:41] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:41] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:44] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:45] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:45] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:45] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:46] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:46] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:47] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:48] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:48] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:48] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:49] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:49] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:50] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:50] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:51] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:51] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:52] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[00:39:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 48%
+[00:39:54] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[00:39:54] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[00:39:54] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[00:39:55] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[00:39:55] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[00:39:56] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[00:39:56] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[00:39:57] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[00:39:57] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[00:39:58] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 18886 ms
+[00:39:58] [Server thread/INFO] [minecraft/DedicatedServer]: Done (30.403s)! For help, type "help"
+[00:39:58] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[00:39:58] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[00:39:58] [Server thread/WARN] [ne.ne.ne.co.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[XTEST] ok   open water found: (2200.0, 63.0, 0.0), Echo Warrior present: true
+[00:39:58] [Server thread/INFO] [minecraft/PlayerList]: Alice[embedded] logged in with entity id 8 at (-2.5, 64.0, 7.5)
+[00:39:59] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Alice
+[00:39:59] [Server thread/INFO] [minecraft/MinecraftServer]: Alice joined the game
+[00:39:59] [Server thread/INFO] [minecraft/PlayerList]: Bob[embedded] logged in with entity id 9 at (0.5, 64.0, 10.5)
+[00:39:59] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Bob
+[00:39:59] [Server thread/INFO] [minecraft/MinecraftServer]: Bob joined the game
+[00:40:04] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 6095ms or 609 ticks behind
+[00:40:05] [Server thread/INFO] [echo_warrior/]: Generated 1.21.1 battlefield ruin at BlockPos{x=-55, y=79, z=55} with guaranteed relic block at BlockPos{x=-58, y=79, z=58}.
+[00:40:14] [Endless Ocean islands/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1604 -697: 319 blocks of built dry air touch still water and will flood
+[00:40:14] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew DIVERS_WELL at 1604 -697 (forest) in 8415 ms, 663 KB
+[00:40:16] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SHATTERED_CROWN at 1557 572 (cherry) in 9742 ms, 2127 KB
+[00:40:18] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1244ms or 124 ticks behind
+[00:40:21] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SHATTERED_CROWN at 2766 -742 (tropic) in 5328 ms, 2285 KB
+[XTEST] ok   nobody gives orders away from the wheel: 
+[XTEST] ok   the wheel is taken: 
+[XTEST] ok   the anchor drops from the wheel: 
+[XTEST] ok   and is raised again: 
+[XTEST] ok   the ship is named: 'Grey 4Gull'
+[XTEST] ok   a long name is cut: 32
+[XTEST] ok   without a crew there is nobody to order about: 
+[XTEST] ok   a stranger at the wheel changes nothing: Grey Gull
+[XTEST] ok   the ship menu opens: ShipMenu
+[XTEST] ok   with berths only where Echo Warrior is: 49 slots
+[XTEST] ok   it tells the truth about a sound ship: [166, 85, 100, 0, 0, 0, 0, 0, 6] needs [1, 1, 16, 37, 71, 119, 181, 256, 345, 448, 565, 695]
+[XTEST] ok   and about a damaged one: [165, 85, 99, 1, 1, 0, 0, 0, 6]
+[XTEST] ok   the wheel is still held with the menu open: 
+[XTEST] ok   the hull slot takes nothing but fittings: 
+[XTEST] ok   a reinforced hull is fitted: 1 endlessocean:netherite_hull
+[XTEST] ok   and comes off again: 
+[XTEST] ok   a summoner goes into a berth: 
+[XTEST] ok   and nothing else does: 
+[XTEST] ok   its Echo stands on deck and has signed on: states [1, 0, 0, 0], Echoes [RomanLegionaryEchoEntity1211['Roman Legionary Echo'/226, l='ServerLevel[world]', x=2203.04, y=64.77, z=-4.78] (0.07868466680611164, 1.7946366682056407, -4.959921903440376)], hands 1
+[XTEST] ok   which costs no fuel: 1000 to 1000
+[XTEST] ok   there is one summoner: 1
+[XTEST] ok   its owner stands where they stood: (2202.905340772701, 62.88511496732565, 0.1816844177762199)
+[XTEST] ok   a click on deck does not sign off an Echo that has a berth: 
+[XTEST] ok   taking it out sends the Echo home: states [0, 0, 0, 0], Echoes [], hands 0
+[XTEST] ok   the item comes back with relic and fuel: 1 echo_warrior:test_echo_summoner fuel 1000 of 1000
+[XTEST] ok   closing the menu with it in hand neither loses nor doubles it: 1
+[XTEST] ok   a shift click puts it back: 1
+[XTEST] ok   and calls it again: states [1, 0, 0, 0], Echoes [RomanLegionaryEchoEntity1211['Roman Legionary Echo'/265, l='ServerLevel[world]', x=2207.56, y=65.09, z=-5.64] (2.923434766043556, 1.8005614693687022, -5.999438534533629)], hands 1
+[XTEST] ok   a number key exchanges two summoners: 
+[XTEST] ok   the one goes and the other comes: states [1, 0, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/272, l='ServerLevel[world]', x=2201.95, y=64.98, z=6.43] (-3.119321050020062, 1.7617676475568942, 6.010435600017856)], hands 1
+[XTEST] ok   both have a berth: 
+[XTEST] ok   a copy made in creative mode gets a name of its own: 
+[XTEST] ok   two Echoes at work: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/272, l='ServerLevel[world]', x=2208.60, y=64.98, z=6.58] (2.304801317339752, 1.978846602273478, 5.977388421591133), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/287, l='ServerLevel[world]', x=2203.60, y=64.70, z=-5.31] (-2.697608964621395, 1.6985883606744352, -5.907617682924209)], hands 2
+[XTEST] ok   a right click opens Echo Warrior's own window: SummonerMenu1211
+[XTEST] note 49 slots, first 0 minecraft:air, relic 1 echo_warrior:roman_legionary_relic
+[XTEST] ok   it shows this Echo's relic: 
+[XTEST] note accessory echo_warrior:viking_oath_arm_ring_accessory, carried now 0 minecraft:air
+[XTEST] ok   equipment goes in: 
+[XTEST] ok   what is really in the offhand stays there: 1 minecraft:shield
+[XTEST] ok   closing it leads back to the ship menu: ShipMenu
+[XTEST] ok   the equipment is kept: [1 echo_warrior:viking_oath_arm_ring_accessory, 0 minecraft:air, 0 minecraft:air, 0 minecraft:air, 0 minecraft:air, 0 minecraft:air]
+[XTEST] ok   nothing was doubled: 1
+[XTEST] ok   an Echo sent home from its window rests until it is called: states [1, 3, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/272, l='ServerLevel[world]', x=2209.87, y=62.90, z=2.02] (-1.0265025829671686, -0.17706603125903086, 0.5296373408821156)], hands 1
+[XTEST] ok   called from its window it comes on deck, where the mod alone finds no ground: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/272, l='ServerLevel[world]', x=2210.64, y=62.83, z=2.92] (-1.025185457806856, -0.20429111516525467, 1.2535338327670305), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/414, l='ServerLevel[world]', x=2208.58, y=64.92, z=-2.59] (-3.090865520924581, 1.886670012864471, -4.259465032669631)], hands 2
+[XTEST] ok   there is a crew: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/272, l='ServerLevel[world]', x=2213.07, y=62.88, z=5.20] (-0.6504197609415314, -0.1402093379842384, 3.013608090301399), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/414, l='ServerLevel[world]', x=2210.66, y=64.78, z=-1.14] (-3.065828595887524, 1.766340641927357, -3.3312874631289695)], hands 2
+[XTEST] ok   the order is given from the wheel: 
+[XTEST] ok   every hand mends or patches: [PATCH, PATCH]
+[00:40:55] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SEA_STACKS at 927 -836 (white chalk) in 1255 ms, 499 KB
+[00:40:55] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 26868ms or 2686 ticks behind
+[00:41:07] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew VOLCANO at 1868 -1560 (savanna) in 6618 ms, 1482 KB
+[XTEST] ok   all holes are closed and all blocks whole: 0 holes, 0 worn
+[XTEST] ok   then they stand by, and nobody has gone boarding: [REST, REST]
+[XTEST] ok   free duties end it: 
+[XTEST] ok   the mod by itself calls nobody without fuel: NOT_ENOUGH_FUEL
+[XTEST] ok   three more without fuel, past the server's limits, stand on deck within a quarter of a second: states [1, 1, 1, 1], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/272, l='ServerLevel[world]', x=2231.95, y=62.95, z=5.16] (1.0846827639475123, -0.19192095721675173, -3.653136822931196), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/414, l='ServerLevel[world]', x=2230.84, y=62.96, z=5.84] (-0.031529194824088336, -0.1760702501821072, -2.971161156724224), VikingBerserkerEchoEntity1211['Viking Berserker Echo'/620, l='ServerLevel[world]', x=2227.80, y=65.04, z=14.80] (-3.068811988681773, 1.9032281503194497, 5.9893157894325775), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/621, l='ServerLevel[world]', x=2233.80, y=64.97, z=13.81] (2.9279114547916834, 1.828963874105341, 4.994513558195205), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/622, l='ServerLevel[world]', x=2227.81, y=64.98, z=2.80] (-3.059509733387131, 1.8441865759347138, -6.012283615174788)], hands 5
+[XTEST] ok   a summoner without a relic says so: 4
+[XTEST] ok   the others go again: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/272, l='ServerLevel[world]', x=2231.54, y=64.96, z=4.00] (0.07330555225826174, 1.7832922220428742, -5.153560001722385), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/414, l='ServerLevel[world]', x=2229.48, y=63.00, z=8.03] (-1.9889120028615253, -0.1709145871874327, -1.1305619750192797)], hands 2
+[XTEST] ok   Echoes that vanish are called again though their owner is away, and stay aboard: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/667, l='ServerLevel[world]', x=2232.95, y=65.03, z=16.77] (1.1661044160587153, 1.8135415605465681, 6.0087106210698025), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/668, l='ServerLevel[world]', x=2234.77, y=65.01, z=6.49] (2.9858312568885594, 1.7924955861869165, -4.275449765987539)], hands 2
+[XTEST] note struck down: true
+[XTEST] ok   a fallen Echo has to recover, by the mod's own clock: states [1, 2, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/667, l='ServerLevel[world]', x=2235.36, y=64.99, z=13.48] (2.943672253994464, 1.823592050554339, 2.4431274606838134)], hands 1 [Berth[state=1, secs=0, owner=Alice, yours=true], Berth[state=2, secs=29, owner=Alice, yours=true], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false], Berth[state=0, secs=0, owner=, yours=false]]
+[XTEST] ok   and its summoner stays: 
+[00:41:24] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 17371ms or 1737 ticks behind
+[XTEST] ok   then it is back by itself: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/667, l='ServerLevel[world]', x=2239.31, y=64.76, z=19.73] (-3.066239893024431, 1.7421660258644494, 2.833747135741447), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/966, l='ServerLevel[world]', x=2240.27, y=64.91, z=10.91] (-2.1068988643405646, 1.900826046950229, -5.985145522066164)], hands 2
+[XTEST] ok   a stranger does not get the menu: 
+[XTEST] ok   a teammate does: 
+[XTEST] ok   but cannot take somebody else's Echo: 
+[XTEST] ok   nor open its window: 
+[XTEST] ok   they may bring their own: 
+[XTEST] ok   which comes aboard as theirs: states [1, 1, 1, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/667, l='ServerLevel[world]', x=2239.74, y=64.83, z=20.02] (-3.040769385038857, 1.7861820924250935, 2.8295981516194644), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/966, l='ServerLevel[world]', x=2239.88, y=64.94, z=11.92] (-2.902199807778743, 1.8982094879157358, -5.278180889009587)], hands 3
+[XTEST] ok   the ship's owner can send it home: 
+[XTEST] ok   its summoner waits for an owner who cannot take it: 
+[XTEST] ok   and reaches them when they can: 
+[XTEST] ok   a ship that is put away sends her Echoes home and keeps their summoners: states [7, 7, 0, 0], Echoes [], hands 0
+[00:41:39] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew VOLCANO at 3924 -492 (savanna) in 6054 ms, 1539 KB
+[XTEST] ok   and has them back when she is launched: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/1027, l='ServerLevel[world]', x=2247.07, y=64.99, z=13.47] (2.936380589300825, 1.9450406666518347, -4.759328622805752), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/1028, l='ServerLevel[world]', x=2246.67, y=64.82, z=24.07] (2.527194693655474, 1.772569095042158, 5.838354176399193)], hands 2
+[XTEST] ok   the hull goes in through the menu: 1 endlessocean:netherite_hull
+[XTEST] ok   she is stored at a bench: 
+[00:41:41] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[00:41:42] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[00:41:42] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[00:41:42] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[00:41:42] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] stored 2c8bee36-3182-400e-a144-59836fe72e6e (166 blocks) in 657 ms
+[XTEST] ok   her Echoes have gone home and both summoners lie with her, once: stored true, copies 1
+[XTEST] ok   the hull too: 
+[00:41:48] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 13157ms or 1315 ticks behind
+[XTEST] ok   nothing was handed back meanwhile: 1
+[XTEST] ok   she is summoned: 
+[00:41:50] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[00:41:51] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[00:41:51] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[00:41:51] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] launched 2c8bee36-3182-400e-a144-59836fe72e6e at (2225.5, 63.0, -22.5) in 472 ms
+[XTEST] ok   she is there with summoners, hull and orders: orders true, copies 1
+[XTEST] ok   the same two Echoes come back once their owner is aboard: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/1322, l='ServerLevel[world]', x=2221.76, y=65.02, z=-23.00] (-3.7847942333569335, 1.8403181501966515, -0.5217973045765305), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/1323, l='ServerLevel[world]', x=2230.46, y=65.00, z=-23.21] (4.910539233111649, 1.8204140936683757, -0.7302890781431266)], hands 2
+[XTEST] ok   called while at sea with her crew aboard: 
+[00:41:53] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] moved 2c8bee36-3182-400e-a144-59836fe72e6e to (2225.5, 63.0, -22.5) with 2 creatures and loose things
+[XTEST] ok   she comes with the crew on deck, the same two: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/1322, l='ServerLevel[world]', x=2224.65, y=65.03, z=-17.43] (-0.8992907931174159, 1.8730925656253419, 5.0540441454096054), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/1323, l='ServerLevel[world]', x=2223.61, y=63.02, z=-19.19] (-1.9397266467503869, -0.13294324512987288, 3.2916525015157063)], hands 2
+[00:43:04] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew GLACIER_SHARDS at 5355 442 (clean blue ice) in 2080 ms, 930 KB
+[XTEST] note ship unloaded, states [7, 7, 0, 0], Echoes [], hands 0
+[XTEST] ok   nothing is lost with the ship out of sight: 
+[XTEST] ok   the same two Echoes are aboard afterwards, not four and not none: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/2129, l='ServerLevel[world]', x=2228.84, y=64.95, z=-21.57] (3.2893502378437915, 1.8828371643220976, 0.9044145137693853), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/2130, l='ServerLevel[world]', x=2229.82, y=65.10, z=-26.56] (4.276258658861025, 2.027452780141317, -4.084455150447244)], hands 2
+[XTEST] note bob's ship is there
+[XTEST] ok   the other ship has her Echo: 1
+[XTEST] ok   when a ship goes down her summoners go back to their owners: 1 copies
+[XTEST] note left aboard: states [1, 1, 0, 0], Echoes [AztecWarriorEchoEntity1211['Aztec Warrior Echo'/2129, l='ServerLevel[world]', x=2228.82, y=65.01, z=-21.61] (3.2776420728473568, 1.9178017233730174, 0.8705783372784879), RomanLegionaryEchoEntity1211['Roman Legionary Echo'/2130, l='ServerLevel[world]', x=2224.27, y=64.92, z=-25.55] (-1.272388637495169, 1.8283962669462852, -3.065816201033936)], hands 2
+[XTEST] DONE 82 checks, 0 failed
+[00:43:10] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[00:43:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[00:43:10] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Alice lost connection: Server closed
+[00:43:10] [Server thread/INFO] [minecraft/MinecraftServer]: Alice left the game
+[00:43:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[00:43:15] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[00:43:15] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[00:43:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[00:43:17] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[00:43:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[00:43:17] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[00:43:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[00:43:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[00:43:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[00:43:17] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798245538037.json
+
+BUILD SUCCESSFUL in 4m 20s
+7 actionable tasks: 2 executed, 5 up-to-date
