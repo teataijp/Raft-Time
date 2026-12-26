@@ -115,7 +115,7 @@ public final class Raiders {
 
     private static double fromSpawn(ServerLevel l, Vec3 p) { BlockPos s = l.getSharedSpawnPos(); return Math.hypot(p.x - s.getX(), p.z - s.getZ()); }
     /** The sea of the End temple's guardian, 340 blocks out from its shore, belongs to that fight alone: no pirate comes there or follows anybody in. */
-    public static boolean guarded(ServerLevel l, double x, double z) { Atlas a = Isles.of(l); Isle t = a == null ? null : a.temple(); return t != null && Math.hypot(Math.max(0, Math.abs(x - t.x) - t.type.size / 2.0), Math.max(0, Math.abs(z - t.z) - t.type.size / 2.0)) < 345; }
+    public static boolean guarded(ServerLevel l, double x, double z) { Atlas a = Isles.of(l); Isle t = a == null ? null : a.temple(); return t != null && Math.hypot(Math.max(0, Math.abs(x - t.x) - t.radius()), Math.max(0, Math.abs(z - t.z) - t.radius())) < 345; }
     private static boolean safe(ServerLevel l, Vec3 p) { if (guarded(l, p.x, p.z)) return true; Atlas a = Isles.of(l); Isle s = a == null ? null : a.start(); return s != null && Math.hypot(p.x - s.x, p.z - s.z) < CrewConfig.SAFE.get() || fromSpawn(l, p) < CrewConfig.SAFE.get(); }
     /** Whether a ship at sea can meet enemies at all. */
     public static boolean hunts(ServerLevel l, Vessel v) {

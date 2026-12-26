@@ -26,6 +26,13 @@ public class Volume {
     public final List<Anchor> anchors = new ArrayList<>(); public final List<Need> needs = new ArrayList<>(); public final List<double[]> boxes = new ArrayList<>();
     /** Exact block states laid over the finished island: grid index to "minecraft:oak_stairs[facing=east]". */
     public final Map<Integer, String> blocks = new LinkedHashMap<>();
+    /** Block states that stand for a material on this island. */
+    public final Map<Mat, String> looks = new EnumMap<>(Mat.class);
+    /**
+     * This island shows a material as another block: look(STONE, "minecraft:tuff_bricks"), look(LOG, "minecraft:stripped_oak_log[axis=y]"). It is then placed even where it would be left to the biome.
+     * Costs nothing per block; block() at a single place still wins. Lamps, vines, chests and loose sand still find their hold by themselves when the look is a block of the same family.
+     */
+    public void look(Mat m, String state) { looks.put(m, state); }
     /** Palette name for people, and the climate the pack's biomes are chosen by: -1 frozen .. 1 desert hot, -1 dry .. 1 soaked. NaN = any. */
     public String pal = ""; public double temp = Double.NaN, humid = Double.NaN;
     /** Zones of a huge island, or null when temp and humid count everywhere. */
@@ -48,10 +55,6 @@ public class Volume {
         if (ny > 250) throw new IllegalArgumentException("at most 250 high"); this.nx = nx; this.nz = nz; this.ny = ny; this.seed = seed; this.sea = sea; this.fluid = fluid; n2 = nx * nz; r = new Rng(seed); v = new byte[n2 * ny]; tag = new byte[n2 * ny];
         X = new double[n2]; Z = new double[n2]; for (int c = 0; c < n2; c++) { X[c] = c % nx - nx / 2. + .5; Z[c] = c / nx - nz / 2. + .5; v[c * ny] = bed.id; }
     }
-
-    /** What a material looks like on this island: look(LOG, "minecraft:mangrove_wood"). For large masses; single blocks take block(). */
-    public void look(Mat m, String state) { looks.put(m, state); }
-    public final Map<Mat, String> looks = new EnumMap<>(Mat.class);
 
     // ---------------------------------------------------------------- ownership
     /** Everything written inside is part of a building: placed in the game whatever its material (its air too), and never overgrown. */

@@ -1,5 +1,6 @@
 # name  level-type  seconds  gradle properties (-Dt.NAME=v reaches the server as -Dendlessocean.NAME=v). A name with + in front keeps the world of the test before it.
 # The tests are dealt out over four machines (ci/shard.py): "@n" in front of the name says which one.
+# "~" in front runs 2.0.0-beta.5 instead; the "+" test after it opens the world that version left. The speed pair makes the same islands with both.
 @1 isles minecraft:normal 1500 -Dt.isletest=true -Dt.isletest.types=CRESCENT_BAY,CORAL_ATOLL,MANGROVE_MAZE,HANGING_ISLES,PROVING_GROUND
 @2 medium1 minecraft:normal 1100 -Dt.isletest=true -Dt.isletest.types=VOLCANO,THE_MAW,TERRACES
 @3 medium2 minecraft:normal 1100 -Dt.isletest=true -Dt.isletest.types=SPLIT_CANYON,STEPPING_STONES,SUNDERED_GEODE
@@ -27,3 +28,10 @@
 @2 grapple minecraft:normal 600 -Dt.grappletest=true
 @1 enemy minecraft:normal 1300 -Dt.enemytest=true
 @2 raiders minecraft:normal 2400 -Dt.raidertest=true
+@4 places minecraft:normal 600 -Dt.placetest=true
+@3 ~beta5isles minecraft:normal 1200 -Dt.isletest=true -Dt.isletest.types=CRESCENT_BAY,VOLCANO -Dt.isletest.fly=60
+@3 ~+beta5temple minecraft:normal 700 -Dt.templetest=true -Dt.templetest.types=STORMSPIRE
+@3 +oldworld minecraft:normal 1100 -Dt.oldworldtest=true
+@3 +oldworldagain minecraft:normal 300 -Dt.oldworldtest=true
+@2 ~speed5 minecraft:normal 1300 -Dt.isletest=true -Dt.isletest.types=CRESCENT_BAY,TERRACES,HANGING_ISLES
+@2 speed minecraft:normal 1300 -Dt.isletest=true -Dt.isletest.types=CRESCENT_BAY,TERRACES,HANGING_ISLES

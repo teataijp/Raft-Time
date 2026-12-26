@@ -132,10 +132,10 @@ public final class Temple {
     }
     /** How far the island reaches out of the sea in every direction, from its drawing whatever that looks like: its largest piece of land, without the rocks around it. */
     private static double[] shore(Isle i) {
-        Baked b = i.baked(); int n = (int) i.type.size / 4, w = 2 * n + 1; int[] of = new int[w * w]; int best = 0, most = 0, id = 0; int[] q = new int[w * w];
+        Baked b = i.baked(); int n = i.size() / 4, w = 2 * n + 1; int[] of = new int[w * w]; int best = 0, most = 0, id = 0; int[] q = new int[w * w];
         for (int s = 0; s < of.length; s++) { if (of[s] != 0 || !land(b, s % w - n, s / w - n)) continue; int head = 0, tail = 0; q[tail++] = s; of[s] = ++id;
             while (head < tail) { int c = q[head++], x = c % w, z = c / w; for (int k = 0; k < 4; k++) { int X = x + (k == 0 ? 1 : k == 1 ? -1 : 0), Z = z + (k == 2 ? 1 : k == 3 ? -1 : 0), e = Z * w + X; if (X < 0 || Z < 0 || X >= w || Z >= w || of[e] != 0 || !land(b, X - n, Z - n)) continue; of[e] = id; q[tail++] = e; } } if (tail > most) { most = tail; best = id; } }
-        double[] r = new double[128]; if (best == 0) { Arrays.fill(r, i.radius); return r; }
+        double[] r = new double[128]; if (best == 0) { Arrays.fill(r, i.radius()); return r; }
         for (int s = 0; s < of.length; s++) if (of[s] == best) { double x = (s % w - n) * 2, z = (s / w - n) * 2; int k = Mth.floor((Math.atan2(z, x) / (Math.PI * 2) + 1) * r.length) % r.length; r[k] = Math.max(r[k], Math.hypot(x, z)); } return r;
     }
     private static boolean land(Baked b, int x, int z) { int c = b.col(x * 2, z * 2); return c >= 0 && b.top(c) > b.sea; }
