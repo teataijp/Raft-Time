@@ -18,8 +18,10 @@ def colour(h,k=1,sh=1.):
     if key not in cid: cid[key]=len(cols);cols.append([min(1,int(h[i:i+2],16)/255*sh) for i in(0,2,4)]);kinds.append(k)
     return cid[key]
 colour('000000',0)
+EXTRA=dict(coarse_dirt='77553b',farmland='6b4a2e',wheat='d8b84a',potatoes='6f9a3a',carrots='5f9a34',beetroots='6f7a34',melon_stem='7fa23c',flower_pot='7c4435',lightning_rod='c08a4a',sweet_berry_bush='4f7a3a',dead_bush='8a6a3a',large_amethyst_bud='a47ad8',allium='b684d8',blue_orchid='4ab0e0',cut_red_sandstone='bd6a24',podzol='6a4a24')
 def base(n):
     n=n.split(':')[-1]
+    if n in EXTRA: return EXTRA[n]
     if n in C:return C[n]
     n=n.replace('waxed_','').replace('exposed_','')
     if n in C:return C[n]

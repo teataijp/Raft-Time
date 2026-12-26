@@ -66,6 +66,8 @@ public final class Masonry {
     private static boolean wall(String n) { return n.endsWith("_wall"); }
     /** Joins everything set through here. Call once when all is built. */
     public void join() {
+        for (int k = mine.nextSetBit(0); k >= 0; k = mine.nextSetBit(k + 1)) if (at(k / I.ny, k % I.ny - I.sea).startsWith("lantern[hanging=true")) { // a lamp needs a block that is whole underneath
+            int c = k / I.ny, y = k % I.ny - I.sea + 1; String s = at(c, y), n = id(s); if (n.endsWith("_slab") && prop(s, "type").equals("top") || n.endsWith("_stairs") && half(s).equals("top")) set(c, y, n.replace("_stairs", "_slab") + "[type=double]"); }
         for (int k = mine.nextSetBit(0); k >= 0; k = mine.nextSetBit(k + 1)) { // corners first, fences look at them
             int c = k / I.ny, y = k % I.ny - I.sea; String s = at(c, y), n = id(s); if (n.endsWith("_stairs")) { String t = corner(c, y, s); if (!t.equals("straight")) set(c, y, with(s, "shape", t)); } }
         for (int k = mine.nextSetBit(0); k >= 0; k = mine.nextSetBit(k + 1)) {

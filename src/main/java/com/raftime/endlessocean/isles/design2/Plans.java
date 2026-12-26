@@ -160,7 +160,7 @@ Wb.-..W
 O#WD#WO
 o,,,,,o
 o=,,==o
-* tropical home gallery roof=hip over=2 piles
+* tropical home gallery roof=saddle over=2 piles
 o,,,,,,,,o
 ,O#W##W#O,
 ,#BB#.tc#,
@@ -185,7 +185,7 @@ W...ff.J#
 #R......W
 O##W#D##O
 o==,,,==o
-* tropical work sail_loft h=4 roof=gable over=2 job=shepherd:sailmaker x=white_wool;light_blue_wool y=white_carpet z=white_wool
+* tropical work sail_loft h=4 roof=saddle over=1 job=shepherd:sailmaker x=white_wool;light_blue_wool y=white_carpet z=white_wool
 O##W#W##O
 #J.....z#
 W.yyyyy.W
@@ -223,7 +223,7 @@ O###O
 W...#
 #R.C#
 O#D#O
-* tropical hall exchange h=4 roof=hip over=2 stone job=librarian:factor,cartographer:pilot
+* tropical hall exchange h=4 roof=saddle-u over=2 stone job=librarian:factor,cartographer:pilot
 o,,,,,,,,,,,o
 ,O#W#W#W#W#O,
 ,#s.J...K.s#,
@@ -745,7 +745,7 @@ W..-..W
 #h...r#
 O#tc.#O
  O#D#O 
-* crystal home shelf roof=vault over=0 h=3
+* crystal home shelf roof=steep over=1 h=3
 O#W##W##O
 #Bb.#h.r#
 W...D...#
@@ -753,7 +753,7 @@ W...D...#
 O###O.c.#
 o,,,D...#
 o==,O#W#O
-* crystal work cutter h=4 roof=vault tall job=mason:gem_cutter x=calcite;smooth_basalt y=amethyst_block z=amethyst_block top=potted_azalea_bush;amethyst_block
+* crystal work cutter h=4 roof=monitor over=1 tall job=mason:gem_cutter x=calcite;smooth_basalt y=amethyst_block z=amethyst_block top=potted_azalea_bush;amethyst_block
 O##W#W##O
 #J.x.x.m#
 W.......W
@@ -769,7 +769,7 @@ OFFf....O
 W...c.c.W
 #R..t.t.#
 O##D##W#O
-* crystal work assay_desk h=4 roof=hip over=1 job=cartographer:mineral_surveyor x=raw_copper_block;tuff;calcite z=amethyst_block;smooth_basalt
+* crystal work assay_desk h=4 roof=monitor-u over=1 job=cartographer:mineral_surveyor x=raw_copper_block;tuff;calcite z=amethyst_block;smooth_basalt
 O##W##O
 #Jx.xs#
 W.....#
