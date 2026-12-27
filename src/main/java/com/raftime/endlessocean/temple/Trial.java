@@ -32,7 +32,7 @@ public abstract class Trial {
     private final List<Isle.Place> guards = new ArrayList<>();
 
     Trial(ServerLevel l, Site site, CompoundTag s, Runnable dirty) {
-        this.l = l; this.site = site; places = site.places(); this.s = s; this.dirty = dirty; boolean aged = !s.isEmpty() && s.getInt("v") < 2; texts = new Inscriptions(l, places, s, dirty); s.putInt("v", 2); reward = new Reward(this, aged);
+        this.l = l; this.site = site; places = site.places(); this.s = s; this.dirty = dirty; boolean aged = !s.isEmpty() && s.getInt("v") < 2; texts = new Inscriptions(l, places, s, dirty, this::drawn); s.putInt("v", 2); reward = new Reward(this, aged);
         for (Isle.Place p : places) if (p.kind().equals(Anchor.HOOK)) { if (!p.arg().startsWith("sign:")) hooks.putIfAbsent(p.arg(), p); } else if (p.kind().equals(Anchor.GUARD)) guards.add(p);
     }
 
@@ -91,7 +91,9 @@ public abstract class Trial {
     static boolean close(Entity e, BlockPos p, double r) { return e.distanceToSqr(p.getX() + .5, p.getY() + .5, p.getZ() + .5) < r * r; }
     static double flat(Entity e, BlockPos p) { return Math.hypot(e.getX() - p.getX() - .5, e.getZ() - p.getZ() - .5); }
 
-    private final Inscriptions texts;
+    private final Inscriptions texts; @Nullable private Isle isle;
+    /** The block the island's own drawing gives for a place; null where it gives none, or where the temple stands on no island (test worlds). */
+    @Nullable private BlockState drawn(BlockPos p) { if (isle == null) for (Isle i : com.raftime.endlessocean.isles.Isles.near(l, new BlockPos(site.x(), 64, site.z()), 8)) if (i.id().equals(site.id())) isle = i; var b = isle == null ? null : isle.peek(); return b == null ? null : com.raftime.endlessocean.isles.IslePlacer.drawn(b, b.col(p.getX() - isle.x, p.getZ() - isle.z), p.getY() - isle.level() + b.sea); }
     /** For tests: what keeps an inscription from being read, empty when nothing does. */
     public final Inscriptions inscriptions() { return texts; }
 
