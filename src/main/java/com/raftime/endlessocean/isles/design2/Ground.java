@@ -110,6 +110,11 @@ final class Ground {
     }
 
     // ---------------------------------------------------------------- places for the pack, fairways
+    /** Lets a swimmer out of the water: round (x, z) the natural shore rises from the water's level by one block for every block of way. Built things stay as they are. */
+    static void shoal(LargeKit I, double x, double z, double R) {
+        int[] d = new int[I.n2], q = new int[I.n2]; Arrays.fill(d, 99); int b = 0; int s = I.sea, ny = I.ny; for (int c = 0; c < I.n2; c++) if (hypot(I.X[c] - x, I.Z[c] - z) < R && I.v[c * ny + s - 1] == I.fluid.id && Mat.kind(I.v[c * ny + s]) != 1) { d[c] = 0; q[b++] = c; }
+        for (int a = 0; a < b; a++) { int c = q[a]; if (d[c] >= 4) continue; for (int e : new int[]{c + 1, c - 1, c + I.nx, c - I.nx}) { if (e < 0 || e >= I.n2 || d[e] < 99 || hypot(I.X[e] - x, I.Z[e] - z) >= R || Mat.kind(I.v[e * ny + s + 4]) == 1) continue; int k = e * ny + s + d[c]; d[e] = d[c] + 1; q[b++] = e; for (int y = 0; y < 4; y++) { int i = k + y; if (I.v[i] != 0 && Mat.kind(I.v[i]) == 1 && !I.blocks.containsKey(i) && I.v[i] != CHEST.id && Mat.kind(I.v[i + 4 - y]) != 1) I.v[i] = 0; } } }
+    }
     /** Declares level ground for the pack's structures, widest first; wanted places are asked first. Returns how many were found. */
     static int sites(LargeKit I, int most, int least, List<double[]> wanted) {
         final int[] f = I.floor(); boolean[] bad = I.mask((x, z, c) -> f[c] < I.sea || I.keep != null && I.keep[c]);
