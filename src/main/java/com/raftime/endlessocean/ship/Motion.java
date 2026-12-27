@@ -30,6 +30,14 @@ public final class Motion {
         public double blocks(double water) { return Math.max(4, (mass + water) / BLOCK); }
     }
 
+    /** How many times faster than an ordinary ship she is, 1 to 3.5: upgrade papers. Sails pull by its square and the ceiling rises with it, so that every ship of the speed table gains the same share. */
+    public double quick = 1;
+    /** The fastest this sea lets her go. */
+    public double ceiling = 1e9;
+    public double top() { return Math.min(TOP * quick, ceiling); }
+    /** How fast a hull can go over waves this high before it leaves the water at every crest. Never less than ships without papers have always done. */
+    public static double calm(double waves) { return Math.max(TOP, 42 / Math.sqrt(Math.max(0.05, waves)) - 6); }
+
     public interface Sea { double at(double x, double z); }
 
     // ---- what the crew and the weather do, set from outside
@@ -55,7 +63,7 @@ public final class Motion {
         double x = Math.sqrt(power * 123 / Math.pow(blocks, 2 / 3.0)); return Math.pow(Math.pow(x, -6) + Math.pow(TOP, -6), -1 / 6.0);
     }
     /** The inverse of the ceiling in cruise: the speed the water thinks the ship is making. */
-    private static double felt(double v) { v = Math.min(Math.abs(v), TOP * 0.997); return v < 1e-3 ? v : Math.pow(Math.pow(v, -6) - Math.pow(TOP, -6), -1 / 6.0); }
+    private double felt(double v) { double top = top(); v = Math.min(Math.abs(v), top * 0.997); return v < 1e-3 ? v : Math.pow(Math.pow(v, -6) - Math.pow(top, -6), -1 / 6.0); }
     public double push(double power) { return dragScale * 123 * power; }
 
     /**
@@ -132,7 +140,8 @@ public final class Motion {
             }
         }
         // ---- rudder and the hull's own resistance to turning
-        double flow = clamp(u / 2.5, 1), nimble = Math.min(1.25, Math.sqrt(16 / (h.length + 6))), lag = 0.6 + h.length / 25, want = -rudder * flow * turnRate * nimble;
+        double flow = clamp(u / 2.5, 1), nimble = Math.min(1.25, Math.sqrt(16 / (h.length + 6))) * Math.sqrt(quick), lag = 0.6 + h.length / 25, want = -rudder * flow * turnRate * nimble;
+        want = clamp(want, 18 / Math.max(1, Math.abs(u))); // nor so sharply that it throws people about
         double yaw = ty / (h.iy * 1.6) + (want - wy) / lag * (taut ? 0.15 : 1);
 
         // ---- turn torques into motion about the hull's own axes, and keep decks under people's feet
@@ -149,7 +158,7 @@ public final class Motion {
 
         vx += ax * dt; vy += ay * dt; vz += az * dt; wx += wdx * dt; wy += yaw * dt; wz += wdz * dt;
         double w = Math.hypot(wx, wz); if (w > 1) { wx /= w; wz /= w; } wy = clamp(wy, 1.6); vy = clamp(vy, sinking ? 2.2 : 14);
-        double rel = Math.hypot(vx - currentX, vz - currentZ); if (rel > TOP) { vx = currentX + (vx - currentX) * TOP / rel; vz = currentZ + (vz - currentZ) * TOP / rel; }
+        double rel = Math.hypot(vx - currentX, vz - currentZ); if (rel > top()) { vx = currentX + (vx - currentX) * top() / rel; vz = currentZ + (vz - currentZ) * top() / rel; }
         if (!Double.isFinite(vx + vy + vz + wx + wy + wz)) vx = vy = vz = wx = wy = wz = 0;
     }
 

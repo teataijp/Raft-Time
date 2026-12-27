@@ -42,10 +42,10 @@ public final class Wares {
         SPECIAL.put("temperate", "6>1 spyglass"); SPECIAL.put("tropical", "2>3 tube_coral_block"); SPECIAL.put("mangrove", "4>1 potion:water_breathing"); SPECIAL.put("glacial", "3>4 blue_ice"); SPECIAL.put("volcanic", "5>1 potion:fire_resistance"); SPECIAL.put("desert", "1>4 chiseled_sandstone;4>1 potion:night_vision"); SPECIAL.put("highland", "5>1 potion:slow_falling"); SPECIAL.put("crystal", "3>2 tinted_glass");
     }
     private static final Set<String> HEADS = Set.of("harbour_master", "factor", "elder", "warden", "water_warden", "guild_master", "keeper");
-    public static Set<String> titles() { return SHOPS.keySet(); }
+    public static Set<String> titles() { Set<String> s = new HashSet<>(SHOPS.keySet()); s.addAll(Market.titles()); return s; }
 
     public static MerchantOffers of(String title, String setting) {
-        MerchantOffers o = new MerchantOffers(); String s = SHOPS.get(title); if (s == null) return o; if (HEADS.contains(title) && SPECIAL.containsKey(setting)) s += ";" + SPECIAL.get(setting); for (String w : s.split(";")) o.add(offer(w)); return o;
+        if (Market.has(title)) return Market.of(title); MerchantOffers o = new MerchantOffers(); String s = SHOPS.get(title); if (s == null) return o; if (HEADS.contains(title) && SPECIAL.containsKey(setting)) s += ";" + SPECIAL.get(setting); for (String w : s.split(";")) o.add(offer(w)); return o;
     }
     private static MerchantOffer offer(String w) {
         String[] p = w.split(">"); String[] a = p[0].split(" "), b = p[1].split(" "); int give = Integer.parseInt(a[0]), get = Integer.parseInt(b[0]);

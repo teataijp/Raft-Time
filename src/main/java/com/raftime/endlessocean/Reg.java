@@ -69,6 +69,10 @@ public final class Reg {
     public static final DeferredItem<TidalHeartItem> TIDAL_HEART = ITEMS.register("tidal_heart", () -> new TidalHeartItem(new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredItem<Item> NETHERITE_HULL = ITEMS.register("netherite_hull", () -> new Item(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE)) { @Override public void appendHoverText(ItemStack s, TooltipContext c, List<Component> t, TooltipFlag f) { t.add(Component.translatable("item.endlessocean.netherite_hull.desc").withStyle(net.minecraft.ChatFormatting.GRAY)); } });
     public static final DeferredItem<Item> ROPE = ITEMS.registerSimpleItem("rope");
+    public static final DeferredItem<Item> GOLD_COIN = ITEMS.registerSimpleItem("gold_coin");
+    /** Papers for the "Ship upgrades": upgrade_speed, upgrade_cannon_damage, upgrade_hull, upgrade_crew. */
+    public static final Map<com.raftime.endlessocean.ship.Upgrades.Kind, DeferredItem<PaperItem>> PAPERS = new EnumMap<>(com.raftime.endlessocean.ship.Upgrades.Kind.class);
+    static { for (var k : com.raftime.endlessocean.ship.Upgrades.Kind.values()) PAPERS.put(k, ITEMS.register("upgrade_" + k.id, () -> new PaperItem(k, new Item.Properties().rarity(Rarity.UNCOMMON)))); }
     public static final Map<AmmoType, DeferredItem<AmmoItem>> AMMO = new EnumMap<>(AmmoType.class);
     static {
         String[] n = {"cannonball", "explosive_round", "incendiary_round", "scatter_round", "harpoon", "reinforced_harpoon", "bolt", "piercing_bolt", "explosive_bolt"};
