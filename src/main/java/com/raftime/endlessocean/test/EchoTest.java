@@ -74,6 +74,9 @@ public final class EchoTest {
     // ---------------------------------------------------------------- with the mod
 
     private static Object ask(String cls, String m, Object... a) { try { for (var q : Class.forName("com.yuriscat.echowarrior.compat." + cls).getMethods()) if (q.getName().equals(m) && q.getParameterCount() == a.length) { boolean fits = true; for (int i = 0; i < a.length; i++) fits &= q.getParameterTypes()[i].isPrimitive() || q.getParameterTypes()[i].isInstance(a[i]); if (fits) return q.invoke(null, a); } throw new NoSuchMethodException(cls + "." + m); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x.getCause() == null ? x : x.getCause()); } }
+    /** A full summoner with somebody's relic in it. */
+    static ItemStack box(String who) { ItemStack b = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("echo_warrior", "test_echo_summoner"))); ask("item.EchoSummonerItem1211", "setRelicStack", b, new ItemStack(EchoReg.RELICS.get(who).get())); ask("item.SummonerFuel1211", "setAmount", b, ask("item.SummonerFuel1211", "capacity")); return b; }
+    static void dismiss(ServerLevel w, ItemStack b) { ask("binding.EchoBindingSystem1211", "dismiss", w, b); }
     private static ItemStack relic() { return (ItemStack) ask("binding.EchoBindingSystem1211", "relic", l, Echoes.id(box)); }
     private static Mob find() { for (Entity e : l.getAllEntities()) if (e instanceof Performer && e instanceof Mob m && m.isAlive() && p.getUUID().equals(Echoes.owner(m))) return m; return null; }
     private static Mob foe(EntityType<? extends Mob> t, double x, double z) { Mob m = t.create(l); m.moveTo(at.x + x, at.y, at.z + z, 0, 0); m.setPersistenceRequired(); m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200); m.setHealth(200); l.addFreshEntity(m); return m; }
@@ -84,12 +87,12 @@ public final class EchoTest {
     private static void one(String who) {
         Cast.Hero h = Cast.of(who); String n = h.name();
         step(5, who, () -> {
-            box = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("echo_warrior", "test_echo_summoner"))); ItemStack r = new ItemStack(EchoReg.RELICS.get(who).get()); check(n + ": a player gets the relic", !r.isEmpty(), r.getHoverName().getString());
-            ask("item.EchoSummonerItem1211", "setRelicStack", box, r); ask("item.SummonerFuel1211", "setAmount", box, ask("item.SummonerFuel1211", "capacity")); p.getInventory().clearContent(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, box); String said = Echoes.plain(p, box); echo = find();
+            ItemStack r = new ItemStack(EchoReg.RELICS.get(who).get()); check(n + ": a player gets the relic", !r.isEmpty(), r.getHoverName().getString());
+            box = box(who); p.getInventory().clearContent(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, box); String said = Echoes.plain(p, box); echo = find();
             check(n + " answers the summoner", echo instanceof Performer q && q.who().equals(who), said + " " + echo); if (echo == null) return; check(n + " has the numbers of the design at level 1", Math.abs(echo.getMaxHealth() - h.health()) < h.health() * .25 + .1 && echo.getName().getString().equals(n), echo.getMaxHealth() + " health of " + h.health() + ", attack " + echo.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) + " of " + h.attack() + ", armor " + echo.getArmorValue() + ", " + echo.getName().getString());
         });
         step(20, "follow", () -> p.teleportTo(l, at.x + 16, at.y, at.z + 10, 0, 0)); when(300, "followed", () -> echo != null && echo.distanceTo(p) < 7, () -> check(n + " follows", echo != null && echo.distanceTo(p) < 7, echo == null ? "gone" : echo.distanceTo(p) + " blocks"));
-        step(5, "enemy", () -> { p.teleportTo(l, at.x, at.y, at.z, 0, 0); foe = foe(EntityType.ZOMBIE, 9, 0); foe.hurt(l.damageSources().playerAttack(p), 1); n1 = foe.getHealth(); });
+        step(5, "enemy", () -> { p.teleportTo(l, at.x, at.y, at.z, 0, 0); foe = foe(EntityType.HUSK, 9, 0); p.attack(foe); n1 = foe.getHealth(); });
         when(500, "fight", () -> n1 - foe.getHealth() > h.attack() * 3, () -> { check(n + " fights whom its owner fights", foe.getHealth() < n1 - 1, n1 + " to " + foe.getHealth() + " health in " + waitedText()); check("the skill engine moves " + n, echo instanceof Performer q && !q.move().isEmpty(), echo instanceof Performer q ? q.move() : "-"); });
         when(700, "skill", () -> echo instanceof com.raftime.endlessocean.skill.Caster c && Skills.cooldown(c, 0) < 1, () -> check(n + " uses the active skill", echo instanceof com.raftime.endlessocean.skill.Caster c && Skills.cooldown(c, 0) < 1, "gauge " + ask("item.EchoRelicState1211", "activeSkillChargeProgress", relic(), l.getGameTime())));
         step(10, "peace", () -> { foe.discard(); check(n + " hurts neither its owner nor the ground", p.getHealth() == p.getMaxHealth() && l.getBlockState(BlockPos.containing(at).below()).is(Blocks.SMOOTH_STONE), ""); });

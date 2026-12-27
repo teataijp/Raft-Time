@@ -157,7 +157,7 @@ public final class ClientDemo {
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
             ticks(200); on(() -> sea = openSea(l)); say("open sea at " + f(sea)); order("far 7");
             scene("bay", ClientDemo::bay); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
-            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("guardian", ClientDemo::guardian); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("port", ClientDemo::port); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs); scene("orders", ClientDemo::orders); scene("mates", ClientDemo::mates); scene("helm_smooth", ClientDemo::smooth); scene("music", ClientDemo::music); scene("musicpause", ClientDemo::musicPause); scene("pirates", ClientDemo::pirates);
+            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("guardian", ClientDemo::guardian); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("port", ClientDemo::port); scene("echoes", ClientDemo::echoes); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs); scene("orders", ClientDemo::orders); scene("mates", ClientDemo::mates); scene("helm_smooth", ClientDemo::smooth); scene("music", ClientDemo::music); scene("musicpause", ClientDemo::musicPause); scene("pirates", ClientDemo::pirates);
         } catch (Throwable t) { check("script", false, t + ""); t.printStackTrace(); }
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
@@ -183,6 +183,29 @@ public final class ClientDemo {
     }
     /** A picture under full sail, without letting them sail out of the loaded world while the camera gets ready. */
     private static void posed(String name, Vessel... all) throws InterruptedException { on(() -> { for (Vessel q : all) sails(l, q, true); }); ticks(25); shot(name, 0); on(() -> { for (Vessel q : all) sails(l, q, false); }); } // no hand on her speed: a sudden stop counts as running into something
+
+    /** Our Echoes in the game: each as on the design sheet; the first one named also from behind, walking, fighting and in the mod's own window. */
+    private static void echoes() throws Exception {
+        String[] who = System.getProperty("endlessocean.echoes.who", "lucerne_hale").split(","); if (who[0].equals("all")) who = com.raftime.endlessocean.echo.Cast.ALL.stream().map(com.raftime.endlessocean.echo.Cast.Hero::id).toArray(String[]::new);
+        Vec3 c = sea.add(0, 100, 0); BlockPos b = BlockPos.containing(c); stand(l, c.add(0, 6, 8), c); ticks(60); on(() -> { calm(); fill(b.getX() - 12, b.getY() - 1, b.getZ() - 12, b.getX() + 12, b.getY() - 1, b.getZ() + 12, Blocks.SMOOTH_STONE.defaultBlockState()); l.setDayTime(5000); }); order("hud 0"); boolean first = true;
+        for (String id : who) {
+            on(() -> { me.setGameMode(GameType.CREATIVE); me.getAbilities().flying = true; me.onUpdateAbilities(); me.teleportTo(l, c.x, c.y + 1, c.z + 5, 180, 0); }); ticks(10); ItemStack box = get(() -> EchoTest.box(id)); String said = get(() -> { me.setItemInHand(InteractionHand.MAIN_HAND, box); return com.raftime.endlessocean.crew.Echoes.plain(me, box); });
+            net.minecraft.world.entity.Mob m = get(() -> { for (var e : l.getAllEntities()) if (e instanceof com.raftime.endlessocean.echo.Performer q && q.who().equals(id) && e instanceof net.minecraft.world.entity.Mob x && x.isAlive()) return x; return null; }); check(id + " comes", m != null, said); if (m == null) continue;
+            on(() -> { m.setNoAi(true); m.moveTo(c.x, c.y, c.z, 0, 0); m.setYBodyRot(0); m.setYHeadRot(0); }); stand(l, c.add(1.1, 1.5, 3.1), c.add(0, 1.12, 0)); ticks(30); shot("echo_" + id, 0);
+            if (first) {
+                first = false; stand(l, c.add(-1.4, 1.8, -3.2), c.add(0, 1.1, 0)); ticks(15); shot("echo_" + id + "_back", 0); stand(l, c.add(4.4, 1.6, 0.6), c.add(0, 1, 0.6)); ticks(10);
+                for (int i = 0; i < 3; i++) { on(() -> { m.setPos(c.x, c.y, c.z - 1); }); for (int k = 0; k < 14 + i * 3; k++) { on(() -> m.setPos(m.getX(), c.y, m.getZ() + 0.14)); ticks(1); } shot("echo_" + id + "_walk_" + i, 0); }
+                on(() -> m.moveTo(c.x, c.y, c.z, 0, 0)); stand(l, c.add(2.6, 1.7, 2.6), c.add(0, 1, 0.4)); ticks(15);
+                for (String s : List.of("aim", "swing", "slam", "thrust", "raise", "spin")) for (int i = 1; i < 4; i++) { int at = i; on(() -> ((com.raftime.endlessocean.skill.Caster) m).act(s, 40)); ticks(at * 10); shot("echo_" + id + "_" + s + "_" + i, 0); ticks(30); }
+                // the skill itself, against somebody who can take it
+                net.minecraft.world.entity.Mob foe = get(() -> { var z = net.minecraft.world.entity.EntityType.HUSK.create(l); z.moveTo(c.x, c.y, c.z + 9, 180, 0); z.setNoAi(true); z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400); z.setHealth(400); l.addFreshEntity(z); return z; });
+                stand(l, c.add(6.5, 3, 3), c.add(0, 1, 4)); ticks(20); on(() -> { m.setNoAi(false); me.setLastHurtMob(foe); com.raftime.endlessocean.skill.Skills.use((com.raftime.endlessocean.skill.Caster) m, foe); }); for (int i = 0; i < 8; i++) { ticks(5); shot("echo_" + id + "_skill_" + i, 0); }
+                check("the skill hurts its target", foe.getHealth() < 400, foe.getHealth() + ""); on(() -> { foe.discard(); m.setNoAi(true); });
+                order("free"); on(() -> { me.setGameMode(GameType.CREATIVE); me.teleportTo(l, c.x, c.y, c.z + 4, 180, 10); }); order("screens 1"); ticks(10); on(() -> { me.setShiftKeyDown(false); box.use(l, me, InteractionHand.MAIN_HAND); }); ticks(30); shot("echo_" + id + "_window", 0); on(() -> me.closeContainer()); order("close"); order("screens 0"); ticks(10);
+            }
+            on(() -> EchoTest.dismiss(l, box)); ticks(5);
+        }
+    }
 
     /** The Port Bench, its ledger, a ship that is called with the light over her, and the plates of a netherite hull. */
     private static void port() throws Exception {
