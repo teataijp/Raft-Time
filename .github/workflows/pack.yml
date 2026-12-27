@@ -71,6 +71,8 @@ jobs:
               rm -f mods/endlessocean*.jar; cp $J mods/; boot 32-old-world.log 800 $E.oldworldtest=true; boot 33-old-world-again.log 400 $E.oldworldtest=true;;
             temples) boot 11-temples.log 900 $E.templetest=true;;
             trials) boot 25-trials.log 900 $E.trialtest=true; boot 26-trials-again.log 500 $E.trialtest=true;;
+            trialisles) boot 27-trialisles.log 1450 $E.trialtest=true $E.trialtest.real=true $E.layout=heart_of_the_tide,stormspire,drowned_foundry,divers_well,causeway,reef_vault,broadside_bastion;; # each on its own island, played to the end
+            trialisles2) boot 28-trialisles2.log 1450 $E.trialtest=true $E.trialtest.real=true $E.layout=prism_chapel,sowers_stair,salt_weighhouse,moth_archive,bellows_of_the_sun;;
             nether) boot 12-nether.log 1200 $E.nethertest=true $E.nethertest.only=nether;;
             sail) sed -i "s/^view-distance=.*/view-distance=16/" server.properties; for n in 1; do rm -rf world; boot 18-sail-new-$n.log 700 $E.sailtest=true -XX:FlightRecorderOptions=stackdepth=200; rm -rf world; boot 19-sail-old-$n.log 700 $E.sailtest=true $E.gazetteer.always=true -XX:FlightRecorderOptions=stackdepth=200; done;;
             temple) boot 13-end-temple.log 800 $E.nethertest=true $E.nethertest.only=temple;;
