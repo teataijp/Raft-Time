@@ -65,7 +65,7 @@ public final class Check {
         while (a < b) {
             int i = q[a++], c = i / v.ny, y = i % v.ny, cx = c % v.nx, cz = c / v.nx;
             for (int d = 0; d < 4; d++) { if (d == 0 && cx == v.nx - 1 || d == 1 && cx == 0 || d == 2 && cz == v.nz - 1 || d == 3 && cz == 0) continue; int e = c + D[d];
-                for (int dy = 1; dy >= -3; dy--) { int j = e * v.ny + y + dy; if (strict && !steps(v, i, e, y, dy)) continue; if (y + dy < 1 || y + dy >= v.ny - 1 || seen.get(j) || !stands(v, j)) continue; if (b == q.length) q = Arrays.copyOf(q, b * 2); seen.set(j); if (from != null) { if (b >= from.length) from = Arrays.copyOf(from, b * 2); from[b] = a - 1; } q[b++] = j; } }
+                for (int dy = 1; dy >= -3; dy--) { int j = e * v.ny + y + dy; if (y + dy < 1 || y + dy >= v.ny - 1 || seen.get(j) || !stands(v, j) || strict && !steps(v, i, e, y, dy)) continue; if (b == q.length) q = Arrays.copyOf(q, b * 2); seen.set(j); if (from != null) { if (b >= from.length) from = Arrays.copyOf(from, b * 2); from[b] = a - 1; } q[b++] = j; } }
         }
         if (tree != null) { tree[0] = Arrays.copyOf(q, b + 1); tree[0][b] = 0; tree[1] = from; } return seen;
     }
