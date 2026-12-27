@@ -40,7 +40,7 @@ jobs:
           python3 ci/fetch_echo.py echo-warrior.jar; V="$V -Dt.echo=true"
           [ -n "${{ matrix.run.mods }}" ] && python3 ci/fetch_film.py mods run/mods ${{ matrix.run.mods }} && cp run/mods/*.jar run/client/mods/
           python3 ci/fetch_film.py mods run/client/mods iris sodium
-          if [ -n "${{ matrix.run.shader }}" ]; then P=run/client/shaderpacks/${{ matrix.run.shader }}.zip; python3 ci/fetch_client.py run/client/shaderpacks ${{ matrix.run.shader }}; python3 ci/fetch_film.py profile $P ${{ matrix.run.profile || 'HIGH' }} ${{ matrix.run.options }}; printf 'shaderPack=%s.zip\nenableShaders=true\n' "${{ matrix.run.shader }}" > run/client/config/iris.properties; else printf 'enableShaders=false\n' > run/client/config/iris.properties; fi
+          if [ -n "${{ matrix.run.shader }}" ]; then P=run/client/shaderpacks/${{ matrix.run.shader }}.zip; python3 ci/fetch_client.py run/client/shaderpacks ${{ matrix.run.shader }}; python3 ci/fetch_film.py profile $P ${{ matrix.run.profile || 'HIGH' }} ${{ matrix.run.options }} | tee pack.log; printf 'shaderPack=%s.zip\nenableShaders=true\n' "${{ matrix.run.shader }}" > run/client/config/iris.properties; else printf 'enableShaders=false\n' > run/client/config/iris.properties; fi
           printf '{"performance":{"chunk_builder_threads":4,"chunk_builder_threads_v2":4,"chunk_build_defer_mode":"ZERO_FRAMES","always_defer_chunk_updates_v2":false}}' > run/client/config/sodium-options.json
           printf 'online-mode=false\nlevel-type=minecraft\\:normal\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=4\nsimulation-distance=4\nspawn-protection=0\n' > run/server.properties
           printf 'renderDistance:${{ matrix.run.far || 16 }}\nsimulationDistance:12\nmaxFps:260\ngraphicsMode:1\nao:true\nparticles:0\nenableVsync:false\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nguiScale:1\nmipmapLevels:4\nbiomeBlendRadius:5\nentityDistanceScaling:3.0\nhideGui:true\npauseOnLostFocus:false\n' > run/client/options.txt
@@ -53,7 +53,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          set +e; mkdir -p /tmp/out; cp -r /tmp/compile.log run/client/film/* server.log client.log run/client/crash-reports/* /tmp/out/ 2>/dev/null; cd /tmp/out
+          set +e; mkdir -p /tmp/out; cp -r /tmp/compile.log run/client/film/* server.log client.log pack.log run/client/crash-reports/* /tmp/out/ 2>/dev/null; cd /tmp/out
           for f in *.mp4; do [ -f "$f" ] || continue; n=${f%.mp4}; D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $f); for i in 0 1 2 3 4 5 6 7; do ffmpeg -nostdin -loglevel error -y -ss $(python3 -c "print(min($D*($i+.5)/8,$D-.04))") -i $f -frames:v 1 -q:v 2 ${n}_$i.jpg; done
             ffmpeg -nostdin -loglevel error -y -i $f -vf "fps=2,scale=480:-2,tile=5x$(python3 -c "import math;print(math.ceil(int($D*2+.5)/5))"):padding=4" -frames:v 1 -q:v 3 ${n}_sheet.jpg; done
           cd /tmp/out; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-film-${{ matrix.run.name }}"; git init -q -b "$B"; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Take of $GITHUB_SHA"; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} "$B"

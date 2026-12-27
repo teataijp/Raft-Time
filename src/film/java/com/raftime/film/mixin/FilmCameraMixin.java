@@ -23,7 +23,7 @@ public abstract class FilmCameraMixin {
     @Shadow protected abstract void setPosition(double x, double y, double z);
     @Inject(method = "setup", at = @At("TAIL"))
     private void film$place(BlockGetter level, Entity entity, boolean detached, boolean mirrored, float pt, CallbackInfo ci) {
-        double[] v = Reel.view(); if (v == null) return; float deg = (float) (java.lang.Math.PI / 180);
+        double[] v = Reel.view(); if (v == null || Reel.own()) return; float deg = (float) (java.lang.Math.PI / 180);
         setPosition(v[0], v[1], v[2]); yRot = (float) v[3]; xRot = (float) v[4]; this.detached = true;
         rotation.rotationYXZ((float) java.lang.Math.PI - yRot * deg, -xRot * deg, (float) -v[6] * deg);
         forwards.set(0, 0, -1).rotate(rotation); up.set(0, 1, 0).rotate(rotation); left.set(-1, 0, 0).rotate(rotation);

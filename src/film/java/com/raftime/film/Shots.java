@@ -14,7 +14,7 @@ import java.util.*;
 final class Shots {
     private Shots() {}
     static Shot of(String n) {
-        return switch (n) { case "proof" -> new Proof(); case "clip1" -> new Surface(); case "clip2" -> new Sails(); case "clip3" -> new Captain(); case "clip4" -> new Work(); case "clip5" -> new Ascent(); default -> throw new IllegalArgumentException(n); };
+        return switch (n) { case "proof" -> new Proof(); case "clip1" -> new Surface(); case "dive" -> new Dive(); case "clip2" -> new Sails(); case "clip3" -> new Captain(); case "clip4" -> new Work(); case "clip5" -> new Ascent(); default -> throw new IllegalArgumentException(n); };
     }
     /** A path that rides along with the ship. */
     private abstract static class Along extends Shot {
@@ -66,6 +66,13 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
         }
     }
 
+    /** No film but a question: does a player who dives beside the ship see the right water with a shader pack? Nothing of the recorder's camera, light or water is used. */
+    private static final class Dive extends Shot {
+        Dive() { super("dive", 10); } @Override long daytime() { return 11300; } @Override double speed(double t) { return 0; } @Override boolean own() { return true; } @Override double shallow() { return 45; }
+        @Override void set() { com.raftime.endlessocean.ship.ShipControl.leave(Stage.me); Stage.me.setGameMode(net.minecraft.world.level.GameType.CREATIVE); Stage.me.getAbilities().flying = true; Stage.me.onUpdateAbilities(); Vec3 p = Stage.start.add(Stage.ahead(26, -14)); Stage.me.teleportTo(Stage.l, p.x, 52.5, p.z, 160, -8); }
+        @Override double[] camera(Reel.Hull h, double t) { var c = Minecraft.getInstance().player; return new double[]{c.getX(), c.getEyeY(), c.getZ(), c.getYRot(), c.getXRot(), 70, 0}; }
+        @Override void frame(Minecraft mc, Reel.Hull h, double t, float pt) {}
+    }
     private static final class Sails extends Along {
         // from astern of the main sail, a little below, into the evening sun: her course is west
         Sails() { super("clip2", 6, new double[]{0, 3.8, 8.6, -12, -2.2, 14.6, 0, 55}, new double[]{3, .9, 8.65, -12, -4.6, 14.7, 0, 55}, new double[]{6, -2.2, 8.7, -12, -7, 14.8, 0, 55}); }

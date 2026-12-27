@@ -40,6 +40,8 @@ abstract class Shot {
     double[] survey(Reel.Hull h) { return null; }
     /** 1 where this eye is under water, 0 where it is not, -1 to leave it to the game. */
     int wet(double[] eye) { return -1; }
+    /** Seen through the player's own eyes, as in the game. */
+    boolean own() { return false; }
     boolean cuts(int frame) { return false; }
     /** x, y, z, yaw, pitch, field of view, roll. */
     abstract double[] camera(Reel.Hull h, double t);

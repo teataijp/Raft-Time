@@ -46,6 +46,15 @@ public final class Reel {
     public static long thirds() { return frames * 2; }
     public static int stepThirds() { return moved ? 2 : 0; }
     public static double[] view() { return view; }
+    private static final Map<String, Object> TOLD = new HashMap<>();
+    /** Notes what the shader is told whenever it changes. */
+    public static int told(String what, int v) { if (running() && !Objects.equals(TOLD.put(what, v), v)) say("the shader hears " + what + " " + v + ", frame " + frame + " " + state); int w = view == null || shot == null || Shot.without("force") ? -1 : shot.wet(view); return w >= 0 ? w : v; }
+    public static org.joml.Vector2i light(org.joml.Vector2i v) {
+        if (!running() || view == null || shot == null) return null; var l = Minecraft.getInstance().level; var p = net.minecraft.core.BlockPos.containing(view[0], view[1], view[2]); int b = l.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p) * 16, s = l.getBrightness(net.minecraft.world.level.LightLayer.SKY, p) * 16;
+        if (!Objects.equals(TOLD.put("light", v + ""), v + "")) say("the shader hears light " + v + ", at the eye it is " + b + " " + s + ", frame " + frame + " " + state); return shot.own() || Shot.without("light") ? null : new org.joml.Vector2i(b, s);
+    }
+    /** The game's own camera, for shots that only watch. */
+    public static boolean own() { return shot != null && shot.own(); }
     private static int told; public static int wet(Object game) { double[] v = view; int w = !running() || v == null || shot == null ? -1 : shot.wet(v); if (w >= 0 && (w == 1) != game.toString().equals("WATER") && told++ < 12) say("note: the game says " + game + " at height " + v[1] + ", frame " + frame); return w; }
 
     /** Called at the head of every frame. */
@@ -76,7 +85,7 @@ public final class Reel {
 
     /** Where the ship is drawn in this frame, and from there the camera. */
     public static void before(RenderFrameEvent.Pre e) {
-        if (!running()) return; Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = true; if (mc.screen != null) mc.setScreen(null); if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        if (!running()) return; Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = true; if (mc.screen != null) mc.setScreen(null); CameraType c = shot.own() ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK; if (mc.options.getCameraType() != c) mc.options.setCameraType(c);
         if (!moved && view != null) { Glide.put(mc, shot, time, mc.getTimer().getGameTimeDeltaPartialTick(false)); return; } float pt = mc.getTimer().getGameTimeDeltaPartialTick(false); Glide.put(mc, shot, time, pt); Hull h = hull(pt); shot.frame(mc, h, time, pt); view = first = shot.camera(h, time);
     }
     /** The ship as drawn: middle of the core, heading, and her own frame to place things in. */
@@ -88,7 +97,7 @@ public final class Reel {
         UUID id = shot.ship; ClientState.Seen q = id == null ? null : ClientState.FLEET.get(id); var s = q == null ? null : q.sub(); if (s == null) return null;
         var pose = s.renderPose(pt); return new Hull(Ships.toWorld(pose, q.is.core().getCenter()), ShipPhysics.heading(pose, q.facing()), pose, q.is.core());
     }
-    public static void fov(ViewportEvent.ComputeFov e) { if (running() && view != null) e.setFOV(view[5]); }
+    public static void fov(ViewportEvent.ComputeFov e) { if (running() && view != null && !shot.own()) e.setFOV(view[5]); }
     /** No blur of being under water or swimming on top of the pack's own. */
     private static volatile long tickBegan; public static boolean late() { long b = tickBegan; return b != 0 && running() && System.nanoTime() - b > 50_000_000L; }
     public static void serverTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e) { tickBegan = System.nanoTime(); Shot s = shot; if (running() && s != null) s.tick(e.getServer(), (nanos - base) / 1e9 - s.runup); }
