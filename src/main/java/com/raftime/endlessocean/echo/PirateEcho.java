@@ -84,7 +84,7 @@ public final class PirateEcho extends EquippedEchoMob1211 implements EchoWarrior
     @Override public void act(String move, int ticks) { entityData.set(MOVE, move); entityData.set(BEAT, (entityData.get(BEAT) >>> 10) + 1 << 10 | Math.min(1023, Math.max(1, ticks))); }
 
     @Override public String duty() { return hero().duty(); }
-    @Override public void pastime(net.minecraft.util.RandomSource r) { if (moveTime(0) < moveTicks() || r.nextInt(3) != 0) return; switch (duty()) { case "lookout" -> act("lookout", 70); case "sailor" -> act("haul", 60); case "repairer" -> act("mend", 24); case "gunner" -> act("signal", 24); default -> act("guard", 40); } }
+    @Override public void pastime(net.minecraft.util.RandomSource r) { if (moveTime(0) < moveTicks() || r.nextInt(3) != 0) return; switch (duty()) { case "lookout" -> act("lookout", 140); case "sailor" -> act("haul", 132); case "repairer" -> act("mend", 72); case "gunner" -> act("signal", 24); default -> act("guard", 40); } }
 
     // ---- what the renderer asks
     @Override public String who() { return hero().id(); }
@@ -93,9 +93,11 @@ public final class PirateEcho extends EquippedEchoMob1211 implements EchoWarrior
     @Override public float moveTime(float partial) { return tickCount + partial - moveStart; }
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> k) { super.onSyncedDataUpdated(k); if (BEAT.equals(k) && entityData.get(BEAT) != moveSeen) { moveSeen = entityData.get(BEAT); moveStart = tickCount; } }
 
-    private float up, upBefore; private static final Set<String> CALM = Set.of("", "hurt", "lookout", "haul", "mend", "wheel", "read", "play", "sing");
+    private float up, upBefore; private static final Set<String> CALM = Set.of("", "hurt", "read", "play", "sing"), WORK = Set.of("wheel", "fire", "mend", "lookout", "haul"); private float busyHands, busyBefore; private String work = "";
+    @Override public String work() { return work; }
+    @Override public float working(float partial) { return net.minecraft.util.Mth.lerp(partial, busyBefore, busyHands); }
     @Override public float raised(float partial) { return net.minecraft.util.Mth.lerp(partial, upBefore, up); }
-    private void stance() { boolean acts = moveTime(0) < moveTicks() && !CALM.contains(move()); upBefore = up; up = Math.clamp(up + (acts ? 0.34f : isAggressive() ? 0.2f : -0.1f), 0, 1); }
+    private void stance() { boolean on = moveTime(0) < moveTicks(), works = on && WORK.contains(move()), acts = on && !works && !CALM.contains(move()); if (works) work = move(); busyBefore = busyHands; busyHands = Math.clamp(busyHands + (works ? 0.2f : acts ? -0.5f : -0.15f), 0, 1); upBefore = up; up = Math.clamp(up + (acts ? 0.34f : isAggressive() ? 0.2f : -0.1f), 0, 1); }
     /** A body that acts looks where its deed goes. */
     private void face(LivingEntity t) { float y = (float) Math.toDegrees(Math.atan2(t.getZ() - getZ(), t.getX() - getX())) - 90; y = net.minecraft.util.Mth.approachDegrees(getYRot(), y, 24); setYRot(y); setYHeadRot(y); setYBodyRot(y); }
 

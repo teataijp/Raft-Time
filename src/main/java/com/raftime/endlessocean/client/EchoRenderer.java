@@ -34,7 +34,7 @@ public final class EchoRenderer extends EntityRenderer<Entity> {
             if (l.deathTime > 0) ps.mulPose(Axis.ZP.rotationDegrees(90 * Math.min(1, Mth.sqrt(Math.max(0, (l.deathTime + part - 1) / 20 * 1.6f)))));
             pose(m, l, p, part); PoseStack.Pose base = ps.last();
             // in the world the eye is where the stack begins, so faces turned away can be left out before they are made; in a window it is somewhere else
-            Matrix4f o = base.pose(); double far = entityRenderDispatcher.camera == null ? -9 : entityRenderDispatcher.camera.getPosition().distanceTo(new net.minecraft.world.phys.Vec3(Mth.lerp(part, e.xo, e.getX()), Mth.lerp(part, e.yo, e.getY()), Mth.lerp(part, e.zo, e.getZ()))); seen = Math.abs(Math.sqrt(o.m30() * o.m30() + o.m31() * o.m31() + o.m32() * o.m32()) - far) < 0.6 && !IrisBridge.shadow(); int over = LivingEntityRenderer.getOverlayCoords(l, 0); boolean acting = p.moveTime(part) < p.moveTicks() && !p.move().equals("hurt");
+            Matrix4f o = base.pose(); double far = entityRenderDispatcher.camera == null ? -9 : entityRenderDispatcher.camera.getPosition().distanceTo(new net.minecraft.world.phys.Vec3(Mth.lerp(part, e.xo, e.getX()), Mth.lerp(part, e.yo, e.getY()), Mth.lerp(part, e.zo, e.getZ()))); seen = Math.abs(Math.sqrt(o.m30() * o.m30() + o.m31() * o.m31() + o.m32() * o.m32()) - far) < 0.6 && !IrisBridge.shadow(); int over = LivingEntityRenderer.getOverlayCoords(l, 0); boolean acting = p.moveTime(part) < p.moveTicks() && !p.move().equals("hurt") && !EchoPoses.work(p.move());
             VertexConsumer c = to.getBuffer(RenderType.entityCutout(m.skin)); for (int i = 0; i < m.bones.length; i++) if (m.bones[i].kind() != EchoModel.Kind.FLOATING || acting) draw(m.bones[i], at[i], base, c, light, over, false);
             VertexConsumer g = to.getBuffer(RenderType.entityTranslucentEmissive(m.glow)); for (int i = 0; i < m.bones.length; i++) if (m.bones[i].shines() && (m.bones[i].kind() != EchoModel.Kind.FLOATING || acting)) draw(m.bones[i], at[i], base, g, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, true);
             ps.popPose(); spent += System.nanoTime() - t0; drawn++;
@@ -60,14 +60,17 @@ public final class EchoRenderer extends EntityRenderer<Entity> {
     private static boolean mineArm(String s, int hand) { return s.equals(hand < 0 ? "arm_right" : "arm_left"); }
     private float get(int part, int axis) { return add[part * 6 + axis]; }
     private void pose(EchoModel m, LivingEntity e, Performer p, float part) {
-        java.util.Arrays.fill(add, 0); float t = p.moveTime(part); int len = p.moveTicks(); if (len > 0 && t < len) EchoPoses.add(p.move(), t / len, add);
+        java.util.Arrays.fill(add, 0); float t = p.moveTime(part); int len = p.moveTicks(); if (len > 0 && t < len && !EchoPoses.work(p.move())) EchoPoses.add(p.move(), t / len, add);
         float age = e.tickCount + part + e.getId() * 7, go = e.isPassenger() ? 0 : Math.min(1, e.walkAnimation.speed(part)), step = e.walkAnimation.position(part) * 0.6662f; boolean swim = e.isInWater() && !e.onGround(), sit = e.isPassenger();
         float look = Mth.clamp(Mth.wrapDegrees(Mth.rotLerp(part, e.yHeadRotO, e.yHeadRot) - Mth.rotLerp(part, e.yBodyRotO, e.yBodyRot)), -70, 70), nod = Mth.lerp(part, e.xRotO, e.getXRot()), breath = Mth.sin(age * 0.09f), h = m.hand;
         // how the air passes: forward speed and rise lift what hangs, a turn of the body throws it aside
         float rise = (float) Mth.clamp(e.getY() - e.yo, -0.6, 0.6), wind = go * 26 + Math.max(0, -rise) * 70, aside = Mth.clamp(Mth.wrapDegrees(e.yBodyRot - e.yBodyRotO) * 1.6f, -30, 30);
-        float whirl = get(9, 1) * -h, up = Mth.clamp(p.raised(part), 0, 1); up = up * up * (3 - 2 * up);
+        float whirl = get(9, 1) * -h, up = Mth.clamp(p.raised(part), 0, 1); up = up * up * (3 - 2 * up); String job = p.work(); float wk = EchoPoses.work(job) ? Mth.clamp(p.working(part), 0, 1) : 0; wk = wk * wk * (3 - 2 * wk);
+        // all hands on a rope pull together; a gun is served when it is told, not in a round
+        if (wk > 0) { int round = EchoPoses.period(job); EchoPoses.work(job, job.equals("fire") ? len > 0 && p.move().equals(job) ? Mth.clamp(t / len, 0, 0.999f) : 0 : ((e.level().getGameTime() + (job.equals("haul") ? 0 : e.getId() * 7)) % round + part) / round % 1, wk, add); } boolean free = !job.equals("lookout"); // on the lookout the weapon stays in its hand
         for (int i = 0; i < m.bones.length; i++) {
-            EchoModel.Bone b = m.bones[i]; float[] q = b.pose(); float x = 0, y = 0, z = 0, ou = 0, of = 0, keep = 1; String s = b.name(); int side = s.endsWith("_right") ? -1 : 1; boolean mine = side == h;
+            if (wk > 0.5f && m.bones[i].stow() != null && (free || !m.bones[i].name().equals(m.hand < 0 ? "weapon" : "offhand")) && m.index.containsKey("body")) { at[m.index.get("body")].mul(m.bones[i].stow(), at[i]); continue; }
+            EchoModel.Bone b = m.bones[i]; float[] q = b.pose(); float x = 0, y = 0, z = 0, ou = 0, of = 0, keep = 1; String s = b.name(); int side = s.endsWith("_right") ? -1 : 1; boolean mine = side == h, posed = wk > 0 && b.kind() == EchoModel.Kind.BODY && !s.equals("hips") && (free || !mine || !s.contains("arm"));
             switch (s) {
                 case "body" -> { x = get(4, 0) + go * 5; y = get(4, 1) * -h; z = get(4, 2); ou = breath * 0.12f; if (swim) x += 24; }
                 case "head" -> { x = get(5, 0) + nod - go * 3; y = get(5, 1) * -h - look; if (swim) x -= 20; }
@@ -83,14 +86,14 @@ public final class EchoRenderer extends EntityRenderer<Entity> {
             }
             Matrix4f w = at[i]; if (b.parent() >= 0) w.set(at[b.parent()]); else { w.identity(); w.translate(0, get(9, 3) / 16, get(9, 4) / 16); if (whirl != 0) w.rotateY(whirl * Mth.DEG_TO_RAD); }
             if (sit && b.parent() < 0) w.translate(0, -0.55f, 0);
-            float[] o = b.ease(); w.translate(b.px() + Mth.lerp(up, o[3], q[3]) / 16, b.py() + (Mth.lerp(up, o[4], q[4]) + ou) / 16, b.pz() + (Mth.lerp(up, o[5], q[5]) + of) / 16);
+            float[] o = b.ease(); float stay = posed ? 1 - wk : 1; w.translate(b.px() + Mth.lerp(up, o[3], q[3]) * stay / 16, b.py() + (Mth.lerp(up, o[4], q[4]) * stay + ou) / 16, b.pz() + (Mth.lerp(up, o[5], q[5]) * stay + of) / 16);
             if (x != 0 || y != 0 || z != 0) w.rotateZ(z * Mth.DEG_TO_RAD).rotateY(y * Mth.DEG_TO_RAD).rotateX(x * Mth.DEG_TO_RAD);
             if (get(0, 5) > 0 && m.tip != null && mineArm(s, m.hand)) {
                 // where straight ahead lies, seen from the body as it is turned right now, and a little down when the head looks down
                 Matrix4f body = at[b.parent()]; ahead.set(body.m02(), body.m12() - Mth.sin(nod * Mth.DEG_TO_RAD), body.m22()).normalize(); aim.rotationTo(m.tip, ahead); w.rotate(still.identity().slerp(aim, get(0, 5)));
             }
             if (o == q || up >= 1) stand.set(b.drawn()); else if (up <= 0) stand.set(b.rest()); else b.rest().slerp(b.drawn(), up, stand);
-            if (keep < 1) still.identity().slerp(stand, keep, stand); w.rotate(stand).translate(-b.px(), -b.py(), -b.pz());
+            keep *= stay; if (keep < 1) still.identity().slerp(stand, keep, stand); w.rotate(stand).translate(-b.px(), -b.py(), -b.pz());
         }
     }
 }

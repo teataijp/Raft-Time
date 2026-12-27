@@ -17,9 +17,12 @@ final class EchoPoses {
     private record Key(float t, float[] v) {}
     private static final Map<String, Key[]> MOVES = new HashMap<>();
     private static void move(String names, String keys) {
-        List<Key> out = new ArrayList<>(); out.add(new Key(0, new float[N]));
-        for (String k : keys.split(";")) { String[] w = k.trim().split("\\s+"); float[] v = new float[N]; for (int i = 1; i < w.length; i++) v[PARTS.indexOf(w[i].charAt(0)) * AXES.length() + AXES.indexOf(w[i].charAt(1))] = Float.parseFloat(w[i].substring(2)); out.add(new Key(Float.parseFloat(w[0]), v)); }
+        List<Key> out = new ArrayList<>(); out.add(new Key(0, new float[N])); out.addAll(keys(keys));
         out.add(new Key(1, new float[N])); for (String n : names.split(" ")) MOVES.put(n, out.toArray(Key[]::new));
+    }
+    private static List<Key> keys(String keys) {
+        List<Key> out = new ArrayList<>(); for (String k : keys.split(";")) { String[] w = k.trim().split("\\s+"); float[] v = new float[N]; for (int i = 1; i < w.length; i++) v[PARTS.indexOf(w[i].charAt(0)) * AXES.length() + AXES.indexOf(w[i].charAt(1))] = Float.parseFloat(w[i].substring(2)); out.add(new Key(Float.parseFloat(w[0]), v)); }
+        return out;
     }
     static {
         move("swing", ".3 Wx-75 Wy35 Fx-25 By28 Hy-20 Mx14; .48 Wx-10 Wy-50 Wp.7 By-34 Bx10 Hy20 Rf1 Mx-20 Kx12; .7 Wx-8 Wy-40 Wp.4 By-22 Bx6 Hy12 Mx-12 Kx8");
@@ -40,17 +43,27 @@ final class EchoPoses {
         move("spin", ".15 Wx-46 Wz20 Ox-30 Oz24 Ry30; .8 Wx-50 Wz24 Ox-34 Oz28 Ry-690; .999 Ry-720");
         move("guard", ".15 Wx-48 Wy-30 Fx-30 Ox-40 Oy-20 Bx8 Lx-14 Kx26 Ru-1.2; .85 Wx-48 Wy-30 Fx-30 Ox-40 Oy-20 Bx8 Lx-14 Kx26 Ru-1.2");
         move("drum", ".12 Wx-60; .25 Wx-16 Ox-60 Bx4; .37 Wx-60 Ox-16; .5 Wx-16 Ox-60 Bx4; .62 Wx-60 Ox-16; .75 Wx-16 Ox-60 Bx4; .87 Wx-50 Ox-16");
-        // ship's work
-        move("fire", ".25 Ox-70 Oy-10 Bx10 Rf1 Hx-4; .5 Ox-20 Bx-8 Rf-1.4 Hx-8; .7 Ox-10 Bx-4");
-        move("mend", ".15 Bx24 Lx-34 Kx62 Ru-3.4 Hx-6 Ox-110 Gx-20; .38 Bx30 Lx-34 Kx62 Ru-3.4 Ox-40; .55 Bx24 Lx-34 Kx62 Ru-3.4 Ox-110 Gx-20; .78 Bx30 Lx-34 Kx62 Ru-3.4 Ox-40");
-        move("lookout", ".12 Ox-118 Oy-34 Gx-84 Bx6 Hx-6 Hy10; .5 Ox-118 Oy-34 Gx-84 Bx6 Hx-6 Hy-24; .88 Ox-118 Oy-34 Gx-84 Bx6 Hx-6 Hy20");
-        move("haul", ".12 Ox-130 Wx-60 Bx-4; .3 Ox-50 Gx-60 Wx-20 Bx10 Kx14 Lx-8; .42 Ox-130 Wx-60 Bx-4; .6 Ox-50 Gx-60 Wx-20 Bx10 Kx14 Lx-8; .72 Ox-130 Wx-60 Bx-4; .9 Ox-50 Gx-60 Wx-20 Bx10 Kx14 Lx-8");
-        move("wheel", ".2 Ox-62 Oy-14 Bx4; .5 Ox-70 Oy-30 Bx4 By-6; .8 Ox-62 Oy-14 Bx4");
+        // ship's work: whole postures from arms that hang straight down, both hands free, round and round
+        loop("wheel", 90, "0 Wx-66 Wy8 Wz6 Fx-22 Ox-66 Oy8 Oz6 Gx-22 Bx6 Hx4 Lx-3 Mx6 Kx5; .25 Wx-94 Wy12 Wz10 Fx-10 Ox-42 Oy6 Oz10 Gx-34 Bx6 By6 Bz3 Hx4 Hy-5 Lx-3 Mx6 Kx5; .5 Wx-66 Wy8 Wz6 Fx-22 Ox-66 Oy8 Oz6 Gx-22 Bx6 Hx4 Lx-3 Mx6 Kx5; .75 Wx-42 Wy6 Wz10 Fx-34 Ox-94 Oy12 Oz10 Gx-10 Bx6 By-6 Bz-3 Hx4 Hy5 Lx-3 Mx6 Kx5");
+        loop("haul", 44, "0 Wx-98 Wy14 Fx-20 Ox-112 Oy16 Gx-10 Bx16 Hx-8 Lx-26 Mx50 Kx16 Rf2 Ru-1; .42 Wx-44 Wy12 Fx-74 Ox-60 Oy14 Gx-64 Bx-20 Hx10 Lx-36 Mx58 Kx26 Rf-2 Ru-2.2; .55 Wx-44 Wy12 Fx-74 Ox-60 Oy14 Gx-64 Bx-18 Hx10 Lx-36 Mx58 Kx26 Rf-2 Ru-2.2; .78 Wx-106 Wy14 Fx-16 Ox-60 Oy14 Gx-62 Bx4 Hx0 Lx-30 Mx52 Kx20 Ru-1.4");
+        loop("mend", 24, "0 Wx-120 Wz8 Fx-36 Ox-48 Oy10 Gx-34 Bx24 Hx-4 Lx-58 Mx52 Kx64 Ru-3.6; .35 Wx-138 Wz8 Fx-44 Ox-48 Oy10 Gx-34 Bx20 Hx-2 Lx-58 Mx52 Kx64 Ru-3.6; .5 Wx-46 Wy12 Fx-14 Ox-48 Oy10 Gx-34 Bx32 Hx-8 Lx-58 Mx52 Kx64 Ru-3.6; .62 Wx-56 Wy12 Fx-20 Ox-48 Oy10 Gx-34 Bx30 Hx-8 Lx-58 Mx52 Kx64 Ru-3.6");
+        loop("lookout", 140, "0 Ox-116 Oy34 Oz4 Gx-78 Bx4 Hx-4 Hy-24 By-6 Lx-4 Mx10 Kx4; .35 Ox-116 Oy34 Oz4 Gx-78 Bx4 Hx-4 Hy-24 By-6 Lx-4 Mx10 Kx4; .5 Ox-116 Oy34 Oz4 Gx-78 Bx4 Hx-4 Hy24 By6 Lx-4 Mx10 Kx4; .85 Ox-116 Oy34 Oz4 Gx-78 Bx4 Hx-4 Hy24 By6 Lx-4 Mx10 Kx4");
+        loop("fire", 28, "0 Ox-30 Gx-40 Wx-20 Wz10 Bx8 Lx-10 Mx14 Kx10; .3 Wx-74 Wy6 Fx-8 Ox-100 Oy20 Oz8 Gx-100 Bx16 Hx6 Lx-22 Mx20 Kx20 Ru-.8 Rf1; .5 Wx-74 Wy6 Fx-8 Ox-100 Oy20 Oz8 Gx-100 Bx16 Hx6 Lx-22 Mx20 Kx20 Ru-.8 Rf1; .62 Wx-34 Wz16 Fx-40 Ox-110 Oy22 Oz8 Gx-110 Bx-10 Hx10 Lx-6 Mx16 Kx14 Rf-1.6; .82 Wx-24 Wz12 Fx-30 Ox-60 Oy10 Gx-50 Bx0 Lx-6 Mx14 Kx10 Rf-.6");
         move("hurt", ".3 Bx-14 Hx-10 Wx16 Ox18 Rf-1");
     }
-    static boolean knows(String move) { return MOVES.containsKey(move); }
+    record Loop(int ticks, Key[] keys) {}
+    private static final Map<String, Loop> LOOPS = new HashMap<>();
+    private static void loop(String name, int ticks, String keys) { List<Key> out = keys(keys); out.add(new Key(1, out.get(0).v)); LOOPS.put(name, new Loop(ticks, out.toArray(Key[]::new))); }
+    static boolean work(String move) { return LOOPS.containsKey(move); }
+    static int period(String work) { return LOOPS.get(work).ticks; }
+    /** A posture of work at a share of its round, 0 to 1, weighed. */
+    static void work(String name, float t, float weight, float[] to) { blend(LOOPS.get(name).keys, t, weight, to); }
+    static boolean knows(String move) { return MOVES.containsKey(move) || work(move); }
     /** Adds a movement at a share of its time, 0 to 1. */
     static void add(String move, float t, float[] to) {
-        Key[] k = MOVES.get(move); if (k == null || t < 0 || t >= 1) return; int i = 1; while (i < k.length - 1 && k[i].t < t) i++; Key a = k[i - 1], b = k[i]; float s = Math.clamp((t - a.t) / Math.max(1e-4f, b.t - a.t), 0, 1); s = s * s * (3 - 2 * s); for (int j = 0; j < N; j++) to[j] += a.v[j] + (b.v[j] - a.v[j]) * s;
+        Key[] k = MOVES.get(move); if (k != null && t >= 0 && t < 1) blend(k, t, 1, to);
+    }
+    private static void blend(Key[] k, float t, float weight, float[] to) {
+        int i = 1; while (i < k.length - 1 && k[i].t < t) i++; Key a = k[i - 1], b = k[i]; float s = Math.clamp((t - a.t) / Math.max(1e-4f, b.t - a.t), 0, 1); s = s * s * (3 - 2 * s); for (int j = 0; j < N; j++) to[j] += (a.v[j] + (b.v[j] - a.v[j]) * s) * weight;
     }
 }
