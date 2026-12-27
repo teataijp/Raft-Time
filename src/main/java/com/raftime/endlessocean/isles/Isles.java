@@ -99,7 +99,8 @@ public final class Isles {
     public static boolean stands(Atlas a, Structure s, StructureStart start) {
         BoundingBox b = start.getBoundingBox(); WIDE.merge(s, Math.max(b.getXSpan(), b.getZSpan()), (x, y) -> (x + y) / 2); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; if (!a.sea.allSurface() && s.terrainAdaptation() == net.minecraft.world.level.levelgen.structure.TerrainAdjustment.BURY && !buried(a, b)) return false;
         Kind kind = kind(a, s); if (kind != Kind.LAND && kind != Kind.SHORE) return true; if (!a.sea.allSurface() && blocks(a, b, cx, cz)) return false; double g = a.ground(cx, cz); Isle on = a.isle(cx, cz); if (a.temple() != null && on == a.temple()) return false;
-        if (!a.sea.allSurface() && on != null && g > a.sea.level() && Math.max(b.getXSpan(), b.getZSpan()) >= BIG && b.minY() < g + 24 && b.maxY() > g - 4 && !main(a, on, SITE.get())) return false;
+        if (!a.sea.allSurface() && on != null && g > a.sea.level() && Math.max(b.getXSpan(), b.getZSpan()) >= BIG && b.minY() < g + 24 && b.maxY() > g - 4 && !anywhere() /* a promised village may take any place of its island, no other big one is offered there */ && !main(a, on, SITE.get())) return false;
+        if (!a.sea.allSurface() && on != null && SITE.get() != null && !anywhere() && covers(a, on, start)) return false;
         if (a.sea.allSurface()) { Isle i = a.isle(cx, cz); if (i == null || g < a.sea.level() || i.group() != 7 && Math.max(b.getXSpan(), b.getZSpan()) > i.radius() * 1.05) return false; }
         if (!a.sea.allSurface()) if (b.maxY() < g - 4 || b.minY() > Math.max(g, a.sea.level()) + 24) return true;
         int dry = 0; for (int i = 0; i < 7; i++) for (int k = 0; k < 7; k++) if (a.ground(b.minX() + (b.maxX() - b.minX()) * i / 6, b.minZ() + (b.maxZ() - b.minZ()) * k / 6) > a.sea.level() - .5) dry++;
@@ -196,7 +197,7 @@ public final class Isles {
             return out;
         });
         // what stands nowhere around yet goes first: the pack has more kinds of buildings than a voyage has places for them, and drawn blindly every third would never be seen
-        Map<String, Integer> stand = a.book.standing(site.x(), site.z(), AROUND); boolean lair = Lairs.near(a, site.x(), site.z()), shore = shore(a, site); Isle on = a.isle(site.x(), site.z()); boolean main = a.sea.allSurface() || on != null && main(a, on, site);
+        Map<String, Integer> stand = a.book.standing(site.x(), site.z(), AROUND); boolean lair = Lairs.near(a, site.x(), site.z()), shore = shore(a, site); Isle on = a.isle(site.x(), site.z()); boolean main = a.sea.allSurface() || on != null && a.book.owed(on, null).isEmpty() && main(a, on, site);
         all = all.stream().filter(p -> !(p.kin && need(p.entry.structure(), stand) < 1) && (main || !big(p.entry.structure().value()) && !great(p.entry.structure())) && !(lair && p.entry.structure().is(StructureTags.VILLAGE)) && (shore || kind(p.entry.structure().value()) != Kind.SHORE)).map(p -> new Pick(p.entry, p.weight * need(p.entry.structure(), stand) * (need(p.entry.structure(), stand) == 1 ? 1 : p.share) /* the lot of a set is shared only among repeats: twenty outposts that nobody has seen each count for themselves */ * (narrow(p.entry.structure().value(), site, main && on != null ? on.radius() * .8 : 0) ? .02 : 1) * (main && !a.sea.allSurface() && (great(p.entry.structure()) || big(p.entry.structure().value())) ? need(p.entry.structure(), stand) == 1 ? 12 : 3 : 1), 1, p.spacing, p.kin)).toList();
         if (a.sea.allSurface()) return com.raftime.endlessocean.nether.NetherIsles.rank(a, all.stream().map(Pick::entry).toList(), all.stream().map(Pick::weight).toList(), site, r);
         record Scored(StructureSet.StructureSelectionEntry e, double s) {}
@@ -211,6 +212,11 @@ public final class Isles {
     private static final ThreadLocal<Isle.Site> SITE = new ThreadLocal<>();
     static boolean big(Structure s) { return WIDE.getOrDefault(s, 0) >= BIG; }
     private static boolean main(Atlas a, Isle i, Isle.Site s) { if (s == null || Lairs.sort(a, i) != null || a.book.den(i) != null) return false; Isle.Site best = null; for (Isle.Site q : i.sites(a)) if (best == null || q.room() > best.room()) best = q; return s.equals(best); }
+    /** Whether a building would stand on what is drawn there: houses, walls and paths of ours. A corner of one piece in ten is forgiven. */
+    private static boolean covers(Atlas a, Isle i, StructureStart s) {
+        com.raftime.endlessocean.isles.build.Baked d = i.baked(); if (d == null) return false; int all = 0, on = 0; for (net.minecraft.world.level.levelgen.structure.StructurePiece p : s.getPieces()) { BoundingBox b = p.getBoundingBox(); boolean busy = false; int nx = Math.max(2, b.getXSpan() / 6), nz = Math.max(2, b.getZSpan() / 6); for (int x = 0; !busy && x <= nx; x++) for (int z = 0; z <= nz; z++) { int c = d.col(b.minX() + (b.maxX() - b.minX()) * x / nx - i.x, b.minZ() + (b.maxZ() - b.minZ()) * z / nz - i.z); if (c >= 0 && d.busy(c)) { busy = true; break; } } all++; if (busy) on++; }
+        return on * 10 > all;
+    }
     /** Whether the sea is close enough for a lighthouse or a beach bar. */
     private static boolean shore(Atlas a, Isle.Site s) { if (a.sea.allSurface()) return true; for (int d = 24; d <= 72; d += 16) for (int i = 0; i < 8; i++) if (a.ground(s.x() + (int) (d * Math.cos(i * .7854)), s.z() + (int) (d * Math.sin(i * .7854))) < a.sea.level() - 1) return true; return false; }
 

@@ -60,7 +60,7 @@ public final class Lairs {
     private static double roll(Isle i, int stream) { return (mix(i.seed + stream, i.x, i.z) >>> 11) * 0x1.0p-53; }
 
     /** Whether an island could be a lair at all: what the chart alone can tell, the same for ever. */
-    public static boolean fit(Atlas a, Isle i) { return !a.sea.allSurface() && a.seen != null && i != a.start() && i != a.temple() && (i.group() == 2 || i.group() == 3) && i.drawn() && !i.trial() && !i.plan().peopled() && i.plan().no() != Layouts.MARKET && !a.haven(i) && !a.seen.contains(i.id()); }
+    public static boolean fit(Atlas a, Isle i) { return !a.sea.allSurface() && a.seen != null && i != a.start() && i != a.temple() && (i.group() == 2 || i.group() == 3) && i.drawn() && !i.trial() && !i.plan().peopled() && i.plan().no() != Layouts.MARKET && !a.haven(i) && !a.book.bound(i) && !a.seen.contains(i.id()); }
     /** The sort of den the chart gives an island, or null. */
     static Sort sort(Atlas a, Isle i) {
         if (i.place.group != 2 && i.place.group != 3) return null; double p = roll(i, 61);
