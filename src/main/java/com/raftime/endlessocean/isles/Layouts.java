@@ -42,6 +42,18 @@ public final class Layouts {
             // ---- small 21-46
 
             // ---- medium 47-70
+            of(47, "volcano", 280, 336, Kind.MEDIUM, Setting.ASH, new com.raftime.endlessocean.isles.design2.Volcano()),
+            of(48, "the_maw", 240, 300, Kind.MEDIUM, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheMaw()),
+            of(49, "terraces", 280, 336, Kind.MEDIUM, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.Terraces()),
+            of(50, "split_canyon", 290, 346, Kind.MEDIUM, Setting.DESERT, new com.raftime.endlessocean.isles.design2.SplitCanyon()),
+            of(51, "stepping_stones", 290, 336, Kind.MEDIUM, Setting.REEF, new com.raftime.endlessocean.isles.design2.SteppingStones()),
+            of(52, "sundered_geode", 236, 284, Kind.MEDIUM, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.SunderedGeode()),
+            of(53, "spindrift_throat", 256, 304, Kind.MEDIUM, Setting.ASH, new com.raftime.endlessocean.isles.design2.SpindriftThroat()),
+            of(54, "the_giants_teacup", 244, 292, Kind.MEDIUM, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheGiantsTeacup()),
+            of(55, "stormsplit_cedar", 268, 316, Kind.MEDIUM, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.StormsplitCedar()),
+            of(56, "the_red_thread", 296, 344, Kind.MEDIUM, Setting.DESERT, new com.raftime.endlessocean.isles.design2.TheRedThread()),
+            of(57, "the_painters_delta", 282, 330, Kind.MEDIUM, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.ThePaintersDelta()),
+            of(58, "clockmakers_bluff", 258, 306, Kind.MEDIUM, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.ClockmakersBluff())
 
             // ---- large and grand 71-100
 
