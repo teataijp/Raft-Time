@@ -81,7 +81,9 @@ final class Village {
         if (b == null) { say("FAIL nobody with a quest can be reached"); return; } View q = b; Villager v = who; say("trade with " + v.getName().getString() + ", " + q);
         // the window covers the middle, so the person stands to the left of it
         Vec3 d = q.at.subtract(q.eye); Stage.on(() -> { v.setNoAi(true); v.setYRot(yaw(d.reverse())); v.setYHeadRot(yaw(d.reverse())); v.setYBodyRot(yaw(d.reverse())); Stage.me.setGameMode(GameType.SURVIVAL); Stage.me.getInventory().clearContent(); Stage.me.teleportTo(l(), q.eye.x, v.getY(), q.eye.z, yaw(d) + 33, 4); }); Stage.ticks(40);
-        mc.submit(() -> { mc.options.guiScale().set(3); mc.resizeDisplay(); }).join(); settleView(); Stage.on(() -> say("the click: " + Stage.me.interactOn(v, InteractionHand.MAIN_HAND)));
+        mc.submit(() -> { mc.options.guiScale().set(3); mc.resizeDisplay(); }).join(); settleView();
+        var open = com.raftime.endlessocean.test.ClientTest.class.getDeclaredField("screens"); open.setAccessible(true); open.set(null, true); // the test client shuts every window otherwise
+        Stage.on(() -> say("the click: " + Stage.me.interactOn(v, InteractionHand.MAIN_HAND)));
         for (int i = 0; i < 100 && !(mc.screen instanceof MerchantScreen s && !s.getMenu().getOffers().isEmpty()); i++) Stage.ticks(10); if (!(mc.screen instanceof MerchantScreen)) { say("FAIL no trade window: " + mc.screen); return; } grab("trade_top");
         mc.submit(() -> { MerchantScreen s = (MerchantScreen) mc.screen; int n = s.getMenu().getOffers().size(); for (int i = 0; i < n; i++) s.mouseScrolled(s.getGuiLeft() + 40, s.getGuiTop() + 60, 0, -1); double g = mc.getWindow().getGuiScale(); point((s.getGuiLeft() + 44.5) * g, (s.getGuiTop() + 18 + Math.min(n - 1, 6) * 20 + 9.5) * g); say("offers " + n); }).join(); grab("trade_quest");
     }
