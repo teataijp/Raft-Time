@@ -67,6 +67,8 @@ public final class Layouts {
 
             // ---- medium 47-70
             of(59, "the_observatory_of_rain", 302, 381, Kind.MEDIUM, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.TheObservatoryOfRain()),
+            of(60, "the_brine_cathedral", 278, 355, Kind.MEDIUM, Setting.REEF, new com.raftime.endlessocean.isles.design2.TheBrineCathedral()),
+            of(61, "sledbreaker", 248, 323, Kind.MEDIUM, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.Sledbreaker()),
 
             // ---- large and grand 71-100
             of(71, "shattered_crown", 350, 398, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.ShatteredCrown()),
