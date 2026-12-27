@@ -1,0 +1,406 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :downloadAssets UP-TO-DATE
+> Task :writeServerLegacyClasspath UP-TO-DATE
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[05:33:52] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --nogui]
+[05:33:52] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[05:33:52] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[05:33:52] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[05:33:52] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[05:33:53] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[05:33:53] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Endless Ocean 2.0.0-beta.5.2 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+[05:33:54] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[05:33:54] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[05:33:54] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[05:33:54] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[05:33:54] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[05:33:54] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[05:33:54] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[05:33:54] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[05:33:54] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[05:33:56] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[05:34:05] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[05:34:05] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[05:34:05] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[05:34:05] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[05:34:05] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[05:34:05] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[05:34:05] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[05:34:06] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[05:34:08] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[05:34:08] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[05:34:08] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[05:34:09] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[05:34:10] [main/INFO] [minecraft/RecipeManager]: Loaded 1575 recipes
+[05:34:10] [main/INFO] [minecraft/AdvancementTree]: Loaded 1458 advancements
+[05:34:10] [main/INFO] [Curios API/]: Loaded 14 curio slots
+[05:34:10] [main/WARN] [minecraft/MappedRegistry]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: cataclysm:needs_black_steel_tool, cataclysm:needs_monstrosity_tool
+[05:34:11] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[05:34:11] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[05:34:11] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[05:34:11] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[05:34:11] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[05:34:11] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[05:34:11] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[05:34:11] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[05:34:11] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[05:34:11] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[05:34:11] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[05:34:11] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[05:34:11] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[05:34:11] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[05:34:11] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[05:34:11] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Raft-Time/Raft-Time/run/.sable/natives
+[2026-12-27T05:34:11.814292539Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[05:34:11] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[05:34:12] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the overworld is an ocean of islands
+[05:34:16] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRESCENT_BAY at 0 0 (cherry blossom) in 3728 ms, 899 KB
+[05:34:16] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] spawn on the beach at BlockPos{x=-1, y=65, z=8}
+[05:34:16] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-27T05:34:16.052795826Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[05:34:16] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[05:34:20] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew END_TEMPLE at 3002 208 (Black rock, green light) in 4013 ms, 1554 KB
+[05:34:20] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-27T05:34:20.517513730Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[05:34:20] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[05:34:20] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the Nether is a lava ocean
+[05:34:20] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[05:34:20] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:21] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:21] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:22] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:23] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SOUL_TERRACES at 0 0 (Soul sand and basalt) in 2496 ms, 1169 KB
+[05:34:23] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:23] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:24] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:24] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:24] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:25] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:25] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:26] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:26] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:27] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:27] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:28] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:28] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:29] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:29] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:30] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:30] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:31] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:31] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:32] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:34:32] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 81%
+[05:34:33] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[05:34:33] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[05:34:34] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[05:34:34] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[05:34:35] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[05:34:35] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[05:34:35] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 15352 ms
+[05:34:35] [Server thread/INFO] [minecraft/DedicatedServer]: Done (24.473s)! For help, type "help"
+[05:34:35] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[05:34:36] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[05:34:36] [Server thread/WARN] [ne.ne.ne.co.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[05:34:36] [Server thread/INFO] [minecraft/PlayerList]: Ann[embedded] logged in with entity id 7 at (-0.5, 64.0, 9.5)
+[05:34:36] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Ann
+[05:34:36] [Server thread/INFO] [minecraft/MinecraftServer]: Ann joined the game
+[05:34:36] [Server thread/INFO] [minecraft/PlayerList]: Ben[embedded] logged in with entity id 8 at (1.5, 64.0, 10.5)
+[05:34:36] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Ben
+[05:34:36] [Server thread/INFO] [minecraft/MinecraftServer]: Ben joined the game
+[05:34:39] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 3534ms or 353 ticks behind
+[XTEST] ok   benches stand on the shore: BlockPos{x=89, y=69, z=37} and BlockPos{x=67, y=69, z=62}, island of radius 115.0
+[XTEST] ok   recipe port_bench: 
+[XTEST] ok   a bench without ships shows an empty list: 
+[05:34:44] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] SPLIT_CANYON seed 978146 drawn again, blocked: [sail: boat grotto by raft]
+[05:34:50] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SPLIT_CANYON at -484 -566 (autumn) in 9007 ms, 1539 KB
+[05:34:51] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew THE_SPINE at 505 639 (green) in 7408 ms, 2464 KB
+[05:34:54] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SPLIT_CANYON at -600 544 (savanna) in 3373 ms, 1685 KB
+[05:34:55] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SEA_STACKS at 927 -836 (white chalk) in 1123 ms, 499 KB
+[XTEST] note 0 block entities of other mods aboard
+[XTEST] ok   a ship of this size is big: 834 blocks
+[XTEST] ok   a ship in a fight cannot be stored: She was in a fight. Wait 27 seconds
+[XTEST] ok   nor by somebody else: This ship is not yours any more
+[XTEST] ok   nor with people aboard: Still aboard: Ben
+[XTEST] ok   the bench lists her with size, picture and distance: Perseverance, 834 blocks, picture 30x15, hull 100%, 146 away, can be stored
+[XTEST] ok   a picture hangs aboard: 1
+[XTEST] ok   the owner stores her: none
+[XTEST] ok   a second order for her is turned away: Step up to the bench
+[XTEST] note asked in 513 us
+[05:35:23] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:35:24] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:35:24] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:35:24] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:35:24] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] stored b1432895-6535-49d9-9f51-d996989190b5 (834 blocks) in 878 ms
+[XTEST] note stored after 0 ticks
+[XTEST] ok   she is out of the world and in the file: copies 0, file 2707 bytes
+[XTEST] ok   nothing that belongs to her is forgotten: 
+[XTEST] ok   the cow stands by the bench: (89.51738907557717, 69.0, 36.499266395783756)
+[XTEST] ok   the bench says so: 
+[05:35:24] [Server thread/INFO] [minecraft/PlayerList]: Ben[embedded] logged in with entity id 598 at (224.72878126822775, 62.67896971231007, 96.50906152751594)
+[05:35:24] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Ben
+[05:35:24] [Server thread/INFO] [minecraft/MinecraftServer]: Ben joined the game
+[XTEST] ok   who had logged out aboard comes back at the bench: (89.5, 69.05, 36.5)
+[05:35:25] [Server thread/INFO] [minecraft/PlayerList]: Hulk0[embedded] logged in with entity id 612 at (-0.5, 65.0, 10.5)
+[05:35:25] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Hulk0
+[05:35:25] [Server thread/INFO] [minecraft/MinecraftServer]: Hulk0 joined the game
+[05:35:25] [Server thread/INFO] [minecraft/PlayerList]: Hulk1[embedded] logged in with entity id 613 at (0.5, 64.0, 6.5)
+[05:35:25] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Hulk1
+[05:35:25] [Server thread/INFO] [minecraft/MinecraftServer]: Hulk1 joined the game
+[05:35:25] [Server thread/INFO] [minecraft/PlayerList]: Hulk2[embedded] logged in with entity id 614 at (-1.5, 64.0, 9.5)
+[05:35:25] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Hulk2
+[05:35:25] [Server thread/INFO] [minecraft/MinecraftServer]: Hulk2 joined the game
+[05:35:25] [Server thread/INFO] [minecraft/PlayerList]: Hulk3[embedded] logged in with entity id 615 at (-2.5, 65.0, 9.5)
+[05:35:25] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Hulk3
+[05:35:25] [Server thread/INFO] [minecraft/MinecraftServer]: Hulk3 joined the game
+[XTEST] ok   she is called back: none
+[05:35:28] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:35:28] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:35:28] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:35:28] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] launched b1432895-6535-49d9-9f51-d996989190b5 at (117.5, 63.0, 32.5) in 604 ms
+[XTEST] note launched after 7 ticks
+[XTEST] ok   she is at sea once: copies 1
+[XTEST] ok   every block and every item is where it was: 843 entries, 0 differ. 
+[05:35:31] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 40766ms or 4076 ticks behind
+[XTEST] ok   the big ship lies with ten blocks of room on every side: 31000 blocks looked at, 0 in the way 
+[XTEST] ok   the big ship keeps clear of other ships: 23.8 blocks between their outlines
+[XTEST] ok   the big ship has open water ahead: 145.0 blocks, then the end of the loaded world
+[XTEST] ok   the big ship lies level and still: tilt 0.0, speed 0.0
+[XTEST] note the big ship: 28.9 blocks from the bench, heading 0.0
+[XTEST] ok   she kept name, owner, damage and hull: Perseverance, worn 21.0
+[XTEST] ok   she rides to her anchor and does not drift: moved 0.0
+[XTEST] ok   the picture still hangs: 1
+[XTEST] ok   sails are furled, the gun is loaded: 2 sails
+[XTEST] note the cow is at (112.50132562317513, 68.66144508984193, 41.00019991379342), aboard true
+[XTEST] note out of sight after 0 ticks
+[XTEST] note the cow there: null
+[XTEST] ok   far from everybody she is not loaded: at (2600.0, 62.685306459261895, 900.0)
+[XTEST] ok   she is called from there: none
+[05:36:01] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] moved b1432895-6535-49d9-9f51-d996989190b5 to (117.5, 63.0, 32.5) with 1 creatures and loose things
+[XTEST] note came after 13 ticks
+[XTEST] ok   she came, and only once: at (117.49770637974143, 64.44744303858603, 32.5665137283504)
+[XTEST] ok   with all her cargo: 843 entries, 0 differ. 
+[XTEST] ok   and the cow aboard: (112.50538700073957, 68.61635350912297, 41.0115336664021)
+[XTEST] ok   the ship from afar lies with ten blocks of room on every side: 31000 blocks looked at, 0 in the way 
+[XTEST] ok   the ship from afar keeps clear of other ships: 23.8 blocks between their outlines
+[XTEST] ok   the ship from afar has open water ahead: 177.0 blocks, then the end of the loaded world
+[XTEST] ok   the ship from afar lies level and still: tilt 0.1, speed 0.0
+[XTEST] note the ship from afar: 28.9 blocks from the bench, heading 0.0
+[XTEST] ok   one stores a sloop: none
+[XTEST] ok   another a raft: none
+[05:36:10] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SHATTERED_CROWN at 1557 572 (cherry) in 3604 ms, 2127 KB
+[05:36:21] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:36:21] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:36:21] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:36:21] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:36:21] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] stored fdbd4ea4-7ee2-4d7b-adb7-a5c07fa04425 (212 blocks) in 562 ms
+[05:36:23] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:36:23] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:36:23] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:36:23] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:36:23] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] stored 3ebe2fb0-787a-4eec-a24d-a1650a00f469 (15 blocks) in 71 ms
+[XTEST] note call two after 69 ticks
+[XTEST] ok   both are stored: 
+[XTEST] ok   both call at once: none
+[XTEST] ok   and the other: none
+[XTEST] ok   one order for a ship at a time: One order at a time
+[05:36:26] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew TERRACES at -1642 363 (painted badlands) in 2522 ms, 1552 KB
+[05:36:26] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:36:26] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:36:26] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:36:26] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] launched 3ebe2fb0-787a-4eec-a24d-a1650a00f469 at (85.5, 63.0, 78.5) in 124 ms
+[05:36:26] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:36:26] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:36:26] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:36:26] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] launched fdbd4ea4-7ee2-4d7b-adb7-a5c07fa04425 at (117.5, 63.0, -1.5) in 45 ms
+[XTEST] note both came after 8 ticks
+[XTEST] ok   both came, once each: 1 and 1
+[XTEST] ok   the sloop lies with ten blocks of room on every side: 7560 blocks looked at, 0 in the way 
+[XTEST] ok   the sloop keeps clear of other ships: 12.0 blocks between their outlines
+[XTEST] ok   the sloop has open water ahead: 152.0 blocks, then the end of the loaded world
+[XTEST] ok   the sloop lies level and still: tilt 0.2, speed 0.0
+[XTEST] note the sloop: 48.4 blocks from the bench, heading 180.0
+[XTEST] ok   the raft lies with ten blocks of room on every side: 3612 blocks looked at, 0 in the way 
+[XTEST] ok   the raft keeps clear of other ships: 36.8 blocks between their outlines
+[XTEST] ok   the raft has open water ahead: 204.0 blocks, then the end of the loaded world
+[XTEST] ok   the raft lies level and still: tilt 0.2, speed 0.0
+[XTEST] note the raft: 25.0 blocks from the bench, heading 45.0
+[XTEST] ok   a store that cannot be written: none
+[05:36:28] [Server thread/WARN] [co.ra.en.sh.Port/]: [Port] could not delete a draft
+java.nio.file.DirectoryNotEmptyException: ./world/./endlessocean/port/3ebe2fb0-787a-4eec-a24d-a1650a00f469.part
+	at java.base/sun.nio.fs.UnixFileSystemProvider.implDelete(UnixFileSystemProvider.java:289) ~[?:?] {}
+	at java.base/sun.nio.fs.AbstractFileSystemProvider.deleteIfExists(AbstractFileSystemProvider.java:110) ~[?:?] {}
+	at java.base/java.nio.file.Files.deleteIfExists(Files.java:1192) ~[?:?] {}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.ship.Store.discard(Store.java:58) ~[%23127!/:?] {re:classloading}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.ship.Store.prepare(Store.java:54) ~[%23127!/:?] {re:classloading}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.ship.Port.store(Port.java:235) ~[%23127!/:?] {re:classloading}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.ship.Port.work(Port.java:174) ~[%23127!/:?] {re:classloading}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.ship.Port.tick(Port.java:155) ~[%23127!/:?] {re:classloading}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.session.Voyage.tick(Voyage.java:61) ~[%23127!/:?] {re:classloading}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:360) ~[bus-8.0.5.jar%23106!/:?] {}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:328) ~[bus-8.0.5.jar%23106!/:?] {}
+	at TRANSFORMER/neoforge@21.1.267/net.neoforged.neoforge.event.EventHooks.fireServerTickPost(EventHooks.java:1033) ~[neoforge-21.1.267.jar%23126!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:943) ~[neoforge-21.1.267.jar%23125!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:veil.network.mixins.json:NetworkMinecraftServerMixin from mod veil,pl:mixin:APP:veil.scheduler.mixins.json:MinecraftServerMixin from mod veil,pl:mixin:APP:sable.mixins.json:udp.MinecraftServerMixin from mod sable,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:707) ~[neoforge-21.1.267.jar%23125!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:veil.network.mixins.json:NetworkMinecraftServerMixin from mod veil,pl:mixin:APP:veil.scheduler.mixins.json:MinecraftServerMixin from mod veil,pl:mixin:APP:sable.mixins.json:udp.MinecraftServerMixin from mod sable,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.lambda$spin$2(MinecraftServer.java:267) ~[neoforge-21.1.267.jar%23125!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:veil.network.mixins.json:NetworkMinecraftServerMixin from mod veil,pl:mixin:APP:veil.scheduler.mixins.json:MinecraftServerMixin from mod veil,pl:mixin:APP:sable.mixins.json:udp.MinecraftServerMixin from mod sable,pl:mixin:A}
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {}
+[05:36:28] [Server thread/ERROR] [co.ra.en.sh.Port/]: [Port] 3ebe2fb0-787a-4eec-a24d-a1650a00f469 could not be stored
+java.io.FileNotFoundException: ./world/./endlessocean/port/3ebe2fb0-787a-4eec-a24d-a1650a00f469.part (Is a directory)
+	at java.base/java.io.FileOutputStream.open0(Native Method) ~[?:?] {}
+	at java.base/java.io.FileOutputStream.open(FileOutputStream.java:289) ~[?:?] {}
+	at java.base/java.io.FileOutputStream.<init>(FileOutputStream.java:230) ~[?:?] {}
+	at java.base/java.io.FileOutputStream.<init>(FileOutputStream.java:179) ~[?:?] {}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.ship.Store.prepare(Store.java:53) ~[%23127!/:?] {re:classloading}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.ship.Port.store(Port.java:235) ~[%23127!/:?] {re:classloading}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.ship.Port.work(Port.java:174) ~[%23127!/:?] {re:classloading}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.ship.Port.tick(Port.java:155) ~[%23127!/:?] {re:classloading}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.session.Voyage.tick(Voyage.java:61) ~[%23127!/:?] {re:classloading}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:360) ~[bus-8.0.5.jar%23106!/:?] {}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:328) ~[bus-8.0.5.jar%23106!/:?] {}
+	at TRANSFORMER/neoforge@21.1.267/net.neoforged.neoforge.event.EventHooks.fireServerTickPost(EventHooks.java:1033) ~[neoforge-21.1.267.jar%23126!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:943) ~[neoforge-21.1.267.jar%23125!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:veil.network.mixins.json:NetworkMinecraftServerMixin from mod veil,pl:mixin:APP:veil.scheduler.mixins.json:MinecraftServerMixin from mod veil,pl:mixin:APP:sable.mixins.json:udp.MinecraftServerMixin from mod sable,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:707) ~[neoforge-21.1.267.jar%23125!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:veil.network.mixins.json:NetworkMinecraftServerMixin from mod veil,pl:mixin:APP:veil.scheduler.mixins.json:MinecraftServerMixin from mod veil,pl:mixin:APP:sable.mixins.json:udp.MinecraftServerMixin from mod sable,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.lambda$spin$2(MinecraftServer.java:267) ~[neoforge-21.1.267.jar%23125!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:veil.network.mixins.json:NetworkMinecraftServerMixin from mod veil,pl:mixin:APP:veil.scheduler.mixins.json:MinecraftServerMixin from mod veil,pl:mixin:APP:sable.mixins.json:udp.MinecraftServerMixin from mod sable,pl:mixin:A}
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {}
+[05:36:28] [Server thread/WARN] [co.ra.en.sh.Port/]: [Port] could not delete a draft
+java.nio.file.DirectoryNotEmptyException: ./world/./endlessocean/port/3ebe2fb0-787a-4eec-a24d-a1650a00f469.part
+	at java.base/sun.nio.fs.UnixFileSystemProvider.implDelete(UnixFileSystemProvider.java:289) ~[?:?] {}
+	at java.base/sun.nio.fs.AbstractFileSystemProvider.deleteIfExists(AbstractFileSystemProvider.java:110) ~[?:?] {}
+	at java.base/java.nio.file.Files.deleteIfExists(Files.java:1192) ~[?:?] {}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.ship.Store.discard(Store.java:58) ~[%23127!/:?] {re:classloading}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.ship.Port.store(Port.java:236) ~[%23127!/:?] {re:classloading}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.ship.Port.work(Port.java:174) ~[%23127!/:?] {re:classloading}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.ship.Port.tick(Port.java:155) ~[%23127!/:?] {re:classloading}
+	at TRANSFORMER/endlessocean@2.0.0-beta.5.2/com.raftime.endlessocean.session.Voyage.tick(Voyage.java:61) ~[%23127!/:?] {re:classloading}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:360) ~[bus-8.0.5.jar%23106!/:?] {}
+	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:328) ~[bus-8.0.5.jar%23106!/:?] {}
+	at TRANSFORMER/neoforge@21.1.267/net.neoforged.neoforge.event.EventHooks.fireServerTickPost(EventHooks.java:1033) ~[neoforge-21.1.267.jar%23126!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:943) ~[neoforge-21.1.267.jar%23125!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:veil.network.mixins.json:NetworkMinecraftServerMixin from mod veil,pl:mixin:APP:veil.scheduler.mixins.json:MinecraftServerMixin from mod veil,pl:mixin:APP:sable.mixins.json:udp.MinecraftServerMixin from mod sable,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:707) ~[neoforge-21.1.267.jar%23125!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:veil.network.mixins.json:NetworkMinecraftServerMixin from mod veil,pl:mixin:APP:veil.scheduler.mixins.json:MinecraftServerMixin from mod veil,pl:mixin:APP:sable.mixins.json:udp.MinecraftServerMixin from mod sable,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.lambda$spin$2(MinecraftServer.java:267) ~[neoforge-21.1.267.jar%23125!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:veil.network.mixins.json:NetworkMinecraftServerMixin from mod veil,pl:mixin:APP:veil.scheduler.mixins.json:MinecraftServerMixin from mod veil,pl:mixin:APP:sable.mixins.json:udp.MinecraftServerMixin from mod sable,pl:mixin:A}
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {}
+[XTEST] note kept after 0 ticks
+[XTEST] ok   she stays at sea when the file cannot be written: 15 entries, 0 differ. 
+[XTEST] ok   a bench far from the sea: none
+[XTEST] note none after 0 ticks
+[XTEST] ok   finds no berth and leaves her where she is: moved 0.0
+[05:36:30] [Server thread/INFO] [minecraft/MinecraftServer]: Ben has made the advancement [We Need to Go Deeper]
+[05:36:36] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] THE_RIFT seed 117165 drawn again, blocked: [sail: into the gorge]
+[05:36:38] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew THE_RIFT at -1101 -955 (Crimson against soul sand) in 5836 ms, 1216 KB
+[05:36:38] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] THE_RIFT seed 304986 drawn again, blocked: [sail: into the gorge]
+[05:36:38] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] THE_RIFT seed 312905 drawn again, blocked: [sail: into the gorge]
+[05:36:39] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 57129ms or 5712 ticks behind
+[05:36:40] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew THE_RIFT at -1161 -268 (Crimson against warped) in 2202 ms, 1319 KB
+[05:36:41] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRIMSON_BAY at -1091 464 (Deep crimson) in 1199 ms, 1044 KB
+[05:36:42] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRIMSON_BAY at -922 1048 (Deep crimson) in 970 ms, 1038 KB
+[05:36:43] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRIMSON_BAY at -253 1012 (Old growth on blackstone) in 1304 ms, 1045 KB
+[05:36:44] [Endless Ocean gazetteer/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1604 -697: 319 blocks of built dry air touch still water and will flood
+[05:36:44] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew DIVERS_WELL at 1604 -697 (forest) in 5484 ms, 663 KB
+[05:36:46] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRIMSON_BAY at 319 920 (Warped seep) in 1394 ms, 1052 KB
+[05:36:46] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew STILLED_WAVE at 444 -1165 (Red slag) in 2436 ms, 1052 KB
+[05:36:48] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew WARPED_CROWN at 1035 -241 (Verdigris and black) in 1872 ms, 1558 KB
+[05:36:49] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRIMSON_BAY at 1056 325 (Old growth on blackstone) in 853 ms, 1056 KB
+[XTEST] ok   there is lava: BlockPos{x=-80, y=33, z=-80}
+[XTEST] ok   a wooden hull is not let onto the lava: She would not survive on the lava
+[XTEST] ok   a hull of brick is: none
+[05:36:52] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:36:52] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:36:52] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:36:52] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:36:52] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] stored dd5b4d56-aaf2-4bd0-88aa-3ffdcd5a909c (148 blocks) in 401 ms
+[05:36:52] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:36:52] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:36:52] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:36:52] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] launched dd5b4d56-aaf2-4bd0-88aa-3ffdcd5a909c at (-98.5, 32.0, -86.5) in 142 ms
+[XTEST] note on lava after 1 ticks
+[XTEST] ok   she crossed over, once, or stays stored when the lava has no room: at (-98.50463059289818, 32.63167240191301, -86.49875923364536)
+[XTEST] ok   with every block, item and scratch: 150 entries, 0 differ.  worn 11.0
+[XTEST] ok   the ship on lava lies with ten blocks of room on every side: 7263 blocks looked at, 0 in the way 
+[XTEST] ok   the ship on lava keeps clear of other ships: 999.0 blocks between their outlines
+[XTEST] ok   the ship on lava has open water ahead: 85.0 blocks, then the end of the loaded world
+[XTEST] ok   the ship on lava lies level and still: tilt 0.0, speed 0.0
+[XTEST] note the ship on lava: 20.3 blocks from the bench, heading -120.0
+[XTEST] ok   her frame came along: 1
+[XTEST] ok   and is called home: none
+[05:36:58] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:36:58] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:36:58] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:36:58] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:36:58] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] stored dd5b4d56-aaf2-4bd0-88aa-3ffdcd5a909c (148 blocks) in 262 ms
+[05:36:58] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:36:58] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:36:58] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:36:58] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] launched dd5b4d56-aaf2-4bd0-88aa-3ffdcd5a909c at (76.5, 63.0, 93.5) in 73 ms
+[XTEST] note is back after 24 ticks
+[XTEST] ok   she is back in the water: 
+[XTEST] ok   whole: 150 entries, 0 differ.  hung 1
+[XTEST] ok   the big ship is stored for the night: none
+[05:36:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:36:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:36:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:36:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:36:59] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] stored b1432895-6535-49d9-9f51-d996989190b5 (834 blocks) in 391 ms
+[XTEST] note keep after 0 ticks
+[XTEST] ok   the sloop too: none
+[05:37:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:37:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:37:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:37:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:37:00] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] stored fdbd4ea4-7ee2-4d7b-adb7-a5c07fa04425 (212 blocks) in 52 ms
+[XTEST] note copy after 0 ticks
+[XTEST] ok   and called again: none
+[05:37:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:37:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:37:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:37:01] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] launched fdbd4ea4-7ee2-4d7b-adb7-a5c07fa04425 at (113.5, 63.0, 33.5) in 50 ms
+[XTEST] note power after 1 ticks
+[XTEST] ok   she is at sea: 
+[XTEST] DONE 72 checks, 0 failed
+[05:37:01] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[05:37:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[05:37:01] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Ann lost connection: Server closed
+[05:37:01] [Server thread/INFO] [minecraft/MinecraftServer]: Ann left the game
+[05:37:01] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Hulk0 lost connection: Server closed
+[05:37:01] [Server thread/INFO] [minecraft/MinecraftServer]: Hulk0 left the game
+[05:37:01] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Hulk2 lost connection: Server closed
+[05:37:01] [Server thread/INFO] [minecraft/MinecraftServer]: Hulk2 left the game
+[05:37:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[05:37:03] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[05:37:03] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:37:04] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[05:37:04] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:37:04] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[05:37:04] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:37:04] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[05:37:04] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[05:37:04] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[05:37:04] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798349630782.json
+
+BUILD SUCCESSFUL in 3m 15s
+7 actionable tasks: 2 executed, 5 up-to-date

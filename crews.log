@@ -1,0 +1,299 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :downloadAssets UP-TO-DATE
+> Task :writeServerLegacyClasspath UP-TO-DATE
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[05:29:43] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --nogui]
+[05:29:43] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[05:29:43] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1021-aws
+[05:29:44] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[05:29:44] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[05:29:44] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[05:29:44] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Endless Ocean 2.0.0-beta.5.2 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+[05:29:45] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[05:29:45] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[05:29:45] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[05:29:45] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[05:29:45] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[05:29:45] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[05:29:45] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[05:29:45] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[05:29:45] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[05:29:47] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[05:29:56] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[05:29:56] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[05:29:56] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[05:29:56] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[05:29:56] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[05:29:56] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[05:29:56] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[05:29:56] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[05:29:58] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[05:29:58] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[05:29:58] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[05:29:59] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[05:30:00] [main/INFO] [minecraft/RecipeManager]: Loaded 1575 recipes
+[05:30:00] [main/INFO] [minecraft/AdvancementTree]: Loaded 1458 advancements
+[05:30:00] [main/INFO] [Curios API/]: Loaded 14 curio slots
+[05:30:00] [main/WARN] [minecraft/MappedRegistry]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: cataclysm:needs_black_steel_tool, cataclysm:needs_monstrosity_tool
+[05:30:01] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[05:30:01] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[05:30:01] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[05:30:01] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[05:30:01] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[05:30:01] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[05:30:01] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[05:30:01] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[05:30:01] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[05:30:01] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[05:30:01] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[05:30:01] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[05:30:01] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[05:30:01] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[05:30:01] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[05:30:01] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Raft-Time/Raft-Time/run/.sable/natives
+[2026-12-27T05:30:01.728241844Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[05:30:01] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[05:30:01] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the overworld is an ocean of islands
+[05:30:04] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRESCENT_BAY at 0 0 (cherry blossom) in 2677 ms, 899 KB
+[05:30:04] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] spawn on the beach at BlockPos{x=-1, y=65, z=8}
+[05:30:04] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-27T05:30:04.682224235Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[05:30:04] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[05:30:07] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew END_TEMPLE at 3002 208 (Black rock, green light) in 2910 ms, 1554 KB
+[05:30:08] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-27T05:30:08.553914898Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[05:30:08] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[05:30:08] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the Nether is a lava ocean
+[05:30:08] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[05:30:08] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:09] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:10] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:10] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:10] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:11] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SOUL_TERRACES at 0 0 (Soul sand and basalt) in 2535 ms, 1169 KB
+[05:30:11] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:11] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:12] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:12] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:13] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:13] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:14] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:14] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:15] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:15] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:16] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:16] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:17] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:17] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:18] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[05:30:18] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 4%
+[05:30:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[05:30:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[05:30:20] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[05:30:20] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[05:30:21] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[05:30:21] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[05:30:22] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[05:30:22] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 13671 ms
+[05:30:22] [Server thread/INFO] [minecraft/DedicatedServer]: Done (20.818s)! For help, type "help"
+[05:30:22] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[05:30:22] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[05:30:22] [Server thread/WARN] [ne.ne.ne.co.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[XTEST] ok   open water found: (2200.0, 63.0, 0.0) Echo Warrior present: false
+[05:30:22] [Server thread/INFO] [minecraft/PlayerList]: Alice[embedded] logged in with entity id 8 at (1.5, 64.0, 8.5)
+[05:30:23] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Alice
+[05:30:23] [Server thread/INFO] [minecraft/MinecraftServer]: Alice joined the game
+[05:30:23] [Server thread/INFO] [minecraft/PlayerList]: Bob[embedded] logged in with entity id 9 at (-1.5, 64.0, 9.5)
+[05:30:23] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Bob
+[05:30:23] [Server thread/INFO] [minecraft/MinecraftServer]: Bob joined the game
+[05:30:23] [Server thread/INFO] [minecraft/PlayerList]: Carol[embedded] logged in with entity id 10 at (0.5, 64.0, 10.5)
+[05:30:23] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Carol
+[05:30:23] [Server thread/INFO] [minecraft/MinecraftServer]: Carol joined the game
+[05:30:26] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 3958ms or 395 ticks behind
+[05:30:35] [worldgen/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1604 -697: 319 blocks of built dry air touch still water and will flood
+[05:30:35] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew DIVERS_WELL at 1604 -697 (forest) in 1811 ms, 663 KB
+[05:30:47] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew SHATTERED_CROWN at 1557 572 (cherry) in 2541 ms, 2127 KB
+[05:31:14] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew SHATTERED_CROWN at 2766 -742 (tropic) in 2296 ms, 2285 KB
+[XTEST] note 961 of 961 chunks of sea ready after 73.47 s
+[XTEST] ok   a hull of 176 blocks has room for four to seven: 6
+[XTEST] ok   a click with an empty hand signs an Echo on: SUCCESS (2202.214208533721, 62.81466031553319, -3.036131882505468)
+[XTEST] ok   a click with something in hand is left alone: 
+[XTEST] ok   somebody else's Echo is refused: 
+[XTEST] ok   the berths are the limit: 3 of 3
+[05:31:49] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SEA_STACKS at 927 -836 (white chalk) in 1234 ms, 499 KB
+[XTEST] ok   without materials nothing is mended: 30.0 worn, 1 holes
+[XTEST] note a drowned swam under the keel meanwhile, jobs [REST, REST, REST]
+[XTEST] ok   with planks in the chest the hole is closed and the worn block mended: 0 holes, 0.0 worn; hole block Block{minecraft:oak_planks}, holes at [], hands at [(-1.2424716651439667, 3.0056112089876876, -5.473543290048838) REST, (3.5187272913753986, 3.005542273095074, 2.2838848158717155) REST, (1.3222305364906788, 3.005542273095074, 6.493559345602989) REST]
+[XTEST] ok   and the planks are used up for it: 9 of 12 left
+[05:31:56] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 78756ms or 7875 ticks behind
+[05:31:56] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew VOLCANO at 1868 -1560 (savanna) in 3390 ms, 1482 KB
+[XTEST] ok   a hole is closed with water standing in the hold, and the water falls: 0 holes, water 51.07 of 103.00, planks 11
+[XTEST] ok   the crew keeps its feet on a ship that sails and turns: 0 of 1800 ticks off deck, speed 1.87
+[XTEST] ok   whoever is swept away comes back aboard: (2247.7772252630302, 64.8780874733015, 53.15357440678568) ship (2244.75927734375, 63.210113525390625, 51.49608612060547)
+[XTEST] ok   enemies may come at sea: damping 1.00
+[XTEST] ok   none near the start island: 
+[05:32:06] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at 2148 113, 112 blocks from Alice's ship
+[XTEST] ok   an enemy ship appears on the horizon: Black Heron at 111.31
+[XTEST] ok   with a crew of hostile sailors: [drowned, drowned, drowned, drowned, drowned]
+[XTEST] ok   holding its fire at first: 
+[XTEST] ok   afloat and level: tilt 0.77 hold 1432.00 water 0.00 blocks 1371 lost 0.00, core BlockPos{x=20481032, y=128, z=20483080}, holes []
+[XTEST] ok   its loot lies in ordinary chests with loot tables: [chests/enemy_captain_2, chests/enemy_powder_2, chests/enemy_stores_2] in 9 chests
+[XTEST] ok   and never holds a legendary find: 400 rolls each
+[XTEST] note fight: apart 106.82, ghost allowed 1.00 of her speed, 3 of 3 sails open, pull 21.50, rudder 0.00, ground ...../...../...../...../...../...../...../...../...../...../...../ speed 1.69 yaw 93.81, fuse -1 now 2250; hers [drowned REST hp 28.50 age 110, drowned REST hp 19.00 age 105, drowned REST hp 19.00 age 100, drowned REST hp 19.00 age 95, drowned REST hp 19.00 age 90]; ours [wolf REST hp 40.00 age 2005, wolf REST hp 40.00 age 2005, wolf REST hp 40.00 age 2005]
+[05:32:09] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1216ms or 121 ticks behind
+[XTEST] note fight: apart 85.84, ghost allowed 1.00 of her speed, 3 of 3 sails open, pull 21.50, rudder -0.58, ground ...../...../...../...../...../...../...../...../...../...../...../ speed 3.83 yaw 94.71, fuse -1 now 2400; hers [drowned GUN hp 28.50 age 260, drowned REST hp 19.00 age 255, drowned REST hp 19.00 age 250, drowned REST hp 19.00 age 245, drowned REST hp 19.00 age 240]; ours [wolf REST hp 40.00 age 2155, wolf REST hp 40.00 age 2155, wolf REST hp 40.00 age 2155]
+[05:32:11] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew VOLCANO at 3924 -492 (savanna) in 2567 ms, 1539 KB
+[XTEST] note fight: apart 54.25, ghost allowed 1.00 of her speed, 3 of 3 sails open, pull 21.50, rudder 0.31, ground ...../...../...../...../...../...../...../...../...../...../...../ speed 4.70 yaw 118.29, fuse -1 now 2550; hers [drowned REST hp 28.50 age 410, drowned REST hp 19.00 age 405, drowned REST hp 19.00 age 400, drowned GUN hp 19.00 age 395, drowned REST hp 19.00 age 390]; ours [wolf GUN hp 40.00 age 2305, wolf GUN hp 40.00 age 2305, wolf REST hp 40.00 age 2305]
+[XTEST] note fight: apart 24.45, ghost allowed 1.00 of her speed, 1 of 3 sails open, pull 9.00, rudder 1.00, ground ...../...../...../...../...../...../...../...../...../...../...../ speed 3.93 yaw 79.93, fuse -1 now 2700; hers [drowned FIGHT hp 22.10 age 560 OFF (14.191221153422703, -3.179492002059021, -19.37584175934481), drowned FIGHT hp 15.80 age 555 OFF (10.546529294097581, -1.2339534524044637, -15.079465074848002), drowned GUN hp 19.00 age 550, drowned GUN hp 19.00 age 545, drowned GUN hp 19.00 age 540]; ours [wolf FIGHT hp 40.00 age 2455, wolf FIGHT hp 30.92 age 2455, wolf FIGHT hp 30.92 age 2455]
+[05:32:16] [Server thread/INFO] [minecraft/MinecraftServer]: Alice has made the advancement [Monster Hunter]
+[05:32:16] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Drowned['Pirate'/1317, l='ServerLevel[world]', x=2261.91, y=64.89, z=81.66] died: Pirate was slain by Wolf
+[05:32:16] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Drowned['Pirate Captain'/1316, l='ServerLevel[world]', x=2265.27, y=62.81, z=78.73] died: Pirate Captain was slain by Wolf
+[05:32:16] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Drowned['Pirate'/1318, l='ServerLevel[world]', x=2265.49, y=64.80, z=82.73] died: Pirate was blown out of the water by Wolf
+[XTEST] note fight: apart 35.09, ghost allowed 1.00 of her speed, 1 of 3 sails open, pull 9.00, rudder -1.00, ground ...../...../...../...../...../...../...../...../...../...../...../ speed 3.50 yaw 59.52, fuse 2810 now 2850; hers [drowned GUN hp 19.00 age 695, drowned GUN hp 19.00 age 690]; ours [wolf GUN hp 30.92 age 2605, wolf GUN hp 3.70 age 2605, wolf REST hp 21.85 age 2605]
+[XTEST] note fight: apart 53.93, ghost allowed 1.00 of her speed, 3 of 3 sails open, pull 21.50, rudder -1.00, ground ...../...../...../...../...../...../...../...../...../...../...../ speed 3.88 yaw 119.71, fuse 2975 now 3000; hers [drowned GUN hp 19.00 age 845, drowned GUN hp 19.00 age 840]; ours [wolf GUN hp 26.57 age 2755 OFF (4.936960891441686, 1.6023921632383207, 1.2858063345229311), wolf MEND hp 3.70 age 2755, wolf GUN hp 21.85 age 2755]
+[XTEST] note fight: apart 57.30, ghost allowed 1.00 of her speed, 3 of 3 sails open, pull 21.50, rudder -1.00, ground ...../...../...../...../...../...../...../...../...../...../...../ speed 4.36 yaw -173.09, fuse 3075 now 3150; hers [drowned GUN hp 19.00 age 995, drowned GUN hp 19.00 age 990]; ours [wolf GUN hp 26.57 age 2905, wolf REST hp 3.70 age 2905, wolf GUN hp 21.85 age 2905]
+[XTEST] note fight: apart 40.54, ghost allowed 1.00 of her speed, 2 of 3 sails open, pull 12.50, rudder -1.00, ground ...../...../...../...../...../...../...../...../...../...../...../ speed 4.38 yaw -114.86, fuse 3235 now 3300; hers [drowned GUN hp 19.00 age 1145, drowned GUN hp 19.00 age 1140]; ours [wolf GUN hp 26.57 age 3055, wolf MEND hp 3.70 age 3055, wolf GUN hp 21.85 age 3055]
+[XTEST] note one of ours fell to mob from Drowned['Pirate'/1328, l='ServerLevel[world]', x=2277.25, y=62.88, z=72.89] at tick 3386
+[05:32:23] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 3291ms or 329 ticks behind
+[XTEST] note fight: apart 21.76, ghost allowed 1.00 of her speed, 2 of 3 sails open, pull 12.50, rudder 0.38, ground ...../...../...../...../...../...../...../...../...../...../...../ speed 3.59 yaw -61.92, fuse 3235 now 3450; hers [drowned FIGHT hp 12.60 age 1295 OFF (-15.129243356898314, -2.4326055579792722, 16.580598522613016), drowned REST hp 19.00 age 1290]; ours [wolf FIGHT hp 17.50 age 3205, wolf FIGHT hp 12.77 age 3205]
+[XTEST] note one of ours fell to mob from Drowned['Pirate'/1328, l='ServerLevel[world]', x=2277.22, y=62.83, z=89.61] at tick 3528
+[05:32:26] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Drowned['Pirate'/1328, l='ServerLevel[world]', x=2277.24, y=62.83, z=89.64] died: Pirate was slain by Wolf
+[05:32:26] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew THE_SPINE at 505 639 (green) in 3183 ms, 2464 KB
+[XTEST] note fight: apart 13.75, ghost allowed 1.00 of her speed, 2 of 3 sails open, pull 12.50, rudder -1.00, ground ...../...../...../...../...../...../...../...../...../...../...../ speed 3.81 yaw -54.87, fuse 3235 now 3600; hers [drowned REST hp 19.00 age 1440]; ours [wolf GUN hp 3.70 age 3355]
+[XTEST] note shot ours from 57.69, 0.00, age 10 at y 65.50 v 3.01
+[XTEST] note shot ours from 50.73, 0.00, age 11 at y 64.60 v 3.02
+[XTEST] note shot ours from 32.71, 0.00, age 5 at y 64.58 v 3.01
+[XTEST] note shot ours from 33.56, 12.94, age 0 at y 65.82 v 3.01
+[XTEST] note shot ghost from 34.94, 0.16, age 10 at y 64.01 v 2.91
+[XTEST] note shot ours from 45.01, 0.28, age 12 at y 64.68 v 3.04
+[XTEST] note shot ghost from 51.41, 1.39, age 15 at y 65.11 v 2.98
+[XTEST] note shot ours from 55.51, 0.00, age 16 at y 65.06 v 3.04
+[XTEST] note shot ours from 58.47, 0.00, age 15 at y 65.03 v 3.04
+[XTEST] note shot ghost from 58.37, 0.60, age 114 at y 39.36 v 0.23
+[XTEST] note shot ours from 58.19, 0.95, age 16 at y 65.24 v 3.04
+[XTEST] note shot ours from 50.82, 0.00, age 12 at y 64.53 v 3.05
+[XTEST] note shot ours from 49.57, 0.00, age 17 at y 62.68 v 2.46
+[XTEST] note shot ghost from 45.74, 2.21, age 10 at y 64.04 v 3.18
+[XTEST] note shot ghost from 44.32, 0.00, age 157 at y 28.19 v 0.23
+[XTEST] note shot ours from 35.18, 0.00, age 10 at y 62.87 v 3.06
+[XTEST] note shot ours from 33.58, 0.00, age 7 at y 64.43 v 3.03
+[XTEST] note shot ours from 27.77, 0.00, age 7 at y 64.48 v 3.01
+[XTEST] ok   it closes in without ramming: nearest 12.42
+[XTEST] ok   its guns give warning before they fire: first ball 39 ticks after the first fuse, 18 shots by both
+[XTEST] ok   the crew answers with rounds from the chest: 1 of 16 left; jobs [none, none, GUN]
+[XTEST] ok   and shots hit home: ghost lost 29 blocks, 20 holes, water 16.65; ours 0, 0 holes, water 0.00, planks 7
+[XTEST] note tick 7.43 ms with both crews at work, of which the crews and ghosts themselves 0.06
+[XTEST] ok   an enemy ship may not harm a ship whose people are away: 
+[05:32:37] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SEA_STACKS at 2905 1854 (red desert rock, sunset) in 827 ms, 496 KB
+[XTEST] ok   and leaves it in peace: 0 damaged, 0 shots
+[05:32:38] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 3456ms or 345 ticks behind
+[XTEST] note 2 fell in the first fight; others take their places
+[XTEST] note hands 3, people [aboard REST, aboard REST, aboard REST], ship at (2288.52734375, 63.2950553894043, 92.56037902832031), water 0.00, berths 6
+[05:32:39] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at 2399 106, 112 blocks from Alice's ship
+[XTEST] ok   another enemy ship comes: 
+[05:32:41] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew GLACIER_SHARDS at 3120 -1846 (ash-banded ice, sunset) in 1317 ms, 935 KB
+[XTEST] ok   our crew is at its place: 3 and 5
+[XTEST] note one of ours fell to mob from Drowned['Pirate'/2556, l='ServerLevel[world]', x=2278.50, y=65.29, z=117.09] at tick 5020
+[XTEST] note one of ours fell to mob from Stray['Pirate'/2558, l='ServerLevel[world]', x=2290.86, y=67.22, z=112.50] at tick 5040
+[XTEST] ok   our crew boards an enemy ship that lies alongside: 2 over at once
+[XTEST] ok   enemies come over the rail too: 2 over at once
+[XTEST] ok   both sides wound each other: ours 3.00 to 0.17, theirs left 1.75 of 5 hands, worst wound left 0.07
+[XTEST] note one of ours fell to mob from Stray['Pirate'/2558, l='ServerLevel[world]', x=2291.61, y=63.58, z=113.25] at tick 5085
+[XTEST] ok   an enemy ship does not run from people who come aboard: aboard 1
+[XTEST] ok   and our Echoes still fight in their captain's name: 
+[XTEST] ok   while our own ship, now empty, is spared: 
+[05:32:48] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Stray['Pirate Captain'/2555, l='ServerLevel[world]', x=2289.14, y=60.54, z=130.26] died: Pirate Captain was killed
+[05:32:48] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Drowned['Pirate'/2556, l='ServerLevel[world]', x=2291.36, y=60.65, z=132.06] died: Pirate was killed
+[05:32:48] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Stray['Pirate'/2557, l='ServerLevel[world]', x=2287.46, y=60.63, z=124.54] died: Pirate was killed
+[05:32:48] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Stray['Pirate'/2558, l='ServerLevel[world]', x=2287.52, y=60.63, z=123.84] died: Pirate was killed
+[05:32:48] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Stray['Pirate'/2559, l='ServerLevel[world]', x=2291.85, y=61.61, z=121.38] died: Pirate was killed
+[XTEST] ok   a ship without her crew goes down: sinking true, hands []
+[05:32:54] [Endless Ocean gazetteer/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1685 2070: 466 blocks of built dry air touch still water and will flood
+[05:32:54] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew DIVERS_WELL at 1685 2070 (mangrove) in 1465 ms, 688 KB
+[05:32:57] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 8210ms or 821 ticks behind
+[05:32:59] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] STORMSPIRE seed 84492 drawn again, blocked: [walk: tower floor, walk: hoop 1, walk: hoop 2, walk: hoop 3, walk: altar, walk: hermit cave]
+[05:33:00] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] STORMSPIRE seed 92411 drawn again, blocked: [walk: tower floor, walk: hoop 1, walk: hoop 2, walk: hoop 3, walk: altar, walk: hermit cave]
+[05:33:01] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] STORMSPIRE seed 100330 drawn again, blocked: [walk: tower floor, walk: hoop 1, walk: hoop 2, walk: hoop 3, walk: hoop 4, walk: altar, walk: hermit cave]
+[05:33:02] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew STORMSPIRE at 3953 1840 (storm heath) in 2860 ms, 578 KB
+[05:33:02] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:33:02] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:33:02] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:33:11] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew TIDELANDS at 574 -1887 (grey mudflat, storm) in 567 ms, 564 KB
+[05:33:14] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SEA_STACKS at 347 1854 (red desert rock, sunset) in 721 ms, 516 KB
+[05:33:22] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1215ms or 121 ticks behind
+[05:33:27] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew DRAGON_MOUNTAINS at 2394 2806 (jade) in 8742 ms, 4549 KB
+[XTEST] ok   the wreck lies on the seabed with its chests: 1054 planks, 5 chests at BlockPos{x=2300, y=31, z=146}, our own ship went down too, at BlockPos{x=2302, y=34, z=155}
+[05:33:27] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 15 at 2217 82, 0 blocks from nobody
+[XTEST] ok   the largest kind sails too: 
+[XTEST] ok   she floats with nine hands: 9 hands, tilt 0.64, 1517 blocks, water 0.00
+[XTEST] ok   an enemy ship nobody is near is gone without a trace: 
+[XTEST] ok   both ships have a crew: gap 3.86
+[XTEST] ok   without PvP on the server no player's ship is marked or harmed: 
+[XTEST] ok   with it they may harm each other: 
+[XTEST] ok   in the style 'cooperation' nobody boards: 
+[XTEST] ok   the party jumps across: 3 aboard her at once, gap 3.94
+[XTEST] ok   and fights her crew: [fell, fell]
+[XTEST] ok   a second mark calls everybody home: [REST, REST, REST, REST]
+[XTEST] ok   they go for the owner too: 
+[XTEST] ok   when nobody is left to fight they come back by themselves: 
+[XTEST] ok   when the ships part the party returns: 3 were over, now [REST, REST, REST, REST], gap 37.82
+[XTEST] ok   players of one vanilla team sail together: 
+[XTEST] ok   a shot at a friend does no harm: 0 damaged
+[XTEST] ok   a player's ship may be fired on while its owner is away: 0 damaged, 174 of 176
+[05:33:55] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] FIGHTER of level 1 at 2230 156, 112 blocks from Alice's ship
+[XTEST] ok   one more enemy is about when the server stops: 
+[XTEST] note signed on at the end: 4
+[05:33:55] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] SPLIT_CANYON seed 978146 drawn again, blocked: [sail: boat grotto by raft]
+[05:33:56] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1203ms or 120 ticks behind
+[05:33:57] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SPLIT_CANYON at -484 -566 (autumn) in 3293 ms, 1539 KB
+[XTEST] DONE 53 checks, 0 failed
+[05:33:57] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[05:33:57] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[05:33:57] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Alice lost connection: Server closed
+[05:33:57] [Server thread/INFO] [minecraft/MinecraftServer]: Alice left the game
+[05:33:57] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Carol lost connection: Server closed
+[05:33:57] [Server thread/INFO] [minecraft/MinecraftServer]: Carol left the game
+[05:33:57] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[XTEST] note one of ours left the world, null, at (3.061024371291751, 1.6581124885931189, -5.349725627055577) tick 11347
+[XTEST] note one of ours left the world, null, at (2.786857032042917, 1.606031905736927, 2.135403669468097) tick 11347
+[XTEST] note one of ours left the world, null, at (-3.022524013241764, 1.657664318984402, 1.5442129754687528) tick 11347
+[XTEST] note one of ours left the world, null, at (-2.971560794596826, 1.6713228444063617, -0.395302635001201) tick 11347
+[05:33:58] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[05:33:58] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[05:33:58] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[05:33:58] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[05:33:58] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[05:33:58] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[05:33:58] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[05:33:58] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[05:33:58] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[05:33:58] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798349382071.json
+
+BUILD SUCCESSFUL in 4m 17s
+7 actionable tasks: 2 executed, 5 up-to-date
