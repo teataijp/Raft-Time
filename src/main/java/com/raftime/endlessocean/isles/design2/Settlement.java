@@ -178,6 +178,8 @@ public final class Settlement {
         for (int c = 0; c < I.n2; c++) if (lane[c] > -999 || plot[c]) reach(c); if (x1 >= 0) I.protect(I.X[x0] - 1, -4, I.Z[z0 * I.nx] - 1, I.X[x1] + 1, 60, I.Z[z1 * I.nx] + 1);
         if (bell >= 0) { Feet f = new Feet(w, bell, bellY); for (House h : houses) if (h.wear == House.Wear.LIVED) for (House.Spot q : h.beds) if (f.to(q.c(), q.y()) < 0) faults.add("no way for a villager to a bed in " + h.p); }
         faults.addAll(w.loose());
+        // how every house stands now, for the audit: what a road or a bridge laid later does to it is a fault
+        for (House h : houses) { if (h.wear == House.Wear.RUINED) continue; List<Integer> l = new ArrayList<>(); for (int d = 0; d < h.D; d++) for (int u = 0; u < h.U; u++) { int c = h.c(u, d); if (c < 0 || !h.inPlan(u, d)) continue; for (int y = h.y0 - 1; y < h.y0 + 12 && y + I.sea < I.ny; y++) { int i = c * I.ny + y + I.sea; if (I.v[i] != 0 && I.tag[i] == Volume.BUILT || I.v[i] == 0 && y < h.y0 + 2) l.add(i); } } I.home(name + " " + h.p.name, l); }
     }
     private boolean near(BitSet w0, int c, int y, int r) { for (int a = -r; a <= r; a++) for (int b = -r; b <= r; b++) for (int i = -1; i <= 1; i++) { int e = c + b * I.nx + a; if (e >= 0 && e < I.n2 && w0.get(e * I.ny + y + I.sea + i)) return true; } return false; }
     /** Heaps earth at the edge of every hole near the lanes, until whoever falls in can walk out again. */

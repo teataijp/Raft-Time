@@ -18,6 +18,14 @@ public class Volume {
     public interface VoxMat { Mat at(int c, int y, int m); }
     /** Solid where negative; x, z centred, y above the sea. */
     public interface Sdf { double at(double x, double y, double z); }
+    /** A finished house as it stood when it was done: places, what was there, and exact blocks. The audit looks whether anything cut into it later (see Homes). */
+    public record Home(String name, int[] at, byte[] was, String[] block) {}
+    public final List<Home> homes = new ArrayList<>();
+    /** Remembers a finished house that does not come from the kit: all that is built in this box, heights over the sea, both corners included. */
+    public void home(String name, double x0, int y0, double z0, double x1, int y1, double z1) {
+        List<Integer> l = new ArrayList<>(); for (double x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (double z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) if (inside(x, z)) for (int y = y0; y <= y1; y++) { int i = cell(x, z) * ny + y + sea; if (i > 0 && i < v.length && tag[i] == BUILT) l.add(i); } home(name, l);
+    }
+    public void home(String name, List<Integer> l) { int[] at = l.stream().mapToInt(i -> i).toArray(); byte[] was = new byte[at.length]; String[] b = new String[at.length]; for (int k = 0; k < at.length; k++) { was[k] = v[at[k]]; b[k] = blocks.get(at[k]); } homes.add(new Home(name, at, was, b)); }
     /** A way that has to be this one: walked from point to point (x, y over the sea, z) without straying farther than wide from the line between them. */
     public record Leg(String name, double wide, double[][] at) {}
     public final List<Leg> legs = new ArrayList<>();

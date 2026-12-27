@@ -29,8 +29,9 @@ public final class Check {
         }
         return false;
     }
+    public static List<Support.Finding> homes(Volume v) { return Homes.check(v, new ArrayList<>()); }
     /** Whether everything is held up, block by block (see Support). For designers: tools/isles/check.sh runs it over many seeds. */
-    public static List<Support.Finding> audit(Volume v) { return Ends.check(v, Escape.check(v, Access.check(v, Lights.check(v, Support.findings(v))))); }
+    public static List<Support.Finding> audit(Volume v) { return Homes.check(v, Ends.check(v, Escape.check(v, Access.check(v, Lights.check(v, Support.findings(v)))))); }
     /** Columns of one shortest way for every walking route, a single file. Null when the design asks for none. */
     public static boolean[] ways(Volume v) {
         boolean[] out = null; Map<Long, int[][]> trees = new HashMap<>(); // per start: the cells in the order they are reached, and where each was reached from
