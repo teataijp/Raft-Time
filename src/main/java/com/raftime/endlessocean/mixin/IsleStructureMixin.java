@@ -43,12 +43,12 @@ public abstract class IsleStructureMixin {
         SectionPos sp = SectionPos.bottomOf(c); // ask the chunk itself: the structure manager would wait for this very chunk
         for (StructureStart s : c.getAllStarts().values()) if (s.isValid() && s.getBoundingBox().maxY() > y - 4) { a.book.note(isle, site, y, eo$name(reg, s.getStructure())); return; }
         RandomSource r = RandomSource.create(state.getLevelSeed() ^ p.toLong() * 0x9E3779B97F4A7C15L);
-        Holder<Biome> b = biomeSource.getNoiseBiome(QuartPos.fromBlock(site.x()), QuartPos.fromBlock(y), QuartPos.fromBlock(site.z()), state.randomState().sampler()); String owed = a.book.owed(isle, site), told = a.book.told(isle, site); if (told != null && !told.isEmpty()) owed = told; else if (told != null && owed.isEmpty()) return; Isles.home(b);
+        Holder<Biome> b = biomeSource.getNoiseBiome(QuartPos.fromBlock(site.x()), QuartPos.fromBlock(y), QuartPos.fromBlock(site.z()), state.randomState().sampler()); String owed = a.book.owed(isle, site), told = a.book.told(isle, site); if (told != null && !told.isEmpty()) owed = told; else if (told != null && owed.isEmpty()) return; Isles.home(b, site);
         try {
             if (!owed.isEmpty()) { Holder<Structure> h = reg.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getHolder(net.minecraft.resources.ResourceLocation.parse(owed)).orElse(null); if (h != null) { Isles.settle(h.value(), site); Isles.anywhere(true); try { if (tryGenerateStructure(new StructureSet.StructureSelectionEntry(h, 1), m, reg, state.randomState(), t, state.getLevelSeed(), c, p, sp)) { stands = owed; return; } } finally { Isles.anywhere(false); } } }
             for (StructureSet.StructureSelectionEntry e : Isles.candidates(a, state.possibleStructureSets(), b, site, r)) { Isles.settle(e.structure().value(), site); if (tryGenerateStructure(e, m, reg, state.randomState(), t, state.getLevelSeed(), c, p, sp)) { stands = eo$name(reg, e.structure().value()); return; } }
         }
-        finally { Isles.settle(null, null); Isles.home(null); a.book.note(isle, site, y, stands); }
+        finally { Isles.settle(null, null); Isles.home(null, null); a.book.note(isle, site, y, stands); }
     }
     private static String eo$name(RegistryAccess reg, Structure s) { return String.valueOf(reg.registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getKey(s)); }
 

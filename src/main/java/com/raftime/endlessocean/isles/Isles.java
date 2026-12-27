@@ -98,7 +98,8 @@ public final class Isles {
     /** Whether a structure the game just laid out has ground to stand on. Land buildings need four fifths of their footprint on an island. */
     public static boolean stands(Atlas a, Structure s, StructureStart start) {
         BoundingBox b = start.getBoundingBox(); WIDE.merge(s, Math.max(b.getXSpan(), b.getZSpan()), (x, y) -> (x + y) / 2); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; if (!a.sea.allSurface() && s.terrainAdaptation() == net.minecraft.world.level.levelgen.structure.TerrainAdjustment.BURY && !buried(a, b)) return false;
-        Kind kind = kind(a, s); if (kind != Kind.LAND && kind != Kind.SHORE) return true; if (!a.sea.allSurface() && blocks(a, b, cx, cz)) return false; double g = a.ground(cx, cz); if (a.temple() != null && a.isle(cx, cz) == a.temple()) return false;
+        Kind kind = kind(a, s); if (kind != Kind.LAND && kind != Kind.SHORE) return true; if (!a.sea.allSurface() && blocks(a, b, cx, cz)) return false; double g = a.ground(cx, cz); Isle on = a.isle(cx, cz); if (a.temple() != null && on == a.temple()) return false;
+        if (!a.sea.allSurface() && on != null && g > a.sea.level() && Math.max(b.getXSpan(), b.getZSpan()) >= BIG && b.minY() < g + 24 && b.maxY() > g - 4 && !main(a, on, SITE.get())) return false;
         if (a.sea.allSurface()) { Isle i = a.isle(cx, cz); if (i == null || g < a.sea.level() || i.group() != 7 && Math.max(b.getXSpan(), b.getZSpan()) > i.radius() * 1.05) return false; }
         if (!a.sea.allSurface()) if (b.maxY() < g - 4 || b.minY() > Math.max(g, a.sea.level()) + 24) return true;
         int dry = 0; for (int i = 0; i < 7; i++) for (int k = 0; k < 7; k++) if (a.ground(b.minX() + (b.maxX() - b.minX()) * i / 6, b.minZ() + (b.maxZ() - b.minZ()) * k / 6) > a.sea.level() - .5) dry++;
@@ -146,21 +147,36 @@ public final class Isles {
         // our beaches are strips a few blocks wide, never a flat place: what belongs on one stands on level ground behind it, in the same warmth
         if (kind(h.value()) == Kind.SHORE) return !b.is(BiomeTags.IS_OCEAN) && !b.is(BiomeTags.IS_RIVER) && own.stream().anyMatch(o -> o.value().getBaseTemperature() < .15f == b.value().getBaseTemperature() < .15f);
         if (own.size() > 3 || !dungeon(h)) return false;
-        for (Holder<Biome> o : own) if (o.is(net.minecraft.world.level.biome.Biomes.DESERT)) return b.is(BiomeTags.IS_BADLANDS) || b.is(BiomeTags.IS_SAVANNA) || b.unwrapKey().map(k -> k.location().getPath().contains("desert") || k.location().getPath().contains("outback")).orElse(false);
+        for (Holder<Biome> o : own) if (o.is(net.minecraft.world.level.biome.Biomes.NETHER_WASTES)) return b.is(BiomeTags.IS_NETHER); // the arena of the Nether's boss: a mainland is one biome, seldom this one
+            else if (o.is(net.minecraft.world.level.biome.Biomes.DESERT)) return b.is(BiomeTags.IS_BADLANDS) || b.is(BiomeTags.IS_SAVANNA) || b.unwrapKey().map(k -> k.location().getPath().contains("desert") || k.location().getPath().contains("outback")).orElse(false);
             else if (o.is(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS)) return b.value().getBaseTemperature() < .15f && !b.is(BiomeTags.IS_OCEAN) && !b.is(BiomeTags.IS_RIVER);
         return false;
     }
+    /**
+     * Countries that are alike. The chart has far fewer islands than the pack has biomes, and some biomes (cherry groves, swamps, high slopes) come up on none for thousands of
+     * blocks. A building made for those only, which stands nowhere around yet, may stand in a country of the same sort.
+     */
+    private static int country(Holder<Biome> b) {
+        String n = b.unwrapKey().map(k -> k.location().getPath()).orElse(""); boolean cold = b.value().getBaseTemperature() < .15f; int c = cold ? 1 : 0;
+        if (n.matches(".*(taiga|pine|spruce|redwood|boreal|larch|fir_).*")) c |= 2; if (b.is(BiomeTags.IS_FOREST) || n.matches(".*(forest|grove|wood|maple|birch|cherry|orchard).*")) c |= 4; if (b.is(BiomeTags.IS_JUNGLE) || n.matches(".*(jungle|rainforest|eucalyptus|bamboo|tropic).*")) c |= 8;
+        if (b.is(BiomeTags.IS_SAVANNA) || b.is(BiomeTags.IS_BADLANDS) || n.matches(".*(desert|badlands|savanna|outback|bushland|steppe|mesa|dune).*")) c |= 16; if (n.matches(".*(swamp|marsh|fen|bayou|bog|mangrove|willow|rainforest|dark_forest).*")) c |= 32;
+        if (n.matches(".*(plains|meadow|fields|grassland|prairie|shrubland|tundra).*") && !n.contains("mushroom")) c |= 64; if (b.is(BiomeTags.IS_MOUNTAIN) || b.is(BiomeTags.IS_HILL) || n.matches(".*(peak|slope|windswept|highland|height|mountain|hills|tundra).*")) c |= 128; if (n.matches(".*(mushroom|fungal|shroom|blackwood|dark_forest).*")) c |= 256; return c;
+    }
+    private static boolean kin(Holder<Structure> h, Holder<Biome> b) {
+        HolderSet<Biome> own = h.value().biomes(); if (own.size() == 0 || own.size() > 16 || b.is(BiomeTags.IS_OCEAN) || b.is(BiomeTags.IS_RIVER) || b.is(BiomeTags.IS_NETHER) || own.contains(b)) return false; int c = country(b), all = 0; boolean cold = false, warm = false; for (Holder<Biome> o : own) { int q = country(o); all |= q; if ((q & 1) != 0) cold = true; else warm = true; }
+        return (c & all) != 0 && ((c & 1) != 0 ? cold : warm);
+    }
     private static final ThreadLocal<Holder<Biome>> HOME = new ThreadLocal<>();
     /** The biome of the site that is being settled on this thread, or none. */
-    public static void home(Holder<Biome> b) { if (b == null) HOME.remove(); else HOME.set(b); }
+    public static void home(Holder<Biome> b, Isle.Site s) { if (b == null) { HOME.remove(); SITE.remove(); } else { HOME.set(b); SITE.set(s); } }
     /** The biomes a structure may stand in, with that of the site being settled when it suits. */
     public static HolderSet<Biome> biomes(Holder<Structure> h, HolderSet<Biome> own) {
-        Holder<Biome> b = HOME.get(); if (b == null || own.contains(b) || !suits(h, b)) return own; List<Holder<Biome>> l = new ArrayList<>(own.stream().toList()); l.add(b); return HolderSet.direct(l);
+        Holder<Biome> b = HOME.get(); if (b == null || own.contains(b) || !suits(h, b) && !kin(h, b)) return own; List<Holder<Biome>> l = new ArrayList<>(own.stream().toList()); l.add(b); return HolderSet.direct(l);
     }
     /** For the pack report: how much of each refused building's footprint was dry at best, of 49, and its width. */
     public static final Map<Structure, int[]> REFUSED = Boolean.getBoolean("endlessocean.packreport") ? new ConcurrentHashMap<>() : null;
 
-    private record Pick(StructureSet.StructureSelectionEntry entry, double weight, int spacing) {}
+    private record Pick(StructureSet.StructureSelectionEntry entry, double weight, int spacing, boolean kin) {}
     private static final Map<ResourceKey<Biome>, List<Pick>> PICKS = new ConcurrentHashMap<>();
 
     /** Buildings that suit a biome in a random order. Those made for few biomes, such as villages and temples, come before the many that stand anywhere. */
@@ -170,23 +186,27 @@ public final class Isles {
             List<Pick> out = new ArrayList<>();
             for (Holder<StructureSet> h : sets) {
                 int spacing = h.value().placement() instanceof RandomSpreadStructurePlacement p ? p.spacing() : h.value().placement() instanceof ConcentricRingsStructurePlacement ? 0 : 32; if (spacing < 8) continue; // shafts and buried chests, which the game sets in every chunk by chance
-                List<StructureSet.StructureSelectionEntry> fit = h.value().structures().stream().filter(e -> suits(e.structure(), biome) && land(a, e.structure().value()) && e.structure().value().step() != GenerationStep.Decoration.LOCAL_MODIFICATIONS).toList(); // springs and geysers have their own dense grid and need no building ground
-                double sum = fit.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum(); for (var e : fit) out.add(new Pick(e, e.weight() / Math.max(1, sum) * rare(e.structure()), spacing));
+                List<StructureSet.StructureSelectionEntry> fit = h.value().structures().stream().filter(e -> (suits(e.structure(), biome) || kin(e.structure(), biome)) && land(a, e.structure().value()) && e.structure().value().step() != GenerationStep.Decoration.LOCAL_MODIFICATIONS).toList(); // springs and geysers have their own dense grid and need no building ground
+                double sum = fit.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum(); for (var e : fit) { boolean kin = !suits(e.structure(), biome); out.add(new Pick(e, e.weight() / Math.max(1, sum) * rare(e.structure()) * (kin ? .08 : 1), spacing, kin)); }
             }
             return out;
         });
         // what stands nowhere around yet goes first: the pack has more kinds of buildings than a voyage has places for them, and drawn blindly every third would never be seen
-        Map<String, Integer> stand = a.book.standing(site.x(), site.z(), AROUND); boolean lair = Lairs.near(a, site.x(), site.z()), shore = shore(a, site);
-        all = all.stream().filter(p -> !(lair && p.entry.structure().is(StructureTags.VILLAGE)) && (shore || kind(p.entry.structure().value()) != Kind.SHORE)).map(p -> new Pick(p.entry, p.weight * need(p.entry.structure(), stand) * (narrow(p.entry.structure().value(), site) ? .02 : 1), p.spacing)).toList();
+        Map<String, Integer> stand = a.book.standing(site.x(), site.z(), AROUND); boolean lair = Lairs.near(a, site.x(), site.z()), shore = shore(a, site); Isle on = a.isle(site.x(), site.z()); boolean main = a.sea.allSurface() || on != null && main(a, on, site);
+        all = all.stream().filter(p -> !(p.kin && need(p.entry.structure(), stand) < 1) && (main || !big(p.entry.structure().value()) && !great(p.entry.structure())) && !(lair && p.entry.structure().is(StructureTags.VILLAGE)) && (shore || kind(p.entry.structure().value()) != Kind.SHORE)).map(p -> new Pick(p.entry, p.weight * need(p.entry.structure(), stand) * (narrow(p.entry.structure().value(), site) ? .02 : 1) * (main && !a.sea.allSurface() && great(p.entry.structure()) ? 3 : 1), p.spacing, p.kin)).toList();
         if (a.sea.allSurface()) return com.raftime.endlessocean.nether.NetherIsles.rank(a, all.stream().map(Pick::entry).toList(), all.stream().map(Pick::weight).toList(), site, r);
         record Scored(StructureSet.StructureSelectionEntry e, double s) {}
         return all.stream().map(p -> new Scored(p.entry, Math.pow(r.nextDouble(), 1 / (p.weight * Math.pow(p.spacing / 40.0, site.room() >= 40 ? .5 : site.room() >= 24 ? 0 : -.4))))).sorted(Comparator.comparingDouble((Scored q) -> -q.s)).limit(30).map(Scored::e).toList();
     }
 
     /** How far apart two of a kind should be while others are missing: about what a player sees of a world. */ private static final int AROUND = 10000;
-    private static double need(Holder<Structure> h, Map<String, Integer> stand) { int n = stand.getOrDefault(h.unwrapKey().map(k -> k.location().toString()).orElse(""), 0); return n == 0 ? 1 : h.is(StructureTags.VILLAGE) ? .6 : .1 / n; }
+    private static double need(Holder<Structure> h, Map<String, Integer> stand) { int n = stand.getOrDefault(h.unwrapKey().map(k -> k.location().toString()).orElse(""), 0); return n == 0 ? 1 : h.is(StructureTags.VILLAGE) && kind(h.value()) == Kind.LAND ? .6 : .1 / n; }
     /** Widths of buildings as they were laid out, so that a small place does not spend its tries on castles. */ private static final Map<Structure, Integer> WIDE = new ConcurrentHashMap<>();
     private static boolean narrow(Structure s, Isle.Site site) { Integer w = WIDE.get(s); return w != null && w / 2 > site.room() * 1.5 + 6; }
+    /** Wider than this it is a village or a castle, and an island carries one of those at most: on its widest place. */ private static final int BIG = 64;
+    private static final ThreadLocal<Isle.Site> SITE = new ThreadLocal<>();
+    static boolean big(Structure s) { return WIDE.getOrDefault(s, 0) >= BIG; }
+    private static boolean main(Atlas a, Isle i, Isle.Site s) { if (s == null || Lairs.sort(a, i) != null || a.book.den(i) != null) return false; Isle.Site best = null; for (Isle.Site q : i.sites(a)) if (best == null || q.room() > best.room()) best = q; return s.equals(best); }
     /** Whether the sea is close enough for a lighthouse or a beach bar. */
     private static boolean shore(Atlas a, Isle.Site s) { if (a.sea.allSurface()) return true; for (int d = 24; d <= 72; d += 16) for (int i = 0; i < 8; i++) if (a.ground(s.x() + (int) (d * Math.cos(i * .7854)), s.z() + (int) (d * Math.sin(i * .7854))) < a.sea.level() - 1) return true; return false; }
 

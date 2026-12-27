@@ -25,12 +25,15 @@ import static com.raftime.endlessocean.isles.Noise.mix;
 public final class Lairs {
     private Lairs() {}
     private static final String MOD = "iceandfire:";
+    /** Large and huge islands for each that may be a lair: 12,050 to 3,848 on 200 charts, 3,200 to 10,000 blocks out. */ private static final double OUT_OF = 3.13;
     /** What the ground must be like. */
     enum Ground { /** Level and empty. */ LAND, /** Level, with the sea in sight. */ COAST, /** Shallow water off the shore. */ SHOAL, /** Anything dry: it lies deep below. */ BELOW }
-    /** r = free ground needed around the middle; lot = how often the sort is drawn against the others (the six dragon places share one lot). */
+    /** The six dragon places are one sort. */
     enum Sort {
-        DRAGON(2, true), HYDRA(1, true), CYCLOPS(1, true), GORGON(1, true), SIREN(1, true), MAUSOLEUM(1, true), PIXIE(1, false), GRAVEYARD(1, false);
-        final int lot; final boolean dangerous; Sort(int l, boolean d) { lot = l; dangerous = d; }
+        DRAGON(true), HYDRA(true), CYCLOPS(true), GORGON(true), SIREN(true), MAUSOLEUM(true), PIXIE(false), GRAVEYARD(false);
+        final boolean dangerous; Sort(boolean d) { dangerous = d; }
+        /** Chance for an island that may be a lair. The settings count among all large and huge islands, two thirds of which have villages or are otherwise out of the question. */
+        double chance() { int n = (this == DRAGON ? EOConfig.LAIR_DRAGONS : dangerous ? EOConfig.LAIR_DANGERS : EOConfig.LAIR_MILD).get(); return n == 0 ? 0 : OUT_OF / n / (this == DRAGON ? 1 : dangerous ? 5 : 2); }
     }
     enum Den {
         FIRE_ROOST("fire_dragon_roost", Sort.DRAGON, Ground.LAND, 24, b -> !cold(b) && !damp(b)), FIRE_CAVE("fire_dragon_cave", Sort.DRAGON, Ground.BELOW, 48, b -> !cold(b) && !damp(b)),
@@ -60,8 +63,8 @@ public final class Lairs {
     public static boolean fit(Atlas a, Isle i) { return !a.sea.allSurface() && a.seen != null && i != a.start() && i != a.temple() && (i.group() == 2 || i.group() == 3) && i.drawn() && !i.trial() && !i.plan().peopled() && i.plan().no() != Layouts.MARKET && !a.haven(i) && !a.seen.contains(i.id()); }
     /** The sort of den the chart gives an island, or null. */
     static Sort sort(Atlas a, Isle i) {
-        if (!fit(a, i) || roll(i, 61) >= EOConfig.LAIR_SHARE.get()) return null; int sum = 0; for (Sort s : Sort.values()) sum += s.lot; double p = roll(i, 62) * sum;
-        for (Sort s : Sort.values()) if ((p -= s.lot) < 0) return Math.hypot(i.x, i.z) + i.radius() >= from(s.dangerous) + HOME ? s : null; return null;
+        if (i.place.group != 2 && i.place.group != 3) return null; double p = roll(i, 61);
+        for (Sort s : Sort.values()) if ((p -= s.chance()) < 0) return Math.hypot(i.x, i.z) + i.radius() >= from(s.dangerous) + HOME && fit(a, i) ? s : null; return null; // the lot first: whether an island fits asks for its layout and that of its neighbours
     }
     /** Whether a village here would have a den for a neighbour. */
     static boolean near(Atlas a, int x, int z) { if (a.sea.allSurface()) return false; for (Isle i : a.near(x, z, PEOPLE + 700)) if (Math.hypot(i.x - x, i.z - z) - i.radius() < PEOPLE && (sort(a, i) != null || a.book.den(i) != null)) return true; return false; }
@@ -76,8 +79,8 @@ public final class Lairs {
     }
     /** The den of an island, drawing it if need be; null when it has none. Not for the server thread. */
     public static Isle.Den of(net.minecraft.server.level.ServerLevel l, Isle i) { Atlas a = Isles.of(l); var cs = l.getChunkSource(); BiomeSource bs = cs.getGenerator().getBiomeSource(); if (a == null || a.seen == null) return null; Isle.Den d = seat(a, i, (x, y, z) -> bs.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), cs.randomState().sampler())); return d.id().isEmpty() ? null : d; }
-    /** For counting on charts without a save: nobody has seen any island of theirs. Returns "" or whether the chart gives the island a dangerous or a mild den. */
-    public static String chart(Atlas a, Isle i) { if (a.seen == null) a.seen = Set.of(); Sort s = sort(a, i); return s == null ? "" : s.dangerous ? "dangerous" : "mild"; }
+    /** For counting on charts without a save: nobody has seen any island of theirs. Returns "" or "dragon", "danger" or "mild". */
+    public static String chart(Atlas a, Isle i) { if (a.seen == null) a.seen = Set.of(); Sort s = sort(a, i); return s == null ? "" : s == Sort.DRAGON ? "dragon" : s.dangerous ? "danger" : "mild"; }
     /** The biome at a column. */
     @FunctionalInterface interface Climate2 { Holder<Biome> at(int x, int y, int z); }
 

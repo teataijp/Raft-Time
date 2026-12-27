@@ -107,7 +107,7 @@ public final class Gazetteer {
     private Pair<BlockPos, Holder<Structure>> den(HolderSet<Structure> wanted, BlockPos from, boolean unseen) {
         Pair<BlockPos, Holder<Structure>> best = null; for (Holder<Structure> h : wanted) { String w = id(h); if (!w.startsWith("iceandfire:")) continue;
             for (Spot s : lairs.values()) if (s.what.equals(w) && !(unseen && given.contains(key(s.x, s.z)))) { BlockPos b = new BlockPos(s.x, s.y, s.z); if (best == null || far(b, from) < far(best.getFirst(), from)) best = Pair.of(b, h); } if (best != null) continue;
-            Isle to = null; double at = 1e18; for (Isle i : a.near(from.getX(), from.getZ(), 16000)) { double q = Math.hypot(i.x - from.getX(), i.z - from.getZ()); String had = dens.get(i.id()); if (q < at && !lairs.containsKey(i.id()) && (w.equals(had) || had == null && !i.begun() && Lairs.sort(a, i) != null && Lairs.sort(a, i) == Lairs.sortOf(w))) { at = q; to = i; } }
+            Isle to = null; double at = 1e18; for (int reach = 8000; to == null && reach <= 64000; reach *= 2) for (Isle i : a.near(from.getX(), from.getZ(), reach)) { double q = Math.hypot(i.x - from.getX(), i.z - from.getZ()); String had = dens.get(i.id()); if (q < at && !lairs.containsKey(i.id()) && (w.equals(had) || had == null && Lairs.sort(a, i) == Lairs.sortOf(w) && !i.begun())) { at = q; to = i; } }
             if (to != null) { if (dens.put(to.id(), w) == null) { to.den = null; SCRIBE.execute(this::save); } best = Pair.of(new BlockPos(to.x, a.sea.level() + 6, to.z), h); } } return best;
     }
 
