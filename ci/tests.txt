@@ -4,6 +4,7 @@
 @2 medium5 minecraft:normal 2000 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=volcano,the_maw,terraces,split_canyon,stepping_stones,sundered_geode -Dt.isletest.types=volcano,the_maw,terraces,split_canyon,stepping_stones,sundered_geode
 @3 medium6 minecraft:normal 2000 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=spindrift_throat,the_giants_teacup,stormsplit_cedar,the_red_thread,the_painters_delta,clockmakers_bluff -Dt.isletest.types=spindrift_throat,the_giants_teacup,stormsplit_cedar,the_red_thread,the_painters_delta,clockmakers_bluff
 # The tests are dealt out over ten machines (ci/shard.py): "@n" in front of the name says which one.
+@1 isles minecraft:normal 1500 -Dt.isletest=true -Dt.isletest.types=CRESCENT_BAY,CORAL_ATOLL,MANGROVE_MAZE,HANGING_ISLES,PROVING_GROUND
 @2 medium1 minecraft:normal 1100 -Dt.isletest=true -Dt.isletest.types=VOLCANO,THE_MAW,TERRACES
 @3 medium2 minecraft:normal 1100 -Dt.isletest=true -Dt.isletest.types=SPLIT_CANYON,STEPPING_STONES,SUNDERED_GEODE
 @4 ships minecraft:normal 900 -Dt.shiptest=true
@@ -37,6 +38,11 @@
 @13 ~+beta5nether minecraft:normal 700 -Dt.nethertest=true -Dt.nethertest.only=nether -Dt.nethertest.islands=4
 @13 +oldworld minecraft:normal 1800 -Dt.oldworldtest=true
 @13 +oldworldagain minecraft:normal 300 -Dt.oldworldtest=true
+@3 ~beta5isles minecraft:normal 1200 -Dt.isletest=true -Dt.isletest.types=CRESCENT_BAY,VOLCANO -Dt.isletest.fly=60
+@3 ~+beta5temple minecraft:normal 700 -Dt.templetest=true -Dt.templetest.types=STORMSPIRE
+@3 ~+beta5nether minecraft:normal 700 -Dt.nethertest=true -Dt.nethertest.only=nether -Dt.nethertest.islands=4
+@3 +oldworld minecraft:normal 1100 -Dt.oldworldtest=true
+@3 +oldworldagain minecraft:normal 300 -Dt.oldworldtest=true
 @1 nether minecraft:normal 1300 -Dt.nethertest=true -Dt.nethertest.only=nether -Dt.nethertest.islands=8
 @5 settle minecraft:normal 2100 -Dt.settletest=true
 @5 +settleagain minecraft:normal 400 -Dt.settletest=true
@@ -45,6 +51,7 @@
 @7 skerries3 minecraft:normal 1500 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=wishing_stones,frost_lantern,salt_lyre,mossbell,kelp_loom,cinder_rose,the_blue_hour -Dt.isletest.types=wishing_stones,frost_lantern,salt_lyre,mossbell,kelp_loom,cinder_rose,the_blue_hour
 @8 trials minecraft:normal 900 -Dt.trialtest=true
 @8 +trialsagain minecraft:normal 300 -Dt.trialtest=true
+@8 trialisles minecraft:normal 1700 -Dt.trialtest=true -Dt.trialtest.real=true -Dt.layout=heart_of_the_tide,stormspire,prism_chapel,sowers_stair,salt_weighhouse,moth_archive,bellows_of_the_sun
 @6 temple113 minecraft:normal 600 -Dt.nethertest=true -Dt.nethertest.only=temple -Dt.layout=end_temple
 @6 +temple113again minecraft:normal 240 -Dt.nethertest=true -Dt.nethertest.only=temple -Dt.layout=end_temple
 @6 leviathan113 minecraft:normal 1400 -Dt.leviathantest=true -Dt.layout=end_temple
@@ -69,6 +76,7 @@
 @8 trialisles minecraft:normal 2100 -Dt.trialtest=true -Dt.trialtest.real=true -Dt.layout=heart_of_the_tide,stormspire,drowned_foundry,divers_well,causeway,reef_vault,broadside_bastion
 @12 trialisles2 minecraft:normal 2100 -Dt.trialtest=true -Dt.trialtest.real=true -Dt.layout=prism_chapel,sowers_stair,salt_weighhouse,moth_archive,bellows_of_the_sun
 @6 large6 minecraft:normal 2400 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=the_violet_fault,ricepaper_delta,the_star_calendar,the_flooded_theatre,continent -Dt.isletest.types=the_violet_fault,ricepaper_delta,the_star_calendar,the_flooded_theatre,continent
+@9 large4 minecraft:normal 2000 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=arrowfall,the_walking_forest -Dt.isletest.types=arrowfall,the_walking_forest
 @13 crew60 minecraft:normal 1500 -Dt.echotest=true -Dt.echo=true -Dt.echotest.who=all
 @13 crew60none minecraft:normal 300 -Dt.echotest=true
 @13 trip1 minecraft:normal 300 -Dt.echotest=true -Dt.echo=true -Dt.echotest.trip=true
