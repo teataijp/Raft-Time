@@ -18,11 +18,12 @@ public final class Sight {
     public static String name(int way) { return NAME[way]; }
     /** The way called north, east, south or west. */
     public static int of(String name) { for (int i = 0; i < 4; i++) if (NAME[i].equals(name)) return i; throw new IllegalArgumentException(name); }
-    /** Inscriptions of a drawing that are not there, look another way than their hook says, or have something in their reading space. Water does not hide a sign; old drawings, whose hooks say nothing, are passed over. */
+    /** Inscriptions of a drawing that are not there, look another way than their hook says, or have something in their reading space, or stand in a trench of the ground. Water does not hide a sign; old drawings, whose hooks say nothing, are passed over. */
     public static List<String> hidden(Volume v) {
         List<String> o = new ArrayList<>(); for (Anchor a : v.anchors) {
             int w = way((int) a.r()); if (!a.kind().equals(Anchor.HOOK) || !a.arg().startsWith("sign:") || w < 0) continue; int c = v.cell(a.x(), a.z()), y = a.y() + v.sea; String t = v.blocks.get(c * v.ny + y); if (t == null || !t.contains(wall((int) a.r()) ? "_wall_sign[facing=" + NAME[w] + "," : "_sign[rotation=" + TURN[w] + ",")) { o.add("read: " + a.arg().substring(5) + " has no sign"); continue; }
-            StringBuilder b = new StringBuilder(); for (int[] e : SPACE) { int i = v.cell(a.x() + WAY[w][0] * e[0], a.z() + WAY[w][1] * e[0]) * v.ny + y + e[1]; String q = v.blocks.get(i); if (q == null ? v.v[i] != 0 && v.v[i] != Mat.WATER.id : !q.contains("air") && !q.contains("water[") && !q.contains("_sign[")) b.append(' ').append(e[0]).append('/').append(e[1]).append(' ').append(q == null ? Mat.of(v.v[i] & 255).name() : q.replaceAll("\\[.*", "")); } if (b.length() > 0) o.add("read: " + a.arg().substring(5) + " behind" + b);
+            StringBuilder b = new StringBuilder(); for (int[] e : SPACE) { int i = v.cell(a.x() + WAY[w][0] * e[0], a.z() + WAY[w][1] * e[0]) * v.ny + y + e[1]; String q = v.blocks.get(i); if (q == null ? v.v[i] != 0 && v.v[i] != Mat.WATER.id : !q.contains("air") && !q.contains("water[") && !q.contains("_sign[")) b.append(' ').append(e[0]).append('/').append(e[1]).append(' ').append(q == null ? Mat.of(v.v[i] & 255).name() : q.replaceAll("\\[.*", "")); } int ditch = 0; for (int e = 0; e < 3; e++) for (int s = -1; s < 2; s += 2) { int q = v.cell(a.x() + WAY[w][0] * e - WAY[w][1] * s, a.z() + WAY[w][1] * e + WAY[w][0] * s) * v.ny + y; if (Mat.kind(v.v[q] & 255) == 1 && v.tag[q] != Volume.BUILT) ditch++; }
+            if (ditch > 4) o.add("read: " + a.arg().substring(5) + " stands in a trench, only its top shows from beside"); if (b.length() > 0) o.add("read: " + a.arg().substring(5) + " behind" + b);
         }
         return o;
     }

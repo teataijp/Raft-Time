@@ -104,7 +104,7 @@ public final class WheelTest {
             held(bob); CrewNet.name(bob, "Stolen"); CrewNet.act(bob, CrewNet.Act.MENU); CrewNet.act(bob, CrewNet.Act.ANCHOR); check("a stranger at the wheel changes nothing", a.name.equals("Grey Gull") && !a.anchorDown && bob.containerMenu == bob.inventoryMenu, a.name); ShipControl.leave(bob);
         });
         step(5, "menu", () -> {
-            AbstractContainerMenu m = menu(alice); check("the ship menu opens", m instanceof ShipMenu, m.getClass().getSimpleName()); if (!(m instanceof ShipMenu s)) return; check("with berths only where Echo Warrior is", m.slots.size() == (real ? 49 : 37), m.slots.size() + " slots");
+            AbstractContainerMenu m = menu(alice); check("the ship menu opens", m instanceof ShipMenu, m.getClass().getSimpleName()); if (!(m instanceof ShipMenu s)) return; check("with berths only where Echo Warrior is", m.slots.size() == (real ? 53 : 41), m.slots.size() + " slots");
             var k = s.book(); check("it tells the truth about a sound ship", k.name().equals("Grey Gull") && k.mine() && k.figures()[0] == Ships.profile(a.sub(l)).blocks && k.figures()[2] == 100 && k.figures()[4] == 0 && k.figures()[8] == Crews.berths(l, a), Arrays.toString(k.figures()) + " needs " + Arrays.toString(k.needs()));
             ShipDurability.damage(l, on(a, 1, 0, -2), 30, ShipDurability.Cause.PLAYER); l.destroyBlock(on(a, -1, 0, -2), false);
         });
@@ -112,7 +112,7 @@ public final class WheelTest {
 
         // ---- the hull slot
         step(1, "hull", () -> {
-            int bar = alice.containerMenu.slots.size() - 9; alice.getInventory().setItem(0, new ItemStack(Items.NETHERITE_BLOCK)); click(alice, bar, 0, ClickType.PICKUP); click(alice, 0, 0, ClickType.PICKUP); check("the hull slot takes nothing but fittings", Fittings.fitted(a).isEmpty() && alice.containerMenu.getCarried().is(Items.NETHERITE_BLOCK), ""); alice.containerMenu.setCarried(ItemStack.EMPTY);
+            int bar = alice.containerMenu.slots.size() - 13; alice.getInventory().setItem(0, new ItemStack(Items.NETHERITE_BLOCK)); click(alice, bar, 0, ClickType.PICKUP); click(alice, 0, 0, ClickType.PICKUP); check("the hull slot takes nothing but fittings", Fittings.fitted(a).isEmpty() && alice.containerMenu.getCarried().is(Items.NETHERITE_BLOCK), ""); alice.containerMenu.setCarried(ItemStack.EMPTY);
             alice.getInventory().setItem(0, new ItemStack(Reg.NETHERITE_HULL.get())); click(alice, bar, 0, ClickType.QUICK_MOVE); check("a reinforced hull is fitted", Fittings.armoured(a) && alice.getInventory().getItem(0).isEmpty(), Fittings.fitted(a) + "");
             click(alice, 0, 0, ClickType.QUICK_MOVE); check("and comes off again", !Fittings.armoured(a) && alice.getInventory().countItem(Reg.NETHERITE_HULL.get()) == 1, ""); alice.getInventory().clearContent(); alice.closeContainer();
         });
@@ -204,7 +204,7 @@ public final class WheelTest {
         step(5, "stow", () -> Berths.stow(l, a.id)); step(1, "stowed", () -> { check("a ship that is put away sends her Echoes home and keeps their summoners", echoes(alice.getUUID()).isEmpty() && copies(id) == 1 && is(berths().in(a.id, 1), id), how()); Berths.launch(l, a.id); });
         until(600, "launched", () -> berths().state(a.id, 1) == Berths.ABOARD); step(5, "relaunched", () -> check("and has them back when she is launched", echoes(alice.getUUID()).size() == 2 && Crews.hands(a.id).size() == 2, how()));
         // ---- the same at a real bench, with a hull put in through the menu: stored, looked for, summoned, and summoned once more from the sea
-        step(5, "plates", () -> { menu(alice); int bar = alice.containerMenu.slots.size() - 9, i = 0; while (!alice.getInventory().getItem(i).isEmpty()) i++; alice.getInventory().setItem(i, new ItemStack(Reg.NETHERITE_HULL.get())); click(alice, i < 9 ? bar + i : bar - 27 + i - 9, 0, ClickType.QUICK_MOVE); alice.closeContainer(); check("the hull goes in through the menu", Fittings.armoured(a), Fittings.fitted(a) + "");
+        step(5, "plates", () -> { menu(alice); int bar = alice.containerMenu.slots.size() - 13, i = 0; while (!alice.getInventory().getItem(i).isEmpty()) i++; alice.getInventory().setItem(i, new ItemStack(Reg.NETHERITE_HULL.get())); click(alice, i < 9 ? bar + i : bar - 27 + i - 9, 0, ClickType.QUICK_MOVE); alice.closeContainer(); check("the hull goes in through the menu", Fittings.armoured(a), Fittings.fitted(a) + "");
             BlockPos c = BlockPos.containing(a.at.x, 64, a.at.z - 34); for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) for (int y = -2; y <= 0; y++) l.setBlock(c.offset(x, y, z), Blocks.STONE.defaultBlockState(), 3); port = c.above(); l.setBlock(port, Reg.PORT_BENCH.get().defaultBlockState(), 3); });
         step(40, "order", () -> { held(alice); CrewNet.act(alice, CrewNet.Act.REPAIRS); repairs = Berths.repairs(l, a.id); HELM.remove(a); ShipControl.leave(alice); ShipControl.leave(bob); bob.teleportTo(l, port.getX() - 1.5, port.getY(), port.getZ() + .5, 0, 0); alice.teleportTo(l, port.getX() + .5, port.getY(), port.getZ() + 1.5, 0, 0); });
         step(5, "store", () -> { ship = a.id; var no = Port.order(alice, port, ship, false); check("she is stored at a bench", no == null, no == null ? "" : no.getString()); });

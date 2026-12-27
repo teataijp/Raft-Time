@@ -22,10 +22,10 @@ public final class Layouts {
     /** Designs of 2.0 that no longer come up, though their successor is not there yet: islands somebody has seen keep them. 94 Dragon Mountains: loose ice, pits, chests out of reach. */
     static final Set<Integer> RETIRED = Set.of(94);
     /** Designs with a village of their own, those of the briefs for 125 to 150 included. */
-    static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 91, 97, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151);
+    static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 85, 87, 89, 90, 91, 97, 98, 99, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151);
     /** The Gilded Exchange: one near the start of every world, then about one place in forty. */
     static final int MARKET = 151;
-    static final Set<Integer> HELD = Set.of(30, 33, 35, 37, 40, 42, 44, 59, 61, 68, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 75, 76, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 98, 99, 100, 141);
+    static final Set<Integer> HELD = Set.of(14, 30, 33, 35, 37, 40, 41, 42, 44, 45, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 61, 65, 68, 73, 75, 76, 82, 84, 85, 86, 87, 88, 89, 90, 91, 98, 99, 100, 124, 141, 142, 143);
 
     /** grid = span and at least 24 blocks of slope on each side. Rebuilt designs keep the type of their forerunner, so old rules still find them. */
     public static Layout of(int no, String key, int span, int grid, Kind kind, Setting setting, Blueprint design) {
@@ -180,7 +180,10 @@ public final class Layouts {
             of(124, "nether_mainland", 420, 440, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.NetherMainland()).withSites(3),
 
             // ---- the owner's extra islands 125-150 and the market 151
-            of(141, "the_ladder_city", 400, 448, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.LadderCity())
+            of(141, "the_ladder_city", 400, 448, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.LadderCity()),
+            of(142, "canal_row", 372, 420, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CanalRow()),
+            of(143, "the_marble_stairs", 384, 432, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.MarbleStairs()),
+            of(151, "the_gilded_exchange", 256, 304, Kind.MEDIUM, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheGildedExchange())
         );
     }
     /** Built when first asked for, after IsleType. */

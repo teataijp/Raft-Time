@@ -32,7 +32,7 @@ public final class ShatteredCrown implements Blueprint {
         double[] in = unit(sw[0] - shelf[0], sw[1] - shelf[1]); double[] ds = I.field((x, z, c) -> hypot(x - shelf[0], z - shelf[1]) + 7 * fbm(x / 17, z / 17, seed + 4, 3));
         double[] h = I.field((x, z, c) -> { double o = R.s[c] > 900 ? 60 : Math.abs(R.s[c]) - 13, e = R.s[c] > 900 ? 0 : H[(int) R.u[c]] < 0 ? 0 : 1, f = -o * .55 * (1 + .4 * fbm(x / 13, z / 13, seed + 5, 3)) + 3 * e; double q = ds[c] < 43 ? Math.min(6.5, 1 + (43 - ds[c]) * .42) + 2 * fbm(x / 15, z / 15, seed + 6, 2) * sm(43, 25, ds[c]) : -99; if (e == 0) f = Math.min(f, -3); return Math.max(f, q); });
         double[] mouth = I.seg(new double[][]{{mid[0], mid[1]}, {K.spot("48")[0] * 1.9 - mid[0] * .9, K.spot("48")[1] * 1.9 - mid[1] * .9}}).d(); double[] sea = I.edt((x, z, c) -> h[c] <= 0), sb = I.seabed(I.field((x, z, c) -> -sea[c]), 24, 11); I.edit(h, (q, x, z, c) -> { q = q > 0 ? q : hypot(x - mid[0], z - mid[1]) < 105 ? Math.max(sb[c], -9) : sb[c]; return mouth[c] < 15 && ds[c] > 40 && (R.s[c] > 900 || R.s[c] < 25 || true) && !(R.s[c] < 900 && H[(int) R.u[c]] > 0 && Math.abs(R.s[c]) < 20) ? Math.min(q, -7) : q; });
-        I.build(h, p.rock, new LargeKit.Rock().amp(1.6).dip(.06).notch(1.5)); crown(I, R, H, lean, p);
+        rim(I, h); I.build(h, p.rock, new LargeKit.Rock().amp(1.6).dip(.06).notch(1.5)); crown(I, R, H, lean, p);
 
         // the way: from the shelf along the inner face of the teeth, half cut into the rock
         final double uG0 = gap - dir * (hw + 5), uG1 = gap + dir * (hw + 5), Y1 = 31, Y2 = 45; double u0 = shelfU, y0 = 7, len = Math.abs(uG0 - u0); if (len < 60) { u0 = clip(uG0 - dir * 62, 14, R.n - 15); len = Math.abs(uG0 - u0); }

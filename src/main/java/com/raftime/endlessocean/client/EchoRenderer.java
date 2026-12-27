@@ -28,15 +28,19 @@ public final class EchoRenderer extends EntityRenderer<Entity> {
     private static EchoModel model(Performer p) { var r = net.minecraft.client.Minecraft.getInstance().getResourceManager(); EchoModel m = EchoModel.of(r, p.who()); return m != null ? m : EchoModel.of(r, "lucerne_hale"); }
     @Override public ResourceLocation getTextureLocation(Entity e) { EchoModel m = e instanceof Performer p ? model(p) : null; return m == null ? net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation() : m.skin; }
 
-    @Override public void render(Entity e, float yaw, float part, PoseStack ps, MultiBufferSource to, int light) {
-        if (e instanceof LivingEntity l && e instanceof Performer p && !e.isInvisible() && model(p) instanceof EchoModel m && m.bones.length <= MOST) {
-            long t0 = System.nanoTime(); ps.pushPose(); ps.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(part, l.yBodyRotO, l.yBodyRot)));
+    /** The one that draws the people of the settlements, who are villagers to the game. */
+    static EchoRenderer people;
+    @Override public void render(Entity e, float yaw, float part, PoseStack ps, MultiBufferSource to, int light) { draw(e, e instanceof Performer p ? p : null, yaw, part, ps, to, light); }
+    void draw(Entity e, Performer p, float yaw, float part, PoseStack ps, MultiBufferSource to, int light) {
+        if (e instanceof LivingEntity l && p != null && !e.isInvisible() && model(p) instanceof EchoModel m && m.bones.length <= MOST) {
+            long t0 = System.nanoTime(); ps.pushPose(); if (l.hasPose(Pose.SLEEPING)) { var d = l.getBedOrientation(); if (d != null) { float h = l.getEyeHeight(Pose.STANDING) - 0.1f; ps.translate(-d.getStepX() * h, 0, -d.getStepZ() * h); } ps.mulPose(Axis.YP.rotationDegrees(d == null ? l.yBodyRot : switch (d) { case SOUTH -> 90; case NORTH -> 270; case EAST -> 180; default -> 0; })); ps.mulPose(Axis.ZP.rotationDegrees(90)); ps.mulPose(Axis.YP.rotationDegrees(90)); }
+            else ps.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(part, l.yBodyRotO, l.yBodyRot)));
             if (l.deathTime > 0) ps.mulPose(Axis.ZP.rotationDegrees(90 * Math.min(1, Mth.sqrt(Math.max(0, (l.deathTime + part - 1) / 20 * 1.6f)))));
             pose(m, l, p, part); PoseStack.Pose base = ps.last();
             // in the world the eye is where the stack begins, so faces turned away can be left out before they are made; in a window it is somewhere else
             Matrix4f o = base.pose(); double far = entityRenderDispatcher.camera == null ? -9 : entityRenderDispatcher.camera.getPosition().distanceTo(new net.minecraft.world.phys.Vec3(Mth.lerp(part, e.xo, e.getX()), Mth.lerp(part, e.yo, e.getY()), Mth.lerp(part, e.zo, e.getZ()))); seen = Math.abs(Math.sqrt(o.m30() * o.m30() + o.m31() * o.m31() + o.m32() * o.m32()) - far) < 0.6 && !IrisBridge.shadow(); int over = LivingEntityRenderer.getOverlayCoords(l, 0); boolean acting = p.moveTime(part) < p.moveTicks() && !p.move().equals("hurt") && !EchoPoses.work(p.move());
-            VertexConsumer c = to.getBuffer(RenderType.entityCutout(m.skin)); for (int i = 0; i < m.bones.length; i++) if (m.bones[i].kind() != EchoModel.Kind.FLOATING || acting) draw(m.bones[i], at[i], base, c, light, over, false);
-            VertexConsumer g = to.getBuffer(RenderType.entityTranslucentEmissive(m.glow)); for (int i = 0; i < m.bones.length; i++) if (m.bones[i].shines() && (m.bones[i].kind() != EchoModel.Kind.FLOATING || acting)) draw(m.bones[i], at[i], base, g, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, true);
+            VertexConsumer c = to.getBuffer(RenderType.entityCutout(m.skin)); boolean lies = p.civil() && l.isSleeping(); for (int i = 0; i < m.bones.length; i++) if ((m.bones[i].kind() != EchoModel.Kind.FLOATING || acting) && !(lies && put(m.bones[i]))) draw(m.bones[i], at[i], base, c, light, over, false);
+            VertexConsumer g = to.getBuffer(RenderType.entityTranslucentEmissive(m.glow)); for (int i = 0; i < m.bones.length; i++) if (m.bones[i].shines() && !(lies && put(m.bones[i])) && (m.bones[i].kind() != EchoModel.Kind.FLOATING || acting)) draw(m.bones[i], at[i], base, g, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, true);
             if (p.work().equals("haul") && p.working(part) > 0.5f) rope(m, l, part, base, to, light);
             ps.popPose(); spent += System.nanoTime() - t0; drawn++;
         }
@@ -74,6 +78,8 @@ public final class EchoRenderer extends EntityRenderer<Entity> {
         return u;
     }
 
+    /** What is put aside for the night. */
+    private static boolean put(EchoModel.Bone b) { return b.kind() == EchoModel.Kind.HELD || b.kind() == EchoModel.Kind.COMPANY; }
     private boolean seen;
     private void draw(EchoModel.Bone b, Matrix4f m, PoseStack.Pose base, VertexConsumer c, int light, int over, boolean glow) {
         base.pose().mul(m, whole); m.normal(turn); base.normal().mul(turn, turn); float[] v = b.v(), nn = b.n(); boolean[] g = b.glows();
@@ -99,14 +105,14 @@ public final class EchoRenderer extends EntityRenderer<Entity> {
         float rise = (float) Mth.clamp(e.getY() - e.yo, -0.6, 0.6), wind = go * 26 + Math.max(0, -rise) * 70, aside = Mth.clamp(Mth.wrapDegrees(e.yBodyRot - e.yBodyRotO) * 1.6f, -30, 30);
         float whirl = get(9, 1) * -h, up = Mth.clamp(p.raised(part), 0, 1); up = up * up * (3 - 2 * up); String job = p.work(); float wk = EchoPoses.work(job) ? Mth.clamp(p.working(part), 0, 1) : 0; wk = wk * wk * (3 - 2 * wk);
         // all hands on a rope pull together; a gun is served when it is told, not in a round
-        if (wk > 0) { int round = EchoPoses.period(job); EchoPoses.work(job, job.equals("fire") ? len > 0 && p.move().equals(job) ? Mth.clamp(t / len, 0, 0.999f) : 0 : ((e.level().getGameTime() + (job.equals("haul") ? 0 : e.getId() * 7)) % round + part) / round % 1, wk, add); } boolean free = !job.equals("lookout"); // on the lookout the weapon stays in its hand
+        if (wk > 0) { int round = EchoPoses.period(job); EchoPoses.work(job, job.equals("fire") ? len > 0 && p.move().equals(job) ? Mth.clamp(t / len, 0, 0.999f) : 0 : ((e.level().getGameTime() + (job.equals("haul") ? 0 : e.getId() * 7)) % round + part) / round % 1, wk, add); } boolean free = !job.equals("lookout"); if (p.civil()) { EchoPoses.work(e.isSleeping() ? "sleep" : "stand", 0, 1 - wk, add); wk = 1; free = true; } // on the lookout the weapon stays in its hand
         for (int i = 0; i < m.bones.length; i++) {
             if (wk > 0.5f && m.bones[i].stow() != null && (free || !m.bones[i].name().equals(m.hand < 0 ? "weapon" : "offhand")) && m.index.containsKey("body")) { at[m.index.get("body")].mul(m.bones[i].stow(), at[i]); continue; }
             EchoModel.Bone b = m.bones[i]; float[] q = b.pose(); float x = 0, y = 0, z = 0, ou = 0, of = 0, keep = 1; String s = b.name(); int side = s.endsWith("_right") ? -1 : 1; boolean mine = side == h, posed = wk > 0 && b.kind() == EchoModel.Kind.BODY && !s.equals("hips") && (free || !mine || !s.contains("arm"));
             switch (s) {
                 case "body" -> { x = get(4, 0) + go * 5; y = get(4, 1) * -h; z = get(4, 2); ou = breath * 0.12f; if (swim) x += 24; }
                 case "head" -> { x = get(5, 0) + nod - go * 3; y = get(5, 1) * -h - look; if (swim) x -= 20; }
-                case "arm_right", "arm_left" -> { int k = mine ? 0 : 2; x = get(k, 0) + Mth.cos(step + (side < 0 ? 0 : Mth.PI)) * go * (mine ? 12 : 26); y = get(k, 1) * side * -1; z = get(k, 2) * side + breath * 1.2f * side; ou = get(k, 3); of = get(k, 4); }
+                case "arm_right", "arm_left" -> { int k = mine ? 0 : 2; x = get(k, 0) + Mth.cos(step + (side < 0 ? 0 : Mth.PI)) * go * (mine && !p.civil() ? 12 : 26); y = get(k, 1) * side * -1; z = get(k, 2) * side + breath * 1.2f * side; ou = get(k, 3); of = get(k, 4); }
                 case "forearm_right", "forearm_left" -> { int k = mine ? 1 : 3; x = get(k, 0) - go * 8; y = get(k, 1) * side * -1; z = get(k, 2) * side; }
                 case "leg_right", "leg_left" -> { float c = Mth.cos(step + (side < 0 ? Mth.PI : 0)); keep = 1 - Math.min(1, go * 1.6f); x = get(6, 0) + (mine ? get(8, 0) : 0) + c * go * 46; if (swim) { keep = 0; x = 20 + Mth.sin(age * 0.5f + side) * 18; } if (sit) { keep = 0; x = -82; y = side * 9; } }
                 case "shin_right", "shin_left" -> { float c = Mth.sin(step + (side < 0 ? Mth.PI : 0)); keep = 1 - Math.min(1, go * 1.6f); x = get(7, 0) + (8 + Math.max(0, -c) * 46) * go; if (swim) { keep = 0; x = 14; } if (sit) { keep = 0; x = 80; } }

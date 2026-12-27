@@ -51,6 +51,12 @@ final class EchoPoses {
         loop("mend", 24, "0 Wx-120 Wz8 Fx-36 Ox-48 Oy10 Gx-34 Bx24 Hx-4 Lx-58 Mx52 Kx64 Ru-3.6; .35 Wx-138 Wz8 Fx-44 Ox-48 Oy10 Gx-34 Bx20 Hx-2 Lx-58 Mx52 Kx64 Ru-3.6; .5 Wx-46 Wy12 Fx-14 Ox-48 Oy10 Gx-34 Bx32 Hx-8 Lx-58 Mx52 Kx64 Ru-3.6; .62 Wx-56 Wy12 Fx-20 Ox-48 Oy10 Gx-34 Bx30 Hx-8 Lx-58 Mx52 Kx64 Ru-3.6");
         loop("lookout", 160, "0 Ox-116 Oy34 Oz4 Gx-78 Bx4 Hx-4 Hy-30 By-12 Lx-4 Mx10 Kx4; .08 Ox-116 Oy34 Oz4 Gx-78 Bx4 Hx-4 Hy-30 By-12 Lx-4 Mx10 Kx4; .5 Ox-116 Oy34 Oz4 Gx-78 Bx4 Hx-4 Hy30 By12 Lx-4 Mx10 Kx4; .58 Ox-116 Oy34 Oz4 Gx-78 Bx4 Hx-4 Hy30 By12 Lx-4 Mx10 Kx4");
         loop("fire", 28, "0 Ox-30 Gx-40 Wx-20 Wz10 Bx8 Lx-10 Mx14 Kx10; .3 Wx-74 Wy6 Fx-8 Ox-100 Oy20 Oz8 Gx-100 Bx16 Hx6 Lx-22 Mx20 Kx20 Ru-.8 Rf1; .5 Wx-74 Wy6 Fx-8 Ox-100 Oy20 Oz8 Gx-100 Bx16 Hx6 Lx-22 Mx20 Kx20 Ru-.8 Rf1; .62 Wx-34 Wz16 Fx-40 Ox-110 Oy22 Oz8 Gx-110 Bx-10 Hx10 Lx-6 Mx16 Kx14 Rf-1.6; .82 Wx-24 Wz12 Fx-30 Ox-60 Oy10 Gx-50 Bx0 Lx-6 Mx14 Kx10 Rf-.6");
+        // at home: how they stand, sleep, and do the work of a trade
+        loop("stand", 100, "0 Wx-3 Wz5 Fx-9 Ox-3 Oz5 Gx-9");
+        loop("sleep", 100, "0 Wz4 Oz4");
+        loop("hammer", 26, "0 Wx-96 Wz6 Fx-40 Ox-46 Oy14 Gx-38 Bx8 Hx10; .35 Wx-128 Wz6 Fx-50 Ox-46 Oy14 Gx-38 Bx2 Hx8; .5 Wx-44 Wy10 Fx-30 Ox-46 Oy14 Gx-38 Bx14 Hx14; .64 Wx-54 Wy10 Fx-34 Ox-46 Oy14 Gx-38 Bx12 Hx13");
+        loop("study", 120, "0 Wx-44 Wy16 Fx-58 Ox-48 Oy16 Gx-54 Bx4 Hx22 Hy-6; .4 Wx-46 Wy16 Fx-60 Ox-48 Oy16 Gx-54 Bx4 Hx24 Hy6; .5 Wx-58 Wy26 Fx-50 Ox-48 Oy16 Gx-54 Bx5 Hx22 Hy2; .6 Wx-44 Wy16 Fx-58 Ox-48 Oy16 Gx-54 Bx4 Hx22 Hy-6");
+        loop("tend", 48, "0 Wx-52 Wy6 Fx-30 Ox-44 Oy8 Gx-34 Bx12 Hx12; .3 Wx-66 Wy18 Fx-22 Ox-40 Oy4 Gx-44 Bx15 By5 Hx12; .6 Wx-46 Wy4 Fx-40 Ox-64 Oy18 Gx-20 Bx15 By-5 Hx12");
         move("hurt", ".3 Bx-14 Hx-10 Wx16 Ox18 Rf-1");
     }
     private static void loop(String name, int ticks, String keys) { List<Key> out = keys(keys); out.add(new Key(1, out.get(0).v)); LOOPS.put(name, new Loop(ticks, out.toArray(Key[]::new))); }

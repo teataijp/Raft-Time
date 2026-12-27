@@ -46,3 +46,13 @@ As proposed by the skills writer, and in addition:
 1. Lucerne Hale complete: relic, call, follow, fight, screen, crew role, picture, run without the mod.
 2. The other nine of 51 to 60, then 1 to 50 sheet by sheet, by data only.
 3. Loot, creative tab, command, all tests, full pack, pictures of all sixty, cost of twelve on screen.
+
+## People of the settlements (`echo.People`, `echo.Quests`, `client.Persona`, `client.QuestLine`)
+* Residents of our settlements stay `minecraft:villager`. `eoPerson` in their persistent data names one of the sixty; the client gets it in the packet `endlessocean:person` and draws the person instead of the villager. Without our mod they are plain villagers again.
+* Who lives where: `People.cast(world seed, island id, places)`. Field 7 of a resident anchor may name the person. Nobody twice on an island.
+* Residents of older worlds get their person when a player comes near. Name tags, trade, level, wares and memories are kept. Villagers without the tag `endlessocean.resident` are never touched; children are plain.
+* The quest is the last line of the list only while a player trades (`mixin.QuestMixin` on `AbstractVillager`: `setTradingPlayer`, `getOffers`, `addAdditionalSaveData`, `notifyTrade`). Done quests lie in `eoQuestDone` of the villager. Without Echo Warrior there is none.
+* `data/endlessocean/echoes/quests.json`: `{"<id>": {"item": "minecraft:anvil", "count": 1}}`, made by `tools/echoes/trades.py`. Words: `endlessocean.quest.<id>`.
+
+## Under the brush (`echo.DugEcho`, a global loot modifier)
+In the tables `echo_warrior:archaeology/battlefield_common_*` a find that is no relic becomes one of ours with the chance `digShare` x 7.41 %, so that ours are as likely as the mod's own, which are never replaced. The certain relic of a site stays the mod's.

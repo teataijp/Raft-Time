@@ -94,7 +94,7 @@ final class Hand {
                 case "gift" -> { double r = s.num("radius"); String w = s.word("when"); Step g = s.part("stats");
                     if (s.is("on", "foe")) { if (bad == null) bad = foes(b.position(), 8); for (LivingEntity e : bad) if (e.distanceToSqr(b) <= r * r) { Harm x = Harm.of(e); for (String q : g.keys()) if (q.equals("ground")) x.gift(k, g, 1, 15); else x.handicap(q, k, g.num(q) * p.share, 15, 1); } }
                     else if (w.equals("behind") || when(w, null, "")) for (LivingEntity e : near) if ((e != b || s.num("self", 0) > 0) && e.distanceToSqr(b) <= r * r && (!w.equals("behind") || !front(b, e.position())) && (!w.equals("aboard") || Ships.under(e) != null)) { Harm.of(e).gift(k, g, p.share, 15); if (g.has("warm")) e.setTicksFrozen(0); }
-                    if (t % 80 < 10 && near.size() > 1 && !s.is("on", "foe")) for (LivingEntity e : near) if (e != b && e.distanceToSqr(b) <= r * r) SkillNet.puff(level(), SkillNet.GIFT, kit.colours[1], e, null, 1, 20); }
+                    if (target != null && t % 80 < 10 && near.size() > 1 && !s.is("on", "foe")) /* shown in a fight only, or a crew at work stands in crumbs of colour */ for (LivingEntity e : near) if (e != b && e.distanceToSqr(b) <= r * r) SkillNet.puff(level(), SkillNet.GIFT, kit.colours[1], e, null, 1, 20); }
                 case "build" -> { if (!s.is("stat", "next") && !s.is("stat", "stamp")) build(p, t, me); }
                 default -> {} } }
         int n = 0; for (Passive p : all) if (p.step.block.equals("orbit") && caster.enabled(p.skill)) { int left = 0; for (long back : charges(p.step)) if (back <= t) left++; if (t - shownOrbit >= 40 && left > 0) { SkillNet.orbit(this, p.step, left); n++; } } if (n > 0) shownOrbit = t;
