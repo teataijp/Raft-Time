@@ -92,7 +92,8 @@ public final class ShipPhysics {
             } else if (pace > .5) pace /= 2; else break;
         }
         // she stops four blocks short, so that her stern may still swing a little
-        double left = Math.max(0, free - 4); v.free = free; v.slow = here ? Math.max(EASE, speed * speed / (2 * Math.max(.5, free - 2))) : 0; v.edge = !here ? 0 : free >= need ? 1 : Math.min(1, Math.sqrt(2 * EASE * left) / v.motion.top());
+        double left = Math.max(0, free - 4); v.free = free; v.slow = here ? Math.max(EASE, Math.min(speed * speed / (2 * Math.max(.5, free - 3)), Math.max(12, speed * speed / (2 * Math.max(.5, free))))) : 0; // the last crawl may use up some of the four blocks
+        v.edge = !here ? 0 : free >= need ? 1 : Math.min(1, Math.sqrt(2 * EASE * left) / v.motion.top());
         // land ahead: what papers add comes off her in time, so she takes the ground like any other ship
         if (v.shore < 1e8) v.edge = Math.min(v.edge, Math.sqrt(LAND * LAND + 2 * EASE * Math.max(0, v.shore - 2)) / v.motion.top()); if (here && v.edge < 1) v.slow = Math.max(v.slow, v.shore < 1e8 ? (speed * speed - LAND * LAND) / (2 * Math.max(2, v.shore - 2)) : 0);
         v.open = Math.max(0, Math.min(1, (v.shore - 4) / 40));
