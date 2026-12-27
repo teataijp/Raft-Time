@@ -53,6 +53,7 @@ public final class Layouts {
             of(104, "divers_well", 184, 236, Kind.TRIAL, Setting.MANGROVE, new DiversWell()),
             of(105, "causeway", 236, 288, Kind.TRIAL, Setting.HIGHLAND, new Causeway()),
             of(106, "reef_vault", 208, 258, Kind.TRIAL, Setting.REEF, new ReefVault()),
+            of(107, "broadside_bastion", 224, 276, Kind.TRIAL, Setting.TEMPERATE, new BroadsideBastion()),
             of(108, "prism_chapel", 142, 190, Kind.TRIAL, Setting.GLACIAL, new PrismChapel()),
             of(109, "sowers_stair", 268, 316, Kind.TRIAL, Setting.MANGROVE, new SowersStair()),
             of(110, "salt_weighhouse", 116, 166, Kind.TRIAL, Setting.DESERT, new SaltWeighhouse()),
