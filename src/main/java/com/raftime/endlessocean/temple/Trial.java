@@ -29,11 +29,11 @@ public abstract class Trial {
     static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     static final BlockState AIR = Blocks.AIR.defaultBlockState(), WATER = Blocks.WATER.defaultBlockState(), FALL = WATER.setValue(LiquidBlock.LEVEL, 8), LAVA = Blocks.LAVA.defaultBlockState();
     public final ServerLevel l; public final Site site; final List<Isle.Place> places; final CompoundTag s; final Reward reward; private final Runnable dirty; private final Map<String, Isle.Place> hooks = new HashMap<>();
-    private final List<Isle.Place> texts = new ArrayList<>(), guards = new ArrayList<>();
+    private final List<Isle.Place> guards = new ArrayList<>();
 
     Trial(ServerLevel l, Site site, CompoundTag s, Runnable dirty) {
-        this.l = l; this.site = site; places = site.places(); this.s = s; this.dirty = dirty; boolean aged = !s.isEmpty() && s.getInt("v") < 2; s.putInt("v", 2); reward = new Reward(this, aged);
-        for (Isle.Place p : places) if (p.kind().equals(Anchor.HOOK)) { if (p.arg().startsWith("sign:")) texts.add(p); else hooks.putIfAbsent(p.arg(), p); } else if (p.kind().equals(Anchor.GUARD)) guards.add(p);
+        this.l = l; this.site = site; places = site.places(); this.s = s; this.dirty = dirty; boolean aged = !s.isEmpty() && s.getInt("v") < 2; texts = new Inscriptions(l, places, s, dirty, this::drawn); s.putInt("v", 2); reward = new Reward(this, aged);
+        for (Isle.Place p : places) if (p.kind().equals(Anchor.HOOK)) { if (!p.arg().startsWith("sign:")) hooks.putIfAbsent(p.arg(), p); } else if (p.kind().equals(Anchor.GUARD)) guards.add(p);
     }
 
     // ------------------------------------------------------------ what a temple does
@@ -53,7 +53,7 @@ public abstract class Trial {
 
     // ------------------------------------------------------------ shared machinery
     public final void tick(List<ServerPlayer> near, long t) {
-        if (t % 40 == 0 && !texts.isEmpty()) texts.removeIf(this::write); if (t % 20 == 0) { garrison(near); reward.tick(near); } if (t % 10 == 0) mend(near); run(near, t);
+        if (t % 40 == 0) texts.keep(); if (t % 20 == 0) { garrison(near); reward.tick(near); } if (t % 10 == 0) mend(near); run(near, t);
     }
     /** Nobody is near any more: take back what was only for the eye. */
     void sleep() {}
@@ -91,11 +91,11 @@ public abstract class Trial {
     static boolean close(Entity e, BlockPos p, double r) { return e.distanceToSqr(p.getX() + .5, p.getY() + .5, p.getZ() + .5) < r * r; }
     static double flat(Entity e, BlockPos p) { return Math.hypot(e.getX() - p.getX() - .5, e.getZ() - p.getZ() - .5); }
 
-    /** Writes an inscription. True when done. */
-    private boolean write(Isle.Place q) {
-        if (!l.isLoaded(q.pos())) return false; BlockState b = l.getBlockState(q.pos()); if (!(b.getBlock() instanceof SignBlock)) return true; if (!(l.getBlockEntity(q.pos()) instanceof SignBlockEntity e)) return true; if (e.isWaxed()) return true;
-        SignText t = e.getFrontText(); for (int i = 0; i < 4; i++) t = t.setMessage(i, Component.translatable("endlessocean.sign." + q.arg().substring(5) + "." + (i + 1))); e.setText(t.setColor(net.minecraft.world.item.DyeColor.CYAN).setHasGlowingText(true), true); e.setWaxed(true); e.setChanged(); l.sendBlockUpdated(q.pos(), b, b, 3); return true;
-    }
+    private final Inscriptions texts; @Nullable private Isle isle;
+    /** The block the island's own drawing gives for a place; null where it gives none, or where the temple stands on no island (test worlds). */
+    @Nullable private BlockState drawn(BlockPos p) { if (isle == null) for (Isle i : com.raftime.endlessocean.isles.Isles.near(l, new BlockPos(site.x(), 64, site.z()), 8)) if (i.id().equals(site.id())) isle = i; var b = isle == null ? null : isle.peek(); return b == null ? null : com.raftime.endlessocean.isles.IslePlacer.drawn(b, b.col(p.getX() - isle.x, p.getZ() - isle.z), p.getY() - isle.level() + b.sea); }
+    /** For tests: what keeps an inscription from being read, empty when nothing does. */
+    public final Inscriptions inscriptions() { return texts; }
 
     // ------------------------------------------------------------ guardians
     String mark() { return "eo_temple." + site.id(); }
@@ -125,7 +125,7 @@ public abstract class Trial {
     final Collection<Station> parts() { return stations.values(); }
     public final Collection<BlockPos> stations() { return stations.values().stream().map(q -> q.home).toList(); }
     /** Whether a broken block belonged to the trial, so that breaking it again and again pays nothing. What somebody built in the same place is theirs. */
-    final boolean owns(BlockPos p, BlockState b) { for (Station q : stations.values()) if (q.home.equals(p)) return b.is(q.look.get().getBlock()); return prop(p, b) || won() && p.equals(reward.at()) && Reward.chest(b); }
+    final boolean owns(BlockPos p, BlockState b) { for (Station q : stations.values()) if (q.home.equals(p)) return b.is(q.look.get().getBlock()); return texts.owns(p, b) || prop(p, b) || won() && p.equals(reward.at()) && Reward.chest(b); }
     /** Moving scenery the trial sets again by itself. */
     boolean prop(BlockPos p, BlockState b) { return false; }
     /**

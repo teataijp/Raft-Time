@@ -156,8 +156,34 @@ class TrialKit extends Volume {
     final List<String> unreached = new ArrayList<>(); String note = "";
     /** Last step of every temple: falls that hold still, coral that does not die in the air, nothing floating, every route walked. An unreachable goal makes the engine draw the island again. */
     void finish() {
-        stale();        drop(); join(); settle(); coral(); byte[] k = null; Map<Integer, BitSet> seen = new HashMap<>();
+        stale(); drop(); join(); settle(); coral(); legible(); byte[] k = null; Map<Integer, BitSet> seen = new HashMap<>();
         for (Goal g : goals) { if (k == null) k = TrialRoute.look(this); byte[] K = k; BitSet b = seen.computeIfAbsent(g.gap, n -> TrialRoute.from(this, K, from[0], (int) from[1], from[2], n, 3)); if (!TrialRoute.hits(this, b, g.x, g.y, g.z, g.r)) { unreached.add(g.name); needs.add(new Need(false, from[0], from[2], 1e6, Double.NaN, 1e6, 0, g.name)); } }
+    }
+    /** An inscription: the cell it stands in, the way it looks (see Sight). */
+    record Read(String key, int c, int y, int way, boolean wall) {}
+    final List<Read> reads = new ArrayList<>();
+    /** What grows or lies there and may go; masonry may not. */
+    private boolean wildAt(int i) { String t = blocks.get(i); return t == null ? tag[i] != BUILT : t.matches(".*(tulip|daisy|dandelion|poppy|orchid|allium|bluet|cornflower|lily|grass|fern|bush|vine|moss_carpet|snow|leaves|sapling|petals|roots|lichen|kelp|coral|pickle|candle|flower|azalea).*") && !t.contains("grass_block"); }
+    private boolean emptyAt(int i) { String t = blocks.get(i); return t == null ? v[i] == 0 || v[i] == WATER.id : t.contains("air") || t.contains("water[") || t.contains("_sign["); }
+    /** Cost of reading a sign from its front, 99 when masonry stands in the way. */
+    private double hidden(int c, int y, int way) { double o = 0; for (int[] e : Sight.SPACE) { int x = c % nx + Sight.WAY[way][0] * e[0], z = c / nx + Sight.WAY[way][1] * e[0]; if (x < 1 || z < 1 || x >= nx - 1 || z >= nz - 1) return 99; int i = (z * nx + x) * ny + y + e[1]; if (emptyAt(i)) o += v[i] == WATER.id ? .3 : 0; else if (wildAt(i)) o += .15; else return 99; if (e[0] == 3 && !emptyAt(i - 1)) o += .9; } return o; }
+    /**
+     * The very last hand on the drawing: every inscription can be read from four blocks away, by somebody who can get there. One that looks at a wall is turned, or set a few steps aside when no side of it is open;
+     * plants, snow and earth before it go. What the world generator adds later is cleared by the temple itself (Trial).
+     */
+    private void legible() {
+        if (reads.isEmpty()) return; byte[] k = TrialRoute.look(this); int gap = 0; for (Goal g : goals) gap = Math.max(gap, g.gap); BitSet walk = from == null ? null : TrialRoute.from(this, k, from[0], (int) from[1], from[2], gap, 3); Set<Integer> used = new HashSet<>(); for (Anchor a : anchors) used.add(cell(a.x(), a.z())); for (Read r : reads) used.add(r.c);
+        for (Read r : reads) {
+            int bc = r.c, bw = r.way; double best = 99; boolean wet = v[r.c * ny + r.y] == WATER.id || blocks.getOrDefault(r.c * ny + r.y, "").contains("waterlogged=true"); int R = r.wall ? 0 : 6;
+            for (int dx = -R; dx <= R; dx++) for (int dz = -R; dz <= R; dz++) { int x = r.c % nx + dx, z = r.c / nx + dz; if (x < 5 || z < 5 || x >= nx - 5 || z >= nz - 5) continue; int c = z * nx + x, i = c * ny + r.y; double far = Math.hypot(dx, dz); if (far * .8 >= best) continue;
+                if (c != r.c) { String under = blocks.get(i - 1); if (used.contains(c) || blocks.containsKey(i) || v[i] != (wet ? WATER.id : 0) || !emptyAt(i + 1) || Mat.kind(v[i - 1] & 255) != 1 || under != null && under.matches(".*(slab|stairs|wall|bulb|lever|target|door|chest|bell|copper|fence|lantern|carpet|glass|barrel|magma|sand|gravel).*") || walk != null && !walk.get(i)) continue; }
+                for (int w = 0; w < 4; w++) { if (r.wall && w != r.way) continue; double q = far * .8 + (w == r.way ? 0 : .5) + hidden(c, r.y, w); if (q >= best) continue; if (walk != null) { boolean on = false; for (int d = 1; d <= 4 && !on; d++) { int e = ((z + Sight.WAY[w][1] * d) * nx + x + Sight.WAY[w][0] * d) * ny + r.y; for (int s = -2; s <= 1 && !on; s++) on = walk.get(e + s); } if (!on) q += 5; } if (q < best) { best = q; bc = c; bw = w; } } }
+            int i = bc * ny + r.y; if (best >= 99) { unreached.add("read " + r.key); needs.add(new Need(false, X[r.c], Z[r.c], 1e6, Double.NaN, 1e6, 0, "read " + r.key)); }
+            if (bc != r.c) { int o = r.c * ny + r.y; blocks.remove(o); drawnAs.remove(o); v[o] = wet ? WATER.id : 0; tag[o] = BUILT; }
+            if (!r.wall) block(bc, r.y, "minecraft:dark_oak_sign[rotation=" + Sight.turn(bw) + ",waterlogged=" + wet + "]", LEAVES);
+            if (best < 99) for (int[] e : Sight.SPACE) { int j = ((bc / nx + Sight.WAY[bw][1] * e[0]) * nx + bc % nx + Sight.WAY[bw][0] * e[0]) * ny + r.y + e[1]; for (int s = 0; s < 3 && (s == 0 || blocks.containsKey(j + s) && !emptyAt(j + s) && wildAt(j + s)); s++) { if (emptyAt(j + s) || !wildAt(j + s)) break; int was = v[j + s]; blocks.remove(j + s); drawnAs.remove(j + s); if (e[1] == 0 && s == 0 && Mat.kind(was) == 1 && Mat.kind(v[j - 1] & 255) == 1 && wildAt(j - 1) && !blocks.containsKey(j - 1)) v[j - 1] = (byte) was; v[j + s] = 0; tag[j + s] = BUILT; } }
+            hook("sign:" + r.key, X[bc], r.y - sea, Z[bc], Sight.code(bw, r.wall));
+        }
     }
     /** The widest jump each leg of a line needs when neither water nor ladders help: one number per leg, 9 where no jump of up to 4 blocks does it. Call after finish(). */
     int[] leaps(double[][] p) {
@@ -210,7 +236,7 @@ class TrialKit extends Volume {
 
         void pillar(double u, double v, double y0, double h, double r, Mat m, Mat trim, double keep) { int H = Math.max(2, (int) (h * keep)); cyl(u, y0, y0 + 1, v, r + .9, m); cyl(u, y0 + 2, y0 + H - 1, v, r, m); if (keep >= 1) { cyl(u, y0 + h - 2, y0 + h - 2, v, r + .4, trim); cyl(u, y0 + h - 1, y0 + h - 1, v, r + .9, m); } }
         /** A short text on a waxed sign; the words belong to the language file under this key. */
-        void sign(double u, double Y, double v, double du, double dv, String key) { int rot = switch (dir(du, dv)) { case "south" -> 0; case "west" -> 4; case "north" -> 8; default -> 12; }; if (Mat.kind(TrialKit.this.get(cell(X(u, v), Z(u, v)), (int) Y + y + sea - 1)) % 2 == 0) put(u, Y - 1, v, DEEPSLATE); boolean wet = TrialKit.this.get(cell(X(u, v), Z(u, v)), (int) Y + y + sea) == WATER.id; block(u, Y, v, "minecraft:dark_oak_sign[rotation=" + rot + ",waterlogged=" + wet + "]", LEAVES); hook("sign:" + key, u, Y, v, 0); }
+        void sign(double u, double Y, double v, double du, double dv, String key) { int way = Sight.of(dir(du, dv)), rot = Sight.turn(way); if (Mat.kind(TrialKit.this.get(cell(X(u, v), Z(u, v)), (int) Y + y + sea - 1)) % 2 == 0) put(u, Y - 1, v, DEEPSLATE); boolean wet = TrialKit.this.get(cell(X(u, v), Z(u, v)), (int) Y + y + sea) == WATER.id; block(u, Y, v, "minecraft:dark_oak_sign[rotation=" + rot + ",waterlogged=" + wet + "]", LEAVES); reads.add(new Read(key, cell(X(u, v), Z(u, v)), (int) Y + y + sea, way, false)); }
         void reach(String name, double u, double Y, double v, double r, int gap) { TrialKit.this.reach(name, X(u, v), Y + y, Z(u, v), r, gap); }
         /** A ladder from y0 up to y1 against the wall that lies behind it; (du, dv) points away from the wall. */
         void ladder(double u, double y0, double y1, double v, double du, double dv) { for (double e = y0; e <= y1; e++) block(u, e, v, "minecraft:ladder[facing=" + dir(du, dv) + "]", VINE); }

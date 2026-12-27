@@ -72,6 +72,15 @@ public final class ClientDemo {
         say("scene " + name + " took " + (System.currentTimeMillis() - t0) / 1000 + " s, " + Fleet.of(l).all().size() + " ships left");
     }
 
+    /** The riddle of every trial on its own island, from the eyes of a player four blocks away. */
+    private static void signs() throws InterruptedException {
+        for (String key : com.raftime.endlessocean.temple.Temples.KEYS) {
+            var isle = get(() -> com.raftime.endlessocean.temple.Temples.nearest(l, BlockPos.ZERO, key)); if (isle == null) { check("sign " + key, false, "no island"); continue; } com.raftime.endlessocean.isles.Isle.Place q = null; for (var p : isle.places()) if (p.arg().startsWith("sign:") && p.arg().endsWith(".trial")) q = p; if (q == null) { check("sign " + key, false, "no riddle"); continue; }
+            var p = q; int[] w = com.raftime.endlessocean.isles.build.Sight.WAY[com.raftime.endlessocean.isles.build.Sight.way((int) p.r())]; Vec3 at = Vec3.atCenterOf(p.pos()), eye = new Vec3(at.x + w[0] * 4, p.pos().getY() + 1.62, at.z + w[1] * 4), d = at.subtract(eye);
+            order("free"); on(() -> { me.setGameMode(GameType.CREATIVE); me.getAbilities().flying = true; me.onUpdateAbilities(); me.teleportTo(l, eye.x, eye.y - 1.62, eye.z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()))); }); order("hud 0"); ticks(120); quiet(90);
+            String s = get(() -> { var t = com.raftime.endlessocean.temple.Temples.open(l, isle); return t == null ? "asleep" : t.inscriptions().unread(p); }); check("sign " + key, s.isEmpty(), s + " at " + p.pos()); shot("sign_" + key, 20);
+        }
+    }
     private static void spectate() { on(() -> { ShipControl.leave(me); me.setGameMode(GameType.SPECTATOR); }); order("hud 0"); }
     /** A camera that stands still in the world. */
     private static void stand(ServerLevel w, Vec3 eye, Vec3 at) {
@@ -156,7 +165,7 @@ public final class ClientDemo {
             me = srv.getPlayerList().getPlayers().get(0); check("a client joins", true, me.getGameProfile().getName() + " at " + f(me.position()) + " after " + (System.currentTimeMillis() - t0) / 1000 + " s");
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
             ticks(200); on(() -> sea = openSea(l)); say("open sea at " + f(sea)); order("far 7");
-            scene("bay", ClientDemo::bay); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
+            scene("bay", ClientDemo::bay); scene("signs", ClientDemo::signs); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
             scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("guardian", ClientDemo::guardian); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("port", ClientDemo::port); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs); scene("orders", ClientDemo::orders); scene("mates", ClientDemo::mates); scene("helm_smooth", ClientDemo::smooth); scene("music", ClientDemo::music); scene("musicpause", ClientDemo::musicPause); scene("pirates", ClientDemo::pirates);
         } catch (Throwable t) { check("script", false, t + ""); t.printStackTrace(); }
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
