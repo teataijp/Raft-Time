@@ -111,6 +111,8 @@ public final class Isles {
         Isle i = a.isle(cx, cz); if (i == null || !i.drawn() || a.serving() && i.peek() == null) return true; for (Isle.Place p : i.places()) if ((p.kind().equals(Anchor.LANDING) || p.kind().equals(Anchor.SPAWN) || p.kind().equals(Anchor.MOORING) || p.kind().equals(Anchor.HOOK)) && Math.hypot(p.pos().getX() - cx, p.pos().getZ() - cz) < r + p.r()) return false; return true;
     }
 
+    private static final ThreadLocal<Boolean> DIG = new ThreadLocal<>();
+    /** While a promised chest is put into ground that is otherwise kept as drawn. */ public static void digging(boolean on) { if (on) DIG.set(true); else DIG.remove(); } public static boolean digging() { return DIG.get() != null; }
     /** How far under water a chest is still found by a swimmer. */ private static final int DIVE = 9;
     /**
      * Buried treasure wants a beach, and ours are strips a few blocks wide: so it also lies in the shallows before an island's shore, where a map can lead and one can dig.
@@ -120,6 +122,8 @@ public final class Isles {
         double g = a.ground(x, z) - a.sea.level(); if (g > 0 || g < -DIVE) return false; boolean land = false; for (int d = 12; !land && d <= 48; d += 12) for (int k = 0; k < 8; k++) if (a.ground(x + (int) (d * Math.cos(k * .7854)), z + (int) (d * Math.sin(k * .7854))) > a.sea.level() + .5) { land = true; break; } if (!land) return false;
         Isle i = a.isle(x, z); if (i == null) return true; if (i == a.temple() || !i.drawn() || i.trial()) return false; com.raftime.endlessocean.isles.build.Baked d = a.serving() ? i.peek() : i.baked(); if (d == null) return true; for (int q = -4; q <= 4; q += 4) for (int w = -4; w <= 4; w += 4) { int c = d.col(x + q - i.x, z + w - i.z); if (c >= 0 && (d.busy(c) || d.lane(c) || d.routed(c))) return false; } return true;
     }
+    /** Whether something of ours is built on a column: a house, a wall, a path. */
+    public static boolean drawn(Atlas a, int x, int z) { Isle i = a.isle(x, z); if (i == null || !i.drawn()) return false; com.raftime.endlessocean.isles.build.Baked d = i.baked(); int c = d == null ? -1 : d.col(x - i.x, z - i.z); return c >= 0 && d.busy(c); }
     private static volatile HolderSet<Biome> everywhere; private static volatile net.minecraft.world.level.biome.BiomeSource everywhereOf;
     /** Every biome of a dimension: for what we have found a place for ourselves. */
     public static HolderSet<Biome> all(net.minecraft.world.level.biome.BiomeSource s) { if (everywhereOf != s) { everywhere = HolderSet.direct(List.copyOf(s.possibleBiomes())); everywhereOf = s; } return everywhere; }

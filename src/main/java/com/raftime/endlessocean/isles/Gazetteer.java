@@ -71,7 +71,7 @@ public final class Gazetteer {
     public Isle order(ServerLevel l, BlockPos b) {
         List<Isle> isles = new ArrayList<>(a.near(b.getX(), b.getZ(), REACH)); Isle due = null; for (Holder<Structure> h : l.registryAccess().registryOrThrow(Registries.STRUCTURE).getOrCreateTag(net.minecraft.tags.StructureTags.ON_WOODLAND_EXPLORER_MAPS)) { if (!Isles.land(a, h.value())) continue; String w = id(h); boolean there = false; Isle open = null;
             for (Isle i : isles) { Page p = pages.get(i.id()); if (p != null) for (Spot s : p.spots.values()) if (s.what.equals(w) && !given.contains(key(s.x, s.z))) there = true; if (w.equals(promised.get(i.id())) && !surveyed(i)) open = i; } if (there) continue;
-            if (open == null) { Pair<BlockPos, Holder<Structure>> t = promise(l, new LinkedHashMap<>(Map.of(w, h)), b, isles); if (t != null) for (Isle i : isles) if (i.x == t.getFirst().getX() && i.z == t.getFirst().getZ()) open = i; } if (open != null) due = open; }
+            if (open == null) { Pair<BlockPos, Holder<Structure>> t = promise(l, new LinkedHashMap<>(Map.of(w, h)), b, isles, true); if (t != null) for (Isle i : isles) if (i.x == t.getFirst().getX() && i.z == t.getFirst().getZ()) open = i; } if (open != null) due = open; }
         return due;
     }
     /** Writes one island's page in the background. */
@@ -128,12 +128,14 @@ public final class Gazetteer {
     }
 
     /** Nothing written down: the nearest undrawn island whose climate suits the building will carry it. */
-    private Pair<BlockPos, Holder<Structure>> promise(ServerLevel l, Map<String, Holder<Structure>> land, BlockPos from, List<Isle> isles) {
+    private Pair<BlockPos, Holder<Structure>> promise(ServerLevel l, Map<String, Holder<Structure>> land, BlockPos from, List<Isle> isles) { return promise(l, land, from, isles, false); }
+    /** ordered: for a map. Then only islands wide enough for a mansion, first those of the right country, then of a similar one, then any. */
+    private Pair<BlockPos, Holder<Structure>> promise(ServerLevel l, Map<String, Holder<Structure>> land, BlockPos from, List<Isle> isles, boolean ordered) {
         BiomeSource bs = l.getChunkSource().getGenerator().getBiomeSource(); Climate.Sampler sm = l.getChunkSource().randomState().sampler(); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ())));
         for (Isle i : isles) { String w = promised.get(i.id()); if (w != null && land.containsKey(w) && !owed(i, null).isEmpty() && !surveyed(i)) return Pair.of(new BlockPos(i.x, a.sea.level() + 6, i.z), land.get(w)); }
-        for (int pass = 0; pass < 2; pass++) for (Isle i : isles) { // villages and great dungeons are only promised to huge islands, which have room for them; dungeons take a huge island of any climate when none suits
-            if (i == a.start() || i == a.temple() || !i.drawn() || i.plan().sites() == 0 || promised.containsKey(i.id()) || pages.containsKey(i.id()) || dens.containsKey(i.id()) || i.begun() || Lairs.sort(a, i) != null) continue; Holder<Biome> b = bs.getNoiseBiome(i.x >> 2, a.sea.level() + 6 >> 2, i.z >> 2, sm);
-            for (var e : land.entrySet()) if (Isles.great(e.getValue()) ? i.group() == 3 && (Isles.suits(e.getValue(), b) || pass == 1 && Isles.dungeon(e.getValue())) : pass == 0 && Isles.suits(e.getValue(), b)) { promised.put(i.id(), e.getKey()); SCRIBE.execute(this::save); Isles.LOG.info("[Isles] {} is promised to {}", i, e.getKey()); return Pair.of(new BlockPos(i.x, a.sea.level() + 6, i.z), e.getValue()); }
+        for (int pass = 0; pass < (ordered ? 3 : 2); pass++) for (Isle i : isles) { // villages and great dungeons are only promised to huge islands, which have room for them; dungeons take a huge island of any climate when none suits
+            if (i == a.start() || i == a.temple() || !i.drawn() || i.plan().sites() == 0 || ordered && i.radius() < 70 || promised.containsKey(i.id()) || pages.containsKey(i.id()) || dens.containsKey(i.id()) || i.begun() || Lairs.sort(a, i) != null) continue; Holder<Biome> b = bs.getNoiseBiome(i.x >> 2, a.sea.level() + 6 >> 2, i.z >> 2, sm);
+            for (var e : land.entrySet()) if (Isles.great(e.getValue()) ? i.group() == 3 && (Isles.suits(e.getValue(), b) || pass == 1 && Isles.dungeon(e.getValue())) : pass == 0 && Isles.suits(e.getValue(), b) || ordered && (pass == 2 || pass == 1 && Isles.alike(e.getValue().value().biomes(), b))) { promised.put(i.id(), e.getKey()); SCRIBE.execute(this::save); Isles.LOG.info("[Isles] {} is promised to {}", i, e.getKey()); return Pair.of(new BlockPos(i.x, a.sea.level() + 6, i.z), e.getValue()); }
         }
         return null;
     }
