@@ -83,8 +83,11 @@ public final class PirateEcho extends EquippedEchoMob1211 implements EchoWarrior
     @Override public boolean hit(LivingEntity t, DamageSource s, float amount) { if (com.raftime.endlessocean.crew.Crews.ghostly(t) && level() instanceof ServerLevel g) return com.raftime.endlessocean.crew.Rules.blow(g, this, t, amount); return level() instanceof ServerLevel l && strike(l, t, s, amount); } // the mod adds talents and accessories to every blow by itself
     @Override public void act(String move, int ticks) { entityData.set(MOVE, move); entityData.set(BEAT, (entityData.get(BEAT) >>> 10) + 1 << 10 | Math.min(1023, Math.max(1, ticks))); }
 
+    private net.minecraft.core.BlockPos mast;
+    /** The mast whose rope is being hauled on, in the world; null when no rope is. Such a hand keeps its face to it. */
+    @Override public Vec3 hauling() { if (mast == null || !(level() instanceof ServerLevel l) || !move().equals("haul") || moveTime(0) >= moveTicks()) return null; Vec3 w = com.raftime.endlessocean.ship.Crew.world(l, mast); float y = net.minecraft.util.Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(w.z - getZ(), w.x - getX())) - 90, 12); setYRot(y); setYHeadRot(y); setYBodyRot(y); return w; }
     @Override public String duty() { return hero().duty(); }
-    @Override public void pastime(net.minecraft.util.RandomSource r) { if (moveTime(0) < moveTicks() || r.nextInt(3) != 0) return; switch (duty()) { case "lookout" -> act("lookout", 140); case "sailor" -> act("haul", 132); case "repairer" -> act("mend", 72); case "gunner" -> act("signal", 24); default -> act("guard", 40); } }
+    @Override public void pastime(net.minecraft.util.RandomSource r) { if (moveTime(0) < moveTicks() || r.nextInt(3) != 0) return; switch (duty()) { case "lookout" -> act("lookout", 140); case "sailor" -> { mast = null; var v = com.raftime.endlessocean.ship.Fleet.under(this); if (v != null && level() instanceof ServerLevel l) { double least = 5; for (var q : v.sails) { Vec3 w = com.raftime.endlessocean.ship.Crew.world(l, q); double d = Math.hypot(w.x - getX(), w.z - getZ()); if (d > 0.9 && d < least) { least = d; mast = q; } } } act(mast == null ? "lookout" : "haul", 132); } case "repairer" -> act("mend", 72); case "gunner" -> act("signal", 24); default -> act("guard", 40); } }
 
     // ---- what the renderer asks
     @Override public String who() { return hero().id(); }

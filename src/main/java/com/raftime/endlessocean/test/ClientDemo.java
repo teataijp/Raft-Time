@@ -216,7 +216,7 @@ public final class ClientDemo {
     private static void labour(ServerLevel l, Vec3 c, net.minecraft.world.entity.Mob m, String id) throws Exception {
         BlockPos b = BlockPos.containing(c).south(); stand(l, c.add(2.6, 1.5, 1.9), c.add(0, 0.95, 0.3)); ticks(10);
         for (String s : List.of("wheel", "fire", "mend", "haul", "lookout")) {
-            on(() -> { l.setBlock(b, s.equals("wheel") ? Reg.WHEEL.get().defaultBlockState().setValue(ShipWheelBlock.FACING, net.minecraft.core.Direction.SOUTH) : s.equals("fire") ? Reg.CANNON.get().defaultBlockState() : Blocks.AIR.defaultBlockState(), 3); ((com.raftime.endlessocean.skill.Caster) m).act(s, s.equals("fire") ? 40 : 200); });
+            on(() -> { l.setBlock(b, s.equals("wheel") ? Reg.WHEEL.get().defaultBlockState().setValue(ShipWheelBlock.FACING, net.minecraft.core.Direction.SOUTH) : s.equals("fire") ? Reg.CANNON.get().defaultBlockState() : s.equals("haul") ? Reg.SAIL.get().defaultBlockState() : Blocks.AIR.defaultBlockState(), 3); ((com.raftime.endlessocean.skill.Caster) m).act(s, s.equals("fire") ? 40 : 200); });
             ticks(s.equals("fire") ? 14 : 22); shot("work_" + id + "_" + s + "_0", 0); ticks(8); shot("work_" + id + "_" + s + "_1", 0); ticks(12);
         }
         on(() -> { l.setBlock(b, Blocks.AIR.defaultBlockState(), 3); ((com.raftime.endlessocean.skill.Caster) m).act("", 1); });

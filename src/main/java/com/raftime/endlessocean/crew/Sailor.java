@@ -65,6 +65,7 @@ final class Sailor {
 
     /** Looks out over the rail or about the deck, and now and then at whoever is close. */
     private void idle(ServerLevel l, ServerSubLevel s) {
+        if (mob instanceof com.raftime.endlessocean.echo.Performer p && p.hauling() != null) return;
         if (--gaze <= 0) {
             gaze = 40 + l.random.nextInt(90); if (mob instanceof com.raftime.endlessocean.echo.Performer p) p.pastime(l.random); turn = (l.random.nextFloat() - 0.5f) * 1.4f; face = null;
             if (l.random.nextInt(3) == 0) for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(5, 2, 5), e -> e != mob && e.isAlive() && !e.isSpectator())) if (face == null || e.distanceToSqr(mob) < face.distanceToSqr(mob)) face = e;

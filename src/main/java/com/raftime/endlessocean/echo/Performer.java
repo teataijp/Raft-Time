@@ -14,6 +14,8 @@ public interface Performer {
     float working(float partial);
     /** What they are best at aboard: gunner, repairer, boarder, lookout or sailor. */
     String duty();
+    /** Where the mast is whose rope is being hauled on, on the server; null when no rope is. */
+    net.minecraft.world.phys.Vec3 hauling();
     /** Something to do for a hand that has nothing to do. */
     void pastime(net.minecraft.util.RandomSource r);
 }
