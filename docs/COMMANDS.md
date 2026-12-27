@@ -26,6 +26,7 @@
 | `/raft debug` * | Sea, wind, schedule, number of ships, tick time and the ships' share of it |
 | `/temple find <name>`, `/temple go <name>` * | Where the nearest temple of that kind lies; takes you to its landing |
 | `/temple state`, `/temple win`, `/temple reset` * | How far the temple you stand at has been played; ends its trial; forgets it |
+| `/echoes give <name or all> [player]` * | The relic of one of the sixty Echoes of the sea, or of all of them |
 
 # Temples
 Every temple's trial is shared by everyone there and saved with the world. The chest appears when it is done; with Lootr each player gets their own loot from it.

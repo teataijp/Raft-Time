@@ -88,6 +88,6 @@ public final class TheMaw implements Blueprint {
         });
     }
     private static void crown(MidKit I, P p, double x, double y, double z, double q, long s) {
-        for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) for (int dy = -4; dy <= 4; dy++) { double d = Math.sqrt(dx * dx + dz * dz + dy * dy * 2.4) + .9 * (vn((x + dx) / 2.2, (z + dz) / 2.2 + dy * .4, s) - .5); if (d > q) continue; int c = I.cell(x + dx, z + dz), k = I.sea + (int) Math.rint(y) + dy; if (!I.free(c, k)) continue; if (dy < 0 && d < q - 1.2 && hash(c, k, s) < .16) I.set(c, k, SHROOMLIGHT); else I.lay(c, k, p.leaf + "[distance=1,persistent=true]", p.leaf.startsWith("cherry") ? LEAVES_CHERRY : LEAVES); }
+        for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) for (int dy = -4; dy <= 4; dy++) { double d = Math.sqrt(dx * dx + dz * dz + dy * dy * 2.4) + .9 * (vn((x + dx) / 2.2, (z + dz) / 2.2 + dy * .4, s) - .5); if (d > q) continue; int c = I.cell(x + dx, z + dz), k = I.sea + (int) Math.rint(y) + dy; if (!I.free(c, k)) continue; if (dy < 0 && d < q - 1.2 && hash(c, k, s) < .3) I.set(c, k, SHROOMLIGHT); else I.lay(c, k, p.leaf + "[distance=1,persistent=true]", p.leaf.startsWith("cherry") ? LEAVES_CHERRY : LEAVES); }
     }
 }

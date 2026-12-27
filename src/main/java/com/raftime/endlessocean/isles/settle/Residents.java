@@ -84,15 +84,18 @@ public final class Residents extends SavedData {
         if (!b.hasMemoryValue(MemoryModuleType.HOME)) { GlobalPos g = claim(l, poi, bed); if (g != null && l.getBlockState(bed).getBlock() instanceof BedBlock) b.setMemory(MemoryModuleType.HOME, g); }
         if (!b.hasMemoryValue(MemoryModuleType.JOB_SITE)) { var h = PoiTypes.forState(l.getBlockState(job)); if (h.isPresent() && v.getVillagerData().getProfession().heldJobSite().test(h.get())) { GlobalPos g = claim(l, poi, job); if (g != null) { b.eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE); b.setMemory(MemoryModuleType.JOB_SITE, g); } } }
         CompoundTag t = v.getPersistentData(); BlockPos at = v.blockPosition(); boolean night = b.isActive(net.minecraft.world.entity.schedule.Activity.REST), work = b.isActive(net.minecraft.world.entity.schedule.Activity.WORK), still = at.closerThan(BlockPos.of(t.getLong("eoAt")), 3); // somebody at work walks about, tends a field or fetches things
+        if (!v.isInWater()) { v.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 80); v.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER_BORDER, 12); } else { v.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0); v.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER_BORDER, 0); } // no swimming to save a corner; out of the water by any way there is
         boolean lost = v.isInWater() || still && !v.isSleeping() && (night && !at.closerThan(bed, 3) || work && !at.closerThan(job, 12)) || !at.closerThan(bed, 150); int n = lost ? t.getInt("eoLost") + 1 : 0;
         if (!still) t.putLong("eoAt", at.asLong()); if ((night || work) && !v.isSleeping()) lead(v, q, at, night);
+        if (n > 0 && n % 4 == 0 && l.getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.DoorBlock d && d.type().canOpenByHand()) { BlockState s = l.getBlockState(at); d.setOpen(v, l, s, at, !d.isOpen(s)); } // caught between a door and its frame
         if (n >= (v.isInWater() ? 10 : 20) && !watched(l, at) && !watched(l, bed)) { n = 0; home(l, v, q, at, v.isInWater() ? "in the water" : !at.closerThan(bed, 150) ? "far away" : night ? "not in bed" : "not at work"); }
         t.putInt("eoLost", n);
     }
     private static void home(ServerLevel l, Villager v, Isle.Place q, BlockPos at, String why) {
         BlockPos bed = q.pos(); BlockState s = l.getBlockState(bed); if (!(s.getBlock() instanceof BedBlock)) return; String[] a = q.arg().split("\\|");
-        BedBlock.findStandUpPosition(EntityType.VILLAGER, l, bed, s.getValue(BedBlock.FACING), 0).ifPresent(p -> { v.stopRiding(); v.getNavigation().stop(); if (BROUGHT.size() < 500) BROUGHT.add(a[2] + " " + a[1] + " " + why + " at " + at.toShortString() + " standing in " + name(l, at) + " on " + name(l, at.below()) + " bed " + bed.toShortString() + " work " + job(q).toShortString() + " time " + l.getDayTime() % 24000); v.teleportTo(p.x, p.y, p.z); });
+        BedBlock.findStandUpPosition(EntityType.VILLAGER, l, bed, s.getValue(BedBlock.FACING), 0).ifPresent(p -> { v.stopRiding(); v.getNavigation().stop(); if (BROUGHT.size() < 500) BROUGHT.add(a[2] + " " + a[1] + " " + why + " at " + at.toShortString() + " standing in " + name(l, at) + " on " + name(l, at.below()) + " bed " + bed.toShortString() + " work " + job(q).toShortString() + " time " + l.getDayTime() % 24000 + ahead(v, q, at, why)); v.teleportTo(p.x, p.y, p.z); });
     }
+    private static String ahead(Villager v, Isle.Place q, BlockPos at, String why) { BlockPos to = next(q, at, why.equals("not in bed")); if (to == null) return " at the end of the way"; var p = v.getNavigation().createPath(to, 1); return " next bend " + to.toShortString() + (p == null ? " no path" : p.canReach() ? " path" : " path only to " + p.getEndNode().asBlockPos().toShortString()); }
     /** Nobody is to see it happen. */
     private static boolean watched(ServerLevel l, BlockPos p) { for (ServerPlayer q : l.players()) if (!q.isSpectator() && q.blockPosition().closerThan(p, 64)) return true; return false; }
     private static String name(ServerLevel l, BlockPos p) { return BuiltInRegistries.BLOCK.getKey(l.getBlockState(p).getBlock()).getPath(); }
@@ -100,10 +103,11 @@ public final class Residents extends SavedData {
     public static final List<String> BROUGHT = new ArrayList<>();
     private static BlockPos job(Isle.Place q) { String[] d = q.arg().split("\\|")[3].split(","); return q.pos().offset(Integer.parseInt(d[0]), Integer.parseInt(d[1]), Integer.parseInt(d[2])); }
     /** Shows somebody on the way home or to work the next bend of their own way. The last steps the game finds by itself. */
-    private static void lead(Villager v, Isle.Place q, BlockPos at, boolean home) {
-        String[] a = q.arg().split("\\|"); if (a.length < 6 || a[5].isEmpty() || at.closerThan(home ? q.pos() : job(q), 5)) return; String[] w = a[5].split(";"); int near = -1; double best = 1e9; BlockPos[] p = new BlockPos[w.length];
+    private static void lead(Villager v, Isle.Place q, BlockPos at, boolean home) { BlockPos to = next(q, at, home); if (to != null) { v.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE); v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new net.minecraft.world.entity.ai.memory.WalkTarget(to, .5f, 1)); } }
+    private static BlockPos next(Isle.Place q, BlockPos at, boolean home) {
+        String[] a = q.arg().split("\\|"); if (a.length < 6 || a[5].isEmpty() || at.closerThan(home ? q.pos() : job(q), 5)) return null; String[] w = a[5].split(";"); int near = -1; double best = 1e9; BlockPos[] p = new BlockPos[w.length];
         for (int i = 0; i < w.length; i++) { String[] d = w[i].split(","); p[i] = q.pos().offset(Integer.parseInt(d[0]), Integer.parseInt(d[1]), Integer.parseInt(d[2])); double h = Math.hypot(p[i].getX() - at.getX(), p[i].getZ() - at.getZ()) + 3 * Math.abs(p[i].getY() - at.getY()); if (h < best) { best = h; near = i; } }
-        int to = best > 5 ? near : home ? near - 2 : near + 2; if (to < 0 || to >= p.length) return; v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new net.minecraft.world.entity.ai.memory.WalkTarget(p[to], .5f, 1));
+        int to = best > 5 ? near : home ? near - 2 : near + 2; to = Math.max(0, Math.min(p.length - 1, to)); return at.closerThan(p[to], 2) ? null : p[to]; // to the very last bend, the rest the game finds by itself
     }
     private static String look(String setting) { return com.raftime.endlessocean.isles.design2.Setting.valueOf(setting.toUpperCase(Locale.ROOT)).look; }
     /** Takes a bed, a work place or a seat at the bell. Blocks laid while a chunk is made are not on the game's list of such places before its next loading, so they are put there first. */
