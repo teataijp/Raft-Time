@@ -182,6 +182,7 @@ public final class Layouts {
             of(124, "nether_mainland", 420, 440, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.NetherMainland()).withSites(3),
 
             // ---- the owner's extra islands 125-150 and the market 151
+            of(133, "the_high_stilts", 264, 312, Kind.MEDIUM, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.TheHighStilts()),
             of(141, "the_ladder_city", 400, 448, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.LadderCity()),
             of(142, "canal_row", 372, 420, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CanalRow()),
             of(143, "the_marble_stairs", 384, 432, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.MarbleStairs()),

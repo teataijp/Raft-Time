@@ -382,13 +382,13 @@ O#W#GG#W#O
 * glacial stall furs roof=lean over=1 stone job=leatherworker:furrier top=brown_carpet;white_carpet
 O###O
 #z.J#
-#...o
-OFfF.
+#....
+OFfFo
 * glacial stall hot_soup roof=gable over=1 stone job=butcher:cook top=brown_carpet;pumpkin
 O#h#O
 #r.J#
 #...D
-OFfFO
+OFf.O
 * glacial store cold_store roof=steep over=1 feat=bank z=packed_ice;snow_block
 O#####O
 #z.z.z#

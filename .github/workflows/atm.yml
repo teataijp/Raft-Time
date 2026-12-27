@@ -6,7 +6,7 @@ jobs:
   atm:
     runs-on: ubuntu-latest
     timeout-minutes: 115
-    strategy: { fail-fast: false, matrix: { shard: ['19'] } }
+    strategy: { fail-fast: false, matrix: { shard: ['19', '20'] } }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
