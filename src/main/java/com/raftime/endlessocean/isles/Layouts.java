@@ -60,8 +60,13 @@ public final class Layouts {
             of(20, "the_blue_hour", 80, 136, Kind.SKERRY, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.TheBlueHour()),
 
             // ---- small 21-46
+            of(21, "tidelands", 180, 250, Kind.SMALL, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.Tidelands()),
+            of(22, "sea_stacks", 150, 218, Kind.SMALL, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.SeaStacks()),
+            of(23, "coral_atoll", 230, 304, Kind.SMALL, Setting.REEF, new com.raftime.endlessocean.isles.design2.CoralAtoll()),
+            of(24, "mangrove_maze", 220, 293, Kind.SMALL, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.MangroveMaze()),
             of(25, "glacier_shards", 210, 264, Kind.SMALL, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.GlacierShards()),
-            of(26, "crescent_bay", 230, 286, Kind.SMALL, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CrescentBay())
+            of(26, "crescent_bay", 230, 286, Kind.SMALL, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CrescentBay()),
+            of(27, "inkcap_sound", 118, 184, Kind.SMALL, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.InkcapSound())
 
             // ---- medium 47-70
 
