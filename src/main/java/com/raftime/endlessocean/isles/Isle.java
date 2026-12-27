@@ -18,7 +18,7 @@ public final class Isle {
     /** What kind of country an island is, for biomes that ask for more than warmth and rain: swamps, windswept hills, high meadows. */
     enum Mood { CALM, WINDSWEPT, SWAMP, HIGHLAND }
     private final Shapes.Height shape; private final double cos, sin, sx, warp, fold, lean, lx, lz; private final boolean bite; private final double bx, bz, br;
-    private volatile List<Site> sites;
+    private volatile List<Site> sites; /** Where a creature of Ice and Fire lives (see Lairs), id empty = nowhere; null = not looked for yet. */ volatile Den den; public record Den(String id, int x, int z, int r, boolean below) {}
     /** Set for drawn islands only; the store fills and clears baked. */
     private final IsleStore store; final Sea sea; volatile Baked baked; FutureTask<Baked> task; final AtomicBoolean wanted = new AtomicBoolean();
 
@@ -47,7 +47,7 @@ public final class Isle {
     // ------------------------------------------------------------ what stands here
     /** The layout, chosen when first asked for and always the same (see Planner). */
     public Layout plan() { Layout l = plan; return l != null ? l : (plan = atlas.planner.choose(this)); }
-    void forget() { plan = null; slack = -1; }
+    void forget() { plan = null; slack = -1; den = null; }
     /** Another layout after all, for the End temple when its new design cannot be drawn. */
     void settle(Layout l) { plan = l; }
     /** Key of the layout, "" for the islands of 2.0. */

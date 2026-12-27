@@ -64,7 +64,7 @@ public final class Isles {
         } else if (t instanceof net.minecraft.nbt.ListTag l) l.forEach(v -> walk(v, named, spots)); else if (t instanceof net.minecraft.nbt.StringTag s && NAME.matcher(s.getAsString()).matches()) named.add(s.getAsString());
     }
     public static void register(RandomState s, Atlas a, ServerLevel level) {
-        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); a.serve(level.getServer().getRunningThread()); a.book.open(a.store.dir.resolve("buildings.txt")); Set<String> named = new HashSet<>(a.book.promised()); List<int[]> spots = new ArrayList<>(a.book.handed()); if (!Ledger.sorted(a.store.dir)) mentioned(regions(level).resolveSibling("data"), named, spots); Ledger.open(a, a.store.dir, regions(level), named, spots); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
+        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); a.serve(level.getServer().getRunningThread()); a.book.open(a.store.dir.resolve("buildings.txt")); Set<String> named = new HashSet<>(a.book.promised()); List<int[]> spots = new ArrayList<>(a.book.handed()); if (!Ledger.sorted(a.store.dir)) mentioned(regions(level).resolveSibling("data"), named, spots); Ledger.open(a, a.store.dir, regions(level), named, spots); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); WIDE.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
     }
     /** Called while the overworld is being set up; null leaves the world as it is. */
     public static RandomState create(ServerLevel level, NoiseGeneratorSettings settings, net.minecraft.core.HolderGetter<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noises, long seed) {
@@ -87,7 +87,7 @@ public final class Isles {
     private static Kind kind(Structure s) {
         return KINDS.computeIfAbsent(s, k -> {
             int wet = 0, sand = 0, all = 0; for (Holder<Biome> b : s.biomes()) { all++; if (b.is(BiomeTags.IS_OCEAN) || b.is(BiomeTags.IS_RIVER)) wet++; else if (b.is(BiomeTags.IS_BEACH)) sand++; }
-            if (s.type() == StructureType.STRONGHOLD || s.step() == GenerationStep.Decoration.STRONGHOLDS) return Kind.FREE;
+            if (s.type() == StructureType.STRONGHOLD || s.step() == GenerationStep.Decoration.STRONGHOLDS && !(wet < all && s.terrainAdaptation() == TerrainAdjustment.BEARD_THIN)) return Kind.FREE; // signposts are filed under strongholds too, but stand in the open
             if (all > 0 && wet * 2 > all) return Kind.SEA;
             return switch (s.step()) { case UNDERGROUND_STRUCTURES -> wet == 0 && sand == 0 ? Kind.DIG : Kind.FREE; case UNDERGROUND_DECORATION, UNDERGROUND_ORES -> Kind.FREE; default -> sand * 2 > all ? Kind.SHORE : Kind.LAND; };
         });
@@ -97,7 +97,7 @@ public final class Isles {
 
     /** Whether a structure the game just laid out has ground to stand on. Land buildings need four fifths of their footprint on an island. */
     public static boolean stands(Atlas a, Structure s, StructureStart start) {
-        BoundingBox b = start.getBoundingBox(); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; if (!a.sea.allSurface() && s.terrainAdaptation() == net.minecraft.world.level.levelgen.structure.TerrainAdjustment.BURY && !buried(a, b)) return false;
+        BoundingBox b = start.getBoundingBox(); WIDE.merge(s, Math.max(b.getXSpan(), b.getZSpan()), (x, y) -> (x + y) / 2); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; if (!a.sea.allSurface() && s.terrainAdaptation() == net.minecraft.world.level.levelgen.structure.TerrainAdjustment.BURY && !buried(a, b)) return false;
         Kind kind = kind(a, s); if (kind != Kind.LAND && kind != Kind.SHORE) return true; if (!a.sea.allSurface() && blocks(a, b, cx, cz)) return false; double g = a.ground(cx, cz); if (a.temple() != null && a.isle(cx, cz) == a.temple()) return false;
         if (a.sea.allSurface()) { Isle i = a.isle(cx, cz); if (i == null || g < a.sea.level() || i.group() != 7 && Math.max(b.getXSpan(), b.getZSpan()) > i.radius() * 1.05) return false; }
         if (!a.sea.allSurface()) if (b.maxY() < g - 4 || b.minY() > Math.max(g, a.sea.level()) + 24) return true;
@@ -142,7 +142,10 @@ public final class Isles {
      * island sites their kin will do: badlands and savannas for the desert, any country with snow for the snow.
      */
     public static boolean suits(Holder<Structure> h, Holder<Biome> b) {
-        HolderSet<Biome> own = h.value().biomes(); if (own.contains(b)) return true; if (own.size() > 3 || !dungeon(h)) return false;
+        HolderSet<Biome> own = h.value().biomes(); if (own.contains(b)) return true;
+        // our beaches are strips a few blocks wide, never a flat place: what belongs on one stands on level ground behind it, in the same warmth
+        if (kind(h.value()) == Kind.SHORE) return !b.is(BiomeTags.IS_OCEAN) && !b.is(BiomeTags.IS_RIVER) && own.stream().anyMatch(o -> o.value().getBaseTemperature() < .15f == b.value().getBaseTemperature() < .15f);
+        if (own.size() > 3 || !dungeon(h)) return false;
         for (Holder<Biome> o : own) if (o.is(net.minecraft.world.level.biome.Biomes.DESERT)) return b.is(BiomeTags.IS_BADLANDS) || b.is(BiomeTags.IS_SAVANNA) || b.unwrapKey().map(k -> k.location().getPath().contains("desert") || k.location().getPath().contains("outback")).orElse(false);
             else if (o.is(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS)) return b.value().getBaseTemperature() < .15f && !b.is(BiomeTags.IS_OCEAN) && !b.is(BiomeTags.IS_RIVER);
         return false;
@@ -166,16 +169,26 @@ public final class Isles {
         List<Pick> all = PICKS.computeIfAbsent(key, k -> {
             List<Pick> out = new ArrayList<>();
             for (Holder<StructureSet> h : sets) {
-                int spacing = h.value().placement() instanceof RandomSpreadStructurePlacement p ? p.spacing() : h.value().placement() instanceof ConcentricRingsStructurePlacement ? 0 : 32; if (spacing < 24) continue;
-                List<StructureSet.StructureSelectionEntry> fit = h.value().structures().stream().filter(e -> suits(e.structure(), biome) && land(a, e.structure().value())).toList();
+                int spacing = h.value().placement() instanceof RandomSpreadStructurePlacement p ? p.spacing() : h.value().placement() instanceof ConcentricRingsStructurePlacement ? 0 : 32; if (spacing < 8) continue; // shafts and buried chests, which the game sets in every chunk by chance
+                List<StructureSet.StructureSelectionEntry> fit = h.value().structures().stream().filter(e -> suits(e.structure(), biome) && land(a, e.structure().value()) && e.structure().value().step() != GenerationStep.Decoration.LOCAL_MODIFICATIONS).toList(); // springs and geysers have their own dense grid and need no building ground
                 double sum = fit.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum(); for (var e : fit) out.add(new Pick(e, e.weight() / Math.max(1, sum) * rare(e.structure()), spacing));
             }
             return out;
         });
+        // what stands nowhere around yet goes first: the pack has more kinds of buildings than a voyage has places for them, and drawn blindly every third would never be seen
+        Map<String, Integer> stand = a.book.standing(site.x(), site.z(), AROUND); boolean lair = Lairs.near(a, site.x(), site.z()), shore = shore(a, site);
+        all = all.stream().filter(p -> !(lair && p.entry.structure().is(StructureTags.VILLAGE)) && (shore || kind(p.entry.structure().value()) != Kind.SHORE)).map(p -> new Pick(p.entry, p.weight * need(p.entry.structure(), stand) * (narrow(p.entry.structure().value(), site) ? .02 : 1), p.spacing)).toList();
         if (a.sea.allSurface()) return com.raftime.endlessocean.nether.NetherIsles.rank(a, all.stream().map(Pick::entry).toList(), all.stream().map(Pick::weight).toList(), site, r);
         record Scored(StructureSet.StructureSelectionEntry e, double s) {}
-        return all.stream().map(p -> new Scored(p.entry, Math.pow(r.nextDouble(), 1 / (p.weight * Math.pow(p.spacing / 40.0, site.room() >= 40 ? .5 : site.room() >= 24 ? 0 : -.4))))).sorted(Comparator.comparingDouble((Scored q) -> -q.s)).limit(18).map(Scored::e).toList();
+        return all.stream().map(p -> new Scored(p.entry, Math.pow(r.nextDouble(), 1 / (p.weight * Math.pow(p.spacing / 40.0, site.room() >= 40 ? .5 : site.room() >= 24 ? 0 : -.4))))).sorted(Comparator.comparingDouble((Scored q) -> -q.s)).limit(30).map(Scored::e).toList();
     }
+
+    /** How far apart two of a kind should be while others are missing: about what a player sees of a world. */ private static final int AROUND = 10000;
+    private static double need(Holder<Structure> h, Map<String, Integer> stand) { int n = stand.getOrDefault(h.unwrapKey().map(k -> k.location().toString()).orElse(""), 0); return n == 0 ? 1 : h.is(StructureTags.VILLAGE) ? .6 : .1 / n; }
+    /** Widths of buildings as they were laid out, so that a small place does not spend its tries on castles. */ private static final Map<Structure, Integer> WIDE = new ConcurrentHashMap<>();
+    private static boolean narrow(Structure s, Isle.Site site) { Integer w = WIDE.get(s); return w != null && w / 2 > site.room() * 1.5 + 6; }
+    /** Whether the sea is close enough for a lighthouse or a beach bar. */
+    private static boolean shore(Atlas a, Isle.Site s) { if (a.sea.allSurface()) return true; for (int d = 24; d <= 72; d += 16) for (int i = 0; i < 8; i++) if (a.ground(s.x() + (int) (d * Math.cos(i * .7854)), s.z() + (int) (d * Math.sin(i * .7854))) < a.sea.level() - 1) return true; return false; }
 
     /** What we take a structure for, in one word, for the list of oddities. */
     public static String kindName(Atlas a, Structure s) { return kind(a, s).name(); }

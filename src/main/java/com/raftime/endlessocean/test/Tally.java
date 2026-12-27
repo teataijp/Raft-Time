@@ -21,7 +21,7 @@ public final class Tally {
         public final long[] calls = new long[2], made = new long[2]; public long blocks, refused; public final Map<String, Integer> of = new HashMap<>(), beings = new TreeMap<>(); public final List<Trace> traces = new ArrayList<>(); public final Map<String, Integer> biomes = new HashMap<>();
     }
     /** Where something was built, with some of its blocks, so that one can look later whether it still stands. */
-    public static final class Trace { public final BlockPos at; public final List<BlockPos> pos = new ArrayList<>(); public final List<BlockState> state = new ArrayList<>(); public int blocks, refused, seen; public BoundingBox box; Trace(BlockPos p) { at = p; } }
+    public static final class Trace { public final BlockPos at; public final List<BlockPos> pos = new ArrayList<>(); public final List<BlockState> state = new ArrayList<>(); public int blocks, refused, seen; public BoundingBox box; public final Map<String, Integer> beings = new TreeMap<>(); Trace(BlockPos p) { at = p; } }
     public static final class Work { Object what; ServerLevel l; BlockPos at; Work outer; Trace t; BoundingBox box; long start; final Map<String, Integer> of = new HashMap<>(), beings = new TreeMap<>(); final Random r = new Random(5); }
 
     /** Features and structures by dimension. Structures of the truth part also by the chunk they start in. */
@@ -46,7 +46,7 @@ public final class Tally {
     public static void entity(Entity e) { Work w = NOW.get(); if (w != null) w.beings.merge(EntityType.getKey(e.getType()).toString(), 1, Integer::sum); }
     public static void end(Work w, boolean ok) {
         if (w == null) return; NOW.set(w.outer);
-        if (w.box != null) { String k = w.l.dimension().location() + "|" + w.start + "|" + System.identityHashCode(w.what); Trace t = STARTS.computeIfAbsent(k, q -> new Trace(w.at)); boolean first; synchronized (t) { first = t.blocks == 0 && w.t.blocks > 0; t.box = w.box; t.blocks += w.t.blocks; t.refused += w.t.refused; t.pos.addAll(w.t.pos); t.state.addAll(w.t.state); } if (sampling) add(w, first, null); return; }
+        if (w.box != null) { String k = w.l.dimension().location() + "|" + w.start + "|" + System.identityHashCode(w.what); Trace t = STARTS.computeIfAbsent(k, q -> new Trace(w.at)); boolean first; synchronized (t) { first = t.blocks == 0 && w.t.blocks > 0; t.box = w.box; t.blocks += w.t.blocks; t.refused += w.t.refused; t.pos.addAll(w.t.pos); t.state.addAll(w.t.state); w.beings.forEach((q, n) -> t.beings.merge(q, n, Integer::sum)); } if (sampling) add(w, first, null); return; }
         // a tree or a stone that wrote nothing is nothing, whatever the feature says; ores write past the region and are taken at their word
         add(w, ok, w.t);
     }

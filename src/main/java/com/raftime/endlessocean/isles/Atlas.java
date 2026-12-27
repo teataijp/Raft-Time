@@ -45,6 +45,7 @@ public final class Atlas {
     /** Changes who decides what stands on the places, before anything is drawn. The places stay. */
     void plan(Planner p) { planner = p; small.clear(); huge.clear(); kept.values().forEach(l -> l.forEach(Isle::forget)); if (start != null) start.forget(); if (temple != null) temple.forget(); }
     int around() { return around; }
+    /** Islands somebody had seen before dens came to the overworld (see Lairs); null while that is not known. */ volatile Set<String> seen;
     List<IsleType> asked() { return List.copyOf(asked); }
     /** Lets islands of the chart of 2.0 stand on this one, and leaves out the new places named. */
     void merge(Collection<Isle> old, Set<String> without) {
