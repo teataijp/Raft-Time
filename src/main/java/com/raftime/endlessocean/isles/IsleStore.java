@@ -36,8 +36,8 @@ final class IsleStore {
 
     private Baked load(Isle i) {
         Path f = dir == null ? null : dir.resolve(i.id() + ".isle");
-        if (f != null && Files.exists(f)) try (DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(f))))) { return Baked.read(in); } catch (IOException e) { Isles.LOG.warn("[Isles] {} is unreadable ({}), the island is drawn again", f, e.toString()); }
-        Baked b = build(i);
+        if (f != null && Files.exists(f)) try (DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(f))))) { Baked b = Baked.read(in); b.loose(); return b; } catch (IOException e) { Isles.LOG.warn("[Isles] {} is unreadable ({}), the island is drawn again", f, e.toString()); }
+        Baked b = build(i); b.loose();
         if (f != null) try { Files.createDirectories(dir); Path t = Files.createTempFile(dir, i.id(), ".part"); try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(t))))) { b.write(o); } Files.move(t, f, StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { Isles.LOG.warn("[Isles] could not keep {}: {}", f, e.toString()); }
         return b;
     }
@@ -60,11 +60,11 @@ final class IsleStore {
         try {
             long t = System.nanoTime(); Volume v = null; List<String> bad = List.of(); int drawn = -1, best = -1, least = Integer.MAX_VALUE;
             for (int n = 0; n < (best < 0 ? TRIES : CARE) && least > 0; n++) {
-                long seed = i.drawing(n); v = null; v = i.plan().design().build(seed); drawn = n; bad = Check.problems(v); if (spare(i) != null) bad = unfit(v, bad);
+                long seed = i.drawing(n); v = null; v = i.plan().design().build(seed); if (i.plan().gen() == 1) Lamps.mend(v); drawn = n; bad = Check.problems(v); if (spare(i) != null) bad = unfit(v, bad);
                 if (!bad.isEmpty()) { Isles.LOG.info("[Isles] {} seed {} drawn again, blocked: {}", i.name(), seed, bad); continue; }
                 int f = i.plan().gen() == 1 ? 0 : faults(i, v, seed); if (f < least) { least = f; best = n; }
             }
-            if (best < 0 && spare(i) != null) return fallBack(i, bad.toString()); if (best >= 0) { bad = List.of(); if (best != drawn) { v = null; v = i.plan().design().build(i.drawing(best)); } }
+            if (best < 0 && spare(i) != null) return fallBack(i, bad.toString()); if (best >= 0) { bad = List.of(); if (best != drawn) { v = null; v = i.plan().design().build(i.drawing(best)); if (i.plan().gen() == 1) Lamps.mend(v); } }
             if (!bad.isEmpty()) Isles.LOG.warn("[Isles] {} keeps a blocked route after {} tries: {}", i, TRIES, bad);
             Baked b = Baked.of(v); if (b.leaks > 0) Isles.LOG.warn("[Isles] {}: {} blocks of built dry air touch still water and will flood", i, b.leaks); if (Thread.currentThread().getName().startsWith("Endless Ocean")) EARLY.incrementAndGet(); else LATE.incrementAndGet(); Isles.LOG.info("[Isles] drew {} ({}) in {} ms, {} KB", i, v.pal, (System.nanoTime() - t) / 1000000, b.weight() / 1024); return b;
         } catch (RuntimeException | OutOfMemoryError e) {

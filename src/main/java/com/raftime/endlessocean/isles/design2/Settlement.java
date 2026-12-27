@@ -22,6 +22,12 @@ public final class Settlement {
     public Settlement deck(int y) { deck = y; return this; }
     /** What became of the houses set from now on. */
     public Settlement wear(House.Wear v) { wear = v; return this; }
+    private String[] trades, stalls;
+    /** A village of chosen people: "job|title" for each. The second list stands at the last work places, which are the stalls; of the first as many come as there is room for, the most important first. */
+    public Settlement people(String[] trades, String[] stalls) { this.trades = trades; this.stalls = stalls; return this; }
+    private void trades() { if (trades == null) return; int n = residents(), k = 0; for (House h : houses) for (int i = 0; i < h.jobs.size(); i++, k++) { int e = n - k - 1; String t = e < stalls.length ? stalls[e] : k < trades.length ? trades[k] : null; if (t != null) h.trade(i, t); } }
+    /** People with a work place. */
+    public int residents() { int n = 0; for (House h : houses) n += h.jobs.size(); return n; }
     /** Ground cover for banked earth. */
     public Settlement turf(Mat m) { turf = m; return this; }
     String turf() { return turf.block; }
@@ -31,13 +37,15 @@ public final class Settlement {
     public boolean free(int c) { return !used[c] && !open[c] && lane[c] == -999; }
     public boolean free(double x, double z) { return free(I.cell(x, z)); }
     /** Keeps houses off a piece of ground. */
-    public void reserve(double x, double z, double rad) { for (int c = 0; c < I.n2; c++) if (hypot(I.X[c] - x, I.Z[c] - z) <= rad) used[c] = true; }
+    public void reserve(double x, double z, double rad) { int i0 = (int) Math.floor(x - rad + I.nx / 2.) - 1, j0 = (int) Math.floor(z - rad + I.nz / 2.) - 1, n = (int) Math.ceil(2 * rad) + 3; for (int j = Math.max(0, j0); j < Math.min(I.nz, j0 + n); j++) for (int i = Math.max(0, i0); i < Math.min(I.nx, i0 + n); i++) { int c = j * I.nx + i; if (hypot(I.X[c] - x, I.Z[c] - z) <= rad) used[c] = true; } }
     void take(int c) { used[c] = true; reach(c); }
     private int x0 = 9999, x1 = -1, z0 = 9999, z1 = -1; private void reach(int c) { int x = c % I.nx, z = c / I.nx; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     boolean eave(int c) { return eave[c]; }
     /** Leaves the ground between the houses to the design. */
     public Settlement bare() { yards = false; return this; }
     void bell(int c, int y) { if (bell < 0 && wear == House.Wear.LIVED) { bell = c; bellY = y; } }
+    /** Puts the bell where the design wants it, beside a lane in the middle of the place; without this it hangs in the hall or stands by the main lane. */
+    public void bell(double x, double z) { int c = I.cell(x, z), g = w.ground(c); w.set(c, g, k.g("base")); w.set(c, g + 1, "bell[attachment=floor,facing=south]"); used[c] = true; bell(c, g + 1); }
     void smoke(int c, int y) { I.hook("smoke", I.X[c], y, I.Z[c], 1); }
 
     // ---------------------------------------------------------------- lanes
@@ -159,7 +167,7 @@ public final class Settlement {
         trimLanes(); boolean worn = false; for (House h : houses) worn |= h.wear != House.Wear.LIVED; for (int n = 0; worn && n < 40; n++) { List<Integer> l = w.unheld(w.mine); if (l.isEmpty()) break; for (int j : l) w.set(j / I.ny, j % I.ny - I.sea, "air"); } // what lost its hold in a ruin comes down
         if (wear == House.Wear.LIVED && bell < 0) for (int i = spine.size() / 2; i < spine.size() && bell < 0; i++) for (int d = 0; d < 4 && bell < 0; d++) { int e = spine.get(i)[0], n = 0; while (e >= 0 && lane[e] > -999 && n++ < 5) e = w.by(e, d); if (e < 0 || lane[e] > -999 || used[e] || !w.own(e, w.ground(e) - 1) || Math.abs(w.ground(e) - lane[spine.get(i)[0]]) > 1) continue; int g = w.ground(e); w.set(e, g, k.g("base")); w.set(e, g + 1, "bell[attachment=floor,facing=" + Masonry.DIR[d + 2 & 3] + "]"); used[e] = true; bell = e; bellY = g + 1; }
         if (yards) new Yards(this, new Rng(seed * 77 + 5), worn).lay();
-        steps(); ramps(); w.join(); BitSet walked = land == null ? new BitSet() : Check.walk(I, land[0], land[1], 3); people(); if (land != null) { I.landing(land[0], land[1], 5); I.mustSail(name + " landing", land[0], land[1], 14); }
+        trades(); porches(); steps(); ramps(); w.join(); BitSet walked = land == null ? new BitSet() : Check.walk(I, land[0], land[1], 3); people(); if (land != null) { I.landing(land[0], land[1], 5); I.mustSail(name + " landing", land[0], land[1], 14); }
         for (House h : houses) {
             for (House.Spot s : h.doors) { if (!near(walked, s.c(), s.y(), 1)) { if (h.wear != House.Wear.RUINED) faults.add("no way to the door of " + h.p); } else if (land != null && s == h.doors.get(0)) I.mustWalk(name + " " + h.p.name, land[0], land[1], I.X[s.c()], s.y(), I.Z[s.c()], 2); } if (h.wear == House.Wear.LIVED) { for (House.Spot s : h.beds) if (!near(walked, s.c(), s.y(), 2)) faults.add("no way to a bed in " + h.p); for (House.Spot s : h.jobs) if (!near(walked, s.c(), s.y(), 1)) faults.add("no way to work in " + h.p); }
         }
@@ -176,11 +184,18 @@ public final class Settlement {
             for (int[] p : t) { if (done > 30) break; int c = p[0], y = p[1]; if (y < 1 || plot[c] || lane[c] > -999 || !w.own(c, y - 1) && !w.at(c, y - 1).contains("dirt") || hit.contains(c)) continue; boolean edge = false; for (int d = 0; d < 4 && !edge; d++) { int e = w.by(c, d); if (e >= 0) for (int v = 2; v <= 3; v++) edge |= f.reached(e, y + v) && !in.contains(e * 1000L + y + v + 500); } if (!edge) continue; w.set(c, y, w.at(c, y - 1)); hit.add(c); for (int d = 0; d < 4; d++) if (w.by(c, d) >= 0) hit.add(w.by(c, d)); done++; }
             if (done == 0) return; }
     }
+    /** A few steps down from every open side of a house that lies higher than the ground there. */
+    private void porches() {
+        for (House h : houses) { if (h.wear == House.Wear.RUINED) continue; List<Integer> made = new ArrayList<>(); for (int u = 0; u < h.U; u++) for (int v = 0; v < h.D; v++) { int c = h.c(u, v), y = h.y0; if (c < 0 || !h.within(c) || !w.hard(c, y - 1) || w.hard(c, y) || w.hard(c, y + 1)) continue;
+            for (int d = 0; d < 4; d++) { int e = w.by(c, d); if (e < 0 || h.within(e) || lane[e] > -999 || !w.at(e, y).equals("air") || !w.at(e, y + 1).equals("air")) continue; int drop = y - w.ground(e); if (w.ground(e) < 1 || drop < 2 || drop > 6) continue; boolean ok = true; for (int m : made) ok &= Math.abs(m % I.nx - e % I.nx) + Math.abs(m / I.nx - e / I.nx) > 5;
+                int q = e; for (int i = 0; i < drop - 1 && ok; i++, q = w.by(q, d)) { ok = q >= 0 && lane[q] == -999 && !quay[q] && w.ground(q) >= 1 && w.ground(q) <= y - 1 - i && w.own(q, w.ground(q) - 1); for (House o : houses) ok &= q < 0 || !o.within(q); for (int k = 0; k < 3 && ok; k++) ok = !w.hard(q, y - 1 - i + k) || w.ground(q) > y - 1 - i + k; } if (!ok) continue;
+                q = e; for (int i = 0; i < drop - 1; i++, q = w.by(q, d)) { for (int t = w.ground(q); t <= y - 2 - i; t++) w.set(q, t, k.g("base")); used[q] = true; } made.add(e); } } }
+    }
     /** Steps in every low cliff people could drop down from but would have to walk far round to come up again: three blocks at most, so one or two steps of the same ground. */
     private void steps() {
         if (bell < 0) return; List<Integer> made = new ArrayList<>(); for (int turn = 0; turn < 14; turn++) {
             Feet f = new Feet(w, bell, bellY, true); int done = 0; List<int[]> cand = new ArrayList<>(); // {lower column, side it falls to, level above, level below, steps from the bell}
-            for (int e = I.nx * 4; e < I.n2 - I.nx * 4; e++) { int g = w.ground(e), k = g < 1 ? -1 : f.far(e, g); if (k < 0 || k > 110) continue; for (int d = 0; d < 4; d++) { int c = w.by(e, d), y = w.ground(c), up = g - y; if (up < 2 || up > 3 || y < 1) continue; int m = f.far(c, y); if (m >= 0 && m < k + 28) continue; cand.add(new int[]{c, d, g, y, k}); } }
+            for (int e = I.nx * 4; e < I.n2 - I.nx * 4; e++) { if (Math.abs(e % I.nx - bell % I.nx) > 100 || Math.abs(e / I.nx - bell / I.nx) > 100) continue; /* Feet looks no farther */ int g = w.ground(e), k = g < 1 ? -1 : f.far(e, g); if (k < 0 || k > 110) continue; for (int d = 0; d < 4; d++) { int c = w.by(e, d), y = w.ground(c), up = g - y; if (up < 2 || up > 3 || y < 1) continue; int m = f.far(c, y); if (m >= 0 && m < k + 28) continue; cand.add(new int[]{c, d, g, y, k}); } }
             cand.sort(Comparator.comparingInt(a -> a[4])); for (int[] a : cand) {
                 boolean near = false; for (int m : made) near |= Math.abs(m % I.nx - a[0] % I.nx) + Math.abs(m / I.nx - a[0] / I.nx) < 9; if (near) continue; int n = a[2] - a[3] - 1; boolean ok = true; int side = a[1] + 1 & 3; int[] cs = new int[2 * n]; for (int i = 0, c = a[0]; i < n && ok; i++, c = w.by(c, a[1])) for (int j = 0; j < 2; j++) { int q = j == 0 ? c : w.by(c, side); cs[2 * i + j] = q; ok &= q >= 0 && !plot[q] && lane[q] == -999 && !quay[q] && w.ground(q) >= 1 && w.ground(q) <= a[2] - 1 - i && a[2] - 1 - i - w.ground(q) < 4 && w.own(q, w.ground(q) - 1); }
                 if (!ok) continue; for (int i = 0; i < n; i++) for (int j = 0; j < 2; j++) { int q = cs[2 * i + j]; String t = w.at(q, w.ground(q) - 1); for (int y = w.ground(q); y < a[2] - 1 - i; y++) w.set(q, y, t); used[q] = true; } made.add(a[0]); done++; }
