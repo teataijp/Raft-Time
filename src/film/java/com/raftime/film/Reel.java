@@ -80,7 +80,7 @@ public final class Reel {
     private static void step(net.minecraft.client.server.IntegratedServer srv) {
         moved = true; frames++; long to = base + Math.round(frames * 1e9 / FPS), next = ((ServerClockMixin) (Object) srv).film$next(); if (to >= next) expected += (to - next) / 50_000_000L + 1; nanos = now = to;
         java.util.concurrent.locks.LockSupport.unpark(srv.getRunningThread()); long t0 = System.nanoTime();
-        while (serverTicks < expected) { if (System.nanoTime() - t0 > 120e9) { say("FAIL the server stands at " + serverTicks + " of " + expected); expected = serverTicks; } Thread.onSpinWait(); nap(1); }
+        while (serverTicks < expected) { if (System.nanoTime() - t0 > 120e9) { say("FAIL the server stands at " + serverTicks + " of " + expected); say("THE END"); expected = serverTicks; } Thread.onSpinWait(); nap(1); }
         nap(6); // its packets are on their way to this thread's queue
         if (state == State.HOLD || state == State.RUNUP) time = -(runup - 1) / FPS; else time = frame / FPS;
     }
