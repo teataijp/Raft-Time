@@ -116,10 +116,10 @@ public final class SkillTest {
         double d = k.basic.is("kind", "melee") ? 1.6 : 4; String w = p.word("when");
         switch (p.block) {
             case "edge" -> { boolean chance = p.has("chance"), first = w.equals("first"), known = w.equals("known"), speed = p.has("speed");
-                add(id, 90, () -> { scene(k.id, n, d); if (p.has("ignore")) base(foe, Attributes.ARMOR, 20); satisfy(w, ""); }, () -> { if (w.equals("air")) me.m.setOnGround(false); if (known && tick == 1) { CompoundKinds.add(me, "minecraft:husk"); }
+                add(id, 90, () -> { scene(k.id, n, d); if (p.has("ignore")) base(foe, Attributes.ARMOR, 20); satisfy(w, ""); }, () -> { if (w.equals("air")) { me.m.setPos(meAt.x, Y + 0.6, meAt.z); /* or whoever jostles it sets it adrift, out of reach */ me.m.setDeltaMovement(Vec3.ZERO); me.m.setOnGround(false); } if (known && tick == 1) { CompoundKinds.add(me, "minecraft:husk"); }
                     if (tick == 70) { DEALT.clear(); hp = plain(); strike(1); if (chance) for (int q = 0; q < 119; q++) { foe.setHealth(150); strikeOnce(); } } if (first && tick == 80) strike(1); if (tick == 74 && speed) v2 = Harm.of(me.m).stat("speed"); },
                     () -> { List<Float> b = blows(foe); float a = b.isEmpty() ? 0 : b.get(0); if (chance) { long hit = b.stream().filter(x -> x > hp * 1.5).count(); check(id, hit >= 6 && hit <= 36, hit + " of " + b.size() + " blows through the armour, plain " + f(hp)); return; }
-                        double want = p.has("ignore") ? through(p.num("ignore")) : hp * (1 + p.num("percent") / 100); check(id, Math.abs(a - want) < 0.06 && (!first || speed || b.size() > 1 && Math.abs(b.get(1) - hp) < 0.06) && (!speed || v2 == p.num("speed")), "blow " + f(a) + " of " + f(want) + ", plain " + f(hp) + (b.size() > 1 ? ", second " + f(b.get(1)) : "") + (speed ? ", faster by " + f(v2) : "")); dry(); }); }
+                        double want = p.has("ignore") ? through(p.num("ignore")) : hp * (1 + p.num("percent") / 100); check(id, Math.abs(a - want) < 0.06 && (!first || speed || b.size() > 1 && Math.abs(b.get(1) - hp) < 0.06) && (!speed || v2 == p.num("speed")), "blow " + f(a) + " of " + f(want) + ", plain " + f(hp) + ", apart " + f(me.m.distanceTo(foe)) + (b.size() > 1 ? ", second " + f(b.get(1)) : "") + (speed ? ", faster by " + f(v2) : "")); dry(); }); }
             case "trait" -> trait(k, n, p, id, w, d);
             case "gift" -> gift(k, n, p, id, w, d);
             case "nth" -> nth(k, n, p, id, d);
