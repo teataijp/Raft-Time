@@ -128,10 +128,10 @@ public final class CrewTest {
 
     private static long tickFrom, slowest; private static int ticks, chunks; private static double longest; private static Mob archer;
     @SubscribeEvent public static void before(ServerTickEvent.Pre e) { tickFrom = System.nanoTime(); }
-    private static void measure() { slowest = Math.max(slowest, System.nanoTime() - tickFrom); ticks++; if (archer != null) for (ServerPlayer p : srv.getPlayerList().getPlayers()) longest = Math.max(longest, p.getEyePosition().distanceTo(archer.position())); }
+    private static void measure() { slowest = Math.max(slowest, System.nanoTime() - tickFrom); ticks++; if (archer != null) for (ServerPlayer p : srv.getPlayerList().getPlayers()) for (Mob m : crew) longest = Math.max(longest, p.getEyePosition().distanceTo(m.position())); }
     private static void fresh() { slowest = 0; ticks = 0; longest = 0; chunks = l.getChunkSource().getLoadedChunksCount(); }
     /** Whether the time since fresh() was calm. Chunks: only what the world loads for the players themselves may come. */
-    private static void calm(String n) { int more = l.getChunkSource().getLoadedChunksCount() - chunks; check(n, more < 60 && slowest < 1_000_000_000L, more + " chunks more, slowest of " + ticks + " ticks " + slowest / 1000000 + " ms, longest line " + f(longest) + ", captain at " + alice.position() + " eye " + alice.getEyePosition() + ", archer at " + archer.position() + " alive " + archer.isAlive()); }
+    private static void calm(String n) { int more = l.getChunkSource().getLoadedChunksCount() - chunks; check(n, more < 60 && slowest < 1_000_000_000L, more + " chunks more, slowest of " + ticks + " ticks " + slowest / 1000000 + " ms, longest line " + f(longest) + ", captain at " + alice.position() + " eye " + alice.getEyePosition() + ", crew at " + crew.stream().map(m -> m.position() + (m.isAlive() ? "" : " dead")).toList()); }
     private static void archer() {
         step(0, "world", () -> {
             Atlas t = Isles.of(l); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); CrewConfig.ENEMY_MINUTES.set(10000);
@@ -140,7 +140,10 @@ public final class CrewTest {
             alice = ShipTest.mock(srv, "Alice"); alice.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); alice.setNoGravity(true); alice.teleportTo(l, sea.x, 90, sea.z, 0, 0); l.getChunkSource().move(alice);
         });
         ready(); step(100, "launch", () -> { a = hull(sea, alice); set(a, 1, 1, -3, Blocks.WHITE_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD).setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.SOUTH)); set(a, 1, 1, -4, Blocks.WHITE_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.SOUTH)); });
-        step(200, "archer", () -> { srv.tickRateManager().setTickRate(20); Entity e = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath("echo_warrior", "egyptian_archer_echo")).create(l); archer = (Mob) e; ((TamableAnimal) archer).setOwnerUUID(alice.getUUID()); Vec3 w = Crew.world(l, on(a, 1, 1, -2)); archer.moveTo(w.x, w.y - 0.4, w.z); l.addFreshEntity(archer); check("the archer signs on", Crews.sign(alice, archer), archer + ""); });
+        for (String kind : new String[]{"egyptian_archer", "aztec_warrior", "roman_legionary", "guandao_warrior"}) step(60, "summon", () -> {
+            srv.tickRateManager().setTickRate(20); ItemStack box = WheelTest.summoner(kind + "_relic"); alice.setItemInHand(InteractionHand.MAIN_HAND, box); String said = Echoes.plain(alice, box); Mob m = null; for (Entity e : l.getAllEntities()) if (e instanceof Mob x && x.isAlive() && EntityType.getKey(x.getType()).getPath().equals(kind + "_echo")) m = x;
+            check(kind + " comes and signs on", m != null && Crews.sign(alice, m), said + " " + m); if (m != null) { Vec3 w = Crew.world(l, on(a, crew.size() % 2 == 0 ? 1 : -1, 1, -2 + crew.size())); m.moveTo(w.x, w.y - 0.4, w.z); crew.add(m); if (archer == null) archer = m; }
+        });
         step(60, "settled", CrewTest::fresh); step(60, "nothing", () -> calm("the archer aboard, nobody looks anywhere"));
         for (float[] q : new float[][]{{0, 60}, {90, 45}, {180, 30}, {270, 75}, {180, 5}, {0, 89}}) {
             step(1, "look", () -> { fresh(); alice.setYRot(q[0]); alice.setYHeadRot(q[0]); alice.setXRot(q[1]); }); step(80, "looked", () -> { HitResult h = alice.pick(6, 1, false); calm("the captain looks " + (int) q[0] + " " + (int) q[1] + " at " + h.getType() + " " + h.getLocation() + (h instanceof net.minecraft.world.phys.BlockHitResult b ? " " + l.getBlockState(b.getBlockPos()) : "")); });
