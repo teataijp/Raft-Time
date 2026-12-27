@@ -76,8 +76,30 @@ final class Shots {
         private int k; @Override int hands() { return 10; } @Override double rides() { return .7; } @Override void tock(MinecraftServer s) { work(k++); }
     }
 
+    /** Out and up behind the working ship; a dragon overtakes above her; then its head from the front, and its body over the camera. */
     private static final class Ascent extends Along {
-        Ascent() { super("clip5", 15, new double[]{0, 6, 11, -34, 0, 9, 4, 60}, new double[]{2.5, 6.3, 11.3, -35.5, 0, 9, 4, 60}, new double[]{5, 7, 13, -39, 0, 9, 4, 60}, new double[]{7, 10, 34, -52, 0, 9, 4, 60}, new double[]{9, 14, 74, -68, 0, 10, 6, 60}, new double[]{11, 18, 112, -80, 0, 10, 8, 60}, new double[]{15, 24, 130, -90, 0, 10, 8, 60}); }
-        private int k; @Override int hands() { return 10; } @Override void tock(MinecraftServer s) { work(k++); }
+        private static final double CUT = 11;
+        Ascent() { super("clip5", 15, new double[]{0, 6, 11, -34, 0, 9, 4, 60}, new double[]{2.5, 6.3, 11.3, -35.5, 0, 9, 4, 60}, new double[]{5, 7, 13, -39, 0, 9, 4, 60}, new double[]{7, 10, 34, -52, 0, 9, 4, 60}, new double[]{9, 14, 74, -68, 0, 12, 6, 60}, new double[]{11, 18, 112, -80, 0, 14, 8, 60}); }
+        /** The dragon's way in the ship's frame: starboard, up, ahead. */
+        private final Path3 way = new Path3(new double[]{0, -30, 96, -190}, new double[]{5, -26, 84, -120}, new double[]{7, -14, 66, -72}, new double[]{9, -5, 54, -34}, new double[]{11, 0, 50, -4}, new double[]{13, 0, 50, 22}, new double[]{15, 0, 50, 48});
+        private net.minecraft.world.entity.Mob beast; private int k; private boolean roared; private double yaw = Double.NaN;
+        @Override int hands() { return 10; } @Override boolean cuts(int f) { return f == Math.round(CUT * Reel.FPS); }
+        private static Object call(Object o, String n, Object... a) { try { for (var m : o.getClass().getMethods()) if (m.getName().equals(n) && m.getParameterCount() == a.length) return m.invoke(o, a); } catch (ReflectiveOperationException e) { Stage.say("FAIL dragon " + n + ": " + e.getCause()); } Stage.say("FAIL no " + n); return null; }
+        @Override void set() {
+            var e = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.ResourceLocation.parse("iceandfire:fire_dragon")).map(t -> t.create(Stage.l)).orElse(null); if (!(e instanceof Mob m)) { Stage.say("FAIL no dragon here"); return; }
+            beast = m; call(m, "setGender", true); call(m, "setAgeInDays", 125); call(m, "setAgeInTicks", 125 * 24000); call(m, "setVariant", "red"); m.setNoAi(true); m.setNoGravity(true); m.setInvulnerable(true); m.setPersistenceRequired(); fly(-runup); Stage.say("dragon comes: " + Stage.l.addFreshEntity(m) + ", stage " + call(m, "getDragonStage") + ", box " + m.getBoundingBox());
+        }
+        private void fly(double t) { double[] d = way.at(t); var v = Stage.ship; beast.setPos(v.at.x - d[0], 62.9 + d[1], v.at.z + d[2]); beast.setYRot(0); beast.setYBodyRot(0); beast.setYHeadRot(0); beast.setXRot(0); call(beast, "setHovering", false); call(beast, "setFlying", true); }
+        private double now; @Override void tick(MinecraftServer s, double t) { super.tick(s, t); now = t; } @Override void tock(MinecraftServer s) { work(k++); if (beast != null) fly(now); }
+        /** The picture's own dragon is put exactly where this frame wants it, not where the last packet left it. */
+        @Override void frame(Minecraft mc, Reel.Hull h, double t, float pt) {
+            if (beast == null || h == null || !(mc.level.getEntity(beast.getId()) instanceof Mob m)) return; Vec3 p = at(h, t), q = at(h, t + .05).subtract(p); m.setPos(p); m.xo = m.xOld = p.x; m.yo = m.yOld = p.y; m.zo = m.zOld = p.z; float y = (float) -Math.toDegrees(h.yaw()); m.setYRot(y); m.yRotO = m.yBodyRot = m.yBodyRotO = m.yHeadRot = m.yHeadRotO = y;
+            if (t > CUT + .25 && !roared) { roared = true; try { call(m, "setAnimation", m.getClass().getField("ANIMATION_ROAR").get(null)); call(m, "setAnimationTick", 0); } catch (ReflectiveOperationException e) { Stage.say("FAIL roar: " + e); } Stage.say("roar"); }
+        }
+        private Vec3 at(Reel.Hull h, double t) { double[] d = way.at(t); return h.level(d[0], d[1], d[2], h.yaw()); }
+        @Override double[] camera(Reel.Hull h, double t) {
+            if (t < CUT - 1e-6) return super.camera(h, t); heading(h); double[] d = way.at(13.4); Vec3 eye = h.level(d[0] + 1.2, d[1] + 1.5, d[2], h.yaw()), head = at(h, t).add(0, 5, 0), to = head.subtract(eye); // it looks into the coming face, then up along the belly
+            double z = to.horizontalDistance(); Vec3 look = z > 6 && h.level(0, 0, 0, h.yaw()).z < eye.z ? head : eye.add(0, 10, -4); return look(eye, look, 58, t, 1);
+        }
     }
 }

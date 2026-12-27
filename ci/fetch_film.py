@@ -4,7 +4,7 @@ fetch_film.py profile PACK.zip NAME writes the options of a shader pack's profil
 import hashlib, json, os, re, sys, urllib.parse, urllib.request, zipfile
 get = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'mod-test-ci'}), timeout=120).read()
 if sys.argv[1] == 'mods':
-    d = sys.argv[2]; os.makedirs(d, exist_ok=True); todo = list(sys.argv[3:]); seen = set()
+    d = sys.argv[2]; os.makedirs(d, exist_ok=True); todo = list(sys.argv[3:]); seen = {'8BmcQJ2H'} # GeckoLib is here already
     while todo:
         p = todo.pop(0); q = urllib.parse.urlencode({'loaders': '["neoforge"]', 'game_versions': '["1.21.1"]'}); v = json.loads(get(f'https://api.modrinth.com/v2/project/{p}/version?{q}'))
         if not v or v[0]['project_id'] in seen: continue

@@ -1,5 +1,5 @@
 name: atm
-on: { push: { branches: ['atm10', 'atm10-*'], paths-ignore: ['docs/**', '*.md', 'design/**'] } }
+on: { push: { branches: ['atm10', 'atm10-*'], paths-ignore: ['src/film/**', '.github/film-run', '.github/workflows/film.yml', 'ci/fetch_film.py', 'docs/**', '*.md', 'design/**'] } }
 concurrency: { group: "atm-${{ github.ref }}", cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
