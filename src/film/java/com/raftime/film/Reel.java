@@ -129,7 +129,7 @@ public final class Reel {
     private static void open(Minecraft mc) {
         var t = mc.getMainRenderTarget(); pixels = MemoryUtil.memAlloc(t.width * t.height * 3); try {
             File f = new File("film/" + shot.name + ".mp4"); f.getParentFile().mkdirs();
-            ffmpeg = new ProcessBuilder("ffmpeg", "-nostdin", "-loglevel", "warning", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", t.width + "x" + t.height, "-r", "" + (int) FPS, "-i", "-", "-vf", "vflip,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "14", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv", "-movflags", "+faststart", f.getPath()).redirectErrorStream(true).redirectOutput(new File("film/" + shot.name + "_ffmpeg.log")).start(); // its input is a pipe, so -nostdin only stops it from reading keys
+            ffmpeg = new ProcessBuilder("ffmpeg", "-nostdin", "-loglevel", "warning", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", t.width + "x" + t.height, "-r", "" + (int) FPS, "-i", "-", "-vf", "vflip,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "8", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv", "-movflags", "+faststart", f.getPath()).redirectErrorStream(true).redirectOutput(new File("film/" + shot.name + "_ffmpeg.log")).start(); // its input is a pipe, so -nostdin only stops it from reading keys
             out = Channels.newChannel(ffmpeg.getOutputStream());
         } catch (IOException x) { throw new UncheckedIOException(x); }
         say("rolling " + shot.name + " at " + t.width + "x" + t.height + ", held " + held + " frames");
