@@ -1,0 +1,41 @@
+41-held.log exit 0 after 800 s, up after 166 s, at most 6422 MB of memory
+
+mods set aside as client only: none
+
+===== 41-held.log
+[XTEST] ok   as released, all 100 speed papers work: 100
+[XTEST] note SPEED 0: +0.00%  1: +2.50%  10: +25.00%  100: +250.00%  1000: +250.00%  
+[XTEST] note CANNON 0: +0.00%  1: +5.00%  10: +50.00%  100: +500.00%  1000: +5000.00%  
+[XTEST] note HULL 0: +0.00%  1: +5.00%  10: +50.00%  100: +500.00%  1000: +5000.00%  
+[XTEST] note CREW 0: +0.00%  1: +5.00%  10: +50.00%  100: +500.00%  1000: +5000.00%  
+[XTEST] ok   guns, hull and crew gain five percent a paper, without end: 
+[XTEST] ok   speed gains 2.5 percent a paper up to 100: 100 papers 250.00%
+[XTEST] ok   held back in the config, papers beyond the number are taken but add nothing: 62.50%
+[XTEST] ok   held at none, they are taken and kept but add nothing: 
+[XTEST] note round 0, a player alone: all there after 35 s; alive of 49 every five seconds: 0 0 3 9 12 33 49 
+[XTEST] note round 1, a player alone: all there after 25 s; alive of 49 every five seconds: 0 0 1 11 49 
+[XTEST] note round 2, a player alone: all there after 20 s; alive of 49 every five seconds: 0 0 9 49 
+[XTEST] note hops 0 after 30 s: sssssssssssssssss|sssssssssnnssssss|ssnnnnnnnnnnnnnss|ssnlllllllllllnss|ssnlFFFFFFFFFlnss|ssnlFFFFFFFFFlnss|snnlFFTTTTTFFlnns|snllFFTTTTTFFllns|snllFFTTTTTFFllns|snllFFTTTTTFFllns|snllFFTTTTTFFllns|snllFFFFFFFFFllns|snllFFFFFFFFFllns|snlllllllllllllns|snnnnnnnlllllllns|sssssssnnnnnnnnns|sssssssssssssssss|
+[XTEST] note hops 0 after 30 s, player queue: player ticket throttler=[2585570311814:[-378, 601],2585570311820:[-372, 601],2589865279116:[-372, 602],2564095475340:[-372, 596]], s=1; to release {}; main queue light=[],worldgen=[],main=[], s=1
+[XTEST] note hops 0 after 30 s, tickets at the middle: Ticket[player 31 ([-375, 599])] at 2619 force ticks false / four away no_ticket
+[XTEST] note hops 0 after 30 s, a second of its threads: [46x Worker-Main WAITING waits, 40x Endless Ocean gazetteer WAITING waits, 40x Endless Ocean islands WAITING waits, 38x Worker-Main TIMED_WAITING waits, 15x Server thread TIMED_WAITING waits, 11x Server thread RUNNABLE Rapier3D.step, 6x Worker-Main RUNNABLE NoiseChunk.lambda$new$0, 5x Server thread RUNNABLE FlowingFluid.getNewLiquid, 4x Server thread RUNNABLE Level.getChunk, 3x Worker-Main RUNNABLE Mth.clampedMap, 3x Worker-Main RUNNABLE PerlinNoise.getValue, 3x Worker-Main RUNNABLE WorldGenRegion.getChunk, 2x Server thread RUNNABLE waits, 2x Worker-Main RUNNABLE Aquifer$NoiseBasedAquifer.computeSubstance]
+[XTEST] note hops 0: all there after 35 s; alive of 49 every five seconds: 0 0 0 4 15 25 49 
+[XTEST] note hops 1: all there after 25 s; alive of 49 every five seconds: 0 0 2 25 49 
+[XTEST] note hops 2: all there after 30 s; alive of 49 every five seconds: 0 0 5 11 25 49 
+[XTEST] ok   looked: 
+[XTEST] DONE 6 checks, 0 failed
+islands drawn: 11, 6170 ms each, slowest (13948, 'Fjordland', 6733), 3895 KB each
+   Causeway 2 drawn, 2265 ms
+   Fjordland 4 drawn, 12923 ms
+   Mossbell 1 drawn, 107 ms
+   Sledbreaker 1 drawn, 3643 ms
+   Stormspire 1 drawn, 1520 ms
+   Tidelands 1 drawn, 1325 ms
+   Volcano 1 drawn, 5048 ms
+lines of trouble that name us: 2
+   [23:07:27] [Endless Ocean islands/WARN] [co.ra.en.is.Isles/]: [Isles] Fjordland at -20003 5749: 36 blocks of built dry air touch still water and will flood
+   [23:10:47] [Endless Ocean islands/WARN] [co.ra.en.is.Isles/]: [Isles] Fjordland at -24841 10564: 29 blocks of built dry air touch still water and will flood
+
+===== gaps (whole list in gaps.txt)
+
+
