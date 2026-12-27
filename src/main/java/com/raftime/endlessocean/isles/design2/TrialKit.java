@@ -159,6 +159,12 @@ class TrialKit extends Volume {
         stale();        drop(); join(); settle(); coral(); byte[] k = null; Map<Integer, BitSet> seen = new HashMap<>();
         for (Goal g : goals) { if (k == null) k = TrialRoute.look(this); byte[] K = k; BitSet b = seen.computeIfAbsent(g.gap, n -> TrialRoute.from(this, K, from[0], (int) from[1], from[2], n, 3)); if (!TrialRoute.hits(this, b, g.x, g.y, g.z, g.r)) { unreached.add(g.name); needs.add(new Need(false, from[0], from[2], 1e6, Double.NaN, 1e6, 0, g.name)); } }
     }
+    /** The widest jump each leg of a line needs when neither water nor ladders help: one number per leg, 9 where no jump of up to 4 blocks does it. Call after finish(). */
+    int[] leaps(double[][] p) {
+        byte[] k = TrialRoute.look(this); for (int i = 0; i < k.length; i++) if (k[i] == 2 || k[i] == 3) k[i] = 4; int[] o = new int[p.length - 1]; Arrays.fill(o, 9);
+        for (int g = 4; g >= 0; g--) for (int i = 0; i + 1 < p.length; i++) { if (g < 4 && o[i] > g + 1) continue; BitSet b = TrialRoute.from(this, k, p[i][0], (int) p[i][1], p[i][2], g, 3); if (TrialRoute.hits(this, b, p[i + 1][0], p[i + 1][1], p[i + 1][2], 1.5)) o[i] = g; }
+        return o;
+    }
     /** Built water and lava with more of itself above and open air beside or below it is a fall: placed as one, so it does not spread when touched. */
     private void settle() {
         for (int c = 0; c < n2; c++) for (int y = 1; y < ny - 1; y++) { int i = c * ny + y, m = v[i]; if (tag[i] != BUILT || m != WATER.id && m != LAVA.id || v[i + 1] != m || blocks.containsKey(i)) continue; boolean open = v[i - 1] == 0; for (int d = 0; d < 4 && !open; d++) { int n = side(c, d); open = n >= 0 && Mat.kind(v[n * ny + y]) == 0; } if (open) blocks.put(i, m == WATER.id ? "minecraft:water[level=8]" : "minecraft:lava[level=8]"); }
