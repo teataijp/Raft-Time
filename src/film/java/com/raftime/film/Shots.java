@@ -95,23 +95,23 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
     private static BlockPos p(int x, int y, int z) { return new BlockPos(x, y, z); }
     // the camera passes along the port side, so nearly everybody faces it or stands in profile
     private static final Station[] WATCH = {
-        new Station("rusk_calder", p(3, 7, -5), p(5, 7, -5), "mend", 24),
-        new Station("mab_thistledown", p(4, 7, -3), p(8, 7, -4), "fire", 16, "", 30, "signal", 24, "", 20),
-        new Station("dorrit_vane", p(-3, 7, -3), p(-1, 7, -3), "mend", 24, "", 6),
-        new Station("nella_coil", p(1, 7, 1), p(1, 8, -6), "haul", 60),
-        new Station("tobin_reyl", p(1, 7, 3), p(1, 8, -6), "haul", 60),
+        new Station("rusk_calder", p(3, 7, -5), p(5, 7, -5), "mend", 96),
+        new Station("mab_thistledown", p(4, 7, -3), p(8, 7, -4), "fire", 34, "", 16, "signal", 24, "", 14),
+        new Station("dorrit_vane", p(-3, 7, -3), p(-1, 7, -3), "mend", 96),
+        new Station("nella_coil", p(1, 7, 1), p(1, 8, -6), "haul", 88),
+        new Station("tobin_reyl", p(1, 7, 3), p(1, 8, -6), "haul", 88),
         new Station("lucerne_hale", p(4, 7, 3), p(9, 9, 2), "signal", 24, "", 26),
-        new Station("brin_tallow", p(-4, 7, 1), p(0, 7, 2), "mend", 24, "", 10),
+        new Station("brin_tallow", p(-4, 7, 1), p(0, 7, 2), "mend", 96),
         new Station("finch_arbor", p(4, 7, 7), p(9, 9, 8), "signal", 24, "", 34),
-        new Station("sorrel_knox", p(3, 8, 15), p(9, 9, 19), "lookout", 70)};
+        new Station("sorrel_knox", p(3, 8, 15), p(9, 9, 19), "lookout", 140)};
     private static String[] names() { return Arrays.stream(WATCH).map(Station::who).toArray(String[]::new); }
     private static Station of(Mob m) { if (m instanceof com.raftime.endlessocean.echo.Performer q) for (Station s : WATCH) if (s.who.equals(q.who())) return s; return null; }
     private static void put() { for (Mob m : Crews.hands(Stage.ship.id)) { Station s = of(m); if (s != null) com.raftime.endlessocean.ship.Crew.transfer(Stage.l, m, Stage.ship, Stage.on(s.stand)); } }
     /** Every tick: the orders are the crew's own, the movements the Echoes' own; which hand does what, and for how long, is the film's choice. */
     private static void work(int tick) {
         for (Mob m : Crews.hands(Stage.ship.id)) {
-            Station s = of(m); if (s == null) continue; Stage.order(m, "GUN", Stage.on(s.at), Stage.on(s.stand)); int all = 0; for (int i = 1; i < s.moves.length; i += 2) all += (int) s.moves[i]; int t = (tick + Math.abs(s.who.hashCode() % 23)) % all;
-            for (int i = 0; i < s.moves.length; i += 2) { if (t == 0 && !s.moves[i].equals("")) ((com.raftime.endlessocean.skill.Caster) m).act((String) s.moves[i], (int) s.moves[i + 1]); t -= (int) s.moves[i + 1]; if (t < 0) break; }
+            Station s = of(m); if (s == null) continue; Stage.order(m, "GUN", Stage.on(s.at), Stage.on(s.stand)); int all = 0; for (int i = 1; i < s.moves.length; i += 2) all += (int) s.moves[i]; int t = (tick + (s.moves[0].equals("haul") ? 0 : Math.abs(s.who.hashCode() % 23))) % all; /* all who haul pull together */
+            for (int i = 0; i < s.moves.length; i += 2) { if (t == 0 && !s.moves[i].equals("")) ((com.raftime.endlessocean.skill.Caster) m).act((String) s.moves[i], (int) s.moves[i + 1] + (s.moves.length == 2 ? 20 : 0)); /* called anew before it ends */ t -= (int) s.moves[i + 1]; if (t < 0) break; }
         }
     }
     private static final class Work extends Along {
