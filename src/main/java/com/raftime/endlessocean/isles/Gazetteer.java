@@ -30,7 +30,7 @@ public final class Gazetteer {
     private static final int REACH = 5700; private static final long BUDGET = 30_000_000L;
     private static final ExecutorService SCRIBE = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "Endless Ocean gazetteer"); t.setDaemon(true); t.setPriority(Thread.MIN_PRIORITY); return t; });
 
-    private final Atlas a; private final Map<String, Page> pages = new ConcurrentHashMap<>(); private final Map<String, String> promised = new ConcurrentHashMap<>(); private final Map<String, String> dens = new ConcurrentHashMap<>(); private final Map<Long, Spot> marks = new ConcurrentHashMap<>(); private final Map<String, Spot> lairs = new ConcurrentHashMap<>(); private final Set<Long> given = ConcurrentHashMap.newKeySet(); private final AtomicBoolean busy = new AtomicBoolean(); private volatile Path file;
+    private final Atlas a; private final Map<String, Page> pages = new ConcurrentHashMap<>(); private final Map<String, String> promised = new ConcurrentHashMap<>(); private final Map<String, String> dens = new ConcurrentHashMap<>(); private final Set<Long> chests = ConcurrentHashMap.newKeySet(); private final Map<Long, Spot> marks = new ConcurrentHashMap<>(); private final Map<String, Spot> lairs = new ConcurrentHashMap<>(); private final Set<Long> given = ConcurrentHashMap.newKeySet(); private final AtomicBoolean busy = new AtomicBoolean(); private volatile Path file;
     Gazetteer(Atlas a) { this.a = a; }
     private static long key(int x, int z) { return ChunkPos.asLong(x, z); }
 
@@ -77,11 +77,11 @@ public final class Gazetteer {
 
     void open(Path f) {
         file = f; if (!Files.exists(f)) return;
-        try { for (String s : Files.readAllLines(f)) { String[] w = s.split(" ", -1); switch (w[0]) { case "P" -> pages.computeIfAbsent(w[1], k -> new Page()).whole = true; case "S" -> { int x = Integer.parseInt(w[2]), z = Integer.parseInt(w[4]); pages.computeIfAbsent(w[1], k -> new Page()).spots.put(key(x, z), new Spot(x, Integer.parseInt(w[3]), z, w[5])); } case "W" -> promised.put(w[1], w[2]); case "O" -> mark(new BlockPos(Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3])), w[4]); case "D" -> dens.put(w[1], w[2]); case "L" -> lairs.put(w[1], new Spot(Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4]), w[5])); case "G" -> given.add(Long.parseLong(w[1])); default -> {} } } }
+        try { for (String s : Files.readAllLines(f)) { String[] w = s.split(" ", -1); switch (w[0]) { case "P" -> pages.computeIfAbsent(w[1], k -> new Page()).whole = true; case "S" -> { int x = Integer.parseInt(w[2]), z = Integer.parseInt(w[4]); pages.computeIfAbsent(w[1], k -> new Page()).spots.put(key(x, z), new Spot(x, Integer.parseInt(w[3]), z, w[5])); } case "W" -> promised.put(w[1], w[2]); case "B" -> chests.add(Long.parseLong(w[1])); case "O" -> mark(new BlockPos(Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3])), w[4]); case "D" -> dens.put(w[1], w[2]); case "L" -> lairs.put(w[1], new Spot(Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4]), w[5])); case "G" -> given.add(Long.parseLong(w[1])); default -> {} } } }
         catch (IOException | RuntimeException e) { Isles.LOG.warn("[Isles] the book of buildings is unreadable and is written anew: {}", e.toString()); pages.clear(); }
     }
     private synchronized void save() {
-        Path f = file; if (f == null) return; StringBuilder b = new StringBuilder(); pages.forEach((i, p) -> { if (p.whole) b.append("P ").append(i).append('\n'); p.spots.values().forEach(s -> b.append("S ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); }); promised.forEach((i, w) -> b.append("W ").append(i).append(' ').append(w).append('\n')); marks.values().forEach(s -> b.append("O ").append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); dens.forEach((i, w) -> b.append("D ").append(i).append(' ').append(w).append('\n')); lairs.forEach((i, s) -> b.append("L ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); given.forEach(g -> b.append("G ").append(g).append('\n'));
+        Path f = file; if (f == null) return; StringBuilder b = new StringBuilder(); pages.forEach((i, p) -> { if (p.whole) b.append("P ").append(i).append('\n'); p.spots.values().forEach(s -> b.append("S ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); }); promised.forEach((i, w) -> b.append("W ").append(i).append(' ').append(w).append('\n')); chests.forEach(c -> b.append("B ").append(c).append('\n')); marks.values().forEach(s -> b.append("O ").append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); dens.forEach((i, w) -> b.append("D ").append(i).append(' ').append(w).append('\n')); lairs.forEach((i, s) -> b.append("L ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); given.forEach(g -> b.append("G ").append(g).append('\n'));
         try { Files.createDirectories(f.getParent()); Path t = f.resolveSibling(f.getFileName() + ".part"); Files.writeString(t, b); Files.move(t, f, StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { Isles.LOG.warn("[Isles] could not keep the book of buildings: {}", e.toString()); }
     }
 
@@ -103,6 +103,7 @@ public final class Gazetteer {
         if (!land.isEmpty()) for (Isle i : isles) { Page p = pages.get(i.id()); if (p != null) for (Spot s : p.spots.values()) { Holder<Structure> h = land.get(s.what); if (h == null || unseen && given.contains(key(s.x, s.z))) continue; BlockPos b = new BlockPos(s.x, s.y, s.z); if (best == null || far(b, from) < far(best.getFirst(), from)) best = Pair.of(b, h); } }
         Pair<BlockPos, Holder<Structure>> d = den(wanted, from, unseen); if (d != null && (best == null || far(d.getFirst(), from) < far(best.getFirst(), from))) best = d;
         if (!wild.isEmpty()) { Pair<BlockPos, Holder<Structure>> w = grid(l, wild, from, radius, unseen, end); if (w != null && (best == null || far(w.getFirst(), from) < far(best.getFirst(), from))) best = w; }
+        for (Holder<Structure> h : wanted) if (h.value() instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure && !a.sea.allSurface()) { Pair<BlockPos, Holder<Structure>> t = treasure(l, h, from, unseen, System.nanoTime() + BUDGET); if (t != null && (best == null || far(t.getFirst(), from) < far(best.getFirst(), from))) best = t; }
         if (best == null && !land.isEmpty()) best = promise(l, land, from, isles);
         if (best != null && unseen) { given.add(key(best.getFirst().getX(), best.getFirst().getZ())); SCRIBE.execute(this::save); } return best;
     }
@@ -124,6 +125,14 @@ public final class Gazetteer {
             for (var e : land.entrySet()) if (Isles.great(e.getValue()) ? i.group() == 3 && (Isles.suits(e.getValue(), b) || pass == 1 && Isles.dungeon(e.getValue())) : pass == 0 && Isles.suits(e.getValue(), b)) { promised.put(i.id(), e.getKey()); SCRIBE.execute(this::save); Isles.LOG.info("[Isles] {} is promised to {}", i, e.getKey()); return Pair.of(new BlockPos(i.x, a.sea.level() + 6, i.z), e.getValue()); }
         }
         return null;
+    }
+
+    /** Whether a map has been drawn to a chest in this chunk. */ boolean buried(ChunkPos p) { return chests.contains(p.toLong()); }
+    /** The nearest place for a chest in the shallows. An island nobody has seen is only a sketch by now, so the place is written down and gets its chest whatever the ground turns out to be. */
+    private Pair<BlockPos, Holder<Structure>> treasure(ServerLevel l, Holder<Structure> h, BlockPos from, boolean unseen, long end) {
+        ChunkGeneratorStructureState st = l.getChunkSource().getGeneratorState(); StructurePlacement pl = null; for (Holder<StructureSet> s : st.possibleStructureSets()) for (var e : s.value().structures()) if (e.structure().value() == h.value()) pl = s.value().placement(); if (pl == null) return null; int cx = from.getX() >> 4, cz = from.getZ() >> 4;
+        for (int r = 0; r <= 250; r++) { ChunkPos best = null; for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z += Math.abs(x) == r ? 1 : Math.max(1, 2 * r)) { if (System.nanoTime() > end) return null; ChunkPos p = new ChunkPos(cx + x, cz + z); if (!pl.isStructureChunk(st, p.x, p.z) || unseen && given.contains(key(pl.getLocatePos(p).getX(), pl.getLocatePos(p).getZ())) || !Isles.treasure(a, p)) continue; if (best == null || far(pl.getLocatePos(p), from) < far(pl.getLocatePos(best), from)) best = p; }
+            if (best != null) { if (chests.add(best.toLong())) SCRIBE.execute(this::save); return Pair.of(pl.getLocatePos(best), h); } } return null;
     }
 
     /** What the game places by its own spacing (monuments, wrecks, ruins, things below ground): the places come from the grid, their biome from the chart, and the find is laid out once to be sure. */
