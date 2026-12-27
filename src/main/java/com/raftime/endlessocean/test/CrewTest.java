@@ -221,6 +221,8 @@ public final class CrewTest {
         // ---- beaten
         // the old one has broken off, as it should with nobody to fight; the next steps need one that means it
         step(1, "back aboard", () -> { HELM.put(a, alice); if (Fleet.of(l).get(g.id) != null) { check("it has broken off", Raiders.leaving(g.id), ""); remove(g); } g = null; });
+        // the first fight may have sunk us; what follows is about people, so it begins on a sound ship
+        step(1, "a sound ship", () -> { if (!a.sinking && a.holes.isEmpty()) return; note("our ship was going down after the first fight, another one takes her place"); HELM.values().remove(alice); for (Mob m : crew) m.discard(); crew.clear(); remove(a); a = hull(sea.add(-40, 0, 60), alice); }); step(120, "she lies well", () -> {});
         step(20, "recruits", () -> { crew.removeIf(m -> !m.isAlive()); n1 = crew.size(); for (int i = n1; i < 3; i++) crew.add(echo(a, alice.getUUID(), i % 2 == 0 ? 1 : -1, -3 + i)); });
         step(30, "new one", () -> { if (n1 < 3) note((3 - n1) + " fell in the first fight; others take their places"); });
         during(80, () -> { for (Mob m : crew) if (m.isAlive() && Fleet.under(m) == a && !Crews.hands(a.id).contains(m)) Crews.sign(alice, m); });
