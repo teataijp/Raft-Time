@@ -129,7 +129,7 @@ final class Stage {
     private static Method blow;
 
     private static void script() throws Exception {
-        String name = System.getProperty("endlessocean.film"); int far = Integer.getInteger("endlessocean.filmfar", 16); if (name.equals("scout")) { on(Stage::scout); return; } Reel.resting = true; shot = Shots.of(name); course = Math.toRadians(shot.course()); say("take " + name + ", view " + far);
+        String name = System.getProperty("endlessocean.film"); int far = Integer.getInteger("endlessocean.filmfar", 16); if (name.equals("scout")) { on(Stage::scout); return; } if (name.startsWith("village")) { Village.run(System.getProperty("endlessocean.filmscene", "")); return; } Reel.resting = true; shot = Shots.of(name); course = Math.toRadians(shot.course()); say("take " + name + ", view " + far);
         Minecraft mc = Minecraft.getInstance(); mc.submit(() -> { mc.options.pauseOnLostFocus = false; mc.options.renderDistance().set(far); mc.options.hideGui = true; mc.setScreen(null); }).join();
         on(() -> { EOConfig.WIND_SHIFT.set(0.0); EOConfig.HELM_VIEW.set(false); CrewConfig.ENEMIES.set(false); ShipPhysics.waits = false; var r = srv.getGameRules(); for (var k : List.of(GameRules.RULE_DAYLIGHT, GameRules.RULE_WEATHER_CYCLE, GameRules.RULE_DOMOBSPAWNING, GameRules.RULE_MOBGRIEFING)) r.getRule(k).set(false, srv); l.setWeatherParameters(12000, 0, false, false); l.setDayTime(shot.daytime()); sea(shot.waves());
             me.setGameMode(GameType.CREATIVE); me.setInvulnerable(true); me.getInventory().clearContent(); me.getAbilities().flying = true; me.onUpdateAbilities(); });
