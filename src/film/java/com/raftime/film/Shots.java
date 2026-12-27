@@ -79,19 +79,18 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
      */
     private static final class Bow extends Shot {
         Bow() { super("clip6", 8); } @Override long daytime() { return Long.getLong("endlessocean.filmtime", 10800); } @Override double waves() { return .7; } @Override double course() { return Integer.getInteger("endlessocean.filmcourse", 60); } @Override double speed(double t) { return 6; }
-        // how far ahead of the tip the eye is; where the tip and, below the middle, the horizon lie: 0 the middle, 1 the edge; by how many degrees it stands to starboard
-        private final Path3 p = new Path3(new double[]{0, 9.6, .46, .50, 18}, new double[]{2.5, 7.6, .52, .60, 20}, new double[]{5.5, 3.6, .70, .86, 28}, new double[]{8, 1.5, .80, .98, 40});
-        @Override double swell() { return 1.9; }
+        // where the eye floats, ahead of her middle and to starboard; where the tip and, below the middle, the horizon lie: 0 the middle, 1 the edge; by how many degrees it looks past the tip toward the hull
+        private final Path3 p = new Path3(new double[]{0, 32, 11, .62, .89, 19}, new double[]{4, 28.5, 9.6, .63, .89, 22}, new double[]{8, 25, 8.2, .64, .89, 25});
+        @Override double swell() { return 1.5; }
         private BlockPos tip; private BlockPos tip() { if (tip == null) { for (BlockPos q : Stage.plan.places()) if (tip == null || q.getZ() > tip.getZ() || q.getZ() == tip.getZ() && q.getY() > tip.getY()) tip = q; Stage.say("the tip of the bow is at " + tip); } return tip; }
         /** The sea at a place, softened over a good second, and never less than a hand above it. */
         private static double ride(Vec3 e, float pt) { var o = com.raftime.endlessocean.ocean.Ocean.client(); var l = Minecraft.getInstance().level; double s = 0, now = o.surface(l, e.x, e.z, pt); int n = 0; for (int i = -12; i <= 12; i += 2) { s += o.surface(l, e.x, e.z, pt + i); n++; } return Math.max(s / n + .5, now + .33); }
         private static double angle(double a, double b, double e) { double lo = .05, hi = 3; for (int i = 0; i < 40; i++) { double m = (lo + hi) / 2; if (Math.atan(a * m) + Math.atan(b * m) < e) lo = m; else hi = m; } return lo; }
         @Override double[] survey(Reel.Hull h) { return h == null ? null : look(place(0).add(Stage.ahead(70, 30)).add(0, 45, 0), place(0), 110, 0, 0); }
         @Override double[] camera(Reel.Hull h, double t) {
-            double[] k = p.at(Math.max(t, 0)); BlockPos b = tip(); Vec3 q = place(t).add(Stage.ahead(b.getZ() + .5, 0)); double side = Math.toRadians(k[3]), high = 59.95 + b.getY() + .5;
-            Vec3 eye = q.add(Stage.ahead(Math.cos(side) * k[0], Math.sin(side) * k[0])); eye = new Vec3(eye.x, ride(eye, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)), eye.z);
+            double[] k = p.at(Math.max(t, 0)); BlockPos b = tip(); double high = 59.95 + b.getY() + .5, near = b.getZ() + .5; Vec3 eye = place(t).add(Stage.ahead(k[0], k[1])); eye = new Vec3(eye.x, ride(eye, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)), eye.z);
             // the angle of view at which tip and horizon fall on their lines, and the tilt that belongs to it
-            double up = Math.atan2(high - eye.y, k[0]), m = angle(k[1], k[2], up), tilt = Math.atan(k[2] * m); Vec3 to = q.add(Stage.ahead(-7, 0)).subtract(eye), d = new Vec3(to.x, 0, to.z).normalize();
+            double up = Math.atan2(high - eye.y, Math.hypot(k[0] - near, k[1])), m = angle(k[2], k[3], up), tilt = Math.atan(k[3] * m), az = Math.atan2(k[1], k[0] - near) - Math.toRadians(k[4]); Vec3 d = Stage.ahead(-Math.cos(az), -Math.sin(az));
             return look(eye, eye.add(d.x * Math.cos(tilt) * 50, Math.sin(tilt) * 50, d.z * Math.cos(tilt) * 50), Math.toDegrees(2 * Math.atan(m)), t, .8);
         }
         /** The captain has left the wheel and looks out from the bow. */
