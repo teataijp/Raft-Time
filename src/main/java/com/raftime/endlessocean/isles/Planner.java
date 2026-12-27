@@ -19,12 +19,14 @@ final class Planner {
 
     private final Atlas atlas; private final long seed; final Layouts all; final boolean legacy; final Set<String> known; final Map<String, String> pins; private final Map<String, String> forced = new HashMap<>();
     private final EnumMap<Kind, List<Layout>> pool = new EnumMap<>(Kind.class); private final Map<Integer, Layout> newest = new HashMap<>(); private volatile Map<Isle, Layout> deck;
+    /** Per layout, see share(): asked for with every choice. */ private final Map<Layout, Double> shares = new IdentityHashMap<>();
 
     /** known = keys this world may use; null = a world of 2.0, where every place carries the design it was made for. */
     Planner(Atlas a, Layouts all, Collection<String> known, Map<String, String> pins) {
         atlas = a; seed = mix(a.seed, 0x2101, 77); this.all = all; legacy = known == null; this.known = legacy ? Set.of() : Set.copyOf(known); this.pins = Map.copyOf(pins);
         for (Layout l : all.all()) if (l.no() > 0 && (l.gen() == 1 || this.known.contains(l.key()))) newest.merge(l.no(), l, (x, y) -> x.gen() >= y.gen() ? x : y);
         for (Kind k : Kind.values()) pool.put(k, newest.values().stream().filter(l -> l.kind() == k).sorted(Comparator.comparingInt(Layout::no)).toList());
+        for (Layout l : all.all()) shares.put(l, share(l));
         String f = System.getProperty("endlessocean.layout", ""); if (!f.isBlank() && !legacy) for (String key : f.split(",")) force(key.trim());
     }
     /** For tests: the nearest free place a layout fits on gets it. */
@@ -37,7 +39,7 @@ final class Planner {
     Layout choose(Isle i) {
         Layout own = own(i), l; String pin = pins.get(i.id()); if (pin == null) pin = forced.get(i.id());
         if (pin != null) { l = all.get(pin); if (l != null) return l; Isles.LOG.warn("[Isles] {} was drawn as {}, which this version does not know", i.id(), pin); return own; }
-        if (legacy || i.place == IsleType.PROVING_GROUND) return own;
+        if (legacy || i.place == IsleType.PROVING_GROUND || i.place == IsleType.SETTLEMENT_GROUND) return own;
         if (i == atlas.temple()) return ranked(i, pool.get(Kind.PORTAL).stream().filter(q -> fits(i, q)).toList(), 4).stream().findFirst().orElse(own);
         if (i == atlas.start() || i.place.group > 5) return newest.getOrDefault(own.no(), own);
         if (trial(i)) return kindOfTrial(i, own);
@@ -86,7 +88,7 @@ final class Planner {
     private double roll(Isle i, int stream) { return (mix(seed + stream, i.x, i.z) >>> 11) * 0x1.0p-53; }
     /** A lot for every layout. Those that fit on few places of their class get a better one, so that each has its chance somewhere. */
     private List<Layout> ranked(Isle i, List<Layout> set, int stream) {
-        Map<Layout, Double> lot = new IdentityHashMap<>(); for (Layout l : set) lot.put(l, -Math.log(1 - (mix(seed + stream, mix(7, i.x, i.z), l.no()) >>> 11) * 0x1.0p-53) * share(l)); return set.stream().sorted(Comparator.comparingDouble(lot::get)).collect(Collectors.toList());
+        Map<Layout, Double> lot = new IdentityHashMap<>(); for (Layout l : set) lot.put(l, -Math.log(1 - (mix(seed + stream, mix(7, i.x, i.z), l.no()) >>> 11) * 0x1.0p-53) * shares.get(l)); return set.stream().sorted(Comparator.comparingDouble(lot::get)).collect(Collectors.toList());
     }
     private static double share(Layout l) { if (l.kind() == Kind.PORTAL) return 1; int[] g = switch (l.kind()) { case MEDIUM -> new int[]{1}; case LARGE -> new int[]{2}; case GRAND -> new int[]{3}; case TRIAL -> new int[]{0, 1, 2, 4, 5}; default -> new int[]{0, 4, 5}; }; int n = 0, ok = 0; for (int q : g) for (IsleType t : IsleType.GROUPS[q]) { n++; if (l.span() <= t.size + 2 * SLACK) ok++; } return Math.max(.1, ok / (double) Math.max(1, n)); }
     /** Neighbours that choose first. The order is fixed by lot, so asking them can never lead back here. */
