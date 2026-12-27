@@ -25,7 +25,7 @@ public final class Layouts {
     static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 85, 87, 89, 90, 91, 97, 98, 99, 100, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151);
     /** The Gilded Exchange: one near the start of every world, then about one place in forty. */
     static final int MARKET = 151;
-    static final Set<Integer> HELD = Set.of(13, 24, 27, 30, 31, 34, 40, 42, 44, 68, 76, 84, 90, 91, 97, 98, 99, 100, 115, 116, 119, 120, 121, 141, 142, 143);
+    static final Set<Integer> HELD = Set.of(13, 24, 27, 30, 31, 34, 40, 42, 44, 68, 76, 84, 90, 91, 97, 98, 99, 100, 115, 116, 119, 120, 121, 141, 142, 143, 149);
     /** How many kinds of islands a new Nether has: a number counts while its new or its old design is given. For tests. */
     public static int netherKinds() { return (int) game().all().stream().filter(l -> l.kind() == Layout.Kind.NETHER && !(HELD.contains(l.no()) && RETIRED.contains(l.no()))).mapToInt(Layout::no).distinct().count(); }
 
@@ -185,6 +185,7 @@ public final class Layouts {
             of(141, "the_ladder_city", 400, 448, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.LadderCity()),
             of(142, "canal_row", 372, 420, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CanalRow()),
             of(143, "the_marble_stairs", 384, 432, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.MarbleStairs()),
+            of(149, "the_great_meander", 704, 752, Kind.GRAND, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheGreatMeander()),
             of(151, "the_gilded_exchange", 256, 304, Kind.MEDIUM, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheGildedExchange())
         );
     }
