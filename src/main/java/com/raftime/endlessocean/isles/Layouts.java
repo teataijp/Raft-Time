@@ -147,6 +147,7 @@ public final class Layouts {
             of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()).withRare(),
             of(98, "the_red_meridian", 704, 752, Kind.GRAND, Setting.ASH, new com.raftime.endlessocean.isles.design2.TheRedMeridian()),
             of(99, "the_hollow_sky", 580, 628, Kind.GRAND, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.TheHollowSky()),
+            of(100, "the_city_of_seven_bridges", 816, 864, Kind.GRAND, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheCityOfSevenBridges()),
 
             // ---- trials 101-112
             of(101, "heart_of_the_tide", 216, 266, Kind.TRIAL, Setting.TEMPERATE, new HeartOfTheTide()),

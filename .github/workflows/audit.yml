@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
-      - run: . .github/audit-run; export ONLY; HEAP=6g tools/isles/auditor.sh ${{ matrix.shard }} 8 $SEEDS $FIRST /tmp/audit-${{ matrix.shard }}.tsv $OLD
+      - run: . .github/audit-run; export ONLY; for f in $FIRST; do HEAP=6g tools/isles/auditor.sh ${{ matrix.shard }} 8 $SEEDS $f /tmp/audit-${{ matrix.shard }}-$f.tsv $OLD; done
       - run: python3 tools/isles/walk/gate.py run ${{ matrix.shard }} 8 1001,1002,1003 /tmp/walk-${{ matrix.shard }}.tsv | tail -400
         timeout-minutes: 40
       - if: always()
