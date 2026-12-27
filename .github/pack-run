@@ -1,7 +1,7 @@
 # Change this file to start a pack run, or use ci/pack.sh.
 # JOBS: machines separated by |, each does its parts one after the other (22 minutes of testing at most).
 # Parts: base existing (in this order on one machine) isles big ships restart (a ship saved by one start and looked at by the next) loot world again (after world) chunks temples nether temple crews wheel (orders, ship menu and berths) enemy plain (no test switch, left running) serpents_SHARE_CHANCE_CHUNKS serpentrules
-# run 34
-JOBS="serpentrules | serpents_1.0 | serpents_0.5 | serpents_1.0_0.08 | serpents_0.5_0.08"
+# run 40
+JOBS="isles | lamps temples | ships | plain | serpentrules serpents_0.5 | crews | world again | pirates"
 ISLES=CRESCENT_BAY,CORAL_ATOLL,VOLCANO,THE_MAW,TERRACES,SPLIT_CANYON,STEPPING_STONES,SUNDERED_GEODE
 BIG=SPIRAL_ARMS,DRAGON_MOUNTAINS,FJORDLAND,CONTINENT

@@ -51,7 +51,7 @@ public final class SerpentTest {
         try {
             int kept = 0, both = 0; for (int i = 0; i < 40000; i++) { boolean h = Serpents.keep(7, i % 200, i / 200, 0.5); if (h) kept++; if (Serpents.keep(7, i % 200, i / 200, 0.25) && !h) both++; }
             check("a share of 0.5 keeps every second chunk's serpent, and a lower one only takes more away", Math.abs(kept - 20000) < 400 && both == 0 && Serpents.keep(7, 3, 4, 1) && !Serpents.keep(7, 3, 4, 0), kept + " of 40000, " + both + " only at 0.25");
-            if (!BuiltInRegistries.ENTITY_TYPE.containsKey(KIND)) { int n = make(s, l, 400, 400, 16); check("sea is made", n == 256, n + " chunks"); } if (!BuiltInRegistries.ENTITY_TYPE.containsKey(KIND)) check("without Ice and Fire nothing is asked and nothing happens", Serpents.ASKED.get() == 0, Serpents.ASKED + " asked"); else if (Boolean.parseBoolean(prop("again", "false"))) again(l); else if (Boolean.parseBoolean(prop("rules", "false"))) rules(s, l); else count(s, l);
+            if (!BuiltInRegistries.ENTITY_TYPE.containsKey(KIND)) { int n = make(s, l, 400, 400, 16); check("sea is made", n == 256, n + " chunks"); } if (!BuiltInRegistries.ENTITY_TYPE.containsKey(KIND)) check("without Ice and Fire nothing is asked and nothing happens", Serpents.ASKED.get() == 0, Serpents.ASKED + " asked"); else if (Boolean.parseBoolean(prop("again", "false"))) { wait = 200; return; } else if (Boolean.parseBoolean(prop("rules", "false"))) rules(s, l); else count(s, l);
         } catch (Throwable t) { t.printStackTrace(); check("no exception", false, t.toString()); }
         System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); s.halt(false);
     }
@@ -66,8 +66,8 @@ public final class SerpentTest {
         int want = Integer.parseInt(prop("chunks", "10000")), done = 0, before = born, asked = Serpents.ASKED.get(), kept = Serpents.KEPT.get(), row = 0; long t0 = System.currentTimeMillis(), end = t0 + Long.parseLong(prop("seconds", "1000")) * 1000; int x0 = 400, z0 = 400, side = Math.max(1, (int) Math.round(Math.sqrt(want) / 16));
         for (int i = 0; i < side * side && System.currentTimeMillis() < end; i++) { done += make(s, l, x0 + i % side * 16, z0 + i / side * 16, 16); if (++row % 4 == 0) say("sea " + done + " chunks, serpents " + (born - before) + ", tried " + (Serpents.ASKED.get() - asked) + ", let through " + (Serpents.KEPT.get() - kept) + ", " + (System.currentTimeMillis() - t0) / 1000 + " s"); }
         int a = Serpents.ASKED.get() - asked, k = Serpents.KEPT.get() - kept; AT.sort(null); say("serpents at " + String.join("; ", AT)); say(String.format(Locale.ROOT, "RESULT share %.2f: %d chunks of fresh ocean, tried %d, let through %d, in the world %d, %.2f for 1000 chunks", EOConfig.SERPENTS.get(), done, a, k, born - before, (born - before) * 1000.0 / Math.max(1, done)));
-        // joins of chunks at the rim come a little later than the count of those let through
-        check("what was let through is what is in the world", Math.abs(born - before - k) <= Math.max(2, k / 20), (born - before) + " in the world, " + k + " let through"); check("sea was made", done >= 256, done + " chunks");
+        // the mod puts them up to a chunk and a half further on, so some of the last rows belong to chunks beyond the rim that are not made
+        check("what was let through is what is in the world", born - before <= k && k - (born - before) <= Math.max(2, k * 8 / 100), (born - before) + " in the world, " + k + " let through"); check("sea was made", done >= 256, done + " chunks");
     }
     private static void rules(MinecraftServer s, ServerLevel l) throws Exception {
         int a = Serpents.ASKED.get(), b = born; make(s, l, 400, 400, 16); check("with a share of 0 no new chunk brings a serpent", Serpents.ASKED.get() - a > 20 && born == b, (Serpents.ASKED.get() - a) + " tried, " + (born - b) + " came"); l.setChunkForced(0, 0, true); l.getChunk(0, 0); EntityType<?> t = BuiltInRegistries.ENTITY_TYPE.get(KIND);
@@ -76,5 +76,9 @@ public final class SerpentTest {
         for (double share : new double[]{0, 0.5, 1}) { EOConfig.SERPENTS.set(share); int n = 0; for (int i = 0; i < 400; i++) { Mob m = (Mob) t.create(l); m.moveTo(8, 120, 8); EventHooks.finalizeMobSpawn(m, l, l.getCurrentDifficultyAt(PLACE), MobSpawnType.NATURAL, null); if (!m.isSpawnCancelled()) n++; } check("natural spawns at a share of " + share, share == 0 ? n == 0 : share == 1 ? n == 400 : n > 160 && n < 240, n + " of 400"); }
         EOConfig.SERPENTS.set(0.0); EntityType<?> cow = EntityType.COW; Mob m = (Mob) cow.create(l); m.moveTo(8, 120, 8); EventHooks.finalizeMobSpawn(m, l, l.getCurrentDifficultyAt(PLACE), MobSpawnType.NATURAL, null); check("other creatures are not asked for", !m.isSpawnCancelled() && Serpents.made(1, m), "a cow comes"); s.saveEverything(true, true, true);
     }
-    private static void again(ServerLevel l) { l.getChunk(0, 0); l.getServer().managedBlock(() -> l.areEntitiesLoaded(ChunkPos.asLong(0, 0))); l.getChunkSource().tick(() -> true, true); int n = l.getEntities((Entity) null, new AABB(-60, -64, -60, 80, 320, 80), Serpents::is).size(); check("a saved one is still there after a restart, at a share of 0", n == 1 && loaded >= 1, n + " there, " + loaded + " loaded"); }
+    private static int wait = -1;
+    /** Saved creatures only come back while the world runs. */
+    @SubscribeEvent
+    public static void tick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) { if (wait < 0 || --wait > 0 && !(e.getServer().overworld().areEntitiesLoaded(ChunkPos.asLong(0, 0)) && wait < 100)) return; wait = -1; again(e.getServer().overworld()); System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); e.getServer().halt(false); }
+    private static void again(ServerLevel l) { int n = l.getEntities((Entity) null, new AABB(-60, -64, -60, 80, 320, 80), Serpents::is).size(); check("a saved one is still there after a restart, at a share of 0", n == 1 && loaded >= 1, n + " there, " + loaded + " loaded"); }
 }
