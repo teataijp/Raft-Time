@@ -13,6 +13,18 @@ Speed in blocks per second, by ship blocks (weight divided by 0.5) and sails:
 With x = sqrt(pull * 123 / blocks^(2/3)), the speed is (x^-6 + 12^-6)^(-1/6). The wind moves the pull by up to 15% either way (`windShift`).
 The forces are in `ship/Motion.java`, which needs no Minecraft and can be run alone to try other numbers.
 
+## Upgrade papers and gold coins
+| Paper | Each | At most | Counts for |
+|---|---|---|---|
+| Speed | +2.5% (`speedPaper`) | 100, so 3.5 times (`speedPapersMost`) | pace; the rate of turn grows with its root |
+| Cannon damage | +5% (`cannonPaper`) | no limit | every gun mounted on the ship |
+| Hull | +5% (`hullPaper`) | no limit | what each block bears |
+| Crew | +5% (`crewPaper`) | no limit | health and blows of signed-on Echoes, not of players |
+
+All linear, for players' ships only. In high waves no ship does more than about 12 blocks a second, papers or not: faster, her hull leaves the water.
+A ship slows down by 6 blocks a second every second before sea that is not loaded. @@WORLD@@
+Coins: about one chest in three (`coinChance`), 1 to 3 (`coinMin`, `coinMax`), never in what trials pay. One gold block and eight ingots make one.
+
 ## Enemy ships
 
 Looks, guns and sails change at levels 4, 8 and 13 (`ship/ShipPlans`). Every block bears 0.6 times the usual at level 1 and 2.5 times at level 20 (`EnemyYard.toughness`).

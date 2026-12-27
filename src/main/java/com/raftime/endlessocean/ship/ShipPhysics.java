@@ -68,7 +68,7 @@ public final class ShipPhysics {
     private static final double EASE = 6;
     /** Once a tick for ships under way. Keeps v.edge at how much of her speed the loaded world allows, 0 to 1. */
     static void lookout(ServerLevel l, Vessel v, ServerSubLevel s) {
-        double speed = Math.hypot(v.motion.vx, v.motion.vz); v.edge = 1;
+        double speed = Math.hypot(v.motion.vx, v.motion.vz); v.edge = 1; v.shore = 1e9; v.open = 1; aground(l, v, s, speed);
         if (!waits || v.emptyTicks > 0 && v.riders == 0 || speed < 0.3 && v.power <= 0 && v.wasReady) return;
         // at rest under sail she is about to move the way her bow points
         double way = speed < 0.3 ? v.yaw : Math.atan2(v.motion.vx, v.motion.vz); var pose = s.logicalPose(); var b = s.getPlot().getBoundingBox(); double hx = (b.maxX() - b.minX() + 1) / 2.0, hz = (b.maxZ() - b.minZ() + 1) / 2.0;
@@ -84,15 +84,38 @@ public final class ShipPhysics {
         // the ground under the hull itself, and as far ahead as she needs to lose her way
         v.lenient = false; boolean here = true; for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, v, c.x + fz * hx * i + fx * hz * k, c.z - fx * hx * i + fz * hz * k);
         // she takes her way off like a ship and not like a cart against a wall: 6 blocks a second every second, so a fast one looks 150 blocks ahead
-        double free = 0, x = c.x + Math.sin(way) * bow, z = c.z + Math.cos(way) * bow; if (here) for (double pace = speed > 14 ? 4 : 2; free < need; ) {
+        v.shore = papers(v) && floor(l, c.x + Math.sin(way) * bow, c.z + Math.cos(way) * bow) > keel(s) ? 0 : 1e9; double free = 0, x = c.x + Math.sin(way) * bow, z = c.z + Math.cos(way) * bow; if (here) for (double pace = speed > 14 ? 4 : 2; free < need; ) {
             double t = turn(way, bend, free + pace), nx = x + Math.sin(t) * pace, nz = z + Math.cos(t) * pace, dx = Math.cos(t) * side, dz = -Math.sin(t) * side;
             // over her whole beam: a hull that straddles two rows of chunks needs both. At the end to half a block, or her pace would fall in steps
-            if (alive(l, v, nx, nz) && alive(l, v, nx + dx, nz + dz) && alive(l, v, nx - dx, nz - dz)) { x = nx; z = nz; free += pace; } else if (pace > .5) pace /= 2; else break;
+            if (alive(l, v, nx, nz) && alive(l, v, nx + dx, nz + dz) && alive(l, v, nx - dx, nz - dz)) {
+                x = nx; z = nz; free += pace; if (v.shore > 1e8 && papers(v)) { double k = keel(s); if (floor(l, x, z) > k || floor(l, x + dx, z + dz) > k || floor(l, x - dx, z - dz) > k) v.shore = free - pace; }
+            } else if (pace > .5) pace /= 2; else break;
         }
         // she stops four blocks short, so that her stern may still swing a little
         double left = Math.max(0, free - 4); v.free = free; v.slow = here ? Math.max(EASE, speed * speed / (2 * Math.max(.5, free - 2))) : 0; v.edge = !here ? 0 : free >= need ? 1 : Math.min(1, Math.sqrt(2 * EASE * left) / v.motion.top());
+        // land ahead: what papers add comes off her in time, so she takes the ground like any other ship
+        if (v.shore < 1e8) v.edge = Math.min(v.edge, Math.sqrt(LAND * LAND + 2 * EASE * Math.max(0, v.shore - 2)) / v.motion.top()); if (here && v.edge < 1) v.slow = Math.max(v.slow, v.shore < 1e8 ? (speed * speed - LAND * LAND) / (2 * Math.max(2, v.shore - 2)) : 0);
+        v.open = Math.max(0, Math.min(1, (v.shore - 4) / 40));
         v.wasReady = here;
         v.waiting = v.edge <= 0 ? v.waiting + 1 : v.lenient ? 60 : 0; if (v.waiting % 60 == 40) for (var p : v.crew) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.ship.waiting"), true);
+    }
+    /** The pace at which a ship with speed papers takes the ground: that of an ordinary one under good sails. */
+    private static final double LAND = 8;
+    private static boolean papers(Vessel v) { return v.kind == Vessel.Kind.CREWED && v.motion.quick > 1.02; }
+    private static double keel(ServerSubLevel s) { return s.boundingBox().minY() + 0.1; }
+    /** Top of the ground under the water, in a chunk that is known to be there. */
+    private static double floor(ServerLevel l, double x, double z) { int bx = (int) Math.floor(x), bz = (int) Math.floor(z); var c = l.getChunkSource().getChunkNow(bx >> 4, bz >> 4); return c == null ? -1e9 : c.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, bx & 15, bz & 15) + 1; }
+    /** A ship that ran aground slips back into deep water, the way she came, once somebody at the wheel has the sails taken in. */
+    private static void aground(ServerLevel l, Vessel v, ServerSubLevel s, double speed) {
+        if (v.kind != Vessel.Kind.CREWED || v.holding || l.getGameTime() % 5 != 0) return;
+        double k = keel(s), hx = (s.boundingBox().maxX() - s.boundingBox().minX()) / 2, hz = (s.boundingBox().maxZ() - s.boundingBox().minZ()) / 2; boolean touch = false; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) touch |= floor(l, v.at.x + hx * i, v.at.z + hz * j) > k;
+        if (!touch) { v.came = v.at; v.aground = false; v.slips = v.stuck = 0; return; }
+        v.stuck = v.power > 0 && speed < 1 ? v.stuck + 1 : 0; // five seconds under sail without getting anywhere
+        if (v.stuck > 20 && v.came != null && !v.aground) { v.aground = true; for (var p : v.crew) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.ship.aground"), true); }
+        if (!v.aground || v.power > 0 || !v.steered || v.came == null) return;
+        Vec3 d = v.came.subtract(v.at); double far = Math.hypot(d.x, d.z); if (far < 0.5) { v.aground = false; return; }
+        // a little lift takes her weight off the sand; she gathers no more way than a boat under oars
+        double go = (v.motion.vx * d.x + v.motion.vz * d.z) / far; if (go < 1.5 && v.slips++ < 1200) push(v, d.x / far * 1.2, v.motion.vy < 0.5 ? 1 : 0, d.z / far * 1.2, 0, 0, 0);
     }
     private static double turn(double way, double bend, double d) { return way + Math.max(-Math.PI, Math.min(Math.PI, bend * d)); }
     private static void ask(ServerLevel l, double x, double z, double way, double bend, double from, double to, int wide) {
