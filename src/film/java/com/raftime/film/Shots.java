@@ -103,7 +103,7 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
         new Station("lucerne_hale", p(4, 7, 3), p(9, 9, 2), "signal", 24, "", 26),
         new Station("brin_tallow", p(-4, 7, 1), p(0, 7, 2), "mend", 96),
         new Station("finch_arbor", p(4, 7, 7), p(9, 9, 8), "signal", 24, "", 34),
-        new Station("sorrel_knox", p(3, 8, 15), p(9, 9, 19), "lookout", 140)};
+        new Station("sorrel_knox", p(3, 8, 15), p(9, 9, 19), "lookout", 160)};
     private static String[] names() { return Arrays.stream(WATCH).map(Station::who).toArray(String[]::new); }
     private static Station of(Mob m) { if (m instanceof com.raftime.endlessocean.echo.Performer q) for (Station s : WATCH) if (s.who.equals(q.who())) return s; return null; }
     private static void put() { for (Mob m : Crews.hands(Stage.ship.id)) { Station s = of(m); if (s != null) com.raftime.endlessocean.ship.Crew.transfer(Stage.l, m, Stage.ship, Stage.on(s.stand)); } }
