@@ -43,14 +43,14 @@ final class Shots {
         // how far ahead of her middle the camera is, how far to port of her keel, its height over the resting sea; where it looks: turn to starboard, up; field of view
 private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new double[]{1.5, 35, 14, -8.9, 6, -8, 70}, new double[]{3, 10, 14, -8.7, 16, 7, 70}, new double[]{4.5, -17, 13, -8, 24, 9, 70}, new double[]{6, -43, 10, -6.4, 9, 9, 70}, new double[]{7.5, -57, 7.6, -3.8, 5, 11, 69}, new double[]{8.4, -61, 6.4, -1.7, 4, 9, 69}, new double[]{9, -62.5, 5.7, .5, 3, 6, 68}, new double[]{9.7, -62.5, 5, 4, 3, 1, 68}, new double[]{11, -60, 4, 14.5, 3, -6, 67}, new double[]{13, -54, 3, 32, 3, -9, 66}, new double[]{15, -48, 2, 45, 3, -7, 65});
         /** One clean moment of breaking the surface: the eye is in the water up to where the drawn wave stands. */
-        @Override int wet(double[] e) { var l = Minecraft.getInstance().level; double y = com.raftime.endlessocean.ocean.Ocean.client().surface(l, e[0], e[2], Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)); return e[1] < (y < -1e6 ? 62.9 : y) ? 1 : 0; }
+        @Override int wet(double[] e) { if (without("wet")) return -1; var l = Minecraft.getInstance().level; double y = com.raftime.endlessocean.ocean.Ocean.client().surface(l, e[0], e[2], Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)); return e[1] < (y < -1e6 ? 62.9 : y) ? 1 : 0; }
         @Override double[] survey(Reel.Hull h) { if (h == null) return null; Vec3 e = h.level(-20, 48, -90, line()); return look(e, h.level(0, -10, 60, line()), 110, 0, 0); }
         @Override double[] camera(Reel.Hull h, double t) {
             double[] k = p.at(t); Vec3 eye = place(t).add(Stage.ahead(k[0], -k[1])); eye = new Vec3(eye.x, 62.9 + k[2], eye.z);
             double a = Math.toRadians(k[3]), e = Math.toRadians(k[4]); Vec3 d = Stage.ahead(Math.cos(a) * Math.cos(e) * 50, Math.sin(a) * Math.cos(e) * 50); return look(eye, eye.add(d.x, Math.sin(e) * 50, d.z), k[5], t, 1.4);
         }
         @Override void set() {
-            Stage.me.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, -1, 0, false, false)); var r = Stage.l.random;
+            if (!without("night")) Stage.me.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, -1, 0, false, false)); var r = Stage.l.random;
             // a school of fish on the camera's way, to its left
             var kind = net.minecraft.world.entity.EntityType.TROPICAL_FISH; for (int i = 0; i < 46; i++) { boolean cod = i % 3 == 0; Mob f = cod ? net.minecraft.world.entity.EntityType.COD.create(Stage.l) : kind.create(Stage.l); if (f instanceof net.minecraft.world.entity.animal.TropicalFish q) { var tag = new net.minecraft.nbt.CompoundTag(); tag.putInt("Variant", net.minecraft.world.entity.animal.TropicalFish.COMMON_VARIANTS.get(i % 5).getPackedId()); q.readAdditionalSaveData(tag); } f.setPersistenceRequired(); school.add(f); spots.add(new Vec3(r.nextGaussian() * 2.6, r.nextGaussian() * 1.5, r.nextGaussian() * 4.5)); swim(f, i, -runup); Stage.l.addFreshEntity(f); }
         }

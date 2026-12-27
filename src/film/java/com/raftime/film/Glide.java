@@ -25,7 +25,7 @@ final class Glide {
     private static final List<Hand> HANDS = new ArrayList<>(); private static ClientSubLevel ship; private static Pose now, last; private static double height = Double.NaN; private static double sum; private static int seen;
 
     static void put(Minecraft mc, Shot shot, double t, float pt) {
-        back(mc); ClientState.Seen q = shot.ship == null ? null : ClientState.FLEET.get(shot.ship); ClientSubLevel s = q == null ? null : q.sub(); if (s == null || !(s.logicalPose() instanceof Pose3d a) || !((Object) s.lastPose() instanceof Pose3d b)) return;
+        back(mc); if (Shot.without("glide")) return; ClientState.Seen q = shot.ship == null ? null : ClientState.FLEET.get(shot.ship); ClientSubLevel s = q == null ? null : q.sub(); if (s == null || !(s.logicalPose() instanceof Pose3d a) || !((Object) s.lastPose() instanceof Pose3d b)) return;
         Vec3 core = q.is.core().getCenter(); if (t < 0) { double y = Ships.toWorld(a, core).y - wave(mc, shot.place(t), pt)[0]; sum += y; seen++; height = sum / seen; } if (Double.isNaN(height)) return; // how high she really floats, learned in the run-up
         ship = s; now = Pose.of(a); last = Pose.of(b);
         List<Vec3[]> local = new ArrayList<>(); for (Entity e : mc.level.entitiesForRendering()) if (Ships.under(e) == s) { HANDS.add(new Hand(e, e.position(), e.xo, e.yo, e.zo, e.xOld, e.yOld, e.zOld)); local.add(new Vec3[]{Ships.toLocal(b, new Vec3(e.xOld, e.yOld, e.zOld)), Ships.toLocal(a, e.position())}); }

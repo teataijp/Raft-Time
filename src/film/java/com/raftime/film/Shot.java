@@ -4,13 +4,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.UUID;
+import java.util.*;
 
 /** One take: how long, what the stage does each tick, and where the camera is. Times count from the first saved picture; before that it is negative. */
 abstract class Shot {
     final String name; final double length; /** Seconds the world runs unseen before the first picture, and frames a still picture gets to settle. */ double runup = 8; int settle = 14; UUID ship;
+    /** Parts of the staging that a comparison leaves out. */
+    static boolean without(String part) { return List.of(System.getProperty("endlessocean.filmoff", "").split("_")).contains(part); }
     private double yaw = Double.NaN;
-    Shot(String name, double length) { this.name = name; this.length = length; }
+    Shot(String name, double length) { this.name = name; this.length = Double.parseDouble(System.getProperty("endlessocean.filmlength", "" + length)); }
     void tick(MinecraftServer s, double t) { Stage.trim(); Stage.steer(speed(t), place(t)); }
     /** Whether the ground is dressed as a warm reef. */
     boolean reef() { return false; }
