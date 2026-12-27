@@ -188,7 +188,12 @@ public class MidKit extends Volume {
     }
     double[] land; private BitSet walked;
     /** Declares the landing and works out everything a player can walk to from it. Call when the island is finished. */
-    void arrive(double[] p, double r) { land = p; landing(p[0], p[1], r); mustSail("open sea to the landing", p[0], p[1], 13); walked = Check.walk(this, p[0], p[1], 5); }
+    void arrive(double[] p, double r) { pits(90, (x, z, c) -> hypot(x - p[0], z - p[1]) < r + 4); land = p; landing(p[0], p[1], r); mustSail("open sea to the landing", p[0], p[1], 13); walked = roam(); }
+    /** Where a player gets to from the landing and back again: no ledge one can only jump down to. */
+    private BitSet roam() {
+        BitSet w = Check.walk(this, land[0], land[1], 5), o = new BitSet(w.size()); ArrayDeque<Integer> q = new ArrayDeque<>(); int y0 = at(land[0], land[1]) + sea; for (int c = 0; c < n2; c++) if (hypot(X[c] - land[0], Z[c] - land[1]) <= 5) for (int y = Math.max(1, y0 - 3); y <= y0 + 3; y++) if (w.get(c * ny + y) && !o.get(c * ny + y)) { o.set(c * ny + y); q.add(c * ny + y); }
+        while (!q.isEmpty()) { int i = q.poll(), c = i / ny, y = i % ny, x = c % nx; for (int d = 0; d < 4; d++) { int e = c + DX[d] + DZ[d] * nx; if (x + DX[d] < 0 || x + DX[d] >= nx || e < 0 || e >= n2) continue; for (int v = Math.max(1, y - 1); v <= Math.min(ny - 2, y + 3); v++) { int j = e * ny + v; if (w.get(j) && !o.get(j)) { o.set(j); q.add(j); } } } } return o;
+    }
     /** Digs or lays a short way from the nearest reachable ground to a place that must not be cut off. */
     void link(double x, double y, double z, double min, Mat m) {
         double best = 1e9; double[] o = null; for (int c = 0; c < n2; c++) { double d = hypot(X[c] - x, Z[c] - z); if (d < min || d >= best) continue; int t = (int) (.72 * d); for (int k = Math.max(sea, (int) y + sea - t); k <= Math.min(ny - 5, (int) y + sea + t); k++) if (walked.get(c * ny + k)) { best = d; o = new double[]{X[c], Z[c], k - sea}; break; } }
@@ -196,7 +201,7 @@ public class MidKit extends Volume {
     }
     /** Makes sure of the way to each of these points (x, z, height): where one is cut off, a short climb is dug to it from the nearest ground a player gets to. */
     void join(Mat m, double[]... to) {
-        for (double[] p : to) for (int min = 0; min < 28; min += 7) { boolean ok = false; int c = cell(p[0], p[1]), y = (int) Math.rint(p[2]) + sea; for (int d = -1; d <= 1; d++) ok |= walked.get(c * ny + y + d); if (ok) break; link(p[0], p[2], p[1], min, m); walked = Check.walk(this, land[0], land[1], 5); }
+        for (double[] p : to) for (int min = 0; min < 28; min += 7) { boolean ok = false; int c = cell(p[0], p[1]), y = (int) Math.rint(p[2]) + sea; for (int d = -1; d <= 1; d++) ok |= walked.get(c * ny + y + d); if (ok) break; link(p[0], p[2], p[1], min, m); walked = roam(); }
     }
     /** Route to a place, reached within r blocks. For building ground r is its edge: something may stand on the middle. */
     /** Route to a chest or room at (x, y, z); reached means within r blocks of it. */
@@ -206,7 +211,7 @@ public class MidKit extends Volume {
     boolean cache(String tier, double[] p, double r, Mat post, Mat pad) {
         int[] f = earth(); double[] rel = relief(f, 3); int at = -1; double best = r;
         for (int c = 0; c < n2; c++) { double d = hypot(X[c] - p[0], Z[c] - p[1]); int y = f[c] + 1, x = c % nx, z = c / nx; if (d >= best || y <= sea || x < 3 || z < 3 || x >= nx - 3 || z >= nz - 3 || rel[c] > 1 || !walked.get(c * ny + y) || tag[c * ny + f[c]] == WILD || is(c, f[c], PATH)) continue; boolean ok = true; for (Anchor a : anchors) if (a.kind().equals(Anchor.CHEST) && hypot(a.x() - X[c], a.z() - Z[c]) < 18 || a.kind().equals(Anchor.LANDING) && hypot(a.x() - X[c], a.z() - Z[c]) < a.r() + 2) { ok = false; break; } if (ok) { best = d; at = c; } }
-        if (at < 0) return false; int y0 = f[at] + 1; int[] tall = {3, 1, 2, 0}; int turn = extra.integers(4);
+        if (at < 0) return false; int y0 = f[at] + 1; int[] tall = {3, 2, 2, 0}; int turn = extra.integers(4);
         for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) { int c = at + dz * nx + dx; if (Math.abs(dx) + Math.abs(dz) == 4) { int e = tall[((dz > 0 ? 2 : 0) + (dx > 0 ? 1 : 0) + turn) % 4], g = f[c]; if (Math.abs(g + 1 - y0) <= 2 && !blocks.containsKey(c * ny + g)) for (int k = 0; k < e && (free(c, g + 1 + k) || tag[c * ny + g + 1 + k] == WILD); k++) { int y = g + 1 + k; built(() -> set(c, y, post)); } } else if (Math.abs(dx) < 2 && Math.abs(dz) < 2) { int g = f[c]; if (g >= sea && Math.abs(g + 1 - y0) <= 1) { built(() -> set(c, g, pad)); for (int k = g + 1; k < g + 4; k++) if (get(c, k) != 0) drop(c, k); } } }
         double x = X[at], z = Z[at]; chest(x, y0 - sea, z, tier); int lc = cell(x + 1, z), ly = Math.abs(f[lc] + 1 - y0) <= 1 ? f[lc] + 1 : floor(lc) + 1; drop(lc, ly); built(() -> set(lc, ly, LANTERN)); route(tier + " cache", x, y0 - sea, z, 2.5); return true;
     }
@@ -266,6 +271,16 @@ public class MidKit extends Volume {
         for (int j : new ArrayList<>(blocks.keySet())) { String s = blocks.get(j); if (!s.startsWith("minecraft:vine[")) continue; int c = j / ny, y = j % ny, e = s.contains("west=true") ? c - 1 : s.contains("east=true") ? c + 1 : s.contains("north=true") ? c - nx : c + nx; if (!hard(e, y) || tag[e * ny + y] == WILD || part(blocks.getOrDefault(e * ny + y, ""))) { blocks.remove(j); set(c, y, y < sea ? fluid : AIR); } } // vines whose wall is gone
         for (int j : new TreeSet<>(blocks.keySet())) { String s = blocks.get(j); int y = j % ny; if (y == 0 || !s.contains("dead_bush") && !s.contains("sugar_cane") && !s.contains(":fern") && !s.contains("cactus") && !s.contains("dripleaf") && !s.contains("facing=up,waterlogged=false")) continue; String u = blocks.getOrDefault(j - 1, ""); if ((!hard(j / ny, y - 1) || tag[j - 1] == WILD) && !(s.contains("sugar_cane") && u.contains("sugar_cane"))) { blocks.remove(j); set(j / ny, y, y < sea ? fluid : AIR); } } // plants whose ground is gone
         return gone;
+    }
+    private boolean bare(int c, int y) { return free(c, y) || tag[c * ny + y] == WILD; }
+    /** Fills small dry pits nobody would walk out of: hollows of up to most columns that lie two blocks or more under their lowest way out. Places in keep stay open. */
+    void pits(int most, Test keep) {
+        int[] f = earth(); boolean[] seen = new boolean[n2]; int[] D = {1, -1, nx, -nx}; for (int c = nx + 1; c < n2 - nx - 1; c++) {
+            if (seen[c] || f[c] < sea || !bare(c, f[c] + 1) || keep.at(X[c], Z[c], c)) continue; boolean low = false; for (int d : D) low |= f[c + d] >= f[c] + 2; if (!low) continue;
+            // raise the water step by step: the last level at which it still stays among a few columns is the rim
+            int rim = 0; Set<Integer> pit = new HashSet<>(List.of(c)); ArrayDeque<Integer> g; int up = f[c]; for (int step = 1; step < 60; step++) { Set<Integer> a = new HashSet<>(List.of(c)); g = new ArrayDeque<>(List.of(c)); boolean out = false; while (!g.isEmpty() && !out) { int k = g.poll(); for (int d : D) { int e = k + d; if (e < 0 || e >= n2 || f[e] > f[c] + step - 1 || !a.add(e)) continue; g.add(e); if (a.size() > most || f[e] < f[c]) { out = true; break; } } } if (out) break; pit = a; up = f[c] + step; rim = step; }
+            if (rim < 2) continue; boolean dry = true; for (int k : pit) { seen[k] = true; dry &= bare(k, f[k] + 1) && !keep.at(X[k], Z[k], k) && tag[k * ny + f[k]] != BUILT && !blocks.containsKey(k * ny + f[k]); } if (!dry) continue;
+            for (int k : pit) { Mat m = Mat.of(get(k, f[k]) & 255); for (int y = f[k]; y < up - 1; y++) set(k, y, y > up - 4 ? DIRT : m == null ? STONE : m); boolean turf = SOIL[m.ordinal()]; if (!turf) for (int y = f[k]; y < up - 1; y++) set(k, y, m); set(k, up - 1, m); f[k] = up - 1; } }
     }
     /** A block with less than a whole face: nothing to hang a vine on. */
     private static boolean part(String s) { return s.indexOf('[') >= 0 && !s.contains("axis=") || s.contains("_fence") || s.contains("_slab") || s.contains("_wall") || s.contains("_stairs"); }
