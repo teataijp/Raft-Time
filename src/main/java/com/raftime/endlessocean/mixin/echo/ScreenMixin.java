@@ -43,6 +43,6 @@ public abstract class ScreenMixin extends AbstractContainerScreen<SummonerMenu12
     private void endlessocean$words(GuiGraphics g, int skill, int x, int y, CallbackInfo c) {
         Cast.Hero h = Heroes.of(heroType()); if (h == null) return; c.cancel(); if (skill < 0 || skill >= Cast.SKILLS) return; String k = "endlessocean.skill." + h.id() + "." + skill;
         List<FormattedCharSequence> out = new ArrayList<>(font.split(Component.translatable(k + ".name").withStyle(ChatFormatting.GOLD), 200)); out.addAll(font.split(Component.translatable(k + ".text"), 200));
-        out.addAll(font.split(Component.translatable((menu.enabledSkills() & 1 << skill) != 0 ? "endlessocean.echo.skill_on" : "endlessocean.echo.skill_off").withStyle(ChatFormatting.GRAY), 200)); g.renderTooltip(font, out, x, y);
+        out.addAll(font.split(Component.translatable((menu.enabledSkills() & 1 << skill) != 0 ? "endlessocean.echo.skill_on" : "endlessocean.echo.skill_off").withStyle(ChatFormatting.GRAY), 200)); out.addAll(font.split(Component.translatable(hasShiftDown() ? "endlessocean.skill.rules" : "endlessocean.echo.skill_more").withStyle(ChatFormatting.DARK_GRAY), 200)); g.renderTooltip(font, out, x, y);
     }
 }
