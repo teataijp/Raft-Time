@@ -19,7 +19,11 @@ public final class Layouts {
     /** What this version offers a world. Saves write it down, so a design that is let go later counts as new then. */
     public List<String> keys() { return byKey.values().stream().filter(l -> l.gen() == 1 || !HELD.contains(l.no())).map(Layout::key).toList(); }
     /** Registered, audited and to be had for tests (-Dt.layout), but not given to any world yet: too many seeds of them fail the audit, or their lead is still at them. */
-    static final Set<Integer> HELD = Set.of(60, 67, 68, 73, 75, 76, 82, 83, 84, 85, 86);
+    /** Designs with a village of their own, those of the briefs for 125 to 150 included. */
+    static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 91, 97, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151);
+    /** The Gilded Exchange: one near the start of every world, then about one place in forty. */
+    static final int MARKET = 151;
+    static final Set<Integer> HELD = Set.of(47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 75, 76, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91);
 
     /** grid = span and at least 24 blocks of slope on each side. Rebuilt designs keep the type of their forerunner, so old rules still find them. */
     public static Layout of(int no, String key, int span, int grid, Kind kind, Setting setting, Blueprint design) {
@@ -93,6 +97,18 @@ public final class Layouts {
             of(46, "the_crab_pots", 108, 173, Kind.SMALL, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.TheCrabPots()),
 
             // ---- medium 47-70
+            of(47, "volcano", 280, 336, Kind.MEDIUM, Setting.ASH, new com.raftime.endlessocean.isles.design2.Volcano()),
+            of(48, "the_maw", 240, 300, Kind.MEDIUM, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheMaw()),
+            of(49, "terraces", 280, 336, Kind.MEDIUM, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.Terraces()),
+            of(50, "split_canyon", 290, 346, Kind.MEDIUM, Setting.DESERT, new com.raftime.endlessocean.isles.design2.SplitCanyon()),
+            of(51, "stepping_stones", 290, 336, Kind.MEDIUM, Setting.REEF, new com.raftime.endlessocean.isles.design2.SteppingStones()),
+            of(52, "sundered_geode", 236, 284, Kind.MEDIUM, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.SunderedGeode()),
+            of(53, "spindrift_throat", 256, 304, Kind.MEDIUM, Setting.ASH, new com.raftime.endlessocean.isles.design2.SpindriftThroat()),
+            of(54, "the_giants_teacup", 244, 292, Kind.MEDIUM, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheGiantsTeacup()),
+            of(55, "stormsplit_cedar", 268, 316, Kind.MEDIUM, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.StormsplitCedar()),
+            of(56, "the_red_thread", 296, 344, Kind.MEDIUM, Setting.DESERT, new com.raftime.endlessocean.isles.design2.TheRedThread()),
+            of(57, "the_painters_delta", 282, 330, Kind.MEDIUM, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.ThePaintersDelta()),
+            of(58, "clockmakers_bluff", 258, 306, Kind.MEDIUM, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.ClockmakersBluff()),
             of(59, "the_observatory_of_rain", 302, 381, Kind.MEDIUM, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.TheObservatoryOfRain()),
             of(60, "brine_cathedral", 278, 355, Kind.MEDIUM, Setting.REEF, new com.raftime.endlessocean.isles.design2.BrineCathedral()),
             of(61, "sledbreaker", 248, 323, Kind.MEDIUM, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.Sledbreaker()),
@@ -123,6 +139,11 @@ public final class Layouts {
             of(84, "the_iron_orchard", 408, 456, Kind.LARGE, Setting.ASH, new com.raftime.endlessocean.isles.design2.TheIronOrchard()),
             of(85, "the_mariners_hands", 380, 428, Kind.LARGE, Setting.REEF, new com.raftime.endlessocean.isles.design2.TheMarinersHands()).withRare(),
             of(86, "mistral_roost", 368, 416, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.MistralRoost()),
+            of(87, "the_violet_fault", 404, 452, Kind.LARGE, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.TheVioletFault()),
+            of(88, "ricepaper_delta", 448, 496, Kind.LARGE, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.RicepaperDelta()),
+            of(89, "the_star_calendar", 352, 400, Kind.LARGE, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.TheStarCalendar()),
+            of(90, "the_flooded_theatre", 392, 440, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheFloodedTheatre()),
+            of(91, "continent", 836, 884, Kind.GRAND, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.Continent()),
             of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()).withRare(),
 
             // ---- trials 101-112
@@ -152,6 +173,8 @@ public final class Layouts {
             of(122, "soul_terraces", 250, 300, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.SoulTerraces()),
             of(123, "stilled_wave", 230, 280, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.StilledWave()),
             of(124, "nether_mainland", 420, 440, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.NetherMainland()).withSites(3)
+
+            // ---- the owner's extra islands 125-150 and the market 151
         );
     }
     /** Built when first asked for, after IsleType. */

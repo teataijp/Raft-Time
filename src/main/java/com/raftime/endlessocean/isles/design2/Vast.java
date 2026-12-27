@@ -70,4 +70,11 @@ final class Vast {
     /** Finishes a village that is not the landing: its walks start at the island's quay, and no ship is asked to sail to it. */
     static List<Volume.Need> inland(LargeKit I, Settlement s, String name) { int a = I.anchors.size(), n = I.needs.size(); s.finish(name); for (int i = I.anchors.size() - 1; i >= a; i--) if (I.anchors.get(i).kind().equals(Anchor.LANDING)) I.anchors.remove(i); List<Volume.Need> w = new ArrayList<>(I.needs.subList(n, I.needs.size())); I.needs.subList(n, I.needs.size()).clear(); w.removeIf(Volume.Need::sail); Port.hold(I, s); return w; }
     static void walks(LargeKit I, List<Volume.Need> w, double[] from) { for (Volume.Need q : w) I.mustWalk(q.name(), from[0], from[1], q.bx(), q.by(), q.bz(), q.r()); }
+    /** An islet put into water stands on the bottom: whatever sand or gravel hangs within r of a place goes down to the bed. */
+    static void foot(LargeKit I, double x, double z, double r) { for (double a = -r; a <= r; a++) for (double b = -r; b <= r; b++) { if (hypot(a, b) > r) continue; int c = I.cell(x + a, z + b), y = I.sea + 6; if (c < 0) continue; while (y > 1 && I.get(c, y) != SAND.id && I.get(c, y) != GRAVEL.id) y--; int m = I.get(c, y); if (y < 2) continue; while (y > 1 && I.get(c, y) == m) y--; for (; y > 0 && I.get(c, y) == I.fluid.id; y--) I.set(c, y, y % 3 == 0 ? STONE : Mat.of(m)); } }
+    /** Where a road runs over the trodden lane of a village the lane under it is plain earth. */
+    static void lanes(LargeKit I) {
+        for (int i = 1; i < I.v.length - 1; i++) if (I.v[i] == PATH.id && (Mat.kind(I.v[i + 1] & 255) & 1) == 1 && !I.blocks.containsKey(i)) I.v[i] = DIRT.id;
+        for (Map.Entry<Integer, String> q : I.blocks.entrySet()) if (q.getValue().endsWith("dirt_path") && (Mat.kind(I.v[q.getKey() + 1] & 255) & 1) == 1) { q.setValue("minecraft:dirt"); I.v[q.getKey()] = DIRT.id; }
+    }
 }

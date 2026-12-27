@@ -17,6 +17,8 @@ public record Layout(int no, String key, int span, int size, Kind kind, Setting 
         double temp(double t) { return Math.max(temp - warm, Math.min(temp + warm, t)); }
         double humid(double h) { return Math.max(humid - wet, Math.min(humid + wet, h)); }
     }
+    /** Whether villagers live there: their number is audited against the drawing. */
+    public boolean peopled() { return gen > 1 && Layouts.PEOPLED.contains(no); }
     public Layout withRare() { return new Layout(no, key, span, size, kind, setting, sites, true, type, gen, design); }
     public Layout withSites(int n) { return new Layout(no, key, span, size, kind, setting, n, rare, type, gen, design); }
     /** The number the rest of the mod knows as group (see IsleType). */

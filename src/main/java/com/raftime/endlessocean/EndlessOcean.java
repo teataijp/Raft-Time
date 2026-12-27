@@ -27,7 +27,7 @@ public final class EndlessOcean {
         NeoForge.EVENT_BUS.register(Voyage.class);
         NeoForge.EVENT_BUS.register(Crews.class); NeoForge.EVENT_BUS.register(Berths.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.skill.Skills.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.skill.Events.class);
         NeoForge.EVENT_BUS.register(RaftCommand.class);
-        NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.IsleEvents.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.effects.IsleEffects.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.temple.Temples.class);
+        NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.IsleEvents.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.IsleCommand.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.effects.IsleEffects.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.temple.Temples.class);
         if (Boolean.getBoolean("endlessocean.templetest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.TempleTest.class);
         NeoForge.EVENT_BUS.addListener(ShipPhysics::onPhysics); NeoForge.EVENT_BUS.addListener(ShipPhysics::afterPhysics);
         if (Boolean.getBoolean("endlessocean.nethertest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.NetherTest.class);
