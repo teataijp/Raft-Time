@@ -57,6 +57,9 @@ public final class Layouts {
             of(81, "honeycomb_head", 328, 376, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.HoneycombHead()),
             of(82, "the_running_hills", 440, 488, Kind.LARGE, Setting.DESERT, new com.raftime.endlessocean.isles.design2.TheRunningHills()),
             of(83, "arrowfall", 356, 404, Kind.LARGE, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.Arrowfall()).withRare(),
+            of(84, "the_iron_orchard", 408, 456, Kind.LARGE, Setting.ASH, new com.raftime.endlessocean.isles.design2.TheIronOrchard()),
+            of(85, "the_mariners_hands", 380, 428, Kind.LARGE, Setting.REEF, new com.raftime.endlessocean.isles.design2.TheMarinersHands()).withRare(),
+            of(86, "mistral_roost", 368, 416, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.MistralRoost()),
             of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()).withRare()
 
             // ---- trials 101-112
