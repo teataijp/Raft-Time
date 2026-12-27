@@ -137,7 +137,7 @@ public final class ClientDemo {
     static BlockState winch() { return Reg.ANCHOR_WINCH.get().defaultBlockState().setValue(AnchorWinchBlock.FACING, Direction.WEST); }
     /** A fresh piece of open sea for each ship, with its chunks loaded. */
     private static Vec3 berth(int apart) throws InterruptedException { Vec3 p = sea.add((berths++ % 3 - 1) * apart, 0, 0); stand(l, p.add(0, 20, -30), p); ticks(100); quiet(90); return p; }
-    static Vec3 openSea(ServerLevel l) {
+    public static Vec3 openSea(ServerLevel l) {
         Atlas a = Isles.of(l);
         for (int r = 500; r < 8000; r += 100) for (int k = 0; k < 24; k++) {
             int x = (int) (Math.cos(k * .2618) * r), z = (int) (Math.sin(k * .2618) * r); if (Ocean.chart(l, x, z + 200, 600).length > 0) continue;
