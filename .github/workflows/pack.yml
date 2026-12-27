@@ -18,7 +18,7 @@ jobs:
     strategy: { fail-fast: false, matrix: { part: "${{ fromJSON(needs.plan.outputs.parts) }}" } }
     name: ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 38
+    timeout-minutes: 52
     env: { S: /tmp/srv, O: /tmp/o }
     steps:
       - uses: actions/checkout@v4
@@ -46,9 +46,9 @@ jobs:
           df -h / | tail -1 | tee -a $O/machine.txt
       - name: Runs
         shell: bash
-        timeout-minutes: 27
+        timeout-minutes: 41
         run: |
-          set +e; . .github/pack-run; export DEADLINE=$(( $(date +%s) + 1480 )); R="python3 $PWD/ci/pack_run.py"; J=$(ls $PWD/build/libs/endlessocean-atm10a-*.jar | head -1); cd $S; mkdir -p dump/packreport; E=-Dendlessocean
+          set +e; . .github/pack-run; case " ${{ matrix.part }} " in *" old "*) T=2300;; *) T=1480;; esac; export DEADLINE=$(( $(date +%s) + T )); R="python3 $PWD/ci/pack_run.py"; J=$(ls $PWD/build/libs/endlessocean-atm10a-*.jar | head -1); cd $S; mkdir -p dump/packreport; E=-Dendlessocean
           boot() { log=$1; secs=$2; shift 2; printf -- '-Xms1500m -Xmx%s -XX:+UseG1GC -XX:MaxMetaspaceSize=1500m -Djava.awt.headless=true %s\n' "${HEAP:-5000m}" "$*" > user_jvm_args.txt; $R boot $S $O/$log $secs $STOP; STOP=; }
           for r in ${{ matrix.part }}; do [ $r = base ] && rm -f mods/endlessocean*.jar || cp $J mods/; case $r in again|existing) ;; *) rm -rf world;; esac; case $r in
             base) STOP=stop; boot 01-pack-alone.log 900;; # the pack alone makes a world ...
@@ -67,7 +67,7 @@ jobs:
             wheel) boot 20-wheel.log 1000 $E.wheeltest=true $E.echo=true; boot 21-wheel-again.log 500 $E.wheeltest=true $E.echo=true;;
             pirates) boot 24-pirates.log 1400 $E.raidertest=true $E.echo=true $E.raidertest.short=true;;
             plain) rm -rf crash-reports; printf -- '-Xmx%s\n' "${HEAP:-5000m}" > user_jvm_args.txt; $R soak $S $O/16-plain.log 1000 360; $R soak $S $O/17-plain-again.log 480 60;;
-            old) rm -f mods/endlessocean*.jar; cp $(ls /tmp/beta5/build/libs/endlessocean-atm10a-*.jar | head -1) mods/; boot 30-beta5-isles.log 700 $E.isletest=true $E.isletest.types=CRESCENT_BAY $E.isletest.fly=75; boot 31-beta5-nether.log 700 $E.nethertest=true $E.nethertest.only=nether $E.nethertest.islands=4
+            old) rm -f mods/endlessocean*.jar; cp $(ls /tmp/beta5/build/libs/endlessocean-atm10a-*.jar | head -1) mods/; boot 30-beta5-isles.log 700 $E.isletest=true $E.isletest.types=CRESCENT_BAY $E.isletest.fly=75; boot 30b-beta5-flight.log 350 $E.isletest=true $E.isletest.types= $E.isletest.fluids= $E.isletest.fly=45; boot 31-beta5-nether.log 700 $E.nethertest=true $E.nethertest.only=nether $E.nethertest.islands=4
               rm -f mods/endlessocean*.jar; cp $J mods/; boot 32-old-world.log 800 $E.oldworldtest=true; boot 33-old-world-again.log 400 $E.oldworldtest=true;;
             temples) boot 11-temples.log 900 $E.templetest=true;;
             trials) boot 25-trials.log 1000 $E.trialtest=true; boot 26-trials-again.log 500 $E.trialtest=true;;

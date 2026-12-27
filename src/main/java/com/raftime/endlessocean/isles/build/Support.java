@@ -153,9 +153,17 @@ public final class Support {
             } else if (s.host == -2) { int f = State.face(s.get("facing", "north")); boolean ok = false; for (int d : new int[]{(f + 1) % 4, (f + 3) % 4}) { int j = next(i, d); if (j >= 0 && (carries(st(j)) && (st(j).touch >> BACK[d] & 1) == 1 || st(j).host == -2)) ok = true; } if (!ok) drop(i); if (!ok) find(true, "sign or banner without hold", i, 1, n + " facing " + FACE[f] + " needs a wall at one end"); }
             else if (s.host == -3) { boolean ok = false; String want = ""; for (int d = 0; d < 6; d++) if ("true".equals(s.p.get(FACE[d]))) { want += FACE[d] + " "; int j = next(i, d); if (j >= 0 && (st(j).firm >> BACK[d] & 1) == 1) ok = true; } if (above >= 0 && st(above).name.equals(n)) ok = true; if (!ok) drop(i); if (!ok) find(true, "vine without a wall", i, 1, n + " on side " + (want.isEmpty() ? "(none given)" : want.trim())); }
             else if (s.host == -4 && (u == null || u.sort != Sort.WET)) find(true, "fixture without hold", i, 1, "lily_pad needs water below");
+            if (n.endsWith("_sign")) legible(i, s, n); String way = s.p.get("facing"); if (exact && way != null && !WAYS.contains(way)) find(true, "no such state", i, 1, s.text + ": the game puts something else here");
             if (!exact) continue; halves(i, s, n, below, above);
             if ((n.endsWith("_fence") || n.endsWith("_wall") || n.endsWith("glass_pane") || n.equals("iron_bars")) && !s.p.containsKey("north") && !s.p.containsKey("east") && !s.p.containsKey("south") && !s.p.containsKey("west")) for (int d = 0; d < 4; d++) { int j = next(i, d); if (j >= 0 && st(j).name.equals(n)) { find(false, "does not join", i, 1, n + " beside another: the state names no side (north=true ...), so it is placed as a lone post"); break; } }
         }
+    }
+    private static final Set<String> WAYS = Set.of(FACE);
+    /** From how far an inscription must be free to read. */ private static final int READ = 4;
+    /** Nothing may stand between a sign and somebody who reads it: whole blocks, thin ones and leaves cover it, water and herbs do not. */
+    private void legible(int i, State s, String n) {
+        int f; if (s.p.containsKey("facing")) f = State.face(s.p.get("facing")); else { int r = Integer.parseInt(s.get("rotation", "0")); if (r % 4 != 0) return; f = new int[]{2, 3, 0, 1}[r / 4]; }
+        int j = i; for (int k = 1; k < READ; k++) { j = next(j, f); if (j < 0) return; State o = st(j); if (o.sort == Sort.SOLID || o.sort == Sort.FRAME || o.sort == Sort.LEAF) { find(true, "sign covered", i, 1, n + " facing " + FACE[f] + " has " + o.name + " " + k + " in front of it"); return; } }
     }
     private static String plain(State s) { return s == null ? "nothing" : s.text.replace("minecraft:", ""); }
     /** Whether face of h can hold s. */

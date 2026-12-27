@@ -13,7 +13,7 @@ public final class Check {
             if (n.sail()) { if (sea == null) sea = sail(v, 7, 9); if (!near(v, sea, n.bx(), n.bz(), n.r())) bad.add("sail: " + n.name()); }
             else { BitSet w = walks.computeIfAbsent(Double.doubleToLongBits(n.ax()) * 31 + Double.doubleToLongBits(n.az()), k -> walk(v, n.ax(), n.az(), 5)); if (!(n.by() == n.by() ? reachedAt(v, w, n.bx(), n.by(), n.bz(), n.r()) : reached(v, w, n.bx(), n.bz(), n.r()))) bad.add("walk: " + n.name()); }
         }
-        return bad;
+        bad.addAll(Sight.hidden(v)); return bad;
     }
     /** Whether everything is held up, block by block (see Support). For designers: tools/isles/check.sh runs it over many seeds. */
     public static List<Support.Finding> audit(Volume v) { return Support.findings(v); }
