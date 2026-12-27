@@ -86,6 +86,12 @@ public final class Residents extends SavedData {
         CompoundTag t = v.getPersistentData(); BlockPos at = v.blockPosition(); boolean night = b.isActive(net.minecraft.world.entity.schedule.Activity.REST), work = b.isActive(net.minecraft.world.entity.schedule.Activity.WORK), still = at.closerThan(BlockPos.of(t.getLong("eoAt")), 3); // somebody at work walks about, tends a field or fetches things
         boolean lost = v.isInWater() || still && !v.isSleeping() && (night && !at.closerThan(bed, 3) || work && !at.closerThan(job, 12)) || !at.closerThan(bed, 150); int n = lost ? t.getInt("eoLost") + 1 : 0;
         if (!still) t.putLong("eoAt", at.asLong()); if ((night || work) && !v.isSleeping()) lead(v, q, at, night);
+        if (n >= (v.isInWater() ? 10 : 20) && !watched(l, at) && !watched(l, bed)) { n = 0; home(l, v, q, at, v.isInWater() ? "in the water" : !at.closerThan(bed, 150) ? "far away" : night ? "not in bed" : "not at work"); }
+        t.putInt("eoLost", n);
+    }
+    private static void home(ServerLevel l, Villager v, Isle.Place q, BlockPos at, String why) {
+        BlockPos bed = q.pos(); BlockState s = l.getBlockState(bed); if (!(s.getBlock() instanceof BedBlock)) return; String[] a = q.arg().split("\\|");
+        BedBlock.findStandUpPosition(EntityType.VILLAGER, l, bed, s.getValue(BedBlock.FACING), 0).ifPresent(p -> { v.stopRiding(); v.getNavigation().stop(); if (BROUGHT.size() < 500) BROUGHT.add(a[2] + " " + a[1] + " " + why + " at " + at.toShortString() + " standing in " + name(l, at) + " on " + name(l, at.below()) + " bed " + bed.toShortString() + " work " + job(q).toShortString() + " time " + l.getDayTime() % 24000); v.teleportTo(p.x, p.y, p.z); });
     }
     /** Nobody is to see it happen. */
     private static boolean watched(ServerLevel l, BlockPos p) { for (ServerPlayer q : l.players()) if (!q.isSpectator() && q.blockPosition().closerThan(p, 64)) return true; return false; }
