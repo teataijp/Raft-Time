@@ -166,6 +166,9 @@ public final class Isles {
         return all.stream().map(p -> new Scored(p.entry, Math.pow(r.nextDouble(), 1 / (p.weight * Math.pow(p.spacing / 40.0, site.room() >= 40 ? .5 : site.room() >= 24 ? 0 : -.4))))).sorted(Comparator.comparingDouble((Scored q) -> -q.s)).limit(18).map(Scored::e).toList();
     }
 
+    /** What we take a structure for, in one word, for the list of oddities. */
+    public static String kindName(Atlas a, Structure s) { return kind(a, s).name(); }
+
     /** Whether a structure is offered to the flat places of islands. */
     public static boolean land(Atlas a, Structure s) { Kind k = kind(a, s); return k == Kind.LAND || k == Kind.SHORE || k == Kind.DIG; }
 

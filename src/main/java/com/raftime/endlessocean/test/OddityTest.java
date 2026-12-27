@@ -1,0 +1,156 @@
+package com.raftime.endlessocean.test;
+
+import com.mojang.serialization.JsonOps;
+import com.raftime.endlessocean.isles.*;
+import it.unimi.dsi.fastutil.longs.*;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.*;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.*;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.*;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.structure.*;
+import net.minecraft.world.level.levelgen.structure.placement.*;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+
+import java.io.PrintWriter;
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import java.util.stream.*;
+
+/**
+ * Which of the structures and oddities the pack means to have really come up in the world. Run with -Dendlessocean.oddities=true; writes dump/packreport/odd-*.tsv.
+ * .parts: list (what the registries promise), survey (lays structures out over a wide area, no terrain), truth (makes the ground round found ones and looks at them), sample (fresh chunks, counts features).
+ * .dims: dimensions; .seconds: time for survey, truth and sample each; .shard=i/n: which part of the structures truth takes.
+ */
+public final class OddityTest {
+    private static int checks, failed;
+    private static void check(String n, boolean ok, Object d) { checks++; if (!ok) failed++; System.out.println("[ODDTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
+    private static void say(String s) { System.out.println("[ODDTEST] " + s); }
+    private static String prop(String n, String or) { return System.getProperty("endlessocean.oddities." + n, or); }
+    private static final Path OUT = Path.of("dump", "packreport");
+    private static PrintWriter file(String n) throws Exception { Files.createDirectories(OUT); return new PrintWriter(Files.newBufferedWriter(OUT.resolve(n))); }
+    private static String id(Holder<?> h) { return h.unwrapKey().map(k -> k.location().toString()).orElse("?"); }
+    private static long now() { return System.nanoTime() / 1000000; }
+    private static String dim(ServerLevel l) { return l.dimension().location().toString(); }
+    private static String safe(ServerLevel l) { return l.dimension().location().getPath(); }
+
+    @SubscribeEvent
+    public static void started(ServerStartedEvent e) {
+        List<String> parts = List.of(prop("parts", "list,survey,truth,sample").split(",")); List<ServerLevel> dims = new ArrayList<>(); String want = prop("dims", "minecraft:overworld,minecraft:the_nether,minecraft:the_end"); for (ServerLevel l : e.getServer().getAllLevels()) if (List.of(want.split(",")).contains(dim(l))) dims.add(l);
+        step("list", parts, () -> list(e.getServer().getAllLevels())); Map<ServerLevel, Map<Structure, List<Found>>> found = new LinkedHashMap<>();
+        for (ServerLevel l : dims) step("survey " + dim(l), parts, () -> found.put(l, survey(l)));
+        for (ServerLevel l : dims) step("truth " + dim(l), parts, () -> truth(l, found.getOrDefault(l, Map.of())));
+        for (ServerLevel l : dims) step("sample " + dim(l), parts, () -> sample(l));
+        System.out.println("[ODDTEST] DONE " + checks + " checks, " + failed + " failed"); e.getServer().halt(false);
+    }
+    private interface Part { void run() throws Exception; }
+    private static void step(String n, List<String> parts, Part p) { if (!parts.contains(n.split(" ")[0])) return; long t = now(); try { p.run(); } catch (Throwable x) { x.printStackTrace(); check(n + " finished", false, x); } say(n + " took " + (now() - t) / 1000 + " s"); }
+
+    // ------------------------------------------------------------ what the registries promise
+
+    /** Biomes in few words: the tag they were asked for by and how many of them this dimension has. */
+    private static String biomes(HolderSet<Biome> b, Set<Holder<Biome>> here) { List<String> l = b.stream().filter(here::contains).map(OddityTest::id).sorted().toList(); return b.unwrapKey().map(t -> "#" + t.location()).orElse("list") + "\t" + b.size() + "\t" + l.size() + "\t" + String.join(",", l.subList(0, Math.min(8, l.size()))) + (l.size() > 8 ? ",..." : ""); }
+
+    private static void list(Iterable<ServerLevel> levels) throws Exception {
+        Set<Structure> homed = Collections.newSetFromMap(new IdentityHashMap<>()); Map<String, int[]> sum = new TreeMap<>(); Registry<Structure> reg = null; Registry<PlacedFeature> pf = null; Map<Structure, String> sets = new IdentityHashMap<>(), rules = new IdentityHashMap<>(); Set<PlacedFeature> used = Collections.newSetFromMap(new IdentityHashMap<>());
+        try (PrintWriter s = file("odd-list-structures.tsv"); PrintWriter f = file("odd-list-features.tsv")) {
+            s.println("dim\tid\tset\ttype\tstep\tadapts\tasks\tasked\there\tbiomes\tplacement\tours"); f.println("dim\tid\tfeature\tstep\tbiomes\tof\twhich\tplacement");
+            for (ServerLevel l : levels) {
+                ChunkGenerator gen = l.getChunkSource().getGenerator(); Set<Holder<Biome>> here = gen.getBiomeSource().possibleBiomes(); if (reg == null) { reg = l.registryAccess().registryOrThrow(Registries.STRUCTURE); pf = l.registryAccess().registryOrThrow(Registries.PLACED_FEATURE); Registry<StructureSet> ss = l.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
+                    ss.holders().forEach(h -> h.value().structures().forEach(e -> { sets.merge(e.structure().value(), id(h), (a, b) -> a + "," + b); rules.put(e.structure().value(), StructurePlacement.CODEC.encodeStart(l.registryAccess().createSerializationContext(JsonOps.INSTANCE), h.value().placement()).result().map(Object::toString).orElse(h.value().placement().getClass().getSimpleName()) + " weight " + e.weight() + "/" + h.value().structures().stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum()); })); }
+                int[] n = sum.computeIfAbsent(dim(l), k -> new int[2]); Atlas a = Isles.of(l);
+                for (Holder.Reference<Structure> h : reg.holders().toList()) { Structure q = h.value(); if (q.biomes().stream().noneMatch(here::contains) || !sets.containsKey(q)) continue; homed.add(q); n[0]++; s.println(dim(l) + "\t" + id(h) + "\t" + sets.get(q) + "\t" + BuiltInRegistries.STRUCTURE_TYPE.getKey(q.type()) + "\t" + q.step() + "\t" + q.terrainAdaptation() + "\t" + biomes(q.biomes(), here) + "\t" + rules.get(q) + "\t" + (a == null ? "-" : Isles.kindName(a, q))); }
+                Map<PlacedFeature, Integer> steps = new IdentityHashMap<>(); Map<PlacedFeature, Set<String>> in = new IdentityHashMap<>(); Map<PlacedFeature, String> names = new IdentityHashMap<>();
+                for (Holder<Biome> b : here) { List<HolderSet<PlacedFeature>> fs = gen.getBiomeGenerationSettings(b).features(); for (int i = 0; i < fs.size(); i++) for (Holder<PlacedFeature> h : fs.get(i)) { steps.put(h.value(), i); names.put(h.value(), id(h)); in.computeIfAbsent(h.value(), k -> new TreeSet<>()).add(id(b)); } }
+                used.addAll(in.keySet()); n[1] += in.size();
+                in.entrySet().stream().sorted(Comparator.comparing(x -> names.get(x.getKey()))).forEach(x -> { List<String> bs = List.copyOf(x.getValue()); f.println(dim(l) + "\t" + names.get(x.getKey()) + "\t" + BuiltInRegistries.FEATURE.getKey(x.getKey().feature().value().feature()) + "\t" + GenerationStep.Decoration.values()[steps.get(x.getKey())] + "\t" + bs.size() + "\t" + here.size() + "\t" + String.join(",", bs.subList(0, Math.min(8, bs.size()))) + (bs.size() > 8 ? ",..." : "") + "\t" + x.getKey().placement().stream().map(m -> String.valueOf(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE.getKey(m.type())).replace("minecraft:", "")).collect(Collectors.joining(" "))); });
+            }
+            for (Holder.Reference<Structure> h : reg.holders().toList()) if (!homed.contains(h.value())) s.println("NOWHERE\t" + id(h) + "\t" + sets.getOrDefault(h.value(), "in no set") + "\t" + BuiltInRegistries.STRUCTURE_TYPE.getKey(h.value().type()) + "\t" + h.value().step() + "\t" + h.value().terrainAdaptation() + "\t" + biomes(h.value().biomes(), Set.of()) + "\t" + rules.getOrDefault(h.value(), "") + "\t-");
+            for (Holder.Reference<PlacedFeature> h : pf.holders().toList()) if (!used.contains(h.value())) f.println("NOWHERE\t" + id(h) + "\t" + BuiltInRegistries.FEATURE.getKey(h.value().feature().value().feature()) + "\t\t0\t0\t\t");
+        }
+        sum.forEach((k, v) -> say("promised in " + k + ": " + v[0] + " structures, " + v[1] + " features")); say("registered: " + reg.size() + " structures of which " + (reg.size() - homed.size()) + " have a home in no dimension, " + pf.size() + " features of which " + (pf.size() - used.size()) + " no biome names itself");
+    }
+
+    // ------------------------------------------------------------ structures over a wide area
+
+    record Found(ChunkPos p, BoundingBox box) {}
+    /** Runs jobs on two threads while the server thread goes on serving what they may ask it for. */
+    private static <T> long spread(ServerLevel l, List<T> jobs, long until, Consumer2<T> run) {
+        AtomicInteger next = new AtomicInteger(); AtomicLong done = new AtomicLong(); List<Thread> ts = new ArrayList<>(); for (int i = 0; i < 2; i++) { Thread t = new Thread(() -> { int k; while (now() < until && (k = next.getAndIncrement()) < jobs.size()) { run.accept(jobs.get(k)); done.incrementAndGet(); } }, "Oddities " + i); t.setDaemon(true); t.start(); ts.add(t); }
+        while (ts.stream().anyMatch(Thread::isAlive)) if (!l.getChunkSource().pollTask()) try { Thread.sleep(1); } catch (InterruptedException e) { return done.get(); } return done.get();
+    }
+    private interface Consumer2<T> { void accept(T t); }
+
+    private static Map<Structure, List<Found>> survey(ServerLevel l) throws Exception {
+        ServerChunkCache cs = l.getChunkSource(); ChunkGeneratorStructureState st = cs.getGeneratorState(); ChunkGenerator gen = cs.getGenerator(); Atlas a = Isles.of(l); int R = Integer.parseInt(prop("reach", "375")); long end = now() + Long.parseLong(prop("seconds", "400")) * 1000; LongSet at = new LongOpenHashSet();
+        for (Holder<StructureSet> h : st.possibleStructureSets()) { StructurePlacement pl = h.value().placement();
+            if (pl instanceof RandomSpreadStructurePlacement q) { int g = R / q.spacing() + 1; for (int x = -g; x <= g; x++) for (int z = -g; z <= g; z++) { ChunkPos p = q.getPotentialStructureChunk(st.getLevelSeed(), x * q.spacing(), z * q.spacing()); if (Math.abs(p.x) <= R && Math.abs(p.z) <= R && pl.isStructureChunk(st, p.x, p.z)) at.add(p.toLong()); } }
+            else if (pl instanceof ConcentricRingsStructurePlacement q) { List<ChunkPos> r = st.getRingPositionsFor(q); if (r != null) for (ChunkPos p : r) if (Math.abs(p.x) <= R && Math.abs(p.z) <= R) at.add(p.toLong()); } else for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) if (pl.isStructureChunk(st, x, z)) at.add(ChunkPos.asLong(x, z)); }
+        // the sites of islands follow no grid: every chunk of an island is asked
+        if (a != null) for (Isle i : a.near(0, 0, (int) (R * 23))) for (int x = (int) (i.x - i.radius()) >> 4; x <= (int) (i.x + i.radius()) >> 4; x++) for (int z = (int) (i.z - i.radius()) >> 4; z <= (int) (i.z + i.radius()) >> 4; z++) if (Math.abs(x) <= R && Math.abs(z) <= R) at.add(ChunkPos.asLong(x, z));
+        List<Long> jobs = new ArrayList<>(at); Collections.shuffle(jobs, new Random(7)); Map<Structure, List<Found>> found = new ConcurrentHashMap<>(); Map<String, Integer> broken = new ConcurrentHashMap<>(); Registry<Biome> biomes = l.registryAccess().registryOrThrow(Registries.BIOME);
+        long n = spread(l, jobs, end, k -> { try { ChunkPos p = new ChunkPos(k); ProtoChunk c = new ProtoChunk(p, UpgradeData.EMPTY, l, biomes, null); gen.createStructures(l.registryAccess(), st, l.structureManager(), c, l.getStructureManager()); for (var e : c.getAllStarts().entrySet()) if (e.getValue().isValid()) { List<Found> f = found.computeIfAbsent(e.getKey(), q -> Collections.synchronizedList(new ArrayList<>())); f.add(new Found(p, e.getValue().getBoundingBox())); } } catch (Throwable t) { if (broken.merge(t.toString(), 1, Integer::sum) == 1) t.printStackTrace(); } });
+        double area = Math.pow((2. * R + 1) * 16, 2) * n / Math.max(1, jobs.size()); Registry<Structure> reg = l.registryAccess().registryOrThrow(Registries.STRUCTURE); Set<Holder<Biome>> here = gen.getBiomeSource().possibleBiomes(); int never = 0, all = 0; List<String> gone = new ArrayList<>();
+        try (PrintWriter f = file("odd-survey-" + safe(l) + ".tsv")) { f.println("dim\tid\tfound\tperMillion\twidth\tisles\tnearest\tarea");
+            for (Holder.Reference<Structure> h : reg.holders().sorted(Comparator.comparing(OddityTest::id)).toList()) { if (h.value().biomes().stream().noneMatch(here::contains)) continue; List<Found> q = found.getOrDefault(h.value(), List.of()); all++; if (q.isEmpty()) { never++; gone.add(id(h)); }
+                f.println(dim(l) + "\t" + id(h) + "\t" + q.size() + "\t" + String.format(Locale.ROOT, "%.4f", q.size() * 1e6 / area) + "\t" + (int) q.stream().mapToInt(x -> Math.max(x.box.getXSpan(), x.box.getZSpan())).average().orElse(0) + "\t" + q.stream().filter(x -> Tally.where(l, x.p.getMiddleBlockX(), x.p.getMiddleBlockZ()) == 0).count() + "\t" + (int) q.stream().mapToDouble(x -> Math.hypot(x.p.getMiddleBlockX(), x.p.getMiddleBlockZ())).min().orElse(-1) + "\t" + (long) area); } }
+        say("survey of " + dim(l) + ": " + n + " of " + jobs.size() + " places laid out = " + (long) (area / 1e6) + " million square blocks, " + (all - never) + " of " + all + " structures came up, never " + gone); check("nothing fails while structures are laid out in " + dim(l), broken.isEmpty(), broken); return found;
+    }
+
+    // ------------------------------------------------------------ do they stand?
+
+    /** Makes chunks in the background, many at once, and lets the server thread serve them. */
+    private static void make(ServerLevel l, Collection<ChunkPos> ps, ChunkStatus to, long until) {
+        List<CompletableFuture<?>> fs = new CopyOnWriteArrayList<>(); AtomicBoolean asked = new AtomicBoolean(); Thread t = new Thread(() -> { for (ChunkPos p : ps) fs.add(l.getChunkSource().getChunkFuture(p.x, p.z, to, true)); asked.set(true); }, "Oddities asks"); t.setDaemon(true); t.start();
+        while ((!asked.get() || fs.stream().anyMatch(f -> !f.isDone())) && now() < until) if (!l.getChunkSource().pollTask()) try { Thread.sleep(1); } catch (InterruptedException e) { return; }
+    }
+    private static BlockState at(ServerLevel l, BlockPos p, ChunkStatus s) { ChunkAccess c = l.getChunkSource().getChunk(p.getX() >> 4, p.getZ() >> 4, s, false); return c == null ? null : c.getBlockState(p); }
+    /** Percent of remembered blocks that are still there, or -1 when none can be looked at. */
+    private static int kept(ServerLevel l, Tally.Trace t, ChunkStatus s) { int n = 0, ok = 0; for (int i = 0; i < t.pos.size(); i++) { BlockState b = at(l, t.pos.get(i), s); if (b == null) continue; n++; if (b.is(t.state.get(i).getBlock())) ok++; } return n == 0 ? -1 : 100 * ok / n; }
+
+    private static void truth(ServerLevel l, Map<Structure, List<Found>> found) throws Exception {
+        long end = now() + Long.parseLong(prop("seconds", "400")) * 1000; Registry<Structure> reg = l.registryAccess().registryOrThrow(Registries.STRUCTURE); String[] sh = prop("shard", "0/1").split("/"); int me = Integer.parseInt(sh[0]), of = Integer.parseInt(sh[1]), stood = 0, tried = 0; Tally.tracing = true; List<String> bad = new ArrayList<>(); Atlas a = Isles.of(l);
+        List<Structure> order = found.keySet().stream().sorted(Comparator.comparing(q -> String.valueOf(reg.getKey(q)))).toList(); Map<Structure, Boolean> good = new IdentityHashMap<>();
+        try (PrintWriter f = file("odd-truth-" + safe(l) + ".tsv")) { f.println("dim\tid\tx\tz\tblocks\trefused\tkept\tbox\tground\tblocksOf");
+            for (int round = 0; round < 3; round++) for (int k = 0; k < order.size(); k++) { // what stands at once is not looked at again; what does not gets two more chances elsewhere
+                Structure q = order.get(k); List<Found> l2 = new ArrayList<>(found.get(q)); l2.sort(Comparator.comparingDouble(x -> x.p.x * (double) x.p.x + x.p.z * (double) x.p.z)); if (k % of != me || round >= l2.size() || Boolean.TRUE.equals(good.get(q)) || now() > end) continue; Found x = l2.get(round); BoundingBox b = x.box; int cx = b.minX() + b.maxX() >> 5, cz = b.minZ() + b.maxZ() >> 5; List<ChunkPos> ps = new ArrayList<>();
+                for (int i = Math.max(b.minX() >> 4, cx - 5); i <= Math.min(b.maxX() >> 4, cx + 5); i++) for (int j = Math.max(b.minZ() >> 4, cz - 5); j <= Math.min(b.maxZ() >> 4, cz + 5); j++) ps.add(new ChunkPos(i, j));
+                make(l, ps, ChunkStatus.FULL, Math.min(end + 60000, now() + 120000)); Tally.Trace t = Tally.STARTS.get(dim(l) + "|" + x.p.toLong() + "|" + System.identityHashCode(q)); int kept = t == null ? -1 : kept(l, t, ChunkStatus.FULL); boolean ok = t != null && t.blocks > 0 && kept >= 50; if (round == 0) tried++; if (ok) { stood++; good.put(q, true); } else good.putIfAbsent(q, false);
+                f.println(dim(l) + "\t" + reg.getKey(q) + "\t" + x.p.getMiddleBlockX() + "\t" + x.p.getMiddleBlockZ() + "\t" + (t == null ? 0 : t.blocks) + "\t" + (t == null ? 0 : t.refused) + "\t" + kept + "\t" + b.minX() + " " + b.minY() + " " + b.minZ() + " " + b.maxX() + " " + b.maxY() + " " + b.maxZ() + "\t" + (a == null ? 0 : (int) a.ground((b.minX() + b.maxX()) / 2, (b.minZ() + b.maxZ()) / 2)) + "\t" + (t == null ? "" : t.state.stream().collect(Collectors.groupingBy(s -> BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString(), Collectors.counting())).entrySet().stream().sorted((v, w) -> Long.compare(w.getValue(), v.getValue())).limit(5).map(v -> v.getKey() + "=" + v.getValue()).collect(Collectors.joining(" ")))); f.flush();
+                Tally.STARTS.clear(); l.getChunkSource().tick(() -> true, false);
+            }
+        }
+        Tally.tracing = false; good.forEach((q, ok) -> { if (!ok) bad.add(String.valueOf(reg.getKey(q))); }); Collections.sort(bad); say("truth in " + dim(l) + ": " + stood + " of " + tried + " structures looked at really stand, not so " + bad);
+    }
+
+    // ------------------------------------------------------------ features in fresh chunks
+
+    private static void sample(ServerLevel l) throws Exception {
+        long end = now() + Long.parseLong(prop("seconds", "400")) * 1000; Atlas a = Isles.of(l); Random r = new Random(l.getSeed() ^ 77); List<int[]> spots = new ArrayList<>(); double isle = 1;
+        if (a != null) { // islands and open sea by turns; how much of the world each is comes from the chart
+            int in = 0; for (int i = 0; i < 20000; i++) if (Tally.where(l, r.nextInt(24000) - 12000, r.nextInt(24000) - 12000) == 0) in++; isle = in / 20000.; List<Isle> isles = new ArrayList<>(a.near(0, 0, 9000)); Collections.shuffle(isles, r);
+            for (Isle i : isles) { double w = r.nextDouble() * 6.283, d = i.radius() > 100 ? r.nextDouble() * (i.radius() - 70) : 0; spots.add(new int[]{(int) (i.x + d * Math.cos(w)) >> 4, (int) (i.z + d * Math.sin(w)) >> 4}); if (spots.size() % 4 == 3) { int x, z; do { x = r.nextInt(18000) - 9000; z = r.nextInt(18000) - 9000; } while (Tally.where(l, x, z) == 0); spots.add(new int[]{x >> 4, z >> 4}); } }
+        } else for (int i = 0; i < 400; i++) spots.add(new int[]{r.nextInt(1200) - 600, r.nextInt(1200) - 600});
+        Tally.sampling = true; int side = 5, done = 0; Map<Object, int[]> stands = new IdentityHashMap<>(); Map<Object, Tally.Row> rows = Tally.ROWS.computeIfAbsent(l, k -> new ConcurrentHashMap<>()); Map<Tally.Trace, Boolean> seen = new IdentityHashMap<>();
+        for (int[] s : spots) { if (now() > end) break; List<ChunkPos> ps = new ArrayList<>(); for (int x = -side; x <= side; x++) for (int z = -side; z <= side; z++) ps.add(new ChunkPos(s[0] + x, s[1] + z)); make(l, ps, ChunkStatus.FEATURES, now() + 180000); done++;
+            rows.forEach((k, w) -> { List<Tally.Trace> ts; synchronized (w) { ts = List.copyOf(w.traces); } for (Tally.Trace t : ts) if (seen.putIfAbsent(t, true) == null) { int q = kept(l, t, ChunkStatus.FEATURES); if (q >= 0) { int[] n = stands.computeIfAbsent(k, v -> new int[2]); n[0]++; if (q >= 50) n[1]++; } } }); l.getChunkSource().tick(() -> true, false); }
+        Tally.sampling = false; long[] c = Tally.CHUNKS.getOrDefault(l, new long[2]); Registry<PlacedFeature> pf = l.registryAccess().registryOrThrow(Registries.PLACED_FEATURE); Registry<Structure> reg = l.registryAccess().registryOrThrow(Registries.STRUCTURE); double f0 = a == null ? 1 : isle, f1 = 1 - f0; int never = 0, all = 0; List<String> gone = new ArrayList<>(); Set<PlacedFeature> mine = Collections.newSetFromMap(new IdentityHashMap<>()); ChunkGenerator gen = l.getChunkSource().getGenerator(); for (Holder<Biome> b : gen.getBiomeSource().possibleBiomes()) gen.getBiomeGenerationSettings(b).features().forEach(h -> h.forEach(p -> mine.add(p.value())));
+        Map<PlacedFeature, String> names = new IdentityHashMap<>(); for (PlacedFeature p : mine) { ResourceLocation k = pf.getKey(p); names.put(p, k == null ? "?" : k.toString()); }
+        try (PrintWriter f = file("odd-features-" + safe(l) + ".tsv")) { f.println("dim\tid\tcallsIsle\tmadeIsle\tcallsSea\tmadeSea\tperMillion\tblocks\trefused\tlooked\tstand\tbeings\tblocksOf");
+            for (PlacedFeature p : mine.stream().sorted(Comparator.comparing(names::get)).toList()) { Tally.Row w = rows.get(p); if (w == null) w = new Tally.Row(); all++; long made = w.made[0] + w.made[1]; if (made == 0) { never++; gone.add(names.get(p)); } int[] n = stands.getOrDefault(p, new int[2]);
+                double per = (c[0] == 0 ? 0 : f0 * w.made[0] / c[0]) + (c[1] == 0 ? 0 : f1 * w.made[1] / c[1]); f.println(dim(l) + "\t" + names.get(p) + "\t" + w.calls[0] + "\t" + w.made[0] + "\t" + w.calls[1] + "\t" + w.made[1] + "\t" + String.format(Locale.ROOT, "%.3f", per * 1e6 / 256) + "\t" + w.blocks + "\t" + w.refused + "\t" + n[0] + "\t" + n[1] + "\t" + w.beings + "\t" + w.of.entrySet().stream().sorted((v, x) -> x.getValue() - v.getValue()).limit(5).map(v -> v.getKey() + "=" + v.getValue()).collect(Collectors.joining(" "))); } }
+        try (PrintWriter f = file("odd-area-" + safe(l) + ".tsv")) { f.println("biome\tchunks"); Tally.BIOMES.getOrDefault(l, Map.of()).entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(x -> f.println(x.getKey() + "\t" + x.getValue())); f.println("ISLE\t" + c[0] + "\nSEA\t" + c[1] + "\nSHARE\t" + isle); }
+        say(String.format(Locale.ROOT, "sample of %s: %d spots, %d chunks on islands (%.1f%% of this world), %d at sea; %d of %d features came up, never %s", dim(l), done, c[0], 100 * isle, c[1], all - never, all, gone));
+    }
+}
