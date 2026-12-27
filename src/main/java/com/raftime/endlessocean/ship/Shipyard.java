@@ -107,6 +107,7 @@ public final class Shipyard {
         discard(l, s);
         net.minecraft.world.item.ItemStack core = new net.minecraft.world.item.ItemStack(Reg.RAFT_CORE.get()); if (!p.getInventory().add(core)) p.drop(core, false);
         net.minecraft.world.item.ItemStack hull = v.fitting; v.fitting = net.minecraft.world.item.ItemStack.EMPTY; if (!hull.isEmpty() && !p.getInventory().add(hull)) p.drop(hull, false);
+        for (var paper : Upgrades.unload(v)) if (!p.getInventory().add(paper)) p.drop(paper, false);
         return true;
     }
 
@@ -119,7 +120,9 @@ public final class Shipyard {
     }
 
     /** Lets go of every creature that holds on to a structure. One that still did when the structure was gone would stop the server in its next step ("Body has been removed"). */
-    private static void free(ServerLevel l, ServerSubLevel s) { for (var e : l.getAllEntities()) if (e instanceof net.minecraft.world.entity.LivingEntity && !(e instanceof net.minecraft.world.entity.player.Player) && e instanceof dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension m && m.sable$getTrackingSubLevel() == s) m.sable$setTrackingSubLevel(null); }
+    private static void free(ServerLevel l, ServerSubLevel s) { for (var e : l.getAllEntities()) if (e instanceof net.minecraft.world.entity.LivingEntity && !(e instanceof net.minecraft.world.entity.player.Player) && e instanceof dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension m) letGo(m, s); }
+    /** What it stands on, and what it last bumped into: the second is kept until it moves again, which may be long after the ship is gone. */
+    private static void letGo(dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension m, SubLevel s) { if (m.sable$getTrackingSubLevel() == s) m.sable$setTrackingSubLevel(null); var c = m.sable$getCollisionInfo(); if (c != null && c.firstCollisions != null) c.firstCollisions.remove(s); }
 
     /** Takes a whole ship out of the world without a sound and without dropping anything. */
     public static void dissolve(ServerLevel l, Vessel v) {
@@ -137,7 +140,7 @@ public final class Shipyard {
 
     /** A sunk ship becomes part of the seabed: its blocks go into the world where it lies, chests and all, and its record ends. */
     public static void settle(ServerLevel l, Vessel v, ServerSubLevel s) {
-        List<BlockPos> all = blocks(l, s); if (all.isEmpty()) { Fleet.of(l).close(l, v); discard(l, s); return; }
+        List<BlockPos> all = blocks(l, s); if (all.isEmpty()) { BlockPos at = BlockPos.containing(v.at); Fleet.of(l).close(l, v); discard(l, s); Fittings.salvage(l, v, List.of(), at); Upgrades.salvage(l, v, List.of(), at); return; }
         if (v.core != null) l.setBlock(v.core, (Ocean.hot(l) ? Blocks.OBSIDIAN : Reg.FOUNDATION.get()).defaultBlockState(), 2);
         BlockPos heart = v.heart(s); Vec3 w = Ships.toWorld(s.logicalPose(), heart.getCenter());
         int turn = Math.floorMod((int) Math.round(ShipPhysics.heading(s.logicalPose(), Direction.SOUTH) / (Math.PI / 2)), 4);
@@ -154,7 +157,7 @@ public final class Shipyard {
         Fleet.of(l).close(l, v);
         SubLevelAssemblyHelper.moveBlocks(l, t, all);
         for (BlockPos p : blocks(l, s)) l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
-        discard(l, s); Fittings.salvage(l, v, all.stream().map(t::apply).toList(), t.apply(heart));
+        discard(l, s); Fittings.salvage(l, v, all.stream().map(t::apply).toList(), t.apply(heart)); Upgrades.salvage(l, v, all.stream().map(t::apply).toList(), t.apply(heart));
         LAST_WRECK = t.apply(heart); if (WRECKS.size() > 32) WRECKS.clear(); WRECKS.put(v.id, LAST_WRECK);
     }
     /** Where the latest wreck came to rest, for the log and the tests. */

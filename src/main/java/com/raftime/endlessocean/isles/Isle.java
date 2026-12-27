@@ -18,7 +18,7 @@ public final class Isle {
     /** What kind of country an island is, for biomes that ask for more than warmth and rain: swamps, windswept hills, high meadows. */
     enum Mood { CALM, WINDSWEPT, SWAMP, HIGHLAND }
     private final Shapes.Height shape; private final double cos, sin, sx, warp, fold, lean, lx, lz; private final boolean bite; private final double bx, bz, br;
-    private volatile List<Site> sites;
+    private volatile List<Site> sites; /** Where a creature of Ice and Fire lives (see Lairs), id empty = nowhere; null = not looked for yet. */ volatile Den den; /** See Landmarks. */ volatile List<BlockPos> marks; public record Den(String id, int x, int z, int r, boolean below) {}
     /** Set for drawn islands only; the store fills and clears baked. */
     private final IsleStore store; final Sea sea; volatile Baked baked; FutureTask<Baked> task; final AtomicBoolean wanted = new AtomicBoolean();
 
@@ -47,7 +47,7 @@ public final class Isle {
     // ------------------------------------------------------------ what stands here
     /** The layout, chosen when first asked for and always the same (see Planner). */
     public Layout plan() { Layout l = plan; return l != null ? l : (plan = atlas.planner.choose(this)); }
-    void forget() { plan = null; slack = -1; }
+    void forget() { plan = null; slack = -1; den = null; marks = null; }
     /** Another layout after all, for the End temple when its new design cannot be drawn. */
     void settle(Layout l) { plan = l; }
     /** Key of the layout, "" for the islands of 2.0. */
@@ -68,6 +68,8 @@ public final class Isle {
     public boolean drawn() { return plan().design() != null; }
     /** Seed of the n-th try at drawing this island (0 .. 999,999, the numbers the preview tool takes). */
     public long drawing(int n) { Layout l = plan(); return Math.floorMod((l.gen() == 1 ? seed : mix(seed, l.key().hashCode(), 21)) + n * 7919L, 1000000L); }
+    /** Height of the sea around it. */
+    public int level() { return sea.level(); }
     /** Name that stays the same for the life of the world. */
     public String id() { return place.name().toLowerCase(Locale.ROOT) + "_" + x + "_" + z; }
     @Override public String toString() { return plan().title() + " at " + x + " " + z; }
@@ -77,7 +79,9 @@ public final class Isle {
     boolean begun() { java.nio.file.Path d = store.dir; return baked != null || d != null && java.nio.file.Files.exists(d.resolve(id() + ".isle")); }
     /** The finished island if it is at hand; never waits. */
     public Baked peek() { return baked; }
-    public void prepare() { if (baked == null && drawn()) store.ahead(this); }
+    public void prepare() { prepare(0); }
+    /** far = how urgent, in blocks: the smallest is drawn first. */
+    public void prepare(double far) { if (baked == null && drawn()) store.ahead(this, far); }
     /** Climate the design asked for; kept when the island itself is put away. */
     private volatile double ownTemp = Double.NaN, ownHumid = Double.NaN, ownRelief = Double.NaN; private volatile int variant; private volatile Climate zones;
     void learn(Baked b) { ownTemp = b.temp; ownHumid = b.humid; ownRelief = b.relief; variant = b.variant; zones = b.climate; }

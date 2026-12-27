@@ -71,7 +71,7 @@ final class Joinery {
         }
         I.blocks.putAll(now);
         // a collar, rail or beam end whose neighbours were cut away by something built later goes too
-        for (int k : keys) { String s = I.blocks.get(k); if (s == null || k % ny == 0 || k % ny == ny - 1) continue; boolean held = false; for (int d : new int[]{1, -1, ny, -ny, ny * nx, -ny * nx}) { int e = k + d; if (e >= 0 && e < I.v.length && I.v[e] != 0 && Mat.kind(I.v[e]) != 2) held = true; } if (!held) { I.blocks.remove(k); I.v[k] = AIR.id; } }
+        for (int k : keys) { String s = I.blocks.get(k); if (s == null || k % ny == 0 || k % ny == ny - 1 || Mat.kind(I.v[k]) == 2) continue; /* water among water is no loose end */ boolean held = false; for (int d : new int[]{1, -1, ny, -ny, ny * nx, -ny * nx}) { int e = k + d; if (e >= 0 && e < I.v.length && I.v[e] != 0 && Mat.kind(I.v[e]) != 2) held = true; } if (!held) { I.blocks.remove(k); I.v[k] = AIR.id; } }
     }
     /** Whether the block stands in still water: some of it at a side or above, below the level of the sea. */
     private static boolean wet(Volume I, int k) { int y = k % I.ny; if (y >= I.sea) return false; int c = k / I.ny, x = c % I.nx; if (I.v[k + 1] == WATER.id) return true; return x > 0 && I.v[k - I.ny] == WATER.id || x < I.nx - 1 && I.v[k + I.ny] == WATER.id || c >= I.nx && I.v[k - I.ny * I.nx] == WATER.id || c < I.n2 - I.nx && I.v[k + I.ny * I.nx] == WATER.id; }

@@ -98,8 +98,8 @@ class TempleKit extends Volume {
     }
     /** Small bits not joined to the island, above the sea. */
     void drop() {
-        byte[] low = new byte[n2 * (sea + 1)]; for (int c = 0; c < n2; c++) System.arraycopy(v, c * ny, low, c * (sea + 1), sea + 1);
-        Map<Integer, String> keep = new LinkedHashMap<>(blocks); loose(kinds(1, 3, 4), true, 0, false); for (int c = 0; c < n2; c++) System.arraycopy(low, c * (sea + 1), v, c * ny, sea + 1);
+        byte[] low = new byte[n2 * (sea + 1)], own = new byte[low.length]; for (int c = 0; c < n2; c++) { System.arraycopy(v, c * ny, low, c * (sea + 1), sea + 1); System.arraycopy(tag, c * ny, own, c * (sea + 1), sea + 1); } // with its marks, or the raft of the picture is really built
+        Map<Integer, String> keep = new LinkedHashMap<>(blocks); loose(kinds(1, 3, 4), true, 0, false); for (int c = 0; c < n2; c++) { System.arraycopy(low, c * (sea + 1), v, c * ny, sea + 1); System.arraycopy(own, c * (sea + 1), tag, c * ny, sea + 1); }
         blocks.keySet().removeIf(q -> v[q] == 0 && !keep.get(q).contains("air"));
     }
 
@@ -116,13 +116,28 @@ class TempleKit extends Volume {
     final List<String> unreached = new ArrayList<>(); String note = "";
     /** Last step of every temple: falls that hold still, coral that does not die in the air, nothing floating, every route walked. An unreachable goal makes the engine draw the island again. */
     void finish() {
-        drop(); settle(); coral(); byte[] k = null; Map<Integer, BitSet> seen = new HashMap<>();
+        drop(); settle(); coral(); face(); for (String t : Sight.hidden(this)) { unreached.add(t); needs.add(new Need(false, 0, 0, 1e6, Double.NaN, 1e6, 0, t)); } byte[] k = null; Map<Integer, BitSet> seen = new HashMap<>();
         for (Goal g : goals) { if (k == null) k = Route.look(this); byte[] K = k; BitSet b = seen.computeIfAbsent(g.gap, n -> Route.from(this, K, from[0], (int) from[1], from[2], n, 3)); if (!Route.hits(this, b, g.x, g.y, g.z, g.r)) { unreached.add(g.name); needs.add(new Need(false, from[0], from[2], 1e6, Double.NaN, 1e6, 0, g.name)); } }
     }
     /** Built water and lava with more of itself above and open air beside or below it is a fall: placed as one, so it does not spread when touched. */
     private void settle() {
         for (int c = 0; c < n2; c++) for (int y = 1; y < ny - 1; y++) { int i = c * ny + y, m = v[i]; if (tag[i] != BUILT || m != WATER.id && m != LAVA.id || v[i + 1] != m || blocks.containsKey(i)) continue; boolean open = v[i - 1] == 0; for (int d = 0; d < 4 && !open; d++) { int n = side(c, d); open = n >= 0 && Mat.kind(v[n * ny + y]) == 0; } if (open) blocks.put(i, m == WATER.id ? "minecraft:water[level=8]" : "minecraft:lava[level=8]"); }
     }
+    /** Turns every inscription to where it can be read, or sets it a few steps aside, when later building steps or the ground closed the view; at worst the view is dug free. Then the place is ours, so nothing of the pack grows into it. */
+    private void face() {
+        for (int n = 0; n < anchors.size(); n++) {
+            Anchor a = anchors.get(n); if (!a.kind().equals(Anchor.HOOK) || !a.arg().startsWith("sign:")) continue; int w0 = Sight.way((int) a.r()), y = a.y() + sea, c0 = cell(a.x(), a.z()), best = c0, way = -1, by = y; double least = 1e9;
+            for (int dy = 0; dy < 3; dy++) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) for (int t = 0; t < 4; t++) {
+                int w = (w0 + new int[]{0, 1, 3, 2}[t]) % 4, e = dy == 2 ? -1 : dy, c = cell(a.x() + dx, a.z() + dz); double cost = 3 * hypot(dx, dz) + 4 * Math.abs(e) + (t == 0 ? 0 : t == 3 ? 2 : 1); if (cost >= least || !spot(c, y + e, c == c0 && e == 0) || !view(c, y + e, w)) continue; least = cost; best = c; way = w; by = y + e; }
+            boolean dig = way < 0; if (dig) way = w0; if (best != c0 || by != y || way != w0) { String t = blocks.get(c0 * ny + y); if (t == null) continue; boolean wet = v[best * ny + by] == WATER.id || t.contains("waterlogged=true") && best == c0 && by == y; int o = c0 * ny + y; if (best != c0 || by != y) { blocks.remove(o); v[o] = (byte) (t.contains("waterlogged=true") ? WATER.id : 0); tag[o] = BUILT; }
+                block(best, by, "minecraft:dark_oak_sign[rotation=" + Sight.turn(way) + ",waterlogged=" + wet + "]", LEAVES); a = new Anchor(a.kind(), X[best], by - sea, Z[best], a.arg(), Sight.code(way, false)); anchors.set(n, a); }
+            boolean wet = blocks.get(best * ny + by).contains("waterlogged=true"); for (int[] e : Sight.SPACE) { int i = ahead(best, way, e[0]) * ny + by + e[1]; if (dig && v[i] != 0 && v[i] != WATER.id || tag[i] == WILD) { blocks.remove(i); v[i] = (byte) (wet ? WATER.id : 0); } tag[i] = BUILT; }
+        }
+    }
+    private int ahead(int c, int w, int d) { return cell(X[c] + Sight.WAY[w][0] * d, Z[c] + Sight.WAY[w][1] * d); }
+    /** Ground for a sign with its own place free, not where a chest, a lamp or a door of the trial is. */
+    private boolean spot(int c, int y, boolean own) { if (y < 2 || y > ny - 3) return false; int i = c * ny + y; if (own) return true; if (blocks.containsKey(i) || v[i] != 0 && v[i] != WATER.id && tag[i] != WILD || Mat.kind(v[i - 1]) != 1 || tag[i - 1] == WILD || blocks.containsKey(i - 1)) return false; for (Anchor a : anchors) if (!a.kind().equals(Anchor.LABEL) && !a.kind().equals(Anchor.SITE) && a.y() + sea - y < 3 && a.y() + sea >= y && hypot(a.x() - X[c], a.z() - Z[c]) < 1.2) return false; return true; }
+    private boolean view(int c, int y, int w) { for (int[] e : Sight.SPACE) { int i = ahead(c, w, e[0]) * ny + y + e[1]; if (blocks.containsKey(i) || v[i] != 0 && v[i] != WATER.id && tag[i] != WILD) return false; } return true; }
     private int side(int c, int d) { int x = c % nx + (d == 0 ? 1 : d == 1 ? -1 : 0), z = c / nx + (d == 2 ? 1 : d == 3 ? -1 : 0); return x < 0 || z < 0 || x >= nx || z >= nz ? -1 : z * nx + x; }
     private void coral() {
         for (int c = 0; c < n2; c++) for (int y = 1; y < ny - 1; y++) { int i = c * ny + y; String t = v[i] == CORAL_PINK.id ? "pink" : v[i] == CORAL_BLUE.id ? "blue" : v[i] == CORAL_YELLOW.id ? "yellow" : v[i] == CORAL_RED.id ? "red" : null; if (t == null) continue; boolean wet = v[i + 1] == WATER.id || v[i - 1] == WATER.id; for (int d = 0; d < 4 && !wet; d++) { int n = side(c, d); wet = n >= 0 && v[n * ny + y] == WATER.id; } if (!wet) blocks.put(i, "minecraft:" + t + "_concrete"); }
@@ -180,7 +195,7 @@ class TempleKit extends Volume {
             for (int g = -1; g <= 1; g += 2) horn(u + (r + 2) * Math.cos(.95) * g, c + (r + 2) * Math.sin(.95), v, g, 0, r * .7, r * .75, 1.4, trim);
         }
         /** A short text on a waxed sign; the words belong to Lore under this key. */
-        void sign(double u, double Y, double v, double du, double dv, String key) { int rot = switch (dir(du, dv)) { case "south" -> 0; case "west" -> 4; case "north" -> 8; default -> 12; }; if (Mat.kind(TempleKit.this.get(cell(X(u, v), Z(u, v)), (int) Y + y + sea - 1)) % 2 == 0) put(u, Y - 1, v, PRISMARINE_DARK); boolean wet = TempleKit.this.get(cell(X(u, v), Z(u, v)), (int) Y + y + sea) == WATER.id; block(u, Y, v, "minecraft:dark_oak_sign[rotation=" + rot + ",waterlogged=" + wet + "]", LEAVES); hook("sign:" + key, u, Y, v, 0); }
+        void sign(double u, double Y, double v, double du, double dv, String key) { int rot = switch (dir(du, dv)) { case "south" -> 0; case "west" -> 4; case "north" -> 8; default -> 12; }; if (Mat.kind(TempleKit.this.get(cell(X(u, v), Z(u, v)), (int) Y + y + sea - 1)) % 2 == 0) put(u, Y - 1, v, PRISMARINE_DARK); boolean wet = TempleKit.this.get(cell(X(u, v), Z(u, v)), (int) Y + y + sea) == WATER.id; block(u, Y, v, "minecraft:dark_oak_sign[rotation=" + rot + ",waterlogged=" + wet + "]", LEAVES); hook("sign:" + key, u, Y, v, Sight.code(Sight.of(dir(du, dv)), false)); }
         void reach(String name, double u, double Y, double v, double r, int gap) { TempleKit.this.reach(name, X(u, v), Y + y, Z(u, v), r, gap); }
         /** A ladder from y0 up to y1 against the wall that lies behind it; (du, dv) points away from the wall. */
         void ladder(double u, double y0, double y1, double v, double du, double dv) { for (double e = y0; e <= y1; e++) block(u, e, v, "minecraft:ladder[facing=" + dir(du, dv) + "]", VINE); }

@@ -38,7 +38,7 @@ public final class CrewTest {
     private static int checks, failed, wait = 40; private static boolean built, real, threw;
     private static final ArrayDeque<Object[]> STEPS = new ArrayDeque<>(); private static MinecraftServer srv; private static ServerLevel l;
     private static final Map<Vessel, ServerPlayer> HELM = new LinkedHashMap<>(); private static Vec3 sea, p1; private static Vessel a, b, g; private static ServerPlayer alice, bob, carol; private static Mob swimmer;
-    private static final List<Mob> crew = new ArrayList<>(), other = new ArrayList<>(); private static int n1, n2, shots, over; private static double d1, theirs; private static int early = -1; private static long first = -1; private static final Set<Integer> SEEN = new HashSet<>();
+    private static final List<Mob> crew = new ArrayList<>(), other = new ArrayList<>(); private static int n1, n2, shots, over; private static String whose = ""; private static int mine, loaded, before; private static String hull() { return "sinking " + a.sinking + ", there " + (a.sub(l) != null) + ", holes " + a.holes.size() + ", water " + f(a.water) + ", at " + a.at; } private static double d1, theirs; private static int early = -1; private static long first = -1; private static final Set<Integer> SEEN = new HashSet<>();
 
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
     /** Every shot while the ghost fights: who fired, from how far, how near it came to the other hull and how long it flew. */
@@ -63,13 +63,13 @@ public final class CrewTest {
     public static void tick(ServerTickEvent.Post e) {
         if (!built) {
             built = true; srv = e.getServer(); l = srv.overworld(); srv.tickRateManager().setTickRate(100); if (Integer.getInteger("endlessocean.crewtest.sim") != null) srv.getPlayerList().setSimulationDistance(Integer.getInteger("endlessocean.crewtest.sim")); real = Echoes.present(); if (!real) Echoes.standIn = EntityType.WOLF;
-            try { if (Fleet.of(l).all().isEmpty()) { script(); } else reload(); } catch (Throwable t) { t.printStackTrace(); check("script", false, t.toString()); }
+            try { if (Boolean.getBoolean("endlessocean.crewtest.archer")) archer(); else if (Fleet.of(l).all().isEmpty()) { script(); } else reload(); } catch (Throwable t) { t.printStackTrace(); check("script", false, t.toString()); }
         }
         for (ServerPlayer p : srv.getPlayerList().getPlayers()) if (p.connection != null) p.connection.resetPosition();
         HELM.forEach((v, p) -> { ServerSubLevel s = v.sub(l); if (s != null) { ShipSpots.put(p, s, new Vec3(v.core.getX() + 0.5, v.core.getY() + 1, v.core.getZ() + 0.5)); l.getChunkSource().move(p); } });
-        if (a != null) for (Entity x : l.getEntitiesOfClass(ShipProjectile.class, new AABB(a.at, a.at).inflate(150))) { trace((ShipProjectile) x); if (SEEN.add(x.getId())) { shots++; if (g != null && Fleet.at(l, ((ShipProjectile) x).from()) == g && early < 0) early = Raiders.LAST_WARNING < 0 ? 0 : (int) (l.getGameTime() - first); } }
+        if (a != null) for (Entity x : l.getEntitiesOfClass(ShipProjectile.class, new AABB(a.at, a.at).inflate(150))) { trace((ShipProjectile) x); if (SEEN.add(x.getId())) { shots++; Vessel by = Fleet.at(l, ((ShipProjectile) x).from()); whose += by == null ? "unknown " : by == g ? "ghost " : by == a ? "ours " : "other "; if (by == a) mine++; if (g != null && Fleet.at(l, ((ShipProjectile) x).from()) == g && early < 0) early = Raiders.LAST_WARNING < 0 ? 0 : (int) (l.getGameTime() - first); } }
         if (Raiders.LAST_WARNING >= 0 && first < 0) first = Raiders.LAST_WARNING;
-        if (wait-- > 0) return;
+        if (archer != null) measure(); if (wait-- > 0) return;
         if (STEPS.isEmpty()) { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); wait = Integer.MAX_VALUE; srv.halt(false); return; }
         Object[] s = STEPS.poll(); try { ((Runnable) s[2]).run(); } catch (Throwable t) { if (!s[1].equals("during") || !threw) check((String) s[1], false, "threw " + t); if (!threw) t.printStackTrace(); threw = s[1].equals("during"); }
         wait = STEPS.isEmpty() ? 1 : (int) STEPS.peek()[0];
@@ -95,7 +95,10 @@ public final class CrewTest {
     private static ChestBlockEntity chest(Vessel v) { if (!(l.getBlockEntity(on(v, 0, 1, -5)) instanceof ChestBlockEntity)) set(v, 0, 1, -5, Blocks.CHEST.defaultBlockState()); return (ChestBlockEntity) l.getBlockEntity(on(v, 0, 1, -5)); }
     private static int has(Vessel v, Item i) { return Crew.count(l, v, s -> s.is(i)); }
     private static Item ball() { return Reg.AMMO.get(AmmoType.IRON_SHOT).get(); }
+    /** Our own people instead of the mod's, by name. */
+    private static final String[] OURS = System.getProperty("endlessocean.crewtest.ours") == null ? null : System.getProperty("endlessocean.crewtest.ours").split(","); private static int ours;
     private static Mob echo(Vessel v, UUID owner, int x, int z) {
+        if (OURS != null) { Mob m = com.raftime.endlessocean.echo.Heroes.stray(l, OURS[ours++ % OURS.length], owner); Vec3 w = Crew.world(l, on(v, x, 1, z)); m.moveTo(w.x, w.y - 0.4, w.z); l.addFreshEntity(m); return m; }
         String[] kinds = {"roman_legionary_echo"}; Entity e = (real ? BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath("echo_warrior", kinds[0])) : EntityType.WOLF).create(l); TamableAnimal t = (TamableAnimal) e; if (!real) t.setTame(true, true); t.setOwnerUUID(owner);
         Vec3 w = Crew.world(l, on(v, x, 1, z)); t.moveTo(w.x, w.y - 0.4, w.z); l.addFreshEntity(t); return t;
     }
@@ -123,6 +126,35 @@ public final class CrewTest {
     }
 
     // ---------------------------------------------------------------- the script
+
+    // ---- the mod's archer looks whether anybody looks at her: a line from each player's eye to her head
+
+    private static long tickFrom, slowest; private static int ticks, chunks; private static double longest; private static Mob archer;
+    @SubscribeEvent public static void before(ServerTickEvent.Pre e) { tickFrom = System.nanoTime(); }
+    private static void measure() { slowest = Math.max(slowest, System.nanoTime() - tickFrom); ticks++; if (archer != null) for (ServerPlayer p : srv.getPlayerList().getPlayers()) for (Mob m : crew) longest = Math.max(longest, p.getEyePosition().distanceTo(m.position())); }
+    private static void fresh() { slowest = 0; ticks = 0; longest = 0; chunks = l.getChunkSource().getLoadedChunksCount(); }
+    /** Whether the time since fresh() was calm. Chunks: only what the world loads for the players themselves may come. */
+    private static void calm(String n) { int more = l.getChunkSource().getLoadedChunksCount() - chunks; check(n, more < 60 && slowest < 1_000_000_000L, more + " chunks more, slowest of " + ticks + " ticks " + slowest / 1000000 + " ms, longest line " + f(longest) + ", captain at " + alice.position() + " eye " + alice.getEyePosition() + ", crew at " + crew.stream().map(m -> m.position() + (m.isAlive() ? "" : " dead")).toList()); }
+    private static void archer() {
+        step(0, "world", () -> {
+            Atlas t = Isles.of(l); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); CrewConfig.ENEMY_MINUTES.set(10000);
+            search: for (int r = 2200; r < 9000; r += 100) for (int k = 0; k < 24; k++) { int x = (int) (Math.cos(k * .2618) * r), z = (int) (Math.sin(k * .2618) * r); if (Ocean.chart(l, x, z, 700).length > 0) continue; boolean deep = true; for (int q = -240; q <= 240 && deep; q += 24) for (int w = -240; w <= 240 && deep; w += 24) deep = t.ground(x + w, z + q) < 50; if (deep) { sea = new Vec3(x, 63, z); break search; } }
+            PackReport.ready(l, sea); check("open water found", sea != null, sea + " Echo Warrior present: " + real);
+            alice = ShipTest.mock(srv, "Alice"); alice.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); alice.setNoGravity(true); alice.teleportTo(l, sea.x, 90, sea.z, 0, 0); l.getChunkSource().move(alice);
+        });
+        ready(); step(100, "launch", () -> { a = hull(sea, alice); set(a, 1, 1, -3, Blocks.WHITE_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD).setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.SOUTH)); set(a, 1, 1, -4, Blocks.WHITE_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.SOUTH)); });
+        String[] kinds = {"egyptian_archer", "aztec_warrior", "roman_legionary", "guandao_warrior"};
+        step(200, "summoners", () -> { srv.tickRateManager().setTickRate(20); for (int i = 0; i < 4; i++) { alice.getInventory().setItem(i, WheelTest.summoner(kinds[i] + "_relic")); ShipMenu.open(alice, a); alice.containerMenu.clicked(40 + i, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, alice); alice.containerMenu.broadcastChanges(); alice.closeContainer(); check(kinds[i] + ": a berth takes the summoner", alice.getInventory().getItem(i).isEmpty(), alice.getInventory().getItem(i) + ""); } });
+        step(300, "aboard", () -> { for (Entity e : l.getAllEntities()) if (e instanceof Mob x && Echoes.real(x) && x.isAlive()) crew.add(x); archer = crew.isEmpty() ? null : crew.get(0); check("four of the mod's people are aboard", crew.size() == 4 && crew.stream().allMatch(m -> aboard(m, a)), crew + ""); });
+        step(60, "settled", CrewTest::fresh); step(60, "nothing", () -> calm("the archer aboard, nobody looks anywhere"));
+        for (float[] q : new float[][]{{0, 60}, {90, 45}, {180, 30}, {270, 75}, {180, 5}, {0, 89}}) {
+            step(1, "look", () -> { fresh(); alice.setYRot(q[0]); alice.setYHeadRot(q[0]); alice.setXRot(q[1]); }); step(80, "looked", () -> { HitResult h = alice.pick(6, 1, false); calm("the captain looks " + (int) q[0] + " " + (int) q[1] + " at " + h.getType() + " " + h.getLocation() + (h instanceof net.minecraft.world.phys.BlockHitResult b ? " " + l.getBlockState(b.getBlockPos()) : "")); });
+        }
+        step(1, "use", () -> { fresh(); BlockPos c = on(a, 0, 0, 2); alice.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK)); alice.gameMode.useItemOn(alice, l, alice.getMainHandItem(), InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(c), Direction.UP, c, false)); }); step(40, "used", () -> calm("the captain uses a deck block"));
+        step(1, "night", () -> { l.setDayTime(18000); HELM.clear(); Vec3 w = Crew.world(l, on(a, 0, 1, -3)); alice.teleportTo(l, w.x, w.y, w.z, 0, 0); }); step(10, "bed", () -> { fresh(); var r = alice.startSleepInBed(on(a, 1, 1, -3)); note("to bed: " + r + ", sleeping " + alice.isSleeping()); }); step(60, "slept", () -> { calm("the captain sleeps aboard"); if (alice.isSleeping()) alice.stopSleepInBed(true, true); HELM.put(a, alice); l.setDayTime(6000); });
+        step(40, "friend", () -> { bob = ShipTest.mock(srv, "Bob"); bob.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); bob.setNoGravity(true); bob.teleportTo(l, sea.x + 1500, 120, sea.z, 0, 0); l.getChunkSource().move(bob); note("a friend 1500 blocks away"); });
+        step(400, "friend there", CrewTest::fresh); for (int i = 0; i < 60; i++) step(60, "friend settles", () -> { int more = l.getChunkSource().getLoadedChunksCount() - chunks; fresh(); if (more == 0) while (!STEPS.isEmpty() && STEPS.peek()[1].equals("friend settles")) STEPS.poll(); }); step(100, "friend stays", () -> calm("a friend sails 1500 blocks away"));
+    }
 
     private static void script() {
         step(0, "world", () -> {
@@ -183,12 +215,18 @@ public final class CrewTest {
 
         // ---- nobody of the owner's team aboard
         step(1, "leave", () -> { away(alice, a.at.x - sea.x + 40); a.damage.clear(); chest(a).clearContent(); });
-        step(260, "alone", () -> { check("an enemy ship may not harm a ship whose people are away", !Rules.mayHit(l, g, a) && Rules.mayHit(l, a, g), ""); a.damage.clear(); n1 = Ships.profile(a.sub(l)).blocks; shots = 0; });
-        step(500, "spared", () -> check("and leaves it in peace", a.damage.isEmpty() && Ships.profile(a.sub(l)).blocks == n1 && shots == 0, a.damage.size() + " damaged, " + shots + " shots"));
+        step(260, "alone", () -> { check("an enemy ship may not harm a ship whose people are away", !Rules.mayHit(l, g, a) && Rules.mayHit(l, a, g), ""); a.damage.clear(); n1 = Ships.profile(a.sub(l)).blocks; shots = mine = 0; whose = ""; loaded = (int) Crew.weapons(l, a).stream().filter(w -> w.loaded()).count(); before = a.holes.size(); note("left alone " + hull()); });
+        // our own crew may still fire at an enemy in reach what was in the barrels when the chest was emptied; nobody else may fire at all
+        step(500, "spared", () -> {
+            // she may still go down of a hole from the fight; of a new one she may not
+            if (a.sinking || a.sub(l) == null) { note("our ship went down by herself: " + hull()); check("and leaves it in peace", before > 0 && shots == mine && mine <= loaded, before + " holes from the fight, " + shots + " shots " + whose + "with " + loaded + " of our guns loaded before, " + hull()); return; }
+            check("and leaves it in peace", a.damage.isEmpty() && Ships.profile(a.sub(l)).blocks == n1 && shots == mine && mine <= loaded, a.damage.size() + " damaged, " + shots + " shots " + whose + "with " + loaded + " of our guns loaded before"); });
 
         // ---- beaten
         // the old one has broken off, as it should with nobody to fight; the next steps need one that means it
         step(1, "back aboard", () -> { HELM.put(a, alice); if (Fleet.of(l).get(g.id) != null) { check("it has broken off", Raiders.leaving(g.id), ""); remove(g); } g = null; });
+        // the first fight may have sunk us; what follows is about people, so it begins on a sound ship
+        step(1, "a sound ship", () -> { if (!a.sinking && a.holes.isEmpty()) return; note("our ship was going down after the first fight, another one takes her place"); HELM.values().remove(alice); for (Mob m : crew) m.discard(); crew.clear(); remove(a); a = hull(sea.add(-40, 0, 60), alice); }); step(120, "she lies well", () -> {});
         step(20, "recruits", () -> { crew.removeIf(m -> !m.isAlive()); n1 = crew.size(); for (int i = n1; i < 3; i++) crew.add(echo(a, alice.getUUID(), i % 2 == 0 ? 1 : -1, -3 + i)); });
         step(30, "new one", () -> { if (n1 < 3) note((3 - n1) + " fell in the first fight; others take their places"); });
         during(80, () -> { for (Mob m : crew) if (m.isAlive() && Fleet.under(m) == a && !Crews.hands(a.id).contains(m)) Crews.sign(alice, m); });
@@ -241,7 +279,8 @@ public final class CrewTest {
             if (!net.neoforged.fml.ModList.get().isLoaded("ftbteams")) check("players of one vanilla team sail together", Teams.allied(alice.getUUID(), bob.getUUID()) && !Rules.mayHit(l, a, b), ""); b.damage.clear(); n1 = Ships.profile(b.sub(l)).blocks; fire();
         });
         step(60, "friendly", () -> { if (!net.neoforged.fml.ModList.get().isLoaded("ftbteams")) check("a shot at a friend does no harm", b.damage.isEmpty() && Ships.profile(b.sub(l)).blocks == n1, b.damage.size() + " damaged"); srv.getScoreboard().removePlayerTeam(srv.getScoreboard().getPlayerTeam("crew_test")); });
-        step(130, "enemy", () -> { b.damage.clear(); fire(); });
+        step(130, "enemy", () -> { check("the rules allow a shot at a player's ship whose owner is away", Rules.mayHit(l, a, b), ""); b.damage.clear(); fire(); });
+        for (int k = 0; k < 4; k++) step(60, "next shot", () -> { /* a ball may pass between the masts of a ship that swings at anchor */ if (b.damage.isEmpty() && Ships.profile(b.sub(l)).blocks == n1) { System.out.println("[XTEST] note that shot missed her"); fire(); } });
         step(60, "harm", () -> check("a player's ship may be fired on while its owner is away", !b.damage.isEmpty() || Ships.profile(b.sub(l)).blocks < n1, b.damage.size() + " damaged, " + Ships.profile(b.sub(l)).blocks + " of " + n1));
         call(0); step(1, "leave", () -> { check("one more enemy is about when the server stops", g != null, ""); note("signed on at the end: " + Crews.hands(a.id).size()); });
         step(100, "end", () -> {});

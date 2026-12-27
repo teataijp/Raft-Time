@@ -22,17 +22,16 @@ import java.util.*;
 /** The seven trials. */
 final class Trials {
     private Trials() {}
-    static boolean temple(IsleType t) { return switch (t) { case HEART_OF_THE_TIDE, STORMSPIRE, DROWNED_FOUNDRY, DIVERS_WELL, CAUSEWAY, REEF_VAULT, BROADSIDE_BASTION -> true; default -> false; }; }
-    static Trial of(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) {
-        return switch (i.type()) { case HEART_OF_THE_TIDE -> new Heart(l, i, p, s, d); case STORMSPIRE -> new Spire(l, i, p, s, d); case DROWNED_FOUNDRY -> new Foundry(l, i, p, s, d); case DIVERS_WELL -> new Well(l, i, p, s, d); case CAUSEWAY -> new Causeway(l, i, p, s, d); case REEF_VAULT -> new Vault(l, i, p, s, d); case BROADSIDE_BASTION -> new Bastion(l, i, p, s, d); default -> throw new IllegalArgumentException(i + " is no temple"); };
+    static Trial of(ServerLevel l, Site i, CompoundTag s, Runnable d) {
+        return switch (i.key()) { case "heart_of_the_tide" -> new Heart(l, i, s, d); case "stormspire" -> new Spire(l, i, s, d); case "drowned_foundry" -> new Foundry(l, i, s, d); case "divers_well" -> new Well(l, i, s, d); case "causeway" -> new Causeway(l, i, s, d); case "reef_vault" -> new Vault(l, i, s, d); case "broadside_bastion" -> new Bastion(l, i, s, d); case "prism_chapel" -> new Prism(l, i, s, d); case "moth_archive" -> new Moth(l, i, s, d); case "sowers_stair" -> new Sow(l, i, s, d); case "bellows_of_the_sun" -> new Vanes(l, i, s, d); case "salt_weighhouse" -> new Weigh(l, i, s, d); default -> throw new IllegalArgumentException(i + " is no temple"); };
     }
 
     /** Three seals wake at low, middle and high water. When all burn, the petals over the Heart open. */
     static final class Heart extends Trial {
         private final List<BlockPos> seals = all("seal"); private final int[] at; private final Tide tide; private final int spout;
-        Heart(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) {
-            super(l, i, p, s, d); BlockPos c = at("tide"); int lo = c.getY(); at = new int[]{lo, lo + 4, lo + 9}; spout = at("fall.a").getY();
-            tide = new Tide(c, r("tide"), r("gallery"), lo + 3, at[1], 30, new int[]{at[1], 460}, new int[]{at[2], 600}, new int[]{at[1], 460}, new int[]{at[0], 900}) { @Override void moved() { fall(); } };
+        Heart(ServerLevel l, Site i, CompoundTag s, Runnable d) {
+            super(l, i, s, d); BlockPos c = at("tide"); int lo = c.getY(); at = new int[]{lo, lo + 4, lo + 9}; spout = at("fall.a").getY();
+            tide = new Tide(c, r("tide"), r("gallery"), lo + 3, at[1], 30, new int[]{at[1], 460}, new int[]{at[2], 600}, new int[]{at[1], 460}, new int[]{at[0], 900}) { @Override void moved() { fall(); } }; lamps("seal", seals);
         }
         private void fall() { for (BlockPos q : span("fall")) for (int y = spout - 1; y > tide.level; y--) { BlockPos w = q.atY(y); if (l.isLoaded(w) && l.getBlockState(w).isAir()) l.setBlock(w, FALL, QUIET); } }
         @Override String name() { return "heart"; }
@@ -40,7 +39,7 @@ final class Trials {
         private void touch(int i) { light(i, seals.get(i)); if (lit() == 7) win(); }
         @Override void run(List<ServerPlayer> near, long t) {
             tide.run(t); if (won() || t % 5 != 0) return;
-            for (int i = 0; i < 3; i++) if (!lit(i) && tide.level == at[i]) { if (t % 10 == 0) glow(seals.get(i), i == 0 ? ParticleTypes.GLOW : ParticleTypes.BUBBLE_POP, 4, .5); for (ServerPlayer p : near) if (close(p, seals.get(i), 1.9)) { touch(i); break; } }
+            for (int i = 0; i < 3; i++) if (!lit(i) && tide.level == at[i]) { if (t % 10 == 0) glow(seals.get(i), i == 0 ? ParticleTypes.GLOW : ParticleTypes.BUBBLE_POP, 4, .5); if (t % 40 == 0) for (ServerPlayer p : near) if (close(p, seals.get(i), 6)) tell(p, "awake"); }
         }
         @Override public boolean use(ServerPlayer p, BlockPos b, ItemStack held) {
             int i = seals.indexOf(b); if (i < 0) return false; if (lit(i) || won()) return true; if (tide.level == at[i]) touch(i); else tell(p, i == 0 ? "wait_low" : i == 1 ? "wait_middle" : "wait_high"); return true;
@@ -52,7 +51,7 @@ final class Trials {
     /** Bells on copper hoops, rung from the lowest up, while the storm picks out whoever stands under the sky. Metal draws it. */
     static final class Spire extends Trial {
         private final List<BlockPos> bells = all("hoop"); private BlockPos aim; private long strike, rest;
-        Spire(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) { super(l, i, p, s, d); }
+        Spire(ServerLevel l, Site i, CompoundTag s, Runnable d) { super(l, i, s, d); for (int k = 0; k < bells.size(); k++) { BlockState now = l.getBlockState(bells.get(k)), look = now.is(Blocks.BELL) ? now : l.getBlockState(bells.get(k).above()).isAir() ? Blocks.BELL.defaultBlockState() : Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.CEILING); station("hoop" + k, bells.get(k), () -> look); } }
         @Override String name() { return "spire"; }
         @Override void restore() { for (BlockPos b : bells) if (l.isLoaded(b) && l.getBlockEntity(b) != null) l.sendBlockUpdated(b, l.getBlockState(b), l.getBlockState(b), 3); }
         private static int metal(LivingEntity e) { int n = 0; for (ItemStack a : e.getArmorSlots()) if (a.getItem() instanceof ArmorItem q && (q.getMaterial() == ArmorMaterials.IRON || q.getMaterial() == ArmorMaterials.GOLD || q.getMaterial() == ArmorMaterials.CHAIN || q.getMaterial() == ArmorMaterials.NETHERITE)) n++; return n; }
@@ -80,7 +79,7 @@ final class Trials {
     /** The sluice lets lava into the crucible and the trip hammers wake. A lamp is set in every hammer's block: light it while the head is up. */
     static final class Foundry extends Trial {
         private static final int BEAT = 90, WARN = 55, FALLS = 70; private static final BlockState HEAD = Blocks.IRON_BLOCK.defaultBlockState(); private final List<BlockPos> hammers = all("hammer"); private final int[] up;
-        Foundry(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) { super(l, i, p, s, d); up = new int[hammers.size()]; Arrays.fill(up, -1); }
+        Foundry(ServerLevel l, Site i, CompoundTag s, Runnable d) { super(l, i, s, d); up = new int[hammers.size()]; Arrays.fill(up, -1); lamps("hammer", hammers); station("sluice", at("sluice"), () -> lamp(hot())); }
         @Override String name() { return "foundry"; }
         private boolean hot() { return s.getBoolean("hot"); }
         @Override void restore() { bulb(at("sluice"), hot()); for (int i = 0; i < hammers.size(); i++) bulb(hammers.get(i), lit(i)); }
@@ -116,7 +115,7 @@ final class Trials {
     /** Lamps burn in three bells of air on the way down. Once all are lit the altar in the drowned hall opens. */
     static final class Well extends Trial {
         private final List<BlockPos> bells = all("air");
-        Well(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) { super(l, i, p, s, d); }
+        Well(ServerLevel l, Site i, CompoundTag s, Runnable d) { super(l, i, s, d); lamps("air", bells); }
         @Override String name() { return "well"; }
         @Override void restore() { for (int i = 0; i < bells.size(); i++) bulb(bells.get(i), lit(i)); }
         private void touch(int i) { light(i, bells.get(i)); if (Integer.bitCount(lit()) == bells.size()) win(); }
@@ -131,13 +130,14 @@ final class Trials {
     /** Broken towers over the sea. A lamp wakes under whoever lands on the next tower; when the last one burns, the shrine opens. */
     static final class Causeway extends Trial {
         private final List<BlockPos> towers = all("tower");
-        Causeway(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) { super(l, i, p, s, d); }
+        Causeway(ServerLevel l, Site i, CompoundTag s, Runnable d) { super(l, i, s, d); lamps("tower", towers); }
         @Override String name() { return "causeway"; }
         @Override void restore() { for (int i = 0; i < towers.size(); i++) bulb(towers.get(i), lit(i)); }
         @Override void run(List<ServerPlayer> near, long t) {
             if (won() || t % 4 != 0) return; int n = Integer.bitCount(lit()); BlockPos b = towers.get(n); if (t % 12 == 0) l.sendParticles(ParticleTypes.END_ROD, b.getX() + .5, b.getY() + 2.5, b.getZ() + .5, 5, .1, 1.4, .1, .01);
             for (ServerPlayer p : near) { if (!p.onGround()) continue; if (on(p, b)) { light(n, b); if (n + 1 == towers.size()) win(); else tell(p, "tower", n + 1, towers.size()); return; } if (t % 40 == 0) for (int i = n + 1; i < towers.size(); i++) if (on(p, towers.get(i))) tell(p, "in_order"); }
         }
+        @Override void open() { if (hook("bars.a") != null) for (BlockPos q : span("bars")) set(q, AIR); }
         private static boolean on(ServerPlayer p, BlockPos b) { return flat(p, b) < 3.6 && p.getY() > b.getY() - .1 && p.getY() < b.getY() + 3; }
         @Override public boolean use(ServerPlayer p, BlockPos b, ItemStack held) { return towers.contains(b); }
         @Override public String state() { return "towers " + Integer.bitCount(lit()) + " of " + towers.size(); }
@@ -146,8 +146,8 @@ final class Trials {
     /** The strongroom drains at low water and its hatch falls open. A key fished from the lagoon opens it for good; a pickaxe works as well. */
     static final class Vault extends Trial {
         private static final BlockState LID = Blocks.WAXED_OXIDIZED_COPPER.defaultBlockState(); private final Tide tide; private final int lo; private long latch; private int[] cells;
-        Vault(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) {
-            super(l, i, p, s, d); BlockPos c = at("well"); lo = c.getY() + 4; tide = new Tide(c, r("well"), 0, -999, lo, 20, new int[]{lo, 1100}, new int[]{c.getY() + 11, 2200}); cells = s.getIntArray("cells");
+        Vault(ServerLevel l, Site i, CompoundTag s, Runnable d) {
+            super(l, i, s, d); BlockPos c = at("well"); lo = c.getY() + 4; tide = new Tide(c, r("well"), 0, -999, lo, 20, new int[]{lo, 1100}, new int[]{c.getY() + 11, 2200}); cells = s.getIntArray("cells"); station("lock", at("lock"), () -> lamp(won())); station("latch", at("latch"), () -> lamp(false)); if (hook("rods") != null) station("rods", at("rods"), () -> Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, net.minecraft.core.Direction.UP)); if (hook("clue") != null) station("clue", at("clue"), Blocks.WAXED_CHISELED_COPPER::defaultBlockState);
         }
         @Override String name() { return "reef"; }
         /** The hatch is drawn open; its holes are remembered the first time anybody comes. */
@@ -157,15 +157,21 @@ final class Trials {
         @Override void restore() { bulb(at("lock"), won()); }
         boolean hatchOpen(long t) { return won() || tide.level <= lo || t < latch; }
         @Override void run(List<ServerPlayer> near, long t) {
-            clock = t; if (cells.length == 0) { learn(); return; } if (!won() || tide.level > lo) tide.run(t); if (t % 5 != 0) return; boolean open = hatchOpen(t); BlockPos h = at("hatch");
+            clock = t; if (t % 100 == 0) for (ServerPlayer p : l.getServer().getPlayerList().getPlayers()) if (won() || !near.contains(p)) Vanes.back(p); if (cells.length == 0) { learn(); return; } if (!won() || tide.level > lo) tide.run(t); if (t % 5 != 0) return; boolean open = hatchOpen(t); BlockPos h = at("hatch");
             if (l.isLoaded(h) && l.getBlockState(cell(0)).isAir() != open) { if (!open) for (ServerPlayer p : near) if (flat(p, h) < 4 && Math.abs(p.getY() - h.getY()) < 2.2) return; for (int i = 0; i < cells.length; i++) set(cell(i), open ? AIR : LID); l.playSound(null, h, open ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 3, .5f); for (ServerPlayer p : near) if (flat(p, h) < 60) tell(p, open ? "low" : "high"); }
             if (open && t % 20 == 0) glow(h, ParticleTypes.GLOW, 6, 1.2);
         }
         private BlockPos cell(int i) { return at("hatch").offset((cells[i] >> 4) - 8, 0, (cells[i] & 15) - 8); }
         @Override public boolean use(ServerPlayer p, BlockPos b, ItemStack held) {
-            if (b.equals(at("latch"))) { latch = clock + 200; return true; } if (!b.equals(at("lock"))) return false; if (won()) return true; if (!key(held)) { tell(p, "locked"); return true; } if (!p.isCreative()) held.shrink(1); light(0, b); win(); return true;
+            if (b.equals(at("latch"))) { latch = clock + 200; return true; }
+            if (hook("rods") != null && b.equals(at("rods"))) { if (!won()) lend(p); return true; }
+            // whoever goes down at low water finds a second key in the wall: the way without fishing
+            if (hook("clue") != null && b.equals(at("clue"))) { if (won()) return true; if (p.getInventory().hasAnyMatching(Vault::key)) { tell(p, "enough"); return true; } ItemStack k = key(); if (!p.getInventory().add(k)) { tell(p, "full"); return true; } l.playSound(null, b, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 1, .8f); tell(p, "clue"); return true; } if (!b.equals(at("lock"))) return false; if (won()) return true; if (!key(held)) { tell(p, "locked"); return true; } if (!p.isCreative()) held.shrink(1); light(0, b); win(); return true;
         }
         private long clock;
+        /** The rack lends one rod at a time; it goes back when its borrower leaves or the vault is open. */
+        private void lend(ServerPlayer p) { if (p.getInventory().hasAnyMatching(q -> q.is(Items.FISHING_ROD))) { tell(p, "rod_enough"); return; } if (!p.getInventory().add(Vanes.mark(new ItemStack(Items.FISHING_ROD)))) { tell(p, "full"); return; } l.playSound(null, at("rods"), SoundEvents.BARREL_OPEN, SoundSource.BLOCKS, 1, 1); tell(p, "rod"); }
+        @Override void sleep() { for (ServerPlayer p : l.getServer().getPlayerList().getPlayers()) Vanes.back(p); }
         static boolean key(ItemStack k) { return k.is(Items.TRIPWIRE_HOOK) && k.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains("eo_brine_key"); }
         static ItemStack key() { ItemStack k = new ItemStack(Items.TRIPWIRE_HOOK); CompoundTag t = new CompoundTag(); t.putBoolean("eo_brine_key", true); k.set(DataComponents.CUSTOM_DATA, CustomData.of(t)); k.set(DataComponents.ITEM_NAME, text("reef.key")); k.set(DataComponents.RARITY, Rarity.RARE); k.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true); k.set(DataComponents.MAX_STACK_SIZE, 1); return k; }
         /** One catch in six brings up the key, the eighth at the latest. */
@@ -175,15 +181,24 @@ final class Trials {
 
     /** The garrison rises when somebody enters the court. When it is nearly beaten the captain comes out of the keep; the arms chest opens when the captain falls. */
     static final class Bastion extends Trial {
-        private List<Mob> men = List.of(); private int empty;
-        Bastion(ServerLevel l, Isle i, List<Isle.Place> p, CompoundTag s, Runnable d) { super(l, i, p, s, d); }
+        private List<Mob> men = List.of(); private int empty; private final List<BlockPos> guns = all("gun");
+        Bastion(ServerLevel l, Site i, CompoundTag s, Runnable d) { super(l, i, s, d); if (!guns.isEmpty()) lamps("gun", guns); }
         @Override String name() { return "bastion"; }
+        /** Without a garrison the battery is laid to rest instead, gun by gun in the order shown over the door of the keep. A wrong one starts the count again. */
+        @Override public boolean use(ServerPlayer p, BlockPos b, ItemStack held) {
+            int i = guns.indexOf(b); if (i < 0) return false; if (won() || lit(i)) return true; if (l.getDifficulty() != Difficulty.PEACEFUL) { tell(p, "manned"); return true; } int n = Integer.bitCount(lit());
+            if ((int) r("rank" + i) != n) { for (int k = 0; k < guns.size(); k++) bulb(guns.get(k), false); s.putInt("lit", 0); save(); l.playSound(null, b, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1, .7f); tell(p, "wrong_gun"); return true; }
+            light(i, b); if (n + 1 == guns.size()) win(); else tell(p, "gun", n + 1, guns.size()); return true;
+        }
+        @Override void restore() { for (int k = 0; k < guns.size(); k++) bulb(guns.get(k), lit(k)); }
+        @Override void open() { if (hook("arms.a") != null) for (BlockPos q : span("arms")) set(q, AIR); }
         private int phase() { return s.getInt("phase"); }
         private void phase(int n) { s.putInt("phase", n); save(); }
+        /** Six rise for one player, two more for each other one, as many as the court has places. */
         @Override void garrison(List<ServerPlayer> near) {
             if (won()) return; BlockPos c = at("court"); boolean in = false; for (ServerPlayer p : near) in |= flat(p, c) < r("court") - 3 && p.getY() > c.getY() - 9 && !p.isCreative();
-            if (l.getDifficulty() == Difficulty.PEACEFUL) { for (ServerPlayer p : near) if (close(p, at("reward"), 4)) win(); return; }
-            if (phase() == 0) { if (!in || !l.isLoaded(c)) return; for (Isle.Place g : guards()) if (!g.arg().equals("captain")) Guardians.stand(l, g.pos(), g.arg(), mark()); phase(1); horn(1); for (ServerPlayer p : near) tell(p, "alarm"); men = alive(); empty = 0; return; }
+            if (l.getDifficulty() == Difficulty.PEACEFUL) { if (guns.isEmpty()) for (ServerPlayer p : near) if (close(p, at("reward"), 4)) win(); return; }
+            if (phase() == 0) { if (!in || !l.isLoaded(c)) return; int most = 4 + 2 * Math.max(1, near.size()), up = 0; for (Isle.Place g : guards()) if (!g.arg().equals("captain") && (guns.isEmpty() || up++ < most)) Guardians.stand(l, g.pos(), g.arg(), mark()); phase(1); horn(1); for (ServerPlayer p : near) tell(p, "alarm"); men = alive(); empty = 0; return; }
             men = alive(); if (!in && men.isEmpty()) return;
             if (phase() == 1 && men.size() <= 2 && in) { captain(); phase(2); horn(.7f); for (ServerPlayer p : near) tell(p, "captain"); }
             // the captain can be lost without a fight: it falls off the world, or its chunk was cut short

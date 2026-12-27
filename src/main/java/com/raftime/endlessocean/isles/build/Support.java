@@ -69,15 +69,16 @@ public final class Support {
         private static int face(String s) { for (int i = 0; i < 6; i++) if (FACE[i].equals(s)) return i; return 0; }
     }
 
-    private final Volume v; private final int[] step; private final List<State> table = new ArrayList<>(); private final Map<String, Integer> ids = new HashMap<>(); private final char[] at; private final BitSet held; private final List<Finding> out = new ArrayList<>(); private final Map<String, Integer> many = new LinkedHashMap<>();
+    private final Volume v; private final int[] step; private final List<State> table = new ArrayList<>(); private final Map<String, Integer> ids = new HashMap<>(); private final char[] at; private final BitSet held, exact; /** Everything that is not plain rock, water or air, in order: most rules ask nothing else. */ private int[] odd = new int[1 << 12]; private int odds; private final List<Finding> out = new ArrayList<>(); private final Map<String, Integer> many = new LinkedHashMap<>();
     /** How many findings of one kind are written out one by one. */
     private static final int EACH = 6;
 
     private Support(Volume v) {
         this.v = v; int ny = v.ny, n = v.v.length; step = new int[]{-v.nx * ny, ny, v.nx * ny, -ny, 1, -1}; at = new char[n]; held = new BitSet(n); char[] usual = new char[256]; char air = id("air"); for (Mat m : Mat.values()) usual[m.ordinal()] = id(v.looks.getOrDefault(m, m.block));
         for (int i = 0; i < n; i++) at[i] = v.tag[i] == Volume.WILD ? air : usual[v.v[i] & 255];
-        v.blocks.forEach((i, s) -> at[i] = id(s));
-        for (int i = 0; i < n; i++) { if (v.tag[i] == Volume.WILD) continue; switch (Mat.of(v.v[i] & 255)) { case LANTERN, SOUL_FIRE, TORCH, VINE, FLOWERS, WHEAT, KELP -> { if (!v.blocks.containsKey(i)) fit(i, Mat.of(v.v[i] & 255)); } default -> {} } }
+        exact = new BitSet(n); v.blocks.forEach((i, s) -> { at[i] = id(s); exact.set(i); }); boolean[] seek = Mat.set(Mat.LANTERN, Mat.SOUL_FIRE, Mat.TORCH, Mat.VINE, Mat.FLOWERS, Mat.WHEAT, Mat.KELP);
+        for (int i = 0; i < n; i++) if (seek[v.v[i] & 255] && v.tag[i] != Volume.WILD && !exact.get(i)) fit(i, Mat.of(v.v[i] & 255));
+        boolean[] plain = new boolean[table.size()]; for (int k = 0; k < plain.length; k++) { Sort q = table.get(k).sort; plain[k] = q == Sort.AIR || q == Sort.WET || q == Sort.SOLID; } for (int i = 0; i < n; i++) if (!plain[at[i]] || exact.get(i) && table.get(at[i]).sort == Sort.SOLID) { odd = more(odd, odds); odd[odds++] = i; }
     }
     private char id(String s) { Integer k = ids.get(s); if (k == null) { ids.put(s, k = table.size()); table.add(new State(s)); } return (char) (int) k; }
     private State st(int i) { return table.get(at[i]); }
@@ -95,24 +96,41 @@ public final class Support {
 
     // ---------------------------------------------------------------- the findings
     public static List<Finding> findings(Volume v) { Support s = new Support(v); s.joined(); s.fixtures(); s.arms(); s.stems(); s.foliage(); s.chests(); s.many.forEach((k, n) -> { if (n > EACH) s.out.add(new Finding(!k.startsWith("?"), k.startsWith("?") ? k.substring(1) : k, 0, 0, 0, 1, "and " + (n - EACH) + " more of these elsewhere")); }); return s.out; }
+    /**
+     * For the game, on an island nobody has seen in the audit: takes away small things that nothing holds (a lamp, a tuft of leaves, a loose plank), which spares drawing the whole island again.
+     * Never touches what the island is played by: chests, doors, beds, and anything a hook or label stands on. Gives the faults that are left.
+     */
+    public static List<Finding> mend(Volume v) {
+        for (int pass = 0; ; pass++) {
+            Support s = new Support(v); s.waste = new BitSet(); s.joined(); s.fixtures(); s.arms(); s.stems(); s.foliage(); s.chests(); BitSet w = s.waste; for (Anchor a : v.anchors) { int c = v.cell(a.x(), a.z()), y = a.y() + v.sea; if (c >= 0) for (int k = -1; k < 3; k++) if (y + k >= 0 && y + k < v.ny) w.clear(c * v.ny + y + k); }
+            if (w.isEmpty() || pass == 3) return s.out.stream().filter(Finding::must).toList();
+            for (int i = w.nextSetBit(0); i >= 0; i = w.nextSetBit(i + 1)) { boolean wet = false; if (i % v.ny < v.sea) for (int d = 0; d < 5; d++) { int j = s.next(i, d); if (j >= 0 && v.v[j] == v.fluid.id) wet = true; } v.v[i] = wet ? v.fluid.id : 0; v.tag[i] = Volume.AUTO; v.blocks.remove(i); }
+        }
+    }
+    private BitSet waste; /** A loose piece larger than this is part of the picture, and worth another drawing. */ private static final int SCRAP = 40;
+    private void drop(int i) { if (waste != null) waste.set(i); }
+    private void drop(int[] w, int e) { if (waste != null && e <= SCRAP) for (int k = 0; k < e; k++) waste.set(w[k]); }
     private void find(boolean must, String kind, int i, int n, String what) { if (many.merge((must ? "" : "?") + kind, 1, Integer::sum) > EACH) return; int c = i / v.ny; out.add(new Finding(must, kind, (int) Math.floor(v.X[c]), i % v.ny - v.sea, (int) Math.floor(v.Z[c]), n, what)); }
     private static boolean carries(State s) { return s.sort == Sort.SOLID || s.sort == Sort.FRAME; }
 
     /** Spreads from the seabed through every pair of faces that meet. What is left hangs in the air, or on chains. */
     private void joined() {
-        int ny = v.ny, n = at.length, b = 0; int[] q = new int[1 << 18]; for (int c = 0; c < v.n2; c++) if (carries(st(c * ny))) { held.set(c * ny); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = c * ny; }
+        int ny = v.ny, n = at.length, b = 0; int[] q = new int[1 << 16]; boolean[] solid = new boolean[table.size()], bears = new boolean[solid.length]; for (int k = 0; k < solid.length; k++) { solid[k] = table.get(k).sort == Sort.SOLID; bears[k] = carries(table.get(k)); }
+        // whole columns up from the seabed need no search; from them it goes sideways and into thin things
+        for (int c = 0; c < v.n2; c++) { int y = 0; while (y < ny && solid[at[c * ny + y]]) y++; held.set(c * ny, c * ny + y); }
+        for (int c = 0; c < v.n2; c++) for (int i = c * ny, e = held.nextClearBit(i); i < e && i < (c + 1) * ny; i++) for (int d = 0; d < 5; d++) { int j = next(i, d); if (j >= 0 && bears[at[j]] && !held.get(j)) { q = more(q, b); q[b++] = i; break; } }
         spread(q, b); BitSet rope = new BitSet(n), seen = new BitSet(n);
         // chains fixed to something that stands, from above or from the side
-        for (int i = 0; i < n; i++) if (st(i).sort == Sort.ROPE && !rope.get(i)) for (int d = 0; d < 5; d++) { if ((st(i).touch >> d & 1) == 0) continue; int j = next(i, d); if (j < 0 || !held.get(j) || (st(j).mid >> BACK[d] & 1) == 0) continue; int e = BACK[d]; for (int k = i; k >= 0 && st(k).sort == Sort.ROPE && (st(k).touch >> e & 1) == 1; k = next(k, e)) rope.set(k); }
+        for (int k0 = 0; k0 < odds; k0++) { int i = odd[k0]; if (st(i).sort == Sort.ROPE && !rope.get(i)) for (int d = 0; d < 5; d++) { if ((st(i).touch >> d & 1) == 0) continue; int j = next(i, d); if (j < 0 || !held.get(j) || (st(j).mid >> BACK[d] & 1) == 0) continue; int e = BACK[d]; for (int k = i; k >= 0 && st(k).sort == Sort.ROPE && (st(k).touch >> e & 1) == 1; k = next(k, e)) rope.set(k); } }
         int[] w = new int[1 << 12];
         for (int i = 0; i < n; i++) {
             if (held.get(i) || seen.get(i) || !carries(st(i))) continue; int a = 0, e = 0, ties = 0; boolean rock = true; Map<String, Integer> names = new HashMap<>(); w[e++] = i; seen.set(i);
             while (a < e) { int k = w[a++]; State s = st(k); names.merge(s.name, 1, Integer::sum); if (v.tag[k] == Volume.BUILT || Mat.of(v.v[k] & 255).use == 'B') rock = false;
                 for (int d = 0; d < 6; d++) { int j = next(k, d); if (j < 0) continue; State t = st(j); if (t.sort == Sort.ROPE && rope.get(j) && (t.touch >> BACK[d] & 1) == 1) ties++; if (carries(t) && !seen.get(j) && !held.get(j) && (s.touch >> d & 1) == 1 && (t.touch >> BACK[d] & 1) == 1) { seen.set(j); if (e == w.length) w = Arrays.copyOf(w, e * 2); w[e++] = j; } } }
             if (ties > 0 && !rock && e <= 16 * ties) { for (int k = 0; k < e; k++) held.set(w[k]); continue; }
-            find(true, ties > 0 ? "too heavy for its chains" : rock ? "rock in mid-air" : "loose", w[lowest(w, e)], e, common(names) + (ties > 0 ? " on " + ties + " chain ends" : ""));
+            drop(w, e); find(true, ties > 0 ? "too heavy for its chains" : rock ? "rock in mid-air" : "loose", w[lowest(w, e)], e, common(names) + (ties > 0 ? " on " + ties + " chain ends" : ""));
         }
-        for (int i = 0; i < n; i++) if (st(i).sort == Sort.ROPE && !rope.get(i)) { int t = st(i).touch, up = next(i, (t & U) != 0 ? 4 : (t & E) != 0 ? 1 : 0); if (up >= 0 && st(up).sort == Sort.ROPE && (st(up).touch & t) != 0) continue; find(true, "chain without an anchor", i, 1, "its " + ((t & U) != 0 ? "upper" : "far") + " end meets " + (up < 0 ? "nothing" : st(up).text)); }
+        for (int k0 = 0; k0 < odds; k0++) { int i = odd[k0]; if (st(i).sort != Sort.ROPE || rope.get(i)) continue; int t = st(i).touch, up = next(i, (t & U) != 0 ? 4 : (t & E) != 0 ? 1 : 0); if (up >= 0 && st(up).sort == Sort.ROPE && (st(up).touch & t) != 0) continue; drop(i); find(true, "chain without an anchor", i, 1, "its " + ((t & U) != 0 ? "upper" : "far") + " end meets " + (up < 0 ? "nothing" : st(up).text)); }
     }
     private static int[] more(int[] q, int b) { return b == q.length ? Arrays.copyOf(q, b * 2) : q; }
     private int lowest(int[] w, int e) { int b = 0; for (int k = 1; k < e; k++) if (w[k] % v.ny < w[b] % v.ny) b = k; return b; }
@@ -124,20 +142,27 @@ public final class Support {
 
     /** Everything that is fixed to a face of something else, gravity, and things that come in two halves. */
     private void fixtures() {
-        for (int i = 0; i < at.length; i++) {
-            State s = st(i); boolean exact = v.blocks.containsKey(i); if (s.sort == Sort.AIR || s.sort == Sort.WET || s.sort == Sort.LEAF || !exact && s.sort != Sort.HUNG) continue; int below = next(i, 5), above = next(i, 4); State u = below < 0 ? null : st(below); String n = s.name;
+        for (int k0 = 0; k0 < odds; k0++) {
+            int i = odd[k0]; State s = st(i); boolean exact = this.exact.get(i); if (s.sort == Sort.AIR || s.sort == Sort.WET || s.sort == Sort.LEAF || !exact && s.sort != Sort.HUNG) continue; int below = next(i, 5), above = next(i, 4); State u = below < 0 ? null : st(below); String n = s.name;
             if (exact && u != null && s.falls() && (u.sort == Sort.AIR || u.sort == Sort.WET || u.sort == Sort.HUNG)) find(true, "will fall", i, 1, n + " over " + u.name);
             if (exact && n.equals("dirt_path") && above >= 0 && st(above).full) find(true, "path under a block", i, 1, "turns to dirt under " + st(above).name);
             if (s.host >= 0) {
                 int j = next(i, s.host); State h = j < 0 ? null : st(j); boolean upper = "upper".equals(s.p.get("half"));
-                if (!upper && (h == null || !holds(s, n, h, BACK[s.host]))) find(true, (n.contains("lantern") || n.contains("torch") ? "lamp" : n.contains("sign") || n.contains("banner") ? "sign or banner" : n.equals("ladder") ? "ladder" : "fixture") + " without hold", i, 1, plain(s) + " needs its " + FACE[s.host] + " side held, there is " + plain(h));
-                else if (exact && !upper && soil(n) && !earth(h, j)) find(true, "plant on the wrong ground", i, 1, n + " on " + h.name);
-            } else if (s.host == -2) { int f = State.face(s.get("facing", "north")); boolean ok = false; for (int d : new int[]{(f + 1) % 4, (f + 3) % 4}) { int j = next(i, d); if (j >= 0 && (carries(st(j)) && (st(j).touch >> BACK[d] & 1) == 1 || st(j).host == -2)) ok = true; } if (!ok) find(true, "sign or banner without hold", i, 1, n + " facing " + FACE[f] + " needs a wall at one end"); }
-            else if (s.host == -3) { boolean ok = false; String want = ""; for (int d = 0; d < 6; d++) if ("true".equals(s.p.get(FACE[d]))) { want += FACE[d] + " "; int j = next(i, d); if (j >= 0 && (st(j).firm >> BACK[d] & 1) == 1) ok = true; } if (above >= 0 && st(above).name.equals(n)) ok = true; if (!ok) find(true, "vine without a wall", i, 1, n + " on side " + (want.isEmpty() ? "(none given)" : want.trim())); }
+                if (!upper && (h == null || !holds(s, n, h, BACK[s.host]))) { if (!n.endsWith("_door") && !n.endsWith("_bed")) drop(i); find(true, (n.contains("lantern") || n.contains("torch") ? "lamp" : n.contains("sign") || n.contains("banner") ? "sign or banner" : n.equals("ladder") ? "ladder" : "fixture") + " without hold", i, 1, plain(s) + " needs its " + FACE[s.host] + " side held, there is " + plain(h)); }
+                else if (exact && !upper && soil(n) && !earth(h, j)) { drop(i); find(true, "plant on the wrong ground", i, 1, n + " on " + h.name); }
+            } else if (s.host == -2) { int f = State.face(s.get("facing", "north")); boolean ok = false; for (int d : new int[]{(f + 1) % 4, (f + 3) % 4}) { int j = next(i, d); if (j >= 0 && (carries(st(j)) && (st(j).touch >> BACK[d] & 1) == 1 || st(j).host == -2)) ok = true; } if (!ok) drop(i); if (!ok) find(true, "sign or banner without hold", i, 1, n + " facing " + FACE[f] + " needs a wall at one end"); }
+            else if (s.host == -3) { boolean ok = false; String want = ""; for (int d = 0; d < 6; d++) if ("true".equals(s.p.get(FACE[d]))) { want += FACE[d] + " "; int j = next(i, d); if (j >= 0 && (st(j).firm >> BACK[d] & 1) == 1) ok = true; } if (above >= 0 && st(above).name.equals(n)) ok = true; if (!ok) drop(i); if (!ok) find(true, "vine without a wall", i, 1, n + " on side " + (want.isEmpty() ? "(none given)" : want.trim())); }
             else if (s.host == -4 && (u == null || u.sort != Sort.WET)) find(true, "fixture without hold", i, 1, "lily_pad needs water below");
+            if (n.endsWith("_sign")) legible(i, s, n); String way = s.p.get("facing"); if (exact && way != null && !WAYS.contains(way)) find(true, "no such state", i, 1, s.text + ": the game puts something else here");
             if (!exact) continue; halves(i, s, n, below, above);
             if ((n.endsWith("_fence") || n.endsWith("_wall") || n.endsWith("glass_pane") || n.equals("iron_bars")) && !s.p.containsKey("north") && !s.p.containsKey("east") && !s.p.containsKey("south") && !s.p.containsKey("west")) for (int d = 0; d < 4; d++) { int j = next(i, d); if (j >= 0 && st(j).name.equals(n)) { find(false, "does not join", i, 1, n + " beside another: the state names no side (north=true ...), so it is placed as a lone post"); break; } }
         }
+    }
+    private static final Set<String> WAYS = Set.of(FACE);
+    /** Nothing may stand between a sign and the eyes of somebody four blocks away (Sight.SPACE): whole blocks, thin ones and leaves cover it, water and herbs do not. */
+    private void legible(int i, State s, String n) {
+        int f; if (s.p.containsKey("facing")) f = State.face(s.p.get("facing")); else { int r = Integer.parseInt(s.get("rotation", "0")); if (r % 4 != 0) return; f = new int[]{2, 3, 0, 1}[r / 4]; }
+        int j = i, away = 0; for (int[] q : Sight.SPACE) { while (away < q[0]) { j = next(j, f); if (j < 0) return; away++; } if (i % v.ny + q[1] >= v.ny) continue; State o = st(j + q[1]); if (o.sort == Sort.SOLID || o.sort == Sort.FRAME || o.sort == Sort.LEAF) { find(true, "sign covered", i, 1, n + " facing " + FACE[f] + " has " + o.name + " " + q[0] + " in front of it" + (q[1] > 0 ? ", one up" : "")); return; } }
     }
     private static String plain(State s) { return s == null ? "nothing" : s.text.replace("minecraft:", ""); }
     /** Whether face of h can hold s. */
@@ -157,18 +182,18 @@ public final class Support {
     /** Ground a plant lives on. Plain stone of the island's own top turns to grass with the biome. */
     private boolean earth(State h, int j) {
         String n = h.name; int k = v.v[j] & 255; if (h.sort == Sort.HUNG || n.contains("dirt") && !n.equals("dirt_path") || EARTH.contains(n) || LOOSE.contains(n)) return true;
-        return !v.blocks.containsKey(j) && v.tag[j] == Volume.AUTO && Mat.of(k).use == 'N' && !v.looks.containsKey(Mat.of(k));
+        return !exact.get(j) && v.tag[j] == Volume.AUTO && Mat.of(k).use == 'N' && !v.looks.containsKey(Mat.of(k));
     }
     private static final Set<String> TALL = Set.of("tall_grass", "large_fern", "sunflower", "lilac", "rose_bush", "peony", "tall_seagrass", "small_dripleaf", "pitcher_plant");
     private void halves(int i, State s, String n, int below, int above) {
         boolean door = n.endsWith("_door"), bed = n.endsWith("_bed"), low = s.get("half", "lower").equals("lower"), foot = s.get("part", "foot").equals("foot"); if (!door && !bed && !TALL.contains(n)) return; int f = State.face(s.get("facing", "north"));
         int j = bed ? next(i, foot ? f : BACK[f]) : low ? above : below; State o = j < 0 ? null : st(j); boolean ok = o != null && o.name.equals(n) && (bed ? o.get("part", "foot").equals("foot") != foot : o.get("half", "lower").equals("lower") != low);
         for (String k : bed ? new String[]{"facing"} : door ? new String[]{"facing", "hinge", "open"} : new String[0]) ok = ok && Objects.equals(o.p.get(k), s.p.get(k));
-        if (!ok) find(true, "half a " + (door ? "door" : bed ? "bed" : "plant"), i, 1, plain(s) + " finds " + plain(o) + " where its other half belongs");
+        if (!ok && !door && !bed) drop(i); if (!ok) find(true, "half a " + (door ? "door" : bed ? "bed" : "plant"), i, 1, plain(s) + " finds " + plain(o) + " where its other half belongs");
     }
     /** A chest opens only when no whole block lies on it; and every declared chest has to be one. */
     private void chests() {
-        for (int i = 0; i < at.length; i++) if (st(i).name.equals("chest") || st(i).name.equals("trapped_chest")) { int a = next(i, 4); if (a >= 0 && st(a).full) find(true, "chest cannot open", i, 1, "under " + st(a).name); }
+        for (int k0 = 0; k0 < odds; k0++) { int i = odd[k0]; if (st(i).name.equals("chest") || st(i).name.equals("trapped_chest")) { int a = next(i, 4); if (a >= 0 && st(a).full) find(true, "chest cannot open", i, 1, "under " + st(a).name); } }
         for (Anchor a : v.anchors) if (a.kind().equals(Anchor.CHEST)) { int x = (int) Math.floor(a.x() + v.nx / 2.), z = (int) Math.floor(a.z() + v.nz / 2.), y = a.y() + v.sea; boolean in = x >= 0 && z >= 0 && y >= 0 && x < v.nx && z < v.nz && y < v.ny; int i = in ? (z * v.nx + x) * v.ny + y : 0; if (!in || !st(i).name.endsWith("chest")) out.add(new Finding(true, "no chest at its mark", (int) Math.floor(a.x()), a.y(), (int) Math.floor(a.z()), 1, a.arg() + " finds " + (in ? st(i).name : "the edge of the grid"))); }
     }
 
@@ -187,43 +212,50 @@ public final class Support {
             for (int k = stop, e = b; k < e; k++) for (int d = 4; d < 6; d++) for (int j = next(q[k], d); j >= 0 && arm[j] == 0 && rock(j); j = next(j, d)) { arm[j] = arm[q[k]]; q = more(q, b); q[b++] = j; }
         }
         int[] count = new int[128]; for (byte k : arm) if (k > 1) count[k]++; int[][] by = new int[128][]; for (int k = 0; k < 128; k++) { by[k] = new int[count[k]]; count[k] = 0; } for (int i = 0; i < n; i++) if (arm[i] > 1) by[arm[i]][count[arm[i]]++] = i;
-        Union u = new Union(); Set<Integer> told = new HashSet<>();
+        BitSet mine = new BitSet(n); for (int[] l : by) for (int i : l) mine.set(i); Union u = new Union(mine, n); Set<Integer> told = new HashSet<>();
         for (int k = 126; k > 1; k--) {
             if (by[k].length == 0) continue; for (int i : by[k]) u.add(i); for (int i : by[k]) for (int d = 0; d < 6; d++) { int j = next(i, d); if (j >= 0 && arm[j] >= k) u.join(i, j); }
-            Map<Integer, int[]> cut = new HashMap<>(); Map<Integer, Set<Integer>> cols = new HashMap<>(); for (int i : by[k]) { int r = u.root(i); cut.computeIfAbsent(r, z -> new int[]{0, i})[0]++; cols.computeIfAbsent(r, z -> new HashSet<>()).add(i / ny); }
-            for (var e : cut.entrySet()) { int s = e.getValue()[0], beyond = u.mass(e.getKey()) - s; if (beyond < 60) continue; double thick = s / (double) cols.get(e.getKey()).size(), most = 5 + 2.5 * thick, is = beyond / (double) s; if (is <= most || !told.add(u.first(e.getKey()))) continue; find(is > 1.7 * most, "thin hold of an overhang", e.getValue()[1], beyond, String.format(Locale.ROOT, "%d blocks of rock hang on a section of %d (%.1f thick); it can take about %.0f", beyond, s, thick, most * s)); }
+            Map<Integer, int[]> cut = new HashMap<>(); for (int i : by[k]) { int[] g = cut.computeIfAbsent(u.root(i), z -> new int[]{0, i, 0, -1}); g[0]++; if (g[3] != i / ny) { g[2]++; g[3] = i / ny; } } // cells come column by column
+            for (var e : cut.entrySet()) { int s = e.getValue()[0], beyond = u.mass(e.getKey()) - s; if (beyond < 60) continue; double thick = s / (double) e.getValue()[2], most = 5 + 2.5 * thick, is = beyond / (double) s; if (is <= most || !told.add(u.first(e.getKey()))) continue; find(is > 1.7 * most, "thin hold of an overhang", e.getValue()[1], beyond, String.format(Locale.ROOT, "%d blocks of rock hang on a section of %d (%.1f thick); it can take about %.0f", beyond, s, thick, most * s)); }
         }
     }
-    /** Rock that stands: whatever is above a level must have a section there that suits it. */
+    /** Rock that stands: whatever is above a level must have a section there that suits it. Works on whole upright runs of rock, from the top down. */
     private void stems() {
-        int ny = v.ny; Union u = new Union(); Set<Integer> told = new HashSet<>(); int[] l = new int[v.n2];
-        for (int y = ny - 1; y > Math.max(1, v.sea - 12); y--) {
-            int e = 0; for (int c = 0; c < v.n2; c++) if (rock(c * ny + y) && held.get(c * ny + y)) { l[e++] = c * ny + y; u.add(c * ny + y); }
-            for (int k = 0; k < e; k++) for (int d : new int[]{0, 3, 4}) { int j = next(l[k], d); if (j >= 0 && u.has(j)) u.join(l[k], j); }
-            Map<Integer, int[]> cut = new HashMap<>(); for (int k = 0; k < e; k++) { int i = l[k]; if (rock(i - 1)) cut.computeIfAbsent(u.root(i), z -> new int[]{0, i})[0]++; }
-            for (var g : cut.entrySet()) { int s = g.getValue()[0], m = u.mass(g.getKey()); if (m < 150) continue; double tall = m / (double) s, most = 14 + 5 * Math.sqrt(s); if (tall <= most || !told.add(u.first(g.getKey()))) continue; find(tall > 1.7 * most, "thin stem", g.getValue()[1], m, String.format(Locale.ROOT, "%d blocks of rock stand on %d", m, s)); }
+        int ny = v.ny, n = 0, low = Math.max(1, v.sea - 12); int[] col = new int[v.n2 * 2], top = new int[v.n2 * 2], bot = new int[v.n2 * 2], first = new int[v.n2 + 1];
+        for (int c = 0; c < v.n2; c++) { first[c] = n; for (int y = ny - 1; y >= low; y--) { if (!rock(c * ny + y)) continue; int t = y; while (y > 0 && rock(c * ny + y - 1)) y--; col = more(col, n); top = more(top, n); bot = more(bot, n); col[n] = c; top[n] = t; bot[n++] = y; } } first[v.n2] = n;
+        int[][] at = new int[ny][], end = new int[ny][]; int[] a = new int[ny], b = new int[ny]; for (int k = 0; k < n; k++) { a[top[k]]++; b[bot[k]]++; } for (int y = 0; y < ny; y++) { at[y] = new int[a[y]]; end[y] = new int[b[y]]; a[y] = b[y] = 0; } for (int k = 0; k < n; k++) { at[top[k]][a[top[k]]++] = k; end[bot[k]][b[bot[k]]++] = k; }
+        int[] up = new int[n], open = new int[n]; long[] mass = new long[n]; boolean[] told = new boolean[n], on = new boolean[n]; int[] live = new int[16]; int m = 0;
+        for (int y = ny - 1; y > low; y--) {
+            for (int k : at[y]) { up[k] = k; open[k] = 1; on[k] = true; live = more(live, m); live[m++] = k; }
+            for (int k : at[y]) { int c = col[k], x = c % v.nx, z = c / v.nx; for (int d = 0; d < 4; d++) { if (d == 0 && z == 0 || d == 1 && x == v.nx - 1 || d == 2 && z == v.nz - 1 || d == 3 && x == 0) continue; int e = c + (d == 0 ? -v.nx : d == 1 ? 1 : d == 2 ? v.nx : -1); for (int g = first[e]; g < first[e + 1]; g++) if (on[g] && top[g] >= y && bot[g] <= y) { int p = top(up, k), q = top(up, g); if (p == q) continue; if (mass[p] < mass[q]) { int t = p; p = q; q = t; } up[q] = p; mass[p] += mass[q]; open[p] += open[q]; told[p] |= told[q]; } } }
+            int keep = 0; for (int k = 0; k < m; k++) if (up[live[k]] == live[k]) live[keep++] = live[k]; m = keep; for (int k = 0; k < m; k++) mass[live[k]] += open[live[k]]; for (int k : end[y]) open[top(up, k)]--;
+            for (int k = 0; k < m; k++) {
+                int p = live[k], s = open[p]; if (s < 1 || mass[p] < 150 || told[p]) continue; double tall = mass[p] / (double) s, most = 14 + 5 * Math.sqrt(s); if (tall <= most) continue; told[p] = true; int where = -1; for (int g = 0; g < n && where < 0; g++) if (on[g] && top[g] >= y && bot[g] < y && top(up, g) == p) where = col[g] * ny + y; if (where < 0 || !held.get(where)) continue;
+                find(tall > 1.7 * most, "thin stem", where, (int) mass[p], String.format(Locale.ROOT, "%d blocks of rock stand on %d", mass[p], s));
+            }
         }
     }
+    private static int top(int[] up, int k) { while (up[k] != k) k = up[k] = up[up[k]]; return k; }
     /** Leaves that no branch reaches, and foliage far from any wood. */
     private void foliage() {
         int n = at.length; BitSet seen = new BitSet(n); int[] w = new int[1 << 12];
-        for (int i = 0; i < n; i++) {
-            if (st(i).sort != Sort.LEAF || seen.get(i)) continue; int e = 0; w[e++] = i; seen.set(i); List<Integer> near = new ArrayList<>();
+        for (int k0 = 0; k0 < odds; k0++) {
+            int i = odd[k0]; if (st(i).sort != Sort.LEAF || seen.get(i)) continue; int e = 0; w[e++] = i; seen.set(i); List<Integer> near = new ArrayList<>();
             for (int a = 0; a < e; a++) { boolean wood = false; for (int d = 0; d < 6; d++) { int j = next(w[a], d); if (j < 0) continue; State t = st(j); if (carries(t) && held.get(j)) wood = true; if (t.sort == Sort.LEAF && !seen.get(j)) { seen.set(j); w = more(w, e); w[e++] = j; } } if (wood) near.add(w[a]); }
-            if (near.isEmpty()) { find(true, "leaves without a branch", w[lowest(w, e)], e, st(i).name); continue; }
+            if (near.isEmpty()) { drop(w, e); find(true, "leaves without a branch", w[lowest(w, e)], e, st(i).name); continue; }
             Map<Integer, Integer> dist = new HashMap<>(); ArrayDeque<Integer> q = new ArrayDeque<>(near); int m = 1, last = i; for (int k : near) dist.put(k, 1);
             while (!q.isEmpty()) { int k = q.poll(); m = dist.get(k); last = k; for (int d = 0; d < 6; d++) { int j = next(k, d); if (j >= 0 && st(j).sort == Sort.LEAF && dist.putIfAbsent(j, m + 1) == null) q.add(j); } }
             if (m > 8) find(false, "foliage far from wood", last, 1, st(i).name + ", " + m + " blocks from the nearest branch");
         }
     }
-    /** Groups of blocks that only grow. */
+    /** Groups of blocks that only grow, over a fixed set of cells: a cell's number is its rank in the set. */
     private static final class Union {
-        private final Map<Integer, Integer> no = new HashMap<>(); private int[] up = new int[1 << 12], mass = new int[1 << 12], first = new int[1 << 12]; private int n;
-        void add(int i) { if (no.putIfAbsent(i, n) != null) return; up = more(up, n); mass = more(mass, n); first = more(first, n); up[n] = n; mass[n] = 1; first[n] = n++; }
-        boolean has(int i) { return no.containsKey(i); }
-        private int top(int k) { while (up[k] != k) k = up[k] = up[up[k]]; return k; }
-        void join(int i, int j) { int a = top(no.get(i)), b = top(no.get(j)); if (a == b) return; if (mass[a] < mass[b]) { int t = a; a = b; b = t; } up[b] = a; mass[a] += mass[b]; first[a] = Math.min(first[a], first[b]); }
-        int root(int i) { return top(no.get(i)); }
+        private final long[] set; private final int[] before, up, mass, first; private final BitSet in; private int n;
+        Union(BitSet cells, int size) { set = Arrays.copyOf(cells.toLongArray(), (size >> 6) + 1); before = new int[set.length]; int k = 0; for (int w = 0; w < set.length; w++) { before[w] = k; k += Long.bitCount(set[w]); } up = new int[k]; mass = new int[k]; first = new int[k]; in = new BitSet(k); }
+        private int no(int i) { return before[i >> 6] + Long.bitCount(set[i >> 6] & (1L << (i & 63)) - 1); }
+        void add(int i) { int k = no(i); if (in.get(k)) return; in.set(k); up[k] = k; mass[k] = 1; first[k] = n++; }
+        void join(int i, int j) { int a = top(up, no(i)), b = top(up, no(j)); if (a == b) return; if (mass[a] < mass[b]) { int t = a; a = b; b = t; } up[b] = a; mass[a] += mass[b]; first[a] = Math.min(first[a], first[b]); }
+        int root(int i) { return top(up, no(i)); }
         int mass(int r) { return mass[r]; }
         /** The block it began with: names an overhang while it grows. */
         int first(int r) { return first[r]; }

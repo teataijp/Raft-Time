@@ -119,7 +119,7 @@ public final class ShipControl {
             double in = (s.right ? 1 : 0) - (s.left ? 1 : 0);
             v.rudder = Math.max(-1, Math.min(1, v.rudder + in * 0.045));
         }
-        if (steering) v.releaseTicks = 1000;
+        v.steered = steering; if (steering) v.releaseTicks = 1000;
         else if (v.releaseTicks < 100) {
             double t = ++v.releaseTicks / 100.0;
             v.rudder = v.releaseFrom * (1 - t * t * (3 - 2 * t));
@@ -129,9 +129,11 @@ public final class ShipControl {
         double power = 0, high = 0;
         for (BlockPos p : v.sails) if (level.getBlockEntity(p) instanceof SailBlockEntity s && s.isOpen()) { SailBlock.Size z = s.size(); power += z.power; high += z.power * (p.getY() + z.height * 0.55); }
         v.power = power; m.thrust = m.side = 0;
+        // papers that go in or out change her pace within a few seconds, not with a jerk
+        m.quick += Math.max(-0.01, Math.min(0.01, Upgrades.factor(v, Upgrades.Kind.SPEED) - m.quick)); double calm = Motion.calm(Ocean.of(level).appliesTo(level) ? Math.max(Ocean.of(level).state.waveHeight, Ocean.of(level).local(level, v.at.x, v.at.z) * Ocean.LOCAL_HEIGHT) : 0); m.ceiling = m.ceiling > 1e6 ? calm : m.ceiling + Math.max(-0.25, Math.min(0.25, calm - m.ceiling));
         if (power > 0) {
             Vec3 wind = Weather.wind(level); double yaw = v.yaw, along = wind.x * Math.sin(yaw) + wind.z * Math.cos(yaw), across = wind.x * -Math.cos(yaw) + wind.z * Math.sin(yaw), shift = EOConfig.WIND_SHIFT.get();
-            m.thrust = m.push(power) * (1 + shift * along); m.side = m.push(power) * 0.5 * across; m.sideHeight = Math.max(0, high / power - ship.getMassTracker().getCenterOfMass().y());
+            m.thrust = m.push(power) * (1 + (m.quick * m.quick - 1) * v.open) * (1 + shift * along); m.side = m.push(power) * 0.5 * across; m.sideHeight = Math.max(0, high / power - ship.getMassTracker().getCenterOfMass().y());
         }
         // the rudder needs a wet blade and moving water
         boolean wet = false;

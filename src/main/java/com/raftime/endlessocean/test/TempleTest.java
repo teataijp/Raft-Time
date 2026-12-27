@@ -25,17 +25,26 @@ import java.util.function.BooleanSupplier;
 public final class TempleTest {
     private static int checks, failed; private static long time = 1000;
     private static void check(String n, boolean ok, Object d) { checks++; if (!ok) failed++; System.out.println("[TEMPLETEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
-    static final Map<String, Set<String>> FINDS = Map.of("HEART_OF_THE_TIDE", Set.of("tidal_heart"), "STORMSPIRE", Set.of("stormcaller", "gale"), "DROWNED_FOUNDRY", Set.of("hull_plate", "mastfeller"), "DIVERS_WELL", Set.of("divers_crown", "undertow"), "CAUSEWAY", Set.of("wavewalkers", "long_arm"), "REEF_VAULT", Set.of("reefsplitter", "old_faithful"), "BROADSIDE_BASTION", Set.of("broadside", "tidebreaker"));
+    /** The two legendaries each trial may give, never both. */
+    static final Map<String, Set<String>> FINDS = Map.ofEntries(Map.entry("HEART_OF_THE_TIDE", Set.of("divers_crown", "undertow")), Map.entry("STORMSPIRE", Set.of("stormcaller", "gale")), Map.entry("DROWNED_FOUNDRY", Set.of("hull_plate", "mastfeller")), Map.entry("DIVERS_WELL", Set.of("divers_crown", "undertow")), Map.entry("CAUSEWAY", Set.of("wavewalkers", "long_arm")), Map.entry("REEF_VAULT", Set.of("reefsplitter", "old_faithful")), Map.entry("BROADSIDE_BASTION", Set.of("broadside", "tidebreaker")),
+        Map.entry("PRISM_CHAPEL", Set.of("gale", "divers_crown")), Map.entry("SOWERS_STAIR", Set.of("mastfeller", "reefsplitter")), Map.entry("SALT_WEIGHHOUSE", Set.of("reefsplitter", "hull_plate")), Map.entry("MOTH_ARCHIVE", Set.of("wavewalkers", "undertow")), Map.entry("BELLOWS_OF_THE_SUN", Set.of("broadside", "stormcaller")));
+    static final List<String> FIRST = List.of("HEART_OF_THE_TIDE", "STORMSPIRE", "DROWNED_FOUNDRY", "DIVERS_WELL", "CAUSEWAY", "REEF_VAULT", "BROADSIDE_BASTION");
+    static String legend(ItemStack s) { var q = s.get(DataComponents.ITEM_NAME); return q != null && q.getContents() instanceof TranslatableContents x && x.getKey().startsWith("endlessocean.legend.") ? x.getKey().substring(20) : null; }
+    /** Exactly one sure piece, at most one legendary and only of this trial's two, the Tidal Heart from the Heart alone. Null when all is well; what other mods add is no fault. */
+    static String wrong(String n, Iterable<ItemStack> in) {
+        int gear = 0, legends = 0, hearts = 0, other = 0; for (ItemStack s : in) { if (s.isEmpty()) continue; String g = legend(s); if (g != null) { legends++; if (!FINDS.get(n).contains(g)) return "holds " + g; } else if (s.is(com.raftime.endlessocean.Reg.TIDAL_HEART.get())) hearts += s.getCount(); else if (s.isDamageableItem() && s.isEnchanted()) gear++; else other++; }
+        return gear < 1 || gear > 1 && !net.neoforged.fml.ModList.get().isLoaded("lootr") ? gear + " sure pieces" : legends > 1 ? legends + " legendaries" : hearts != (n.equals("HEART_OF_THE_TIDE") ? 1 : 0) ? hearts + " Tidal Hearts" : other < 1 ? "no supplies" : null;
+    }
 
     @SubscribeEvent
     public static void started(ServerStartedEvent e) {
         ServerLevel l = e.getServer().overworld(); checks = failed = 0; Atlas a = Isles.of(l);
-        if (a == null) check("ocean", false, "none"); else { spread(a); String only = System.getProperty("endlessocean.templetest.types", ""); for (String n : List.of("HEART_OF_THE_TIDE", "STORMSPIRE", "DROWNED_FOUNDRY", "DIVERS_WELL", "CAUSEWAY", "REEF_VAULT", "BROADSIDE_BASTION")) if (only.isEmpty() || only.contains(n)) try { play(l, n); } catch (Throwable x) { x.printStackTrace(); check(n + " without an exception", false, x); } }
+        if (a == null) check("ocean", false, "none"); else { spread(a); String only = System.getProperty("endlessocean.templetest.types", ""); for (String n : FIRST) if (only.isEmpty() || only.contains(n)) try { play(l, n); } catch (Throwable x) { x.printStackTrace(); check(n + " without an exception", false, x); } }
         System.out.println("[TEMPLETEST] DONE " + checks + " checks, " + failed + " failed"); e.getServer().halt(false);
     }
     /** Where the temples lie on twenty charts: every kind within a day's sail, none on the doorstep. The share of all islands is PlaceTest's. */
     private static void spread(Atlas real) {
-        int missing = 0, early = 0; double far = 0; StringBuilder w = new StringBuilder(); for (int s = 0; s < 20; s++) { Atlas a = s == 0 ? real : new Atlas(s * 7919L); Map<IsleType, Double> seen = new EnumMap<>(IsleType.class); for (Isle i : a.near(0, 0, 14000)) if (i.trial()) { double d = Math.hypot(i.x, i.z); seen.merge(i.type(), d, Math::min); if (d < 1000) early++; } int kinds = 0; for (String n : FINDS.keySet()) { Double d = seen.get(IsleType.valueOf(n)); if (d != null) { kinds++; far = Math.max(far, d); } } if (kinds < FINDS.size()) { missing++; w.append(s).append(seen.keySet()).append(' '); } }
+        int missing = 0, early = 0; double far = 0; StringBuilder w = new StringBuilder(); for (int s = 0; s < 20; s++) { Atlas a = s == 0 ? real : new Atlas(s * 7919L); Map<IsleType, Double> seen = new EnumMap<>(IsleType.class); for (Isle i : a.near(0, 0, 14000)) if (i.trial()) { double d = Math.hypot(i.x, i.z); seen.merge(i.type(), d, Math::min); if (d < 1000) early++; } int kinds = 0; for (String n : FIRST) { Double d = seen.get(IsleType.valueOf(n)); if (d != null) { kinds++; far = Math.max(far, d); } } if (kinds < FIRST.size()) { missing++; w.append(s).append(seen.keySet()).append(' '); } }
         check("each temple lies within 14,000 blocks on 20 charts", missing == 0, missing + " charts lack one " + w + ", farthest " + (int) far); check("no temple within 1,000 blocks", early == 0, early);
     }
 
@@ -50,19 +59,19 @@ public final class TempleTest {
     private static boolean wet(BlockPos p) { return l.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER); }
 
     private static void play(ServerLevel level, String n) {
-        l = level; isle = Temples.nearest(l, BlockPos.ZERO, n); if (isle == null) { check(n + " exists", false, "none within 9,000 blocks"); return; } isle.places(); long t0 = System.nanoTime(); int R = isle.size() / 2 >> 4;
+        l = level; isle = Temples.nearest(l, BlockPos.ZERO, n); if (isle == null) { check(n + " exists", false, "none within 14,000 blocks"); return; } isle.places(); long t0 = System.nanoTime(); int R = isle.size() / 2 >> 4;
         for (int x = (isle.x >> 4) - R; x <= (isle.x >> 4) + R; x++) for (int z = (isle.z >> 4) - R; z <= (isle.z >> 4) + R; z++) l.getChunk(x, z); System.out.printf("[TEMPLETEST] %s: chunks in %d ms%n", isle, (System.nanoTime() - t0) / 1000000);
         t = Temples.open(l, isle); check(n + " wakes", t != null, isle); if (t == null) return; f = FakePlayerFactory.getMinecraft(l); f.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); stand(new BlockPos(isle.x + 100, 90, isle.z)); run(41);
-        int signs = 0, dumb = 0; for (Isle.Place p : isle.placesNow()) if (p.arg().startsWith("sign:")) { signs++; if (!(l.getBlockEntity(p.pos()) instanceof SignBlockEntity s) || !s.isWaxed() || s.getFrontText().getMessage(0, false).getString().isEmpty()) { dumb++; System.out.println("[TEMPLETEST] sign " + p + " is " + l.getBlockState(p.pos())); } } check(n + " inscriptions are written", signs > 1 && dumb == 0, signs + " signs, " + dumb + " blank");
+        int planks = 0; for (Isle.Place p : isle.placesNow()) if (p.kind().equals(Anchor.MOORING)) for (BlockPos q : BlockPos.betweenClosed(p.pos().offset(-4, -1, -4), p.pos().offset(4, 1, 4))) if (l.getBlockState(q).is(Blocks.OAK_PLANKS)) planks++; check(n + " has no raft of the drawing at its mooring", planks == 0, planks + " planks");
+        int signs = 0, dumb = 0; for (Isle.Place p : isle.placesNow()) if (p.arg().startsWith("sign:")) { signs++; if (!(l.getBlockEntity(p.pos()) instanceof SignBlockEntity s) || !s.isWaxed() || s.getFrontText().getMessage(0, false).getString().isEmpty()) { dumb++; System.out.println("[TEMPLETEST] sign " + p + " is " + l.getBlockState(p.pos())); } } check(n + " inscriptions are written", signs > 1 && dumb == 0, signs + " signs, " + dumb + " blank"); StringBuilder hid = new StringBuilder(); for (Isle.Place p : t.inscriptions().all()) { String w = t.inscriptions().unread(p); if (!w.isEmpty()) hid.append(p.arg()).append(": ").append(w).append("; "); } check(n + " inscriptions can be read from four blocks away", hid.isEmpty(), hid + "" + t.inscriptions().cleared() + " blocks cleared by the temple");
         switch (n) { case "HEART_OF_THE_TIDE" -> heart(n); case "STORMSPIRE" -> spire(n); case "DROWNED_FOUNDRY" -> foundry(n); case "DIVERS_WELL" -> well(n); case "CAUSEWAY" -> causeway(n); case "REEF_VAULT" -> vault(n); default -> bastion(n); }
-        check(n + " is won", t.won(), t.state()); BlockPos c = null; for (Isle.Place p : isle.placesNow()) if (p.arg().equals("reward") || p.arg().equals("temple:" + n.toLowerCase(Locale.ROOT))) c = p.pos(); loot(n, c);
+        check(n + " is won", t.won(), t.state()); loot(n, t.rewardAt());
         CompoundTag k = Temples.Book.of(l).save(new CompoundTag(), l.registryAccess()); check(n + " is remembered", k.getCompound(isle.id()).getBoolean("won"), k.getCompound(isle.id()));
     }
     private static void loot(String n, BlockPos p) {
-        if (!(l.getBlockEntity(p) instanceof ChestBlockEntity c) || c.getLootTable() == null) { check(n + " chest", false, l.getBlockState(p) + " at " + p); return; } check(n + " chest can be opened", !l.getBlockState(p.above()).isRedstoneConductor(l, p.above()), l.getBlockState(p.above())); List<ItemStack> in = new ArrayList<>(); Set<String> got = new TreeSet<>();
-        if (net.neoforged.fml.ModList.get().isLoaded("lootr")) { System.out.println("[TEMPLETEST] " + n + ": Lootr fills chests for the player who opens them, see the loot test"); return; }
+        if (net.neoforged.fml.ModList.get().isLoaded("lootr")) { check(n + " chest is Lootr's own", l.getBlockState(p).getBlock().toString().contains("lootr:lootr_chest"), l.getBlockState(p)); return; } if (!(l.getBlockEntity(p) instanceof ChestBlockEntity c) || c.getLootTable() == null) { check(n + " chest", false, l.getBlockState(p) + " at " + p); return; } check(n + " chest can be opened", !l.getBlockState(p.above()).isRedstoneConductor(l, p.above()), l.getBlockState(p.above())); List<ItemStack> in = new ArrayList<>(); Set<String> got = new TreeSet<>();
         { c.unpackLootTable(f); for (int i = 0; i < c.getContainerSize(); i++) in.add(c.getItem(i)); }
-        for (ItemStack s : in) { if (s.isEmpty()) continue; got.add(BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()); var q = s.get(DataComponents.ITEM_NAME); if (q != null && q.getContents() instanceof TranslatableContents x && x.getKey().startsWith("endlessocean.legend.")) got.add(x.getKey().substring(20)); } check(n + " chest holds its finds", got.containsAll(FINDS.get(n)), got);
+        for (ItemStack s : in) if (!s.isEmpty()) got.add(legend(s) != null ? legend(s) : BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()); String bad = wrong(n, in); check(n + " chest holds what it should", bad == null, bad == null ? got : bad + " in " + got);
     }
 
     private static void heart(String n) {
@@ -72,7 +81,7 @@ public final class TempleTest {
     }
     private static void spire(String n) {
         List<BlockPos> b = hooks("hoop"); check(n + " has bells", b.size() >= 3 && b.stream().allMatch(p -> l.getBlockEntity(p) instanceof BellBlockEntity), b.size()); use(b.get(1)); check(n + " upper hoop stays silent first", t.state().startsWith("bells 0"), t.state());
-        f.setPos(b.get(0).getX() + 1.5, b.get(0).getY(), b.get(0).getZ() + .5); Set<Integer> bolts = new HashSet<>(); int sky = 0; for (BlockPos q : b) if (l.canSeeSky(q.above())) { sky++; f.setPos(q.getX() + .5, q.getY(), q.getZ() + .5); } until(1200, () -> { for (LightningBolt x : l.getEntitiesOfClass(LightningBolt.class, new AABB(f.blockPosition()).inflate(4))) bolts.add(x.getId()); return bolts.size() > 1; }); check(n + " lightning finds who stands outside", bolts.size() > 1, bolts.size() + " strikes, " + sky + " balconies under the sky");
+        f.setPos(b.get(0).getX() + 1.5, b.get(0).getY(), b.get(0).getZ() + .5); Set<Integer> bolts = new HashSet<>(); int sky = 0; for (BlockPos bell : b) for (BlockPos q : BlockPos.betweenClosed(bell.offset(-2, -2, -2), bell.offset(2, -2, 2))) if (l.canSeeSky(q.above()) && l.getBlockState(q).isAir() && !l.getBlockState(q.below()).isAir()) { sky++; f.setPos(q.getX() + .5, q.getY(), q.getZ() + .5); } until(1200, () -> { for (LightningBolt x : l.getEntitiesOfClass(LightningBolt.class, new AABB(f.blockPosition()).inflate(4))) bolts.add(x.getId()); return bolts.size() > 1; }); check(n + " lightning finds who stands outside", bolts.size() > 1, bolts.size() + " strikes, " + sky + " balconies under the sky");
         for (BlockPos q : b) use(q);
     }
     private static void foundry(String n) {

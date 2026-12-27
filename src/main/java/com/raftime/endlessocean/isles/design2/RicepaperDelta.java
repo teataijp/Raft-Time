@@ -67,7 +67,12 @@ public final class RicepaperDelta implements Blueprint {
             if (I.keep == null) I.keep = new boolean[I.n2]; I.keep[c] = true; }
         // no plot may run out: whatever stands beside its water at the same height is solid
         for (int c = nx; c < I.n2 - nx; c++) { if (kind[c] != 1 && kind[c] != 3) continue; int y = level.applyAsInt(c) - (kind[c] == 1 ? 1 : 0), i = c * ny + I.sea + y; if (I.v[i] != WATER.id && I.v[i] != KELP.id) continue; for (int e : new int[]{ny, -ny, nx * ny, -nx * ny}) { int k = Mat.kind(I.v[i + e]); if (k != 1 && k != 3 && I.v[i + e] != WATER.id && I.v[i + e] != KELP.id) put(I, i + e, BRICK_END); } if (Mat.kind(I.v[i - 1]) != 1) put(I, i - 1, MUD); }
+        // nobody climbs two courses out of the water: every plot and ditch has a block of mud against its berm to step on, long ones have several
+        boolean[] seen = new boolean[I.n2]; int[] q = new int[I.n2], D = {1, -1, nx, -nx}; for (int c0 = nx; c0 < I.n2 - nx; c0++) { if (seen[c0] || kind[c0] != 1 && kind[c0] != 3) continue; int y = level.applyAsInt(c0) - (kind[c0] == 1 ? 1 : 0) + I.sea; if (!wet(I, c0 * ny + y)) continue; int n = 0; q[n++] = c0; seen[c0] = true; List<Integer> edge = new ArrayList<>();
+            for (int k = 0; k < n; k++) { int c = q[k]; boolean by = false; for (int d : D) { int e = c + d, i = e * ny + y; if (e < nx || e >= I.n2 - nx) continue; if (!seen[e] && kind[e] == kind[c0] && wet(I, i)) { seen[e] = true; q[n++] = e; } by |= Mat.kind(I.v[i + 1]) == 1 && I.v[i + 2] == 0 && I.v[i + 3] == 0; } if (by) edge.add(c); }
+            List<Integer> set = new ArrayList<>(); for (int c : edge) { boolean far = true; for (int e : set) far &= Math.abs(c % nx - e % nx) + Math.abs(c / nx - e / nx) >= 14; if (far) { set.add(c); put(I, c * ny + y, MUD); } } }
     }
+    private static boolean wet(LargeKit I, int i) { return I.v[i] == WATER.id || I.v[i] == KELP.id; }
     private static Mat PACKED() { return BRICK_END; }
     private static void put(LargeKit I, int i, Mat m) { I.v[i] = m.id; I.tag[i] = Volume.BUILT; I.blocks.remove(i); }
 
@@ -85,7 +90,7 @@ public final class RicepaperDelta implements Blueprint {
     }
     /** Bowl of the spring: a ring of mossy stone, water that wells up from below, a gate of bamboo with paper streamers over it. */
     private static void spring(LargeKit I, double[] s, long seed) {
-        for (int a = -9; a <= 9; a++) for (int b = -9; b <= 9; b++) { double q = hypot(a, b) + .8 * fbm(a / 3., b / 3., seed + 40, 2), x = Joinery.mid(s[0]) + a, z = Joinery.mid(s[1]) + b; if (q > 8) continue; for (int y = S; y < S + 9; y++) if (q < 7.4) Spans.clear(I, x, y, z); if (q < 5.4) { for (int y = S - 3; y < S; y++) Joinery.set(I, x, y, z, "water"); Joinery.set(I, x, S - 4, z, q < 2 ? "sea_lantern" : hash(a, b, 41) < .4 ? "mossy_cobblestone" : "clay"); Joinery.set(I, x, S - 5, z, "stone"); } else { for (int y = S - 5; y < S; y++) Joinery.set(I, x, y, z, y == S - 1 && hash(a, b, 42) < .6 ? "moss_block" : "mossy_cobblestone"); if (q < 6.5 && hash(a, b, 43) < .3) Joinery.set(I, x, S, z, "mossy_cobblestone_slab[type=bottom]"); } }
+        for (int a = -9; a <= 9; a++) for (int b = -9; b <= 9; b++) { double q = hypot(a, b) + .8 * fbm(a / 3., b / 3., seed + 40, 2), x = Joinery.mid(s[0]) + a, z = Joinery.mid(s[1]) + b; if (q > 8) continue; for (int y = S; y < S + 9; y++) if (q < 7.4) Spans.clear(I, x, y, z); if (q < 5.4) { for (int y = S - 3; y < S; y++) Joinery.set(I, x, y, z, "water"); Joinery.set(I, x, S - 4, z, q < 2 ? "sea_lantern" : hash(a, b, 41) < .4 ? "mossy_cobblestone" : "clay"); Joinery.set(I, x, S - 5, z, "stone"); if (a >= 3 && Math.abs(b) <= 2) for (int y = S - 3; y < S - 1; y++) Joinery.set(I, x, y, z, "mossy_cobblestone"); /* one wades out here */ } else { for (int y = S - 5; y < S; y++) Joinery.set(I, x, y, z, y == S - 1 && hash(a, b, 42) < .6 ? "moss_block" : "mossy_cobblestone"); if (q < 6.5 && hash(a, b, 43) < .3) Joinery.set(I, x, S, z, "mossy_cobblestone_slab[type=bottom]"); } }
         I.protect(s[0] - 9, S - 6, s[1] - 9, s[0] + 9, S + 8, s[1] + 9); I.clear(s[0], s[1], 11);
     }
     /** The overflow: a channel between low kerbs, wet at the start and dry further on, down which one walks to the room. */

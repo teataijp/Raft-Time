@@ -8,6 +8,12 @@
 `test/SalvageTest`, also started twice: leftovers of older versions, a long run without anything loose, how often crates come, what is in them, a ship at 12 blocks a second meeting one, opening, emptying, sinking, breaking, hook, nets, and whether a first ship can be made on the start island without mobs or chests.
 Not covered there: FTB Teams, storm damage, rescue and coming back aboard after a ship has moved, the Leviathan.
 
+## Version 2.x, coins, papers and the tab "Ship upgrades"
+`tools/ships/SpeedSim.java` tries the speeds without the game. `test/UpgradeTest` (`-Dt.upgradetest=true`, started twice; `-Dt.upgradetest.only=sailing` for a part) covers coins in chests, the recipe, every way of putting papers in and taking them out with thousands of wild clicks, what each paper does, papers in the wreck, saving, and ships at 0, 25 and 100 speed papers, held at 25 as released (`-Dt.upgradetest.hold=100` lets all work): straight on, hard over, a jump, a storm, a cliff, a wall, a shoal, a beach, with cows, a signed-on hand and a stand-in player on deck.
+Pack parts `upgrades`, `papers`, `fast`, `aground`; `calm25` to `calm100` make the sea first and so measure the ship and not how fast the machine makes chunks. The pack's test machine has two cores: in new sea it stops ships with and without papers. Client scene `upgrades`: the tab with real clicks at interface sizes 1 to 4 in windows of 1280x720 and 854x480.
+Known: animals on deck sometimes wander a few blocks (up to 7.6 seen), most often with a signed-on hand about, at any speed and without papers too. In the pack it also happened twice without a hand. The cause is not found.
+Not covered: boarding at speed, two real clients on one fast ship, a real graphics card. On the slow test client an island came into sight only after the ship had run onto it at 30 blocks a second.
+
 ## Version 2.x, grappling hooks
 `tools/grapple/SwingSim.java` tries the rope maths without the game: swings keep their height, a moving hold changes nothing, 20,000 ticks of random keys. `test/GrappleTest` (-Dt.grappletest=true) moves a stand-in player with the code of the real client and reports every step with real movement packets: four hooks up a 20 block cliff, swing, letting out rope, leap, a hitch of 12 steps in one tick, the server's limits, a crate, a ship under sail, out of the water onto her deck, fall damage. The `temple` test throws a hook at the sealed End temple. Client scene: `grapple`.
 
@@ -25,12 +31,26 @@ Not covered there: FTB Teams, storm damage, rescue and coming back aboard after 
 * Crew with Echo Warrior: signing on by right click, four hands at work on a moving deck, pointing at an enemy ship with the middle mouse button, boarding, the mark, warning effects. Pick block still works on near blocks. Pictures of two temples, the End temple in its storm and the lava ocean from a ship.
 * Cost on the test machine per tick, one ship: 94 blocks 0.1 ms ours and 3 ms Sable and the game; 965 blocks 0.1 and 5; 2,701 blocks 0.15 and 14. A dozen holes at once cost a single tick of 10 to 20 ms.
 * The view from the helm: `test/HelmCheck` tries its framing by numbers on ships of 3 to 60 blocks (in the game's absence too, see the class), `helm_*` scenes in `test/ClientDemo` take the wheel with a real click and film hands and camera, look round, zoom, steer, sail through a storm, lie under cliffs, and end the view by letting go, a hard blow, death and sinking.
-* The composed music: the joins of all three loops and the change to the second part of Great Exit are compared sample by sample with the files (`./gradlew musicTest`, 32 checks). A real client played a whole voyage (on and off the raft, 100 blocks out, pirates, a wild Leviathan, the guardian, slider at 0, pause); in its recorded sound Great Exit runs through its loops into the second part without one sample missing.
+* The composed music: the joins of all six loops, the draw of the pirate songs and the change to the second part of Great Exit are compared sample by sample with the files (`./gradlew musicTest`). A real client played a whole voyage (on and off the raft, 30 blocks out, pirates, a wild Leviathan, the guardian, slider at 0, pause); in its recorded sound Great Exit runs through its loops into the second part without one sample missing.
 * Not run: a real graphics card and its frame rate, more than one real client, bad connections, the whole pack with a client, the Leviathan on screen, listening by a person.
 * Open: with Sodium, Iris and Sable 2.0.6 the view is not tinted while the eyes are under the water of a flooded hold. The water itself is drawn, and the tint works without them.
 * On a very slow computer a ship can stay unseen for some seconds after it comes into sight, because the game builds chunks in the order they came.
 
 The sections below describe the 1.x adventure and its old tests.
+
+## Version 2.x, Echoes of the sea
+| Test (`ci/tests.txt`) | What it checks |
+|---|---|
+| `crew60` | With Echo Warrior: each of the sixty is called, follows, fights, uses the active skill, learns, is saved, goes home and comes again; relics in chests, none in what trials pay; far players do not make the mod's archer load the world |
+| `crew60none` | Without it: relics and Echoes sleep and keep every line of their data |
+| `trip1`, `trip2`, `trip3` | One world with the mod, without it, with it again |
+| `crewsours` | The crew test with six of ours as hands |
+| `skills` | All 180 skills by themselves |
+| `people`, `peoplenone` | Who lives in which bed, all 60 quests played through (paid, once, closed while carried, open again after a loss), bite and cure, 5,000 brushed blocks, a dig site on the spawn island; the same without Echo Warrior |
+| `gaze` | Four kinds of Echo Warrior's own people aboard: tick time and chunks while the captain looks about |
+
+Client scenes `echoes` (all sixty; with `-Dt.echoes.skills=true` their active skills, with `-Dt.echoes.work=true` the five postures of ship's work) and `gaze`.
+Not covered: help from an ally when one of them goes down, sitting and swimming (never looked at in a picture), the cost for a real graphics card.
 
 ## Version 1.4.0
 Built from commit `7a01a88`, SHA-256 `c5e8cdca995de757c90f46d41ac8e2342a2b21305c3362d52b6b6ac7c4cf3dd9`.

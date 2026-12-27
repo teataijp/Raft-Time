@@ -52,3 +52,21 @@ To play with friends over LAN or with a world-sharing mod, they add the same two
 
 ## Updating from one 2.x to the next
 Replace the jar for the server and all players at the same time; versions cannot be mixed. Make a copy of your world first.
+
+### A world from 2.0 in 2.1
+Copy the world folder before you start 2.1 for the first time. The way back is that copy: a world that 2.1 has opened should not be opened with 2.0 again.
+
+* The first start sorts the ocean once, in the overworld and the Nether. Every island somebody may have seen stays where it is, with its design, its chests and your buildings: those with a visited chunk on or around them, those a map was handed out for, the start and the End temple.
+* All water nobody has seen gets the new islands. They lie closer together than before (distances are 15 percent shorter), and more of them have a village.
+* Along the edge of what you have explored some places stay empty, so that no new island stands on or right beside an old one. There the sea is a little wider than elsewhere.
+* Chunks that exist are not changed. An old island therefore does not turn into its new version, and buildings and things that are new in 2.1 are found in new waters only.
+* Maps that draw far land in advance or from memory, and waypoints you set by hand on islands you only saw from afar, may show islands that are no longer there. Clear the far view's data for this world if it shows land where there is none.
+* What was decided is written to `endlessocean/isles/<dimension>/layouts.txt` in the world folder, and what stood there before to `layouts-before-2.1.txt`. Do not edit or delete these files.
+
+## Echoes of the sea and the Echo Warrior mod
+Sixty Echoes of our own join the Echo Warrior mod, version 0.6.x. Without that mod, or with a version they do not know, they sleep: the log says so in one line, operators are told when they join, and everything else in Endless Ocean works as usual.
+
+Before you remove or change Echo Warrior in a world where people use them:
+* Relics lying in chests or pockets, and Echoes standing in the world, are kept with all they have learnt and wake when a fitting version is back.
+* **Relics inside a summoner are lost.** The summoner belongs to Echo Warrior, and a world opened without that mod forgets its items together with what is in them. Take relics out of summoners first, and out of the berths of ships as well.
+* Keep a copy of the world, as with any change of mods.

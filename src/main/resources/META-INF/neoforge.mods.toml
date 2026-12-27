@@ -10,6 +10,10 @@ credits = "Music by Derelictive"
 description = '''Nine blocks of wood, one endless ocean, and something enormous underneath it.'''
 [[mixins]]
 config = "endlessocean.mixins.json"
+[[mixins]]
+config = "endlessocean.echo.mixins.json"
+[[mixins]]
+config = "endlessocean.census.mixins.json"
 [[dependencies.endlessocean]]
 modId = "neoforge"
 type = "required"
@@ -37,3 +41,8 @@ ordering = "AFTER"
 modId = "geckolib"
 type = "required"
 versionRange = "[4.7,)"
+[[dependencies.endlessocean]]
+modId = "echo_warrior"
+type = "optional"
+versionRange = "[0.6,)"
+ordering = "AFTER"

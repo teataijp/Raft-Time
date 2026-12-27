@@ -52,15 +52,19 @@ public final class CrewNet {
     public record Berth(int state, int secs, String owner, boolean yours) {
         static final StreamCodec<RegistryFriendlyByteBuf, Berth> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Berth::state, ByteBufCodecs.VAR_INT, Berth::secs, ByteBufCodecs.STRING_UTF8, Berth::owner, ByteBufCodecs.BOOL, Berth::yours, Berth::new);
     }
+    /** Upgrade papers aboard by kind, what they give now and what one more would add, as shares; owner when the one who looks may take them out. */
+    public record Papers(boolean owner, List<Integer> count, List<Double> now, List<Double> next) {
+        static final StreamCodec<RegistryFriendlyByteBuf, Papers> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Papers::owner, ByteBufCodecs.VAR_INT.<RegistryFriendlyByteBuf>cast().apply(ByteBufCodecs.list(8)), Papers::count, ByteBufCodecs.DOUBLE.<RegistryFriendlyByteBuf>cast().apply(ByteBufCodecs.list(8)), Papers::now, ByteBufCodecs.DOUBLE.<RegistryFriendlyByteBuf>cast().apply(ByteBufCodecs.list(8)), Papers::next, Papers::new);
+    }
     /** The ship as the menu shows it. figures: size, weight, share of the hull that is whole, worn blocks, holes, water in the hold (percent), sails set, sails, berths. */
-    public record Book(int window, String name, boolean mine, boolean repairs, float speed, int[] figures, int[] needs, List<Berth> berths, List<Component> guests) implements CustomPacketPayload {
+    public record Book(int window, String name, boolean mine, boolean repairs, float speed, int[] figures, int[] needs, List<Berth> berths, List<Component> guests, Papers papers) implements CustomPacketPayload {
         public static final Type<Book> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "book"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Book> CODEC = StreamCodec.of((b, p) -> {
             b.writeVarInt(p.window); b.writeUtf(p.name); b.writeBoolean(p.mine); b.writeBoolean(p.repairs); b.writeFloat(p.speed); b.writeVarIntArray(p.figures); b.writeVarIntArray(p.needs);
-            Berth.CODEC.apply(ByteBufCodecs.list(16)).encode(b, p.berths); ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(64)).encode(b, p.guests);
-        }, b -> new Book(b.readVarInt(), b.readUtf(), b.readBoolean(), b.readBoolean(), b.readFloat(), b.readVarIntArray(), b.readVarIntArray(), Berth.CODEC.apply(ByteBufCodecs.list(16)).decode(b), ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(64)).decode(b)));
+            Berth.CODEC.apply(ByteBufCodecs.list(16)).encode(b, p.berths); ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(64)).encode(b, p.guests); Papers.CODEC.encode(b, p.papers);
+        }, b -> new Book(b.readVarInt(), b.readUtf(), b.readBoolean(), b.readBoolean(), b.readFloat(), b.readVarIntArray(), b.readVarIntArray(), Berth.CODEC.apply(ByteBufCodecs.list(16)).decode(b), ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(64)).decode(b), Papers.CODEC.decode(b)));
         @Override public Type<Book> type() { return TYPE; }
-        boolean like(Book o) { return o != null && window == o.window && name.equals(o.name) && mine == o.mine && repairs == o.repairs && Math.abs(speed - o.speed) < 0.05 && Arrays.equals(figures, o.figures) && Arrays.equals(needs, o.needs) && berths.equals(o.berths) && guests.equals(o.guests); }
+        boolean like(Book o) { return o != null && window == o.window && name.equals(o.name) && mine == o.mine && repairs == o.repairs && Math.abs(speed - o.speed) < 0.05 && Arrays.equals(figures, o.figures) && Arrays.equals(needs, o.needs) && berths.equals(o.berths) && guests.equals(o.guests) && papers.equals(o.papers); }
     }
 
     private static Vessel wheel(ServerPlayer p) {
@@ -94,7 +98,7 @@ public final class CrewNet {
     }
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("3"); r.playToClient(Battle.TYPE, Battle.CODEC, (p, c) -> CrewClient.receive(p)); r.playToClient(Enemies.TYPE, Enemies.CODEC, (p, c) -> CrewClient.receive(p)); r.playToClient(Helm.TYPE, Helm.CODEC, (p, c) -> ActionWheel.receive(p)); r.playToClient(Book.TYPE, Book.CODEC, (p, c) -> { if (c.player().containerMenu instanceof ShipMenu m && m.containerId == p.window()) m.book = p; });
+        var r = e.registrar("4"); r.playToClient(Battle.TYPE, Battle.CODEC, (p, c) -> CrewClient.receive(p)); r.playToClient(Enemies.TYPE, Enemies.CODEC, (p, c) -> CrewClient.receive(p)); r.playToClient(Helm.TYPE, Helm.CODEC, (p, c) -> ActionWheel.receive(p)); r.playToClient(Book.TYPE, Book.CODEC, (p, c) -> { if (c.player().containerMenu instanceof ShipMenu m && m.containerId == p.window()) m.book = p; });
         r.playToServer(Act.TYPE, Act.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer q) act(q, p.what()); }); r.playToServer(Name.TYPE, Name.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer q) name(q, p.name()); });
         r.playToClient(Sight.TYPE, Sight.CODEC, (p, c) -> CrewClient.receive(p)); r.playToServer(Point.TYPE, Point.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer s) Crews.point(s, p.ship()); });
     }
@@ -107,14 +111,14 @@ public final class CrewNet {
         public static final StreamCodec<RegistryFriendlyByteBuf, Enemies> CODEC = Enemy.CODEC.apply(ByteBufCodecs.list(64)).map(Enemies::new, Enemies::ships);
         @Override public Type<Enemies> type() { return TYPE; }
     }
-    /** Whether pirates are attacking this player right now. */
-    public record Battle(boolean on) implements CustomPacketPayload {
+    /** Whether pirates are attacking this player right now, and which of the songs belongs to that battle. */
+    public record Battle(boolean on, int song) implements CustomPacketPayload {
         public static final Type<Battle> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "battle"));
-        public static final StreamCodec<RegistryFriendlyByteBuf, Battle> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Battle::on, Battle::new);
+        public static final StreamCodec<RegistryFriendlyByteBuf, Battle> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Battle::on, ByteBufCodecs.VAR_INT, Battle::song, Battle::new);
         @Override public Type<Battle> type() { return TYPE; }
     }
     private static final Set<UUID> FIGHTING = new HashSet<>();
-    static void battles(net.minecraft.server.MinecraftServer s) { FIGHTING.removeIf(u -> s.getPlayerList().getPlayer(u) == null); for (ServerPlayer p : s.getPlayerList().getPlayers()) { boolean on = Raiders.battling(p); if (on == FIGHTING.contains(p.getUUID())) continue; if (on) FIGHTING.add(p.getUUID()); else FIGHTING.remove(p.getUUID()); PacketDistributor.sendToPlayer(p, new Battle(on)); } }
+    static void battles(net.minecraft.server.MinecraftServer s) { FIGHTING.removeIf(u -> s.getPlayerList().getPlayer(u) == null); for (ServerPlayer p : s.getPlayerList().getPlayers()) { boolean on = Raiders.battling(p); if (on == FIGHTING.contains(p.getUUID())) continue; if (on) FIGHTING.add(p.getUUID()); else FIGHTING.remove(p.getUUID()); PacketDistributor.sendToPlayer(p, new Battle(on, Raiders.song(p))); } }
     private static final Map<UUID, Enemies> SHOWN = new HashMap<>();
     static void enemies(ServerLevel l, Fleet f) {
         for (ServerPlayer p : l.players()) { Enemies now = new Enemies(Raiders.seen(l, f, p)), was = SHOWN.get(p.getUUID()); if (now.equals(was) || was == null && now.ships.isEmpty()) continue; if (now.ships.isEmpty()) SHOWN.remove(p.getUUID()); else SHOWN.put(p.getUUID(), now); PacketDistributor.sendToPlayer(p, now); }

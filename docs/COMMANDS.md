@@ -26,6 +26,7 @@
 | `/raft debug` * | Sea, wind, schedule, number of ships, tick time and the ships' share of it |
 | `/temple find <name>`, `/temple go <name>` * | Where the nearest temple of that kind lies; takes you to its landing |
 | `/temple state`, `/temple win`, `/temple reset` * | How far the temple you stand at has been played; ends its trial; forgets it |
+| `/echoes give <name or all> [player]` * | The relic of one of the sixty Echoes of the sea, or of all of them |
 
 # Temples
 Every temple's trial is shared by everyone there and saved with the world. The chest appears when it is done; with Lootr each player gets their own loot from it.
@@ -67,6 +68,9 @@ Tidal Heart: hold right-click to use it. It adds two hearts that survive death, 
 * Inside: planks, logs, iron, nuggets, rope, foundations and wool every time, now and then a hammer, a sail or ammunition, and one to three treasures. Legendary finds and Tidal Hearts are only on islands.
 * A crate cannot harm or slow a ship, and ships, shots and storms cannot harm it. A hook pulls it to you and opens it. Emptied, it sinks. Broken by hand, it drops what it holds.
 * Settings: `floatingCrates`, `crateMinMinutes`, `crateMaxMinutes` and `netMinutes` in `endlessocean-common.toml`.
+
+# Creatures of other mods
+* **Sea serpents** of Ice and Fire Community Edition: every second one that new ocean would bring stays away. `seaSerpentShare` in `endlessocean-common.toml` (0.5; 1 leaves them as that mod has them). It counts for chunks made from now on. Serpents that are there stay, and summoned or bred ones and those from eggs and spawners always come.
 
 # Crews and pirates
 * **Signing on (needs the Echo Warrior mod):** right-click your Echo aboard your ship with an empty hand. Do it again to let it go. Room grows with the ship: 2 on a bare raft, 6 at about 180 blocks, 12 at 700.

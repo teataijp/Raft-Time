@@ -19,8 +19,8 @@ public final class Wares {
     private static void shop(String title, String wares) { SHOPS.put(title, wares); }
     static {
         // boats and the shore
-        shop("shipwright", "1>4 " + EO + "rope;3>1 oak_boat;2>4 " + EO + "foundation;4>1 " + EO + "paddle;5>1 " + EO + "repair_hammer;10 honeycomb>1"); shop("boatbuilder", "1>4 " + EO + "rope;3>1 bamboo_raft;4>1 jungle_boat;4>1 " + EO + "paddle;10 honeycomb>1");
-        shop("sailmaker", "1>4 " + EO + "rope;4>1 " + EO + "sail;1>2 white_carpet;2>1 white_banner;18 string>1"); shop("ferryman", "3>1 mangrove_boat;1>1 lantern;5>1 compass;1>1 decorated_pot;1 nautilus_shell>2");
+        shop("shipwright", "1>3 " + EO + "rope;3>1 oak_boat;2>4 " + EO + "foundation;4>1 " + EO + "paddle;5>1 " + EO + "repair_hammer;10 honeycomb>1"); shop("boatbuilder", "1>3 " + EO + "rope;3>1 bamboo_raft;4>1 jungle_boat;4>1 " + EO + "paddle;10 honeycomb>1");
+        shop("sailmaker", "1>3 " + EO + "rope;4>1 " + EO + "sail;1>2 white_carpet;2>1 white_banner;18 string>1"); shop("ferryman", "3>1 mangrove_boat;1>1 lantern;5>1 compass;1>1 decorated_pot;1 nautilus_shell>2");
         shop("fisher", "1>4 cooked_cod;3>1 fishing_rod;1>1 bucket;14 cod>1;12 salmon>1"); shop("fishmonger", "1>5 cooked_cod;1>4 cooked_salmon;14 cod>1;12 salmon>1"); shop("smoker", "1>4 cooked_salmon;1>5 cooked_cod;14 cod>1;16 charcoal>1");
         shop("pearl_diver", "1>4 sea_pickle;4>1 potion:water_breathing;2>2 tube_coral;1 nautilus_shell>2;12 kelp>1"); shop("shell_trader", "1>3 bone_meal;2>2 fire_coral;2>2 brain_coral;6 tropical_fish>1;1 nautilus_shell>2");
         // field, wood and hive
@@ -42,10 +42,10 @@ public final class Wares {
         SPECIAL.put("temperate", "6>1 spyglass"); SPECIAL.put("tropical", "2>3 tube_coral_block"); SPECIAL.put("mangrove", "4>1 potion:water_breathing"); SPECIAL.put("glacial", "3>4 blue_ice"); SPECIAL.put("volcanic", "5>1 potion:fire_resistance"); SPECIAL.put("desert", "1>4 chiseled_sandstone;4>1 potion:night_vision"); SPECIAL.put("highland", "5>1 potion:slow_falling"); SPECIAL.put("crystal", "3>2 tinted_glass");
     }
     private static final Set<String> HEADS = Set.of("harbour_master", "factor", "elder", "warden", "water_warden", "guild_master", "keeper");
-    public static Set<String> titles() { return SHOPS.keySet(); }
+    public static Set<String> titles() { Set<String> s = new HashSet<>(SHOPS.keySet()); s.addAll(Market.titles()); return s; }
 
     public static MerchantOffers of(String title, String setting) {
-        MerchantOffers o = new MerchantOffers(); String s = SHOPS.get(title); if (s == null) return o; if (HEADS.contains(title) && SPECIAL.containsKey(setting)) s += ";" + SPECIAL.get(setting); for (String w : s.split(";")) o.add(offer(w)); return o;
+        if (Market.has(title)) return Market.of(title); MerchantOffers o = new MerchantOffers(); String s = SHOPS.get(title); if (s == null) return o; if (HEADS.contains(title) && SPECIAL.containsKey(setting)) s += ";" + SPECIAL.get(setting); for (String w : s.split(";")) o.add(offer(w)); return o;
     }
     private static MerchantOffer offer(String w) {
         String[] p = w.split(">"); String[] a = p[0].split(" "), b = p[1].split(" "); int give = Integer.parseInt(a[0]), get = Integer.parseInt(b[0]);

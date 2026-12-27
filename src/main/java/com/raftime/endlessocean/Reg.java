@@ -48,6 +48,8 @@ public final class Reg {
     public static final DeferredBlock<AnchorWinchBlock> ANCHOR_WINCH = block("anchor", () -> new AnchorWinchBlock(metal(2.5f)));
     public static final DeferredBlock<CollectionNetBlock> NET = block("collection_net", () -> new CollectionNetBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.8f).sound(SoundType.WOOL).noOcclusion()));
     public static final DeferredBlock<Block> ROPE_COIL = block("rope_coil", () -> new RopeCoilBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.5f).sound(SoundType.WOOL).noOcclusion()));
+    /** Part of a trial: no drops, no pushing, cheap to mine. */
+    public static final DeferredBlock<MirrorBlock> MIRROR = block("mirror", () -> new MirrorBlock(metal(1.5f).noLootTable().pushReaction(PushReaction.BLOCK)));
     public static final DeferredBlock<PortBenchBlock> PORT_BENCH = block("port_bench", () -> new PortBenchBlock(wood(2.5f).noOcclusion()));
     public static final DeferredBlock<WeaponBlock> CANNON = block("cannon", () -> new WeaponBlock(metal(3), WeaponKind.CANNON));
     public static final DeferredBlock<WeaponBlock> HARPOON_LAUNCHER = block("harpoon_launcher", () -> new WeaponBlock(metal(3), WeaponKind.HARPOON));
@@ -67,6 +69,10 @@ public final class Reg {
     public static final DeferredItem<TidalHeartItem> TIDAL_HEART = ITEMS.register("tidal_heart", () -> new TidalHeartItem(new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredItem<Item> NETHERITE_HULL = ITEMS.register("netherite_hull", () -> new Item(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE)) { @Override public void appendHoverText(ItemStack s, TooltipContext c, List<Component> t, TooltipFlag f) { t.add(Component.translatable("item.endlessocean.netherite_hull.desc").withStyle(net.minecraft.ChatFormatting.GRAY)); } });
     public static final DeferredItem<Item> ROPE = ITEMS.registerSimpleItem("rope");
+    public static final DeferredItem<Item> GOLD_COIN = ITEMS.registerSimpleItem("gold_coin");
+    /** Papers for the "Ship upgrades": upgrade_speed, upgrade_cannon_damage, upgrade_hull, upgrade_crew. */
+    public static final Map<com.raftime.endlessocean.ship.Upgrades.Kind, DeferredItem<PaperItem>> PAPERS = new EnumMap<>(com.raftime.endlessocean.ship.Upgrades.Kind.class);
+    static { for (var k : com.raftime.endlessocean.ship.Upgrades.Kind.values()) PAPERS.put(k, ITEMS.register("upgrade_" + k.id, () -> new PaperItem(k, new Item.Properties().rarity(Rarity.UNCOMMON)))); }
     public static final Map<AmmoType, DeferredItem<AmmoItem>> AMMO = new EnumMap<>(AmmoType.class);
     static {
         String[] n = {"cannonball", "explosive_round", "incendiary_round", "scatter_round", "harpoon", "reinforced_harpoon", "bolt", "piercing_bolt", "explosive_bolt"};
@@ -101,6 +107,9 @@ public final class Reg {
             SOUND_SAIL = sound("sail"), SOUND_CHAIN = sound("anchor_chain"), SOUND_PADDLE = sound("paddle"), SOUND_WHEEL = sound("wheel"), SOUND_CANNON = sound("cannon"), SOUND_HARPOON = sound("harpoon"), SOUND_BALLISTA = sound("ballista"), SOUND_RELOAD = sound("reload"),
             SOUND_CRASH = sound("crash"), SOUND_HAMMER = sound("hammer"), SOUND_HOOK_THROW = sound("hook_throw"), SOUND_HOOK_HIT = sound("hook_hit"), SOUND_REEL = sound("reel"), SOUND_NET = sound("net"),
             SOUND_ROAR = sound("boss_roar"), SOUND_WARNING = sound("boss_warning"), SOUND_BIG_SPLASH = sound("boss_splash");
+
+    /** The sounds of the Echoes' skills, by the names their data uses. */
+    static { com.raftime.endlessocean.skill.Kit.all().stream().flatMap(k -> k.skills.stream()).map(com.raftime.endlessocean.skill.Kit.Skill::sound).filter(n -> !n.isEmpty()).distinct().sorted().forEach(n -> sound("skill_" + n)); }
 
     public static final Supplier<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.endlessocean")).icon(() -> new ItemStack(WHEEL.get()))
             .displayItems((p, o) -> ITEMS.getEntries().forEach(i -> o.accept(i.get()))).build());

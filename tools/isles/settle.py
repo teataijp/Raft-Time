@@ -1,6 +1,7 @@
 """Pictures of settlements with real block shapes: stairs, slabs, doors, fences, beds, lanterns.
   settle.py sheet OUT.jpg [setting ...]     every house plan, outside and with the roof lifted
   settle.py village OUT.jpg setting seed [LIVED|ABANDONED|RUINED] [yaw= pitch= zoom= at=x,y,z w= h=]
+  settle.py audit FROM TO LIVED|ABANDONED|RUINED [setting]   (the engine's support audit)
   settle.py check FROM TO [setting]         faults over many seeds, no pictures
 Each block is drawn as N x N x N little cubes, so a fence is a fence. Needs the design kit's vox.so (STUDIO)."""
 import os,sys,subprocess,struct,gzip,numpy as np
@@ -117,7 +118,7 @@ def shot(o,sea,W,H,yaw=30,pitch=32,zoom=1.,at=(.5,.4,.5),ss=2,N=8,night=False):
     PAL=np.array(cols,np.float32);K=np.array(kinds,np.uint8);PAL=np.vstack([PAL,np.zeros((256-len(PAL),3),np.float32)]);K=np.append(K,np.zeros(256-len(K),np.uint8));k=[np.array(e,np.float32) for e in((.055,.20,.36),(.20,.55,.60),(1.12,1.03,.90),(.52,.58,.68))];o=np.ascontiguousarray(o)
     _L.render(nx,ny,nz,max(1,sea),P(o),P(PAL),P(K),P(out),W*ss,H*ss,fl(y),fl(p),fl(at[0]*nx),fl(at[1]*ny),fl(at[2]*nz),fl(f),P(sw),P(k[0]),P(k[1]),P(k[2]),P(k[3]),fl(4.6*N),0);return Image.fromarray(out[:,::-1]).resize((W,H),Image.BOX)
 def run(*a):
-    c=TMP+'/classes';os.makedirs(c,exist_ok=True);src=[B+d+'/'+f for d in('build','design2') for f in os.listdir(B+d) if f.endswith('.java')]+[HERE+'/SettleDump.java'];env={k:v for k,v in os.environ.items() if k not in('JAVA_TOOL_OPTIONS','_JAVA_OPTIONS')}
+    c=TMP+'/classes';os.makedirs(c,exist_ok=True);src=[B+d+'/'+f for d in('build','design','design2') for f in os.listdir(B+d) if f.endswith('.java')]+[HERE+'/SettleDump.java'];env={k:v for k,v in os.environ.items() if k not in('JAVA_TOOL_OPTIONS','_JAVA_OPTIONS')}
     subprocess.run(['javac','-nowarn','-d',c]+src,check=True,env=env);subprocess.run(['nice','java','-Xmx3g','-cp',c,'com.raftime.endlessocean.isles.design2.SettleDump']+list(map(str,a)),check=True,env=env)
 def text(im,t,xy=(6,4),s=14):
     d=ImageDraw.Draw(im);w=d.textlength(t,font=FONT(s));d.rectangle((xy[0]-4,xy[1]-2,xy[0]+w+4,xy[1]+s+4),fill=(12,20,30));d.text(xy,t,font=FONT(s),fill=(245,245,240));return im
@@ -126,7 +127,7 @@ def house(fn,W=250,H=200,N=8):
     a=shot(d,1,W,H,28,28,.80*min(1.,m*.95/hh),(.5,.44,.5),N=N);b=shot(o[2*N:-2*N,2*N:-2*N,(sea+y0-1)*N:(sea+y0+2)*N],1,W,H,0,80,min(.95,.95*(nx+nz-8)*.61*H/W/((nz-4)*1.04)*1.0),(.5,.3,.5),N=N);return a,b
 if __name__=='__main__':
     m,args=sys.argv[1],sys.argv[2:]
-    if m=='check':run('check',*args)
+    if m in('check','audit'):run(m,*args)
     elif m=='sheet':
         ks=args[1:] or ['temperate','tropical','mangrove','glacial','volcanic','desert','highland','crystal'];rows=[]
         for k in ks:

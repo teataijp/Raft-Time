@@ -36,7 +36,7 @@ public final class DiversWell implements Blueprint {
             int y0 = lev[i], N = 0; double Ro = rs.at(y0); N = r.choice(8, 10, 12, 14);
             F.sdf((u, y, v) -> { double g = hypot(u, v); return Math.max(Math.max(g - Ro - 6.5, Ro - 1 - g), Math.max(y0 - y, y - y0 - 5.2)); }, null, -Ro - 8, Ro + 8, y0, y0 + 6, -Ro - 8, Ro + 8);
             F.ring(0, y0 - 1, y0 - 1, 0, Ro + 7, W, 10.2); F.ring(0, y0 - 2, y0 - 2, 0, Ro + 6, i % 2 == 1 ? W3 : W, 8.6); F.ring(0, y0 - 1, y0 - 1, 0, Ro - 2.4, VERDIGRIS, .9); F.ring(0, y0 + 5, y0 + 5, 0, Ro + 2, W, 2.4);
-            for (int k = 0; k < N; k++) { double a = k / (double) N * 2 * PI + i * .3; int u = rint((Ro + .6) * Math.cos(a)), v = rint((Ro + .6) * Math.sin(a)); F.box(u, y0, v, u, y0 + 4, v, W); F.put(rint((Ro + 5.5) * Math.cos(a + PI / N)), y0 + 1, rint((Ro + 5.5) * Math.sin(a + PI / N)), k % 2 == 1 ? SEA_LANTERN : W2); }
+            for (int k = 0; k < N; k++) { double a = k / (double) N * 2 * PI + i * .3; int u = rint((Ro + .6) * Math.cos(a)), v = rint((Ro + .6) * Math.sin(a)); F.box(u, y0, v, u, y0 + 4, v, W); F.put(rint((Ro + 5.5) * Math.cos(a + PI / N)), y0 - 1, rint((Ro + 5.5) * Math.sin(a + PI / N)), k % 2 == 1 ? SEA_LANTERN : W2); }
         }
         F.sdf((u, y, v) -> Math.max(Math.abs(hypot(u, v) - rs.at(y) + 1.6) - 1.9, Math.abs((mod(Math.atan2(v, u) * tw / (2 * PI) - y / pitch + .5, 1) - .5) * pitch) - .55), W, -Rs - 1, Rs + 1, -Db + 13, -1, -Rs - 1, Rs + 1);
         F.sdf((u, y, v) -> Math.max(Math.abs(hypot(u, v) - rs.at(y) + 1.6) - 1.9, Math.abs((mod(Math.atan2(v, u) * tw / (2 * PI) - (y - 2.4) / pitch + .5, 1) - .5) * pitch) - 1.7), null, -Rs - 1, Rs + 1, -Db + 13, 0, -Rs - 1, Rs + 1);
