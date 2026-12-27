@@ -10,7 +10,7 @@ final class Way {
     /** The plan of an island is drawn with straight strokes; this bends its shores and hollows by up to `by` blocks, less where still[c] is under 1. */
     static double[] bend(Volume I, double[] p, double[] still, double by, double size) {
         long s = I.seed + 71; int gx = I.nx / 4 + 2, gz = I.nz / 4 + 2; double[] ax = new double[gx * gz], az = new double[gx * gz]; for (int j = 0; j < gz; j++) for (int i = 0; i < gx; i++) { double x = i * 4 - I.nx / 2., z = j * 4 - I.nz / 2.; ax[j * gx + i] = 2 * by * fbm(x / size, z / size, s, 3); az[j * gx + i] = 2 * by * fbm(x / size, z / size, s + 1, 3); } // slow noise: every fourth block is enough
-        return I.field((x, z, c) -> { double k = still == null ? 1 : still[c]; if (k < .03) return p[c]; int cx = c % I.nx, cz = c / I.nx; return sample(p, I.nx, I.nz, cx + k * sample(ax, gx, gz, cx / 4., cz / 4.), cz + k * sample(az, gx, gz, cx / 4., cz / 4.)); });
+        return I.field((x, z, c) -> { double k = still == null ? 1 : still[c]; int cx = c % I.nx, cz = c / I.nx; double sea = .07 * (Math.min(Math.min(cx, I.nx - 1 - cx), Math.min(cz, I.nz - 1 - cz)) - 14); if (k < .03) return Math.min(p[c], sea); return Math.min(sea, sample(p, I.nx, I.nz, cx + k * sample(ax, gx, gz, cx / 4., cz / 4.), cz + k * sample(az, gx, gz, cx / 4., cz / 4.))); }); // and no land at the edge of the drawing
     }
     /** Low notches that the noise of a cliff cuts right under heavy rock are closed again, up to `high` blocks; call it between build() and rebed(). */
     static void close(Volume I, int high) { for (int c = 0; c < I.n2; c++) { int last = -1; for (int y = 0; y < I.ny; y++) { int i = c * I.ny + y; if (Mat.kind(I.v[i] & 255) != 1) continue; if (last >= 0 && y - last > 1 && y - last - 1 <= high && I.tag[i] != Volume.BUILT) for (int k = last + 1; k < y; k++) I.set(c, k, Mat.STONE); last = y; } } }
@@ -18,7 +18,7 @@ final class Way {
     void open(Volume I, double half) { for (int c = 0; c < I.n2; c++) if (d[c] <= half) for (int y = Math.max(1, (int) Math.ceil(lv[c]) + 1 + I.sea); y < I.ny; y++) { int i = c * I.ny + y; if (I.v[i] != 0 && rock(I, i) && I.tag[i] != Volume.BUILT) I.v[i] = 0; } }
     /** The stretches of a road that no house of the village stands on or beside. */
     static List<List<double[]>> beside(LargeKit I, Settlement s, List<double[]> road) {
-        List<List<double[]>> o = new ArrayList<>(); List<double[]> now = new ArrayList<>(); for (double[] p : road) { boolean free = true; for (int a = -3; a <= 3 && free; a++) for (int b = -3; b <= 3 && free; b++) if (I.inside(p[0] + a, p[2] + b)) free = !s.taken(I.cell(p[0] + a, p[2] + b)); if (free) now.add(p); else { if (now.size() > 6) o.add(now); now = new ArrayList<>(); } } if (now.size() > 6) o.add(now); return o;
+        List<List<double[]>> o = new ArrayList<>(); List<double[]> now = new ArrayList<>(); for (double[] p : road) { boolean free = true; for (int a = -2; a <= 2 && free; a++) for (int b = -2; b <= 2 && free; b++) if (I.inside(p[0] + a, p[2] + b)) free = !s.eave(I.cell(p[0] + a, p[2] + b)); if (free) now.add(p); else { if (now.size() > 6) o.add(now); now = new ArrayList<>(); } } if (now.size() > 6) o.add(now); return o;
     }
     /** The first look at an island for previews, like LargeKit.view, but without its search for loose bits: call it after Tidy.loose, which has done that. */
     static void frame(LargeKit I, double y, double pitch, String light) {
