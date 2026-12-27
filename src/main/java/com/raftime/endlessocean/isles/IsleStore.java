@@ -68,11 +68,11 @@ final class IsleStore {
         try {
             long t = System.nanoTime(); Volume v = null; List<String> bad = List.of(); int drawn = -1, best = -1, least = Integer.MAX_VALUE;
             for (int n = 0; n < (best < 0 ? TRIES : CARE) && least > 0; n++) {
-                long seed = i.drawing(n); v = null; v = i.plan().design().build(seed); if (i.plan().gen() == 1) Lamps.mend(v); drawn = n; bad = Check.problems(v); if (spare(i) != null) bad = unfit(v, bad);
+                long seed = i.drawing(n); v = null; v = i.plan().design().build(seed); if (i.plan().gen() == 1) Lamps.mend(v); else Rim.fade(v); drawn = n; bad = Check.problems(v); if (spare(i) != null) bad = unfit(v, bad);
                 if (!bad.isEmpty()) { Isles.LOG.info("[Isles] {} seed {} drawn again, blocked: {}", i.name(), seed, bad); continue; }
                 int f = i.plan().gen() == 1 ? 0 : faults(i, v, seed); if (f < least) { least = f; best = n; }
             }
-            if (best < 0 && spare(i) != null) return fallBack(i, bad.toString()); if (best >= 0) { bad = List.of(); if (best != drawn) { v = null; v = i.plan().design().build(i.drawing(best)); if (i.plan().gen() == 1) Lamps.mend(v); else { Escape.free(v); Support.mend(v); } } }
+            if (best < 0 && spare(i) != null) return fallBack(i, bad.toString()); if (best >= 0) { bad = List.of(); if (best != drawn) { v = null; v = i.plan().design().build(i.drawing(best)); if (i.plan().gen() == 1) Lamps.mend(v); else { Rim.fade(v); Escape.free(v); Support.mend(v); } } }
             if (!bad.isEmpty()) Isles.LOG.warn("[Isles] {} keeps a blocked route after {} tries: {}", i, TRIES, bad);
             Baked b = Baked.of(v); if (b.leaks > 0) Isles.LOG.warn("[Isles] {}: {} blocks of built dry air touch still water and will flood", i, b.leaks); if (Thread.currentThread().getName().startsWith("Endless Ocean")) EARLY.incrementAndGet(); else LATE.incrementAndGet(); Isles.LOG.info("[Isles] drew {} ({}) in {} ms, {} KB", i, v.pal, (System.nanoTime() - t) / 1000000, b.weight() / 1024); return b;
         } catch (RuntimeException | OutOfMemoryError e) {

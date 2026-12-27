@@ -25,6 +25,7 @@ jobs:
             old=; case "$name" in \~*) name=${name#\~}; old=1; if [ ! -d /tmp/beta5 ]; then git fetch -q --depth 1 origin f6f80fcf8ff3824b4fdb0f69b490341259d98e10 2>/dev/null || git fetch -q --unshallow origin; git worktree add -f /tmp/beta5 f6f80fcf8ff3824b4fdb0f69b490341259d98e10; fi;; esac
             case "$name" in +*) name=${name#+};; *) rm -rf run/world;; esac; echo eula=true > run/eula.txt
             printf 'online-mode=false\nlevel-type=%s\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nspawn-protection=0\n' "$(echo $level | sed 's/:/\\:/')" > run/server.properties
+            case "$args" in *t.view=6*) sed -i "s/-distance=8/-distance=6/" run/server.properties;; esac # a player who sees little
             (sleep $((secs-25)); for p in $(pgrep -f "DevLaunch|nogui"); do jstack $p 2>/dev/null; done > /tmp/o/$name.jstack.log) & J=$!
             # -Dt.from=COMMIT: this start uses that older version of the mod, so that the next one opens a really old world
             from=$(echo "$args" | sed -n 's/.*-Dt\.from=\([0-9a-f]*\).*/\1/p')

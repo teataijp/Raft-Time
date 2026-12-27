@@ -52,8 +52,17 @@ public final class Temples {
     public static void rest() { for (Trial t : AWAKE.values()) t.sleep(); AWAKE.clear(); }
     private static boolean near(Trial t, net.minecraft.world.entity.Entity e, double more) { return e.level() == t.l && Math.hypot(e.getX() - t.site.x(), e.getZ() - t.site.z()) < t.site.radius() + more; }
 
-    /** Whether the island is drawn and every chunk with a part of the trial in it is loaded: a trial looks at its parts when it wakes, and the server thread must not wait for chunks. */
-    private static boolean there(ServerLevel l, Isle i) { List<Isle.Place> q = i.placesNow(); if (q == null) { i.prepare(); return false; } for (Isle.Place p : q) if (!l.isLoaded(p.pos())) return false; return true; }
+    /** Asks for the chunks a sleeping trial has parts in; runs out by itself. */
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> PARTS = net.minecraft.server.level.TicketType.create("endlessocean_trial", Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 200);
+    /**
+     * Whether a trial can wake: the island is drawn and every chunk with a part of it is loaded. A trial looks at all its parts when it wakes, and an island is wider than most players see, so the
+     * chunks that are missing are asked for and come on the game's own threads; the server thread never waits for them.
+     */
+    private static boolean there(ServerLevel l, Isle i) {
+        List<Isle.Place> q = i.placesNow(); if (q == null) { i.prepare(); return false; } boolean all = true; Set<net.minecraft.world.level.ChunkPos> seen = new HashSet<>();
+        for (Isle.Place p : q) if (p.kind().equals(Anchor.HOOK) || p.kind().equals(Anchor.CHEST) || p.kind().equals(Anchor.GUARD)) { net.minecraft.world.level.ChunkPos c = new net.minecraft.world.level.ChunkPos(p.pos()); if (!seen.add(c) || l.isLoaded(p.pos())) continue; all = false; l.getChunkSource().addRegionTicket(PARTS, c, 1, c); }
+        return all;
+    }
     @SubscribeEvent
     public static void tick(LevelTickEvent.Post e) {
         if (!(e.getLevel() instanceof ServerLevel l) || l.dimension() != Level.OVERWORLD) return; long now = l.getGameTime();
