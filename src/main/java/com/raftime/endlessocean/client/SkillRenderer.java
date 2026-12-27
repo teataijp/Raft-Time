@@ -20,7 +20,9 @@ import java.util.*;
 /** Draws the skills of Echoes: cubes of light that belong to the ground they were made on, so that on a ship they sail along. */
 public final class SkillRenderer {
     private SkillRenderer() {}
-    private static final RenderType TYPE = RenderType.entityTranslucentEmissive(ResourceLocation.withDefaultNamespace("textures/misc/white.png"));
+    private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+    // shader packs add what glows to the picture behind it: colours turn white and dark things vanish. There it is drawn like any creature that light falls on
+    private static final RenderType GLOW = RenderType.entityTranslucentEmissive(WHITE), PLAIN = RenderType.entityTranslucent(WHITE);
     /** Boxes in one picture; beyond that further looks are drawn with fewer. */
     private static final int MOST = 3000; private static final double FAR = 72;
     private static final class Play { SkillNet.Cast c; Kit kit; double begun, end; final Shapes.Scene s = new Shapes.Scene(); Vec3[] links; }
@@ -53,12 +55,12 @@ public final class SkillRenderer {
     private static final Quads OUT = new Quads();
     public static void render(RenderLevelStageEvent e) {
         // after the water, or the sea behind a deck would be painted over what is on it
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || PLAYS.isEmpty() && SIGNS.isEmpty() && SHOTS.isEmpty()) return; Minecraft mc = Minecraft.getInstance(); if (mc.level == null) { clear(); return; }
-        float pt = e.getPartialTick().getGameTimeDeltaPartialTick(false); double t = now(pt); Vec3 cam = e.getCamera().getPosition(); MultiBufferSource.BufferSource b = mc.renderBuffers().bufferSource(); OUT.v = b.getBuffer(TYPE); OUT.n = 0; plays = PLAYS.size();
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || PLAYS.isEmpty() && SIGNS.isEmpty() && SHOTS.isEmpty() || IrisBridge.shadow()) return; Minecraft mc = Minecraft.getInstance(); if (mc.level == null) { clear(); return; }
+        float pt = e.getPartialTick().getGameTimeDeltaPartialTick(false); double t = now(pt); Vec3 cam = e.getCamera().getPosition(); MultiBufferSource.BufferSource b = mc.renderBuffers().bufferSource(); RenderType type = IrisBridge.pack() ? PLAIN : GLOW; OUT.v = b.getBuffer(type); OUT.n = 0; plays = PLAYS.size();
         for (Iterator<Play> i = PLAYS.iterator(); i.hasNext(); ) { Play q = i.next(); double age = t - q.begun; if (age > q.end || age < -2) { i.remove(); continue; } play(mc, q, age / 20, pt, cam); }
         for (Iterator<Sign> i = SIGNS.iterator(); i.hasNext(); ) { Sign s = i.next(); double age = t - s.begun; if (age > s.p.ticks() || age < -2) { i.remove(); continue; } if (OUT.n < MOST) sign(mc, s.p, Math.max(0, age), pt, cam); }
         for (Iterator<Shot> i = SHOTS.values().iterator(); i.hasNext(); ) { Shot s = i.next(); double age = t - s.begun; if (age > 90 || age < -2) { i.remove(); continue; } shot(mc, s, Math.max(0, age), pt, cam); }
-        drawn = OUT.n; OUT.v = null; b.endBatch(TYPE);
+        drawn = OUT.n; OUT.v = null; b.endBatch(type);
     }
     private static void play(Minecraft mc, Play q, double t, float pt, Vec3 cam) {
         SkillNet.Cast c = q.c; Pose3dc p = pose(mc.level, c.from().ship(), pt); if (c.from().ship() != null && p == null) return; Vec3 o = p == null ? c.from().at() : Ships.toWorld(p, c.from().at()); if (o.distanceToSqr(cam) > FAR * FAR) return;
