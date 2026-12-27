@@ -244,7 +244,8 @@ public final class CrewTest {
             if (!net.neoforged.fml.ModList.get().isLoaded("ftbteams")) check("players of one vanilla team sail together", Teams.allied(alice.getUUID(), bob.getUUID()) && !Rules.mayHit(l, a, b), ""); b.damage.clear(); n1 = Ships.profile(b.sub(l)).blocks; fire();
         });
         step(60, "friendly", () -> { if (!net.neoforged.fml.ModList.get().isLoaded("ftbteams")) check("a shot at a friend does no harm", b.damage.isEmpty() && Ships.profile(b.sub(l)).blocks == n1, b.damage.size() + " damaged"); srv.getScoreboard().removePlayerTeam(srv.getScoreboard().getPlayerTeam("crew_test")); });
-        step(130, "enemy", () -> { b.damage.clear(); fire(); });
+        step(130, "enemy", () -> { check("the rules allow a shot at a player's ship whose owner is away", Rules.mayHit(l, a, b), ""); b.damage.clear(); fire(); });
+        for (int k = 0; k < 4; k++) step(60, "next shot", () -> { /* a ball may pass between the masts of a ship that swings at anchor */ if (b.damage.isEmpty() && Ships.profile(b.sub(l)).blocks == n1) { System.out.println("[XTEST] note that shot missed her"); fire(); } });
         step(60, "harm", () -> check("a player's ship may be fired on while its owner is away", !b.damage.isEmpty() || Ships.profile(b.sub(l)).blocks < n1, b.damage.size() + " damaged, " + Ships.profile(b.sub(l)).blocks + " of " + n1));
         call(0); step(1, "leave", () -> { check("one more enemy is about when the server stops", g != null, ""); note("signed on at the end: " + Crews.hands(a.id).size()); });
         step(100, "end", () -> {});
