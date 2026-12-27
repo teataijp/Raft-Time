@@ -1,0 +1,321 @@
+
+> Task :createMinecraftArtifacts
+Caught exception: Already watching path: /tmp/old
+Loaded 111 artifacts from /tmp/old/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.03s
+[1m*** Started working on [4mdownloadClientMappings[0m[0m
+[1m*** Started working on [4mdownloadServer[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.04s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.04s
+[1m*** Started working on [4mdownloadClient[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.00s
+[1m*** Started working on [4mlistLibraries[0m[0m
+ [1m[92m♻[0m Used cache of [4mlistLibraries[0m in 0.01s
+[1m*** Started working on [4mmergeMappings[0m[0m
+ [1m[92m♻[0m Used cache of [4mmergeMappings[0m in 0.00s
+[1m*** Started working on [4mstripClient[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripClient[0m in 0.00s
+[1m*** Started working on [4mextractServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mextractServer[0m in 0.00s
+[1m*** Started working on [4mstripServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripServer[0m in 0.00s
+[1m*** Started working on [4mmerge[0m[0m
+ [1m[92m♻[0m Used cache of [4mmerge[0m in 0.00s
+[1m*** Started working on [4mrename[0m[0m
+ [1m[92m♻[0m Used cache of [4mrename[0m in 0.00s
+[1m*** Started working on [4mdecompile[0m[0m
+ [1m[92m♻[0m Used cache of [4mdecompile[0m in 0.00s
+[1m*** Started working on [4minject[0m[0m
+ [1m[92m♻[0m Used cache of [4minject[0m in 0.00s
+[1m*** Started working on [4mpatch[0m[0m
+ [1m[92m♻[0m Used cache of [4mpatch[0m in 0.00s
+[1m*** Started working on [4mapplyNeoforgePatches[0m[0m
+ [1m[92m♻[0m Used cache of [4mapplyNeoforgePatches[0m in 0.00s
+[1m*** Started working on [4mtransformSources[0m[0m
+ [1m[92m♻[0m Used cache of [4mtransformSources[0m in 0.00s
+[1m*** Started working on [4mrecompile[0m[0m
+ [1m[92m♻[0m Used cache of [4mrecompile[0m in 0.01s
+[1m*** Started working on [4msourcesWithNeoForge[0m[0m
+ [1m[92m♻[0m Used cache of [4msourcesWithNeoForge[0m in 0.00s
+[1m*** Started working on [4mcompiledWithNeoForge[0m[0m
+ [1m[92m♻[0m Used cache of [4mcompiledWithNeoForge[0m in 0.00s
+[1m*** Started working on [4msourcesAndCompiledWithNeoForge[0m[0m
+ [1m[92m♻[0m Used cache of [4msourcesAndCompiledWithNeoForge[0m in 0.00s
+Total runtime: 1.82s
+
+
+> Task :compileJava
+/tmp/old/src/main/java/com/raftime/endlessocean/grapple/Grapple.java:46: warning: [removal] bus() in EventBusSubscriber has been deprecated and marked for removal
+    @EventBusSubscriber(modid = EndlessOcean.ID, bus = EventBusSubscriber.Bus.MOD)
+                                                 ^
+/tmp/old/src/main/java/com/raftime/endlessocean/grapple/Grapple.java:46: warning: [removal] Bus in EventBusSubscriber has been deprecated and marked for removal
+    @EventBusSubscriber(modid = EndlessOcean.ID, bus = EventBusSubscriber.Bus.MOD)
+                                                                         ^
+/tmp/old/src/main/java/com/raftime/endlessocean/crew/ActionWheel.java:39: warning: [removal] bus() in EventBusSubscriber has been deprecated and marked for removal
+    @EventBusSubscriber(modid = EndlessOcean.ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+                                                                      ^
+/tmp/old/src/main/java/com/raftime/endlessocean/crew/ActionWheel.java:39: warning: [removal] Bus in EventBusSubscriber has been deprecated and marked for removal
+    @EventBusSubscriber(modid = EndlessOcean.ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+                                                                                              ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+4 warnings
+
+> Task :processResources
+> Task :classes
+
+> Task :downloadAssets
+Failed to read downloaded asset index: task ':downloadAssets' property 'assetPropertiesFile'
+Loaded 111 artifacts from /tmp/old/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+
+> Task :writeServerLegacyClasspath
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[20:36:45] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --nogui]
+[20:36:45] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[20:36:45] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[20:36:45] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[20:36:45] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[20:36:46] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[20:36:46] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Endless Ocean 2.0.0-beta.5.2 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+[20:36:47] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[20:36:47] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[20:36:47] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:36:47] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:36:47] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:36:47] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:36:47] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:36:47] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[20:36:47] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[20:36:49] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[20:36:59] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[20:36:59] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[20:36:59] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[20:36:59] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[20:36:59] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[20:36:59] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[20:36:59] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[20:36:59] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[20:37:01] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[20:37:01] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/tmp/old/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[20:37:01] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/tmp/old/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[20:37:02] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[20:37:03] [main/INFO] [minecraft/RecipeManager]: Loaded 1575 recipes
+[20:37:03] [main/INFO] [minecraft/AdvancementTree]: Loaded 1458 advancements
+[20:37:03] [main/INFO] [Curios API/]: Loaded 14 curio slots
+[20:37:03] [main/WARN] [minecraft/MappedRegistry]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: cataclysm:needs_black_steel_tool, cataclysm:needs_monstrosity_tool
+[20:37:04] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[20:37:04] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[20:37:04] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[20:37:04] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[20:37:04] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[20:37:04] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[20:37:04] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[20:37:04] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[20:37:04] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[20:37:04] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[20:37:04] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[20:37:04] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[20:37:04] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[20:37:04] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[20:37:04] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[20:37:04] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /tmp/old/run/.sable/natives
+[2026-12-27T20:37:05.140074878Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[20:37:05] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[20:37:05] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the overworld is an ocean of islands
+[20:37:08] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRESCENT_BAY at 0 0 (cherry blossom) in 3200 ms, 899 KB
+[20:37:08] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] spawn on the beach at BlockPos{x=-1, y=65, z=8}
+[20:37:08] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-27T20:37:08.685732688Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[20:37:08] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[20:37:12] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew END_TEMPLE at 3002 208 (Black rock, green light) in 3429 ms, 1554 KB
+[20:37:12] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-27T20:37:12.919147101Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[20:37:12] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[20:37:12] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the Nether is a lava ocean
+[20:37:12] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[20:37:13] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:13] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:14] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:14] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:15] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:15] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SOUL_TERRACES at 0 0 (Soul sand and basalt) in 2275 ms, 1169 KB
+[20:37:15] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:15] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:17] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:17] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:17] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:18] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:18] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:20] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:20] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:21] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:21] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:21] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:22] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:22] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:23] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:37:24] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[20:37:24] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[20:37:25] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[20:37:25] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[20:37:25] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[20:37:26] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[20:37:26] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[20:37:27] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[20:37:27] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 14889 ms
+[20:37:27] [Server thread/INFO] [minecraft/DedicatedServer]: Done (23.003s)! For help, type "help"
+[20:37:27] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[20:37:27] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[20:37:27] [Server thread/WARN] [ne.ne.ne.co.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[XTEST] ok   the Nether is an ocean: 
+[20:37:32] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew STILLED_WAVE at -2361 2472 (Soul glass) in 1244 ms, 1061 KB
+[20:37:36] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew SOUL_TERRACES at -1671 2391 (Soul sand and basalt) in 1621 ms, 1162 KB
+[XTEST] ok   open lava at y 31 with clear air above: 12 of 12 chunks
+[XTEST] ok   bedrock below and at 127: 3072 3072
+[XTEST] ok   the ceiling leaves room for masts: lowest rock overhead 116 Block{minecraft:glowstone} at -2198, 116, 2630
+[XTEST] ok   ores in the seabed: {ancient_debris=8, nether_gold_ore=52, nether_quartz_ore=325}
+[XTEST] -- lava sea took 9863 ms
+[20:37:38] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 9872ms or 592 ticks behind
+[XTEST] ok   all eight kinds within 4200 blocks: {SOUL_TERRACES=SOUL_TERRACES at 0 0, CRIMSON_BAY=CRIMSON_BAY at 319 920, WARPED_CROWN=WARPED_CROWN at 1035 -241, THE_RIFT=THE_RIFT at -1161 -268, STILLED_WAVE=STILLED_WAVE at 444 -1165, BASALT_SPIRES=BASALT_SPIRES at -252 1762, NETHER_MAINLAND=NETHER_MAINLAND at -1749 1041, MAGMA_PEAK=MAGMA_PEAK at 2468 -368}
+[XTEST] ok   land at the middle: SOUL_TERRACES at 0 0
+[XTEST] ok   SOUL_TERRACES fits under the ceiling: top 100, drawn in 0 ms
+[XTEST] ok   SOUL_TERRACES stands as drawn: 7 of 2601 columns off, made in 6630 ms for 289 chunks
+[XTEST] ok   SOUL_TERRACES chests have loot: 2 of 2
+[20:37:46] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRIMSON_BAY at 319 920 (Warped seep) in 816 ms, 1052 KB
+[XTEST] ok   CRIMSON_BAY fits under the ceiling: top 81, drawn in 841 ms
+[XTEST] ok   CRIMSON_BAY stands as drawn: 69 of 2025 columns off, made in 5257 ms for 225 chunks
+[XTEST] ok   CRIMSON_BAY chests have loot: 2 of 2
+[20:37:52] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew WARPED_CROWN at 1035 -241 (Verdigris and black) in 1095 ms, 1558 KB
+[XTEST] ok   WARPED_CROWN fits under the ceiling: top 105, drawn in 1133 ms
+[XTEST] ok   WARPED_CROWN stands as drawn: 140 of 2601 columns off, made in 5908 ms for 289 chunks
+[XTEST] ok   WARPED_CROWN chests have loot: 2 of 2
+[20:37:58] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] THE_RIFT seed 304986 drawn again, blocked: [sail: into the gorge]
+[20:37:59] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] THE_RIFT seed 312905 drawn again, blocked: [sail: into the gorge]
+[20:38:00] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew THE_RIFT at -1161 -268 (Crimson against warped) in 1934 ms, 1319 KB
+[XTEST] ok   THE_RIFT fits under the ceiling: top 83, drawn in 1958 ms
+[XTEST] ok   THE_RIFT stands as drawn: 102 of 2601 columns off, made in 5482 ms for 289 chunks
+[XTEST] ok   THE_RIFT chests have loot: 3 of 3
+[20:38:07] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew STILLED_WAVE at 444 -1165 (Red slag) in 1376 ms, 1052 KB
+[XTEST] ok   STILLED_WAVE fits under the ceiling: top 112, drawn in 1431 ms
+[XTEST] ok   STILLED_WAVE stands as drawn: 18 of 2601 columns off, made in 4920 ms for 289 chunks
+[XTEST] ok   STILLED_WAVE chests have loot: 2 of 2
+[20:38:12] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew BASALT_SPIRES at -252 1762 (Grey basalt) in 371 ms, 639 KB
+[XTEST] ok   BASALT_SPIRES fits under the ceiling: top 100, drawn in 379 ms
+[XTEST] ok   BASALT_SPIRES stands as drawn: 26 of 2025 columns off, made in 4710 ms for 225 chunks
+[XTEST] ok   BASALT_SPIRES chests have loot: 2 of 2
+[20:38:19] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew NETHER_MAINLAND at -1749 1041 (Five biomes, brown rock) in 1690 ms, 3066 KB
+[XTEST] ok   NETHER_MAINLAND fits under the ceiling: top 106, drawn in 1726 ms
+[20:38:34] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRIMSON_BAY at -1091 464 (Deep crimson) in 422 ms, 1044 KB
+[XTEST] ok   NETHER_MAINLAND stands as drawn: 84 of 7569 columns off, made in 15253 ms for 841 chunks
+[XTEST] ok   NETHER_MAINLAND chests have loot: 3 of 3
+[20:38:35] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew MAGMA_PEAK at 2468 -368 (Pale ash) in 717 ms, 1072 KB
+[XTEST] ok   MAGMA_PEAK fits under the ceiling: top 108, drawn in 729 ms
+[XTEST] ok   MAGMA_PEAK stands as drawn: 121 of 3249 columns off, made in 6983 ms for 361 chunks
+[XTEST] ok   MAGMA_PEAK chests have loot: 2 of 2
+[XTEST] biomes on islands {BASALT_SPIRES/basalt_deltas=342, BASALT_SPIRES/nether_wastes=3, BASALT_SPIRES/soul_sand_valley=4, CRIMSON_BAY/nether_wastes=1, CRIMSON_BAY/warped_forest=656, MAGMA_PEAK/warped_forest=875, NETHER_MAINLAND/basalt_deltas=647, NETHER_MAINLAND/crimson_forest=642, NETHER_MAINLAND/nether_wastes=581, NETHER_MAINLAND/soul_sand_valley=500, NETHER_MAINLAND/warped_forest=559, SOUL_TERRACES/soul_sand_valley=1054, STILLED_WAVE/nether_wastes=822, THE_RIFT/crimson_forest=376, THE_RIFT/nether_wastes=5, THE_RIFT/warped_forest=314, WARPED_CROWN/warped_forest=765}
+[XTEST] ok   ores inside the islands: {ancient_debris=54, nether_gold_ore=709, nether_quartz_ore=2136}
+[XTEST] ok   several biomes: 
+[XTEST] -- islands took 63510 ms
+[20:38:50] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRIMSON_BAY at -253 1012 (Old growth on blackstone) in 644 ms, 1045 KB
+[20:38:50] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRIMSON_BAY at 1056 325 (Old growth on blackstone) in 471 ms, 1056 KB
+[20:38:51] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRIMSON_BAY at -922 1048 (Deep crimson) in 601 ms, 1038 KB
+[20:38:51] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] THE_RIFT seed 117165 drawn again, blocked: [sail: into the gorge]
+[20:38:52] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew THE_RIFT at -1101 -955 (Crimson against soul sand) in 1293 ms, 1216 KB
+[20:38:53] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew SOUL_TERRACES at 314 1636 (Soul sand and basalt) in 498 ms, 1176 KB
+[20:38:54] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew STILLED_WAVE at 261 -1746 (Obsidian and ember) in 739 ms, 987 KB
+[20:38:54] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew STILLED_WAVE at -1769 245 (Obsidian and ember) in 711 ms, 957 KB
+[20:38:55] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew WARPED_CROWN at -439 -1759 (Mixed bloom) in 747 ms, 1406 KB
+[20:38:55] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew BASALT_SPIRES at 1767 406 (Soul ash) in 300 ms, 657 KB
+[20:38:56] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] STILLED_WAVE seed 762666 drawn again, blocked: [sail: under the curl]
+[20:38:56] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew STILLED_WAVE at 1756 -458 (Red slag) in 832 ms, 1036 KB
+[20:38:57] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] THE_RIFT seed 655228 drawn again, blocked: [sail: into the gorge]
+[20:38:57] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] THE_RIFT seed 663147 drawn again, blocked: [sail: into the gorge]
+[20:38:57] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] THE_RIFT seed 671066 drawn again, blocked: [sail: into the gorge]
+[20:38:58] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew THE_RIFT at -1813 -420 (Crimson against warped) in 1423 ms, 1334 KB
+[20:38:59] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew STILLED_WAVE at -1621 -1019 (Soul glass) in 895 ms, 1111 KB
+[20:38:59] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRIMSON_BAY at -1102 -1626 (Old growth on blackstone) in 361 ms, 1084 KB
+[20:38:59] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] CRIMSON_BAY seed 317039 drawn again, blocked: [walk: landing to the ridge lookout]
+[20:39:00] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRIMSON_BAY at -1027 1727 (Deep crimson) in 526 ms, 1120 KB
+[20:39:00] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew BASALT_SPIRES at 1772 -1031 (Black glass) in 259 ms, 632 KB
+[20:39:02] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew NETHER_MAINLAND at 1185 1673 (Five biomes, black rock) in 1699 ms, 3018 KB
+[20:39:02] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew BASALT_SPIRES at 1799 1054 (Black glass) in 344 ms, 632 KB
+[20:39:04] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew NETHER_MAINLAND at 1389 -1714 (Five biomes, black rock) in 1596 ms, 3056 KB
+[20:39:04] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew BASALT_SPIRES at 448 2305 (Crimson-capped) in 344 ms, 643 KB
+[20:39:05] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew STILLED_WAVE at 246 -2362 (Soul glass) in 608 ms, 1071 KB
+[20:39:05] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew BASALT_SPIRES at -1844 -1646 (Soul ash) in 239 ms, 642 KB
+[20:39:05] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew STILLED_WAVE at -273 2471 (Red slag) in 400 ms, 1029 KB
+[20:39:07] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew STILLED_WAVE at 2320 -966 (Red slag) in 689 ms, 1061 KB
+[20:39:07] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRIMSON_BAY at -2483 -437 (Warped seep) in 319 ms, 1043 KB
+[20:39:08] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRIMSON_BAY at -2544 250 (Old growth on blackstone) in 315 ms, 1018 KB
+[20:39:08] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew WARPED_CROWN at 2530 455 (Verdigris and black) in 619 ms, 1497 KB
+[20:39:09] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew THE_RIFT at -1799 1860 (Crimson against warped) in 430 ms, 1334 KB
+[XTEST] ok   flat places are built on: 36 of 36 {cataclysm:burning_arena=2, cataclysm:soul_black_smith=11, minecraft:bastion_remnant=10, minecraft:fortress=5, minecraft:nether_fossil=2, minecraft:ruined_portal_nether=6}
+[XTEST] ok   a fortress within 2600: 
+[XTEST] ok   a bastion within 2600: 
+[XTEST] -- buildings took 19975 ms
+[XTEST] cataclysm:soul_black_smith box BoundingBox{minX=986, minY=21, minZ=-328, maxX=1040, maxY=103, maxZ=-243} on WARPED_CROWN at 1035 -241, ground 42
+[XTEST] minecraft:bastion_remnant box BoundingBox{minX=-1222, minY=29, minZ=-261, maxX=-1147, maxY=102, maxZ=-222} on THE_RIFT at -1161 -268, ground 39
+[XTEST] minecraft:bastion_remnant box BoundingBox{minX=-1122, minY=29, minZ=-358, maxX=-1083, maxY=102, maxZ=-283} on THE_RIFT at -1161 -268, ground 39
+[XTEST] minecraft:fortress box BoundingBox{minX=-1774, minY=48, minZ=894, maxX=-1533, maxY=72, maxZ=1093} on NETHER_MAINLAND at -1749 1041, ground 40
+[XTEST] minecraft:fortress box BoundingBox{minX=-1824, minY=48, minZ=1041, maxX=-1689, maxY=67, maxZ=1268} on NETHER_MAINLAND at -1749 1041, ground 41
+[XTEST] minecraft:fortress box BoundingBox{minX=1053, minY=48, minZ=1501, maxX=1197, maxY=85, maxZ=1663} on NETHER_MAINLAND at 1185 1673, ground 40
+[XTEST] cataclysm:burning_arena box BoundingBox{minX=-308, minY=22, minZ=2432, maxX=-224, maxY=103, maxZ=2516} on STILLED_WAVE at -273 2471, ground 40
+[XTEST] ok   pictures of islands with buildings: missing []
+[XTEST] -- pictures took 23643 ms
+[XTEST] ok   a portal over open lava: BlockPos{x=596, y=70, z=900}
+[XTEST] ok   stands on its own quay: 42 of 42 at BlockPos{x=596, y=33, z=900}
+[XTEST] ok   it is found again: 
+[XTEST] ok   the first portal comes out on land: 20 of 20 at BlockPos{x=-2, y=54, z=0}
+[XTEST] -- portals took 1265 ms
+[XTEST] ok   falls push away from their foot: (2.3581663859460487, 0.0, 1.684404561390035)
+[XTEST] ok   and nowhere else: (0.0, 0.0, 0.0) (0.0, 0.0, 0.0)
+[XTEST] ok   a boat at their foot is moved: (0.02947707982432561, 0.0, 0.021055057017375436)
+[XTEST] -- falls took 13 ms
+[XTEST] DONE 44 checks, 0 failed
+[20:39:37] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[20:39:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[20:39:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[20:39:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[20:39:40] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[20:39:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[20:39:40] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[20:39:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[20:39:40] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[20:39:45] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[20:39:45] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[20:39:45] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[20:39:45] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798403791978.json
+
+[Incubating] Problems report is available at: file:///tmp/old/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 3m 15s
+7 actionable tasks: 7 executed

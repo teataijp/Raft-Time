@@ -1,0 +1,212 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :downloadAssets
+Failed to read downloaded asset index: task ':downloadAssets' property 'assetPropertiesFile'
+Loaded 111 artifacts from /home/runner/work/Raft-Time/Raft-Time/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+
+> Task :writeServerLegacyClasspath
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[20:31:24] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --nogui]
+[20:31:24] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[20:31:24] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[20:31:24] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[20:31:24] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[20:31:25] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[20:31:25] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Endless Ocean 2.1.0-beta.2 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+[20:31:26] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[20:31:26] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[20:31:26] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:31:26] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:31:26] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:31:26] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:31:26] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:31:26] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[20:31:26] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[20:31:27] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/EgyptianArcherEchoEntity1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.EgyptianArcherEchoEntity1211)
+[20:31:27] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/AztecWarriorEchoEntity1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.AztecWarriorEchoEntity1211)
+[20:31:27] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/RomanLegionaryEchoEntity1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.RomanLegionaryEchoEntity1211)
+[20:31:27] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/GuandaoVisualBehavior1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.GuandaoVisualBehavior1211)
+[20:31:29] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[20:31:42] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[20:31:42] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[20:31:42] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[20:31:42] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[20:31:42] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[20:31:42] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[20:31:42] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[20:31:43] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[20:31:45] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[20:31:45] [main/WARN] [ne.ne.ne.co.CommonHooks/WP]: The following mods have version differences that were not resolved:
+endlessocean (version 2.0.0-beta.5 -> 2.1.0-beta.2)
+Things may not work well.
+[20:31:45] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[20:31:45] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[20:31:48] [main/INFO] [minecraft/RecipeManager]: Loaded 1576 recipes
+[20:31:48] [main/INFO] [minecraft/AdvancementTree]: Loaded 1459 advancements
+[20:31:48] [main/INFO] [Curios API/]: Loaded 14 curio slots
+[20:31:48] [main/WARN] [minecraft/MappedRegistry]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: cataclysm:needs_black_steel_tool, cataclysm:needs_monstrosity_tool
+[20:31:49] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[20:31:49] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[20:31:49] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[20:31:49] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[20:31:49] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[20:31:49] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[20:31:49] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[20:31:49] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[20:31:49] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[20:31:49] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[20:31:49] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[20:31:49] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[20:31:49] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[20:31:49] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[20:31:50] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[20:31:50] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Raft-Time/Raft-Time/run/.sable/natives
+[2026-12-27T20:31:50.372433693Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[20:31:50] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[20:31:51] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] this world began on the wider chart of 2.0: 15 of its islands stay, 15 new places stay empty beside them, the rest of the ocean gets the new chart; sorted out in 36 ms
+[20:31:51] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the overworld is an ocean of islands
+[20:31:51] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-27T20:31:51.559957237Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[20:31:51] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[20:31:51] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] this world began on the wider chart of 2.0: 38 of its islands stay, 68 new places stay empty beside them, the rest of the ocean gets the new chart; sorted out in 130 ms
+[20:31:51] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the Nether is a lava ocean
+[20:31:58] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-27T20:31:58.635159227Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[20:31:58] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[20:31:58] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[20:31:59] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:31:59] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:31:59] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 871 ms
+[20:31:59] [Server thread/INFO] [minecraft/DedicatedServer]: Done (9.608s)! For help, type "help"
+[20:31:59] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[20:31:59] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[20:31:59] [Server thread/WARN] [ne.ne.ne.co.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[OLDTEST] ok   the world has its list of layouts - 15 islands kept
+[OLDTEST] not the same drawing: Continent at 17890 -19562
+[OLDTEST] not the same drawing: Shattered Crown at 1557 572
+[OLDTEST] not the same drawing: The Spine at 505 639
+[OLDTEST] ok   islands beta 5 drew are where they were - 0 of 14 have no place
+[OLDTEST] ok   and keep their design - 0 have another
+[OLDTEST] old designs that draw another island today than their file holds: 3 of 11
+[OLDTEST] ok   around every made chunk lie the islands of beta 5 - 11685 chunks in 32 regions, []
+[OLDTEST] ok   away from them the chart is the denser one - 1273 places in beta 5, 1739 now, 13 of them old
+[OLDTEST] ok   the old list lies beside the new one - 
+[OLDTEST] ok   no island with a chunk in its bounds has changed - 0 changed, 11685 chunks on disk, 1 islands begun and not finished
+[OLDTEST] Shattered Crown at 1557 572 was 74% made by beta 5
+[ISLETEST] SHATTERED_CROWN cherry at 1557 572: drawn in 0 ms, 529 chunks in 43848 ms, sites 2, structures {minecraft:mineshaft=2, minecraft:ocean_ruin_cold=1, minecraft:ruined_portal_mountain=2, minecraft:shipwreck=1}
+[ISLETEST] SHATTERED_CROWN ground {andesite=1792, bee_nest=3, campfire=1, cherry_log=506, chest=3, coal_ore=13, copper_ore=7, dark_oak_log=96, diorite=5, dirt=69, dirt_path=629, granite=5, grass_block=17560, gravel=527, iron_ore=1, mossy_stone_bricks=75, oak_log=1, oak_planks=171, sand=229, stone=13, stone_bricks=87, tuff=344} biomes {beach=118, cherry_grove=19596, ocean=2374, plains=49}
+[ISLETEST] ok   SHATTERED_CROWN kelp stays under the troughs of the sea: 317 of 27073 blocks too high
+[ISLETEST] ok   SHATTERED_CROWN rock is where it was drawn: 1 holes in 262116 guarded blocks water at 1485, 66, 466
+[ISLETEST] ok   SHATTERED_CROWN nothing fills its open space: 0 of 6190476  beside []
+[ISLETEST] ok   SHATTERED_CROWN built blocks stand: 0 of 2312 missing {}
+[ISLETEST] NOTE SHATTERED_CROWN: loose lights [lantern 1634, 79, 639], covered signs []
+[ISLETEST] ok   SHATTERED_CROWN every light is fastened: 1 of 13 [lantern 1634, 79, 639]
+[ISLETEST] ok   SHATTERED_CROWN every sign can be read: 0 of 0 []
+[ISLETEST] ok   SHATTERED_CROWN chests hold loot: 4 chests, 0 bad
+[ISLETEST] ok   SHATTERED_CROWN is kept with the save
+[ISLETEST] ok   SHATTERED_CROWN exact blocks are exact: 16 blocks, 0 differ, 0 without block entity 
+[ISLETEST] NOTE SHATTERED_CROWN stands as its file from beta 5 has it; the design draws it otherwise today, so its routes are not known
+[OLDTEST] ok   old and new chunks of an island meet on one drawing - [Shattered Crown at 1557 572], 0 of its checks failed
+[20:34:47] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew Inkcap Sound at 2609 -1554 (ink and violet) in 1325 ms, 676 KB
+[ISLETEST] inkcap_sound ink and violet at 2609 -1554: drawn in 1359 ms, 144 chunks in 18982 ms, sites 0, structures {minecraft:mineshaft=3}
+[ISLETEST] inkcap_sound ground {andesite=5, azalea=3, bamboo=1, black_terracotta=2570, blue_carpet=1, bricks=2, calcite=1, cobblestone_slab=2, cocoa=26, dark_oak_slab=8, dark_oak_stairs=62, deepslate=41, dirt=1, dirt_path=107, grass_block=815, jungle_log=198, moss_block=7, moss_carpet=2, mossy_cobblestone=2, mud=1939, mushroom_stem=1, oak_log=149, podzol=479, polished_andesite=16, purple_terracotta=650, sand=5, spruce_fence=1, tuff=31, tuff_bricks=3} biomes {jungle=6186, lukewarm_ocean=927, lush_caves=15}
+[ISLETEST] ok   inkcap_sound kelp stays under the troughs of the sea: 0 of 3659 blocks too high
+[ISLETEST] ok   inkcap_sound rock is where it was drawn: 0 holes in 49125 guarded blocks 
+[ISLETEST] ok   inkcap_sound nothing fills its open space: 6 of 636250 dirt at 2663, 64, -1556 beside [nothing near=6]
+[ISLETEST] ok   inkcap_sound built blocks stand: 0 of 15027 missing {}
+[ISLETEST] ok   inkcap_sound every light is fastened: 0 of 57 []
+[ISLETEST] ok   inkcap_sound every sign can be read: 0 of 0 []
+[ISLETEST] ok   inkcap_sound chests hold loot: 3 chests, 0 bad
+[ISLETEST] ok   inkcap_sound is kept with the save
+[ISLETEST] ok   inkcap_sound exact blocks are exact: 502 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   inkcap_sound is one of the drawings its place can have
+[ISLETEST] ok   inkcap_sound routes work in the world: 4 routes, blocked []
+[20:35:23] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew Mossbell at 1456 -2345 (moss and bronze) in 473 ms, 223 KB
+[ISLETEST] mossbell moss and bronze at 1456 -2345: drawn in 491 ms, 56 chunks in 8659 ms, sites 0, structures {minecraft:ruined_portal=1}
+[ISLETEST] mossbell ground {barrel=2, brown_mushroom_block=45, chest=1, coarse_dirt=5, dark_oak_log=70, farmland=4, grass_block=333, gravel=3, iron_trapdoor=2, moss_block=237, mossy_cobblestone=1, mossy_stone_bricks=7, netherrack=76, oak_log=18, oak_slab=5, oak_stairs=1, obsidian=1, rooted_dirt=10, sand=72, stone=4, stripped_oak_log=4, waxed_exposed_cut_copper=13, waxed_oxidized_copper=10, waxed_oxidized_cut_copper=12, waxed_weathered_copper=52, waxed_weathered_cut_copper=39} biomes {dark_forest=830, ocean=197}
+[ISLETEST] ok   mossbell kelp stays under the troughs of the sea: 0 of 599 blocks too high
+[ISLETEST] ok   mossbell rock is where it was drawn: 0 holes in 10609 guarded blocks 
+[ISLETEST] ok   mossbell nothing fills its open space: 4 of 83506 dirt at 1466, 66, -2331 beside [BoundingBox{minX=1452, minY=63, minZ=-2352, maxX=1456, maxY=69, maxZ=-2346}=4]
+[ISLETEST] ok   mossbell built blocks stand: 0 of 9 missing {}
+[ISLETEST] ok   mossbell every light is fastened: 0 of 0 []
+[ISLETEST] ok   mossbell every sign can be read: 0 of 0 []
+[ISLETEST] ok   mossbell chests hold loot: 2 chests, 0 bad
+[ISLETEST] ok   mossbell is kept with the save
+[ISLETEST] ok   mossbell exact blocks are exact: 555 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   mossbell is one of the drawings its place can have
+[ISLETEST] ok   mossbell routes work in the world: 3 routes, blocked []
+[20:35:32] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew Proving Ground at 1573 1462 (test) in 326 ms, 475 KB
+[ISLETEST] PROVING_GROUND test at 1573 1462: drawn in 336 ms, 144 chunks in 16712 ms, sites 0, structures {minecraft:mineshaft=1, minecraft:shipwreck=1}
+[ISLETEST] PROVING_GROUND ground {barrel=1, bell=1, birch_log=12, brown_mushroom_block=270, chest=2, dark_oak_log=1527, dirt=3, grass_block=10779, iron_door=1, jungle_planks=30, jungle_stairs=44, oak_log=129, oak_planks=14, oak_stairs=1, red_mushroom_block=365, rooted_dirt=2, sand=443, spruce_fence=7, spruce_planks=16, spruce_stairs=8, stone=45, stone_brick_wall=1, stone_bricks=49, waxed_copper_bulb=1} biomes {beach=397, dark_forest=12813, ocean=541}
+[ISLETEST] ok   PROVING_GROUND kelp stays under the troughs of the sea: 0 of 3950 blocks too high
+[ISLETEST] ok   PROVING_GROUND rock is where it was drawn: 0 holes in 87143 guarded blocks 
+[ISLETEST] ok   PROVING_GROUND nothing fills its open space: 30 of 684068 dirt at 1600, 69, 1423 beside [nothing near=20, BoundingBox{minX=1632, minY=64, minZ=1440, maxX=1640, maxY=72, maxZ=1463}=10]
+[ISLETEST] ok   PROVING_GROUND built blocks stand: 0 of 1703 missing {}
+[ISLETEST] NOTE PROVING_GROUND: loose lights [], covered signs [1569, 79, 1440 behind bell at 1/0]
+[ISLETEST] ok   PROVING_GROUND every light is fastened: 0 of 1 []
+[ISLETEST] ok   PROVING_GROUND every sign can be read: 1 of 1 [1569, 79, 1440 behind bell at 1/0]
+[ISLETEST] ok   PROVING_GROUND chests hold loot: 3 chests, 0 bad
+[ISLETEST] ok   PROVING_GROUND is kept with the save
+[ISLETEST] ok   PROVING_GROUND exact blocks are exact: 8 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   protected boxes stay as drawn: 37536 blocks, 0 grown over, 0 dug out, 0 ore 
+[ISLETEST] ok   PROVING_GROUND clear water stays clear: 0 of 16008 columns with weeds
+[ISLETEST] ok   PROVING_GROUND is one of the drawings its place can have
+[ISLETEST] ok   PROVING_GROUND routes work in the world: 1 routes, blocked []
+[OLDTEST] ok   new islands next to old water stand whole - [Inkcap Sound at 2609 -1554, Mossbell at 1456 -2345, Proving Ground at 1573 1462], 0 of its checks failed
+[OLDTEST] ok   the End temple is the old one - End Temple at 3002 208 old/end_temple
+[OLDTEST] ok   a finished trial is still finished and its chest stands - 1 won of [stormspire_3953_1840]
+[OLDTEST] ok   the rest of the ocean is charted anew - 1647 of 1726 untouched places carry another island than in beta 5
+[OLDTEST] trials on untouched places 153 of 1726
+[OLDTEST] ok   around every made chunk of the Nether lie the islands of beta 5 - 15933 chunks, []
+[OLDTEST] ok   Nether islands beta 5 drew keep place and design - 38 drawn, 0 without a place, 0 with another design, 38 kept
+[OLDTEST] ok   no Nether island with a chunk in its bounds has changed - 0 of 30
+[OLDTEST] ok   old and new chunks meet on magma_peak - 82% made by beta 5, 0 holes in 78371 blocks of rock, 0 of them in new chunks, for example 
+[OLDTEST] ok   old and new chunks meet on soul_terraces - 76% made by beta 5, 0 holes in 97780 blocks of rock, 0 of them in new chunks, for example 
+[OLDTEST] ok   old and new chunks meet on stilled_wave - 56% made by beta 5, 0 holes in 91188 blocks of rock, 0 of them in new chunks, for example 
+[OLDTEST] untouched Nether islands with a new design: 360 of 398
+[OLDTEST] DONE 18 checks, 0 failed
+[20:36:22] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[20:36:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[20:36:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[20:36:32] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[20:36:32] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[20:36:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[20:36:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[20:36:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[20:36:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[20:36:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[20:36:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[20:36:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[20:36:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798403480429.json
+
+BUILD SUCCESSFUL in 5m 15s
+7 actionable tasks: 4 executed, 3 up-to-date

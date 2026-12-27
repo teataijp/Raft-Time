@@ -1,0 +1,349 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :downloadAssets
+Failed to read downloaded asset index: task ':downloadAssets' property 'assetPropertiesFile'
+Loaded 111 artifacts from /home/runner/work/Raft-Time/Raft-Time/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+
+> Task :writeServerLegacyClasspath
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[20:14:10] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --nogui]
+[20:14:10] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[20:14:10] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[20:14:10] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[20:14:10] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[20:14:11] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[20:14:11] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Endless Ocean 2.1.0-beta.2 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+[20:14:12] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[20:14:12] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[20:14:12] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:14:12] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:14:12] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:14:12] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:14:12] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:14:12] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[20:14:12] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[20:14:13] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/EgyptianArcherEchoEntity1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.EgyptianArcherEchoEntity1211)
+[20:14:13] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/AztecWarriorEchoEntity1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.AztecWarriorEchoEntity1211)
+[20:14:13] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/RomanLegionaryEchoEntity1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.RomanLegionaryEchoEntity1211)
+[20:14:13] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/GuandaoVisualBehavior1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.GuandaoVisualBehavior1211)
+[20:14:14] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[20:14:23] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[20:14:23] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[20:14:23] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[20:14:23] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[20:14:23] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[20:14:23] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[20:14:23] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[20:14:23] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[20:14:25] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[20:14:25] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[20:14:25] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[20:14:26] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[20:14:27] [main/INFO] [minecraft/RecipeManager]: Loaded 1576 recipes
+[20:14:27] [main/INFO] [minecraft/AdvancementTree]: Loaded 1459 advancements
+[20:14:27] [main/INFO] [Curios API/]: Loaded 14 curio slots
+[20:14:27] [main/WARN] [minecraft/MappedRegistry]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: cataclysm:needs_black_steel_tool, cataclysm:needs_monstrosity_tool
+[20:14:28] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[20:14:28] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[20:14:28] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[20:14:28] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[20:14:28] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[20:14:28] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[20:14:28] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[20:14:28] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[20:14:28] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[20:14:28] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[20:14:28] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[20:14:28] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[20:14:28] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[20:14:28] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[20:14:28] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[20:14:28] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Raft-Time/Raft-Time/run/.sable/natives
+[2026-12-27T20:14:28.814817104Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[20:14:28] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[20:14:29] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the overworld is an ocean of islands
+[20:14:35] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crescent Bay at 0 0 (cherry slopes) in 5912 ms, 1501 KB
+[20:14:35] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] spawn on the beach at BlockPos{x=33, y=65, z=5}
+[20:14:35] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-27T20:14:35.344891148Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[20:14:35] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[20:14:35] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the Nether is a lava ocean
+[20:14:38] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-27T20:14:38.012188793Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[20:14:38] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[20:14:38] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[20:14:38] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:39] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:39] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:39] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:40] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:40] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:40] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Inverted Observatory at 2762 -3121 (pale) in 5421 ms, 2137 KB
+[20:14:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:44] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:44] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:45] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:45] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Soul Terraces at 0 0 (basalt tiers) in 4383 ms, 1671 KB
+[20:14:45] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:46] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:46] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:47] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:47] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:53] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew Gallows Reach at 559 489 (fen) in 5961 ms, 4147 KB
+[20:14:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:54] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:54] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:55] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:55] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:56] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:56] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:57] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[20:14:57] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[20:14:58] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 20145 ms
+[20:14:58] [Server thread/INFO] [minecraft/DedicatedServer]: Done (29.631s)! For help, type "help"
+[20:14:58] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[20:14:58] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[20:14:58] [Server thread/WARN] [ne.ne.ne.co.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[20:14:59] [Server thread/INFO] [minecraft/PlayerList]: Trial1[embedded] logged in with entity id 18 at (33.5, 65.0, 5.5)
+[20:14:59] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Trial1
+[20:14:59] [Server thread/INFO] [minecraft/MinecraftServer]: Trial1 joined the game
+[20:14:59] [Server thread/INFO] [minecraft/PlayerList]: Trial2[embedded] logged in with entity id 19 at (31.5, 65.0, 5.5)
+[20:14:59] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Trial2
+[20:14:59] [Server thread/INFO] [minecraft/MinecraftServer]: Trial2 joined the game
+[20:15:06] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Ship Grave at 4453 3481 (black ash) in 4361 ms, 2875 KB
+[20:15:10] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew Honeycomb Head at 4519 4446 (amber) in 3078 ms, 3193 KB
+[20:15:22] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Gilded Exchange at -561 556 (blossom harbour) in 2640 ms, 3124 KB
+[20:15:35] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew Hanging Isles at 2633 347 (blossom) in 4889 ms, 4353 KB
+[20:16:02] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Orchard of Doors at 7714 -531 (apple blossom) in 2053 ms, 2369 KB
+[20:16:05] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Winter Garden at 4327 -404 (warm valley) in 1019 ms, 1476 KB
+[20:16:23] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Star Calendar at 5458 -638 (vesper) in 2857 ms, 3483 KB
+[20:16:41] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Coral Choir at 5586 590 (rose reef) in 1065 ms, 1535 KB
+[20:16:45] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew Bellows of the Sun at 6309 288 (ash waste) in 2442 ms, 3040 KB
+[20:16:50] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew Shattered Crown at -657 -499 (slate) in 2593 ms, 3114 KB
+[TRIALTEST] ok   HEART_OF_THE_TIDE pays right in every one of 30000 openings: 0 with more gear of other mods
+[TRIALTEST] ok   HEART_OF_THE_TIDE gives a legendary about once in ten: 9.87% {divers_crown=1446, undertow=1515}, 661 ms
+[20:16:54] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 115354ms or 2307 ticks behind
+[TRIALTEST] ok   STORMSPIRE pays right in every one of 30000 openings: 0 with more gear of other mods
+[TRIALTEST] ok   STORMSPIRE gives a legendary about once in ten: 10.16% {gale=1541, stormcaller=1506}, 337 ms
+[TRIALTEST] ok   DROWNED_FOUNDRY pays right in every one of 30000 openings: 0 with more gear of other mods
+[TRIALTEST] ok   DROWNED_FOUNDRY gives a legendary about once in ten: 9.83% {hull_plate=1522, mastfeller=1427}, 255 ms
+[TRIALTEST] ok   DIVERS_WELL pays right in every one of 30000 openings: 0 with more gear of other mods
+[TRIALTEST] ok   DIVERS_WELL gives a legendary about once in ten: 10.03% {divers_crown=1501, undertow=1509}, 214 ms
+[TRIALTEST] ok   CAUSEWAY pays right in every one of 30000 openings: 0 with more gear of other mods
+[TRIALTEST] ok   CAUSEWAY gives a legendary about once in ten: 10.22% {long_arm=1554, wavewalkers=1513}, 161 ms
+[TRIALTEST] ok   REEF_VAULT pays right in every one of 30000 openings: 0 with more gear of other mods
+[TRIALTEST] ok   REEF_VAULT gives a legendary about once in ten: 9.75% {old_faithful=1474, reefsplitter=1451}, 92 ms
+[TRIALTEST] ok   BROADSIDE_BASTION pays right in every one of 30000 openings: 0 with more gear of other mods
+[TRIALTEST] ok   BROADSIDE_BASTION gives a legendary about once in ten: 9.89% {broadside=1406, tidebreaker=1562}, 94 ms
+[TRIALTEST] ok   PRISM_CHAPEL pays right in every one of 30000 openings: 0 with more gear of other mods
+[TRIALTEST] ok   PRISM_CHAPEL gives a legendary about once in ten: 10.08% {divers_crown=1447, gale=1577}, 66 ms
+[TRIALTEST] ok   SOWERS_STAIR pays right in every one of 30000 openings: 0 with more gear of other mods
+[TRIALTEST] ok   SOWERS_STAIR gives a legendary about once in ten: 10.11% {mastfeller=1487, reefsplitter=1547}, 94 ms
+[TRIALTEST] ok   SALT_WEIGHHOUSE pays right in every one of 30000 openings: 0 with more gear of other mods
+[TRIALTEST] ok   SALT_WEIGHHOUSE gives a legendary about once in ten: 10.31% {hull_plate=1528, reefsplitter=1564}, 64 ms
+[TRIALTEST] ok   MOTH_ARCHIVE pays right in every one of 30000 openings: 0 with more gear of other mods
+[TRIALTEST] ok   MOTH_ARCHIVE gives a legendary about once in ten: 9.81% {undertow=1449, wavewalkers=1493}, 108 ms
+[TRIALTEST] ok   BELLOWS_OF_THE_SUN pays right in every one of 30000 openings: 0 with more gear of other mods
+[TRIALTEST] ok   BELLOWS_OF_THE_SUN gives a legendary about once in ten: 9.82% {broadside=1454, stormcaller=1491}, 93 ms
+[TRIALTEST] ok   trialtest_a is built of real blocks: 55887 blocks, 0 unknown states
+[TRIALTEST] ok   trialtest_b is built of real blocks: 54979 blocks, 0 unknown states
+[TRIALTEST] ok   trialtest_c is built of real blocks: 53620 blocks, 0 unknown states
+[TRIALTEST] ok   the trial wakes and shows its beam: 2 rods, poses [0, 1, 5], light over [0] and no further
+[TRIALTEST] ok   the first pedestal is lit, the others are not: poses [0, 1, 5], light over [0] and no further
+[TRIALTEST] ok   inscriptions are written: 
+[TRIALTEST] ok   a hall: every inscription can be read from four blocks away: 3 signs, 1 blocks taken away or put back 
+[20:17:05] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Puffin Steps at 3673 3513 (black steps, white cap) in 1783 ms, 644 KB
+[TRIALTEST] ok   grown over, two seconds later: every inscription can be read from four blocks away: 3 signs, 5 blocks taken away or put back 
+[TRIALTEST] ok   a broken sign drops nothing: 0
+[TRIALTEST] ok   broken, two seconds later: every inscription can be read from four blocks away: 3 signs, 6 blocks taken away or put back 
+[TRIALTEST] ok   what a player builds before a sign stays: 1/0 Block{minecraft:sand} 1/1 Block{minecraft:oak_leaves} 2/0 Block{minecraft:snow_block} 
+[20:17:11] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Spine at 1567 615 (frost) in 6086 ms, 3276 KB
+[20:17:12] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2485ms or 49 ticks behind
+[20:17:15] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Broadside Bastion at 3286 4610 (temperate) in 3363 ms, 2783 KB
+[TRIALTEST] ok   built over before anybody came: every inscription can be read from four blocks away: 3 signs, 4 blocks taken away or put back 
+[TRIALTEST] ok   being in the prize room wins nothing: no reward yet
+[TRIALTEST] ok   breaking in wins nothing: no reward yet
+[TRIALTEST] ok   a right turn lights the next pedestal: poses [5, 1, 5], light over [0, 1] and no further
+[TRIALTEST] ok   nobody there: the beam is taken away: 0 rods
+[20:17:28] [Endless Ocean islands/WARN] [co.ra.en.is.Isles/]: [Isles] Fjordland at 2046 -1196: 48 blocks of built dry air touch still water and will flood
+[20:17:28] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Fjordland at 2046 -1196 (temperate) in 12784 ms, 6805 KB
+[20:17:29] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Coral Choir at 5341 4333 (golden reef) in 1015 ms, 1527 KB
+[TRIALTEST] ok   who comes back finds the mirrors as they were left: poses [5, 1, 5], light over [0, 1] and no further
+[20:17:31] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Glass Forest at 3381 -636 (tuff bark) in 2024 ms, 2179 KB
+[20:17:32] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Prism Chapel at 4581 2703 (glacier) in 449 ms, 1065 KB
+[20:17:33] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crown of Kites at 4315 5430 (wind ridge) in 603 ms, 886 KB
+[TRIALTEST] ok   and so after a restart of the trial: poses [5, 1, 5], light over [0, 1] and no further, 6 rods
+[TRIALTEST] ok   a broken mirror drops nothing: 0 items
+[TRIALTEST] ok   crouching beside its place brings it back as it was: 1 was 1
+[TRIALTEST] ok   a mirror somebody built over still turns, and what was built stays: poses [5, 1, 5], light over [0, 1] and no further -> poses [5, 2, 5], light over [0, 1] and no further
+[TRIALTEST] ok   cleared, it comes back: poses [5, 2, 5], light over [0, 1] and no further
+[TRIALTEST] ok   the lever swings the mirrors back and nothing else: poses [0, 1, 5], light over [0] and no further
+[TRIALTEST] ok   alone, with a broken pedestal, the trial is won: after 10 ticks
+[TRIALTEST] ok   the chest stands: after 0 ticks
+[TRIALTEST] ok   the iris is open: 
+[TRIALTEST] ok   the chest is where the design wants it: reward at 2017, 176, -16
+[TRIALTEST] ok   the chest pays right: 12 stacks
+[TRIALTEST] ok   a broken chest without Lootr is not paid twice: reward at 2017, 176, -16
+[20:18:01] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Brass Ear at 3708 712 (red desert rock) in 132 ms, 215 KB
+[TRIALTEST] ok   two players win together: after 23 ticks
+[TRIALTEST] ok   their chest stands: after 0 ticks
+[TRIALTEST] ok   the first player empties the chest: []
+[20:18:06] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Long Kiln at 4272 731 (ochre hill) in 456 ms, 829 KB
+[20:18:10] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Inland Sea at 2939 1481 (winter) in 4243 ms, 6255 KB
+[TRIALTEST] ok   a room built full: won, nothing broken, the reward waits: reward owed, 0 of 159 blocks gone
+[TRIALTEST] ok   the debt outlives a restart: reward owed
+[TRIALTEST] ok   once there is room it is paid, at the spare place: reward at 3058, 175, -19
+[20:18:20] [Server thread/INFO] [co.ra.en.is.Isles/]: [Temples] prism_chapel at 3072 0 was won before the last crash; its chest is there
+[TRIALTEST] ok   a win lost in a crash is known by its chest: reward at 3058, 175, -19
+[TRIALTEST] ok   causeway: from pier to pier no jump is wider than three blocks, without a ladder or the sea: [0, 2, 2, 2, 2, 2][0, 2, 2, 2, 2, 2][0, 2, 2, 3, 2, 3][0, 2, 2, 3, 2, 2][0, 2, 2, 3, 3, 2][0, 2, 2, 3, 3, 3][0, 2, 2, 2, 3, 2][0, 2, 2, 3, 3, 3]
+[20:18:29] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 7220ms or 144 ticks behind
+[TRIALTEST] ok   trialtest_old is built of real blocks: 55887 blocks, 0 unknown states
+[20:18:33] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Blue Hour at 7578 540 (blue seam) in 185 ms, 351 KB
+[20:18:35] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Stepping Stones at 6548 -713 (dry coast) in 1963 ms, 1886 KB
+[20:18:36] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Stormspire at 8454 -541 (storm heath) in 711 ms, 2221 KB
+[20:18:36] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Sea Stacks at 7325 -1442 (basalt stacks) in 525 ms, 957 KB
+[TRIALTEST] ok   an old temple: what stands before its sign stays: Block{minecraft:oak_log}[axis=y] Block{minecraft:dirt}
+[TRIALTEST] ok   an old temple: its sign turns to a free side: Block{minecraft:dark_oak_sign}[rotation=4,waterlogged=false], written true
+[TRIALTEST] ok   trialtest_salt is built of real blocks: 17650 blocks, 0 unknown states
+[TRIALTEST] ok   trialtest_salt2 is built of real blocks: 17800 blocks, 0 unknown states
+[20:18:39] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Mooncalf Cove at 4417 -1384 (shell sandstone) in 723 ms, 962 KB
+[TRIALTEST] ok   weighhouse: wakes unsolved, inscriptions written: load 1 of 2: 2 sacks against 0, tilted -2
+[TRIALTEST] ok   weighhouse: standing in the safe wins nothing: no reward yet
+[TRIALTEST] ok   weighhouse: a wrong weight does not count: load 1 of 2: 2 sacks against 3, tilted 1
+[TRIALTEST] ok   weighhouse: passing the right sum for a moment does not count: load 1 of 2: 2 sacks against 3, tilted 1
+[TRIALTEST] ok   weighhouse: the first load counts, the pan is cleared: load 2 of 2: 4 sacks against 0, tilted -3
+[TRIALTEST] ok   weighhouse: after leaving and a restart the first load still counts: load 2 of 2: 4 sacks against 0, tilted -3, 18 of 18 blocks of pan
+[TRIALTEST] ok   weighhouse: a broken lever drops nothing: 0 items
+[TRIALTEST] ok   weighhouse: crouching sets it right: load 2 of 2: 4 sacks against 0, tilted -3
+[TRIALTEST] ok   weighhouse: the second load wins: after 40 ticks
+[TRIALTEST] ok   weighhouse: the chest stands: after 0 ticks
+[TRIALTEST] ok   weighhouse: the safe is open and pays right: null
+[TRIALTEST] ok   weighhouse: two players, first load, with a floor of glass in the way: after 43 ticks
+[TRIALTEST] ok   weighhouse: and the second: after 32 ticks
+[TRIALTEST] ok   weighhouse: what was built in its way stays: 0 of 438 gone
+[TRIALTEST] ok   trialtest_moth is built of real blocks: 121237 blocks, 0 unknown states
+[TRIALTEST] ok   moth: a second showing is asked for with the cord: 0 of 4 right
+[TRIALTEST] ok   moth: the showing ends: after 0 ticks
+[TRIALTEST] ok   moth: touching while the wings read does nothing: showing the order
+[TRIALTEST] ok   moth: lamps and eyes show the order together: [0, 1, 3, 2] for [0, 1, 3, 2]
+[TRIALTEST] ok   moth: standing in the store wins nothing: no reward yet
+[TRIALTEST] ok   moth: a slip clears the attempt: 0 of 4 right
+[TRIALTEST] ok   moth: two hands in one moment count once: 1 of 4 right
+[TRIALTEST] ok   moth: a broken scale drops nothing: 
+[TRIALTEST] ok   moth: and is hung again: Block{minecraft:waxed_copper_trapdoor}[facing=south,half=bottom,open=true,powered=false,waterlogged=false]
+[TRIALTEST] ok   moth: the attempt outlives a restart: 2 of 4 right
+[TRIALTEST] ok   moth: two players, in order, win: after 0 ticks
+[TRIALTEST] ok   moth: the chest stands: after 0 ticks
+[TRIALTEST] ok   moth: the panels are folded and the chest pays right: null
+[TRIALTEST] ok   trialtest_seed is built of real blocks: 67308 blocks, 0 unknown states
+[20:19:44] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Broken Hourglass at 5496 1515 (rust and umber) in 1175 ms, 948 KB
+[TRIALTEST] ok   sower: standing in the granary wins nothing: 0 of 3 bowls sown, forks left and left
+[TRIALTEST] ok   sower: one seed at a time: 0 of 3 bowls sown, forks left and left, a seed on its way
+[20:19:53] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Salt Lyre at 6305 -1351 (salt and rust) in 147 ms, 310 KB
+[TRIALTEST] ok   sower: alone, the first bowl is sown: after 99 ticks
+[TRIALTEST] ok   sower: one root is gone, two still bar the door: 1 of 3 bowls sown, forks left and left
+[20:19:58] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Tideglass Beacon at 4411 1588 (lens: cyan) in 370 ms, 879 KB
+[TRIALTEST] ok   sower: a second seed for a full bowl is lost, nothing else: 1 of 3 bowls sown, forks left and left
+[TRIALTEST] ok   sower: left while a seed rolled: bowls and forks are kept, the hopper is full: 1 of 3 bowls sown, forks right and right
+[20:20:17] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Fjordland at 5849 -2120 (nordic) in 4200 ms, 6733 KB
+[TRIALTEST] ok   sower: a chute somebody walled up stops the seed and stays: 1 of 3 bowls sown, forks right and right
+[TRIALTEST] ok   sower: a partner turns the fork under way: after 79 ticks
+[TRIALTEST] ok   sower: and the third bowl has it: 2 of 3 bowls sown, forks right and right
+[TRIALTEST] ok   sower: a broken fork is set right by crouching, as it stood: Block{minecraft:lever}[face=floor,facing=east,powered=true]
+[TRIALTEST] ok   sower: the last bowl wins: after 103 ticks
+[TRIALTEST] ok   sower: the chest stands: after 0 ticks
+[TRIALTEST] ok   sower: the door is free and the chest pays right: null
+[TRIALTEST] ok   trialtest_vane is built of real blocks: 61885 blocks, 0 unknown states
+[TRIALTEST] ok   bellows: standing in the hall wins nothing: 0 of 3 vanes locked
+[TRIALTEST] ok   bellows: the rack lends one bow and six arrows, not more: 1 and 6
+[TRIALTEST] ok   bellows: what is lent cannot be thrown to anybody: 0 items
+[TRIALTEST] ok   bellows: a shutter closes: after 0 ticks
+[TRIALTEST] ok   bellows: an arrow in a closed shutter does not count: 0 of 3 vanes locked
+[TRIALTEST] ok   bellows: it opens: after 4 ticks
+[20:20:43] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Salt Weighhouse at 7716 1467 (desert) in 516 ms, 848 KB
+[TRIALTEST] ok   bellows: nor does it when the shutter opens under it: 0 of 3 vanes locked
+[TRIALTEST] ok   bellows: it closes: after 12 ticks
+[TRIALTEST] ok   bellows: it opens again: after 75 ticks
+[TRIALTEST] ok   bellows: a machine's arrow does not count: 0 of 3 vanes locked
+[TRIALTEST] ok   bellows: closed: after 37 ticks
+[20:20:54] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Glacier Shards at 8704 332 (blue ice and tuff) in 1608 ms, 1469 KB
+[TRIALTEST] ok   bellows: open: after 75 ticks
+[TRIALTEST] ok   bellows: a player's arrow locks the vane: 1 of 3 vanes locked
+[TRIALTEST] ok   bellows: and it stays open: 1 of 3 vanes locked
+[TRIALTEST] ok   bellows: who walks away has nothing lent any more: 0 and 0
+[20:21:12] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Red Meridian at 6939 2179 (dusk) in 9225 ms, 12198 KB
+[TRIALTEST] ok   bellows: after a restart the vane is still locked: 1 of 3 vanes locked
+[TRIALTEST] ok   bellows: vane 1 closed: after 6 ticks
+[TRIALTEST] ok   bellows: vane 1 open: after 75 ticks
+[TRIALTEST] ok   bellows: vane 2 closed: after 0 ticks
+[TRIALTEST] ok   bellows: vane 2 open: after 26 ticks
+[TRIALTEST] ok   bellows: two archers win: after 0 ticks
+[TRIALTEST] ok   bellows: the chest stands: after 0 ticks
+[TRIALTEST] ok   bellows: the gate is open and the chest pays right: null
+[TRIALTEST] ok   trialtest_d is built of real blocks: 56287 blocks, 0 unknown states
+[20:21:28] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 7116ms or 142 ticks behind
+[TRIALTEST] ok   a fourth hall is left half played: poses [1, 4, 2], light over [0, 1] and no further
+[TRIALTEST] DONE 134 checks, 0 failed
+[20:21:33] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[20:21:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[20:21:33] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Trial1 lost connection: Server closed
+[20:21:33] [Server thread/INFO] [minecraft/MinecraftServer]: Trial1 left the game
+[20:21:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[20:21:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[20:21:37] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[20:21:44] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[20:21:44] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[20:21:44] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[20:21:44] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[20:21:44] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[20:21:44] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[20:21:44] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[20:21:44] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798402447442.json
+
+BUILD SUCCESSFUL in 7m 37s
+7 actionable tasks: 4 executed, 3 up-to-date
