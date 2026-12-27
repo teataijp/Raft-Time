@@ -97,7 +97,7 @@ public final class EOConfig {
         b.pop().push("islands");
         ISLE_EFFECTS = b.comment("Smoke, steam, spray, fireflies and glints at special places on the islands. Particles only, sent to players near them").define("effects", true);
         LAIR_DRAGONS = b.comment("Ice and Fire away from The Other: one dragon's roost or cave to this many large and huge islands. 0 = none. These settings change only islands nobody has seen").defineInRange("islandsPerDragonLair", 70, 0, 100000);
-        LAIR_DANGERS = b.comment("The same for hydras, cyclopes, gorgons, sirens and mausoleums taken together").defineInRange("islandsPerMonsterLair", 40, 0, 100000); LAIR_MILD = b.comment("The same for pixie villages and graveyards taken together").defineInRange("islandsPerMildLair", 25, 0, 100000);
+        LAIR_DANGERS = b.comment("The same for hydras, cyclopes, gorgons, sirens and mausoleums taken together").defineInRange("islandsPerMonsterLair", 70, 0, 100000); LAIR_MILD = b.comment("The same for pixie villages and graveyards taken together").defineInRange("islandsPerMildLair", 40, 0, 100000);
         LAIRS_FROM = b.comment("How far from the start the dangerous ones begin, in blocks, and how far the pixies and graveyards").defineInRange("lairsFrom", 6000, 1000, 100000); LAIRS_MILD_FROM = b.defineInRange("mildLairsFrom", 3000, 1000, 100000);
         b.pop();
         COMMON = b.build();

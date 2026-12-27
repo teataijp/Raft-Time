@@ -157,13 +157,14 @@ public final class Isles {
      * blocks. A building made for those only, which stands nowhere around yet, may stand in a country of the same sort.
      */
     private static int country(Holder<Biome> b) {
+        if (b.is(BiomeTags.IS_OCEAN) || b.is(BiomeTags.IS_RIVER)) { float t = b.value().getBaseTemperature(); return t < .15f ? 1 | 2 | 128 : b.unwrapKey().map(k -> k.location().getPath().contains("warm")).orElse(false) ? 8 | 16 | 256 : 2 | 4 | 32 | 64 | 128 | 256; } // islands without a country of their own take the sea's
         String n = b.unwrapKey().map(k -> k.location().getPath()).orElse(""); boolean cold = b.value().getBaseTemperature() < .15f; int c = cold ? 1 : 0;
         if (n.matches(".*(taiga|pine|spruce|redwood|boreal|larch|fir_).*")) c |= 2; if (b.is(BiomeTags.IS_FOREST) || n.matches(".*(forest|grove|wood|maple|birch|cherry|orchard).*")) c |= 4; if (b.is(BiomeTags.IS_JUNGLE) || n.matches(".*(jungle|rainforest|eucalyptus|bamboo|tropic).*")) c |= 8;
         if (b.is(BiomeTags.IS_SAVANNA) || b.is(BiomeTags.IS_BADLANDS) || n.matches(".*(desert|badlands|savanna|outback|bushland|steppe|mesa|dune).*")) c |= 16; if (n.matches(".*(swamp|marsh|fen|bayou|bog|mangrove|willow|rainforest|dark_forest).*")) c |= 32;
         if (n.matches(".*(plains|meadow|fields|grassland|prairie|shrubland|tundra).*") && !n.contains("mushroom")) c |= 64; if (b.is(BiomeTags.IS_MOUNTAIN) || b.is(BiomeTags.IS_HILL) || n.matches(".*(peak|slope|windswept|highland|height|mountain|hills|tundra).*")) c |= 128; if (n.matches(".*(mushroom|fungal|shroom|blackwood|dark_forest).*")) c |= 256; return c;
     }
     private static boolean kin(Holder<Structure> h, Holder<Biome> b) {
-        HolderSet<Biome> own = h.value().biomes(); if (own.size() == 0 || own.size() > 16 || b.is(BiomeTags.IS_OCEAN) || b.is(BiomeTags.IS_RIVER) || b.is(BiomeTags.IS_NETHER) || own.contains(b)) return false; int c = country(b), all = 0; boolean cold = false, warm = false; for (Holder<Biome> o : own) { int q = country(o); all |= q; if ((q & 1) != 0) cold = true; else warm = true; }
+        HolderSet<Biome> own = h.value().biomes(); if (own.size() == 0 || own.size() > 16 || b.is(BiomeTags.IS_NETHER) || own.contains(b)) return false; int c = country(b), all = 0; boolean cold = false, warm = false; for (Holder<Biome> o : own) { int q = country(o); all |= q; if ((q & 1) != 0) cold = true; else warm = true; }
         return (c & all) != 0 && ((c & 1) != 0 ? cold : warm);
     }
     private static final ThreadLocal<Holder<Biome>> HOME = new ThreadLocal<>();
@@ -193,16 +194,16 @@ public final class Isles {
         });
         // what stands nowhere around yet goes first: the pack has more kinds of buildings than a voyage has places for them, and drawn blindly every third would never be seen
         Map<String, Integer> stand = a.book.standing(site.x(), site.z(), AROUND); boolean lair = Lairs.near(a, site.x(), site.z()), shore = shore(a, site); Isle on = a.isle(site.x(), site.z()); boolean main = a.sea.allSurface() || on != null && main(a, on, site);
-        all = all.stream().filter(p -> !(p.kin && need(p.entry.structure(), stand) < 1) && (main || !big(p.entry.structure().value()) && !great(p.entry.structure())) && !(lair && p.entry.structure().is(StructureTags.VILLAGE)) && (shore || kind(p.entry.structure().value()) != Kind.SHORE)).map(p -> new Pick(p.entry, p.weight * need(p.entry.structure(), stand) * (narrow(p.entry.structure().value(), site) ? .02 : 1) * (main && !a.sea.allSurface() && great(p.entry.structure()) ? 3 : 1), p.spacing, p.kin)).toList();
+        all = all.stream().filter(p -> !(p.kin && need(p.entry.structure(), stand) < 1) && (main || !big(p.entry.structure().value()) && !great(p.entry.structure())) && !(lair && p.entry.structure().is(StructureTags.VILLAGE)) && (shore || kind(p.entry.structure().value()) != Kind.SHORE)).map(p -> new Pick(p.entry, p.weight * need(p.entry.structure(), stand) * (narrow(p.entry.structure().value(), site, main && on != null ? on.radius() * .8 : 0) ? .02 : 1) * (main && !a.sea.allSurface() && (great(p.entry.structure()) || big(p.entry.structure().value())) ? need(p.entry.structure(), stand) == 1 ? 12 : 3 : 1), p.spacing, p.kin)).toList();
         if (a.sea.allSurface()) return com.raftime.endlessocean.nether.NetherIsles.rank(a, all.stream().map(Pick::entry).toList(), all.stream().map(Pick::weight).toList(), site, r);
         record Scored(StructureSet.StructureSelectionEntry e, double s) {}
-        return all.stream().map(p -> new Scored(p.entry, Math.pow(r.nextDouble(), 1 / (p.weight * Math.pow(p.spacing / 40.0, site.room() >= 40 ? .5 : site.room() >= 24 ? 0 : -.4))))).sorted(Comparator.comparingDouble((Scored q) -> -q.s)).limit(30).map(Scored::e).toList();
+        return all.stream().map(p -> new Scored(p.entry, Math.pow(r.nextDouble(), 1 / (p.weight * Math.pow(p.spacing / 40.0, site.room() >= 40 ? .5 : site.room() >= 24 ? 0 : -.4))))).sorted(Comparator.comparingDouble((Scored q) -> -q.s)).limit(40).map(Scored::e).toList();
     }
 
     /** How far apart two of a kind should be while others are missing: about what a player sees of a world. */ private static final int AROUND = 10000;
-    private static double need(Holder<Structure> h, Map<String, Integer> stand) { int n = stand.getOrDefault(h.unwrapKey().map(k -> k.location().toString()).orElse(""), 0); return n == 0 ? 1 : h.is(StructureTags.VILLAGE) && kind(h.value()) == Kind.LAND ? .6 : .1 / n; }
+    private static double need(Holder<Structure> h, Map<String, Integer> stand) { int n = stand.getOrDefault(h.unwrapKey().map(k -> k.location().toString()).orElse(""), 0); return n == 0 ? 1 : h.is(StructureTags.VILLAGE) && kind(h.value()) == Kind.LAND ? .1 : .01 / n; }
     /** Widths of buildings as they were laid out, so that a small place does not spend its tries on castles. */ private static final Map<Structure, Integer> WIDE = new ConcurrentHashMap<>();
-    private static boolean narrow(Structure s, Isle.Site site) { Integer w = WIDE.get(s); return w != null && w / 2 > site.room() * 1.5 + 6; }
+    private static boolean narrow(Structure s, Isle.Site site, double most) { Integer w = WIDE.get(s); return w != null && w / 2 > Math.max(most, site.room() * 1.5 + 6); }
     /** Wider than this it is a village or a castle, and an island carries one of those at most: on its widest place. */ private static final int BIG = 64;
     private static final ThreadLocal<Isle.Site> SITE = new ThreadLocal<>();
     static boolean big(Structure s) { return WIDE.getOrDefault(s, 0) >= BIG; }

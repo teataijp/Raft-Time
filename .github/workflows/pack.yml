@@ -79,6 +79,8 @@ jobs:
             odd1) boot 40-odd1.log 1450 $E.oddities=true $ODD $ODD1;; # the pack's structures and oddities, see OddityTest
             odd2) sed -i "s/^level-seed=.*/level-seed=${ODDSEED:-raft}/" server.properties; boot 41-odd2.log 1450 $E.oddities=true $ODD $ODD2;;
             odd3) boot 42-odd3.log 1450 $E.oddities=true $ODD $ODD3;;
+            odd4) boot 44-odd4.log 1450 $E.oddities=true $ODD $ODD4;;
+            endbase|endours) [ $r = endbase ] && rm -f mods/endlessocean*.jar; printf -- '-Xmx%s\n' "${HEAP:-5000m}" > user_jvm_args.txt; SAY=$(for q in $ENDS; do printf 'execute in minecraft:the_end run locate structure %s;' $q; done)list $R soak $S $O/43-$r.log 1450 60;; # the same questions about the End to the pack alone and to the pack with us
             leviathan) boot 14-leviathan.log 1250 $E.leviathantest=true;;
           esac; done
           $R mixins $S $O/mixins.tsv; ls mods | sort > $O/mods-used.txt; ls aside > $O/mods-set-aside.txt 2>/dev/null; cp dump/packreport/* $O/; cp dump/*.vol $O/; cp crash-reports/*.txt $O/; free -m >> $O/machine.txt
