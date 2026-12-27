@@ -128,15 +128,22 @@ public final class Gazetteer {
     }
 
     /** Whether a map has been drawn to a chest in this chunk. */ boolean buried(ChunkPos p) { return chests.contains(p.toLong()); }
-    /** The nearest place for a chest in the shallows, island by island. One that nobody has seen is only a sketch by now, so the place is written down and gets its chest whatever the ground turns out to be. */
+    /**
+     * The nearest place for a chest in the shallows. An island that nobody has seen is only a sketch by now, so the place is written down and gets its chest whatever the ground turns out to be.
+     * Where an island has been drawn the chunk may be laid out already, without one: there the chunk itself is asked before anybody is sent to it.
+     */
     private Pair<BlockPos, Holder<Structure>> treasure(ServerLevel l, Holder<Structure> h, BlockPos from, boolean unseen) {
+        Set<Long> empty = new HashSet<>(); for (int k = 0; k < 12; k++) { Pair<BlockPos, Holder<Structure>> t = treasure(l, h, from, unseen, empty); if (t == null) return null; ChunkPos p = new ChunkPos(t.getFirst()); boolean fresh = chests.add(p.toLong()); Isle i = a.over(t.getFirst().getX(), t.getFirst().getZ());
+            if (i != null && !i.begun() || dug(l, p)) { if (fresh) SCRIBE.execute(this::save); return t; } if (fresh) chests.remove(p.toLong()); empty.add(p.toLong()); } return null;
+    }
+    private Pair<BlockPos, Holder<Structure>> treasure(ServerLevel l, Holder<Structure> h, BlockPos from, boolean unseen, Set<Long> empty) {
         ChunkGeneratorStructureState st = l.getChunkSource().getGeneratorState(); StructurePlacement pl = null; for (Holder<StructureSet> s : st.possibleStructureSets()) for (var e : s.value().structures()) if (e.structure().value() == h.value()) pl = s.value().placement(); if (pl == null) return null; List<Isle> isles = new ArrayList<>(a.near(from.getX(), from.getZ(), REACH)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius()));
         BlockPos best = null; for (Isle i : isles) { double way = Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius() - 90; if (best != null && way > Math.sqrt(far(best, from))) break; int n = (int) (i.radius() + 60) >> 4;
-            for (int x = -n; x <= n; x++) for (int z = -n; z <= n; z++) { ChunkPos p = new ChunkPos((i.x >> 4) + x, (i.z >> 4) + z); if (!pl.isStructureChunk(st, p.x, p.z)) continue; BlockPos b = pl.getLocatePos(p); if (best != null && far(b, from) >= far(best, from) || unseen && given.contains(key(b.getX(), b.getZ())) || l.hasChunk(p.x, p.z) && !dug(l, p) || !Isles.treasure(a, p)) continue; best = b; } }
-        if (best == null) return null; if (chests.add(new ChunkPos(best).toLong())) SCRIBE.execute(this::save); return Pair.of(best, h);
+            for (int x = -n; x <= n; x++) for (int z = -n; z <= n; z++) { ChunkPos p = new ChunkPos((i.x >> 4) + x, (i.z >> 4) + z); if (!pl.isStructureChunk(st, p.x, p.z)) continue; BlockPos b = pl.getLocatePos(p); if (best != null && far(b, from) >= far(best, from) || unseen && given.contains(key(b.getX(), b.getZ())) || empty.contains(p.toLong()) || !Isles.treasure(a, p)) continue; best = b; } }
+        return best == null ? null : Pair.of(best, h);
     }
-    /** Whether a chunk that is loaded already has its chest: worlds made by older versions have none in the shallows. */
-    private static boolean dug(ServerLevel l, ChunkPos p) { return l.getChunk(p.x, p.z).getAllStarts().keySet().stream().anyMatch(s -> s instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure); }
+    /** Whether a chunk has its chest; one that is not there yet is laid out, no further. */
+    private static boolean dug(ServerLevel l, ChunkPos p) { return l.getChunk(p.x, p.z, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getAllStarts().keySet().stream().anyMatch(s -> s instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure); }
 
     /** What the game places by its own spacing (monuments, wrecks, ruins, things below ground): the places come from the grid, their biome from the chart, and the find is laid out once to be sure. */
     private Pair<BlockPos, Holder<Structure>> grid(ServerLevel l, List<Holder<Structure>> wild, BlockPos from, int radius, boolean unseen, long end) {
