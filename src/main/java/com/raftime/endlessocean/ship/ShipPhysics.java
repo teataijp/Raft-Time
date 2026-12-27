@@ -163,7 +163,7 @@ public final class ShipPhysics {
             double t = turn(way, bend, lead + 8), nx = x + Math.sin(t) * 8, nz = z + Math.cos(t) * 8, dx = Math.cos(t) * side, dz = -Math.sin(t) * side;
             if (!alive(l, v, nx, nz) || !alive(l, v, nx + dx, nz + dz) || !alive(l, v, nx - dx, nz - dz)) break; x = nx; z = nz; lead += 8;
         }
-        double came = v.at.subtract(v.leadAt).horizontalDistance(), top = v.motion.top(); boolean straight = Math.abs(bend) < .004 && came < 40; v.leadAt = v.at;
+        double came = v.at.subtract(v.leadAt).horizontalDistance(), top = v.motion.top(); boolean straight = Math.abs(bend) < .01 && came < 40; v.leadAt = v.at;
         if (straight && !v.endless) v.rate += (Math.max(0, Math.min(60, (lead - v.lead + came) * 2)) - v.rate) * .08; // about six seconds
         v.endless = lead >= sight; v.lead = lead; if (v.endless) v.rate = Math.max(v.rate, speed);
         double hand = 20 + 2.5 * v.steady, want = v.endless ? top : v.rate * .97 + (lead - hand) / 8; want = Math.max(2, Math.min(top, want));
@@ -211,7 +211,7 @@ public final class ShipPhysics {
         if (v.edge < 1 && (!fast || !v.wasReady || Math.hypot(m.vx, m.vz) < v.own + 0.5)) { double most = Motion.TOP * v.edge, now = Math.hypot(m.vx, m.vz); if (now > most) { double k = Math.max(most / now, 1 - 6 * dt); m.vx *= k; m.vz *= k; } }
         double held = Math.hypot(m.vx, m.vz); if (held < 0.1) held = 0;
         for (Field f : FIELDS) { Vec3 a = f.at(level, px, pz); m.vx += a.x * dt; m.vy += a.y * dt; m.vz += a.z * dt; }
-        m.water = v.water; m.lift = Ocean.density(level); m.sinking = v.sinking;
+        m.pivot = v.kind == Vessel.Kind.CREWED && v.edge < 0.25 && v.power > 0 && !v.holding ? 0.5 : 0; m.water = v.water; m.lift = Ocean.density(level); m.sinking = v.sinking;
         double adrift = v.kind == Vessel.Kind.CREWED && v.crew.isEmpty() || v.holding ? 0 : 1; // a ship left alone stays where it was left
         m.currentX = waves ? o.state.currentX * adrift : 0; m.currentZ = waves ? o.state.currentZ * adrift : 0;
         m.cable = v.holding && v.winch != null; m.ironX = v.ironX; m.ironZ = v.ironZ; m.length = v.cable; m.grip = EOConfig.ANCHOR_HOLD.get() * Math.max(1, Math.min(4, v.winches.size())) * m.quick * m.quick;
