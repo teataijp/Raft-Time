@@ -117,6 +117,9 @@ public final class Baked {
         if (y >= sea - 1 && y >= top(c)) for (double[] q : clearings) if (hypot(x - q[0], z - q[1]) < q[2]) return true;
         return boxed(x, y - sea, z);
     }
+    /** Whether the design has protected boxes at all, and whether one covers this block. */
+    public boolean boxes() { return boxes.length > 0; }
+    public boolean boxed(int c, int y) { return boxed(c % nx - nx / 2. + .5, y - sea, c / nx - nz / 2. + .5); }
     private boolean boxed(double x, int y, double z) { for (double[] q : boxes) if (x >= q[0] && x <= q[3] && z >= q[2] && z <= q[5] && y >= q[1] && y <= q[4]) return true; return false; }
     /** Rock no cave may open. */
     public boolean guarded(int c, int y) { if (y < 0 || y >= ny) return false; int k = code(c, y); return k == GUARDED || k >= PLACE || k == ROCK && boxes.length > 0 && boxed(c % nx - nx / 2. + .5, y - sea, c / nx - nz / 2. + .5); }

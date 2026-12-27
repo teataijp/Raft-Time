@@ -2,7 +2,7 @@
 # The tests are dealt out over thirteen machines (ci/shard.py): "@n" in front of the name says which one.
 @1 isles minecraft:normal 1500 -Dt.isletest=true -Dt.isletest.types=CRESCENT_BAY,CORAL_ATOLL,MANGROVE_MAZE,HANGING_ISLES,PROVING_GROUND
 @2 medium5 minecraft:normal 2000 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=volcano,the_maw,terraces,split_canyon,stepping_stones,sundered_geode -Dt.isletest.types=volcano,the_maw,terraces,split_canyon,stepping_stones,sundered_geode
-@3 medium6 minecraft:normal 2000 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=spindrift_throat,the_giants_teacup,stormsplit_cedar,the_red_thread,the_painters_delta,clockmakers_bluff -Dt.isletest.types=spindrift_throat,the_giants_teacup,stormsplit_cedar,the_red_thread,the_painters_delta,clockmakers_bluff
+@3 medium6 minecraft:normal 2400 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=spindrift_throat,the_giants_teacup,stormsplit_cedar,the_red_thread,the_painters_delta,clockmakers_bluff,the_gilded_exchange -Dt.isletest.types=spindrift_throat,the_giants_teacup,stormsplit_cedar,the_red_thread,the_painters_delta,clockmakers_bluff,the_gilded_exchange
 @4 ships minecraft:normal 900 -Dt.shiptest=true
 @4 +restart minecraft:normal 240 -Dt.shiptest=true
 @3 temples minecraft:normal 900 -Dt.templetest=true
@@ -65,11 +65,14 @@
 @10 large5 minecraft:normal 2000 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=the_walking_forest -Dt.isletest.types=the_walking_forest
 @8 trialisles minecraft:normal 2100 -Dt.trialtest=true -Dt.trialtest.real=true -Dt.layout=heart_of_the_tide,stormspire,drowned_foundry,divers_well,causeway,reef_vault,broadside_bastion
 @12 trialisles2 minecraft:normal 2100 -Dt.trialtest=true -Dt.trialtest.real=true -Dt.layout=prism_chapel,sowers_stair,salt_weighhouse,moth_archive,bellows_of_the_sun
-@6 large6 minecraft:normal 2400 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=the_violet_fault,ricepaper_delta,the_star_calendar,the_flooded_theatre,continent -Dt.isletest.types=the_violet_fault,ricepaper_delta,the_star_calendar,the_flooded_theatre,continent
+@6 large6 minecraft:normal 1800 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=the_violet_fault,ricepaper_delta,the_star_calendar -Dt.isletest.types=the_violet_fault,ricepaper_delta,the_star_calendar
+@2 large8 minecraft:normal 1800 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=the_flooded_theatre,continent -Dt.isletest.types=the_flooded_theatre,continent
 @14 oldmade minecraft:normal 1300 -Dt.from=5f2e4c9 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.isletest.fluids= -Dt.isletest.types=MANGROVE_MAZE,THE_MAW,GLACIER_SHARDS,CRESCENT_BAY,HEART_OF_THE_TIDE,DROWNED_FOUNDRY,DIVERS_WELL,REEF_VAULT,CAUSEWAY,BROADSIDE_BASTION,STORMSPIRE
 @14 +oldtidied minecraft:normal 900 -Dt.lamptest=true -Dt.lamptest.old=true -Dt.lamptest.world=MANGROVE_MAZE,THE_MAW,GLACIER_SHARDS,CRESCENT_BAY,HEART_OF_THE_TIDE,DROWNED_FOUNDRY,DIVERS_WELL,REEF_VAULT,CAUSEWAY,BROADSIDE_BASTION,STORMSPIRE
 @14 serpents minecraft:normal 300 -Dt.serpenttest=true
-@14 large7 minecraft:normal 2000 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=the_red_meridian,the_hollow_sky -Dt.isletest.types=the_red_meridian,the_hollow_sky
+@14 large7 minecraft:normal 1800 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=the_city_of_seven_bridges,the_ladder_city -Dt.isletest.types=the_city_of_seven_bridges,the_ladder_city
+@6 large9 minecraft:normal 1800 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=the_red_meridian,the_hollow_sky -Dt.isletest.types=the_red_meridian,the_hollow_sky
+@14 large10 minecraft:normal 1500 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=canal_row,the_marble_stairs -Dt.isletest.types=canal_row,the_marble_stairs
 @15 crew60 minecraft:normal 1500 -Dt.echotest=true -Dt.echo=true -Dt.echotest.who=all
 @15 crew60none minecraft:normal 300 -Dt.echotest=true
 @15 trip1 minecraft:normal 300 -Dt.echotest=true -Dt.echo=true -Dt.echotest.trip=true
@@ -78,8 +81,8 @@
 @15 crewsours minecraft:normal 900 -Dt.crewtest=true -Dt.echo=true -Dt.crewtest.ours=lucerne_hale,tansy_rivet,leander_glass,corin_pell,tamsin_gale,tobin_reyl
 @15 skills minecraft:normal 900 -Dt.skilltest=true
 @15 gaze minecraft:normal 1300 -Dt.crewtest=true -Dt.echo=true -Dt.crewtest.archer=true
-@12 upgrades minecraft:normal 1500 -Dt.upgradetest=true
-@12 +upgradesagain minecraft:normal 240 -Dt.upgradetest=true
-@5 market minecraft:normal 300 -Dt.markettest=true
-@15 people minecraft:normal 900 -Dt.peopletest=true -Dt.echo=true
-@15 peoplenone minecraft:normal 400 -Dt.peopletest=true
+@16 upgrades minecraft:normal 1500 -Dt.upgradetest=true
+@16 +upgradesagain minecraft:normal 240 -Dt.upgradetest=true
+@16 market minecraft:normal 300 -Dt.markettest=true
+@16 people minecraft:normal 900 -Dt.peopletest=true -Dt.echo=true
+@16 peoplenone minecraft:normal 400 -Dt.peopletest=true
