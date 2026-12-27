@@ -130,6 +130,8 @@ public final class ShipPhysics {
     private static double keel(ServerSubLevel s) { return s.boundingBox().minY() + 0.1; }
     /** Top of the ground under the water, in a chunk that is known to be there. */
     private static double floor(ServerLevel l, double x, double z) { int bx = (int) Math.floor(x), bz = (int) Math.floor(z); var c = l.getChunkSource().getChunkNow(bx >> 4, bz >> 4); return c == null ? -1e9 : c.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, bx & 15, bz & 15) + 1; }
+    /** Pushes a ship away from another one she lies against, at a walking pace at most. */
+    public static void fend(Vessel v, Vec3 other) { double x = v.at.x - other.x, z = v.at.z - other.z, far = Math.max(.1, Math.hypot(x, z)); if ((v.motion.vx * x + v.motion.vz * z) / far < 1.5) push(v, x / far * 1.2, 0, z / far * 1.2, 0, 0, 0); }
     /** A ship that ran aground slips back into deep water, the way she came, once somebody at the wheel has the sails taken in. */
     private static void aground(ServerLevel l, Vessel v, ServerSubLevel s, double speed) {
         if (v.kind != Vessel.Kind.CREWED || v.holding || l.getGameTime() % 5 != 0) return;
