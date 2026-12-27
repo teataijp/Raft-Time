@@ -19,13 +19,15 @@ public final class Layouts {
     /** What this version offers a world. Saves write it down, so a design that is let go later counts as new then. */
     public List<String> keys() { return byKey.values().stream().filter(l -> !(l.gen() == 1 ? RETIRED : HELD).contains(l.no())).map(Layout::key).toList(); }
     /** Registered, audited and to be had for tests (-Dt.layout), but not given to any world yet: too many seeds of them fail the audit, or their lead is still at them. */
-    /** Designs of 2.0 that no longer come up, though their successor is not there yet: islands somebody has seen keep them. 94 Dragon Mountains: loose ice, pits, chests out of reach. */
-    static final Set<Integer> RETIRED = Set.of(94);
+    /** Designs of 2.0 that no longer come up, though their successor is not there yet: islands somebody has seen keep them. 94 Dragon Mountains: loose ice, pits, chests out of reach. 24, 91, 119, 121: loose blocks, decks without a way ashore or chests out of reach. */
+    static final Set<Integer> RETIRED = Set.of(24, 91, 94, 119, 121);
     /** Designs with a village of their own, those of the briefs for 125 to 150 included. */
-    static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 85, 87, 89, 90, 91, 92, 97, 98, 99, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151);
+    static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 85, 87, 89, 90, 91, 92, 97, 98, 99, 100, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151);
     /** The Gilded Exchange: one near the start of every world, then about one place in forty. */
     static final int MARKET = 151;
-    static final Set<Integer> HELD = Set.of(14, 30, 33, 35, 37, 40, 41, 42, 44, 45, 68, 76, 90, 91, 92, 94, 98, 99, 100, 121, 124, 141, 142, 143);
+    static final Set<Integer> HELD = Set.of(13, 24, 27, 30, 31, 34, 40, 42, 44, 68, 76, 84, 90, 91, 92, 94, 97, 98, 99, 100, 115, 116, 119, 120, 121, 141, 142, 143);
+    /** How many kinds of islands a new Nether has: a number counts while its new or its old design is given. For tests. */
+    public static int netherKinds() { return (int) game().all().stream().filter(l -> l.kind() == Layout.Kind.NETHER && !(HELD.contains(l.no()) && RETIRED.contains(l.no()))).mapToInt(Layout::no).distinct().count(); }
 
     /** grid = span and at least 24 blocks of slope on each side. Rebuilt designs keep the type of their forerunner, so old rules still find them. */
     public static Layout of(int no, String key, int span, int grid, Kind kind, Setting setting, Blueprint design) {
@@ -150,7 +152,7 @@ public final class Layouts {
             of(94, "dragon_mountains", 510, 558, Kind.GRAND, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.DragonMountains()),
             of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()).withRare(),
             of(98, "the_red_meridian", 704, 752, Kind.GRAND, Setting.ASH, new com.raftime.endlessocean.isles.design2.TheRedMeridian()),
-            of(99, "the_hollow_sky", 580, 628, Kind.GRAND, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.TheHollowSky()),
+            of(99, "the_hollow_sky", 580, 656, Kind.GRAND, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.TheHollowSky()),
             of(100, "the_city_of_seven_bridges", 816, 864, Kind.GRAND, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheCityOfSevenBridges()),
 
             // ---- trials 101-112
