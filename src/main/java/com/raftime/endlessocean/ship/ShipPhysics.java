@@ -165,9 +165,10 @@ public final class ShipPhysics {
         }
         double came = v.at.subtract(v.leadAt).horizontalDistance(), top = v.motion.top(); boolean straight = Math.abs(bend) < .01 && came < 40; v.leadAt = v.at;
         if (straight && !v.endless) v.rate += (Math.max(0, Math.min(60, (lead - v.lead + came) * 2)) - v.rate) * .08; // about six seconds
+        if (speed < 1 && lead < sight) { v.rate = Math.min(v.rate, 6); v.steady = Math.min(v.steady, 5); } // from rest she feels her way first
         v.endless = lead >= sight; v.lead = lead; if (v.endless) v.rate = Math.max(v.rate, speed);
-        double hand = 20 + 2.5 * v.steady, want = v.endless ? top : v.rate * .97 + (lead - hand) / 8; want = Math.max(2, Math.min(top, want));
-        v.steady = Math.min(top, v.steady + Math.max(-1, Math.min(v.endless ? 3 : .6, want - v.steady)));
+        double hand = 20 + 2.5 * v.steady, want = v.endless ? top : v.rate * .97 + (lead - hand) / 12; want = Math.max(2, Math.min(top, want));
+        v.steady = Math.min(top, v.steady + Math.max(lead < hand / 2 ? -1.5 : -.5, Math.min(v.endless ? 3 : .3, (want - v.steady) * .3)));
     }
     /** Tickets for the chunks of a lane, half as wide as side says to each hand. deep 2: alive, with the ring that takes; 0: only made. */
     private static void ask(ServerLevel l, double x, double z, double way, double bend, double from, double to, double side, int deep) {
