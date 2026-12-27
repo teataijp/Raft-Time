@@ -43,7 +43,7 @@ public abstract class IsleStructureMixin {
         Atlas a = Isles.of(state.randomState()); if (a == null) return;
         ChunkPos p = c.getPos(); Isle.Den den = Lairs.settle(reg, state, m, c, t, (ChunkGenerator) (Object) this, biomeSource, a); Isle.Site site = Isles.site(a, p); if (site == null) return;
         Isle isle = a.isle(site.x(), site.z()); int y = (int) a.ground(site.x(), site.z()); String stands = ""; if (isle == null) return;
-        if (Lairs.taken(den, site.x(), site.z(), site.room())) { a.book.note(isle, site, y, ""); return; }
+        if (Lairs.taken(den, site.x(), site.z(), site.room()) || a.book.dugUnder(site)) { a.book.note(isle, site, y, ""); return; }
         SectionPos sp = SectionPos.bottomOf(c); // ask the chunk itself: the structure manager would wait for this very chunk
         for (StructureStart s : c.getAllStarts().values()) if (s.isValid() && s.getBoundingBox().maxY() > y - 4) { a.book.note(isle, site, y, eo$name(reg, s.getStructure())); return; }
         RandomSource r = RandomSource.create(state.getLevelSeed() ^ p.toLong() * 0x9E3779B97F4A7C15L);
