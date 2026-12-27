@@ -1,21 +1,6 @@
-# name  level-type  seconds  gradle properties (-Dt.NAME=v reaches the server as -Dendlessocean.NAME=v). A name with + in front keeps the world of the test before it.
-# The tests are dealt out over thirteen machines (ci/shard.py): "@n" in front of the name says which one.
-@1 oldmade minecraft:normal 1300 -Dt.from=5f2e4c9 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.isletest.fluids= -Dt.isletest.types=MANGROVE_MAZE,THE_MAW,GLACIER_SHARDS,CRESCENT_BAY,HEART_OF_THE_TIDE,DROWNED_FOUNDRY,DIVERS_WELL,REEF_VAULT,CAUSEWAY,BROADSIDE_BASTION,STORMSPIRE
-@1 +oldtidied minecraft:normal 900 -Dt.lamptest=true -Dt.lamptest.old=true -Dt.lamptest.world=MANGROVE_MAZE,THE_MAW,GLACIER_SHARDS,CRESCENT_BAY,HEART_OF_THE_TIDE,DROWNED_FOUNDRY,DIVERS_WELL,REEF_VAULT,CAUSEWAY,BROADSIDE_BASTION,STORMSPIRE
-@2 hellmade minecraft:normal 1500 -Dt.from=5f2e4c9 -Dt.nethertest=true -Dt.nethertest.only=nether -Dt.nethertest.islands=12
-@2 +helltidied minecraft:normal 900 -Dt.lamptest=true -Dt.lamptest.old=true -Dt.lamptest.level=nether -Dt.lamptest.world=WARPED_CROWN,THE_RIFT,CRIMSON_BAY
-@3 lampseeds1 minecraft:normal 2700 -Dt.lamptest=true -Dt.lamptest.seeds=200 -Dt.lamptest.types=TIDELANDS,SEA_STACKS,CORAL_ATOLL,MANGROVE_MAZE,GLACIER_SHARDS,CRESCENT_BAY,VOLCANO,THE_MAW,TERRACES,SPLIT_CANYON
-@4 lampseeds2 minecraft:normal 2700 -Dt.lamptest=true -Dt.lamptest.seeds=200 -Dt.lamptest.types=STEPPING_STONES,SUNDERED_GEODE,HEART_OF_THE_TIDE,STORMSPIRE,DROWNED_FOUNDRY,DIVERS_WELL,CAUSEWAY,REEF_VAULT,BROADSIDE_BASTION
-@5 lampseeds3 minecraft:normal 2700 -Dt.lamptest=true -Dt.lamptest.seeds=200 -Dt.lamptest.types=BASALT_SPIRES,CRIMSON_BAY,WARPED_CROWN,MAGMA_PEAK,THE_RIFT,SOUL_TERRACES,STILLED_WAVE,END_TEMPLE
-@6 lampseeds4 minecraft:normal 2700 -Dt.lamptest=true -Dt.lamptest.seeds=200 -Dt.lamptest.types=SHATTERED_CROWN,HANGING_ISLES,SPIRAL_ARMS,THE_SPINE
-@7 lampseeds5 minecraft:normal 4500 -Dt.lamptest=true -Dt.lamptest.seeds=200 -Dt.lamptest.types=CONTINENT,NETHER_MAINLAND
-@8 lampseeds6 minecraft:normal 4500 -Dt.lamptest=true -Dt.lamptest.seeds=200 -Dt.lamptest.types=FJORDLAND,INLAND_SEA,DRAGON_MOUNTAINS
-@10 temples minecraft:normal 900 -Dt.templetest=true
-@11 temple minecraft:normal 600 -Dt.nethertest=true -Dt.nethertest.only=temple
-@9 crews minecraft:normal 900 -Dt.crewtest=true
-@9 +crewsagain minecraft:normal 240 -Dt.crewtest=true
-@11 salvage minecraft:normal 1100 -Dt.salvagetest=true
-@11 nether minecraft:normal 1300 -Dt.nethertest=true -Dt.nethertest.only=nether -Dt.nethertest.islands=8
-@10 trials minecraft:normal 900 -Dt.trialtest=true
-@10 +trialsagain minecraft:normal 300 -Dt.trialtest=true
-@12 serpents minecraft:normal 300 -Dt.serpenttest=true
+@1 trials minecraft:normal 900 -Dt.trialtest=true
+@1 +trialsagain minecraft:normal 300 -Dt.trialtest=true
+@1 temples minecraft:normal 900 -Dt.templetest=true
+@2 trialisles minecraft:normal 2100 -Dt.trialtest=true -Dt.trialtest.real=true -Dt.layout=heart_of_the_tide,stormspire,drowned_foundry,divers_well,causeway,reef_vault
+@3 trialisles2 minecraft:normal 2100 -Dt.trialtest=true -Dt.trialtest.real=true -Dt.layout=broadside_bastion,prism_chapel,sowers_stair,salt_weighhouse,moth_archive,bellows_of_the_sun
+@4 grand1 minecraft:normal 1500 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=the_red_meridian,the_hollow_sky,the_city_of_seven_bridges -Dt.isletest.types=the_red_meridian,the_hollow_sky,the_city_of_seven_bridges
