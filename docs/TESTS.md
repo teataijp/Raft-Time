@@ -32,6 +32,19 @@ Not covered there: FTB Teams, storm damage, rescue and coming back aboard after 
 
 The sections below describe the 1.x adventure and its old tests.
 
+## Version 2.x, Echoes of the sea
+| Test (`ci/tests.txt`) | What it checks |
+|---|---|
+| `crew60` | With Echo Warrior: each of the sixty is called, follows, fights, uses the active skill, learns, is saved, goes home and comes again; relics in chests, none in what trials pay; far players do not make the mod's archer load the world |
+| `crew60none` | Without it: relics and Echoes sleep and keep every line of their data |
+| `trip1`, `trip2`, `trip3` | One world with the mod, without it, with it again |
+| `crewsours` | The crew test with six of ours as hands |
+| `skills` | All 180 skills by themselves |
+| `gaze` | Four kinds of Echo Warrior's own people aboard: tick time and chunks while the captain looks about |
+
+Client scenes `echoes` (all sixty; with `-Dt.echoes.skills=true` their active skills, with `-Dt.echoes.work=true` the five postures of ship's work) and `gaze`.
+Not covered: help from an ally when one of them goes down, sitting and swimming (never looked at in a picture), the cost for a real graphics card.
+
 ## Version 1.4.0
 Built from commit `7a01a88`, SHA-256 `c5e8cdca995de757c90f46d41ac8e2342a2b21305c3362d52b6b6ac7c4cf3dd9`.
 * This build: 122 checks on 2 new worlds and 12 checks on 4 restarts, no failures, clean shutdowns. The build before the final mix and shark tuning (`ceeefc6`): 122 checks on 8 new worlds and 12 checks on 64 restarts, no failures. New checks: storm curve, rogue wave damage, lightning, lightning rod, shelter, gusts on open and furled sails.

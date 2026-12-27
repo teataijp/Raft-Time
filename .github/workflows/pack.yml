@@ -58,6 +58,8 @@ jobs:
             ships) boot 05-ships.log 1440 $E.shiptest=true $E.pregen=15;; # all of the time for the long test; what a restart keeps is the next part
             restart) boot 22-restart.log 800 $E.shiptest=true $E.shiptest.only=restart; boot 23-restart-again.log 600 $E.shiptest=true;;
             loot) boot 07-loot.log 900 $E.loottest=true;;
+            echoes) boot 25-echoes.log 1200 $E.echotest=true $E.echotest.who=all;;
+            duel) boot 26-duel.log 1200 $E.echotest=true $E.echotest.who=${DUEL:-selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle};;
             enemy) boot 20-enemy.log 1200 $E.enemytest=true $E.pregen=15;;
             port) boot 18-port.log 1100 $E.porttest=true $E.pregen=15; boot 19-port-again.log 500 $E.porttest=true;;
             world) boot 08-world.log 1300 $E.packreport=true $E.packreport.parts=biomes,structures;;

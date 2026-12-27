@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates every model, texture, Blockbench source, recipe, loot table and data file of Endless Ocean.
 Run from the project root: python3 tools/gen_assets.py   (needs numpy and Pillow)"""
-import base64, io, json, math, os, random, uuid
+import base64, io, json, math, os, random, sys, uuid
 import numpy as np
 from PIL import Image
 R='src/main/resources/'; A=R+'assets/endlessocean/'; D=R+'data/endlessocean/'
@@ -560,6 +560,7 @@ for k in __import__('re').findall(r'(?:defineInRange|push|define)\("(\w+)"',_cre
 SND=json.load(open('tools/sounds/manifest.json'))
 for k,v in SND.items():
     if 'subtitle' in v: L['subtitles.endlessocean.'+k]=v['subtitle']
+sys.path.insert(0,'tools/echoes'); import skills as echo_skills; echo_skills.check(); L.update(echo_skills.texts())
 w(A+'lang/en_us.json',L)
 MUSIC={'music.great_exit':'great_exit_loop','music.pirate_battle':'pirate_battle','music.leviathan_fight':'leviathan_fight'} # cut by tools/music.py, joined by client/music/Reel
 w(A+'sounds.json',{**{k:{'sounds':[{'name':'endlessocean:music/'+f,'stream':True}]} for k,f in MUSIC.items()},**{k:{'sounds':[{'name':f'endlessocean:{k}'+(f'_{n}' if v['takes']>1 else ''),**({} if v['loop'] else {'attenuation_distance':v.get('range',16)})} for n in range(1,v['takes']+1)],**({'subtitle':'subtitles.endlessocean.'+k} if 'subtitle' in v else {})} for k,v in SND.items()}})
@@ -739,3 +740,15 @@ def shipwright(): # laid over the villager of the climate: a blue headcloth, a d
 for k in ('villager','zombie_villager'): p=f'{A}textures/entity/{k}/profession/shipwright.png'; os.makedirs(os.path.dirname(p),exist_ok=True); shipwright().save(p)
 w(R+'pack.mcmeta',{'pack':{'description':'Endless Ocean','pack_format':34}})
 print(len(M),'models;',FIXED[0],'flickering face pairs found,',FIXED[1],'left')
+
+# ---- words of the Echoes, each file kept by whoever makes them
+import glob
+lang=json.load(open(A+'lang/en_us.json'))
+for f in sorted(glob.glob('tools/echoes/lang_*.json')): lang.update(json.load(open(f)))
+w(A+'lang/en_us.json',lang)
+
+# ---- their relics lie in island chests, wrecks and captains' chests, never in what a trial pays; the function picks somebody the finder lacks
+CHANCE={'main':.07,'secret':.12,'side':.02,'wreck':.03,'wreck_main':.06,'wreck_war':.06,**{f'enemy_captain_{t}':c for t,c in ((1,.04),(2,.07),(3,.1),(4,.14))}}
+for n,c in CHANCE.items():
+    p=f'{D}loot_table/chests/{n}.json'; t=json.load(open(p)); t['pools']=[q for q in t['pools'] if 'any_echo' not in json.dumps(q)]
+    t['pools'].append({'rolls':1,'entries':[{'type':'minecraft:item','name':E+'lucerne_hale_relic','functions':[{'function':E+'any_echo'}]}],'conditions':[{'condition':'minecraft:random_chance','chance':c}]}); w(p,t)
