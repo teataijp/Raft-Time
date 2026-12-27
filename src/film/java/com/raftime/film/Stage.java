@@ -129,7 +129,7 @@ final class Stage {
     private static Method blow;
 
     private static void script() throws Exception {
-        String name = System.getProperty("endlessocean.film"); int far = Integer.getInteger("endlessocean.filmfar", 16); if (name.equals("scout")) { on(Stage::scout); return; } shot = Shots.of(name); course = Math.toRadians(shot.course()); say("take " + name + ", view " + far);
+        String name = System.getProperty("endlessocean.film"); int far = Integer.getInteger("endlessocean.filmfar", 16); if (name.equals("scout")) { on(Stage::scout); return; } Reel.resting = true; shot = Shots.of(name); course = Math.toRadians(shot.course()); say("take " + name + ", view " + far);
         Minecraft mc = Minecraft.getInstance(); mc.submit(() -> { mc.options.pauseOnLostFocus = false; mc.options.renderDistance().set(far); mc.options.hideGui = true; mc.setScreen(null); }).join();
         on(() -> { EOConfig.WIND_SHIFT.set(0.0); EOConfig.HELM_VIEW.set(false); CrewConfig.ENEMIES.set(false); ShipPhysics.waits = false; var r = srv.getGameRules(); for (var k : List.of(GameRules.RULE_DAYLIGHT, GameRules.RULE_WEATHER_CYCLE, GameRules.RULE_DOMOBSPAWNING, GameRules.RULE_MOBGRIEFING)) r.getRule(k).set(false, srv); l.setWeatherParameters(12000, 0, false, false); l.setDayTime(shot.daytime()); sea(shot.waves());
             me.setGameMode(GameType.CREATIVE); me.setInvulnerable(true); me.getInventory().clearContent(); me.getAbilities().flying = true; me.onUpdateAbilities(); });
@@ -144,6 +144,8 @@ final class Stage {
         String[] cast = shot.cast(); if (cast.length > 0) { on(() -> crew(cast)); for (int i = 0; i < 60 && get(() -> Crews.hands(ship.id).size()) < cast.length; i++) ticks(10); say("hands on deck: " + get(() -> Crews.hands(ship.id).size()) + " of " + cast.length + ", berths " + get(() -> Crews.berths(l, ship))); on(() -> shot.places()); ticks(20); manned = true; }
         on(() -> { for (ServerPlayer p : l.players()) say("player " + p.getClass().getSimpleName() + " " + p.getScoreboardName() + " raw " + p.getX() + " " + p.getY() + " " + p.getZ()); for (Mob m : Crews.hands(ship.id)) { say(m.getType().toShortString() + " raw " + m.getX() + " " + m.getY() + " " + m.getZ()); if (m instanceof OwnableEntity o && o.getOwner() != null) say("  its owner " + o.getOwner().getClass().getSimpleName() + " raw " + o.getOwner().getX() + " " + o.getOwner().getY() + " " + o.getOwner().getZ()); } });
         shot.ship = ship.id; on(() -> shot.set()); ticks(100); say("ship at " + ship.at + " yaw " + ship.yaw + ", moving " + ship.motion.vx + " " + ship.motion.vz);
+        // the server has the land, but the client must have been sent it too, or the sea ends in steps a few hundred blocks off
+        for (int i = 0, had = -1, same = 0; i < 900 && same < 12; i++) { ticks(20); int n = mc.submit(() -> mc.level.getChunkSource().getLoadedChunksCount()).join(); same = n == had ? same + 1 : 0; had = n; if (i % 15 == 0 || same == 12) say("the client has " + n + " chunks of about " + (2 * far + 1) * (2 * far + 1)); }
         Reel.roll(shot); while (Reel.done == null) Thread.sleep(50); say("hands in the end: " + get(() -> { StringBuilder b = new StringBuilder(); for (Mob m : Crews.hands(ship.id)) b.append(m.getType().toShortString()).append(' ').append(Crews.duty(m)).append(", "); return b + ""; }));
     }
 }

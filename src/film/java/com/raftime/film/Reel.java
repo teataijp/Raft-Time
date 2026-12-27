@@ -39,7 +39,9 @@ public final class Reel {
     /** Asked from the director's thread; begins with the next frame. */
     static void roll(Shot s) { done = null; shot = s; }
     public static boolean running() { return state != State.OFF; }
-    public static boolean blind() { return state == State.RUNUP || state == State.ROLL && (!STILLS.isEmpty() && !STILLS.contains(frame) || frame < FROM); }
+    /** While the stage is being set nothing is drawn: a client that draws slowly is also sent its chunks slowly. */
+    static volatile boolean resting;
+    public static boolean blind() { return state == State.OFF && resting || state == State.RUNUP || state == State.ROLL && (!STILLS.isEmpty() && !STILLS.contains(frame) || frame < FROM); }
     private static final int FROM = (int) (FPS * Double.parseDouble(System.getProperty("endlessocean.filmfrom", "0")));
     /** Only these pictures are drawn and kept, the world runs on unseen between them: a cheap look at a take. */
     /** Pictures drawn in moving time and thrown away before the first: some light in a shader pack only finds its place while time runs. */
