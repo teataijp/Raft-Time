@@ -8,7 +8,7 @@ import static com.raftime.endlessocean.isles.build.Mat.*;
  * 060 Brine Cathedral. A long whaleback of porous limestone on a reef, hollow from end to end: a flooded nave of ten bays under a pointed vault, daylight through old collapse holes, a sea door between two towers of rock.
  * One swims or sails in, or walks a gallery along one side to a dry choir loft. The oldest pier stands at the edge of the loft; a spiral of shell runs down inside it, past green windows under the water, to a reliquary below the sea floor.
  */
-public final class TheBrineCathedral implements Blueprint {
+public final class BrineCathedral implements Blueprint {
     private static final String PLAN = "46.263342 47.6275 33.3666 23.83 x2.4854"; private static final int LEN = 50, PITCH = 10, BED = -7, LOFT = 10, CELL = -17;
     @Override public Volume build(long seed) { return ShoreKit.sound(seed, this::draw); }
 
