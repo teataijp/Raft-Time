@@ -1,0 +1,227 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :downloadAssets UP-TO-DATE
+> Task :writeServerLegacyClasspath UP-TO-DATE
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[02:49:12] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --nogui]
+[02:49:12] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[02:49:12] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[02:49:13] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[02:49:13] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[02:49:13] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[02:49:13] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Endless Ocean 2.0.0-beta.5.2 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+[02:49:14] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[02:49:14] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[02:49:14] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[02:49:14] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[02:49:14] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[02:49:14] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[02:49:14] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[02:49:14] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[02:49:14] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[02:49:17] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[02:49:28] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[02:49:28] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[02:49:28] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[02:49:28] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[02:49:28] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[02:49:28] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[02:49:28] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[02:49:29] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[02:49:31] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[02:49:31] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[02:49:31] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[02:49:32] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[02:49:33] [main/INFO] [minecraft/RecipeManager]: Loaded 1575 recipes
+[02:49:34] [main/INFO] [minecraft/AdvancementTree]: Loaded 1458 advancements
+[02:49:34] [main/INFO] [Curios API/]: Loaded 14 curio slots
+[02:49:34] [main/WARN] [minecraft/MappedRegistry]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: cataclysm:needs_black_steel_tool, cataclysm:needs_monstrosity_tool
+[02:49:34] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[02:49:34] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[02:49:34] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[02:49:34] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[02:49:34] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[02:49:35] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[02:49:35] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[02:49:35] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[02:49:35] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[02:49:35] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[02:49:35] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[02:49:35] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[02:49:35] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[02:49:35] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[02:49:35] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[02:49:35] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Raft-Time/Raft-Time/run/.sable/natives
+[2026-12-27T02:49:35.544924241Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[02:49:35] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[02:49:35] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the overworld is an ocean of islands
+[02:49:39] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRESCENT_BAY at 0 0 (cherry blossom) in 3760 ms, 899 KB
+[02:49:39] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] spawn on the beach at BlockPos{x=-1, y=65, z=8}
+[02:49:39] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-27T02:49:39.625364533Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[02:49:39] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[02:49:43] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew END_TEMPLE at 3002 208 (Black rock, green light) in 3954 ms, 1554 KB
+[02:49:44] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-27T02:49:44.353221514Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[02:49:44] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[02:49:44] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the Nether is a lava ocean
+[02:49:44] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[02:49:44] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:44] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:45] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:46] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:46] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:47] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:47] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SOUL_TERRACES at 0 0 (Soul sand and basalt) in 3184 ms, 1169 KB
+[02:49:47] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:49] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:49] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:49] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:49] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:49] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:50] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:50] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:51] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:51] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:52] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:53] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:54] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:54] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:55] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:55] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:56] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:56] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:57] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:58] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[02:49:58] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 93%
+[02:49:59] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[02:49:59] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[02:49:59] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[02:50:00] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[02:50:00] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[02:50:01] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[02:50:01] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 17543 ms
+[02:50:01] [Server thread/INFO] [minecraft/DedicatedServer]: Done (26.652s)! For help, type "help"
+[02:50:01] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[02:50:02] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[02:50:02] [Server thread/WARN] [ne.ne.ne.co.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[02:50:02] [Server thread/INFO] [minecraft/PlayerList]: Climber[embedded] logged in with entity id 7 at (0.5, 64.0, 6.5)
+[02:50:02] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Climber
+[02:50:02] [Server thread/INFO] [minecraft/MinecraftServer]: Climber joined the game
+[02:50:06] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 4021ms or 80 ticks behind
+[02:50:12] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew SEA_STACKS at 927 -836 (white chalk) in 1018 ms, 499 KB
+[02:50:14] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] SPLIT_CANYON seed 978146 drawn again, blocked: [sail: boat grotto by raft]
+[XTEST] ok   the Long Arm is known: 3
+[02:50:18] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SPLIT_CANYON at -484 -566 (autumn) in 7477 ms, 1539 KB
+[02:50:26] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew THE_SPINE at 505 639 (green) in 7685 ms, 2464 KB
+[02:50:28] [Endless Ocean islands/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1604 -697: 319 blocks of built dry air touch still water and will flood
+[02:50:28] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew DIVERS_WELL at 1604 -697 (forest) in 1961 ms, 663 KB
+[XTEST] ok   hook 0 bites the cliff: at 611.94 119.19 -348.50
+[XTEST] ok   hook 0 wears: 2
+[XTEST] ok   hook 0 tugs at once: 607.17 101.22 -348.50
+[02:50:33] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SHATTERED_CROWN at 1557 572 (cherry) in 5210 ms, 2127 KB
+[XTEST] ok   hook 0 pulls up 20 blocks onto the top: 42 ticks to 611.88 120.00 -348.50, fastest 15.94 blocks a second, arrivals 1
+[XTEST] ok   hook 0 lets go at the hold: 
+[XTEST] ok   hook 0: the server lets every step pass: 0 refused, at most 0 ticks counted as flying
+[XTEST] ok   hook 1 bites the cliff: at 611.94 119.26 -348.50
+[XTEST] ok   hook 1 wears: 2
+[XTEST] ok   hook 1 tugs at once: 607.02 101.25 -348.50
+[XTEST] ok   hook 1 pulls up 20 blocks onto the top: 38 ticks to 612.36 120.00 -348.50, fastest 19.12 blocks a second, arrivals 1
+[XTEST] ok   hook 1 lets go at the hold: 
+[XTEST] ok   hook 1: the server lets every step pass: 0 refused, at most 0 ticks counted as flying
+[XTEST] ok   hook 2 bites the cliff: at 611.94 119.30 -348.50
+[XTEST] ok   hook 2 wears: 2
+[XTEST] ok   hook 2 tugs at once: 607.09 101.37 -348.50
+[XTEST] ok   hook 2 pulls up 20 blocks onto the top: 38 ticks to 613.85 120.00 -348.50, fastest 21.50 blocks a second, arrivals 1
+[XTEST] ok   hook 2 lets go at the hold: 
+[XTEST] ok   hook 2: the server lets every step pass: 0 refused, at most 3 ticks counted as flying
+[XTEST] ok   hook 3 bites the cliff: at 611.94 119.33 -348.50
+[XTEST] ok   hook 3 wears: 2
+[XTEST] ok   hook 3 tugs at once: 607.53 101.82 -348.50
+[XTEST] ok   hook 3 pulls up 20 blocks onto the top: 40 ticks to 616.77 120.00 -348.50, fastest 24.58 blocks a second, arrivals 1
+[XTEST] ok   hook 3 lets go at the hold: 
+[XTEST] ok   hook 3: the server lets every step pass: 0 refused, at most 15 ticks counted as flying
+[XTEST] ok   a wooden hook does not reach 29 blocks: 
+[XTEST] ok   an iron one does: 
+[02:50:49] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SPLIT_CANYON at -600 544 (savanna) in 3516 ms, 1685 KB
+[XTEST] ok   swings to and fro: 6 crossings, 14.32 past the beam, lowest 104.42, 30.02 blocks a second at the bottom
+[XTEST] ok   the rope keeps its length: stretched by 0.01
+[XTEST] ok   a swing does not add up to a fall: went down 60.78 in all, fall counted 7.69
+[XTEST] ok   swing: the server lets every step pass: 0 refused, at most 0 ticks counted as flying
+[XTEST] ok   sneaking lets out rope: 14.31 to 21.31
+[XTEST] ok   hanging: the server lets every step pass: 0 refused, at most 0 ticks counted as flying
+[XTEST] ok   a hitch does not throw them back: 12 steps and 14.59 blocks at once, 0 refused
+[XTEST] ok   a jump lets go with a push: 1.30 0.19 0.00 to 1.41 0.31 0.00
+[XTEST] ok   and the speed stays: flew 22.06 in 16 ticks, now 1.18
+[XTEST] ok   leap: the server lets every step pass: 0 refused, at most 16 ticks counted as flying
+[XTEST] ok   a leap is no licence to go anywhere: 
+[XTEST] ok   no hold without its block: 
+[XTEST] ok   bites for the checks: 
+[XTEST] ok   nonsense lengths are not taken: 3.00
+[XTEST] ok   too far away and it is gone: 
+[XTEST] ok   a line cut off by a wall lets go after a moment: after 10 ticks still there true
+[XTEST] ok   nobody hovers above their hook: counted as flying in 41 of 80 ticks
+[XTEST] ok   switched off, stone does not hold: 
+[XTEST] ok   but temple copper does: 
+[XTEST] ok   a crate is hooked, not climbed: 646.43 62.16 -348.37
+[XTEST] ok   and comes to the thrower: from 646.43 62.16 -348.37 to 636.76 62.19 -348.46, thrower moved 0.00
+[02:51:47] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew TIDELANDS at 574 -1887 (grey mudflat, storm) in 1070 ms, 564 KB
+[02:51:53] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew VOLCANO at 1868 -1560 (savanna) in 2793 ms, 1482 KB
+[XTEST] ok   stands on the deck of a ship under sail: 1.95 blocks a second, at -2.54 5.00 1.33
+[XTEST] ok   bites a yard of the sailing ship: 
+[XTEST] ok   the hold moves with her: ship made 16.85, hold moved 0.00 on her
+[XTEST] ok   and so does the swing: at most 8.59 from under the hold, stretch 0.13
+[XTEST] ok   under sail: the server lets every step pass: 0 refused, at most 2 ticks counted as flying
+[XTEST] ok   up into her rigging: -2.54 16.83 8.32, hold -2.53 17.94 7.09
+[XTEST] ok   a swimmer hooks her side: in water true, bit true at -12.60 0.60 0.68
+[XTEST] ok   she tows them along: 9.69 behind the hold
+[XTEST] ok   and the rope brings them aboard: -1.78 5.00 8.51, arrivals 1
+[XTEST] ok   boarding: the server lets every step pass: 0 refused, at most 21 ticks counted as flying
+[02:52:07] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SEA_STACKS at 347 1854 (red desert rock, sunset) in 1600 ms, 516 KB
+[XTEST] ok   a landing after a swing hurts half as much, not nothing: 10.00 and 4.00
+[XTEST] DONE 59 checks, 0 failed
+[02:52:11] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[02:52:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[02:52:11] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Climber lost connection: Server closed
+[02:52:11] [Server thread/INFO] [minecraft/MinecraftServer]: Climber left the game
+[02:52:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[02:52:12] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[02:52:12] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[02:52:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[02:52:13] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[02:52:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[02:52:13] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[02:52:13] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[02:52:13] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[02:52:13] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[02:52:13] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798339750172.json
+
+BUILD SUCCESSFUL in 3m 4s
+7 actionable tasks: 2 executed, 5 up-to-date
