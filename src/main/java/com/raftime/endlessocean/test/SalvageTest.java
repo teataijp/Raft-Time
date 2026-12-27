@@ -69,7 +69,7 @@ public final class SalvageTest {
     private static FloatingCrate put(Vec3 at) { FloatingCrate x = Salvage.crate(l, at); if (x == null) throw new IllegalStateException("no room for a crate at " + at); x.driftX = x.driftZ = 0; return x; }
     private static final List<Entity> SHED = new ArrayList<>(); private static String STRAY = "";
     /** Everything loose that is not of the seabed, wherever it went. */
-    private static int shed() { int n = 0; StringBuilder b = new StringBuilder(); for (Entity e : l.getAllEntities()) if (e instanceof ItemEntity x && x.getY() > 40 /* what caves under the sea shed is not ours */ && !WILD.contains(x.getItem().getItem())) { n += x.getItem().getCount(); b.append(x.getItem()).append('@').append(x.blockPosition().toShortString()).append(' '); } STRAY = b.toString(); return n; }
+    private static int shed() { int n = 0; StringBuilder b = new StringBuilder(); for (Entity e : l.getAllEntities()) if (e instanceof ItemEntity x && x.getY() > 40 /* what caves under the sea shed is not ours */ && (c == null || x.position().distanceTo(c.position()) < 100) /* nor what falls far away */ && !WILD.contains(x.getItem().getItem())) { n += x.getItem().getCount(); b.append(x.getItem()).append('@').append(x.blockPosition().toShortString()).append(' '); } STRAY = b.toString(); return n; }
     private static CollectionNetBlockEntity mesh() { return (CollectionNetBlockEntity) l.getBlockEntity(mesh); }
     /** An old derelict: a hull without a core, with one chest in it. */
     private static Vessel hulk(Vec3 at, boolean stock) {
@@ -93,6 +93,8 @@ public final class SalvageTest {
             mesh = on(-3, 0, 0); l.setBlock(mesh, Reg.NET.get().defaultBlockState().setValue(CollectionNetBlock.FACING, Direction.WEST), 3);
             int s = 0; for (int i = 0; i < 1000; i++) { int n = Salvage.next(l.random); s += n; if (n < 24000 || n > 36000) s = -1 << 30; } check("a crate comes after 20 to 30 minutes of sailing", s > 28_500_000 && s < 31_500_000, "on average " + s / 1000 / 1200. + " minutes");
         });
+        // islands lie closer since 2.1 and may still be drawn: everything between the wrecks has to live first
+        for (int i = 0; i < 200; i++) step(20, "sea awake", () -> { boolean all = true; for (int x = -40; x <= 100 && all; x += 16) all = l.isPositionEntityTicking(BlockPos.containing(sea.add(x, 0, 0))); if (all) while (!STEPS.isEmpty() && STEPS.peek()[1].equals("sea awake")) STEPS.poll(); });
         step(40, "old things", () -> { hulk = hulk(sea.add(60, 0, 0), false); stocked = hulk(sea.add(90, 0, 0), true); Entity a = old("debris", sea.add(20, 0, 0), null, new ItemStack(Items.OAK_PLANKS, 3)), b = old("floating_container", sea.add(24, 0, 0), null, new ItemStack(Items.OAK_PLANKS, 3)), d = old("debris", sea.add(-20, 0, 0), mesh, new ItemStack(Items.STRING, 2)); check("old flotsam still loads", a instanceof Flotsam && b instanceof Flotsam && d instanceof Flotsam, a + " " + b); });
         step(60, "old things gone", () -> {
             check("and is gone without a trace", drifting().isEmpty(), drifting() + ""); check("what hung in a net is in the net now", mesh().countItem(Items.STRING) == 2, mesh().items + ""); mesh().clearContent();

@@ -1,0 +1,32 @@
+{
+ "parent": "minecraft:recipes/root",
+ "criteria": {
+  "has": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "minecraft:gold_ingot"
+     }
+    ]
+   }
+  },
+  "known": {
+   "trigger": "minecraft:recipe_unlocked",
+   "conditions": {
+    "recipe": "endlessocean:gold_coin"
+   }
+  }
+ },
+ "requirements": [
+  [
+   "has",
+   "known"
+  ]
+ ],
+ "rewards": {
+  "recipes": [
+   "endlessocean:gold_coin"
+  ]
+ }
+}
