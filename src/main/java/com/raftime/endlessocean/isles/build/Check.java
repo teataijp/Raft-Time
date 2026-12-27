@@ -15,7 +15,19 @@ public final class Check {
             if (n.sail()) { if (sea == null) sea = sail(v, 7, 9); if (!near(v, sea, n.bx(), n.bz(), n.r())) bad.add("sail: " + n.name()); }
             else { BitSet w = walks.computeIfAbsent(Double.doubleToLongBits(n.ax()) * 31 + Double.doubleToLongBits(n.az()), k -> walk(v, n.ax(), n.az(), 5, null, strict)); if (!(n.by() == n.by() ? reachedAt(v, w, n.bx(), n.by(), n.bz(), n.r()) : reached(v, w, n.bx(), n.bz(), n.r()))) bad.add("walk: " + n.name()); }
         }
+        for (Volume.Leg g : v.legs) for (int k = 0; k + 1 < g.at().length; k++) if (!passes(v, g.at()[k], g.at()[k + 1], g.wide())) { bad.add("pass: " + g.name() + ", leg " + (k + 1)); break; }
         bad.addAll(Sight.hidden(v)); return bad;
+    }
+    /** From p to q on foot, never farther than wide from the line between them nor more than four blocks above or below both. */
+    private static boolean passes(Volume v, double[] p, double[] q, double wide) {
+        int ny = v.ny, lo = (int) Math.floor(Math.min(p[1], q[1])) + v.sea - 4, hi = (int) Math.ceil(Math.max(p[1], q[1])) + v.sea + 4; double dx = q[0] - p[0], dz = q[2] - p[2], l2 = Math.max(1e-6, dx * dx + dz * dz); BitSet seen = new BitSet(); ArrayDeque<Integer> todo = new ArrayDeque<>();
+        for (int c = 0; c < v.n2; c++) if (hypot(v.X[c] - p[0], v.Z[c] - p[2]) <= 2.5) for (int y = Math.max(1, (int) p[1] + v.sea - 2); y <= Math.min(ny - 2, (int) p[1] + v.sea + 2); y++) if (stands(v, c * ny + y)) { seen.set(c * ny + y); todo.add(c * ny + y); }
+        while (!todo.isEmpty()) {
+            int i = todo.poll(), c = i / ny, y = i % ny; if (hypot(v.X[c] - q[0], v.Z[c] - q[2]) <= 2.5 && Math.abs(y - v.sea - q[1]) <= 2) return true;
+            for (int d = 0; d < 4; d++) { int x = c % v.nx + (d == 0 ? 1 : d == 1 ? -1 : 0), z = c / v.nx + (d == 2 ? 1 : d == 3 ? -1 : 0); if (x < 0 || z < 0 || x >= v.nx || z >= v.nz) continue; int e = z * v.nx + x; double t = Math.max(0, Math.min(1, ((v.X[e] - p[0]) * dx + (v.Z[e] - p[2]) * dz) / l2)); if (hypot(v.X[e] - p[0] - t * dx, v.Z[e] - p[2] - t * dz) > wide) continue;
+                for (int k = 1; k >= -3; k--) { int j = e * ny + y + k; if (y + k < Math.max(1, lo) || y + k > Math.min(ny - 2, hi) || seen.get(j) || !stands(v, j) || !steps(v, i, e, y, k)) continue; seen.set(j); todo.add(j); } }
+        }
+        return false;
     }
     /** Whether everything is held up, block by block (see Support). For designers: tools/isles/check.sh runs it over many seeds. */
     public static List<Support.Finding> audit(Volume v) { return Ends.check(v, Escape.check(v, Access.check(v, Lights.check(v, Support.findings(v))))); }
@@ -70,7 +82,7 @@ public final class Check {
         if (tree != null) { tree[0] = Arrays.copyOf(q, b + 1); tree[0][b] = 0; tree[1] = from; } return seen;
     }
     /** Whether a body gets from feet block i to the column e, dy higher. */
-    private static boolean steps(Volume v, int i, int e, int y, int dy) {
+    static boolean steps(Volume v, int i, int e, int y, int dy) {
         if (dy == 1) { if (y + 2 < v.ny && hard(v, i + 2)) return false; if (v.v[i - 1] == v.fluid.id) { String s = v.blocks.get(e * v.ny + y); return s != null && (s.contains("_stairs") || s.contains("_slab") && !s.contains("type=double") && !s.contains("type=top")); } }
         for (int k = y + dy + 2; k < y + 2; k++) if (k > 0 && k < v.ny && hard(v, e * v.ny + k)) return false; return true;
     }

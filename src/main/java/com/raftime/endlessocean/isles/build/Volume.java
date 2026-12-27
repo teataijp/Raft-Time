@@ -18,6 +18,9 @@ public class Volume {
     public interface VoxMat { Mat at(int c, int y, int m); }
     /** Solid where negative; x, z centred, y above the sea. */
     public interface Sdf { double at(double x, double y, double z); }
+    /** A way that has to be this one: walked from point to point (x, y over the sea, z) without straying farther than wide from the line between them. */
+    public record Leg(String name, double wide, double[][] at) {}
+    public final List<Leg> legs = new ArrayList<>();
     public record Need(boolean sail, double ax, double az, double bx, double by, double bz, double r, String name) {}
 
     public final int nx, nz, ny, sea, n2; public final long seed; public final byte[] v; public final Mat fluid; public final Rng r;
@@ -309,6 +312,8 @@ public class Volume {
     public void mustWalk(String name, double ax, double az, double bx, double bz, double r) { needs.add(new Need(false, ax, az, bx, Double.NaN, bz, r, name)); }
     /** The same for a goal inside something: standing within 3 blocks of height by. */
     public void mustWalk(String name, double ax, double az, double bx, double by, double bz, double r) { needs.add(new Need(false, ax, az, bx, by, bz, r, name)); }
+    /** The stair in the trunk, the bridge, the tunnel: a way that must work by itself, however else one gets there. mustWalk is content with any road. */
+    public void mustPass(String name, double wide, double[]... at) { legs.add(new Leg(name, wide, at)); }
     /** A 7 wide raft with a 9 high mast gets from the open sea to within r of the place. */
     public void mustSail(String name, double bx, double bz, double r) { needs.add(new Need(true, 0, 0, bx, 0, bz, r, name)); }
 }
