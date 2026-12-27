@@ -22,6 +22,9 @@ public final class EchoRenderer extends EntityRenderer<Entity> {
     private static final int MOST = 64; private final Matrix4f[] at = new Matrix4f[MOST]; private final float[] add = new float[EchoPoses.N]; { for (int i = 0; i < MOST; i++) at[i] = new Matrix4f(); }
     private final Matrix4f whole = new Matrix4f(); private final Matrix3f turn = new Matrix3f(); private final Vector3f n = new Vector3f(), ahead = new Vector3f(), high = new Vector3f(); private final Quaternionf aim = new Quaternionf(), still = new Quaternionf(), stand = new Quaternionf();
 
+    /** Who stands on stilts throws a wider shadow. */
+    @Override protected float getShadowRadius(Entity e) { return e instanceof Performer p && p.who().equals("pim_nettle") ? 1 : super.getShadowRadius(e); }
+
     private static EchoModel model(Performer p) { var r = net.minecraft.client.Minecraft.getInstance().getResourceManager(); EchoModel m = EchoModel.of(r, p.who()); return m != null ? m : EchoModel.of(r, "lucerne_hale"); }
     @Override public ResourceLocation getTextureLocation(Entity e) { EchoModel m = e instanceof Performer p ? model(p) : null; return m == null ? net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation() : m.skin; }
 
