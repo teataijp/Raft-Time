@@ -194,10 +194,11 @@ final class Trials {
         @Override void open() { if (hook("arms.a") != null) for (BlockPos q : span("arms")) set(q, AIR); }
         private int phase() { return s.getInt("phase"); }
         private void phase(int n) { s.putInt("phase", n); save(); }
+        /** Six rise for one player, two more for each other one, as many as the court has places. */
         @Override void garrison(List<ServerPlayer> near) {
             if (won()) return; BlockPos c = at("court"); boolean in = false; for (ServerPlayer p : near) in |= flat(p, c) < r("court") - 3 && p.getY() > c.getY() - 9 && !p.isCreative();
             if (l.getDifficulty() == Difficulty.PEACEFUL) { if (guns.isEmpty()) for (ServerPlayer p : near) if (close(p, at("reward"), 4)) win(); return; }
-            if (phase() == 0) { if (!in || !l.isLoaded(c)) return; int most = 4 + 2 * Math.max(1, near.size()), up = 0; for (Isle.Place g : guards()) if (!g.arg().equals("captain") && (guns.isEmpty() || up++ < most)) Guardians.stand(l, g.pos(), g.arg(), mark()); // six for one player, two more for each other, as many as the court has places phase(1); horn(1); for (ServerPlayer p : near) tell(p, "alarm"); men = alive(); empty = 0; return; }
+            if (phase() == 0) { if (!in || !l.isLoaded(c)) return; int most = 4 + 2 * Math.max(1, near.size()), up = 0; for (Isle.Place g : guards()) if (!g.arg().equals("captain") && (guns.isEmpty() || up++ < most)) Guardians.stand(l, g.pos(), g.arg(), mark()); phase(1); horn(1); for (ServerPlayer p : near) tell(p, "alarm"); men = alive(); empty = 0; return; }
             men = alive(); if (!in && men.isEmpty()) return;
             if (phase() == 1 && men.size() <= 2 && in) { captain(); phase(2); horn(.7f); for (ServerPlayer p : near) tell(p, "captain"); }
             // the captain can be lost without a fight: it falls off the world, or its chunk was cut short
