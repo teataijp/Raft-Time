@@ -1,6 +1,7 @@
 package com.raftime.endlessocean.isles;
 
 import com.raftime.endlessocean.isles.Layout.*;
+import com.raftime.endlessocean.isles.Layout.Setting;
 import com.raftime.endlessocean.isles.build.Blueprint;
 import com.raftime.endlessocean.isles.design2.*;
 import java.util.*;
@@ -61,7 +62,7 @@ public final class Layouts {
             of(84, "the_iron_orchard", 408, 456, Kind.LARGE, Setting.ASH, new com.raftime.endlessocean.isles.design2.TheIronOrchard()),
             of(85, "the_mariners_hands", 380, 428, Kind.LARGE, Setting.REEF, new com.raftime.endlessocean.isles.design2.TheMarinersHands()).withRare(),
             of(86, "mistral_roost", 368, 416, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.MistralRoost()),
-            of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()).withRare()
+            of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()).withRare(),
 
             // ---- trials 101-112
             of(101, "heart_of_the_tide", 216, 266, Kind.TRIAL, Setting.TEMPERATE, new HeartOfTheTide()),
