@@ -104,7 +104,8 @@ public final class Residents extends SavedData {
     private static void lead(Villager v, Isle.Place q, BlockPos at, boolean home) {
         String[] a = q.arg().split("\\|"); if (a.length < 6 || a[5].isEmpty() || at.closerThan(home ? q.pos() : job(q), 5)) return; String[] w = a[5].split(";"); int near = -1; double best = 1e9; BlockPos[] p = new BlockPos[w.length];
         for (int i = 0; i < w.length; i++) { String[] d = w[i].split(","); p[i] = q.pos().offset(Integer.parseInt(d[0]), Integer.parseInt(d[1]), Integer.parseInt(d[2])); double h = Math.hypot(p[i].getX() - at.getX(), p[i].getZ() - at.getZ()) + 3 * Math.abs(p[i].getY() - at.getY()); if (h < best) { best = h; near = i; } }
-        int to = best > 5 ? near : home ? near - 2 : near + 2; if (to < 0 || to >= p.length) return; v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new net.minecraft.world.entity.ai.memory.WalkTarget(p[to], .5f, 1));
+        int to = best > 5 ? near : home ? near - 2 : near + 2; to = Math.max(0, Math.min(p.length - 1, to)); if (at.closerThan(p[to], 2)) return; // to the very last bend, the rest the game finds by itself
+        v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new net.minecraft.world.entity.ai.memory.WalkTarget(p[to], .5f, 1));
     }
     private static String look(String setting) { return com.raftime.endlessocean.isles.design2.Setting.valueOf(setting.toUpperCase(Locale.ROOT)).look; }
     /** Takes a bed, a work place or a seat at the bell. Blocks laid while a chunk is made are not on the game's list of such places before its next loading, so they are put there first. */
