@@ -5,7 +5,7 @@ import com.google.gson.*;
 import java.util.*;
 
 /** One building block with its parameters, or a part of one, such as what a hit does. Numbers are looked up often, so they are read once. */
-public final class Step {
+public final class Step implements Look {
     public static final Step NONE = new Step(new JsonObject());
     public final String block; private final Map<String, float[]> nums = new HashMap<>(); private final Map<String, String> words = new HashMap<>(); private final Map<String, Step> parts = new HashMap<>(); private final List<Step> turn = new ArrayList<>();
     Step(JsonObject o) {

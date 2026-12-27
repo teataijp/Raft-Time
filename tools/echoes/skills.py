@@ -202,11 +202,11 @@ echo('juniper_wells', melee,
  P(B('nth', every=3, gust=3)),
  P(B('legs', what='glide', jump=100)))
 echo('finch_arbor', dict(kind='shot', range=15, speed=2.2, fig='letter', turns=1),
- A(17, B('rain', range=15, count=20, every=.2, delay=.5, spread=4, whole=1, hit=dict(dmg=dmg(180, 1.4)), burst=1.6), look=[L('figure', 2, 0, 4.6, fig='gull', path='dive', n=20, r=4, size=.9), L('ring', 1, 0, 4.4, r=4, end=1), L('figure', 1, .5, 4.3, fig='letter', path='flutter', n=16, r=4, size=.6)], sound='gull', act='signal', reach=15),
+ A(17, B('rain', range=15, count=20, every=.2, delay=.5, spread=4, whole=1, hit=dict(dmg=dmg(180, 1.4)), burst=1.6), look=[L('figure', 2, 0, 4.6, fig='gull', path='dive', n=20, r=4, size=.9, end=1), L('ring', 1, 0, 4.4, r=4, end=1), L('figure', 1, .5, 4.3, fig='letter', path='flutter', n=16, r=4, size=.6, end=1)], sound='gull', act='signal', reach=15),
  P(B('trait', stats=dict(returns=1))),
  P(B('build', stat='stamp', step=1, most=5, by='hits', power=60)))
 echo('calla_reed', dict(kind='shot', range=8, speed=1.3, fig='drop'),
- A(16, B('ring', radius=6, hit=dict(lift=2)), B('ring', at=2.2, radius=6.5, hit=dict(dmg=dmg(120, 1))), look=[L('moon', 1, 0, 2.4, r=1.8, up=4), L('column', 0, 0, 2.2, r=6, h=2.6), L('ring', 1, 0, 2.2, r=6, h=.6), L('ring', 0, 2.2, .7, r=6.5, out=1, h=.8), L('spray', 2, 2.2, .9, n=50, r=5)], sound='tide', act='raise', reach=6),
+ A(16, B('ring', radius=6, hit=dict(lift=2)), B('ring', at=2.2, radius=6.5, hit=dict(dmg=dmg(120, 1))), look=[L('moon', 1, 0, 2.4, r=1.3, up=3.8), L('column', 0, 0, 2.2, r=6, h=2.6), L('ring', 1, 0, 2.2, r=6, h=.6), L('ring', 0, 2.2, .7, r=6.5, out=1, h=.8), L('spray', 2, 2.2, .9, n=50, r=5)], sound='tide', act='raise', reach=6),
  P(B('gift', radius=5, stats=dict(slow=20), on='foe')),
  P(B('gift', radius=8, stats=dict(wade=1), self=1)))
 echo('orson_keel', melee,
@@ -327,6 +327,40 @@ ISSUES = [  # skill, what does not work as written, what is built instead
 ]
 
 NAMES = json.load(open(os.path.join(ROOT, 'tools/echoes/names.json')))
+# What players read has to say what the game does. Where the first draft promised something else, this is the text that counts.
+def new(skill, *changes): CHANGES[skill] = changes
+CHANGES = {}
+MEND = ' Skills mend at most 200 hull in 20s for one ship; missing blocks stay missing.'
+new('Rewind', ('regains (20 + level × 0.3) hull.', 'regains (20 + level × 0.3) hull.' + MEND))
+new('Lay the Keel', ('that stops everything;', 'that stops arrows, shots of Echoes and enemies, but no cannonballs;'), ('hull instead.', 'hull instead.' + MEND))
+new('Seal the Hull', ('hull. Sets', 'hull.' + MEND + ' Sets'))
+new('High Reef', ('stops projectiles for 6s', 'stops arrows and shots of Echoes for 6s'))
+new('All Is Well', ('Lights up 16 blocks for 8s: enemies in it are visible to all and blinded for 2s;', 'A sun hangs in the sky for 8s: enemies within 16 blocks glow for all to see and are blinded for 2s;'), ('fall on them.', 'fall on them. The ground itself stays dark.'))
+new('Lamp Post', None, 'Arrows that miss leave a glow for 20s. It marks the place but does not light the ground.')
+new('Follow the Lamp', None, 'Players of her crew within 8 blocks see in the dark.')
+new('Smells Good', ('Allies', 'Friendly players')); new('Well Read', ('Allies', 'Friendly players')); new('Preserved', ('Effects of potions on allies', 'Good effects of potions on friendly players'))
+new('Good Timber', ('of allies', 'of friendly players')); new('By Decree', ('Fluids never slow', 'Water never slows'))
+new('Not One Sailor', ('left with 1 health.', 'left with 1 health, before a totem is used. Does not help against the void.'))
+new('Castling', ('below 20% health.', 'below 20% health when an enemy is near and both stand on firm ground.'))
+new('Improvise', None, 'Copies one passive skill of the nearest allied Echo at half strength, if it is about damage, speed or protection.')
+new('Full Organ', ('enemies’ projectiles fall short.', 'enemies’ arrows fly half as fast. Ship weapons are not affected.'))
+new('Fire on My Mark', ('A ship’s cannons fire along at the same target.', 'Aboard, up to four loaded guns that bear on the target fire along.'))
+new('Field Notes', ('that she has fought before', 'that she has beaten before'), ('10% more.', '10% more. She remembers 40 kinds.'))
+new('Drop Everything', ('six bags fall within 5 blocks,', 'six bags fall on enemies within 5 blocks,')); new('Read It Aloud', ('Allies who see it gain', 'Allies within 18 blocks gain')); new('Prop Wash', ('light enemies away', 'enemies with up to 40 health away')); new('Triangulate', ('show through walls for 5s', 'glow through walls for 5s, for everybody to see'))
+RULES = 'The level counts up to 100. Bosses cannot be held, stunned, pushed or lifted, and are slowed by half as much. After a hold or stun an enemy is free for twice as long. Skills of allies together give at most 40% attack damage and attack speed, 30% speed and 50% protection; the same skill counts once.'
+def reword():
+    done = set()
+    for n in NAMES.values():
+        for m in n['skills']:
+            c = CHANGES.get(m['name'])
+            if not c: continue
+            done.add(m['name'])
+            if c[0] is None: m['text'] = c[1]; continue
+            for a, b in c: assert a in m['text'], (m['name'], a, m['text']); m['text'] = m['text'].replace(a, b)
+    assert done == set(CHANGES), set(CHANGES) - done
+reword()
+# keys for the language file: endlessocean.skill.<echo>.<0..2>.name and .text
+def texts(): return {'endlessocean.skill.rules': RULES, **{f'endlessocean.skill.{k}.{i}.{w}': m[v] for k in ECHOES for i, m in enumerate(NAMES[k]['skills']) for w, v in (('name', 'name'), ('text', 'text'))}}
 def check():
     assert len(ECHOES) == 60, len(ECHOES)
     for k, e in ECHOES.items():
@@ -353,8 +387,8 @@ def table():
           '## Building blocks', '| Block | What it does | Parameters | Look | Sound | Skills | Used by |', '|---|---|---|---|---|---|---|']
     for b, (kind, what, par, look, snd) in BLOCKS.items(): L_.append(f"| `{b}` {'active' if kind == 'a' else 'passive'} | {what} | {par.replace(' ', ', ')} | {look} | {snd} | {len(users[b])} | {', '.join(users[b])} |")
     L_ += ['', '**On a hit** any block can carry: damage, push, pull, stun, hold, freeze, slip, lift, slow, burn, bleed, sting, weaker blows, more damage taken, blind, taunt, glow. **On allies:** health, better values for a time, end of harmful effects, extra hearts, mended hull.', '',
-           '## A piece of their own', '| Skill | Echo | Why |', '|---|---|---|'] + [f'| {a} | {b} | {c} |' for a, b, c in special] + ['', 'Every active skill has a look of its own, put together in the data from about thirty shapes made of glowing cubes.', '',
-           '## What cannot be built as written', '| Skills | Trouble | Built instead |', '|---|---|---|'] + [f'| {a} | {b} | {c} |' for a, b, c in ISSUES] + ['', '## All skills', '| No. | Echo | Skill | Blocks | Sound | Text |', '|---|---|---|---|---|---|']
+           '## A piece of their own', '| Skill | Echo | Why |', '|---|---|---|'] + [f'| {a} | {b} | {c} |' for a, b, c in special] + ['', 'Every active skill has a look of its own, put together in the data from %d shapes and %d small figures, all made of glowing cubes' % (len({l['s'] for e in data().values() for s in e['skills'] for l in s.get('look', [])}), len({l.get('fig') for e in data().values() for s in e['skills'] for l in s.get('look', [])} - {None})) + '.', '',
+           '## Rules for all', RULES, '', '## What cannot be built as written', 'The texts in the game say what was built.', '', '| Skills | Trouble | Built instead |', '|---|---|---|'] + [f'| {a} | {b} | {c} |' for a, b, c in ISSUES] + ['', '## All skills', '| No. | Echo | Skill | Blocks | Sound | Text |', '|---|---|---|---|---|---|']
     for i, (k, e) in enumerate(ECHOES.items(), 1):
         for s, m in zip(e['skills'], NAMES[k]['skills']): L_.append(f"| {i} | {NAMES[k]['name']} | **{m['name']}** ({s['kind']}) | {', '.join(dict.fromkeys(x['do'] for x in s['steps']))} | {s.get('sound', '')} | {m['text']} |")
     return '\n'.join(L_) + '\n', users
