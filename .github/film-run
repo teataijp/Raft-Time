@@ -1,20 +1,22 @@
 [
  {
-  "name": "both_1",
+  "name": "flow1",
   "clip": "clip1",
   "shader": "complementary-unbound",
+  "options": "WATER_ALPHA_MULT=200 ATM_FOG_MULT=0.65",
   "wide": 640,
   "high": 360,
-  "far": 8,
-  "with": "-Dt.filmsite=-3505_-2846 -Dt.filmlength=1.2 -Dt.filmoff=fog_light_force"
+  "far": 20,
+  "with": "-Dt.filmsite=-3505_-2846 -Dt.filmoff=fog_light_force",
+  "round": 17
  },
  {
-  "name": "both_d",
-  "clip": "dive",
+  "name": "clip1",
+  "clip": "clip1",
   "shader": "complementary-unbound",
-  "wide": 640,
-  "high": 360,
-  "far": 8,
-  "with": "-Dt.filmsite=-3505_-2846 -Dt.filmlength=1.5"
+  "options": "WATER_ALPHA_MULT=200 ATM_FOG_MULT=0.65",
+  "far": 20,
+  "with": "-Dt.filmsite=-3505_-2846 -Dt.filmoff=fog_light_force",
+  "round": 17
  }
 ]

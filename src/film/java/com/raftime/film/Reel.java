@@ -41,6 +41,8 @@ public final class Reel {
     public static boolean running() { return state != State.OFF; }
     public static boolean blind() { return state == State.RUNUP || state == State.ROLL && !STILLS.isEmpty() && !STILLS.contains(frame); }
     /** Only these pictures are drawn and kept, the world runs on unseen between them: a cheap look at a take. */
+    /** Pictures drawn in moving time and thrown away before the first: some light in a shader pack only finds its place while time runs. */
+    private static final int LEAD = 24;
     private static final Set<Integer> STILLS = new TreeSet<>(); static { for (String q : System.getProperty("endlessocean.filmstills", "").split("_")) if (!q.isEmpty()) STILLS.add((int) Math.round(Double.parseDouble(q) * FPS)); }
     /** Ticks since the start, in thirds: every picture lasts two of them. */
     public static long thirds() { return frames * 2; }
@@ -68,7 +70,7 @@ public final class Reel {
         Minecraft mc = Minecraft.getInstance(); var srv = mc.getSingleplayerServer(); if (shot == null || srv == null || mc.level == null) return;
         if (state == State.OFF) {
             if (drawing == null) { drawing = Thread.currentThread(); watch(); } beat = System.nanoTime();
-            clock = Util.timeSource; nanos = Util.getNanos(); Util.timeSource = () -> nanos; frames = 0; frame = 0; runup = (int) Math.round(shot.runup * FPS); state = State.RUNUP; wide = mc.getWindow().getWidth(); high = mc.getWindow().getHeight(); size(mc, 384, 216); expected = -1; view = null; LOG.setLength(0); LOG.append("frame,seconds,ticks,partial,shipx,shipy,shipz,shipyaw,camx,camy,camz,camyaw,campitch,real_s\n"); last = System.nanoTime();
+            clock = Util.timeSource; nanos = Util.getNanos(); Util.timeSource = () -> nanos; frames = 0; frame = 0; runup = (int) Math.round(shot.runup * FPS) - LEAD; state = State.RUNUP; wide = mc.getWindow().getWidth(); high = mc.getWindow().getHeight(); size(mc, 384, 216); expected = -1; view = null; LOG.setLength(0); LOG.append("frame,seconds,ticks,partial,shipx,shipy,shipz,shipyaw,camx,camy,camz,camyaw,campitch,real_s\n"); last = System.nanoTime();
             // a tick may be under way: let it end and see where the count stands
             nap(400); expected = serverTicks;
             // the server's ticks fall into the very frames in which the client ticks, one for one: ships are eased by the packets that came in between
@@ -82,7 +84,7 @@ public final class Reel {
         java.util.concurrent.locks.LockSupport.unpark(srv.getRunningThread()); long t0 = System.nanoTime();
         while (serverTicks < expected) { if (System.nanoTime() - t0 > 120e9) { say("FAIL the server stands at " + serverTicks + " of " + expected); say("THE END"); expected = serverTicks; } Thread.onSpinWait(); nap(1); }
         nap(6); // its packets are on their way to this thread's queue
-        if (state == State.HOLD || state == State.RUNUP) time = -(runup - 1) / FPS; else time = frame / FPS;
+        if (state == State.HOLD || state == State.RUNUP) time = -(runup - 1 + LEAD) / FPS; else time = frame / FPS;
     }
     /** While the land is being built the picture may be small: only its angle of view counts, and a small one costs next to nothing. */
     private static int wide, high; private static boolean full;
@@ -116,9 +118,10 @@ public final class Reel {
         long n = System.nanoTime(); double real = (n - last) / 1e9; last = n;
         if (state == State.HOLD) {
             held++; String st = mc.levelRenderer.getSectionStatistics(); if (!Objects.equals(st, sections) || !mc.levelRenderer.hasRenderedAllSections()) { steady = n; same = 0; } else same++; sections = st; if (held % 10 == 1) say(String.format(Locale.ROOT, "settling, frame %d took %.2f s, %s", held, real, st));
-            if (held < shot.settle || (n - steady < 4_000_000_000L || same < 3) && held < 4000) return; if (!surveyed) { surveyed = true; view = first; held = same = 0; steady = n; return; } if (!full) { size(mc, wide, high); held = same = 0; steady = n; return; } if (mc.getMainRenderTarget().width != wide) { if (held > 300) { say("FAIL the window stays small"); wide = mc.getMainRenderTarget().width; } return; } state = State.ROLL; frame = 0; warm = 0; open(mc); began = System.nanoTime(); save(mc, real); frame = 1; return;
+            if (held < shot.settle || (n - steady < 4_000_000_000L || same < 3) && held < 4000) return; if (!surveyed) { surveyed = true; view = first; held = same = 0; steady = n; return; } if (!full) { size(mc, wide, high); held = same = 0; steady = n; return; } if (mc.getMainRenderTarget().width != wide) { if (held > 300) { say("FAIL the window stays small"); wide = mc.getMainRenderTarget().width; } return; } state = State.ROLL; frame = 1 - LEAD; warm = 0; open(mc); began = System.nanoTime(); return;
         }
         if (state != State.ROLL) return;
+        if (frame < 0) { frame++; return; }
         // after a cut the picture settles first: shader packs mix each frame with the ones before
         if (moved && !blind() && (shot.cuts(frame) || !STILLS.isEmpty())) warm = shot.settle + (STILLS.isEmpty() ? 0 : 8); if (warm > 0 && --warm > 0) return;
         save(mc, real); if (++frame >= Math.round(shot.length * FPS) || stop) finish(mc);
