@@ -1,3 +1,0 @@
-package com.raftime.endlessocean.isles;
-/** Stands in for the real one when charts are made without Minecraft (tools/isles/chart.sh). */
-final class Isles { static final Log LOG = new Log(); static final class Log { static boolean loud; private void p(String s, Object[] a) { if (!loud) return; for (Object q : a) s = s.replaceFirst("\\{}", java.util.regex.Matcher.quoteReplacement(String.valueOf(q))); System.out.println(s); } void info(String s, Object... a) { p(s, a); } void warn(String s, Object... a) { p(s, a); } void error(String s, Object... a) { p(s, a); } void debug(String s, Object... a) {} } }

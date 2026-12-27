@@ -127,7 +127,7 @@ public final class ShipTest {
                 if (deep) { sea = new Vec3(x, 63, z); break search; }
             }
             PackReport.ready(l, sea); check("open water found", sea != null, sea + ""); Isle home = a.start(); double calm = 0;
-            for (int i = 0; i < 40; i++) calm = Math.max(calm, Ocean.of(l).damping(l, home.x + Math.cos(i * 7.3) * home.radius() * .5, home.z + Math.sin(i * 7.3) * home.radius() * .5));
+            for (int i = 0; i < 40; i++) calm = Math.max(calm, Ocean.of(l).damping(l, home.x + Math.cos(i * 7.3) * home.radius * .5, home.z + Math.sin(i * 7.3) * home.radius * .5));
             double out = Ocean.of(l).damping(l, sea.x, sea.z); check("waves are held back around an island and free at sea", calm < .3 && out > .95, f(calm) + " there, " + f(out) + " here");
             for (String n : List.of("raft_core", "medium_sail", "large_sail", "grand_sail")) check("recipe " + n, srv.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("endlessocean", n)).isPresent(), "");
         });

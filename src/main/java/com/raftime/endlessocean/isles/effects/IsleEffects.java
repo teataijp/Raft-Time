@@ -53,7 +53,7 @@ public final class IsleEffects {
     /** Places worth watching from here, nearest first. Never makes an island be drawn. */
     public static List<Spot> look(ServerLevel l, ServerPlayer p) {
         List<Spot> o = new ArrayList<>(); BlockPos b = p.blockPosition();
-        for (Isle i : Isles.near(l, b, 600)) { if (!i.drawn() || Math.max(Math.abs(i.x - b.getX()), Math.abs(i.z - b.getZ())) > i.size() / 2 + 220) continue; List<Isle.Place> all = i.placesNow(); if (all == null) continue;
+        for (Isle i : Isles.near(l, b, 600)) { if (!i.drawn() || Math.max(Math.abs(i.x - b.getX()), Math.abs(i.z - b.getZ())) > i.type.size / 2 + 220) continue; List<Isle.Place> all = i.placesNow(); if (all == null) continue;
             for (Isle.Place q : all) { Kind k = q.kind().equals(Anchor.HOOK) ? NAMES.get(q.arg()) : null; if (k != null && Math.hypot(q.pos().getX() - b.getX(), q.pos().getZ() - b.getZ()) < k.far + 50) o.add(new Spot(k, q.pos(), Math.max(1, q.r()))); } }
         o.sort(Comparator.comparingDouble(q -> q.pos.distSqr(b))); return o.size() > MOST ? List.copyOf(o.subList(0, MOST)) : List.copyOf(o);
     }

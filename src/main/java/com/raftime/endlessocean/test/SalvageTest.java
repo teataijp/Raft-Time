@@ -173,7 +173,7 @@ public final class SalvageTest {
 
     /** Collects what can be picked by hand or with wooden tools on the start island, then follows every crafting recipe from there. */
     private static void island() {
-        Isle i = Isles.of(l).start(); int r = (int) i.radius() + 24, cx = (int) i.x, cz = (int) i.z; Map<String, Integer> n = new TreeMap<>(); BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        Isle i = Isles.of(l).start(); int r = (int) i.radius + 24, cx = (int) i.x, cz = (int) i.z; Map<String, Integer> n = new TreeMap<>(); BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int x = cx - r >> 4; x <= cx + r >> 4; x++) for (int z = cz - r >> 4; z <= cz + r >> 4; z++) { var ch = l.getChunk(x, z); for (int a = 0; a < 16; a++) for (int b = 0; b < 16; b++) for (int y = 40; y < 140; y++) {
             BlockState s = ch.getBlockState(m.set((x << 4) + a, y, (z << 4) + b)); if (s.isAir()) continue; Item it = s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(Blocks.VINE) || s.is(Blocks.SHORT_GRASS) || s.is(Blocks.BAMBOO) || s.is(Blocks.IRON_ORE) || s.is(Blocks.COAL_ORE) || s.is(Blocks.STONE) ? s.getBlock().asItem() : s.is(Blocks.KELP) || s.is(Blocks.KELP_PLANT) ? Items.KELP : null; if (it == null) continue; n.merge(BuiltInRegistries.ITEM.getKey(it).toString(), 1, Integer::sum); if (it != Items.VINE) BASE.add(it); } }
         System.out.println("[XTEST] note on and around the start island: " + n); int kelp = n.getOrDefault("minecraft:kelp", 0), vine = n.getOrDefault("minecraft:vine", 0), logs = n.entrySet().stream().filter(e -> e.getKey().contains("_log")).mapToInt(Map.Entry::getValue).sum();

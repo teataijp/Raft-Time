@@ -34,8 +34,8 @@ import java.util.*;
 public final class Encounter {
     public static final ResourceLocation LEVIATHAN = ResourceLocation.fromNamespaceAndPath("cataclysm", "the_leviathan");
     public static final String TAG = "eo_encounter";
-    private enum Move { NONE, BREACH, SLAM, TAIL, WHIRLPOOL, REELING, SLIDE }
-    private static Vec3 lay; private static Move move = Move.NONE; private static int moveTime, nextMove = 300, retarget, missing, harpoons, harpoonWindow, stunLock, dry;
+    private enum Move { NONE, BREACH, SLAM, TAIL, WHIRLPOOL, REELING }
+    private static Move move = Move.NONE; private static int moveTime, nextMove = 300, retarget, missing, harpoons, harpoonWindow, stunLock, dry;
     private static Vec3 from = Vec3.ZERO, to = Vec3.ZERO, anchor = Vec3.ZERO; private static double swing; private static UUID moveTarget;
     private static final Map<UUID, Double> THREAT = new HashMap<>(); private static final Map<UUID, Integer> FRESH = new HashMap<>();
     private static final Map<UUID, Long> CUSTOM_HIT = new HashMap<>();
@@ -76,7 +76,7 @@ public final class Encounter {
     }
     /** The guardian's entrance. One that was cut short by a restart begins again when it finds somebody. */
     private static void opening(ServerLevel l, SeaData d) {
-        Mob b = boss(l, d); if (b != null) loosen(b); if (b == null && d.bossId == null) { b = spawnBoss(l, d, new Vec3(d.portalPos.x, Waters.SEA - 16, d.portalPos.z)); if (b != null) { b.setNoAi(true); b.setSilent(true); Opening.bar(b, false); } }
+        Mob b = boss(l, d); if (b == null && d.bossId == null) { b = spawnBoss(l, d, new Vec3(d.portalPos.x, Waters.SEA - 16, d.portalPos.z)); if (b != null) { b.setNoAi(true); b.setSilent(true); Opening.bar(b, false); } }
         if (b != null) { missing = 0; seen = b.position(); } else if (++missing % 8 != 0) return; else if (missing < 200) { // its patch of sea has left the world: it goes on from beside them, and the lost copy is refused should it ever load
             LogUtils.getLogger().info("The guardian was lost at {} during its entrance (loaded {}, ticking {}), it goes on", seen, seen != null && l.hasChunkAt(BlockPos.containing(seen)), seen != null && l.isPositionEntityTicking(BlockPos.containing(seen))); Vec3 at = Opening.beside(); if (at != null) d.portalPos = at; d.bossId = null; return; }
         Boolean done = b == null || b.isDeadOrDying() ? null : Opening.tick(l, d, b); if (done == null) { if (b != null) b.discard(); rest(l, d); return; } if (!done) return;
@@ -126,11 +126,6 @@ public final class Encounter {
 
     private static Mob boss(ServerLevel l, SeaData d) { return d.bossId != null && l.getEntity(d.bossId) instanceof Mob m && !m.isRemoved() ? m : null; }
 
-    /** During its attacks it passes through everything, and then nobody tells it that a ship it once touched is gone: the next step would stop the server ("Body has been removed"). */
-    private static void loosen(Mob b) {
-        if (!(b instanceof dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension m)) return; if (m.sable$getTrackingSubLevel() != null && m.sable$getTrackingSubLevel().isRemoved()) m.sable$setTrackingSubLevel(null); var c = m.sable$getCollisionInfo(); if (c == null || c.firstCollisions == null || c.firstCollisions.isEmpty()) return;
-        if (b.noPhysics) c.firstCollisions.clear(); else c.firstCollisions.keySet().removeIf(SubLevel::isRemoved);
-    }
     static void place(Mob b, Vec3 p) {
         if (b.level() instanceof ServerLevel l) { if (!l.isPositionEntityTicking(BlockPos.containing(p))) return; int deep = Waters.depth(l, p.x, p.z); if (deep > 3 && p.y < Waters.SEA - deep + .5) p = new Vec3(p.x, Waters.SEA - deep + .5, p.z); } // never under the seabed
         Vec3 v = p.subtract(b.position());
@@ -162,7 +157,7 @@ public final class Encounter {
             }
             return;
         }
-        missing = 0; loosen(b);
+        missing = 0; if (b instanceof dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension m && m.sable$getTrackingSubLevel() != null && m.sable$getTrackingSubLevel().isRemoved()) m.sable$setTrackingSubLevel(null); // a ship it lay against has been put away
         if (b.isDeadOrDying()) return;
         Guardian.mark(b);
         // wounds stay: whatever tries to heal it, its health only ever goes down
@@ -185,7 +180,6 @@ public final class Encounter {
             case TAIL -> tail(l, d, ship, b);
             case WHIRLPOOL -> whirl(l, d, ship, b);
             case REELING -> reel(l, ship, b);
-            case SLIDE -> slide(l, b);
             default -> {}
         }
     }
@@ -204,33 +198,12 @@ public final class Encounter {
     }
     /** Between its attacks Cataclysm's own mind steers it. This keeps that in the water: never ashore, on a deck, in rock or under the bed, near the people it fights, and back with a new surfacing when it has lost them. */
     private static void shepherd(ServerLevel l, Mob b, SubLevel ship) {
-        if (!b.isInWater() && slip(l, b)) return;
         Vec3 p = b.position(), c = focus(l, ship, p), v = b.getDeltaMovement(); double high = b.getBbHeight(), r = 2 + b.getBbWidth() / 2; int deep = Waters.least(l, p.x, p.z, r); boolean fits = deep >= Math.min(Waters.DEPTHS[2], high + 5);
         if (fits) good = p; else if (good != null && good.distanceTo(p) < 24) { b.setPos(p = new Vec3(good.x, p.y, good.z)); v = new Vec3(-v.x * .4, v.y, -v.z * .4); deep = Waters.least(l, p.x, p.z, r); } else { Vec3 w = nearby(l, c); if (w != null) surface(l, b, w); return; }
         double bed = Waters.SEA - deep + .5, crown = Waters.SEA - high * .55; if (p.y < bed) { b.setPos(p = new Vec3(p.x, bed, p.z)); v = new Vec3(v.x, Math.max(v.y, 0), v.z); }
         if (p.y > crown) v = new Vec3(v.x, Math.min(v.y, p.y > Waters.SEA ? -.25 : -.08), v.z); // half of it may show, not more
         Vec3 out = p.subtract(c).multiply(1, 0, 1); double far = out.length(), soft = reach() * .8; if (far > soft && !c.equals(p)) v = v.subtract(out.scale(.05 / far * Math.min(3, far / soft))); b.setDeltaMovement(v); b.hasImpulse = true;
-        dry = b.isInWater() ? 0 : dry + (p.equals(lay) ? 5 : 1); /* one that lies still up there does not wait */ lay = p; away = far > reach() * 1.15 ? away + 1 : 0; if (dry < 50 && away < 120) return; away = dry = 0; Vec3 w = nearby(l, c); if (w != null && (!b.isInWater() || w.subtract(c).horizontalDistance() < far - 12)) surface(l, b, w);
-    }
-
-    /** Left lying on a hull after a leap: over the nearest side with open water behind it, then down. False when it lies on none. */
-    private static boolean slip(ServerLevel l, Mob b) {
-        var a = b.getBoundingBox(); Vec3 p = b.position(), best = null; double m = 3 + a.getXsize() / 2, least = 1e9;
-        for (Vessel x : Fleet.of(l).loaded(l)) {
-            SubLevel s = x.sub(l); if (s == null) continue; var q = s.boundingBox();
-            if (a.maxX < q.minX() || a.minX > q.maxX() || a.maxZ < q.minZ() || a.minZ > q.maxZ() || a.minY > q.maxY() + 1.5 || a.maxY < q.minY()) continue;
-            Vec3[] sides = {new Vec3(q.minX() - m, p.y, p.z), new Vec3(q.maxX() + m, p.y, p.z), new Vec3(p.x, p.y, q.minZ() - m), new Vec3(p.x, p.y, q.maxZ() + m)};
-            for (Vec3 w : sides) { double d = w.distanceTo(p) + (deep(l, w) && Waters.clear(l, w, w, wide(b) + 1) ? 0 : 500); if (d < least) { least = d; best = w; } }
-        }
-        if (best == null) return false;
-        move = Move.SLIDE; moveTime = 0; b.setNoAi(true); b.noPhysics = true; from = p; to = new Vec3(best.x, WaveModel.SEA_SURFACE - 9 - tall(b), best.z); dry = 0; return true;
-    }
-    /** Level until its middle is over the side, so that it does not sink through the deck, then head first under water. */
-    private static void slide(ServerLevel l, Mob b) {
-        double go = Math.max(8, from.subtract(to).horizontalDistance() / 1.3), k = Math.min(1, moveTime / go), f = Mth.clamp((moveTime - go * .6) / 12, 0, 1);
-        exposed = true; double was = b.getY(); place(b, new Vec3(Mth.lerp(k, from.x, to.x), Mth.lerp(f * f, from.y, to.y), Mth.lerp(k, from.z, to.z)));
-        if (was > Waters.SEA && b.getY() <= Waters.SEA) splash(l, b.position(), 8);
-        if (k >= 1 && f >= 1) finish(l, b);
+        dry = b.isInWater() ? 0 : dry + 1; away = far > reach() * 1.15 ? away + 1 : 0; if (dry < 50 && away < 120) return; away = dry = 0; Vec3 w = nearby(l, c); if (w != null && (!b.isInWater() || w.subtract(c).horizontalDistance() < far - 12)) surface(l, b, w);
     }
 
     /** Dragged up by harpoons: out from under the hull first, then to the surface. */
@@ -249,8 +222,6 @@ public final class Encounter {
         if (moveTime > 60) finish(l, b);
     }
 
-    /** For tests: whatever it is doing ends here. */
-    public static void rest(ServerLevel l, Mob b) { finish(l, b); }
     private static void finish(ServerLevel l, Mob b) {
         move = Move.NONE; moveTime = 0; exposed = false; b.noPhysics = false; b.setNoAi(false);
         nextMove = 20 * Mth.nextInt(l.random, EOConfig.BREACH_MIN.get(), Math.max(EOConfig.BREACH_MIN.get(), EOConfig.BREACH_MAX.get()));

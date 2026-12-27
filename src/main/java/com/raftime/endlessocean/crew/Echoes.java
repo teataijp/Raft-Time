@@ -29,9 +29,7 @@ public final class Echoes {
     public static boolean present() { return ModList.get().isLoaded(MOD); }
     /** Whether there can be any crew at all. */
     static boolean possible() { return standIn != null || present(); }
-    /** Ours count as well: they are warriors of that mod in everything but their looks. */
-    public static boolean real(Entity e) { ResourceLocation k = EntityType.getKey(e.getType()); return (k.getNamespace().equals(MOD) && k.getPath().endsWith("_echo") || ours(e)) && e instanceof Mob; }
-    static boolean ours(Entity e) { return e instanceof com.raftime.endlessocean.echo.Performer; }
+    public static boolean real(Entity e) { ResourceLocation k = EntityType.getKey(e.getType()); return k.getNamespace().equals(MOD) && k.getPath().endsWith("_echo") && e instanceof Mob; }
     public static boolean is(Entity e) { return standIn != null && e.getType() == standIn || real(e); }
     public static UUID owner(Entity e) { return e instanceof OwnableEntity o ? o.getOwnerUUID() : null; }
 
@@ -68,7 +66,6 @@ public final class Echoes {
     private static final Map<String, String> BLOW = Map.of("roman_legionary_echo", "attack_first", "japanese_samurai_echo", "attack_first", "aztec_warrior_echo", "attack", "guandao_warrior_echo", "attack", "egyptian_archer_echo", "melee");
     /** Plays the creature's own attack movement. */
     static void swing(Mob m) {
-        if (m instanceof com.raftime.endlessocean.skill.Caster c) { Sailor s = Crews.sailor(m); boolean gun = s == null || s.job == Sailor.Job.GUN; c.act(gun ? "fire" : "mend", gun ? 16 : 20); return; }
         m.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); String a = real(m) ? BLOW.get(EntityType.getKey(m.getType()).getPath()) : null; if (a == null) return;
         try { Method f = method(TRIGGER, m, "triggerAnim", String.class, String.class); if (f != null) f.invoke(m, "action", a); } catch (ReflectiveOperationException | RuntimeException e) { warn(e); }
     }
@@ -125,7 +122,7 @@ public final class Echoes {
     static int fuel(ServerLevel l, ItemStack s) { ask(BIND, "synchronize", l, s); return ask(FUEL, "amount", s) instanceof Integer n ? n : 0; }
     static void refuel(ServerLevel l, ItemStack s, int n) { if (n > 0) ask(BIND, "addFuel", l, s, n); }
     /** A relic by itself, which holds a hero but cannot call one. */
-    static boolean relicAlone(ItemStack s) { ResourceLocation k = BuiltInRegistries.ITEM.getKey(s.getItem()); return !s.isEmpty() && (k.getNamespace().equals(MOD) || k.getNamespace().equals(com.raftime.endlessocean.EndlessOcean.ID)) && k.getPath().endsWith("_relic"); }
+    static boolean relicAlone(ItemStack s) { ResourceLocation k = BuiltInRegistries.ITEM.getKey(s.getItem()); return !s.isEmpty() && k.getNamespace().equals(MOD) && k.getPath().endsWith("_relic"); }
     /** For the tests: what the mod itself says when this player uses this summoner where they stand. */
     public static String plain(ServerPlayer p, ItemStack s) { return String.valueOf(ask(ITEM, "summonFromMenu", p, s)); }
     /** Sends the Echo home and brings the item up to date with all it carried. */

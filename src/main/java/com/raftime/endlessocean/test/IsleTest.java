@@ -34,7 +34,7 @@ import java.util.zip.GZIPOutputStream;
  * for tools/isles/preview.py --file. -Dendlessocean.isletest.islands=N adds the N nearest islands of any kind.
  */
 public final class IsleTest {
-    private static int checks; static int failed;
+    private static int checks, failed;
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[ISLETEST] " + (ok ? "ok   " : "FAIL ") + n + (d.isEmpty() ? "" : ": " + d)); }
 
     @SubscribeEvent
@@ -78,19 +78,19 @@ public final class IsleTest {
         void compare(String when) {
             int lost = 0, more = 0, wrong = 0; String first = ""; for (var e : was.entrySet()) { FluidState f = l.getFluidState(e.getKey()); if (!f.equals(e.getValue())) { if (lost++ == 0) first = e.getValue() + " is " + f + " at " + e.getKey().toShortString(); } }
             for (BlockPos p : beside) { FluidState f = l.getFluidState(p); if (!f.isEmpty() && more++ == 0) first += " new " + f + " at " + p.toShortString(); if (!l.getBlockState(p).isAir() && f.isEmpty()) wrong++; }
-            check(i.type() + " water and lava lie still " + when, lost + more == 0 && !was.isEmpty(), was.size() + " blocks, " + lost + " changed, " + more + " of " + beside.size() + " places beside them wet, " + wrong + " otherwise filled " + first);
+            check(i.type + " water and lava lie still " + when, lost + more == 0 && !was.isEmpty(), was.size() + " blocks, " + lost + " changed, " + more + " of " + beside.size() + " places beside them wet, " + wrong + " otherwise filled " + first);
         }
     }
 
     private static void live(ServerLevel l) {
         Atlas a = Isles.of(l); for (String n : System.getProperty("endlessocean.isletest.fluids", "CRESCENT_BAY,PROVING_GROUND").split(",")) if (!n.isBlank()) {
-            Isle i = pick(a, n.trim()); if (i == null) continue; Fluids[] f = new Fluids[1]; int[] left = {0};
+            Isle i = nearest(a, IsleType.valueOf(n.trim())); if (i == null) continue; Fluids[] f = new Fluids[1]; int[] left = {0};
             after(0, () -> { f[0] = new Fluids(l, a, i); f[0].force(true); });
             after(60, () -> { f[0].compare("when chunks tick"); f[0].fill(Blocks.STONE); });
             after(40, () -> f[0].fill(Blocks.AIR));
             after(400, () -> { f[0].compare("after stones were set beside them and broken again"); f[0].force(false); left[0] = 60; });
             for (int k = 0; k < 60; k++) after(0, () -> { if (left[0] > 0 && f[0].loaded() > 0 && i != a.start()) pause = 20; else left[0] = 0; });
-            after(0, () -> { int still = f[0].loaded(); System.out.println("[ISLETEST] " + i + " chunks still loaded before the reload: " + still); if (i != a.start()) check(i.type() + " chunks were unloaded", still == 0, still + " still loaded"); f[0].force(true); });
+            after(0, () -> { int still = f[0].loaded(); System.out.println("[ISLETEST] " + i + " chunks still loaded before the reload: " + still); if (i != a.start()) check(i.type + " chunks were unloaded", still == 0, still + " still loaded"); f[0].force(true); });
             after(100, () -> { f[0].compare("after a reload"); f[0].fill(Blocks.STONE); }); after(20, () -> f[0].fill(Blocks.AIR)); after(300, () -> { f[0].compare("after a reload and more updates"); f[0].force(false); });
         }
         // the island named for a village gets surveyed; then the answer must be the village itself, standing in the world
@@ -119,11 +119,11 @@ public final class IsleTest {
         List<Isle> isles = new ArrayList<>(a.near(0, 0, 6000)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))); long far = isles.stream().filter(i -> i.drawn() && i != a.start() && i != a.temple() && i.peek() != null).count();
         System.out.println("[ISLETEST] biomes " + biomes); check("deep dark lies under the sea", biomes.containsKey("below minecraft:deep_dark"), ""); check("asking for far biomes builds no islands", far == 0, far + " built, survey took " + (System.nanoTime() - t0) / 1000000 + " ms " + isles.stream().filter(i -> i.drawn() && i != a.start() && i != a.temple() && i.peek() != null).toList());
         search(l, a);
-        check("there are islands to find", isles.size() > 20, isles.size() + ""); int close = 0; for (Isle i : isles) for (Isle k : isles) if (i != k && Math.hypot(i.x - k.x, i.z - k.z) < (i.radius() + k.radius()) * .95) close++; check("no two islands overlap", close == 0, close / 2 + " pairs");
-        double least = 1e9, sum = 0; String who = ""; for (Isle i : isles) { double[] g = isles.stream().filter(k -> k != i).mapToDouble(k -> Math.hypot(i.x - k.x, i.z - k.z) - i.radius() - k.radius()).sorted().toArray(); if (g[0] < least) { least = g[0]; who = i.toString(); } for (int k = 0; k < 4; k++) sum += g[k] / 4; }
+        check("there are islands to find", isles.size() > 20, isles.size() + ""); int close = 0; for (Isle i : isles) for (Isle k : isles) if (i != k && Math.hypot(i.x - k.x, i.z - k.z) < (i.radius + k.radius) * .95) close++; check("no two islands overlap", close == 0, close / 2 + " pairs");
+        double least = 1e9, sum = 0; String who = ""; for (Isle i : isles) { double[] g = isles.stream().filter(k -> k != i).mapToDouble(k -> Math.hypot(i.x - k.x, i.z - k.z) - i.radius - k.radius).sorted().toArray(); if (g[0] < least) { least = g[0]; who = i.toString(); } for (int k = 0; k < 4; k++) sum += g[k] / 4; }
         check("open sea between any two islands", least >= 350, String.format(Locale.ROOT, "least %.0f blocks edge to edge (%s), %.0f on average to the four nearest", least, who, sum / isles.size()));
         BlockPos sp = l.getSharedSpawnPos(); BlockPos want = a.start().places(Anchor.SPAWN).get(0).pos(); l.getChunk(sp); BlockState under = l.getBlockState(sp.below()); check("spawn is on the start island's beach", sp.equals(want) && under.is(BlockTags.SAND) && sp.getY() <= Atlas.SEA + 3 && l.getBlockState(sp).getCollisionShape(l, sp).isEmpty(), sp + " standing on " + under);
-        for (String n : System.getProperty("endlessocean.isletest.types", "CRESCENT_BAY,HANGING_ISLES,PROVING_GROUND").split(",")) if (!n.isBlank()) { Isle i = pick(a, n.trim()); if (i == null) check(n + " exists within 30,000 blocks", false, ""); else whole(l, a, i); }
+        for (String n : System.getProperty("endlessocean.isletest.types", "CRESCENT_BAY,HANGING_ISLES,PROVING_GROUND").split(",")) if (!n.isBlank()) { Isle i = nearest(a, IsleType.valueOf(n.trim())); if (i == null) check(n + " exists within 30,000 blocks", false, ""); else whole(l, a, i); }
         int budget = Integer.getInteger("endlessocean.isletest.islands", 0); for (Isle i : isles.subList(0, Math.min(budget, isles.size()))) if (!i.drawn()) old(l, a, i);
     }
     private static final Map<net.minecraft.tags.TagKey<Structure>, BlockPos> FOUND = new LinkedHashMap<>();
@@ -135,22 +135,20 @@ public final class IsleTest {
         int[] after = Isles.drawn(); check("a hopeless biome search costs little more than in an ordinary world", t[1] < 2 * t[0] + 1000 && after[1] == before[1] && after[2] == before[2], t[1] + " ms, ordinary world " + t[0] + " ms, islands built for it " + (after[1] - before[1]));
         for (net.minecraft.tags.TagKey<Structure> tag : List.of(StructureTags.VILLAGE, StructureTags.ON_WOODLAND_EXPLORER_MAPS, StructureTags.ON_OCEAN_EXPLORER_MAPS, StructureTags.SHIPWRECK, StructureTags.MINESHAFT)) {
             before = Isles.drawn(); BlockPos from = new BlockPos(20000, 63, -20000); long s = System.nanoTime(); BlockPos p = l.findNearestMapStructure(tag, from, 50, false); long ms = (System.nanoTime() - s) / 1000000; after = Isles.drawn(); boolean first = tag == StructureTags.VILLAGE; // the first call also loads classes and lists
-            check("locate " + tag.location().getPath() + " answers at once", p != null && ms < (first ? 2500 : 250) && after[2] == before[2], ms + " ms, found " + p + (p == null ? "" : ", " + (int) Math.hypot(p.getX() - from.getX(), p.getZ() - from.getZ()) + " blocks away") + ", server thread waited for " + (after[2] - before[2])); if (p != null) FOUND.put(tag, p); }
+            check("locate " + tag.location().getPath() + " answers at once", p != null && ms < (first ? 1500 : 80) && after[2] == before[2], ms + " ms, found " + p + (p == null ? "" : ", " + (int) Math.hypot(p.getX() - from.getX(), p.getZ() - from.getZ()) + " blocks away") + ", server thread waited for " + (after[2] - before[2])); if (p != null) FOUND.put(tag, p); }
     }
-    /** An island by type (CRESCENT_BAY) or by the key of its layout (the_last_mooring). */
-    private static Isle pick(Atlas a, String n) { return n.equals(n.toLowerCase(Locale.ROOT)) ? a.near(0, 0, 30000).stream().filter(q -> q.layout().equals(n)).min(Comparator.comparingDouble(q -> Math.hypot(q.x, q.z))).orElse(null) : nearest(a, IsleType.valueOf(n)); }
-    private static Isle nearest(Atlas a, IsleType t) { return a.near(0, 0, 30000).stream().filter(i -> i.type() == t).min(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))).orElse(null); }
+    private static Isle nearest(Atlas a, IsleType t) { return a.near(0, 0, 30000).stream().filter(i -> i.type == t).min(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))).orElse(null); }
 
     /** Generates one drawn island to the end and holds it against its design. */
-    static void whole(ServerLevel l, Atlas a, Isle i) throws IOException {
-        long t = System.nanoTime(); Baked b = i.baked(); long drew = (System.nanoTime() - t) / 1000000; String n = i.layout().isEmpty() ? i.type().name() : i.layout(); int x0 = i.x - b.nx / 2, z0 = i.z - b.nz / 2, y0 = a.sea.level() - b.sea; t = System.nanoTime(); int chunks = 0; Registry<Structure> sr = l.registryAccess().registryOrThrow(Registries.STRUCTURE); Map<String, Integer> found = new TreeMap<>(); List<BoundingBox> built = new ArrayList<>();
+    private static void whole(ServerLevel l, Atlas a, Isle i) throws IOException {
+        long t = System.nanoTime(); Baked b = i.baked(); long drew = (System.nanoTime() - t) / 1000000; String n = i.type.name(); int x0 = i.x - b.nx / 2, z0 = i.z - b.nz / 2, y0 = a.sea.level() - b.sea; t = System.nanoTime(); int chunks = 0; Registry<Structure> sr = l.registryAccess().registryOrThrow(Registries.STRUCTURE); Map<String, Integer> found = new TreeMap<>(); List<BoundingBox> built = new ArrayList<>();
         for (int cx = x0 >> 4; cx <= x0 + b.nx - 1 >> 4; cx++) for (int cz = z0 >> 4; cz <= z0 + b.nz - 1 >> 4; cz++) { ChunkAccess c = l.getChunk(cx, cz); chunks++; for (var en : c.getAllStarts().entrySet()) if (en.getValue().isValid()) { found.merge(String.valueOf(sr.getKey(en.getKey())), 1, Integer::sum); for (StructurePiece q : en.getValue().getPieces()) built.add(q.getBoundingBox()); } }
         System.out.printf("[ISLETEST] %s %s at %d %d: drawn in %d ms, %d chunks in %d ms, sites %d, structures %s%n", n, b.pal, i.x, i.z, drew, chunks, (System.nanoTime() - t) / 1000000, i.sites(a).size(), found);
-        Volume v = new Volume(b.nx, b.nz, b.ny, 1, b.sea, Mat.WATER, Mat.STONE); BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(); int weedy = 0, tall = 0, rock = 0, holes = 0, extra = 0, open = 0, made = 0, lost = 0; Map<String, Integer> gone = new TreeMap<>(), tops = new TreeMap<>(), life = new TreeMap<>(); String firstHole = "", firstExtra = "";
+        Volume v = new Volume(b.nx, b.nz, b.ny, 1, b.sea, Mat.WATER, Mat.STONE); BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(); int rock = 0, holes = 0, extra = 0, open = 0, made = 0, lost = 0; Map<String, Integer> gone = new TreeMap<>(), tops = new TreeMap<>(), life = new TreeMap<>(); String firstHole = "", firstExtra = "";
         for (int c = 0; c < v.n2; c++) {
             int x = x0 + c % b.nx, z = z0 + c / b.nx; ChunkAccess ch = l.getChunk(x >> 4, z >> 4); boolean ring = b.ring(c), top = true; List<BoundingBox> here = built.stream().filter(q -> x >= q.minX() && x <= q.maxX() && z >= q.minZ() && z <= q.maxZ()).toList(); // huge islands hold hundreds of pieces
             for (int y = b.ny - 1; y >= 0; y--) {
-                p.set(x, y0 + y, z); BlockState s = ch.getBlockState(p); if ((s.is(Blocks.KELP) || s.is(Blocks.KELP_PLANT)) && b.code(c, y) < Baked.BUILT) { weedy++; if (y0 + y > a.weeds(x, z)) tall++; } Mat m = look(s); v.set(c, y, m == Mat.WATER && s.is(Blocks.WATER) && !s.getFluidState().isSource() ? Mat.AIR : m); /* one wades through running water */ if (ring || y == 0) continue; int k = b.code(c, y); if (top && m.kind == 1) { top = false; if (y >= b.sea) { tops.merge(name(s), 1, Integer::sum); life.merge(l.getBiome(p).unwrapKey().map(q -> q.location().getPath()).orElse("?"), 1, Integer::sum); } }
+                p.set(x, y0 + y, z); BlockState s = ch.getBlockState(p); Mat m = look(s); v.set(c, y, m); if (ring || y == 0) continue; int k = b.code(c, y); if (top && m.kind == 1) { top = false; if (y >= b.sea) { tops.merge(name(s), 1, Integer::sum); life.merge(l.getBiome(p).unwrapKey().map(q -> q.location().getPath()).orElse("?"), 1, Integer::sum); } }
                 boolean house = false; for (BoundingBox q : here) if (q.isInside(p)) { house = true; break; } if (house) continue;
                 if (k == Baked.GUARDED) { rock++; if (m.kind != 1 && m.kind != 3) { if (holes++ == 0) firstHole = name(s) + " at " + p.toShortString(); } }
                 else if (k == Baked.AIR || k == Baked.DRY || k == Baked.ROOM || k == Baked.FLUID || Baked.running(k) > 0 || Baked.lava(k) > 0) { open++; if (m == Mat.STONE || m == Mat.DIRT || m == Mat.GRASS) { if (extra++ == 0) firstExtra = name(s) + " at " + p.toShortString(); } }
@@ -158,32 +156,32 @@ public final class IsleTest {
             }
         }
         System.out.println("[ISLETEST] " + n + " ground " + tops + " biomes " + life);
-        check(n + " kelp stays under the troughs of the sea", tall == 0, tall + " of " + weedy + " blocks too high"); check(n + " rock is where it was drawn", holes < rock * .01, holes + " holes in " + rock + " guarded blocks " + firstHole); check(n + " nothing fills its open space", extra < open * .001, extra + " of " + open + " " + firstExtra); check(n + " built blocks stand", lost < Math.max(3, made * .01), lost + " of " + made + " missing " + gone);
+        check(n + " rock is where it was drawn", holes < rock * .01, holes + " holes in " + rock + " guarded blocks " + firstHole); check(n + " nothing fills its open space", extra < open * .001, extra + " of " + open + " " + firstExtra); check(n + " built blocks stand", lost < Math.max(3, made * .01), lost + " of " + made + " missing " + gone);
         int bad = 0, all = 0; for (Isle.Place q : i.places(Anchor.CHEST)) { all++; if (!(l.getBlockEntity(q.pos()) instanceof RandomizableContainerBlockEntity r) || r.getLootTable() == null || l.getServer().reloadableRegistries().getLootTable(r.getLootTable()) == net.minecraft.world.level.storage.loot.LootTable.EMPTY) { bad++; System.out.println("[ISLETEST] chest " + q + " is " + l.getBlockState(q.pos()) + " " + (l.getBlockEntity(q.pos()) instanceof RandomizableContainerBlockEntity r2 ? r2.getLootTable() : null)); } }
         check(n + " chests hold loot", bad == 0, all + " chests, " + bad + " bad");
         Path kept = l.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("endlessocean/isles/overworld/" + i.id() + ".isle"); String same = "missing"; if (Files.exists(kept)) try (DataInputStream in = new DataInputStream(new BufferedInputStream(new java.util.zip.GZIPInputStream(Files.newInputStream(kept))))) { Baked r = Baked.read(in); int d = 0; for (int c = 0; c < b.nx * b.nz; c++) for (int y = 0; y < b.ny; y++) if (r.code(c, y) != b.code(c, y)) d++; same = d == 0 && r.anchors.equals(b.anchors) ? "" : d + " blocks differ"; } check(n + " is kept with the save", same.isEmpty(), same);
         int states = 0, off = 0, dumb = 0; String firstOff = ""; for (var en : b.blocks.entrySet()) { int c = en.getKey() / b.ny; p.set(x0 + c % b.nx, y0 + en.getKey() % b.ny, z0 + c / b.nx); if (b.code(c, en.getKey() % b.ny) < Baked.BUILT) continue; states++; BlockState have = l.getBlockState(p), need; try { need = net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), en.getValue(), false).blockState(); } catch (Exception ex) { need = Blocks.BARRIER.defaultBlockState(); } if (!have.equals(need) && off++ == 0) firstOff = en.getValue() + " is " + have; if (need.hasBlockEntity() && l.getBlockEntity(p) == null) { dumb++; firstOff += " no block entity for " + have; } }
         check(n + " exact blocks are exact", off + dumb == 0, states + " blocks, " + off + " differ, " + dumb + " without block entity " + firstOff);
-        if (i.plan().design() instanceof com.raftime.endlessocean.isles.design.ProvingGround) {
+        if (i.type.design instanceof com.raftime.endlessocean.isles.design.ProvingGround) {
             int grown = 0, dug = 0, seen = 0, ore = 0; String what = ""; for (int[] q : new int[][]{{-40, -10, 20, -16, 40, 44}, {-20, -20, -84, 4, 6, -70}}) for (int x = q[0]; x < q[3]; x++) for (int z = q[2]; z < q[5]; z++) { int c = b.col(x, z); for (int y = q[1]; y < q[4]; y++) { p.set(i.x + x, a.sea.level() + y, i.z + z); BlockState s = l.getBlockState(p); boolean firm = b.solid(c, y + b.sea); seen++; if (firm && !s.isSolid()) dug++; if (!firm && !s.isAir() && !s.is(Blocks.WATER)) { if (grown++ == 0) what = name(s) + " at " + p.toShortString(); } if (name(s).endsWith("_ore")) ore++; } }
             check("protected boxes stay as drawn", grown + dug + ore == 0, seen + " blocks, " + grown + " grown over, " + dug + " dug out, " + ore + " ore " + what);
         }
         int weed = 0, sand = 0; for (int c = 0; c < v.n2; c++) if (b.bare(c) && !b.busy(c)) { sand++; for (int y = 1; y < b.sea; y++) if (v.get(c, y) == Mat.KELP.id) { weed++; break; } } if (sand > 0) check(n + " clear water stays clear", weed == 0, weed + " of " + sand + " columns with weeds");
         // the design's own routes, walked over the blocks that are really there
-        Volume plan = null; for (int q = 0; q < 6 && (plan == null || !Check.problems(plan).isEmpty()); q++) plan = i.plan().design().build(i.drawing(q)); v.needs.addAll(plan.needs); for (int q = 0; q < v.v.length; q++) if (v.v[q] == Mat.KELP.id) v.v[q] = Mat.WATER.id; /* one swims through weeds */ List<String> blocked = Check.problems(v); check(n + " routes work in the world", blocked.isEmpty(), plan.needs.size() + " routes, blocked " + blocked);
+        Volume plan = null; for (int q = 0; q < 6 && (plan == null || !Check.problems(plan).isEmpty()); q++) plan = i.type.design.build(i.drawing(q)); v.needs.addAll(plan.needs); List<String> blocked = Check.problems(v); check(n + " routes work in the world", blocked.isEmpty(), plan.needs.size() + " routes, blocked " + blocked);
         Path d = Path.of("dump"); Files.createDirectories(d); try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(d.resolve(n + ".vol")))))) { byte[] h = (v.nx + " " + v.nz + " " + v.ny + " " + v.sea + " " + plan.yaw + " " + plan.pitch + " " + plan.zoom + " " + plan.atX + " " + plan.atY + " " + plan.atZ + " " + plan.light + " " + b.pal.replace(' ', '_') + "\n").getBytes(StandardCharsets.UTF_8); o.writeInt(h.length); o.write(h); o.write(v.v); }
     }
     private static String name(BlockState s) { return BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath(); }
     private static final Map<Block, Mat> SEEN = new IdentityHashMap<>(); private static final Map<String, Mat> NAMES = new HashMap<>(); static { for (Mat m : Mat.values()) NAMES.putIfAbsent(m.block, m); }
     /** The design material that looks most like a block. */
     private static Mat look(BlockState s) {
-        return SEEN.computeIfAbsent(s.getBlock(), k -> { String n = name(s); Mat m = NAMES.get(n); if (s.isAir()) return Mat.AIR; if (s.is(BlockTags.CLIMBABLE)) return Mat.VINE; if (m != null) return m; if (n.contains("ice")) return Mat.ICE; if (s.is(BlockTags.LEAVES)) return Mat.LEAVES; if (s.is(BlockTags.LOGS)) return Mat.LOG; if (s.is(BlockTags.PLANKS)) return Mat.PLANKS; if (n.contains("seagrass") || n.contains("kelp")) return Mat.KELP; if (n.contains("bubble")) return Mat.WATER; if (n.contains("coral") && !n.contains("block")) return Mat.CORAL_PINK;
+        return SEEN.computeIfAbsent(s.getBlock(), k -> { String n = name(s); Mat m = NAMES.get(n); if (s.isAir()) return Mat.AIR; if (m != null) return m; if (n.contains("ice")) return Mat.ICE; if (s.is(BlockTags.LEAVES)) return Mat.LEAVES; if (s.is(BlockTags.LOGS)) return Mat.LOG; if (s.is(BlockTags.PLANKS)) return Mat.PLANKS; if (n.contains("seagrass") || n.contains("kelp")) return Mat.KELP; if (n.contains("bubble")) return Mat.WATER; if (n.contains("coral") && !n.contains("block")) return Mat.CORAL_PINK;
             if (n.equals("snow")) return Mat.AIR; if (n.endsWith("_ore") || n.equals("granite") || n.equals("diorite")) return Mat.STONE; boolean soft = s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty(); if (soft && (n.contains("grass") || n.contains("fern") || n.contains("bush"))) return Mat.WHEAT; if (n.endsWith("grass_block") || n.endsWith("_grass") && !soft) return Mat.GRASS; if (n.contains("dirt") || n.contains("mud") || n.equals("farmland")) return Mat.DIRT; if (n.contains("sandstone")) return Mat.SANDSTONE; if (n.contains("terracotta")) return Mat.TERRACOTTA;
             return s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty() ? s.getFluidState().isEmpty() ? Mat.FLOWERS : Mat.WATER : s.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) ? Mat.BRICK : Mat.PLANKS; });
     }
 
     private static void old(ServerLevel l, Atlas a, Isle i) {
-        int off = 0, n = 0, r = Math.min(8, (int) (i.radius() / 16) + 1);
+        int off = 0, n = 0, r = Math.min(8, (int) (i.radius / 16) + 1);
         for (int cx = -r; cx <= r; cx++) for (int cz = -r; cz <= r; cz++) { ChunkPos p = new ChunkPos((i.x >> 4) + cx, (i.z >> 4) + cz); ChunkAccess c = l.getChunk(p.x, p.z); n++; for (int q = 0; q < 16; q += 5) for (int w = 0; w < 16; w += 5) if (Math.abs(a.ground(p.getMinBlockX() + q, p.getMinBlockZ() + w) - c.getHeight(Heightmap.Types.OCEAN_FLOOR, q, w) - 1) > 9) off++; }
         check(i + " stands as charted", off < n * 16 * .2, off + " of " + n * 16 + " columns differ by more than 9");
     }

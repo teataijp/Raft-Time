@@ -184,7 +184,7 @@ public final class Ocean {
     public static double[] chart(Level l, int x, int z, int reach) {
         Atlas a = Isles.of(l); if (a == null) return new double[0];
         List<Isle> near = a.near(x, z, reach); double[] out = new double[near.size() * 3];
-        for (int i = 0; i < near.size(); i++) { Isle s = near.get(i); out[i * 3] = s.x; out[i * 3 + 1] = s.z; out[i * 3 + 2] = s.radius(); }
+        for (int i = 0; i < near.size(); i++) { Isle s = near.get(i); out[i * 3] = s.x; out[i * 3 + 1] = s.z; out[i * 3 + 2] = s.radius; }
         return out;
     }
     /** Client: the islands around, as x, z, radius of the shore. The spawn island lies at 0, 0. */

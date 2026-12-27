@@ -3,7 +3,7 @@ package com.raftime.endlessocean.isles;
 import com.raftime.endlessocean.isles.build.Blueprint;
 import com.raftime.endlessocean.isles.design.*;
 
-/** The kinds of place the chart knows, each with the design it was made for in 2.0; what stands there now is Isle.plan(). Either a drawn design with the width of its grid, or (until it is ported) a height map with a radius range and a number of flat places. */
+/** The island kinds. Either a drawn design with the width of its grid, or (until it is ported) a height map with a radius range and a number of flat places. */
 public enum IsleType {
     TIDELANDS(180, 0, 0, new Tidelands()), SEA_STACKS(150, 0, 0, new SeaStacks()), CORAL_ATOLL(230, 0, 0, new CoralAtoll()), MANGROVE_MAZE(220, 0, 1, new MangroveMaze()),
     GLACIER_SHARDS(210, 0, 1, new GlacierShards()), CRESCENT_BAY(230, 0, 2, new CrescentBay()),
@@ -15,9 +15,7 @@ public enum IsleType {
     BASALT_SPIRES(200, 6, 1, new BasaltSpires()), CRIMSON_BAY(220, 6, 1, new CrimsonBay()), WARPED_CROWN(250, 6, 1, new WarpedCrown()), MAGMA_PEAK(260, 6, 1, new MagmaPeak()), THE_RIFT(250, 6, 2, new TheRift()), SOUL_TERRACES(250, 6, 1, new SoulTerraces()), STILLED_WAVE(230, 6, 1, new StilledWave()),
     NETHER_MAINLAND(420, 7, 3, new NetherMainland()), END_TEMPLE(260, 8, 0, new EndTemple()),
     /** Only in test worlds. */
-    PROVING_GROUND(180, 8, 0, new ProvingGround()), SETTLEMENT_GROUND(600, 8, 0, new com.raftime.endlessocean.isles.design2.SettlementGround()),
-    /** Not a kind of place: what Isle.type() says for the designs of 2.1 that had no forerunner. */
-    NEW(0, 8, 0, null);
+    PROVING_GROUND(180, 8, 0, new ProvingGround());
 
     /** Groups: 0 small, 1 medium, 2 clusters, 3 huge, 4 the common temple, 5 the rare temples, 6 Nether, 7 huge Nether, 8 set apart (placed by name). */
     private static final int COUNT = 9;

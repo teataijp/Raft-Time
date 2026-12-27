@@ -15,34 +15,9 @@ public final class Check {
         }
         return bad;
     }
-    /** Whether everything is held up, block by block (see Support). For designers: tools/isles/check.sh runs it over many seeds. */
-    public static List<Support.Finding> audit(Volume v) { return Support.findings(v); }
-    /** Columns of one shortest way for every walking route, a single file. Null when the design asks for none. */
-    public static boolean[] ways(Volume v) {
-        boolean[] out = null; Map<Long, int[][]> trees = new HashMap<>(); // per start: the cells in the order they are reached, and where each was reached from
-        for (Volume.Need n : v.needs) {
-            if (n.sail()) continue; int[][] t = trees.computeIfAbsent(Double.doubleToLongBits(n.ax()) * 31 + Double.doubleToLongBits(n.az()), k -> { int[][] g = new int[2][1 << 12]; walk(v, n.ax(), n.az(), 5, g); return g; });
-            int goal = -1; for (int k = 0; k < t[0].length && t[0][k] != 0; k++) { int c = t[0][k] / v.ny, y = t[0][k] % v.ny; if (hypot(v.X[c] - n.bx(), v.Z[c] - n.bz()) <= n.r() && (n.by() == n.by() ? Math.abs(y - (int) n.by() - v.sea) <= 3 : y == v.floor(c) + 1)) { goal = k; break; } }
-            if (goal < 0) continue; if (out == null) out = new boolean[v.n2]; for (int k = goal; k >= 0; k = t[1][k]) out[t[0][k] / v.ny] = true;
-        }
-        if (out != null) for (Anchor a : v.anchors) if (a.kind().equals(Anchor.SITE)) for (int c = 0; c < v.n2; c++) if (out[c] && hypot(v.X[c] - a.x(), v.Z[c] - a.z()) < a.r() + 3) out[c] = false; // the pack's house there keeps its walls
-        return out;
-    }
-    /** The water every sailing route runs through, as wide as a raft and some more: one shortest way from each goal to the open sea. Null when the design asks for none. */
-    public static boolean[] lanes(Volume v) {
-        boolean[] ok = null, out = null; for (Volume.Need n : v.needs) {
-            if (!n.sail()) continue; if (ok == null) { double[] f = v.minimum(clear(v, 9), 7); ok = new boolean[v.n2]; for (int c = 0; c < v.n2; c++) ok[c] = f[c] > 0; }
-            int[] from = new int[v.n2], q = new int[v.n2]; int a = 0, b = 0, end = -1; double best = 1e9; int first = -1; for (int c = 0; c < v.n2; c++) if (ok[c]) { double d = hypot(v.X[c] - n.bx(), v.Z[c] - n.bz()); if (d < best) { best = d; first = c; } } if (first < 0 || best > n.r() + 4) continue; from[first] = -1; q[b++] = first; boolean[] seen = new boolean[v.n2]; seen[first] = true;
-            while (a < b && end < 0) { int c = q[a++], x = c % v.nx, z = c / v.nx; if (x < 6 || z < 6 || x >= v.nx - 6 || z >= v.nz - 6) { end = c; break; } for (int k = 0; k < 4; k++) { int e = c + (k == 0 ? 1 : k == 1 ? -1 : k == 2 ? v.nx : -v.nx); if (ok[e] && !seen[e]) { seen[e] = true; from[e] = c; q[b++] = e; } } }
-            if (end < 0) continue; if (out == null) out = new boolean[v.n2]; for (int c = end; c >= 0; c = from[c]) out[c] = true;
-        }
-        return out == null ? null : Grid.dilate(out, v.nx, v.nz, 13);
-    }
-    /** 1 where a hull and a mast of that height find nothing in their way. */
-    private static double[] clear(Volume v, int mast) { double[] ok = new double[v.n2]; for (int c = 0; c < v.n2; c++) { boolean g = floats(v, v.get(c, v.sea - 1)) && floats(v, v.get(c, v.sea - 2)); for (int y = v.sea; g && y < Math.min(v.ny, v.sea + mast); y++) { int k = Mat.KIND[v.get(c, y)]; if (k == 1 || k == 3) { int t = v.tag[c * v.ny + y]; g = t == Volume.WILD; } } ok[c] = g ? 1 : 0; } return ok; }
     /** Columns a raft of the given width and mast height can reach from the open sea. */
     public static boolean[] sail(Volume v, int width, int mast) {
-        double[] ok = clear(v, mast);
+        double[] ok = new double[v.n2]; for (int c = 0; c < v.n2; c++) { boolean g = floats(v, v.get(c, v.sea - 1)) && floats(v, v.get(c, v.sea - 2)); for (int y = v.sea; g && y < Math.min(v.ny, v.sea + mast); y++) { int k = Mat.KIND[v.get(c, y)]; if (k == 1 || k == 3) { int t = v.tag[c * v.ny + y]; g = t == Volume.WILD; } } ok[c] = g ? 1 : 0; }
         ok = v.minimum(ok, width | 1); boolean[] m = new boolean[v.n2]; for (int c = 0; c < v.n2; c++) m[c] = ok[c] > 0; int[] l = Grid.label(m, v.nx, v.nz, false, null); boolean[] open = new boolean[v.n2 + 1];
         for (int c = 0; c < v.n2; c++) { int x = c % v.nx, z = c / v.nx; if (x < 2 || z < 2 || x >= v.nx - 2 || z >= v.nz - 2) open[l[c]] = true; } open[0] = false; for (int c = 0; c < v.n2; c++) m[c] = open[l[c]]; return Grid.dilate(m, v.nx, v.nz, width | 1);
     }
@@ -55,17 +30,16 @@ public final class Check {
         return (!hard(a) && a != 2 || wild) && (!hard(b) || wildUp) && (hard(u) || u == 2);
     }
     /** Every place a player can get to from a point: indices of the block the feet are in. */
-    public static BitSet walk(Volume v, double x, double z, double r) { return walk(v, x, z, r, null); }
-    private static BitSet walk(Volume v, double x, double z, double r, int[][] tree) {
-        BitSet seen = new BitSet(v.v.length); int[] q = new int[1 << 16], from = tree == null ? null : new int[1 << 16]; int a = 0, b = 0, y0 = Math.max(v.at(x, z), 0) + v.sea;
-        for (int c = 0; c < v.n2; c++) if (hypot(v.X[c] - x, v.Z[c] - z) <= r) for (int y = Math.max(1, y0 - 3); y <= Math.min(v.ny - 2, y0 + 3); y++) if (stands(v, c * v.ny + y)) { seen.set(c * v.ny + y); if (b == q.length) q = Arrays.copyOf(q, b * 2); if (from != null) { if (b >= from.length) from = Arrays.copyOf(from, b * 2); from[b] = -1; } q[b++] = c * v.ny + y; }
+    public static BitSet walk(Volume v, double x, double z, double r) {
+        BitSet seen = new BitSet(v.v.length); int[] q = new int[1 << 16]; int a = 0, b = 0, y0 = Math.max(v.at(x, z), 0) + v.sea;
+        for (int c = 0; c < v.n2; c++) if (hypot(v.X[c] - x, v.Z[c] - z) <= r) for (int y = Math.max(1, y0 - 3); y <= Math.min(v.ny - 2, y0 + 3); y++) if (stands(v, c * v.ny + y)) { seen.set(c * v.ny + y); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = c * v.ny + y; }
         int[] D = {1, -1, v.nx, -v.nx};
         while (a < b) {
             int i = q[a++], c = i / v.ny, y = i % v.ny, cx = c % v.nx, cz = c / v.nx;
             for (int d = 0; d < 4; d++) { if (d == 0 && cx == v.nx - 1 || d == 1 && cx == 0 || d == 2 && cz == v.nz - 1 || d == 3 && cz == 0) continue; int e = c + D[d];
-                for (int dy = 1; dy >= -3; dy--) { int j = e * v.ny + y + dy; if (y + dy < 1 || y + dy >= v.ny - 1 || seen.get(j) || !stands(v, j)) continue; if (b == q.length) q = Arrays.copyOf(q, b * 2); seen.set(j); if (from != null) { if (b >= from.length) from = Arrays.copyOf(from, b * 2); from[b] = a - 1; } q[b++] = j; } }
+                for (int dy = 1; dy >= -3; dy--) { int j = e * v.ny + y + dy; if (y + dy < 1 || y + dy >= v.ny - 1 || seen.get(j) || !stands(v, j)) continue; if (b == q.length) q = Arrays.copyOf(q, b * 2); seen.set(j); q[b++] = j; } }
         }
-        if (tree != null) { tree[0] = Arrays.copyOf(q, b + 1); tree[0][b] = 0; tree[1] = from; } return seen;
+        return seen;
     }
     /** Standing on top of the ground of any column within r of a point. */
     public static boolean reached(Volume v, BitSet w, double x, double z, double r) { for (int c = 0; c < v.n2; c++) if (hypot(v.X[c] - x, v.Z[c] - z) <= r && w.get(c * v.ny + v.floor(c) + 1)) return true; return false; }

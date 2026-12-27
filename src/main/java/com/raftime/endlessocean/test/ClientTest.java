@@ -63,7 +63,6 @@ public final class ClientTest {
             case "who" -> { int x = Integer.parseInt(a[1]), z = Integer.parseInt(a[2]); say("water at " + x + " " + z + ": " + mc.level.getBlockState(new BlockPos(x, 62, z)) + ", " + SeaChunks.who(x, z) + ", built " + mc.levelRenderer.isSectionCompiled(new BlockPos(x, 62, z)) + ", player in " + mc.player.chunkPosition()); }
             case "again" -> mc.levelRenderer.setSectionDirty(Integer.parseInt(a[1]) >> 4, 3, Integer.parseInt(a[2]) >> 4);
             // drift VX VZ EYE: flies on by itself, blocks a second at this height, as a ship would; gaps: looks for sea without a surface from now on; report: what it found
-            case "echoes" -> { long now = System.nanoTime(); int fps = mc.getFps(); say("echoes: " + a[1] + ": " + com.raftime.endlessocean.client.EchoRenderer.cost() + ", " + fps + " frames a second"); }
             case "drift" -> { drift = a.length < 4 ? null : vec(a, 1); drifted = System.nanoTime(); }
             case "gaps" -> { gaps = looks = seen = holed = theirs = 0; watch = true; }
             case "report" -> { watch = false; if (SeaRenderer.packed()) say("no hole check with a shader pack; look at the pictures"); else check("the sea has a surface as far as one can see", holed == 0 && looks > 5, gaps + " of " + seen + " points without water in " + looks + " looks, " + holed + " of them with a hole larger than a few points; " + theirs + " more where the game draws its own water and had not listed the chunk yet"); }

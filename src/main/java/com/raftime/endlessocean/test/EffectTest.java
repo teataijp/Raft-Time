@@ -40,27 +40,27 @@ public final class EffectTest {
         fire(a);
     }
     private static void go(double x, double y, double z) { p.moveTo(x, y, z, 0, 0); l.getChunkSource().move(p); }
-    private static Isle nearest(Atlas a, IsleType t) { return a.near(0, 0, 12000).stream().filter(i -> i.type() == t).min(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))).orElse(null); }
+    private static Isle nearest(Atlas a, IsleType t) { return a.near(0, 0, 12000).stream().filter(i -> i.type == t).min(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))).orElse(null); }
 
     /** What burns and what flows on an island. */
     private record Count(Set<BlockPos> lava, Set<BlockPos> logs, int leaves, int fires, double farthest) {}
     private static Count count(Isle i, Set<BlockPos> first) {
-        Set<BlockPos> lava = new HashSet<>(), logs = new HashSet<>(); List<BlockPos> fire = new ArrayList<>(); int leaves = 0, h = i.size() / 2; BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+        Set<BlockPos> lava = new HashSet<>(), logs = new HashSet<>(); List<BlockPos> fire = new ArrayList<>(); int leaves = 0, h = i.type.size / 2; BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
         for (int cx = i.x - h >> 4; cx <= i.x + h >> 4; cx++) for (int cz = i.z - h >> 4; cz <= i.z + h >> 4; cz++) { var c = l.getChunk(cx, cz); for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = 60; y < 190; y++) { BlockState s = c.getBlockState(q.set((cx << 4) + x, y, (cz << 4) + z)); if (s.isAir()) continue; if (s.getFluidState().is(FluidTags.LAVA)) lava.add(q.immutable()); else if (s.is(BlockTags.LOGS)) logs.add(q.immutable()); else if (s.is(BlockTags.LEAVES)) leaves++; else if (s.is(Blocks.FIRE)) fire.add(q.immutable()); } }
         double far = 0; if (first != null) for (BlockPos f : fire) { double d = 1e9; for (BlockPos o : first) d = Math.min(d, o.distSqr(f)); far = Math.max(far, Math.sqrt(d)); } return new Count(lava, logs, leaves, fire.size(), far);
     }
     /** The whole island as it stands, for a look at home (-Dendlessocean.effecttest.dump=true): a palette and one short per block. */
     private static void dump(Isle i, String name) {
         if (!Boolean.getBoolean("endlessocean.effecttest.dump")) return;
-        int h = i.size() / 2; Map<String, Integer> pal = new LinkedHashMap<>(); try (var o = new java.io.DataOutputStream(new java.io.BufferedOutputStream(new java.util.zip.GZIPOutputStream(java.nio.file.Files.newOutputStream(java.nio.file.Files.createDirectories(java.nio.file.Path.of("dump")).resolve(name + ".raw.gz")))))) {
+        int h = i.type.size / 2; Map<String, Integer> pal = new LinkedHashMap<>(); try (var o = new java.io.DataOutputStream(new java.io.BufferedOutputStream(new java.util.zip.GZIPOutputStream(java.nio.file.Files.newOutputStream(java.nio.file.Files.createDirectories(java.nio.file.Path.of("dump")).resolve(name + ".raw.gz")))))) {
             short[] v = new short[4 * h * h * 130]; int n = 0; BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos(); for (int z = -h; z < h; z++) for (int x = -h; x < h; x++) { var c = l.getChunk(i.x + x >> 4, i.z + z >> 4); for (int y = 60; y < 190; y++) { BlockState b = c.getBlockState(q.set(i.x + x, y, i.z + z)); String k = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b.getBlock()).getPath() + (b.is(Blocks.LAVA) ? l.getFluidState(q).isSource() ? "" : "_running" : ""); Integer t = pal.get(k); if (t == null) pal.put(k, t = pal.size()); v[n++] = t.shortValue(); } }
             o.writeInt(2 * h); o.writeUTF(String.join(" ", pal.keySet())); for (short w : v) o.writeShort(w); } catch (java.io.IOException e) { e.printStackTrace(); }
     }
     private static void fire(Atlas a) {
         // the volcano with the thickest woods among the nearest: the tropical one
-        Isle i = a.near(0, 0, 12000).stream().filter(k -> k.type() == IsleType.VOLCANO).sorted(Comparator.comparingDouble(k -> Math.hypot(k.x, k.z))).limit(6).min(Comparator.comparingInt(k -> k.baked().pal.equals("tropical") ? 0 : k.baked().pal.equals("frozen") ? 1 : 2)).orElse(null); if (i == null) { after(0, () -> { check("there is a volcano", false, ""); done(); }); return; }
+        Isle i = a.near(0, 0, 12000).stream().filter(k -> k.type == IsleType.VOLCANO).sorted(Comparator.comparingDouble(k -> Math.hypot(k.x, k.z))).limit(6).min(Comparator.comparingInt(k -> k.baked().pal.equals("tropical") ? 0 : k.baked().pal.equals("frozen") ? 1 : 2)).orElse(null); if (i == null) { after(0, () -> { check("there is a volcano", false, ""); done(); }); return; }
         Baked made = i.baked(); Set<BlockPos> bed = new HashSet<>(); for (int q = 0; q < made.nx * made.nz; q++) for (int y = 0; y < made.ny; y++) { int k = made.code(q, y); if (k == Baked.BUILT + Mat.LAVA.ordinal() || Baked.lava(k) > 0) bed.add(new BlockPos(i.x - made.nx / 2 + q % made.nx, a.sea.level() - made.sea + y, i.z - made.nz / 2 + q / made.nx)); }
-        int h = i.size() / 2; Count[] c = new Count[2]; BlockPos[] tinder = {null}; double[] worst = {0}; int[] most = {0};
+        int h = i.type.size / 2; Count[] c = new Count[2]; BlockPos[] tinder = {null}; double[] worst = {0}; int[] most = {0};
         after(0, () -> { for (int cx = i.x - h >> 4; cx <= i.x + h >> 4; cx++) for (int cz = i.z - h >> 4; cz <= i.z + h >> 4; cz++) { l.getChunk(cx, cz); l.setChunkForced(cx, cz, true); } p.setGameMode(GameType.CREATIVE); go(i.x, 170, i.z); }); // spectators bring no random ticks
         after(100, () -> { c[0] = count(i, null); dump(i, "fire0"); System.out.println("[FXTEST] " + i + " " + i.baked().pal + " seed " + i.drawing(0) + ": " + c[0].lava.size() + " lava, " + c[0].logs.size() + " logs, " + c[0].leaves + " leaves"); double d = 1e9; for (BlockPos t : c[0].logs) for (BlockPos o : bed) d = Math.min(d, o.distSqr(t)); int own = 0; for (BlockPos o : bed) if (c[0].lava.contains(o)) own++; System.out.println("[FXTEST] " + (c[0].lava.size() - own) + " blocks of lava came with the pack (portals, springs)"); check("the bed is laid as drawn", own == bed.size(), own + " of " + bed.size()); check("the woods keep away from the lava", d >= 64, "nearest log " + (int) Math.sqrt(d) + " blocks off");
             for (BlockPos o : bed) if (l.getBlockState(o.above()).isAir() && l.getFluidState(o).isSource() && l.getBlockState(o.north()).isSolid() && l.getBlockState(o.north().above()).isAir()) { tinder[0] = o.north().above(); l.setBlock(tinder[0], Blocks.WHITE_WOOL.defaultBlockState(), 3); break; } // proof that lava does set fires in this test

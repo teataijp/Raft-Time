@@ -2,7 +2,6 @@ package com.raftime.endlessocean.isles;
 
 import com.google.gson.*;
 import com.mojang.logging.LogUtils;
-import com.raftime.endlessocean.isles.build.Anchor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -49,15 +48,12 @@ public final class Isles {
         } catch (Exception e) { LOG.error("[Isles] could not read or write {}", file, e); return false; }
     }
     /** Makes a chart known, so the rest of the game finds it by the dimension's random state. */
-    /** Chunks a dimension has on disk in any state, by region (x << 32 | z): for tests. */
-    public static Map<Long, BitSet> onDisk(ServerLevel l) throws java.io.IOException { return Ledger.started(regions(l)); }
-    private static java.nio.file.Path regions(ServerLevel l) { return net.minecraft.world.level.dimension.DimensionType.getStorageFolder(l.dimension(), l.getServer().getWorldPath(LevelResource.ROOT)).resolve("region"); }
     public static void register(RandomState s, Atlas a, ServerLevel level) {
-        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); a.serve(level.getServer().getRunningThread()); a.book.open(a.store.dir.resolve("buildings.txt")); Ledger.open(a, a.store.dir, regions(level), a.book.promised()); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
+        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); a.serve(level.getServer().getRunningThread()); a.book.open(a.store.dir.resolve("buildings.txt")); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
     }
     /** Called while the overworld is being set up; null leaves the world as it is. */
     public static RandomState create(ServerLevel level, NoiseGeneratorSettings settings, net.minecraft.core.HolderGetter<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noises, long seed) {
-        if (!ocean(level)) return null; Atlas a = new Atlas(seed); if (Boolean.getBoolean("endlessocean.isletest") || Boolean.getBoolean("endlessocean.oldworldtest")) a.promise(IsleType.PROVING_GROUND); if (Boolean.getBoolean("endlessocean.settletest")) a.promise(IsleType.SETTLEMENT_GROUND); RandomState s = RandomState.create(IsleRouter.reshape(settings, a, level.registryAccess().lookupOrThrow(Registries.DENSITY_FUNCTION), noises), noises, seed);
+        if (!ocean(level)) return null; Atlas a = new Atlas(seed); if (Boolean.getBoolean("endlessocean.isletest")) a.promise(IsleType.PROVING_GROUND); RandomState s = RandomState.create(IsleRouter.reshape(settings, a, level.registryAccess().lookupOrThrow(Registries.DENSITY_FUNCTION), noises), noises, seed);
         register(s, a, level); LOG.info("[Isles] the overworld is an ocean of islands"); return s;
     }
 
@@ -86,23 +82,14 @@ public final class Isles {
 
     /** Whether a structure the game just laid out has ground to stand on. Land buildings need four fifths of their footprint on an island. */
     public static boolean stands(Atlas a, Structure s, StructureStart start) {
-        BoundingBox b = start.getBoundingBox(); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; if (!a.sea.allSurface() && s.terrainAdaptation() == net.minecraft.world.level.levelgen.structure.TerrainAdjustment.BURY && !buried(a, b)) return false;
-        Kind kind = kind(a, s); if (kind != Kind.LAND && kind != Kind.SHORE) return true; if (!a.sea.allSurface() && blocks(a, b, cx, cz)) return false; double g = a.ground(cx, cz); if (a.temple() != null && a.isle(cx, cz) == a.temple()) return false;
-        if (a.sea.allSurface()) { Isle i = a.isle(cx, cz); if (i == null || g < a.sea.level() || i.group() != 7 && Math.max(b.getXSpan(), b.getZSpan()) > i.radius() * 1.05) return false; }
+        Kind kind = kind(a, s); if (kind != Kind.LAND && kind != Kind.SHORE) return true;
+        BoundingBox b = start.getBoundingBox(); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; double g = a.ground(cx, cz); if (a.temple() != null && a.isle(cx, cz) == a.temple()) return false;
+        if (a.sea.allSurface()) { Isle i = a.isle(cx, cz); if (i == null || g < a.sea.level() || i.type.group != 7 && Math.max(b.getXSpan(), b.getZSpan()) > i.radius * 1.05) return false; }
         if (!a.sea.allSurface()) if (b.maxY() < g - 4 || b.minY() > Math.max(g, a.sea.level()) + 24) return true;
         int dry = 0; for (int i = 0; i < 7; i++) for (int k = 0; k < 7; k++) if (a.ground(b.minX() + (b.maxX() - b.minX()) * i / 6, b.minZ() + (b.maxZ() - b.minZ()) * k / 6) > a.sea.level() - .5) dry++;
         boolean town = Math.max(b.getXSpan(), b.getZSpan()) >= 64; // villages and the big dungeons are wider than most level ground; their outskirts may reach the shore, their middle may not
         if (REFUSED != null) { int d = dry; REFUSED.merge(s, new int[]{1, d, Math.max(b.getXSpan(), b.getZSpan())}, (x, y) -> new int[]{x[0] + 1, Math.max(x[1], y[1]), y[2]}); }
         return dry >= (a.sea.allSurface() ? 15 : kind == Kind.SHORE ? 24 : town ? 30 : 39) && (!town || a.sea.allSurface() || g > a.sea.level()); // a fortress is wider than most islands, and its piers may stand in the lava
-    }
-
-    /** Trail ruins bring their own hill along: where they would stick out of a slope the game heaps dirt around them, over paths and into bays. On islands they stay where the ground hides them. */
-    private static boolean buried(Atlas a, BoundingBox b) {
-        boolean isle = false; for (int i = 0; i < 5; i++) for (int k = 0; k < 5; k++) { int x = b.minX() + (b.maxX() - b.minX()) * i / 4, z = b.minZ() + (b.maxZ() - b.minZ()) * k / 4; if (!isle && a.over(x, z) != null) isle = true; if (isle && a.ground(x, z) < b.minY() + 3) return false; } return true;
-    }
-    /** Whether a building would stand on an island's landing, its moorings or something a trial needs. */
-    private static boolean blocks(Atlas a, BoundingBox b, int cx, int cz) {
-        Isle i = a.isle(cx, cz); if (i == null || !i.drawn() || i.group() == 3 && Math.max(b.getXSpan(), b.getZSpan()) >= 64) return false; /* towns are promised to the huge islands */ List<Isle.Place> l = i.placesNow(); if (l == null && a.serving()) return false; /* only a guess for a map */ for (Isle.Place p : l != null ? l : i.places()) { boolean land = p.kind().equals(Anchor.LANDING) || p.kind().equals(Anchor.SPAWN); if (!land && !p.kind().equals(Anchor.MOORING) && !p.kind().equals(Anchor.HOOK)) continue; double r = land ? Math.max(3, p.r() * .6) : 1; if (p.pos().getX() + r >= b.minX() && p.pos().getX() - r <= b.maxX() && p.pos().getZ() + r >= b.minZ() && p.pos().getZ() - r <= b.maxZ() && (land || p.pos().getY() >= b.minY() - 1 && p.pos().getY() <= b.maxY() + 1)) return true; } return false;
     }
 
     /** The flat place in this chunk that is kept for a building, if any. */
@@ -182,6 +169,6 @@ public final class Isles {
     /** Whether laying out a structure can be skipped: a land building asked for from the server thread where the chart shows no island or one that is not drawn yet, or a search that has run too long. */
     public static boolean hopeless(RandomState r, Structure s, ChunkPos p) {
         Atlas a = of(r); if (a == null || !a.serving()) return false; if (until != 0 && System.nanoTime() > until) return true; Kind k = kind(a, s); if (k != Kind.LAND && k != Kind.SHORE) return false;
-        int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ(); for (Isle i : a.near(x, z, 960)) if (Math.max(Math.abs(i.x - x), Math.abs(i.z - z)) < i.radius() * 1.1 + 48) return i.drawn() && i.peek() == null; return true; // on an island that is not drawn yet the answer would have to wait for it
+        int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ(); for (Isle i : a.near(x, z, 960)) if (Math.max(Math.abs(i.x - x), Math.abs(i.z - z)) < i.radius * 1.1 + 48) return i.drawn() && i.peek() == null; return true; // on an island that is not drawn yet the answer would have to wait for it
     }
 }

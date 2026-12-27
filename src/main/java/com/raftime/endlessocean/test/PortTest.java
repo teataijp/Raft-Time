@@ -121,7 +121,7 @@ public final class PortTest {
 
     /** Dry ground close to the sea on the way out from the middle of an island. */
     private static BlockPos beach(Atlas a, Isle i, double dir) {
-        double out = i.radius() * 2; while (out > 0 && a.ground((int) (i.x + Math.cos(dir) * out), (int) (i.z + Math.sin(dir) * out)) < 63) out--; int x = (int) (i.x + Math.cos(dir) * (out - 3)), z = (int) (i.z + Math.sin(dir) * (out - 3)); l.getChunk(x >> 4, z >> 4);
+        double out = i.radius * 2; while (out > 0 && a.ground((int) (i.x + Math.cos(dir) * out), (int) (i.z + Math.sin(dir) * out)) < 63) out--; int x = (int) (i.x + Math.cos(dir) * (out - 3)), z = (int) (i.z + Math.sin(dir) * (out - 3)); l.getChunk(x >> 4, z >> 4);
         return new BlockPos(x, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
     }
     private static void desk(ServerLevel w, BlockPos p) { for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) { w.setBlock(p.offset(x, -1, z), Blocks.STONE.defaultBlockState(), 2); for (int y = 0; y < 3; y++) w.setBlock(p.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2); } w.setBlock(p, Reg.PORT_BENCH.get().defaultBlockState(), 3); }
@@ -143,9 +143,9 @@ public final class PortTest {
     private static void script() {
         Atlas a = Isles.of(l); home = a.start(); EOConfig.WIND_SHIFT.set(0.0); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; ann = ShipTest.mock(srv, "Ann"); ben = ShipTest.mock(srv, "Ben");
         step(1, "bench", () -> { bench = beach(a, home, 0.4); second = beach(a, home, 0.75); stand(ann, l, bench); stand(ben, l, second); });
-        step(200, "desk", () -> { desk(l, bench); desk(l, second); check("benches stand on the shore", l.getBlockState(bench).is(Reg.PORT_BENCH.get()), bench + " and " + second + ", island of radius " + f(home.radius())); check("recipe port_bench", srv.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("endlessocean", "port_bench")).isPresent(), ""); check("a bench without ships shows an empty list", PortNet.rows(ann, bench).isEmpty(), "");
+        step(200, "desk", () -> { desk(l, bench); desk(l, second); check("benches stand on the shore", l.getBlockState(bench).is(Reg.PORT_BENCH.get()), bench + " and " + second + ", island of radius " + f(home.radius)); check("recipe port_bench", srv.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("endlessocean", "port_bench")).isPresent(), ""); check("a bench without ships shows an empty list", PortNet.rows(ann, bench).isEmpty(), "");
             // far out, where nobody looks
-            double r = home.radius() * 1.6 + 60; big = hull(l, new Vec3(home.x + Math.cos(0.4) * r, 63, home.z + Math.sin(0.4) * r), 30, 11, 6, 760, Blocks.OAK_PLANKS.defaultBlockState(), ann, "Perseverance"); });
+            double r = home.radius * 1.6 + 60; big = hull(l, new Vec3(home.x + Math.cos(0.4) * r, 63, home.z + Math.sin(0.4) * r), 30, 11, 6, 760, Blocks.OAK_PLANKS.defaultBlockState(), ann, "Perseverance"); });
         step(20, "cargo", () -> { load(big); for (int z : new int[]{-7, 8}) { BlockState s = Reg.LARGE_SAIL.get().defaultBlockState().setValue(SailBlock.FACING, Direction.SOUTH); BlockPos p = on(big, 0, 1, z); if (l.setBlock(p, s, 3)) Reg.LARGE_SAIL.get().setPlacedBy(l, p, s, null, ItemStack.EMPTY); }
             Vessel v = v(big); ShipDurability.damage(l, on(big, 3, 0, 5), 20, ShipDurability.Cause.IMPACT); ShipDurability.damage(l, on(big, 3, 0, 6), 21, ShipDurability.Cause.PLAYER); Fittings.fit(l, v, new ItemStack(Reg.NETHERITE_HULL.get()));
             Mob cow = EntityType.COW.create(l); cow.moveTo(Crew.world(l, on(big, 0, 2, 0))); cow.setPersistenceRequired(); l.addFreshEntity(cow); MOB.add(cow.getUUID()); note(modded + " block entities of other mods aboard"); });
@@ -156,14 +156,14 @@ public final class PortTest {
         step(5, "ledger", () -> {
             var rows = PortNet.rows(ann, bench); var r = rows.isEmpty() ? null : rows.get(0); check("the bench lists her with size, picture and distance", rows.size() == 1 && r.blocks() >= 760 && r.distance() > 0 && !r.stored() && r.plated() && r.w() * r.h() > 100 && r.noStore().isEmpty() && r.condition() > 90, r == null ? "" : r.name().getString() + ", " + r.blocks() + " blocks, picture " + r.w() + "x" + r.h() + ", hull " + r.condition() + "%, " + r.distance() + " away, " + r.noStore().map(PortTest::word).orElse("can be stored"));
             was = print(big, true); check("a picture hangs aboard", hung(big) == 1, hung(big) + ""); long t = System.nanoTime(); order("the owner stores her", ann, bench, big, false); refused("a second order for her is turned away", ann, second, big, true, "too_far"); note("asked in " + (System.nanoTime() - t) / 1000 + " us"); });
-        when(2400, idle(), "stored", () -> {});
+        when(200, idle(), "stored", () -> {});
         step(5, "gone", () -> {
             check("she is out of the world and in the file", Port.stored(big) && v(big) == null && copies(big) == 0 && Files.exists(file(big)), "copies " + copies(big) + ", file " + size(file(big)) + " bytes"); check("nothing that belongs to her is forgotten", Port.known(srv, big), "");
             Entity cow = l.getEntity(MOB.get(0)); check("the cow stands by the bench", cow != null && cow.isAlive() && cow.position().distanceTo(bench.getCenter()) < 8, cow == null ? "gone" : cow.position() + ""); var r = PortNet.rows(ann, bench).get(0); check("the bench says so", r.stored() && r.blocks() >= 760 && r.w() > 0 && r.noSummon().isEmpty(), r.noSummon().map(PortTest::word).orElse(""));
             ben = ShipTest.mock(srv, "Ben"); });
         step(10, "ashore", () -> { check("who had logged out aboard comes back at the bench", ben.position().distanceTo(bench.getCenter()) < 8, ben.position() + ""); stand(ben, l, second);
             // a crowded bay: hulks at anchor right where the nearest berths would be
-            for (int i = 0; i < 4; i++) { double r = home.radius() + 40 + i * 22, d = 0.4 + (i % 2 == 0 ? 0.08 : -0.1); hull(l, new Vec3(home.x + Math.cos(d) * r, 63, home.z + Math.sin(d) * r), 7, 5, 0, 20, Blocks.SPRUCE_PLANKS.defaultBlockState(), ShipTest.mock(srv, "Hulk" + i), "Hulk " + i); } });
+            for (int i = 0; i < 4; i++) { double r = home.radius + 40 + i * 22, d = 0.4 + (i % 2 == 0 ? 0.08 : -0.1); hull(l, new Vec3(home.x + Math.cos(d) * r, 63, home.z + Math.sin(d) * r), 7, 5, 0, 20, Blocks.SPRUCE_PLANKS.defaultBlockState(), ShipTest.mock(srv, "Hulk" + i), "Hulk " + i); } });
         step(80, "summon", () -> { order("she is called back", ann, bench, big, true); p1 = null; });
         when(4000, () -> !Port.busy(big), "launched", () -> { check("she is at sea once", v(big) != null && copies(big) == 1 && !Port.stored(big) && !Files.exists(file(big)), "copies " + copies(big)); if (v(big) != null) { p1 = v(big).at; Map<String, String> now = print(big, true); check("every block and every item is where it was", now.equals(was), differ(was, now)); } });
         step(200, "lies", () -> { berth("the big ship", big, bench); Vessel v = v(big); if (v == null) return; check("she kept name, owner, damage and hull", v.name.equals("Perseverance") && ann.getUUID().equals(v.owner) && v.worn(on(big, 3, 0, 6)) == 21 && Fittings.armoured(v), v.name + ", worn " + v.worn(on(big, 3, 0, 6))); check("she rides to her anchor and does not drift", v.holding && v.at.distanceTo(p1) < 8, "moved " + f(v.at.distanceTo(p1)));
@@ -177,9 +177,9 @@ public final class PortTest {
         step(200, "came to rest", () -> berth("the ship from afar", big, bench));
 
         // ---- two benches at once, orders that cannot work, a disk that will not write
-        step(1, "two", () -> { double r = home.radius() * 1.6 + 120; sloop = hull(l, new Vec3(home.x + Math.cos(0.9) * r, 63, home.z + Math.sin(0.9) * r), 14, 7, 3, 180, Blocks.OAK_PLANKS.defaultBlockState(), ann, "Wren"); raft = hull(l, new Vec3(home.x + Math.cos(0.2) * r, 63, home.z + Math.sin(0.2) * r), 5, 3, 0, 15, Blocks.OAK_PLANKS.defaultBlockState(), ben, "Cork"); });
+        step(1, "two", () -> { double r = home.radius * 1.6 + 120; sloop = hull(l, new Vec3(home.x + Math.cos(0.9) * r, 63, home.z + Math.sin(0.9) * r), 14, 7, 3, 180, Blocks.OAK_PLANKS.defaultBlockState(), ann, "Wren"); raft = hull(l, new Vec3(home.x + Math.cos(0.2) * r, 63, home.z + Math.sin(0.2) * r), 5, 3, 0, 15, Blocks.OAK_PLANKS.defaultBlockState(), ben, "Cork"); });
         step(60, "store two", () -> { order("one stores a sloop", ann, bench, sloop, false); order("another a raft", ben, second, raft, false); });
-        when(2400, idle(), "call two", () -> {});
+        when(200, idle(), "call two", () -> {});
         step(70, "both", () -> { check("both are stored", Port.stored(sloop) && Port.stored(raft), ""); order("both call at once", ann, bench, sloop, true); order("and the other", ben, second, raft, true); refused("one order for a ship at a time", ben, second, sloop, true, "one_at_a_time"); });
         when(4000, idle(), "both came", () -> check("both came, once each", copies(sloop) == 1 && copies(raft) == 1, copies(sloop) + " and " + copies(raft)));
         step(150, "apart", () -> { berth("the sloop", sloop, bench); berth("the raft", raft, second); });
@@ -189,7 +189,7 @@ public final class PortTest {
         when(4000, idle(), "none", () -> { check("finds no berth and leaves her where she is", v(sloop) != null && copies(sloop) == 1 && v(sloop).at.distanceTo(p1) < 6, "moved " + f(v(sloop).at.distanceTo(p1))); EOConfig.PORT_REACH.set(400); });
 
         // ---- the lava sea
-        step(1, "stone", () -> { hell = srv.getLevel(Level.NETHER); double r = home.radius() + 75; stone = hull(l, new Vec3(home.x + Math.cos(0.75) * r, 63, home.z + Math.sin(0.75) * r), 9, 7, 3, 60, Blocks.BRICKS.defaultBlockState(), ben, "Ember"); });
+        step(1, "stone", () -> { hell = srv.getLevel(Level.NETHER); double r = home.radius + 75; stone = hull(l, new Vec3(home.x + Math.cos(0.75) * r, 63, home.z + Math.sin(0.75) * r), 9, 7, 3, 60, Blocks.BRICKS.defaultBlockState(), ben, "Ember"); });
         step(40, "nether", () -> { set(l, stone, 1, 1, 1, Blocks.CHEST.defaultBlockState()); ((Container) l.getBlockEntity(on(stone, 1, 1, 1))).setItem(2, new ItemStack(Items.GOLD_BLOCK, 9)); ItemFrame fr = new ItemFrame(l, on(stone, 2, 1, 1), Direction.UP); fr.setItem(new ItemStack(Items.COMPASS), false); l.addFreshEntity(fr); l.setBlock(on(stone, 0, 0, 1), Blocks.BRICKS.defaultBlockState(), 3);
             ShipDurability.damage(l, on(stone, 1, 0, 2), 11, ShipDurability.Cause.PLAYER); ben.setNoGravity(true); ben.teleportTo(hell, 8, 100, 8, 0, 0); hell.getChunkSource().move(ben); });
         step(620, "lava bench", () -> { BlockPos at = null; for (int x = -80; x < 96 && at == null; x += 4) for (int z = -80; z < 96 && at == null; z += 4) if (hell.getBlockState(new BlockPos(x, 31, z)).is(Blocks.LAVA) && hell.getBlockState(new BlockPos(x, 33, z)).isAir()) at = new BlockPos(x, 33, z); check("there is lava", at != null, at + ""); if (at == null) { below = null; return; } below = at; desk(hell, at); stand(ben, hell, at); });

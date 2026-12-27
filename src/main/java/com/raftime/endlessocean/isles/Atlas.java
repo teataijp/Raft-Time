@@ -12,7 +12,7 @@ public final class Atlas {
     public static final int SEA = 63;
     /** How far an island's climate reaches over the sea; less than half the least gap between two islands. */
     private final int around;
-    public final long seed; public final Sea sea; volatile Planner planner; final IsleStore store = new IsleStore(); /** What stands on which island. */ public final Gazetteer book = new Gazetteer(this); private final int level; private final Isle start, temple;
+    public final long seed; public final Sea sea; final IsleStore store = new IsleStore(); /** What stands on which island. */ public final Gazetteer book = new Gazetteer(this); private final int level; private final Isle start, temple;
     private final Map<Long, Optional<Isle>> small = new ConcurrentHashMap<>(), huge = new ConcurrentHashMap<>(); private final Map<Long, IsleType> promised = new HashMap<>();
     private final Map<Long, Tile> tiles = Collections.synchronizedMap(new LinkedHashMap<>(2048, .75f, true) { @Override protected boolean removeEldestEntry(Map.Entry<Long, Tile> e) { return size() > 1500; } });
     /** The patches asked for lately, found without a lock or a search: these questions come for every block of a chunk. A patch never changes, so it does no harm when two threads overwrite each other's. */
@@ -20,26 +20,20 @@ public final class Atlas {
 
     public Atlas(long seed) { this(seed, Sea.OVERWORLD); }
     public Atlas(long seed, Sea sea) {
-        this.seed = seed; this.sea = sea; level = sea.level(); around = (int) (sea.cell() * .11); start = sea.start() == null ? null : new Isle(sea.start(), 0, 0, mix(seed, 1, 2), true, this); RandomSource r = RandomSource.create(mix(seed, 5, 9)); Isle t = null;
-        for (int i = 0; sea.temple() != null && t == null && i < 200; i++) { double a = r.nextDouble() * Math.PI * 2, d = 3000 + 1500 * r.nextDouble(); int x = (int) (d * Math.cos(a)), z = (int) (d * Math.sin(a)); if (i == 199 || clearOfHuge(x, z, sea.temple().max + 500)) t = new Isle(sea.temple(), x, z, r.nextLong(), false, this); }
+        this.seed = seed; this.sea = sea; level = sea.level(); around = (int) (sea.cell() * .11); start = sea.start() == null ? null : new Isle(sea.start(), 0, 0, mix(seed, 1, 2), true, sea, store); RandomSource r = RandomSource.create(mix(seed, 5, 9)); Isle t = null;
+        for (int i = 0; sea.temple() != null && t == null && i < 200; i++) { double a = r.nextDouble() * Math.PI * 2, d = 3000 + 1500 * r.nextDouble(); int x = (int) (d * Math.cos(a)), z = (int) (d * Math.sin(a)); if (i == 199 || clearOfHuge(x, z, sea.temple().max + 500)) t = new Isle(sea.temple(), x, z, r.nextLong(), false, sea, store); }
         temple = t;
         // every rare island gets one cell of its own near enough to be found, in a different direction each
         List<IsleType> rare = new ArrayList<>(List.of(sea.rare())); for (int i = rare.size() - 1; i > 0; i--) Collections.swap(rare, i, r.nextInt(i + 1)); double turn = r.nextDouble() * Math.PI * 2;
         for (int k = 0; k < rare.size(); k++) for (int i = 0; i < 400; i++) {
             double a = turn + (k + r.nextDouble() * (i < 200 ? 1 : rare.size())) / rare.size() * Math.PI * 2, d = 1700 + 3500 * Math.sqrt(r.nextDouble()); int cx = Math.floorDiv((int) (d * Math.cos(a)), sea.cell()), cz = Math.floorDiv((int) (d * Math.sin(a)), sea.cell()); int c = sea.cell(), mx = cx * c + c / 2, mz = cz * c + c / 2; double span = Math.hypot(mx, mz), reach = rare.get(k).max + c * .36;
-            if (promised.containsKey(key(cx, cz)) || span < 1000 + c * .36 || span > 6000 - c * .36 || !clearOfHuge(mx, mz, reach + 450) || temple != null && Math.hypot(temple.x - mx, temple.z - mz) < temple.room + reach + 500) continue; promised.put(key(cx, cz), rare.get(k)); break;
+            if (promised.containsKey(key(cx, cz)) || span < 1000 + c * .36 || span > 6000 - c * .36 || !clearOfHuge(mx, mz, reach + 450) || temple != null && Math.hypot(temple.x - mx, temple.z - mz) < temple.radius + reach + 500) continue; promised.put(key(cx, cz), rare.get(k)); break;
         }
-        planner = new Planner(this, Layouts.game(), Layouts.game().keys(), Map.of()); // Isles.register puts the one of the save in its place
     }
-    /** Changes who decides what stands on the places, before anything is drawn. The places stay. */
-    void plan(Planner p) { planner = p; small.clear(); huge.clear(); if (start != null) start.forget(); if (temple != null) temple.forget(); }
-    int around() { return around; }
     /** Test worlds only: puts one island of a kind in the nearest cell that is free of huge ones. */
     void promise(IsleType t) { for (int q = 1; q < 6; q++) if (!promised.containsKey(key(q, q)) && clearOfHuge(q * sea.cell() + sea.cell() / 2, q * sea.cell() + sea.cell() / 2, t.max + 900)) { promised.put(key(q, q), t); return; } }
     /** Island in the middle of the chart, or null. */
     public Isle start() { return start; }
-    /** Islands that keep the layout an earlier version gave them, by name: for tests. */
-    public Map<String, String> kept() { return planner.pins; }
     /** The one temple that is placed by name, or null. */
     public Isle temple() { return temple; }
 
@@ -48,12 +42,12 @@ public final class Atlas {
         return huge.computeIfAbsent(key(cx, cz), k -> {
             RandomSource r = RandomSource.create(mix(seed ^ 0x48, cx, cz)); IsleType t = sea.giants()[r.nextInt(sea.giants().length)]; int h = sea.huge(), m = Math.min(900, h / 4);
             int x = cx * h + m + r.nextInt(h - 2 * m), z = cz * h + m + r.nextInt(h - 2 * m);
-            return start != null && Math.hypot(x, z) < 1060 + t.max ? Optional.empty() : Optional.of(new Isle(t, x, z, r.nextLong(), false, this));
+            return start != null && Math.hypot(x, z) < 1060 + t.max ? Optional.empty() : Optional.of(new Isle(t, x, z, r.nextLong(), false, sea, store));
         });
     }
     private boolean clearOfHuge(int x, int z, double room) {
         if (sea.huge() == 0 || sea.giants().length == 0) return true;
-        for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { Isle h = hugeIn(Math.floorDiv(x, sea.huge()) + a, Math.floorDiv(z, sea.huge()) + b).orElse(null); if (h != null && Math.hypot(h.x - x, h.z - z) < h.room + room) return false; } return true;
+        for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { Isle h = hugeIn(Math.floorDiv(x, sea.huge()) + a, Math.floorDiv(z, sea.huge()) + b).orElse(null); if (h != null && Math.hypot(h.x - x, h.z - z) < h.radius + room) return false; } return true;
     }
     private IsleType kind(RandomSource r) { double sum = 0; IsleType[][] g = sea.groups(); for (int i = 0; i < g.length; i++) if (g[i].length > 0) sum += sea.weights()[i]; double p = r.nextDouble() * sum; IsleType[] set = null; for (int i = 0; i < g.length; i++) if (g[i].length > 0) { set = g[i]; p -= sea.weights()[i]; if (p < 0) break; } return set[r.nextInt(set.length)]; }
     private Optional<Isle> smallIn(int cx, int cz) {
@@ -61,8 +55,8 @@ public final class Atlas {
             RandomSource r = RandomSource.create(mix(seed ^ 0x51, cx, cz)); IsleType must = promised.get(k); boolean none = r.nextFloat() < sea.empty(); IsleType t = kind(r); if (must != null) t = must; else if (none) return Optional.empty();
             int c = sea.cell(), m = Math.min(c / 2 - 1, (int) (t.max + c * .15)), // every island keeps 15% of the pitch clear of its cell's border: ships always find 30% (354 blocks) of open sea between two
                  x = cx * c + m + r.nextInt(c - 2 * m), z = cz * c + m + r.nextInt(c - 2 * m); double mid = Math.hypot(x, z);
-            if (must == null) { if (start != null && mid < start.room + t.max + 400) return Optional.empty(); if (mid < 1000 && List.of(sea.rare()).contains(t)) return Optional.empty(); if (!clearOfHuge(x, z, t.max + 450) || temple != null && Math.hypot(temple.x - x, temple.z - z) < temple.room + t.max + 500) return Optional.empty(); }
-            return Optional.of(new Isle(t, x, z, r.nextLong(), false, this));
+            if (must == null) { if (start != null && mid < start.radius + t.max + 400) return Optional.empty(); if (mid < 1000 && List.of(sea.rare()).contains(t)) return Optional.empty(); if (!clearOfHuge(x, z, t.max + 450) || temple != null && Math.hypot(temple.x - x, temple.z - z) < temple.radius + t.max + 500) return Optional.empty(); }
+            return Optional.of(new Isle(t, x, z, r.nextLong(), false, sea, store));
         });
     }
     /** Every island whose centre is within reach of a point. Cheap, and never builds one. */
@@ -73,8 +67,8 @@ public final class Atlas {
         return out;
     }
 
-    /** The ocean's own floor. Around the temple it lies at least 27 deep, 340 blocks out from its middle (400 for the wider designs of 2.1): its guardian fights there. */
-    double bed(double x, double z) { double h = sea.bed().at(x, z, seed), d; return temple == null || h <= -27 || (d = Math.hypot(x - temple.x, z - temple.z) - (temple.plan().gen() == 1 ? 340 : 400)) > 120 ? h : h + (-27 - h) * smooth(120, 0, d); }
+    /** The ocean's own floor. Around the temple it lies at least 27 deep for 250 blocks off its shore: its guardian fights there. */
+    double bed(double x, double z) { double h = sea.bed().at(x, z, seed), d; return temple == null || h <= -27 || (d = Math.hypot(x - temple.x, z - temple.z)) > 460 ? h : h + (-27 - h) * smooth(460, 340, d); }
 
     /** Heights of a 64 x 64 patch with two rows of margin, so slopes can be read at its edge. Holds on to the drawn island in it, so that one stays while chunks are made. */
     private final class Tile {
@@ -83,7 +77,7 @@ public final class Atlas {
         Tile(int tx, int tz, boolean guess) {
             this.tx = tx; this.tz = tz; int mx = tx * 64 + 32, mz = tz * 64 + 32; Isle o = null;
             isles = near(mx, mz, 1000).stream().filter(i -> Math.hypot(i.x - mx, i.z - mz) < i.reach() * 1.15 + 60 + around).toArray(Isle[]::new);
-            double near = 34 + around; if (!guess) for (Isle i : isles) if (i.drawn()) { double d = Math.max(Math.abs(i.x - mx), Math.abs(i.z - mz)) - i.size() / 2; if (d <= near) { near = d; o = i; } }
+            double near = 34 + around; if (!guess) for (Isle i : isles) if (i.drawn()) { double d = Math.max(Math.abs(i.x - mx), Math.abs(i.z - mz)) - i.type.size / 2; if (d <= near) { near = d; o = i; } }
             own = o; b = o == null ? null : o.baked(); if (o != null) o.touch();
             for (int i = 0; i < 68; i++) for (int k = 0; k < 68; k++) { int x = tx * 64 + i - 2, z = tz * 64 + k - 2; h[i * 68 + k] = (float) (level + height(x, z, i * 68 + k)); }
         }
@@ -103,7 +97,7 @@ public final class Atlas {
     void serve(Thread t) { server = t; }
     boolean serving() { return Thread.currentThread() == server && !making; }
     private Tile guess(int tx, int tz) {
-        int mx = tx * 64 + 32, mz = tz * 64 + 32; boolean blank = false; for (Isle i : near(mx, mz, 1000)) if (i.drawn() && i.peek() == null && Math.max(Math.abs(i.x - mx), Math.abs(i.z - mz)) <= i.size() / 2 + 34 + around) blank = true;
+        int mx = tx * 64 + 32, mz = tz * 64 + 32; boolean blank = false; for (Isle i : near(mx, mz, 1000)) if (i.drawn() && i.peek() == null && Math.max(Math.abs(i.x - mx), Math.abs(i.z - mz)) <= i.type.size / 2 + 34 + around) blank = true;
         if (!blank) return null; if (guess == null || guess.tx != tx || guess.tz != tz) guess = new Tile(tx, tz, true); return guess;
     }
     /** Rough lie of an island nobody has drawn yet: a low plain with a shore. */
@@ -141,17 +135,13 @@ public final class Atlas {
     public boolean kept(int x, int y, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c >= 0 && t.b.kept(c, Math.max(0, y - level + t.b.sea)) && y >= level - t.b.sea; }
 
     /** Whether the pack may not grow kelp and seagrass here. */
-    /** Highest block weeds may reach: a storm's trough takes five blocks off deep water and, like the swell, less over a shallow bed (Ocean.MAX_DEPTH). */
-    public int weeds(int x, int z) { return level - 2 - (int) Math.ceil(5 * Math.min(1, Math.max(0, level - ground(x, z)) / 10.)); }
-    /** Room somebody needs on a route of the design. */
-    public boolean way(int x, int y, int z) { Tile t = tile(x, z); int c = t.col(x, z), h = y - level + (t.b == null ? 0 : t.b.sea); return c >= 0 && h >= 0 && h < t.b.ny && t.b.way(c, h); }
     public boolean bare(int x, int z) { Tile t = tile(x, z); int c = t.b == null ? -1 : t.b.col(x - t.own.x, z - t.own.z); return c >= 0 && t.b.bare(c); }
 
     /** The island a column belongs to, or null in open water. */
     public Isle isle(int x, int z) { Tile t = tile(x, z); if (t.own != null && t.own.covers(x, z)) return t.own; for (Isle s : t.isles) if (!s.drawn() && s.far(x, z) < 1.3) return s; return null; }
     /** Temperature of the sea: that of an island close by, blending into the open ocean's own, so no iceberg drifts up to a palm beach. */
     double seaTemp(int x, int z, double open) {
-        Tile t = tile(x, z); if (t.own == null || t.b.temp != t.b.temp && t.b.climate == null) return open; int h = t.own.size() / 2; double dx = Math.max(0, Math.abs(x - t.own.x) - h), dz = Math.max(0, Math.abs(z - t.own.z) - h), d = Math.sqrt(dx * dx + dz * dz); if (d >= around) return open;
+        Tile t = tile(x, z); if (t.own == null || t.b.temp != t.b.temp && t.b.climate == null) return open; int h = t.own.type.size / 2; double dx = Math.max(0, Math.abs(x - t.own.x) - h), dz = Math.max(0, Math.abs(z - t.own.z) - h), d = Math.sqrt(dx * dx + dz * dz); if (d >= around) return open;
         double k = smooth(30, around, d); return Math.max(-.4, t.own.temp(clamp(x, t.own.x - h, t.own.x + h), clamp(z, t.own.z - h, t.own.z + h))) * (1 - k) + open * k; // cold at most: a sheet of ice would lock ships out
     }
     /** The drawn island in a column with its finished shape. */
@@ -167,5 +157,5 @@ public final class Atlas {
     Look look(int x, int z) { if (charted(x, z)) return CHARTED; Look q = look.get(); if (q != null && q.x == x && q.z == z) return q; q = new Look(x, z, false, over(x, z), bed(x, z)); look.set(q); return q; }
 
     /** An island that may reach a column, or null for certain open water; one that is not built yet goes first. Never builds. */
-    public Isle over(int x, int z) { Isle o = null; for (Isle i : near(x, z, 960)) if (i.drawn() ? Math.abs(i.x - x) <= i.size() / 2 + 66 + around && Math.abs(i.z - z) <= i.size() / 2 + 66 + around : i.far(x, z) < 1.4) { if (i.drawn() && i.peek() == null) return i; o = i; } return o; }
+    public Isle over(int x, int z) { Isle o = null; for (Isle i : near(x, z, 960)) if (i.drawn() ? Math.abs(i.x - x) <= i.type.size / 2 + 66 + around && Math.abs(i.z - z) <= i.type.size / 2 + 66 + around : i.far(x, z) < 1.4) { if (i.drawn() && i.peek() == null) return i; o = i; } return o; }
 }

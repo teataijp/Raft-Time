@@ -26,10 +26,10 @@ import java.util.function.Supplier;
 /** Sets the stage on the server: open sea with an island on the horizon, our ship, her captain (the player) and her crew. Then it hands over to the reel. */
 final class Stage {
     private Stage() {}
-    static MinecraftServer srv; static ServerLevel l; static ServerPlayer me; static Vessel ship; static EnemyYard.Plan plan; static Vec3 start; static Isle isle; private static Shot shot; private static volatile long ticks; private static boolean moored, manned;
+    static MinecraftServer srv; static ServerLevel l; static ServerPlayer me; static Vessel ship; static EnemyYard.Plan plan; static Vec3 start; static Isle isle; private static Shot shot; private static volatile long ticks; private static boolean moored;
     static void say(String s) { System.out.println("[FILM] " + s); }
     static void tick(ServerTickEvent.Post e) {
-        ticks++; if (moored && !Reel.running() && ship != null) { steer(0, start); if (manned) shot.tock(srv); }
+        ticks++; if (moored && !Reel.running() && ship != null) { steer(0, start); }
         if (srv != null || e.getServer().getPlayerList().getPlayers().isEmpty()) return; srv = e.getServer(); l = srv.overworld(); me = srv.getPlayerList().getPlayers().get(0);
         Thread t = new Thread(() -> { try { script(); } catch (Throwable x) { say("FAIL " + x); x.printStackTrace(); } say("THE END"); }, "film stage"); t.setDaemon(true); t.start();
     }
@@ -113,7 +113,7 @@ final class Stage {
     private static void crew(String... kinds) {
         try {
             Class<?> sum = Class.forName("com.yuriscat.echowarrior.compat.item.EchoSummonerItem1211"); Method relic = method(sum, "setRelicStack", 2); Berths b = Berths.of(srv); Method arrive = method(Berths.class, "arrive", 5);
-            for (int i = 0; i < kinds.length; i++) { ItemStack s = new ItemStack(item("test_echo_summoner")); relic.invoke(null, s, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("endlessocean", kinds[i] + "_relic")))); arrive.invoke(b, l, ship.id, i, s, me); }
+            for (int i = 0; i < kinds.length; i++) { ItemStack s = new ItemStack(item("test_echo_summoner")); relic.invoke(null, s, new ItemStack(item(kinds[i] + "_relic"))); arrive.invoke(b, l, ship.id, i, s, me); }
         } catch (ReflectiveOperationException | LinkageError e) { say("FAIL crew: " + e); }
     }
     private static net.minecraft.world.item.Item item(String n) { return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("echo_warrior", n)); }
@@ -141,7 +141,7 @@ final class Stage {
         BlockPos w = on(plan.posts().helm()), at = on(plan.posts().helmStand()); on(() -> { me.setGameMode(GameType.ADVENTURE); me.getAbilities().flying = false; me.onUpdateAbilities(); ShipSpots.put(me, ship.sub(l), at.getBottomCenter()); }); ticks(40);
         for (int i = 0; i < 20 && !get(() -> ShipControl.operate(me, w)); i++) ticks(10); ticks(20); say("captain at the wheel: " + get(() -> ShipControl.operator(l, w) == me)); on(() -> sails(true));
         mc.submit(() -> Shot.gaze(mc, 0)).join(); ticks(10);
-        String[] cast = shot.cast(); if (cast.length > 0) { on(() -> crew(cast)); for (int i = 0; i < 60 && get(() -> Crews.hands(ship.id).size()) < cast.length; i++) ticks(10); say("hands on deck: " + get(() -> Crews.hands(ship.id).size()) + " of " + cast.length + ", berths " + get(() -> Crews.berths(l, ship))); on(() -> shot.places()); ticks(20); manned = true; }
+        if (shot.hands() > 0) { String[] k = {"japanese_samurai", "viking_berserker", "roman_legionary", "guandao_warrior", "aztec_warrior", "egyptian_archer"}; String[] c = new String[Math.min(shot.hands(), 12)]; for (int i = 0; i < c.length; i++) c[i] = k[i % k.length]; on(() -> crew(c)); ticks(120); say("hands on deck: " + get(() -> Crews.hands(ship.id).size()) + " of " + c.length + ", berths " + get(() -> Crews.berths(l, ship))); }
         on(() -> { for (ServerPlayer p : l.players()) say("player " + p.getClass().getSimpleName() + " " + p.getScoreboardName() + " raw " + p.getX() + " " + p.getY() + " " + p.getZ()); for (Mob m : Crews.hands(ship.id)) { say(m.getType().toShortString() + " raw " + m.getX() + " " + m.getY() + " " + m.getZ()); if (m instanceof OwnableEntity o && o.getOwner() != null) say("  its owner " + o.getOwner().getClass().getSimpleName() + " raw " + o.getOwner().getX() + " " + o.getOwner().getY() + " " + o.getOwner().getZ()); } });
         shot.ship = ship.id; on(() -> shot.set()); ticks(100); say("ship at " + ship.at + " yaw " + ship.yaw + ", moving " + ship.motion.vx + " " + ship.motion.vz);
         Reel.roll(shot); while (Reel.done == null) Thread.sleep(50); say("hands in the end: " + get(() -> { StringBuilder b = new StringBuilder(); for (Mob m : Crews.hands(ship.id)) b.append(m.getType().toShortString()).append(' ').append(Crews.duty(m)).append(", "); return b + ""; }));

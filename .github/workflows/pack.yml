@@ -31,10 +31,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile
         shell: bash
-        run: |
-          set -o pipefail; ./gradlew build --console=plain 2>&1 | tee $O/compile.log | tail -5
-          # part "old": 2.0.0-beta.5 makes a world in the pack, which this version then opens
-          case " ${{ matrix.part }} " in *" old "*) V=f6f80fcf8ff3824b4fdb0f69b490341259d98e10; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta5 $V; (cd /tmp/beta5; ./gradlew build --console=plain 2>&1 | tail -3);; esac; ./gradlew --stop >/dev/null
+        run: set -o pipefail; ./gradlew build --console=plain 2>&1 | tee $O/compile.log | tail -5; ./gradlew --stop >/dev/null
       - name: The pack's server side
         shell: bash
         run: |
@@ -58,8 +55,6 @@ jobs:
             ships) boot 05-ships.log 1440 $E.shiptest=true $E.pregen=15;; # all of the time for the long test; what a restart keeps is the next part
             restart) boot 22-restart.log 800 $E.shiptest=true $E.shiptest.only=restart; boot 23-restart-again.log 600 $E.shiptest=true;;
             loot) boot 07-loot.log 600 $E.loottest=true;;
-            echoes) boot 25-echoes.log 1200 $E.echotest=true $E.echotest.who=all;;
-            duel) boot 26-duel.log 1200 $E.echotest=true $E.echotest.who=${DUEL:-selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle};;
             enemy) boot 20-enemy.log 1200 $E.enemytest=true $E.pregen=15;;
             port) boot 18-port.log 1100 $E.porttest=true $E.pregen=15; boot 19-port-again.log 500 $E.porttest=true;;
             world) boot 08-world.log 1300 $E.packreport=true $E.packreport.parts=biomes,structures;;
@@ -69,10 +64,7 @@ jobs:
             wheel) boot 20-wheel.log 1000 $E.wheeltest=true $E.echo=true; boot 21-wheel-again.log 500 $E.wheeltest=true $E.echo=true;;
             pirates) boot 24-pirates.log 1400 $E.raidertest=true $E.echo=true $E.raidertest.short=true;;
             plain) rm -rf crash-reports; printf -- '-Xmx%s\n' "${HEAP:-5000m}" > user_jvm_args.txt; $R soak $S $O/16-plain.log 1000 360; $R soak $S $O/17-plain-again.log 480 60;;
-            old) rm -f mods/endlessocean*.jar; cp $(ls /tmp/beta5/build/libs/endlessocean-atm10a-*.jar | head -1) mods/; boot 30-beta5-isles.log 700 $E.isletest=true $E.isletest.types=CRESCENT_BAY $E.isletest.fly=75; boot 31-beta5-nether.log 700 $E.nethertest=true $E.nethertest.only=nether $E.nethertest.islands=4
-              rm -f mods/endlessocean*.jar; cp $J mods/; boot 32-old-world.log 800 $E.oldworldtest=true; boot 33-old-world-again.log 400 $E.oldworldtest=true;;
             temples) boot 11-temples.log 900 $E.templetest=true;;
-            trials) boot 25-trials.log 900 $E.trialtest=true; boot 26-trials-again.log 500 $E.trialtest=true;;
             nether) boot 12-nether.log 1200 $E.nethertest=true $E.nethertest.only=nether;;
             sail) sed -i "s/^view-distance=.*/view-distance=16/" server.properties; for n in 1; do rm -rf world; boot 18-sail-new-$n.log 700 $E.sailtest=true -XX:FlightRecorderOptions=stackdepth=200; rm -rf world; boot 19-sail-old-$n.log 700 $E.sailtest=true $E.gazetteer.always=true -XX:FlightRecorderOptions=stackdepth=200; done;;
             temple) boot 13-end-temple.log 800 $E.nethertest=true $E.nethertest.only=temple;;

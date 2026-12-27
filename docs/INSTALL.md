@@ -52,11 +52,3 @@ To play with friends over LAN or with a world-sharing mod, they add the same two
 
 ## Updating from one 2.x to the next
 Replace the jar for the server and all players at the same time; versions cannot be mixed. Make a copy of your world first.
-
-## Echoes of the sea and the Echo Warrior mod
-Sixty Echoes of our own join the Echo Warrior mod, version 0.6.x. Without that mod, or with a version they do not know, they sleep: the log says so in one line, operators are told when they join, and everything else in Endless Ocean works as usual.
-
-Before you remove or change Echo Warrior in a world where people use them:
-* Relics lying in chests or pockets, and Echoes standing in the world, are kept with all they have learnt and wake when a fitting version is back.
-* **Relics inside a summoner are lost.** The summoner belongs to Echo Warrior, and a world opened without that mod forgets its items together with what is in them. Take relics out of summoners first, and out of the berths of ships as well.
-* Keep a copy of the world, as with any change of mods.

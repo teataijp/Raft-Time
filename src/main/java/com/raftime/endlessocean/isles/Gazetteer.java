@@ -76,8 +76,6 @@ public final class Gazetteer {
     private static String id(Holder<Structure> h) { return h.unwrapKey().map(k -> k.location().toString()).orElse("?"); }
     /** Everything written down, for tests and commands. */
     public List<Spot> spots() { List<Spot> l = new ArrayList<>(); pages.values().forEach(p -> l.addAll(p.spots.values())); return l; }
-    /** Names of the islands a building was promised to. */
-    Set<String> promised() { return Set.copyOf(promised.keySet()); }
     public boolean surveyed(Isle i) { Page p = pages.get(i.id()); return p != null && p.whole; }
 
     /** Nearest wanted structure, within BUDGET. unseen: leave out what a map was already drawn for. Runs on the server thread. */
@@ -95,8 +93,8 @@ public final class Gazetteer {
         BiomeSource bs = l.getChunkSource().getGenerator().getBiomeSource(); Climate.Sampler sm = l.getChunkSource().randomState().sampler(); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ())));
         for (Isle i : isles) { String w = promised.get(i.id()); if (w != null && land.containsKey(w) && !owed(i, null).isEmpty() && !surveyed(i)) return Pair.of(new BlockPos(i.x, a.sea.level() + 6, i.z), land.get(w)); }
         for (int pass = 0; pass < 2; pass++) for (Isle i : isles) { // villages and great dungeons are only promised to huge islands, which have room for them; dungeons take a huge island of any climate when none suits
-            if (i == a.start() || i == a.temple() || !i.drawn() || i.plan().sites() == 0 || promised.containsKey(i.id()) || pages.containsKey(i.id()) || i.begun()) continue; Holder<Biome> b = bs.getNoiseBiome(i.x >> 2, a.sea.level() + 6 >> 2, i.z >> 2, sm);
-            for (var e : land.entrySet()) if (Isles.great(e.getValue()) ? i.group() == 3 && (Isles.suits(e.getValue(), b) || pass == 1 && Isles.dungeon(e.getValue())) : pass == 0 && Isles.suits(e.getValue(), b)) { promised.put(i.id(), e.getKey()); SCRIBE.execute(this::save); Isles.LOG.info("[Isles] {} is promised to {}", i, e.getKey()); return Pair.of(new BlockPos(i.x, a.sea.level() + 6, i.z), e.getValue()); }
+            if (i == a.start() || i == a.temple() || !i.drawn() || i.type.sites == 0 || promised.containsKey(i.id()) || pages.containsKey(i.id()) || i.begun()) continue; Holder<Biome> b = bs.getNoiseBiome(i.x >> 2, a.sea.level() + 6 >> 2, i.z >> 2, sm);
+            for (var e : land.entrySet()) if (Isles.great(e.getValue()) ? i.type.group == 3 && (Isles.suits(e.getValue(), b) || pass == 1 && Isles.dungeon(e.getValue())) : pass == 0 && Isles.suits(e.getValue(), b)) { promised.put(i.id(), e.getKey()); SCRIBE.execute(this::save); Isles.LOG.info("[Isles] {} is promised to {}", i, e.getKey()); return Pair.of(new BlockPos(i.x, a.sea.level() + 6, i.z), e.getValue()); }
         }
         return null;
     }

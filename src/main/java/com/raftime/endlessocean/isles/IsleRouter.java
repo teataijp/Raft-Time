@@ -59,7 +59,7 @@ public final class IsleRouter {
                 case TEMPERATURE -> i.temp(x, z);
                 case HUMIDITY -> i.humid(x, z);
                 case EROSION -> {
-                    if (i.type() == IsleType.MANGROVE_MAZE) yield .72; if (rel == rel) yield Grid.interp(rel, LIE, EROSION); Isle.Mood m = i.mood(x, z);
+                    if (i.type == IsleType.MANGROVE_MAZE) yield .72; if (rel == rel) yield Grid.interp(rel, LIE, EROSION); Isle.Mood m = i.mood(x, z);
                     if (h < 3.2) yield m == Isle.Mood.SWAMP ? .7 : gentle || i.drawn() ? .1 : -.5; // rocky shores where the coast is steep
                     double low = switch (m) { case WINDSWEPT -> .5; case SWAMP -> h < 14 ? .75 : .22; case HIGHLAND -> -.5; default -> .22; };
                     yield h < 26 ? low : low - (low + .88) * Noise.smooth(26, 95, h);
