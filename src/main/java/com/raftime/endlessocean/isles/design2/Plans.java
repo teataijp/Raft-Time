@@ -148,7 +148,7 @@ W.tc...ct.W
 O.tc.-.ct.O
 W.tc.-.ct.W
 #....-....#
-O###DD####O
+O###GG####O
 o,,,,,,,,,o
 o==,,,==e,o
 
@@ -174,7 +174,7 @@ O##W#O____
 #B..b#__h_
 #b..B#____
 W....D,,,o
-#p.r.#,tco
+#p..r#,tco
 O#WD#O,,,o
 * tropical work dive_house roof=low over=2 piles shore job=fisherman:pearl_diver z=sea_pickle[pickles=3,waterlogged=false];prismarine
 o_______o
@@ -240,7 +240,7 @@ O##W##O
 #B.r..#
 Wb....W
 #..-..h
-#m.tc.#
+#tc.m.#
 O#WD##O
 o,,,,,o
 o==,==o
@@ -278,12 +278,12 @@ O#GG##W#O
 WR....r.#
 O#WD##W#O
 * mangrove work bee_house roof=hip over=1 piles job=farmer:beekeeper y=bee_nest[facing=@F,honey_level=4] z=honeycomb_block
-_g_g_g_g_
-_y_y_y_y_
+ggggggggg
+=y=y=y=y=
 _________
 O#W#D#W#O
 #J.....z#
-Wr.tc..zW
+Wrtc...zW
 O##.D##WO
   o,,,o  
 * mangrove stall smoke_fish roof=hip over=1 piles job=butcher:smoker top=barrel[facing=up];brown_carpet
@@ -319,7 +319,7 @@ o,,,,,,,,,,,o
 ,#..tccccc.#,
 ,O.........O,
 ,W....-....W,
-,O#W#DDD#W#O,
+,O#W#GGG#W#O,
 o,,,,,,,,,,,o
 o==,,,,,,e==o
 
@@ -330,15 +330,15 @@ O##W##O
 O..h..O
 #.....#
 W.tc..W
-#..c.r#
+#.c..r#
 O##D##O
  #p..#
  O#D#O
 * glacial home drift_house roof=steep-u over=1 feat=bank
 O##W###W#O
 #Bb..h..r#
-W....c.m.O##O
-#Bb..t...D..#
+W......m.O##O
+#Bb.ct...D..#
 O##W###W#O#DO
 * glacial home sled_house roof=steep over=1 feat=bank
 O#W#W#O
@@ -365,7 +365,7 @@ O##W###O
 #......#
 Oy..y..O
 #...y..#
-Wm.tc.R#
+Wm...tc#
 O##D#W#O
  #..#
  O#DO
@@ -375,7 +375,7 @@ O##W##W##O
 W........h
 #..FFfF..#
 #........#
-O#W#DD#W#O
+O#W#GG#W#O
  O#.  .#O 
  o,,,,,,o 
 * glacial stall furs roof=lean over=1 stone job=leatherworker:furrier top=brown_carpet;white_carpet
@@ -415,10 +415,10 @@ W.tc.ct.W
 #.......#
 O.......O
 W...-...W
-O###DD##O
+O###GG##O
  #r...r#
- O##DD#O
-  o,,eo 
+ O##D##O
+  oe,,o 
 
 * volcanic home vaulted roof=vault stone feat=buttress,shade h=3
 O#W#W#O
@@ -446,9 +446,9 @@ _    ____
 _________
 * volcanic home court roof=flat feat=shade
 O#W#O#W#O
-#BB.#.tc#
-#bb.D..h#
-O#D#O##DO
+#BB.#htc#
+#bb.D...#
+O##DO##DO
 #g__D,,,o
 #___#mr.#
 O#D#O#W#O
@@ -468,8 +468,8 @@ O#W#W#H#O
 #......x#
 O.FFFF.xO
 W.......W
-#z..m..r#
-O#W#DD##O
+#z.m...r#
+O#W#GG##O
 * volcanic work assay h=4 roof=vault stone feat=buttress job=mason:prospector x=tuff;basalt[axis=y] y=raw_copper_block z=raw_iron_block top=potted_red_mushroom;raw_copper_block
 O##W##O
 #Jx.xh#
@@ -511,7 +511,7 @@ W.........W
 O..tc.ct..O
 W..tc.ct..W
 #.........#
-O###DDD###O
+O###GGG###O
 o,,,,,,,,,o
 o_________o
 o_e_____v_o
@@ -523,7 +523,7 @@ O#W#O#W#O
 O#D#O#D#O
 #_____,,o
 W_g___,,D
-#__p__,,o
+#p____,,o
 O##D##W#O
 * desert home stepped roof=flat feat=shade band=light_blue_terracotta h=4
 O#W##W#O
@@ -568,8 +568,8 @@ O#H#W#W#O
 #x.....z#
 Ox.FFF.zO
 W.......W
-#r..m..z#
-O#W#DD#WO
+#r.m...z#
+O#W#GG#WO
 * desert work survey_tower h2=4 roof=flat feat=shade band=blue_terracotta job=cartographer:surveyor
 O#W#W#O
 #s....#
@@ -589,8 +589,8 @@ O#W#W#O
 * desert stall arcade roof=flat stone band=orange_terracotta job=farmer:date_seller top=melon;decorated_pot[facing=@F]
 O###O
 #J.r#
-o...o
-oFfFo
+o...,
+oFfF,
 ,,,,,
 * desert stall glass roof=cloth over=0 job=cleric:glass_seller top=cyan_stained_glass;orange_stained_glass
 o.R.o
@@ -619,7 +619,7 @@ W..uuuuu..W
 O..uuuuu..O
 W.........W
 #.tc...ct.#
-O#W#DDD#W#O
+O#W#GGG#W#O
 o,,,,,,,,,o
 o__e______o
 * highland home croft roof=gable over=1 stone feat=boxes
@@ -651,7 +651,7 @@ O#W##O###O
 #B..h#a.a#
 #b...D...#
 W.tc.#...G
-#..c.#w.aG
+#.c..#w.aG
 O#WD#O##=O
 * highland work weaver roof=gable over=1 job=shepherd:shepherd x=white_wool;light_gray_wool;brown_wool z=brown_carpet y=light_gray_carpet
 O#W#W#O
@@ -718,7 +718,7 @@ W..tccct.4W
 #........5#
 O.........O
 W.r..-..r.W
-O###DDD###O
+O###GGG###O
 o,,,,,,,,,o
 o,,,,,,,e,o
 --
@@ -735,15 +735,15 @@ O#W#W#O
 #B.v.r#
 #b...h#
 W.tc..W
-#..c.s#
+#....s#
 O##D##O
 * crystal home round roof=hip over=1
  O#W#O 
 O#B.B#O
 #.b.b.#
 W..-..W
-#h...r#
-O#tc.#O
+#hc..r#
+O#t..#O
  O#D#O 
 * crystal home shelf roof=steep over=1 h=3
 O#W##W##O
@@ -760,7 +760,7 @@ W.......W
 O.FFfFF.O
 #z.....z#
 Ws.....r#
-O#W#DD##O
+O#W#GG##O
 * crystal work brewery h=4 roof=vault job=cleric:brewer x=barrel[facing=up];water_cauldron[level=3] top=potted_brown_mushroom;potted_red_mushroom
 O#W#h#W#O
 #J.x.x.s#
@@ -809,7 +809,7 @@ W.gg...gg.W
 O.tc.-.ct.O
 W.tc.-.ct.W
 #....-....#
-O###DDD###O
+O###GGG###O
 o,,,,,,,,,o
 o__e______o
 """;

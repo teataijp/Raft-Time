@@ -44,6 +44,8 @@ public final class House {
     boolean wallAt(int u, int d) { return wallish(up != null && !p.loft() && at(up, u, d) != ' ' ? at(up, u, d) : at(g, u, d)); }
     /** An upper wall stands on this cell. */
     boolean tall(int u, int d) { return up != null && at(up, u, d) != ' '; }
+    /** Inside the walls or on the veranda. */
+    boolean within(int c) { for (int d = 0; d < D; d++) for (int u = 0; u < U; u++) if (c(u, d) == c && at(g, u, d) != ' ') return true; return false; }
     /** Loft floor above this cell. */
     boolean lofty(int u, int d) { return up != null && p.loft() && at(up, u, d) != ' '; }
     void window(int u, int y, int d) { if (!pane.equals("air") && hard(u, y, d)) put(u, y, d, pane); }
@@ -129,7 +131,8 @@ public final class House {
                 int d = lo + (int) ((hi - lo + 1) * (i + .5) / n); for (int t = 0; t < 9; t++) { int e = d + ((t & 1) == 0 ? t / 2 : -(t + 1) / 2); if (e < lo || e > hi) continue; boolean clear = true; for (int u = 0; u < U; u++) if (Character.isDigit(at(m, u, e)) || at(m, u, e) == 'l') clear = false; if (clear) { d = e; break; } } int a = 99, b = -1; for (int[] t : room) if (t[1] == d) { a = Math.min(a, t[0]); b = Math.max(b, t[0]); } if (b < 0) continue; int e = b; for (int u = a; u <= b; u++) if (!inside(m, u, d)) { e = u - 1; break; } // the first unbroken stretch
                 if (e - a > 11) e = a + 11; boolean roofed = true; for (int u = a; u <= e; u++) if (at(m, u, d) == '_') roofed = false; if (!roofed) continue;
                 if (!ceiling) for (int u = a; u <= e; u++) if (!hard(u, y + h, d)) put(u, y + h, d, w1("beam", "@U")); // a tie beam from wall to wall
-                int u = (a + e) / 2; if (Character.isDigit(at(m, u, d))) u++; if (hard(u, y + h, d) && !hard(u, y + h - 1, d)) { if (wear == Wear.LIVED) put(u, y + h - 1, d, "lantern[hanging=true]"); else if (wear == Wear.ABANDONED) put(u, y + h - 1, d, "chain[axis=y]"); }
+                int u = (a + e) / 2; if (Character.isDigit(at(m, u, d))) u++; for (int t = 0; t <= e - a; t++) { int v = (a + e) / 2 + ((t & 1) == 0 ? t / 2 : -(t + 1) / 2); if (v >= a && v <= e && ".-+".indexOf(at(m, v, d)) >= 0) { u = v; break; } } // over free floor: whoever climbs on a table must not get stuck under the lamp
+                if (hard(u, y + h, d) && !hard(u, y + h - 1, d)) { if (wear == Wear.LIVED) put(u, y + h - 1, d, "lantern[hanging=true]"); else if (wear == Wear.ABANDONED) put(u, y + h - 1, d, "chain[axis=y]"); }
             }
         }
     }
@@ -148,8 +151,8 @@ public final class House {
                 case 'r' -> put(u, y, d, Grid.hash(u, d, 3 + ox) < .5 ? "barrel[facing=up]" : "barrel[facing=@" + o + "]");
                 case 'R' -> { put(u, y, d, "barrel[facing=@" + o + "]"); put(u, y + 1, d, Grid.hash(u, d, 9 + oz) < .6 ? "barrel[facing=@" + o + "]" : p.get("z", "barrel[facing=up]").split(";")[0].replace("@I", "@" + o)); }
                 case 'C' -> { put(u, y, d, "chest" + to); chests.add(new Spot(c(u, d), y, "side")); }
-                case 't' -> { put(u, y, d, wood + "_fence"); put(u, y + 1, d, k.list("cloth")[1] + "_carpet"); }
-                case 'T' -> { put(u, y, d, wood + "_slab[type=top]"); if (Grid.hash(u, d, 4 + ox) < .5) put(u, y + 1, d, Grid.hash(u, d, 5) < .5 ? "potted_" + plant() : "candle[candles=2,lit=" + (wear == Wear.LIVED) + "]"); }
+                case 't' -> { put(u, y, d, wood + "_stairs[facing=@" + turn(o) + ",half=top]"); /* a fence as a leg is higher than a villager can step down from */ }
+                case 'T' -> { put(u, y, d, wood + "_stairs[facing=@" + turn(o) + ",half=top]"); if (Grid.hash(u, d, 4 + ox) < .5) put(u, y + 1, d, Grid.hash(u, d, 5) < .5 ? "potted_" + plant() : "candle[candles=2,lit=" + (wear == Wear.LIVED) + "]"); }
                 case 'c' -> { char f = 'F'; for (int e = 0; e < 4; e++) { char a = at(m, u + LU[e], d + LD[e]); if (a == 't' || a == 'T') f = LN[e]; } put(u, y, d, wood + "_stairs[facing=@" + turn(f) + "]"); } // the back of the seat is away from the table
                 case 'h' -> { put(u, y, d, "furnace[facing=@" + o + ",lit=" + (wear == Wear.LIVED) + "]"); flue(u, y + 1, d); }
                 case 'H' -> { put(u, y, d, p.get("fire", "blast_furnace[facing=@F,lit=true]").replace("@F", "@" + o)); flue(u, y + 1, d); }
@@ -157,13 +160,13 @@ public final class House {
                 case 'm' -> put(u, y, d, "crafting_table");
                 case 'w' -> put(u, y, d, "water_cauldron[level=3]");
                 case 'p' -> put(u, y, d, "decorated_pot[facing=@F]");
-                case 'v' -> { put(u, y, d, wood + "_slab[type=top]"); put(u, y + 1, d, "potted_" + plant()); }
+                case 'v' -> { put(u, y, d, wood + "_stairs[facing=@" + turn(o) + ",half=top]"); put(u, y + 1, d, "potted_" + plant()); }
                 case 'f' -> put(u, y, d, wood + "_stairs[facing=@" + turn(o) + ",half=top]");
-                case 'F' -> { put(u, y, d, wood + "_slab[type=top]"); String z = p.get("top", ""); if (!z.isEmpty()) put(u, y + 1, d, z.split(";")[(u + d) % z.split(";").length]); }
-                case 'x', 'y', 'z' -> { String[] z = p.get(String.valueOf(q), "barrel[facing=up]").split(";"); String b = z[(u + d + r.integers(2)) % z.length].replace("@I", "@" + o); put(u, y, d, b); if (q != 'y' && z.length > 1 && Grid.hash(u, d, 11 + ox) < .45 && Masonry.look(Masonry.id(b)).kind == 1 && b.indexOf("slab") < 0) put(u, y + 1, d, z[0].replace("@I", "@" + o)); }
-                case '-' -> put(u, y, d, k.list("beds")[bedColour] + "_carpet");
-                case '+' -> put(u, y, d, p.get("mat", "brown") + "_carpet");
-                case 'l' -> { for (int i = 0; i <= h; i++) put(u, y + i, d, "ladder[facing=@" + o + "]"); }
+                case 'F' -> { put(u, y, d, wood + "_stairs[facing=@" + turn(o) + ",half=top]"); String z = p.get("top", ""); if (!z.isEmpty()) put(u, y + 1, d, z.split(";")[(u + d) % z.split(";").length]); }
+                case 'x', 'y', 'z' -> { String[] z = p.get(String.valueOf(q), "barrel[facing=up]").split(";"); String b = z[(u + d + r.integers(2)) % z.length].replace("@I", "@" + o); put(u, y, d, b); if (q != 'y' && z.length > 1 && Grid.hash(u, d, 11 + ox) < .45 && Masonry.look(Masonry.id(b)).kind == 1 && b.indexOf("slab") < 0 && !b.startsWith("sea_pickle")) put(u, y + 1, d, z[0].replace("@I", "@" + o)); }
+                case '-' -> put(u, y - 1, d, k.list("beds")[bedColour] + "_wool"); // let into the floor: villagers hop at the edge of a carpet
+                case '+' -> put(u, y - 1, d, p.get("mat", "brown") + "_wool");
+                case 'l' -> { for (int i = 0; i <= h; i++) put(u, y + i, d, "scaffolding[bottom=false,distance=0]"); } // players climb it, villagers go round it; a ladder carries them up and never down
                 case 'a' -> put(u, y, d, "hay_block[axis=@U]");
                 case 'g' -> { put(u, y, d, k == Setting.DESERT || k == Setting.TROPICAL ? "sand" : "farmland[moisture=7]"); }
                 case 'u' -> { put(u, y - 1, d, "water"); put(u, y - 2, d, k.g("base2")); }
@@ -201,7 +204,7 @@ public final class House {
     }
     private void outer(char want, java.util.function.BiConsumer<int[], Integer> f) { for (int d = 0; d < D; d++) for (int u = 0; u < U; u++) if (g[d][u] == want) for (int e = 0; e < 4; e++) if (at(g, u + LU[e], d + LD[e]) == ' ') f.accept(new int[]{u, d}, e); }
     /** A little roof over every window. */
-    private void shades() { outer('W', (a, e) -> add(a[0] + LU[e], y0 + 2, a[1] + LD[e], (k == Setting.VOLCANIC || k == Setting.CRYSTAL ? "waxed_copper" : wood) + "_trapdoor[facing=@" + LN[e] + ",half=top,open=false]")); }
+    private void shades() { outer('W', (a, e) -> add(a[0] + LU[e], y0 + (p.h > 3 && p.tall() ? 3 : 2), a[1] + LD[e], (k == Setting.VOLCANIC || k == Setting.CRYSTAL ? "waxed_copper" : wood) + "_trapdoor[facing=@" + LN[e] + ",half=top,open=false]")); }
     /** Herbs under the windows. */
     private void boxes() { outer('W', (a, e) -> { int u = a[0] + LU[e], d = a[1] + LD[e], q = c(u, d); if (q >= 0 && !s.lane(q) && !hard(u, y0, d)) { put(u, y0, d, wood + "_trapdoor[facing=@" + LN[e] + ",half=top,open=false]"); put(u, y0 + 1, d, "potted_" + plant()); } }); }
     /** Sloping stone against the posts. */
@@ -219,12 +222,12 @@ public final class House {
         if (wear == Wear.RUINED) { // one corner gave way: everything above a slope that starts there is gone, and lies below it
             int cu = r.random() < .5 ? 0 : U - 1, cd = r.random() < .5 ? D - 1 : p.open; double slope = r.uniform(.55, .8), base = r.uniform(.2, 1.4), reach = Math.max(U, D); int fell = 0;
             for (int d = -2; d <= D + 1; d++) for (int u = -2; u <= U + 1; u++) { int q = c(u, d); if (q < 0) continue; double a = Math.hypot(u - cu, d - cd), t = y0 + base + a * slope + 1.6 * Grid.fbm(u / 2.3, d / 2.3, ox + 77, 2); for (int y = Math.max(y0, (int) Math.ceil(t)); y <= hi; y++) if (w.mine.get(w.i(q, y))) { String n = w.at(q, y); if (n.contains("_bed[") || n.startsWith("chest")) continue; w.set(q, y, "air"); fell++; } }
-            for (int n = Math.min(26, fell / 10), i = 0, z = 0; i < n && z < 300; z++) { int u = (int) Math.rint(cu + r.normal() * U * .3), d = (int) Math.rint(cd + r.normal() * D * .3), q = c(u, d); if (q < 0 || s.lane(q) || at(g, u, d) == ' ' && s.taken(q)) continue; int y = w.ground(q); if (y > y0 + 1 || y < y0 - 3) continue; String t = r.random() < .5 ? k.g("low") : r.random() < .5 ? k.g("base2") : wall; String under = w.at(q, y - 1); if (under.contains("stairs") || under.contains("slab") || under.contains("_bed") || under.contains("fence") || under.startsWith("chest") || w.mat(q, y - 1).kind != 1) continue; w.set(q, y, r.random() < .3 ? roof + "_slab[type=bottom]" : t); i++; }
+            for (int n = Math.min(26, fell / 10), i = 0, z = 0; i < n && z < 300; z++) { int u = (int) Math.rint(cu + r.normal() * U * .3), d = (int) Math.rint(cd + r.normal() * D * .3), q = c(u, d); if (q < 0 || s.lane(q) || at(g, u, d) == ' ' && s.taken(q)) continue; int y = w.ground(q); if (y > y0 + 1 || y < y0 - 3) continue; String t = r.random() < .5 ? k.g("low") : r.random() < .5 ? k.g("base2") : wall; String under = w.at(q, y - 1); if (under.contains("stairs") || under.contains("slab") || under.contains("_bed") || under.contains("fence") || under.startsWith("chest") || w.mat(q, y - 1).kind != 1 || !w.square(q, y - 1, 0) || !w.square(q, y - 1, 1)) continue; w.set(q, y, r.random() < .3 ? roof + "_slab[type=bottom]" : t); i++; }
         }
         for (int j : own) { int q = j / w.I.ny, y = j % w.I.ny - w.I.sea; if (!w.mine.get(j)) continue; String n = w.at(q, y), id = Masonry.id(n); double e = Grid.hash(q, y, 31);
             if (id.endsWith("_pane") && e < .55) w.set(q, y, e < .2 ? "cobweb" : "air"); else if (id.endsWith("carpet") && e < .6 || id.startsWith("potted") && e < .8 || id.startsWith("candle")) w.set(q, y, "air"); else if (id.equals("water_cauldron")) w.set(q, y, "cauldron"); else if (id.equals("cobblestone") && e < .5) w.set(q, y, "mossy_cobblestone"); else if (id.equals("stone_bricks") && e < .5) w.set(q, y, e < .25 ? "mossy_stone_bricks" : "cracked_stone_bricks"); else if (id.equals("polished_blackstone_bricks") && e < .5) w.set(q, y, "cracked_polished_blackstone_bricks"); else if (id.equals("mud_bricks") && e < .4) w.set(q, y, "packed_mud"); }
         // webs in the corners, moss on what is left
-        for (int d = 0; d < D; d++) for (int u = 0; u < U; u++) if (at(g, u, d) == '.' && r.random() < .10) { int y = y0 + p.h - 1; if (hard(u, y + 1, d) && !hard(u, y, d)) { int n = 0; for (int e = 0; e < 4; e++) if (hard(u + LU[e], y, d + LD[e])) n++; if (n > 0) put(u, y, d, "cobweb"); } else if (hard(u, y0 - 1, d) && !hard(u, y0, d) && w.mat(c(u, d), y0 - 1).kind == 1) put(u, y0, d, "moss_carpet"); }
+        for (int d = 0; d < D; d++) for (int u = 0; u < U; u++) if (at(g, u, d) == '.' && r.random() < .10) { int y = y0 + p.h - 1; if (hard(u, y + 1, d) && !hard(u, y, d)) { int n = 0; for (int e = 0; e < 4; e++) { int q = c(u + LU[e], d + LD[e]); if (q >= 0 && w.square(q, y, 0) && w.square(q, y, 1) && w.mat(q, y).kind == 1) n++; } if (n > 0) put(u, y, d, "cobweb"); } else if (hard(u, y0 - 1, d) && !hard(u, y0, d) && w.mat(c(u, d), y0 - 1).kind == 1) put(u, y0, d, "moss_carpet"); }
         beds.clear(); jobs.clear();
     }
 }

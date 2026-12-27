@@ -43,6 +43,10 @@ public final class Sketch {
     public double[] spot(String pp) { double[] p = shifted(pp.charAt(0) - '0', pp.charAt(1) - '0'); return place(p); }
     /** Several grid points "263545" as a line in centred blocks. */
     public double[][] line(String pts) { double[][] p = points(pts); for (int i = 0; i < p.length; i++) p[i] = place(p[i]); return p; }
+    /** Any place of the drafting grid, fractions allowed, not shifted by the seed: for authored controls between the plan's own points. */
+    public double[] point(double x, double z) { return place(new double[]{x, z}); }
+    /** The other way: grid coordinates of centred blocks. */
+    public double[] grid(double x, double z) { return new double[]{(x * cos + z * sin) * flip / k + cx, (-x * sin + z * cos) / k + cz}; }
     private double[] place(double[] p) { double a = (p[0] - cx) * k * flip, b = (p[1] - cz) * k; return new double[]{a * cos - b * sin, a * sin + b * cos}; }
     /** Blocks per grid unit. */
     public double unit() { return k; }
