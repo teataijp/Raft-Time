@@ -9,7 +9,8 @@
 Not covered there: FTB Teams, storm damage, rescue and coming back aboard after a ship has moved, the Leviathan.
 
 ## Version 2.x, a raft against the smallest pirate
-`test/RaiderTest` with `-Dt.raidertest.duel=N` fights N times a lone captain on a raft against a FIGHTER of level 1 and tells what happened to a raft that is lost. Up to 2.1.0-beta.1.1 the fighter ran into the raft in 38 of 100 fights and pressed 3 of 140 rafts under, whole as they were; since then in none of 100.
+`test/RaiderTest` with `-Dt.raidertest.duel=N` fights N times a lone captain on a raft against a FIGHTER of level 1 and tells what happened to a raft that is lost. Up to 2.1.0-beta.1.1 the fighter ran into the raft in 38 of 100 fights and pressed 3 of 140 rafts under, whole as they were; since then in none of 100. `-Dt.raidertest.foe=WARSHIP` or `CARRIER` for the other two. `-Dt.raidertest.beside=true` lays all three against a raft, along and bow on, and sees them get off; and breaks a raft and a small boat, alone, with a pirate held against them and just touched by one, and sees them go down.
+
 ## Version 2.x, autumn woods
 Where a design draws orange or golden trees, `build/Grove` plants the whole wood round them as drawn (elsewhere drawn woods are only pictures, the biome grows its own), and `mixin/GroveMixin` keeps the trees of the pack out of there while the world is made. Islands already drawn keep their look.
 `test/LeafTest` (`-Dt.leaftest=true`) covers the two leaves and the dry grass as blocks and drawings of older versions. `test/GroveTest` (`-Dt.grovetest=true` with `-Dt.layout`) makes such islands to the end: trees as drawn, on ground, no leaf that can decay, no other trees among them, saplings grow; `-Dt.nogrove=true` makes the same islands without our trees, to compare places taken by buildings and lairs. Pack parts `grove` and `grovenone`. Drawings without a world: `tools/isles/gloom.sh grove`.
