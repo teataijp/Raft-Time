@@ -48,10 +48,13 @@ public final class Layouts {
             of(72, "hanging_isles", 370, 446, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.HangingIsles()),
             of(73, "spiral_arms", 360, 408, Kind.LARGE, Setting.REEF, new com.raftime.endlessocean.isles.design2.SpiralArms()),
             of(74, "the_spine", 370, 418, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.TheSpine()),
-            of(75, "the_porcelain_fleet", 332, 380, Kind.LARGE, Setting.REEF, new com.raftime.endlessocean.isles.design2.ThePorcelainFleet()),
+            of(75, "the_porcelain_fleet", 332, 380, Kind.LARGE, Setting.REEF, new com.raftime.endlessocean.isles.design2.ThePorcelainFleet()).withRare(),
             of(76, "nightbloom_basin", 396, 444, Kind.LARGE, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.NightbloomBasin()),
             of(77, "the_sand_organ", 416, 464, Kind.LARGE, Setting.DESERT, new com.raftime.endlessocean.isles.design2.TheSandOrgan()),
-            of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest())
+            of(78, "gallows_reach", 344, 392, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.GallowsReach()),
+            of(79, "the_empty_council", 388, 436, Kind.LARGE, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.TheEmptyCouncil()),
+            of(80, "ember_viaduct", 428, 476, Kind.LARGE, Setting.ASH, new com.raftime.endlessocean.isles.design2.EmberViaduct()).withRare(),
+            of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()).withRare()
 
             // ---- trials 101-112
 
