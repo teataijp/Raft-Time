@@ -393,7 +393,7 @@ O#####O
 #z.z.z#
 #z...z#
 OR...RO
-#..C..#
+#C....#
 O##D##O
  #...#
  O#D#O
@@ -650,8 +650,8 @@ O#W#W#O
 O#W##O###O
 #B..h#a.a#
 #b...D...#
-W.tc.#...G
-#.c..#w.aG
+Wtc..#...G
+#c...#w.aG
 O#WD#O##=O
 * highland work weaver roof=gable over=1 job=shepherd:shepherd x=white_wool;light_gray_wool;brown_wool z=brown_carpet y=light_gray_carpet
 O#W#W#O
