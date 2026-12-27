@@ -112,11 +112,11 @@ public final class ShipPhysics {
             ask(l, c.x, c.z, way, bend, -bow, bow + soon, side + 3); if (speed > 14 && Math.abs(bend * need) > .2) ask(l, c.x, c.z, way, 0, bow, bow + need, side + 3);
         }
         // she takes her way off like a ship and not like a cart against a wall: 6 blocks a second every second, so a fast one looks 150 blocks ahead
-        v.shore = papers(v) && floor(l, c.x + Math.sin(way) * bow, c.z + Math.cos(way) * bow) > keel(s) ? 0 : 1e9; double free = 0, x = c.x + Math.sin(way) * bow, z = c.z + Math.cos(way) * bow; if (here) for (double pace = speed > 14 ? 4 : 2; free < need; ) {
+        v.shore = papers(v) && blocked(l, s, c.x + Math.sin(way) * bow, c.z + Math.cos(way) * bow) ? 0 : 1e9; double free = 0, x = c.x + Math.sin(way) * bow, z = c.z + Math.cos(way) * bow; if (here) for (double pace = speed > 14 ? 4 : 2; free < need; ) {
             double t = turn(way, bend, free + pace), nx = x + Math.sin(t) * pace, nz = z + Math.cos(t) * pace, dx = Math.cos(t) * side, dz = -Math.sin(t) * side;
             // over her whole beam: a hull that straddles two rows of chunks needs both. At the end to half a block, or her pace would fall in steps
             if (alive(l, v, nx, nz) && alive(l, v, nx + dx, nz + dz) && alive(l, v, nx - dx, nz - dz)) {
-                x = nx; z = nz; free += pace; if (v.shore > 1e8 && papers(v)) { double k = keel(s); for (double q = Math.max(0, pace - 1); q >= 0; q--) { double px = x - Math.sin(t) * q, pz = z - Math.cos(t) * q; if (floor(l, px, pz) > k || floor(l, px + dx, pz + dz) > k || floor(l, px - dx, pz - dz) > k) { v.shore = Math.max(0, free - q - 1); break; } } } // block by block, or a thin wall slips through
+                x = nx; z = nz; free += pace; if (v.shore > 1e8 && papers(v)) { for (double q = Math.max(0, pace - 1); q >= 0; q--) { double px = x - Math.sin(t) * q, pz = z - Math.cos(t) * q; if (blocked(l, s, px, pz) || blocked(l, s, px + dx, pz + dz) || blocked(l, s, px - dx, pz - dz)) { v.shore = Math.max(0, free - q - 1); break; } } } // block by block, or a thin wall slips through
             } else if (pace > .5) pace /= 2; else break;
         }
         double most = 1e9, slow = EASE, over = Math.max(0, speed * speed - own * own) / 2; v.free = free;
@@ -126,14 +126,19 @@ public final class ShipPhysics {
         v.soft = most; v.slow = slow; v.open = Math.max(0, Math.min(1, (v.shore - 4) / 40));
     }
     private static final double LAND = 2.3;
-    private static boolean papers(Vessel v) { return v.kind == Vessel.Kind.CREWED && v.motion.quick > 1.02; }
+    static boolean papers(Vessel v) { return v.kind == Vessel.Kind.CREWED && v.motion.quick > 1.02; }
     private static double keel(ServerSubLevel s) { return s.boundingBox().minY() + 0.1; }
-    /** Top of the ground under the water, in a chunk that is known to be there. */
-    private static double floor(ServerLevel l, double x, double z) { int bx = (int) Math.floor(x), bz = (int) Math.floor(z); var c = l.getChunkSource().getChunkNow(bx >> 4, bz >> 4); return c == null ? -1e9 : c.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, bx & 15, bz & 15) + 1; }
+    /** Whether something solid stands between her keel and her mast heads here, in a chunk that is known to be there. What hangs in the air above her, or lies deeper, is no shore. */
+    private static boolean blocked(ServerLevel l, ServerSubLevel s, double x, double z) {
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z); var c = l.getChunkSource().getChunkNow(bx >> 4, bz >> 4); if (c == null) return false; double keel = keel(s);
+        int top = c.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, bx & 15, bz & 15); if (top + 1 <= keel) return false;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(); for (int y = (int) Math.floor(keel), end = Math.min(top, (int) s.boundingBox().maxY()); y <= end; y++) if (c.getBlockState(p.set(bx, y, bz)).blocksMotion()) return true;
+        return false;
+    }
     /** A ship that ran aground slips back into deep water, the way she came, once somebody at the wheel has the sails taken in. */
     private static void aground(ServerLevel l, Vessel v, ServerSubLevel s, double speed) {
         if (v.kind != Vessel.Kind.CREWED || v.holding || l.getGameTime() % 5 != 0) return;
-        double k = keel(s), hx = (s.boundingBox().maxX() - s.boundingBox().minX()) / 2, hz = (s.boundingBox().maxZ() - s.boundingBox().minZ()) / 2; int nx = (int) Math.ceil(hx / 3), nz = (int) Math.ceil(hz / 3); boolean touch = false; for (int i = -nx; i <= nx && !touch; i++) for (int j = -nz; j <= nz && !touch; j++) touch = floor(l, v.at.x + hx * i / Math.max(1, nx), v.at.z + hz * j / Math.max(1, nz)) > k; // close enough together for a pillar
+        double hx = (s.boundingBox().maxX() - s.boundingBox().minX()) / 2, hz = (s.boundingBox().maxZ() - s.boundingBox().minZ()) / 2; int nx = (int) Math.ceil(hx / 3), nz = (int) Math.ceil(hz / 3); boolean touch = false; for (int i = -nx; i <= nx && !touch; i++) for (int j = -nz; j <= nz && !touch; j++) touch = blocked(l, s, v.at.x + hx * i / Math.max(1, nx), v.at.z + hz * j / Math.max(1, nz)); // close enough together for a pillar
         if (!touch) { v.came = v.at; v.aground = false; v.slips = v.stuck = 0; return; }
         v.stuck = v.power > 0 && speed < 1 ? v.stuck + 1 : 0; // five seconds under sail without getting anywhere
         if (v.stuck > 20 && v.came != null && !v.aground) { v.aground = true; for (var p : v.crew) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.ship.aground"), true); }
