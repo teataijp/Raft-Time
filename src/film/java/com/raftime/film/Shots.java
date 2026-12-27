@@ -56,7 +56,7 @@ final class Shots {
 
     private static final class Captain extends Shot {
         Captain() { super("clip3", 6); runup = 6; } private Vec3 soft; @Override double waves() { return .4; }
-        private final Path3 p = new Path3(new double[]{0, 8, 2.75, .12, 48}, new double[]{2, 24, 2.7, .1, 48}, new double[]{4, 54, 2.55, .06, 47}, new double[]{6, 84, 2.4, .02, 46});
+        private final Path3 p = new Path3(new double[]{0, 20, 2.9, .62, 46}, new double[]{2, 34, 2.8, .52, 46}, new double[]{4, 60, 2.6, .36, 46}, new double[]{6, 88, 2.45, .2, 46});
         @Override double[] camera(Reel.Hull h, double t) {
             double[] k = p.at(t); double y = heading(h), a = Math.toRadians(k[0]); BlockPos s = Stage.plan.posts().helmStand(); Vec3 head = Ships.toWorld(h.pose(), new Vec3(h.core().getX() + s.getX() + .5, h.core().getY() + s.getY() + 1.42, h.core().getZ() + s.getZ() + .5)), rel = head.subtract(h.at()); soft = soft == null ? rel : soft.add(rel.subtract(soft).scale(.12)); Vec3 to = h.at().add(soft);
             double side = Math.sin(a) * k[1], ahead = Math.cos(a) * k[1] + .3; Vec3 eye = to.add(-Math.cos(y) * side + Math.sin(y) * ahead, k[2], Math.sin(y) * side + Math.cos(y) * ahead); return look(eye, to.add(Math.sin(y) * .28, -.1, Math.cos(y) * .28), k[3], t, .7);

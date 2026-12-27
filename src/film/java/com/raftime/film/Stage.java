@@ -58,7 +58,7 @@ final class Stage {
     static BlockPos on(BlockPos p) { return ship.core.offset(p); }
 
     private static void launch() {
-        plan = EnemyYard.plan(EnemyYard.Type.WARSHIP, 16, Long.getLong("endlessocean.filmhull", 21L)); BlockPos c = BlockPos.containing(start.x, 200, start.z); Set<BlockPos> all = new LinkedHashSet<>();
+        plan = EnemyYard.plan(EnemyYard.Type.WARSHIP, 16, Long.getLong("endlessocean.filmhull", 2L)); BlockPos c = BlockPos.containing(start.x, 200, start.z); Set<BlockPos> all = new LinkedHashSet<>();
         for (int i = 0; i < plan.places().length; i++) { BlockPos p = c.offset(plan.places()[i]); all.add(p); l.setBlock(p, plan.states()[i], 2 | 16); }
         for (BlockPos p : all) { BlockState s = l.getBlockState(p); if (s.getBlock() instanceof net.minecraft.world.level.block.CrossCollisionBlock) l.setBlock(p, net.minecraft.world.level.block.Block.updateFromNeighbourShapes(s, l, p), 2 | 16); }
         ship = Shipyard.assemble(l, all, c, Vessel.Kind.CREWED); if (ship == null) throw new IllegalStateException("not assembled"); ship.owner = me.getUUID(); ship.ownerName = "Captain"; Shipyard.afloat(l, ship, start);

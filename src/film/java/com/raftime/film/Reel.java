@@ -44,9 +44,11 @@ public final class Reel {
     public static void advance() {
         Minecraft mc = Minecraft.getInstance(); var srv = mc.getSingleplayerServer(); if (shot == null || srv == null || mc.level == null) return;
         if (state == State.OFF) {
-            clock = Util.timeSource; now = base = nanos = Util.getNanos(); Util.timeSource = () -> nanos; frames = 0; frame = 0; runup = (int) Math.round(shot.runup * FPS); state = State.RUNUP; expected = -1; view = null; LOG.setLength(0); LOG.append("frame,seconds,ticks,partial,shipx,shipy,shipz,shipyaw,camx,camy,camz,camyaw,campitch,real_s\n"); last = System.nanoTime();
+            clock = Util.timeSource; nanos = Util.getNanos(); Util.timeSource = () -> nanos; frames = 0; frame = 0; runup = (int) Math.round(shot.runup * FPS); state = State.RUNUP; expected = -1; view = null; LOG.setLength(0); LOG.append("frame,seconds,ticks,partial,shipx,shipy,shipz,shipyaw,camx,camy,camz,camyaw,campitch,real_s\n"); last = System.nanoTime();
             // a tick may be under way: let it end and see where the count stands
-            nap(400); expected = serverTicks; say("lockstep from server tick " + expected); moved = false; return;
+            nap(400); expected = serverTicks;
+            // the server's ticks fall into the very frames in which the client ticks, one for one: ships are eased by the packets that came in between
+            now = base = nanos = ((ServerClockMixin) (Object) srv).film$next() - 49_000_000L; say("lockstep from server tick " + expected); moved = false; return;
         }
         moved = false; if (state == State.HOLD || warm > 0) return; // time stands still, the picture settles
         step(srv); if (state == State.RUNUP && --runup <= 0) { state = State.HOLD; held = 0; steady = System.nanoTime(); }
