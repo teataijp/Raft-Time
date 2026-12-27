@@ -135,8 +135,8 @@ public final class LeviathanTest {
         await(3000, "two ships", () -> data().phase == SeaData.Phase.COMBAT);
         step(30, "two landed", () -> {}); step(200, "two ships meet it", () -> { leapt("two ships", upFrom); GOAL.put(v, v.at); GOAL.put(other, other.at); });
         step(1600, "two ships fight", () -> reset()); step(1, "after that", () -> swims("two ships"));
-        step(1, "onto her deck", () -> { Mob b = boss(); ServerSubLevel h = v == null ? null : v.sub(l); if (b == null || h == null) return; Encounter.rest(l, b); var q = h.boundingBox(); b.setPos((q.minX() + q.maxX()) / 2, q.maxY() + .5, (q.minZ() + q.maxZ()) / 2); laid = b.position(); });
-        step(50, "off her deck", () -> { Mob b = boss(); check("laid on a hull, it slides off into the water", laid != null && b != null && b.isInWater() && b.getY() < 63, laid == null ? "no ship" : f(laid) + " to " + (b == null ? "none" : f(b.position())) + ", " + Encounter.doing()); });
+        step(50, "onto her deck", () -> { Mob b = boss(); ServerSubLevel h = v == null ? null : v.sub(l); if (b == null || h == null) return; Encounter.rest(l, b); var q = h.boundingBox(); b.setPos((q.minX() + q.maxX()) / 2, q.maxY() + .5, (q.minZ() + q.maxZ()) / 2); laid = b.position(); });
+        step(1, "off her deck", () -> { Mob b = boss(); check("laid on a hull, it slides off into the water", laid != null && b != null && b.isInWater() && b.getY() < 63, laid == null ? "no ship" : f(laid) + " to " + (b == null ? "none" : f(b.position())) + ", " + Encounter.doing()); });
         step(400, "win", () -> { Mob b = boss(); if (b == null) return; b.setInvulnerable(false); b.setNoAi(false); b.hurt(l.damageSources().genericKill(), Float.MAX_VALUE); if (b.isAlive()) b.kill(); });
         await(400, "won", () -> Temple.beaten(srv)); step(1, "won", () -> check("beaten, the temple is won", Temple.beaten(srv) && data().phase == SeaData.Phase.NONE, data().phase + ""));
         step(300, "quiet", () -> {}); step(1, "for good", () -> check("it never comes back", data().phase == SeaData.Phase.NONE, data().phase + ""));
