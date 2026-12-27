@@ -21,6 +21,8 @@ public final class SupportCases {
         WRONG.put("lamp without hold ", v -> { put(v, 0, 3, 0, "oak_planks"); put(v, 1, 3, 0, "wall_torch[facing=west]"); });
         WRONG.put("chain without an anchor", v -> { put(v, 0, 3, 0, "oak_planks"); put(v, 0, 4, 0, "oak_planks"); put(v, 1, 6, 0, "chain[axis=y]"); });
         WRONG.put("ladder without hold", v -> put(v, 0, 3, 0, "ladder[facing=east]"));
+        WRONG.put("no such state", v -> put(v, 0, 3, 0, "anvil[facing=x]"));
+        WRONG.put("sign covered", v -> { put(v, 0, 3, 0, "oak_sign[rotation=0]"); put(v, 0, 3, 2, "stone"); });
         WRONG.put("sign or banner without hold", v -> put(v, 0, 5, 0, "oak_wall_sign[facing=north]"));
         WRONG.put("half a door", v -> put(v, 0, 3, 0, "oak_door[facing=east,half=lower,hinge=left,open=false]"));
         WRONG.put("half a bed", v -> { put(v, 0, 3, 0, "red_bed[facing=east,part=foot]"); put(v, 0, 3, 1, "red_bed[facing=east,part=head]"); });
@@ -34,6 +36,7 @@ public final class SupportCases {
         WRONG.put("thin stem", v -> { for (int y = 3; y < 8; y++) rock(v, 0, y, 0); for (int y = 8; y < 16; y++) for (int x = -4; x < 5; x++) for (int z = -4; z < 5; z++) rock(v, x, y, z); });
         WRONG.put("too heavy for its chains", v -> { for (int y = 3; y < 20; y++) put(v, 0, y, 0, "oak_log[axis=y]"); for (int x = 1; x < 9; x++) put(v, x, 19, 0, "oak_planks"); put(v, 8, 18, 0, "chain[axis=y]"); for (int x = 5; x < 12; x++) for (int z = -3; z < 4; z++) put(v, x, 17, z, "stone_bricks"); });
         RIGHT.put("a lamp under a beam", v -> { for (int y = 3; y < 8; y++) put(v, 0, y, 0, "oak_log[axis=y]"); put(v, 1, 7, 0, "oak_planks"); put(v, 1, 6, 0, "chain[axis=y]"); put(v, 1, 5, 0, "lantern[hanging=true]"); });
+        RIGHT.put("a sign with its back to a wall", v -> { put(v, 0, 3, 0, "oak_sign[rotation=4]"); put(v, 1, 3, 0, "stone"); put(v, -5, 3, 0, "stone"); });
         RIGHT.put("a hung deck", v -> { for (int y = 3; y < 9; y++) put(v, 0, y, 0, "oak_log[axis=y]"); for (int x = 1; x < 6; x++) put(v, x, 8, 0, "oak_planks"); put(v, 2, 7, 0, "chain[axis=y]"); put(v, 5, 7, 0, "chain[axis=y]"); for (int x = 2; x < 6; x++) put(v, x, 6, 0, "oak_slab[type=top]"); });
         RIGHT.put("door, bed, ladder, chest", v -> { put(v, 0, 3, 0, "oak_door[facing=east,half=lower,hinge=left,open=false]"); put(v, 0, 4, 0, "oak_door[facing=east,half=upper,hinge=left,open=false]"); put(v, 4, 3, 0, "red_bed[facing=east,part=foot]"); put(v, 5, 3, 0, "red_bed[facing=east,part=head]"); put(v, 8, 3, 0, "oak_log"); put(v, 9, 3, 0, "ladder[facing=east]"); put(v, 12, 3, 0, "chest[facing=south]"); put(v, 12, 4, 0, "oak_slab[type=top]"); put(v, 13, 3, 0, "oak_log"); put(v, 13, 4, 0, "oak_log"); });
         RIGHT.put("tree and flower", v -> { for (int y = 3; y < 9; y++) put(v, 0, y, 0, "oak_log[axis=y]"); for (int x = -2; x < 3; x++) for (int z = -2; z < 3; z++) if (x != 0 || z != 0) put(v, x, 8, z, "oak_leaves"); put(v, 6, 2, 0, "grass_block"); put(v, 6, 3, 0, "poppy"); });

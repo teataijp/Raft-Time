@@ -88,6 +88,7 @@ public final class Residents extends SavedData {
         boolean lost = v.isInWater() || still && !v.isSleeping() && (night && !at.closerThan(bed, 3) || work && !at.closerThan(job, 12)) || !at.closerThan(bed, 150); int n = lost ? t.getInt("eoLost") + 1 : 0;
         if (!still) t.putLong("eoAt", at.asLong()); if ((night || work) && !v.isSleeping()) lead(v, q, at, night);
         if (n > 0 && n % 4 == 0 && l.getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.DoorBlock d && d.type().canOpenByHand()) { BlockState s = l.getBlockState(at); d.setOpen(v, l, s, at, !d.isOpen(s)); } // caught between a door and its frame
+        if (n > 0 && n % 3 == 0) hop(v, q, at, night); // over a kerb, off a railing, out of a doorway
         if (n >= (v.isInWater() ? 10 : 20) && !watched(l, at) && !watched(l, bed)) { n = 0; home(l, v, q, at, v.isInWater() ? "in the water" : !at.closerThan(bed, 150) ? "far away" : night ? "not in bed" : "not at work"); }
         t.putInt("eoLost", n);
     }
@@ -95,7 +96,10 @@ public final class Residents extends SavedData {
         BlockPos bed = q.pos(); BlockState s = l.getBlockState(bed); if (!(s.getBlock() instanceof BedBlock)) return; String[] a = q.arg().split("\\|");
         BedBlock.findStandUpPosition(EntityType.VILLAGER, l, bed, s.getValue(BedBlock.FACING), 0).ifPresent(p -> { v.stopRiding(); v.getNavigation().stop(); if (BROUGHT.size() < 500) BROUGHT.add(a[2] + " " + a[1] + " " + why + " at " + at.toShortString() + " standing in " + name(l, at) + " on " + name(l, at.below()) + " bed " + bed.toShortString() + " work " + job(q).toShortString() + " time " + l.getDayTime() % 24000 + ahead(v, q, at, why)); v.teleportTo(p.x, p.y, p.z); });
     }
-    private static String ahead(Villager v, Isle.Place q, BlockPos at, String why) { BlockPos to = next(q, at, why.equals("not in bed")); if (to == null) return " at the end of the way"; var p = v.getNavigation().createPath(to, 1); return " next bend " + to.toShortString() + (p == null ? " no path" : p.canReach() ? " path" : " path only to " + p.getEndNode().asBlockPos().toShortString()); }
+    /** One small jump toward the next bend: whoever is caught on an edge comes free of it, and to people looking on it is only a hop. */
+    private static void hop(Villager v, Isle.Place q, BlockPos at, boolean night) { if (!v.onGround() && !v.isInWater()) return; BlockPos to = next(q, at, night); if (to == null) to = night ? q.pos() : job(q); Vec3 d = Vec3.atBottomCenterOf(to).subtract(v.position()).multiply(1, 0, 1); if (d.lengthSqr() < 1) return; d = d.normalize().yRot((v.getRandom().nextFloat() - .5f) * 1.6f).scale(.24); v.setDeltaMovement(d.x, .42, d.z); v.hasImpulse = true; }
+    private static String l(Villager v, BlockPos p) { return name((ServerLevel) v.level(), p); }
+    private static String ahead(Villager v, Isle.Place q, BlockPos at, String why) { BlockPos to = next(q, at, why.equals("not in bed")); if (to == null) return " at the end of the way"; var p = v.getNavigation().createPath(to, 1); return " next bend " + to.toShortString() + (p == null ? " no path" : p.canReach() ? " path" : " path only to " + p.getEndNode().asBlockPos().toShortString()) + " at " + v.position() + " beside " + l(v, at.north()) + " " + l(v, at.east()) + " " + l(v, at.south()) + " " + l(v, at.west()) + " " + v.getBlockStateOn(); }
     /** Nobody is to see it happen. */
     private static boolean watched(ServerLevel l, BlockPos p) { for (ServerPlayer q : l.players()) if (!q.isSpectator() && q.blockPosition().closerThan(p, 64)) return true; return false; }
     private static String name(ServerLevel l, BlockPos p) { return BuiltInRegistries.BLOCK.getKey(l.getBlockState(p).getBlock()).getPath(); }

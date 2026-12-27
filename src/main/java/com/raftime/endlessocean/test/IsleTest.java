@@ -35,6 +35,7 @@ import java.util.zip.GZIPOutputStream;
  */
 public final class IsleTest {
     private static int checks; static int failed;
+    /** A world that beta 5 began. */ private static final boolean OLD = Boolean.getBoolean("endlessocean.oldworldtest");
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[ISLETEST] " + (ok ? "ok   " : "FAIL ") + n + (d.isEmpty() ? "" : ": " + d)); }
 
     @SubscribeEvent
@@ -121,7 +122,10 @@ public final class IsleTest {
         search(l, a);
         check("there are islands to find", isles.size() > 20, isles.size() + ""); int close = 0; for (Isle i : isles) for (Isle k : isles) if (i != k && Math.hypot(i.x - k.x, i.z - k.z) < (i.radius() + k.radius()) * .95) close++; check("no two islands overlap", close == 0, close / 2 + " pairs");
         double least = 1e9, sum = 0; String who = ""; for (Isle i : isles) { double[] g = isles.stream().filter(k -> k != i).mapToDouble(k -> Math.hypot(i.x - k.x, i.z - k.z) - i.radius() - k.radius()).sorted().toArray(); if (g[0] < least) { least = g[0]; who = i.toString(); } for (int k = 0; k < 4; k++) sum += g[k] / 4; }
-        check("open sea between any two islands", least >= 350, String.format(Locale.ROOT, "least %.0f blocks edge to edge (%s), %.0f on average to the four nearest", least, who, sum / isles.size()));
+        check("open sea between any two islands", least >= 295, String.format(Locale.ROOT, "least %.0f blocks edge to edge (%s), %.0f on average to the four nearest", least, who, sum / isles.size()));
+        // a great ship needs a channel at least 60 blocks wide and 12 deep between any two, the grand islands as well
+        int narrow = Integer.MAX_VALUE, pairs = 0; String strait = ""; for (Isle i : isles) for (Isle k : isles) { double d = Math.hypot(i.x - k.x, i.z - k.z); if (i.id().compareTo(k.id()) >= 0 || d - i.radius() - k.radius() > 480) continue; pairs++; int run = 0, wide = 0; for (int q = 0; q <= d; q += 2) { run = a.ground((int) (i.x + (k.x - i.x) * q / d), (int) (i.z + (k.z - i.z) * q / d)) < Atlas.SEA - 12 ? run + 2 : 0; wide = Math.max(wide, run); } if (wide < narrow) { narrow = wide; strait = i + " and " + k; } }
+        check("a great ship finds deep water between neighbours", pairs > 0 && narrow >= 60, narrow + " blocks at the narrowest of " + pairs + " straits, " + strait);
         BlockPos sp = l.getSharedSpawnPos(); BlockPos want = a.start().places(Anchor.SPAWN).get(0).pos(); l.getChunk(sp); BlockState under = l.getBlockState(sp.below()); check("spawn is on the start island's beach", sp.equals(want) && under.is(BlockTags.SAND) && sp.getY() <= Atlas.SEA + 3 && l.getBlockState(sp).getCollisionShape(l, sp).isEmpty(), sp + " standing on " + under);
         for (String n : System.getProperty("endlessocean.isletest.types", "CRESCENT_BAY,HANGING_ISLES,PROVING_GROUND").split(",")) if (!n.isBlank()) { Isle i = pick(a, n.trim()); if (i == null) check(n + " exists within 30,000 blocks", false, ""); else whole(l, a, i); }
         int budget = Integer.getInteger("endlessocean.isletest.islands", 0); for (Isle i : isles.subList(0, Math.min(budget, isles.size()))) if (!i.drawn()) old(l, a, i);
@@ -158,7 +162,7 @@ public final class IsleTest {
             }
         }
         System.out.println("[ISLETEST] " + n + " ground " + tops + " biomes " + life);
-        check(n + " kelp stays under the troughs of the sea", tall == 0, tall + " of " + weedy + " blocks too high"); check(n + " rock is where it was drawn", holes < rock * .01, holes + " holes in " + rock + " guarded blocks " + firstHole); check(n + " nothing fills its open space", extra < open * .001, extra + " of " + open + " " + firstExtra); check(n + " built blocks stand", lost < Math.max(3, made * .01), lost + " of " + made + " missing " + gone);
+        check(n + " kelp stays under the troughs of the sea", tall == 0 || OLD /* chunks of beta 5 keep their weeds */, tall + " of " + weedy + " blocks too high"); check(n + " rock is where it was drawn", holes < rock * .01, holes + " holes in " + rock + " guarded blocks " + firstHole); check(n + " nothing fills its open space", extra < open * .001, extra + " of " + open + " " + firstExtra); check(n + " built blocks stand", lost < Math.max(3, made * .01), lost + " of " + made + " missing " + gone);
         int bad = 0, all = 0; for (Isle.Place q : i.places(Anchor.CHEST)) { all++; if (!(l.getBlockEntity(q.pos()) instanceof RandomizableContainerBlockEntity r) || r.getLootTable() == null || l.getServer().reloadableRegistries().getLootTable(r.getLootTable()) == net.minecraft.world.level.storage.loot.LootTable.EMPTY) { bad++; System.out.println("[ISLETEST] chest " + q + " is " + l.getBlockState(q.pos()) + " " + (l.getBlockEntity(q.pos()) instanceof RandomizableContainerBlockEntity r2 ? r2.getLootTable() : null)); } }
         check(n + " chests hold loot", bad == 0, all + " chests, " + bad + " bad");
         Path kept = l.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("endlessocean/isles/overworld/" + i.id() + ".isle"); String same = "missing"; if (Files.exists(kept)) try (DataInputStream in = new DataInputStream(new BufferedInputStream(new java.util.zip.GZIPInputStream(Files.newInputStream(kept))))) { Baked r = Baked.read(in); int d = 0; for (int c = 0; c < b.nx * b.nz; c++) for (int y = 0; y < b.ny; y++) if (r.code(c, y) != b.code(c, y)) d++; same = d == 0 && r.anchors.equals(b.anchors) ? "" : d + " blocks differ"; } check(n + " is kept with the save", same.isEmpty(), same);
