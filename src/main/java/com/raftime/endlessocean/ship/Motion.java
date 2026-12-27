@@ -38,6 +38,9 @@ public final class Motion {
     /** How fast a hull can go over waves this high before it leaves the water at every crest. Never less than ships without papers have always done. */
     public static double calm(double waves) { return Math.max(TOP, 42 / Math.sqrt(Math.max(0.05, waves)) - 6); }
 
+    /** Held at the end of the loaded sea with her sails set, she still answers her helm, as if she had this share of full way on: 0 to 1. */
+    public double pivot;
+
     public interface Sea { double at(double x, double z); }
 
     // ---- what the crew and the weather do, set from outside
@@ -140,7 +143,7 @@ public final class Motion {
             }
         }
         // ---- rudder and the hull's own resistance to turning
-        double flow = clamp(u / 2.5, 1), nimble = Math.min(1.25, Math.sqrt(16 / (h.length + 6))) * Math.sqrt(quick), lag = 0.6 + h.length / 25, want = -rudder * flow * turnRate * nimble;
+        double flow = Math.abs(u) < 2.5 * pivot ? pivot : clamp(u / 2.5, 1), nimble = Math.min(1.25, Math.sqrt(16 / (h.length + 6))) * Math.sqrt(quick), lag = 0.6 + h.length / 25, want = -rudder * flow * turnRate * nimble;
         want = clamp(want, 18 / Math.max(1, Math.abs(u))); // nor so sharply that it throws people about
         double yaw = ty / (h.iy * 1.6) + (want - wy) / lag * (taut ? 0.15 : 1);
 

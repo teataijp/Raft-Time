@@ -21,7 +21,8 @@ public final class EndlessOcean {
         Fleet.init(); Raiders.init(); com.raftime.endlessocean.isles.settle.Residents.register(bus); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.settle.Residents.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.settle.Market.class);
         bus.addListener(Net::register); bus.addListener(CrewNet::register); bus.addListener(com.raftime.endlessocean.skill.SkillNet::register); ShipMenu.TYPES.register(bus); com.raftime.endlessocean.loot.CoinLoot.TYPES.register(bus); Berths.init(); bus.addListener(com.raftime.endlessocean.net.PortNet::register); com.raftime.endlessocean.boss.TempleStorm.register(bus); com.raftime.endlessocean.boss.Temple.init();
         com.raftime.endlessocean.nether.NetherSea.init(); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.nether.NetherSea.class);
-        mod.registerConfig(ModConfig.Type.COMMON, EOConfig.COMMON);
+        if (System.getProperty("endlessocean.configtest") != null) { com.raftime.endlessocean.test.ConfigTest.before(); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.ConfigTest.class); }
+        bus.addListener(ConfigUpkeep::loaded); mod.registerConfig(ModConfig.Type.COMMON, EOConfig.COMMON);
         mod.registerConfig(ModConfig.Type.CLIENT, EOConfig.CLIENT);
         mod.registerConfig(ModConfig.Type.COMMON, CrewConfig.SPEC, "endlessocean-crews.toml");
         NeoForge.EVENT_BUS.register(Voyage.class); NeoForge.EVENT_BUS.register(Serpents.class);

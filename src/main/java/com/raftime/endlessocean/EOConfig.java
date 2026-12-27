@@ -23,7 +23,7 @@ public final class EOConfig {
     // hooks
     public static final ModConfigSpec.BooleanValue HOOK_GRAPPLE, HOOK_HINT; public static final ModConfigSpec.DoubleValue HOOK_REACH, HOOK_REEL, HOOK_SWING;
     // upgrades and coins
-    public static final ModConfigSpec.DoubleValue SPEED_PAPER, CANNON_PAPER, HULL_PAPER, CREW_PAPER, COIN_CHANCE, COIN_TRADER; public static final ModConfigSpec.IntValue SPEED_MOST, SPEED_CALM, COIN_MIN, COIN_MAX;
+    public static final ModConfigSpec.DoubleValue SPEED_PAPER, CANNON_PAPER, HULL_PAPER, CREW_PAPER, COIN_CHANCE, COIN_TRADER; public static final ModConfigSpec.IntValue SPEED_MOST, SPEED_CALM, CONFIG_VERSION, COIN_MIN, COIN_MAX;
     // weapons
     public static final ModConfigSpec.DoubleValue CANNON_DMG, HARPOON_DMG, BALLISTA_DMG;
     public static final ModConfigSpec.IntValue CANNON_RELOAD, HARPOON_RELOAD, BALLISTA_RELOAD;
@@ -42,6 +42,7 @@ public final class EOConfig {
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+        CONFIG_VERSION = b.comment("Written by the game: which changes of defaults this file has been through. Leave it as it is").defineInRange("configVersion", 1, 1, 1000);
         b.push("navigation");
         RUDDER_MAX = b.comment("How far the rudder blade is drawn swinging. Looks only, read by each player's own game; turnRate sets how fast the ship turns").defineInRange("rudderDegrees", 40.0, 1, 80);
         TURN_RATE = b.comment("Turn rate in degrees per second at full rudder and speed").defineInRange("turnRate", 16.0, 1, 90);
