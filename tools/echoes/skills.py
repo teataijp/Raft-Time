@@ -251,11 +251,11 @@ echo('pim_nettle', melee,
  P(B('legs', what='climb'), B('trait', stats=dict(steady=1, sure=1))),
  P(B('care', radius=6, every=4, what='armor', amount=1)))
 echo('sorrel_knox', dict(kind='shot', range=16, speed=2.6, fig='flame', lamp=20),
- A(16, B('zone', on='foe', radius=16, seconds=8, every=1, foe=dict(reveal=1.5), first=dict(blind=2)), B('rain', at=.7, range=16, count=5, every=.2, delay=.4, spread=2, hit=dict(dmg=dmg(40, .4)), burst=1.4), look=[L('beam', 1, 0, .5, go=0, w=.1, sky=1), L('sun', 1, .4, 7.4, r=1.5, up=12, end=1), L('ring', 1, .4, 1, r=8, out=1, end=1), L('figure', 1, .7, 1.3, fig='arrow', path='rain', n=5, r=2, size=1, end=1)], sound='lamp', act='aim', reach=16),
+ A(16, B('zone', on='foe', radius=16, seconds=8, every=1, foe=dict(reveal=1.5), first=dict(blind=2)), B('rain', at=.7, range=16, count=5, every=.2, delay=.4, spread=2, seek=1, hit=dict(dmg=dmg(40, .4)), burst=1.4), look=[L('beam', 1, 0, .5, go=0, w=.1, sky=1), L('sun', 1, .4, 7.4, r=1.5, up=12, end=1), L('ring', 1, .4, 1, r=8, out=1, end=1), L('figure', 1, .7, 1.3, fig='arrow', path='rain', n=5, r=2, size=1, end=1)], sound='lamp', act='aim', reach=16),
  P(B('trait', stats=dict(haste=20), when='dark')),
  P(B('trait', stats=dict(lamps=20))))
 echo('hollis_grand', toss(10, 'bag'),
- A(15, B('stance', seconds=2, kind='away', high=8), B('rain', at=.4, on='near', range=10, count=6, every=.25, delay=.4, spread=4, hit=dict(dmg=dmg(35, .4), stun=.5), burst=2), look=[L('figure', 0, 0, 2, fig='balloon', path='rider', size=1.6), L('figure', 1, .4, 1.8, fig='bag', path='rain', n=6, r=4, size=1), L('burst', 1, .8, 1.5, n=12, strikes=1), L('ring', 0, 2, .6, r=3, out=1)], sound='bags', act='rise', reach=9),
+ A(15, B('stance', seconds=2, kind='away', high=8), B('rain', at=.4, on='near', range=10, count=6, every=.25, delay=.4, spread=4, seek=1, hit=dict(dmg=dmg(35, .4), stun=.5), burst=2), look=[L('figure', 0, 0, 2, fig='balloon', path='rider', size=1.6), L('figure', 1, .4, 1.8, fig='bag', path='rain', n=6, r=4, size=1), L('burst', 1, .8, 1.5, n=12, strikes=1), L('ring', 0, 2, .6, r=3, out=1)], sound='bags', act='rise', reach=9),
  P(B('legs', what='nofall'), B('legs', what='water', slow=50)),
  P(B('nth', every=3, of='throw', power=150, hit=dict(push=3))))
 echo('wren_everly', melee,
