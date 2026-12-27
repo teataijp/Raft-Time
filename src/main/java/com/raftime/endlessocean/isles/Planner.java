@@ -64,7 +64,7 @@ final class Planner {
      * within 2,500 blocks) that nobody has seen, or where an earlier session already put it; farther out it comes by lot.
      */
     private boolean market(Isle i) {
-        Layout m = newest.get(Layouts.MARKET); if (m == null || atlas.sea.start() == null || !stall(i, m)) return false; if (i.place.group == 1 && Math.hypot(i.x, i.z) > MARKET_NEAR && roll(i, 8) < MARKET) return true; return i == certain(m);
+        Layout m = newest.get(Layouts.MARKET); if (m == null || atlas.sea.allSurface() || atlas.start() == null || !stall(i, m)) return false; if (i.place.group == 1 && Math.hypot(i.x, i.z) > MARKET_NEAR && roll(i, 8) < MARKET) return true; return i == certain(m);
     }
     private boolean stall(Isle i, Layout m) { return (i.place.group == 1 || i.place.group == 2 && !atlas.haven(i)) && !special(i) && !trial(i) && (m.key().equals(pins.getOrDefault(i.id(), m.key())) && !forced.containsKey(i.id())) && fits(i, m); }
     private volatile Isle sure;

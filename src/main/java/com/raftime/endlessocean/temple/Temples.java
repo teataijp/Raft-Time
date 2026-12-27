@@ -52,12 +52,14 @@ public final class Temples {
     public static void rest() { for (Trial t : AWAKE.values()) t.sleep(); AWAKE.clear(); }
     private static boolean near(Trial t, net.minecraft.world.entity.Entity e, double more) { return e.level() == t.l && Math.hypot(e.getX() - t.site.x(), e.getZ() - t.site.z()) < t.site.radius() + more; }
 
+    /** Whether the island is drawn and every chunk with a part of the trial in it is loaded: a trial looks at its parts when it wakes, and the server thread must not wait for chunks. */
+    private static boolean there(ServerLevel l, Isle i) { List<Isle.Place> q = i.placesNow(); if (q == null) { i.prepare(); return false; } for (Isle.Place p : q) if (!l.isLoaded(p.pos())) return false; return true; }
     @SubscribeEvent
     public static void tick(LevelTickEvent.Post e) {
         if (!(e.getLevel() instanceof ServerLevel l) || l.dimension() != Level.OVERWORLD) return; long now = l.getGameTime();
         if (now % 40 == 0) {
             AWAKE.values().removeIf(t -> { if (l.players().stream().anyMatch(p -> near(t, p, SLEEP))) return false; t.sleep(); return true; });
-            for (ServerPlayer p : l.players()) for (Isle i : Isles.near(l, p.blockPosition(), 240)) if (Site.key(i) != null && !AWAKE.containsKey(i.id()) && Math.hypot(p.getX() - i.x, p.getZ() - i.z) < i.radius() + WAKE) open(l, i);
+            for (ServerPlayer p : l.players()) for (Isle i : Isles.near(l, p.blockPosition(), 240)) if (Site.key(i) != null && !AWAKE.containsKey(i.id()) && Math.hypot(p.getX() - i.x, p.getZ() - i.z) < i.radius() + WAKE && there(l, i)) open(l, i);
             for (Site q : EXTRA.values()) if (!AWAKE.containsKey(q.id())) for (ServerPlayer p : l.players()) if (Math.hypot(p.getX() - q.x(), p.getZ() - q.z()) < q.radius() + WAKE) { open(l, q); break; }
         }
         if (AWAKE.isEmpty()) return;
