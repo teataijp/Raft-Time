@@ -231,7 +231,8 @@ echo('elia_harrow', melee,
  P(B('answer', radius=5, of='allies', hit=dict(sting=[20, 3]))),
  P(B('gift', radius=4, stats=dict(tired=10), on='foe')))
 echo('rusk_calder', melee,
- A(18, B('wall', width=5, high=3, seconds=8, people=1, missiles=1, ashore=1), B('rally', radius=0, hull=[40, .5]), look=[L('wall', 1, 0, 8, fig='planks', w=5, h=3), L('figure', 1, 0, .7, fig='plank', path='gather', n=12, r=4, size=1), L('burst', 1, .4, .7, n=16, ahead=2)], sound='planks', act='brace', use='wall'),
+ A(18, B('wall', width=5, high=3, seconds=8, people=1, missiles=1, ashore=1), B('rally', radius=0, hull=[40, .5]), look=[L('wall', 1, 0, 8, fig='planks', w=5, h=3, ground='land'), L('figure', 1, 0, .7, fig='plank', path='gather', n=12, r=4, size=1, ground='land'), L('burst', 1, .4, .7, n=16, ahead=2, ground='land'),
+  L('figure', 1, 0, 1.6, fig='plank', path='circle', n=8, r=2.4, size=1, ground='ship'), L('ring', 1, .2, 1.2, r=5, out=1, ground='ship'), L('rise', 0, .4, 1.4, n=16, r=4, ground='ship')], sound='planks', act='brace', use='wall'),
  P(B('edge', ignore=20)),
  P(B('gift', radius=8, stats=dict(timber=50), self=0)))
 echo('ione_fable', melee,
@@ -255,7 +256,7 @@ echo('sorrel_knox', dict(kind='shot', range=16, speed=2.6, fig='flame', lamp=20)
  P(B('trait', stats=dict(haste=20), when='dark')),
  P(B('trait', stats=dict(lamps=20))))
 echo('hollis_grand', toss(10, 'bag'),
- A(15, B('stance', seconds=2, kind='away', high=8), B('rain', at=.4, on='near', range=10, count=6, every=.25, delay=.4, spread=4, seek=1, hit=dict(dmg=dmg(35, .4), stun=.5), burst=2), look=[L('figure', 0, 0, 2, fig='balloon', path='rider', size=1.6), L('figure', 1, .4, 1.8, fig='bag', path='rain', n=6, r=4, size=1), L('burst', 1, .8, 1.5, n=12, strikes=1), L('ring', 0, 2, .6, r=3, out=1)], sound='bags', act='rise', reach=9),
+ A(15, B('stance', seconds=2, kind='away', high=8), B('rain', at=.4, on='near', range=10, count=6, every=.25, delay=.4, spread=4, seek=1, hit=dict(dmg=dmg(35, .4), stun=.5), burst=2), look=[L('figure', 0, 0, 2, fig='balloon', path='rider', size=1.6), L('figure', 1, .4, 1.8, fig='bag', path='rain', n=6, r=4, size=1), L('burst', 1, .8, 1.5, n=12, strikes=1), L('ring', 0, 2, .6, r=3, out=1)], sound='bags', act='rise', reach=5),
  P(B('legs', what='nofall'), B('legs', what='water', slow=50)),
  P(B('nth', every=3, of='throw', power=150, hit=dict(push=3))))
 echo('wren_everly', melee,

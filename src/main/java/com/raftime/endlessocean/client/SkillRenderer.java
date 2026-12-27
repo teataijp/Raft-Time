@@ -20,7 +20,10 @@ import java.util.*;
 /** Draws the skills of Echoes: cubes of light that belong to the ground they were made on, so that on a ship they sail along. */
 public final class SkillRenderer {
     private SkillRenderer() {}
-    private static final RenderType TYPE = RenderType.entityTranslucentEmissive(ResourceLocation.withDefaultNamespace("textures/misc/white.png"));
+    private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+    // shader packs add what glows to the picture behind it: solid colours turn white and dark things vanish. There solid and dark parts are drawn like any
+    // creature that light falls on, and only the thin coloured ones glow
+    private static final RenderType GLOW = RenderType.entityTranslucentEmissive(WHITE), PLAIN = RenderType.entityTranslucent(WHITE);
     /** Boxes in one picture; beyond that further looks are drawn with fewer. */
     private static final int MOST = 3000; private static final double FAR = 72;
     private static final class Play { SkillNet.Cast c; Kit kit; double begun, end; final Shapes.Scene s = new Shapes.Scene(); Vec3[] links; }
@@ -53,19 +56,24 @@ public final class SkillRenderer {
     private static final Quads OUT = new Quads();
     public static void render(RenderLevelStageEvent e) {
         // after the water, or the sea behind a deck would be painted over what is on it
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || PLAYS.isEmpty() && SIGNS.isEmpty() && SHOTS.isEmpty()) return; Minecraft mc = Minecraft.getInstance(); if (mc.level == null) { clear(); return; }
-        float pt = e.getPartialTick().getGameTimeDeltaPartialTick(false); double t = now(pt); Vec3 cam = e.getCamera().getPosition(); MultiBufferSource.BufferSource b = mc.renderBuffers().bufferSource(); OUT.v = b.getBuffer(TYPE); OUT.n = 0; plays = PLAYS.size();
-        for (Iterator<Play> i = PLAYS.iterator(); i.hasNext(); ) { Play q = i.next(); double age = t - q.begun; if (age > q.end || age < -2) { i.remove(); continue; } play(mc, q, age / 20, pt, cam); }
-        for (Iterator<Sign> i = SIGNS.iterator(); i.hasNext(); ) { Sign s = i.next(); double age = t - s.begun; if (age > s.p.ticks() || age < -2) { i.remove(); continue; } if (OUT.n < MOST) sign(mc, s.p, Math.max(0, age), pt, cam); }
-        for (Iterator<Shot> i = SHOTS.values().iterator(); i.hasNext(); ) { Shot s = i.next(); double age = t - s.begun; if (age > 90 || age < -2) { i.remove(); continue; } shot(mc, s, Math.max(0, age), pt, cam); }
-        drawn = OUT.n; OUT.v = null; b.endBatch(TYPE);
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || PLAYS.isEmpty() && SIGNS.isEmpty() && SHOTS.isEmpty() || IrisBridge.shadow()) return; Minecraft mc = Minecraft.getInstance(); if (mc.level == null) { clear(); return; }
+        float pt = e.getPartialTick().getGameTimeDeltaPartialTick(false); double t = now(pt); Vec3 cam = e.getCamera().getPosition(); MultiBufferSource.BufferSource b = mc.renderBuffers().bufferSource(); plays = PLAYS.size(); drawn = 0;
+        PLAYS.removeIf(q -> over(t - q.begun, q.end)); SIGNS.removeIf(s -> over(t - s.begun, s.p.ticks())); SHOTS.values().removeIf(s -> over(t - s.begun, 90));
+        if (IrisBridge.pack()) { pass(mc, b, PLAIN, 1, t, pt, cam); pass(mc, b, GLOW, 2, t, pt, cam); } else pass(mc, b, GLOW, 0, t, pt, cam);
+    }
+    private static boolean over(double age, double end) { return age > end || age < -2; }
+    /** part: 0 everything, 1 only what is solid or dark, 2 only the rest. */
+    private static void pass(Minecraft mc, MultiBufferSource.BufferSource b, RenderType type, int part, double t, float pt, Vec3 cam) {
+        OUT.v = b.getBuffer(type); OUT.n = 0; OUT.part = part; for (Play q : PLAYS) play(mc, q, (t - q.begun) / 20, pt, cam); for (Sign s : SIGNS) if (OUT.n < MOST) sign(mc, s.p, Math.max(0, t - s.begun), pt, cam); for (Shot s : SHOTS.values()) shot(mc, s, Math.max(0, t - s.begun), pt, cam);
+        drawn += OUT.n; OUT.v = null; b.endBatch(type);
     }
     private static void play(Minecraft mc, Play q, double t, float pt, Vec3 cam) {
         SkillNet.Cast c = q.c; Pose3dc p = pose(mc.level, c.from().ship(), pt); if (c.from().ship() != null && p == null) return; Vec3 o = p == null ? c.from().at() : Ships.toWorld(p, c.from().at()); if (o.distanceToSqr(cam) > FAR * FAR) return;
         Vec3 z = c.dir(), x = new Vec3(z.z, 0, -z.x), y = new Vec3(0, 1, 0); if (p != null) { x = Ships.dirToWorld(p, x); y = Ships.dirToWorld(p, y); z = Ships.dirToWorld(p, z); } OUT.frame(o.subtract(cam), x, y, z); Shapes.Scene s = q.s;
         Entity me = mc.level.getEntity(c.body()), foe = mc.level.getEntity(c.foe()); s.rider = me == null ? s.rider : local(of(me, pt).subtract(o), x, y, z); s.foe = foe == null || !foe.isAlive() ? s.foe : local(of(foe, pt).subtract(o), x, y, z);
         List<double[]> l = new ArrayList<>(); for (int i = 0; i < q.links.length; i++) { Entity e = mc.level.getEntity(c.ids()[i]); if (e != null) q.links[i] = of(e, pt); if (q.links[i] != null) l.add(local(q.links[i].subtract(o), x, y, z)); } s.links = l.toArray(double[][]::new);
-        double left = 1 - OUT.n / (double) MOST; if (left <= 0) return; Shapes h = new Shapes(OUT, s, left > 0.6 ? 1 : 0.45); for (Step k : q.kit.skills.get(0).look()) h.draw(k, t);
+        double left = 1 - OUT.n / (double) MOST; if (left <= 0) return; Shapes h = new Shapes(OUT, s, left > 0.6 ? 1 : 0.45); // some look different on a ship, because they do something else there
+        for (Step k : q.kit.skills.get(0).look()) if (!k.has("ground") || k.is("ground", "ship") == (p != null)) h.draw(k, t);
     }
     private static double[] local(Vec3 d, Vec3 x, Vec3 y, Vec3 z) { return new double[]{d.dot(x), d.dot(y), d.dot(z)}; }
     private static final Vec3 X = new Vec3(1, 0, 0), Y = new Vec3(0, 1, 0), Z = new Vec3(0, 0, 1);
@@ -100,7 +108,7 @@ public final class SkillRenderer {
 
     /** Turns boxes into the faces that look at the camera. */
     private static final class Quads implements Shapes.Sink {
-        VertexConsumer v; int n; private double ox, oy, oz; private Vec3 x, y, z; private final double[][] p = new double[8][3];
+        VertexConsumer v; int n, part; private double ox, oy, oz; private Vec3 x, y, z; private final double[][] p = new double[8][3];
         void frame(Vec3 o, Vec3 x, Vec3 y, Vec3 z) { ox = o.x; oy = o.y; oz = o.z; this.x = x; this.y = y; this.z = z; }
         private void put(int i, double a, double b, double c) { double[] q = p[i]; q[0] = ox + x.x * a + y.x * b + z.x * c; q[1] = oy + x.y * a + y.y * b + z.y * c; q[2] = oz + x.z * a + y.z * b + z.z * c; }
         @Override public void box(double cx, double cy, double cz, double sx, double sy, double sz, double yaw, int rgb, double a) {
@@ -110,10 +118,13 @@ public final class SkillRenderer {
             double dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, l = Math.sqrt(dx * dx + dy * dy + dz * dz); if (l < 1e-6 || a < 0.02) return; dx /= l; dy /= l; dz /= l; double rx = dz, rz = -dx, q = Math.hypot(rx, rz); if (q < 0.05) { rx = 1; rz = 0; q = 1; } rx *= w / 2 / q; rz *= w / 2 / q; double ux = dy * rz, uy = dz * rx - dx * rz, uz = -dy * rx;
             for (int i = 0; i < 8; i++) { double s = (i & 1) == 0 ? -1 : 1, t = (i & 2) == 0 ? -1 : 1; boolean e = (i & 4) != 0; put(i, (e ? x1 : x0) + rx * s + ux * t, (e ? y1 : y0) + uy * t, (e ? z1 : z0) + rz * s + uz * t); } hex(rgb, a);
         }
+        /** Light that is added up needs stronger colours to look the same. */
+        private static int deep(int c) { return c * c / 255 * 3 / 4 + c / 6; }
         // corners of each face in turn, the axis it stands across, and how bright it is: a little darker below and at the sides, or cubes would look flat
         private static final int[][] F = {{0, 2, 3, 1}, {4, 5, 7, 6}, {0, 1, 5, 4}, {2, 6, 7, 3}, {0, 4, 6, 2}, {1, 3, 7, 5}}; private static final float[] SHADE = {0.9f, 0.9f, 0.72f, 1, 0.82f, 0.82f};
         private void hex(int rgb, double a) {
-            n++; int al = (int) (Mth.clamp(a, 0, 1) * 255); double mx = (p[0][0] + p[7][0]) / 2, my = (p[0][1] + p[7][1]) / 2, mz = (p[0][2] + p[7][2]) / 2;
+            n++; if (part != 0) { boolean solid = a >= 0.55 || (rgb >> 16 & 255) + (rgb >> 8 & 255) + (rgb & 255) < 260; if (solid != (part == 1)) return; if (solid) a = a >= 0.55 ? 1 : a; else rgb = deep(rgb >> 16 & 255) << 16 | deep(rgb >> 8 & 255) << 8 | deep(rgb & 255); }
+            int al = (int) (Mth.clamp(a, 0, 1) * 255); double mx = (p[0][0] + p[7][0]) / 2, my = (p[0][1] + p[7][1]) / 2, mz = (p[0][2] + p[7][2]) / 2;
             for (int i = 0; i < 6; i++) { int[] f = F[i]; double fx = (p[f[0]][0] + p[f[2]][0]) / 2, fy = (p[f[0]][1] + p[f[2]][1]) / 2, fz = (p[f[0]][2] + p[f[2]][2]) / 2; if ((fx - mx) * fx + (fy - my) * fy + (fz - mz) * fz >= 0) continue; float s = SHADE[i]; int c = al << 24 | (int) ((rgb >> 16 & 255) * s) << 16 | (int) ((rgb >> 8 & 255) * s) << 8 | (int) ((rgb & 255) * s);
                 for (int j = 0; j < 4; j++) { double[] q = p[f[j]]; v.addVertex((float) q[0], (float) q[1], (float) q[2]).setColor(c).setUv(j == 1 || j == 2 ? 1 : 0, j >= 2 ? 1 : 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0); } }
         }
