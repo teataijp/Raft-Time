@@ -51,7 +51,7 @@ public final class SerpentTest {
         try {
             int kept = 0, both = 0; for (int i = 0; i < 40000; i++) { boolean h = Serpents.keep(7, i % 200, i / 200, 0.5); if (h) kept++; if (Serpents.keep(7, i % 200, i / 200, 0.25) && !h) both++; }
             check("a share of 0.5 keeps every second chunk's serpent, and a lower one only takes more away", Math.abs(kept - 20000) < 400 && both == 0 && Serpents.keep(7, 3, 4, 1) && !Serpents.keep(7, 3, 4, 0), kept + " of 40000, " + both + " only at 0.25");
-            if (!BuiltInRegistries.ENTITY_TYPE.containsKey(KIND)) check("without Ice and Fire nothing is asked and nothing happens", Serpents.ASKED.get() == 0, Serpents.ASKED + " asked"); else if (Boolean.parseBoolean(prop("again", "false"))) again(l); else if (Boolean.parseBoolean(prop("rules", "false"))) rules(s, l); else count(s, l);
+            if (!BuiltInRegistries.ENTITY_TYPE.containsKey(KIND)) { int n = make(s, l, 400, 400, 16); check("sea is made", n == 256, n + " chunks"); } if (!BuiltInRegistries.ENTITY_TYPE.containsKey(KIND)) check("without Ice and Fire nothing is asked and nothing happens", Serpents.ASKED.get() == 0, Serpents.ASKED + " asked"); else if (Boolean.parseBoolean(prop("again", "false"))) again(l); else if (Boolean.parseBoolean(prop("rules", "false"))) rules(s, l); else count(s, l);
         } catch (Throwable t) { t.printStackTrace(); check("no exception", false, t.toString()); }
         System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); s.halt(false);
     }
@@ -59,7 +59,8 @@ public final class SerpentTest {
     /** Makes whole squares of sea at once, so that every core has work, and lets them go again. */
     private static int make(MinecraftServer s, ServerLevel l, int x0, int z0, int wide) throws Exception {
         List<CompletableFuture<?>> f = Collections.synchronizedList(new ArrayList<>()); Thread t = new Thread(() -> { for (int x = 0; x < wide; x++) for (int z = 0; z < wide; z++) f.add(l.getChunkSource().getChunkFuture(x0 + x, z0 + z, ChunkStatus.FULL, true)); }); t.start();
-        s.managedBlock(() -> !t.isAlive() && f.stream().allMatch(CompletableFuture::isDone)); int n = 0; for (CompletableFuture<?> q : f) if (q.get() instanceof ChunkResult<?> r && r.isSuccess()) n++; l.getChunkSource().tick(() -> true, false); return n;
+        // the server only works on chunks when a tick has time left, and there is no tick yet
+        long end = System.currentTimeMillis() + 240000; while (t.isAlive() || !f.stream().allMatch(CompletableFuture::isDone)) { if (!l.getChunkSource().pollTask()) java.util.concurrent.locks.LockSupport.parkNanos(200000); if (System.currentTimeMillis() > end) throw new IllegalStateException(f.stream().filter(q -> !q.isDone()).count() + " chunks of " + f.size() + " never came"); } int n = 0; for (CompletableFuture<?> q : f) if (q.get() instanceof ChunkResult<?> r && r.isSuccess()) n++; l.getChunkSource().tick(() -> true, false); return n;
     }
     private static void count(MinecraftServer s, ServerLevel l) throws Exception {
         int want = Integer.parseInt(prop("chunks", "10000")), done = 0, before = born, asked = Serpents.ASKED.get(), kept = Serpents.KEPT.get(), row = 0; long t0 = System.currentTimeMillis(), end = t0 + Long.parseLong(prop("seconds", "1000")) * 1000; int x0 = 400, z0 = 400, side = Math.max(1, (int) Math.round(Math.sqrt(want) / 16));
