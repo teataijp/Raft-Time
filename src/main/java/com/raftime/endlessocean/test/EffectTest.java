@@ -32,7 +32,7 @@ public final class EffectTest {
     public static void started(ServerStartedEvent e) {
         l = e.getServer().overworld(); Atlas a = Isles.of(l); l.setDayTime(18000); l.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, l.getServer()); l.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, l.getServer()); l.setWeatherParameters(12000, 0, false, false);
         Map<IsleEffects.Kind, BlockPos> spots = new EnumMap<>(IsleEffects.Kind.class);
-        for (IsleType t : new IsleType[]{IsleType.VOLCANO, IsleType.THE_MAW, IsleType.STEPPING_STONES, IsleType.SUNDERED_GEODE}) { Isle i = nearest(a, t); if (i == null) continue; for (Isle.Place q : i.places(Anchor.HOOK)) for (IsleEffects.Kind k : IsleEffects.Kind.values()) if (k.name().equalsIgnoreCase(q.arg())) spots.putIfAbsent(k, q.pos()); }
+        for (Isle i : new Isle[]{nearest(a, IsleType.VOLCANO), IsleCommand.nearest(l, BlockPos.ZERO, "the_maw"), IsleCommand.nearest(l, BlockPos.ZERO, "stepping_stones"), IsleCommand.nearest(l, BlockPos.ZERO, "sundered_geode")}) { if (i == null) continue; for (Isle.Place q : i.places(Anchor.HOOK)) for (IsleEffects.Kind k : IsleEffects.Kind.values()) if (k.name().equalsIgnoreCase(q.arg())) spots.putIfAbsent(k, q.pos()); }
         check("the designs name every effect", spots.size() == IsleEffects.Kind.values().length, spots.keySet().toString());
         after(20, () -> { p = ShipTest.mock(l.getServer(), "Watcher"); p.setGameMode(GameType.SPECTATOR); go(0, 300, 0); Arrays.fill(IsleEffects.SENT, 0); });
         after(220, () -> check("nothing is sent high over the sea", Arrays.stream(IsleEffects.SENT).sum() == 0, Arrays.toString(IsleEffects.SENT)));
