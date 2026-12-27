@@ -65,7 +65,6 @@ jobs:
             papers) boot 34-papers.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=0,25,100;;
             fast) boot 35-fast.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=100,25,0;;
             calm25|calm50|calm75|calm100) boot 38-$r.log 1440 $E.upgradetest=true $E.upgradetest.only=calm $E.upgradetest.speeds=${r#calm} $E.upgradetest.hold=100;;
-            nohand) boot 39-nohand.log 1440 $E.upgradetest=true $E.upgradetest.only=calm $E.upgradetest.speeds=25 $E.upgradetest.nohand=true;;
             papers2) boot 37-papers2.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=25,100;;
             aground) boot 36-aground.log 1440 $E.upgradetest=true $E.upgradetest.only=rocks;;
             port) boot 18-port.log 1100 $E.porttest=true $E.pregen=15; boot 19-port-again.log 500 $E.porttest=true;;

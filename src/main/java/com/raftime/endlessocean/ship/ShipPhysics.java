@@ -169,6 +169,7 @@ public final class ShipPhysics {
         boolean fast = papers(v); if (fast) { double now = Math.hypot(m.vx, m.vz); if (v.soft > 1e8) v.cap = now; else { v.cap = Math.max(v.soft, Math.min(v.cap, now) - v.slow * dt); if (now > v.cap) { m.vx *= v.cap / now; m.vz *= v.cap / now; } } }
         // the edge of the loaded world itself, for every ship alike; one that is still faster than her own speed gets there only over ground that stands still
         if (v.edge < 1 && (!fast || !v.wasReady || Math.hypot(m.vx, m.vz) < v.own + 0.5)) { double most = Motion.TOP * v.edge, now = Math.hypot(m.vx, m.vz); if (now > most) { double k = Math.max(most / now, 1 - 6 * dt); m.vx *= k; m.vz *= k; } }
+        double held = Math.hypot(m.vx, m.vz); if (held < 0.1) held = 0;
         for (Field f : FIELDS) { Vec3 a = f.at(level, px, pz); m.vx += a.x * dt; m.vy += a.y * dt; m.vz += a.z * dt; }
         m.water = v.water; m.lift = Ocean.density(level); m.sinking = v.sinking;
         double adrift = v.kind == Vessel.Kind.CREWED && v.crew.isEmpty() || v.holding ? 0 : 1; // a ship left alone stays where it was left
@@ -176,8 +177,8 @@ public final class ShipPhysics {
         m.cable = v.holding && v.winch != null; m.ironX = v.ironX; m.ironZ = v.ironZ; m.length = v.cable; m.grip = EOConfig.ANCHOR_HOLD.get() * Math.max(1, Math.min(4, v.winches.size())) * m.quick * m.quick;
         if (m.cable) { var c = md.getCenterOfMass(); m.winchX = v.winch.getX() + 0.5 - c.x(); m.winchY = v.winch.getY() + 0.5 - c.y(); m.winchZ = v.winch.getZ() + 0.5 - c.z(); }
         m.step(hull, px, py, pz, r, (x, z) -> o.surfaceNear(level, x, py, z), Math.tan(Math.toRadians(waves ? 2 + 15 * o.state.storm : 2)), dt);
-        // with papers: while she waits for the sea, wind and current do not carry her out from under creatures that stand still
-        if (fast && v.edge <= 0 && Math.hypot(m.vx, m.vz) < 1) m.vx = m.vz = 0;
+        // with papers: while she waits for the sea, neither her stronger sails nor the current push her on, out from under creatures that stand still
+        if (fast && v.edge <= 0) { double n = Math.hypot(m.vx, m.vz); if (n > held) { m.vx *= held / n; m.vz *= held / n; } }
         if (m.cable) { v.ironX = m.ironX; v.ironZ = m.ironZ; }
 
         // ask for the new motion, with gravity and Sable's own water already taken back
