@@ -14,7 +14,10 @@ public final class Escape {
     private static boolean climb(Volume v, int i) { String s = v.blocks.get(i); return s != null ? s.contains("ladder") || s.contains("vine") || s.contains("scaffolding") : v.v[i] == Mat.VINE.id; }
     private static boolean shut(Volume v, int i) { return (Mat.kind(v.v[i] & 255) & 1) == 1; }
     private static boolean water(Volume v, int i) { if (v.v[i] == v.fluid.id || v.v[i] == Mat.KELP.id) return true; String s = v.blocks.get(i); return s != null && (s.contains("waterlogged=true") || s.contains("kelp") || s.contains("seagrass") || s.contains("sea_pickle")); }
-    private static Anchor landing(Volume v) { for (Anchor a : v.anchors) if (a.kind().equals(Anchor.LANDING)) return a; return null; }
+    private static boolean landed(Volume v) { for (Anchor a : v.anchors) if (a.kind().equals(Anchor.LANDING)) return true; return false; }
+    /** What one gets to from any landing, and from where one gets back to any of them: like Access. */
+    private static BitSet in(Volume v) { BitSet o = new BitSet(); for (Anchor a : v.anchors) if (a.kind().equals(Anchor.LANDING)) o.or(Check.strict(v, a.x(), a.z(), 6)); return o; }
+    private static BitSet home(Volume v, BitSet in) { BitSet o = new BitSet(); for (Anchor a : v.anchors) if (a.kind().equals(Anchor.LANDING)) o.or(Check.back(v, in, a.x(), a.z(), 6)); return o; }
 
     private static List<Trap> traps(Volume v, BitSet in, BitSet home) {
         List<Anchor> spare = new ArrayList<>(); for (Anchor a : v.anchors) if (a.kind().equals(Anchor.HOOK) && a.arg().equals("hidden")) spare.add(a);
@@ -32,9 +35,9 @@ public final class Escape {
     }
     /** Lowers a natural bank by one block, three wide where it can, on every pool that has none to walk out over. For the game and the audit alike; gives the number of pools freed. A dry hollow gets a fan of rubble against its lowest rim. */
     public static int free(Volume v) {
-        Anchor from = landing(v); if (from == null) return 0; int done = 0, ny = v.ny; int[] D = {ny, -ny, ny * v.nx, -ny * v.nx};
+        if (!landed(v)) return 0; int done = 0, ny = v.ny; int[] D = {ny, -ny, ny * v.nx, -ny * v.nx};
         for (int pass = 0; pass < 2; pass++) {
-            BitSet in = Check.strict(v, from.x(), from.z(), 6), home = Check.back(v, in, from.x(), from.z(), 6); int now = 0;
+            BitSet in = in(v), home = home(v, in); int now = 0;
             for (Trap t : traps(v, in, home)) { if (!t.wet) { if (scree(v, home, t, D)) now++; continue; } int best = -1, side = 0, most = -1;
                 for (int k : t.cells) { if (v.v[k - 1] != v.fluid.id) continue; for (int d = 0; d < 4; d++) { int e = k + D[d]; if (!bank(v, home, e, D)) continue; int s = D[(d + 2) % 4], wide = (bank(v, home, e + s, D) ? 1 : 0) + (bank(v, home, e - s, D) ? 1 : 0); if (wide > most) { most = wide; best = e; side = s; } } }
                 if (best < 0) { if (scree(v, home, t, D)) now++; continue; } boolean l = bank(v, home, best + side, D), r = bank(v, home, best - side, D); lower(v, best); if (l) lower(v, best + side); if (r) lower(v, best - side); now++; }
@@ -61,8 +64,8 @@ public final class Escape {
     private static void lower(Volume v, int e) { byte top = v.v[e]; v.v[e] = 0; v.v[e - 1] = top; if (!shut(v, e + 1)) v.v[e + 1] = 0; }
 
     public static List<Support.Finding> check(Volume v, List<Support.Finding> out) {
-        Anchor from = landing(v); if (from == null) return out; BitSet in = Check.strict(v, from.x(), from.z(), 6); int ny = v.ny, small = 0;
-        for (Trap t : traps(v, in, Check.back(v, in, from.x(), from.z(), 6))) {
+        if (!landed(v)) return out; BitSet in = in(v); int ny = v.ny, small = 0;
+        for (Trap t : traps(v, in, home(v, in))) {
             boolean chest = false; for (Anchor a : v.anchors) if (a.kind().equals(Anchor.CHEST)) for (int k : t.cells) if (Math.abs(v.X[k / ny] - a.x()) < 2 && Math.abs(v.Z[k / ny] - a.z()) < 2 && Math.abs(k % ny - v.sea - a.y()) < 3) chest = true;
             boolean must = chest || t.cells.length >= (t.wet ? WET : DRY); if (!must && ++small > 4) continue; int k = t.cells[0], c = k / ny;
             out.add(new Support.Finding(must, "no way back out", (int) Math.floor(v.X[c]), k % ny - v.sea, (int) Math.floor(v.Z[c]), t.cells.length, (t.wet ? "water without a flat shore" : "a hollow without steps") + (chest ? ", with a chest" : "")));
