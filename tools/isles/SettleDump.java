@@ -1,0 +1,24 @@
+package com.raftime.endlessocean.isles.design2;
+
+import com.raftime.endlessocean.isles.build.*;
+import java.io.*;
+import java.util.*;
+
+/** Writes houses and villages with their exact blocks for tools/isles/settle.py. Lives in the package so that it sees the kit; never part of the mod. */
+public final class SettleDump {
+    public static void main(String[] a) throws Exception {
+        if (a[0].equals("check")) { check(Integer.parseInt(a[1]), Integer.parseInt(a[2]), a.length > 3 ? a[3] : ""); return; }
+        Setting k = Setting.valueOf(a[1].toUpperCase(Locale.ROOT)); long seed = Long.parseLong(a[2]); House.Wear w = House.Wear.valueOf(a[3]);
+        if (a[0].equals("village")) { SampleVillage s = new SampleVillage(k, w); long t = System.nanoTime(); Volume I = s.build(seed); System.out.println(k + " " + seed + ": " + s.made.houses.size() + " houses, " + (System.nanoTime() - t) / 1000000 + " ms, " + I.blocks.size() + " exact"); s.made.faults.forEach(f -> System.out.println("  " + f)); System.out.println("  checks " + Check.problems(I)); for (House h : s.made.houses) System.out.print(h.p.name + " "); System.out.println(); write(I, s.made.w, 0, I.nx, 0, I.nz, a[4]); }
+        else for (Plan p : Plans.of(k)) { Volume I = new Volume(39, 60, seed, 22); flat(I, p); Settlement v = new Settlement(I, k, seed).wear(w); if (p.piles()) v.deck(3); v.lane(new double[][]{{-15, 12}, {15, 12}}, 3); v.place(p.name, 0, 9, 2); v.finish("one"); System.out.println(p + " beds " + p.beds + " jobs " + p.jobs().length); v.faults.stream().filter(f -> !f.startsWith("no bed")).forEach(f -> System.out.println("  " + f)); if (v.houses.isEmpty()) continue; House h = v.houses.get(0); int p0 = h.c(0, 0), p1 = h.c(h.U - 1, h.D - 1); int ax = Math.min(p0 % I.nx, p1 % I.nx), bx = Math.max(p0 % I.nx, p1 % I.nx), az = Math.min(p0 / I.nx, p1 / I.nx), bz = Math.max(p0 / I.nx, p1 / I.nx); write(I, v.w, ax - 3, bx + 4, az - 3, bz + 4, a[4] + "/" + p + "." + h.y0 + ".gz"); }
+    }
+    private static void flat(Volume I, Plan p) { for (int c = 0; c < I.n2; c++) { double d = Math.hypot(I.X[c], I.Z[c]) + 2 * Grid.fbm(I.X[c] / 5, I.Z[c] / 5, 4); int t = I.sea + (d > 19 ? -9 : p.piles() ? I.Z[c] > 7 ? 1 : -1 : 2); for (int y = 1; y < t; y++) I.set(c, y, y == t - 1 && t > I.sea ? p.k == Setting.DESERT ? Mat.SAND : p.k == Setting.GLACIAL ? Mat.SNOW : p.k == Setting.VOLCANIC ? Mat.TUFF : p.k == Setting.MANGROVE ? Mat.MUD : Mat.GRASS : p.k == Setting.DESERT ? Mat.SANDSTONE : Mat.DIRT); } I.flood(); }
+    private static void check(int from, int to, String only) { for (House.Wear W : House.Wear.values())
+        for (Setting k : Setting.values()) if (only.isEmpty() || only.equalsIgnoreCase(k.name())) { Map<String, Integer> bad = new TreeMap<>(); int houses = 0, least = 99, people = 0, blocked = 0; long most = 0; Map<String, Integer> used = new TreeMap<>(); for (long s = from; s <= to; s++) { long t = System.nanoTime(); SampleVillage x = new SampleVillage(k, W); Volume I = x.build(s); most = Math.max(most, (System.nanoTime() - t) / 1000000); houses += x.made.houses.size(); least = Math.min(least, x.made.houses.size()); for (House h : x.made.houses) used.merge(h.p.name, 1, Integer::sum); for (Anchor q : I.anchors) if (q.kind().equals("resident")) people++; if (!Check.problems(I).isEmpty()) { blocked++; bad.merge(Check.problems(I).toString(), 1, Integer::sum); } for (String f : x.made.faults) bad.merge(f.replaceAll(" at -?\\d+ -?\\d+ -?\\d+", ""), 1, Integer::sum); }
+            int n = to - from + 1; System.out.println(k + " " + W + ": " + houses / (double) n + " houses (least " + least + "), " + people / (double) n + " residents, slowest " + most + " ms, blocked " + blocked + " of " + n); bad.forEach((f, c) -> System.out.println("   " + c + " x " + f)); System.out.println("   " + used); }
+    }
+    private static void write(Volume I, Masonry w, int x0, int x1, int z0, int z1, String f) throws IOException {
+        Map<String, Integer> pal = new LinkedHashMap<>(); int y0 = -8, y1 = I.ny - I.sea; while (y1 > 6) { boolean any = false; for (int c = 0; c < I.n2 && !any; c++) any = I.get(c, y1 - 1 + I.sea) != 0; if (any) break; y1--; } short[] v = new short[(x1 - x0) * (z1 - z0) * (y1 - y0)]; int n = 0; for (int z = z0; z < z1; z++) for (int x = x0; x < x1; x++) for (int y = y0; y < y1; y++) { String s = w.at(z * I.nx + x, y); Integer i = pal.get(s); if (i == null) pal.put(s, i = pal.size()); v[n++] = i.shortValue(); }
+        new File(f).getAbsoluteFile().getParentFile().mkdirs(); try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new java.util.zip.GZIPOutputStream(new FileOutputStream(f))))) { for (int i : new int[]{x1 - x0, z1 - z0, y1 - y0, -y0}) o.writeInt(i); byte[] b = String.join("\n", pal.keySet()).getBytes("UTF-8"); o.writeInt(b.length); o.write(b); for (short i : v) o.writeShort(i); }
+    }
+}

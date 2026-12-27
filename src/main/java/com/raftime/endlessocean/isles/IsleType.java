@@ -17,7 +17,9 @@ public enum IsleType {
     /** Only in test worlds. */
     PROVING_GROUND(180, 8, 0, new ProvingGround()),
     /** Not a kind of place: what Isle.type() says for the designs of 2.1 that had no forerunner. */
-    NEW(0, 8, 0, null);
+    NEW(0, 8, 0, null),
+    /** Only in test worlds. */
+    SETTLEMENT_GROUND(600, 8, 0, new com.raftime.endlessocean.isles.design2.SettlementGround());
 
     /** Groups: 0 small, 1 medium, 2 clusters, 3 huge, 4 the common temple, 5 the rare temples, 6 Nether, 7 huge Nether, 8 set apart (placed by name). */
     private static final int COUNT = 9;
