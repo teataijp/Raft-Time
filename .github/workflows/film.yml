@@ -2,7 +2,8 @@
 # every picture, so it does not matter how long one takes. Mods and shader packs are fetched for the run only. Output: branches out-film-NAME.
 name: film
 on: { push: { branches: ['atm10-film'], paths: ['.github/film-run'] } }
-concurrency: { group: film, cancel-in-progress: true }
+# runs do not cancel each other: a look at one shot must not stop the take of another
+concurrency: { group: "film-${{ github.run_id }}" }
 permissions: { contents: write }
 jobs:
   plan:

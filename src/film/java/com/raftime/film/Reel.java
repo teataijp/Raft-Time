@@ -39,7 +39,9 @@ public final class Reel {
     /** Asked from the director's thread; begins with the next frame. */
     static void roll(Shot s) { done = null; shot = s; }
     public static boolean running() { return state != State.OFF; }
-    public static boolean blind() { return state == State.RUNUP; }
+    public static boolean blind() { return state == State.RUNUP || state == State.ROLL && !STILLS.isEmpty() && !STILLS.contains(frame); }
+    /** Only these pictures are drawn and kept, the world runs on unseen between them: a cheap look at a take. */
+    private static final Set<Integer> STILLS = new TreeSet<>(); static { for (String q : System.getProperty("endlessocean.filmstills", "").split("_")) if (!q.isEmpty()) STILLS.add((int) Math.round(Double.parseDouble(q) * FPS)); }
     /** Ticks since the start, in thirds: every picture lasts two of them. */
     public static long thirds() { return frames * 2; }
     public static int stepThirds() { return moved ? 2 : 0; }
@@ -71,7 +73,7 @@ public final class Reel {
     /** Where the ship is drawn in this frame, and from there the camera. */
     public static void before(RenderFrameEvent.Pre e) {
         if (!running()) return; Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = true; if (mc.screen != null) mc.setScreen(null); if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-        if (!moved && view != null) return; float pt = mc.getTimer().getGameTimeDeltaPartialTick(false); Hull h = hull(pt); shot.frame(mc, h, time, pt); view = first = shot.camera(h, time);
+        if (!moved && view != null) { Glide.put(mc, shot, time, mc.getTimer().getGameTimeDeltaPartialTick(false)); return; } float pt = mc.getTimer().getGameTimeDeltaPartialTick(false); Glide.put(mc, shot, time, pt); Hull h = hull(pt); shot.frame(mc, h, time, pt); view = first = shot.camera(h, time);
     }
     /** The ship as drawn: middle of the core, heading, and her own frame to place things in. */
     record Hull(Vec3 at, double yaw, dev.ryanhcode.sable.companion.math.Pose3dc pose, net.minecraft.core.BlockPos core) {
@@ -88,14 +90,17 @@ public final class Reel {
     public static void serverDone(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) { Shot s = shot; if (running() && s != null) s.tock(e.getServer()); serverTicks++; }
 
     public static void after(RenderFrameEvent.Post e) {
-        if (!running()) return; Minecraft mc = Minecraft.getInstance(); long n = System.nanoTime(); double real = (n - last) / 1e9; last = n;
+        if (!running()) return; Minecraft mc = Minecraft.getInstance(); try { picture(mc); } finally { Glide.back(mc); }
+    }
+    private static void picture(Minecraft mc) {
+        long n = System.nanoTime(); double real = (n - last) / 1e9; last = n;
         if (state == State.HOLD) {
             held++; String st = mc.levelRenderer.getSectionStatistics(); if (!Objects.equals(st, sections) || !mc.levelRenderer.hasRenderedAllSections()) { steady = n; same = 0; } else same++; sections = st; if (held % 10 == 1) say(String.format(Locale.ROOT, "settling, frame %d took %.2f s, %s", held, real, st));
             if (held < shot.settle || (n - steady < 4_000_000_000L || same < 3) && held < 4000) return; if (!surveyed) { surveyed = true; view = first; held = same = 0; steady = n; return; } state = State.ROLL; frame = 0; warm = 0; open(mc); began = System.nanoTime(); save(mc, real); frame = 1; return;
         }
         if (state != State.ROLL) return;
         // after a cut the picture settles first: shader packs mix each frame with the ones before
-        if (moved && shot.cuts(frame)) warm = shot.settle; if (warm > 0 && --warm > 0) return;
+        if (moved && !blind() && (shot.cuts(frame) || !STILLS.isEmpty())) warm = shot.settle + (STILLS.isEmpty() ? 0 : 8); if (warm > 0 && --warm > 0) return;
         save(mc, real); if (++frame >= Math.round(shot.length * FPS)) finish(mc);
     }
     private static void open(Minecraft mc) {
@@ -107,13 +112,13 @@ public final class Reel {
         say("rolling " + shot.name + " at " + t.width + "x" + t.height + ", held " + held + " frames");
     }
     private static void save(Minecraft mc, double real) {
-        var t = mc.getMainRenderTarget(); GlStateHelper.read(t.frameBufferId, t.width, t.height, pixels); try { pixels.rewind(); while (pixels.hasRemaining()) out.write(pixels); } catch (IOException x) { say("FAIL ffmpeg: " + x); }
+        var t = mc.getMainRenderTarget(); if (!blind()) GlStateHelper.read(t.frameBufferId, t.width, t.height, pixels); try { pixels.rewind(); while (STILLS.isEmpty() && pixels.hasRemaining()) out.write(pixels); } catch (IOException x) { say("FAIL ffmpeg: " + x); }
         Hull h = hull(mc.getTimer().getGameTimeDeltaPartialTick(false)); double[] v = view;
         LOG.append(String.format(Locale.ROOT, "%d,%.4f,%d,%.3f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.3f,%.3f,%.2f\n", frame, frame / FPS, serverTicks, mc.getTimer().getGameTimeDeltaPartialTick(false), h == null ? 0 : h.at.x, h == null ? 0 : h.at.y, h == null ? 0 : h.at.z, h == null ? 0 : Math.toDegrees(h.yaw), v[0], v[1], v[2], v[3], v[4], real));
         if (still(frame)) shot(mc, t.width, t.height); if (frame % 15 == 0) say(String.format(Locale.ROOT, "%s frame %d, %.2f s each", shot.name, frame, (System.nanoTime() - began) / 1e9 / Math.max(1, frame)));
     }
     /** The first picture, and then one of each second, as a file of its own while the take goes on. */
-    private static boolean still(int f) { return f % (int) FPS == 0; }
+    private static boolean still(int f) { return STILLS.contains(f) || STILLS.isEmpty() && f % (int) FPS == 0; }
     private static void shot(Minecraft mc, int w, int h) {
         var im = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB); int[] row = new int[w]; for (int y = 0; y < h; y++) { int at = (h - 1 - y) * w * 3; for (int x = 0; x < w; x++, at += 3) row[x] = (pixels.get(at) & 255) << 16 | (pixels.get(at + 1) & 255) << 8 | pixels.get(at + 2) & 255; im.setRGB(0, y, w, 1, row, 0, w); }
         try { new File("film/live").mkdirs(); javax.imageio.ImageIO.write(im, "png", new File(String.format("film/live/%s_%03d.png", shot.name, frame))); } catch (IOException x) { say("still: " + x); }

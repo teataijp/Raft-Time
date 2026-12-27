@@ -31,28 +31,45 @@ final class Shots {
         Proof() { super("proof", 20 / 30.0, new double[]{0, 24, 8, 26, 0, 7, 2, 55}, new double[]{1, 24, 8, 26, 0, 7, 2, 55}); runup = 6; }
     }
 
-    /** Under water beside her course; she overtakes, and the camera rises behind her into the open. */
+    /**
+     * Under water ahead of her; she overtakes to starboard, bow, keel and rudder; the camera rises in her wake, breaks the surface and climbs behind
+     * her masts until she lies low in the picture and the evening is the subject. Her course is west, a little to the south of the sun.
+     */
     private static final class Surface extends Shot {
-        /** Along the course, with the ship's middle at zero when the reel begins. */
-        private double camAt = Double.NaN;
-        Surface() { super("clip1", 15); runup = 3; }
-        @Override long daytime() { return 10800; } @Override double waves() { return .7; }
-        // the hull runs by from the third to the sixth second: about fifteen blocks a second faster than the camera
-        @Override double speed(double t) { return t < 5.6 ? 18 : 18 - 7.5 * ease((t - 5.6) / 4); }
+        Surface() { super("clip1", 15); }
+        @Override long daytime() { return Long.getLong("endlessocean.filmtime", 11500); } @Override double waves() { return .6; } @Override double course() { return -80; } @Override double shallow() { return 45; } @Override double deepest() { return 33; }
         private static double ease(double u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
-        // speed of the camera along the course, its height, its distance to port of her keel, and where it looks: turn to starboard, up or down
-        private final Path3 p = new Path3(new double[]{0, 2.6, -7.5, 14, 6, 3, 70}, new double[]{2, 2.6, -7.4, 14, 14, 2, 70}, new double[]{4, 2.8, -6.6, 14, 22, 6, 70}, new double[]{6, 4, -5, 13.6, 12, 12, 70}, new double[]{7.6, 6.5, -2.6, 13, 9, 12, 69}, new double[]{9, 9, .4, 12, 9, 4, 68}, new double[]{10.5, 10, 5, 10.6, 9, -3, 67}, new double[]{12.5, 10.4, 11.5, 8.6, 7, -7, 66}, new double[]{15, 10.5, 17, 7, 5, -8, 65});
-        @Override double[] survey(Reel.Hull h) { return h == null ? null : new double[]{h.at().x + 10, 110, h.at().z - 60, 0, 25, 105, 0}; }
-        private double from = Double.NaN, last = 0;
+        @Override double speed(double t) { return 17.5 - 8 * ease((t - 5.6) / 3.6); }
+        // how far ahead of her middle the camera is, how far to port of her keel, its height over the resting sea; where it looks: turn to starboard, up; field of view
+        private final Path3 p = new Path3(new double[]{0, 54, 14, -9, 3, 1, 70}, new double[]{1.5, 32, 14, -8.9, 7, 3, 70}, new double[]{3, 10, 14, -8.7, 16, 8, 70}, new double[]{4.5, -12, 13.6, -8.2, 27, 9, 70}, new double[]{6, -34, 12.6, -6.6, 15, 9, 70}, new double[]{7.5, -47, 10, -3.8, 9, 10, 69}, new double[]{8.4, -51, 8.4, -1.7, 7, 8, 69}, new double[]{9, -52, 7.4, .4, 6, 5, 68}, new double[]{9.7, -52, 6.6, 3.2, 5, 1, 68}, new double[]{11, -50, 5.6, 9.5, 4, -5, 67}, new double[]{13, -45, 4.6, 21, 2, -8, 66}, new double[]{15, -41, 4, 31, 0, -7, 65});
+        @Override double[] survey(Reel.Hull h) { if (h == null) return null; Vec3 e = h.level(-20, 48, -90, line()); return look(e, h.level(0, -10, 60, line()), 110, 0, 0); }
         @Override double[] camera(Reel.Hull h, double t) {
-            double[] k = p.at(Math.max(t, 0)); if (Double.isNaN(camAt)) { camAt = 0; last = t; } if (t > 0) camAt += k[0] * (t - last); last = t; if (t <= 0) from = h.at().z + 18 * -t + 18 * 3 + 27 - 2.7 * 3 - 5; // her stem is abreast at three seconds
-            Vec3 eye = new Vec3(Stage.start.x + k[2], 62.9 + k[1], from + camAt); double a = Math.toRadians(k[3]), e = Math.toRadians(k[4]); return look(eye, eye.add(-Math.sin(a) * Math.cos(e) * 50, Math.sin(e) * 50, Math.cos(a) * Math.cos(e) * 50), k[5], t, 1.6);
+            double[] k = p.at(t); Vec3 eye = place(t).add(Stage.ahead(k[0], -k[1])); eye = new Vec3(eye.x, 62.9 + k[2], eye.z);
+            double a = Math.toRadians(k[3]), e = Math.toRadians(k[4]); Vec3 d = Stage.ahead(Math.cos(a) * Math.cos(e) * 50, Math.sin(a) * Math.cos(e) * 50); return look(eye, eye.add(d.x, Math.sin(e) * 50, d.z), k[5], t, 1.4);
         }
+        @Override void set() {
+            Stage.me.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, -1, 0, false, false)); var r = Stage.l.random;
+            // a school of fish on the camera's way, to its left
+            var kind = net.minecraft.world.entity.EntityType.TROPICAL_FISH; for (int i = 0; i < 46; i++) { boolean cod = i % 3 == 0; Mob f = cod ? net.minecraft.world.entity.EntityType.COD.create(Stage.l) : kind.create(Stage.l); if (f instanceof net.minecraft.world.entity.animal.TropicalFish q) q.setVariant(net.minecraft.world.entity.animal.TropicalFish.COMMON_VARIANTS.get(i % 3)); f.setPersistenceRequired(); school.add(f); spots.add(new Vec3(r.nextGaussian() * 2.6, r.nextGaussian() * 1.5, r.nextGaussian() * 4.5)); swim(f, i, -runup); Stage.l.addFreshEntity(f); }
+        }
+        private final List<Mob> school = new ArrayList<>(); private final List<Vec3> spots = new ArrayList<>();
+        /** Just ahead of the camera, slowly crossing to its left. */
+        private void swim(Mob f, int i, double t) { Vec3 q = spots.get(i), w = place(0).add(Stage.ahead(73 + 3.4 * t + q.z + Math.sin(t * 1.3 + i) * .3, -17 - 1.1 * t + q.x)); f.setPos(w.x, 55.5 + q.y + Math.sin(t * 1.7 + i * 2) * .25, w.z); float y = (float) -Math.toDegrees(line()) - 18 + (float) Math.sin(t * 2 + i) * 8; f.setYRot(y); f.setYBodyRot(y); f.setYHeadRot(y); f.setDeltaMovement(Vec3.ZERO); }
+        private double now; @Override void tick(MinecraftServer s, double t) { super.tick(s, t); now = t; }
+        @Override void tock(MinecraftServer s) {
+            var v = Stage.ship; for (int i = 0; i < school.size(); i++) swim(school.get(i), i, now);
+            // air dragged under along her sides and at the stern
+            var r = Stage.l.random; for (int i = 0; i < 26; i++) { double z = -19 + r.nextDouble() * 38, w = 5.4 * Math.sqrt(Math.max(.05, 1 - Math.pow(Math.max(0, z) / 20, 2))); int side = r.nextBoolean() ? 1 : -1; Vec3 p = v.at.add(Stage.ahead(z, side * w)); Stage.l.sendParticles(Stage.me, net.minecraft.core.particles.ParticleTypes.BUBBLE, true, p.x, 60.2 + r.nextDouble() * 2, p.z, 2, .3, .4, .3, .02); }
+            for (int i = 0; i < 10; i++) { Vec3 p = v.at.add(Stage.ahead(-20 - r.nextDouble() * 6, r.nextGaussian() * 1.6)); Stage.l.sendParticles(Stage.me, net.minecraft.core.particles.ParticleTypes.BUBBLE, true, p.x, 59.5 + r.nextDouble() * 3, p.z, 3, .4, .5, .4, .03); }
+        }
+        /** Drops thrown up where the camera comes out. */
+        @Override void frame(Minecraft mc, Reel.Hull h, double t, float pt) { if (t < 8.9 || t > 9.15 || h == null) return; double[] c = camera(h, t + .1); var r = mc.level.random; for (int i = 0; i < 14; i++) mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.SPLASH, true, c[0] + r.nextGaussian() * .9 + Math.sin(line()) * 1.3, 63.1, c[2] + r.nextGaussian() * .9 + Math.cos(line()) * 1.3, 0, .3, 0); }
     }
 
     private static final class Sails extends Along {
-        // sun in the west, on her starboard side; the camera goes to its own left
-        Sails() { super("clip2", 6, new double[]{0, 19, 13, 28, -2, 12.5, 2, 50}, new double[]{3, 20.7, 13.1, 26.8, -.3, 12.5, .8, 50}, new double[]{6, 22.6, 13.2, 25.4, 1.6, 12.6, -.6, 50}); }
+        // from astern of the main sail, a little below, into the evening sun: her course is west
+        Sails() { super("clip2", 6, new double[]{0, 2.9, 9.6, -11.6, 1.7, 15.4, 0, 52}, new double[]{3, .1, 9.7, -11.6, -.7, 15.5, 0, 52}, new double[]{6, -2.7, 9.8, -11.6, -3.1, 15.6, 0, 52}); }
+        @Override double course() { return -80; }
         @Override double rides() { return .6; }
     }
 
@@ -91,7 +108,7 @@ final class Shots {
             var e = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.ResourceLocation.parse("iceandfire:fire_dragon")).map(t -> t.create(Stage.l)).orElse(null); if (!(e instanceof Mob m)) { Stage.say("FAIL no dragon here"); return; }
             beast = m; call(m, "setGender", true); call(m, "setAgeInDays", 125); call(m, "setAgeInTicks", 125 * 24000); call(m, "setVariant", "red"); m.setNoAi(true); m.setNoGravity(true); m.setInvulnerable(true); m.setPersistenceRequired(); fly(-runup); Stage.say("dragon comes: " + Stage.l.addFreshEntity(m) + ", stage " + call(m, "getDragonStage") + ", box " + m.getBoundingBox());
         }
-        private void fly(double t) { double[] d = way.at(t); var v = Stage.ship; beast.setPos(v.at.x - d[0], 62.9 + d[1], v.at.z + d[2]); beast.setYRot(0); beast.setYBodyRot(0); beast.setYHeadRot(0); beast.setXRot(0); call(beast, "setHovering", false); call(beast, "setFlying", true); }
+        private void fly(double t) { double[] d = way.at(t); Vec3 w = place(t).add(Stage.ahead(d[2], d[0])); beast.setPos(w.x, 62.9 + d[1], w.z); beast.setYRot(0); beast.setYBodyRot(0); beast.setYHeadRot(0); beast.setXRot(0); call(beast, "setHovering", false); call(beast, "setFlying", true); }
         private double now; @Override void tick(MinecraftServer s, double t) { super.tick(s, t); now = t; } @Override void tock(MinecraftServer s) { work(k++); if (beast != null) fly(now); }
         /** The picture's own dragon is put exactly where this frame wants it, not where the last packet left it. */
         @Override void frame(Minecraft mc, Reel.Hull h, double t, float pt) {

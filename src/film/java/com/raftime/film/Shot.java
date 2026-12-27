@@ -11,12 +11,18 @@ abstract class Shot {
     final String name; final double length; /** Seconds the world runs unseen before the first picture, and frames a still picture gets to settle. */ double runup = 8; int settle = 14; UUID ship;
     private double yaw = Double.NaN;
     Shot(String name, double length) { this.name = name; this.length = length; }
-    void tick(MinecraftServer s, double t) { Stage.trim(); Stage.steer(speed(t), Stage.start); }
+    void tick(MinecraftServer s, double t) { Stage.trim(); Stage.steer(speed(t), place(t)); }
     double speed(double t) { return 9; }
+    /** Way she has made since the first picture; before it, less than nothing. */
+    double way(double t) { if (t <= 0) return speed(0) * t; double s = 0; int n = 300; for (int i = 0; i < n; i++) s += speed((i + .5) * t / n) * t / n; return s; }
+    /** Where the plan has the middle of her core at a time. */
+    Vec3 place(double t) { return Stage.start.add(Stage.ahead(way(t) + speed(0) * runup, 0)); }
     void tock(MinecraftServer s) {}
     void frame(Minecraft mc, Reel.Hull h, double t, float pt) {}
     /** Time of day, wave height, and how many Echoes are signed on. */
-    long daytime() { return 11800; } double waves() { return .5; } int hands() { return 0; }
+    long daytime() { return 11800; } double waves() { return .5; } int hands() { return 0; } double course() { return 0; } double shallow() { return 44; } double deepest() { return 20; }
+    /** The course the script steers, for paths that must not follow the small swings of the bow. */
+    static double line() { return Stage.course; }
     /** Once, when all else stands. */
     void set() {}
     /** A place from which all the land and sea of the shot is seen once before it begins, so that every piece of it is built. */
