@@ -22,6 +22,12 @@ public final class Settlement {
     public Settlement deck(int y) { deck = y; return this; }
     /** What became of the houses set from now on. */
     public Settlement wear(House.Wear v) { wear = v; return this; }
+    private String[] trades, stalls;
+    /** A village of chosen people: "job|title" for each. The second list stands at the last work places, which are the stalls; of the first as many come as there is room for, the most important first. */
+    public Settlement people(String[] trades, String[] stalls) { this.trades = trades; this.stalls = stalls; return this; }
+    private void trades() { if (trades == null) return; int n = residents(), k = 0; for (House h : houses) for (int i = 0; i < h.jobs.size(); i++, k++) { int e = n - k - 1; String t = e < stalls.length ? stalls[e] : k < trades.length ? trades[k] : null; if (t != null) h.trade(i, t); } }
+    /** People with a work place. */
+    public int residents() { int n = 0; for (House h : houses) n += h.jobs.size(); return n; }
     /** Ground cover for banked earth. */
     public Settlement turf(Mat m) { turf = m; return this; }
     String turf() { return turf.block; }
@@ -38,6 +44,8 @@ public final class Settlement {
     /** Leaves the ground between the houses to the design. */
     public Settlement bare() { yards = false; return this; }
     void bell(int c, int y) { if (bell < 0 && wear == House.Wear.LIVED) { bell = c; bellY = y; } }
+    /** Puts the bell where the design wants it, beside a lane in the middle of the place; without this it hangs in the hall or stands by the main lane. */
+    public void bell(double x, double z) { int c = I.cell(x, z), g = w.ground(c); w.set(c, g, k.g("base")); w.set(c, g + 1, "bell[attachment=floor,facing=south]"); used[c] = true; bell(c, g + 1); }
     void smoke(int c, int y) { I.hook("smoke", I.X[c], y, I.Z[c], 1); }
 
     // ---------------------------------------------------------------- lanes
@@ -68,7 +76,7 @@ public final class Settlement {
     private void trimLanes() {
         for (int c = 0; c < I.n2; c++) if (lane[c] > -999) { int down = -1, n = 0; for (int d = 0; d < 4; d++) { int e = w.by(c, d); if (e >= 0 && lane[e] == lane[c] - 1) { down = d; n++; } } if (n == 1 || n == 2) { w.set(c, lane[c] - 1, k.g("lstep") + "_stairs[facing=" + Masonry.DIR[down + 2 & 3] + "]"); if (!w.hard(c, lane[c] - 2)) w.set(c, lane[c] - 2, plank()); } }
         int lamps = 0; for (int c = 0; c < I.n2; c++) if (lane[c] > -999 && board[c]) {
-            int y = lane[c]; for (int d = 0; d < 4; d++) { int e = w.by(c, d); if (e < 0 || lane[e] > -999 || used[e] && w.hard(e, y - 1) || w.hard(e, y - 1) && w.hard(e, y)) continue; boolean drop = w.under(e, y) < y - 1 && !quay[c]; int x = e % I.nx, z = e / I.nx; boolean pile = Math.floorMod((d & 1) == 0 ? x : z, 4) == 0; if (plot[e]) continue;
+            int y = lane[c]; for (int d = 0; d < 4; d++) { int e = w.by(c, d); if (e < 0 || lane[e] > -999 || used[e] && w.hard(e, y - 1) || w.hard(e, y - 1) && w.hard(e, y)) continue; boolean drop = w.under(e, y) < y - 1 && !quay[c]; int x = e % I.nx, z = e / I.nx; boolean pile = Math.floorMod((d & 1) == 0 ? x : z, 4) == 0; if (plot[e] && (!drop || !w.at(e, y).equals("air") || w.hard(e, y - 1))) continue; /* beside a house only where its floor leaves a gap */
                 if (pile) { for (int i = w.under(e, y) - 2; i <= y; i++) if (!w.hard(e, i) || !w.own(e, i) || i < w.under(e, y)) w.set(e, i, k.g("pile").endsWith("_log") ? k.g("pile") + "[axis=y]" : k.g("pile")); if (wear == House.Wear.LIVED && w.at(e, y + 1).equals("air") && w.at(e, y + 2).equals("air") && Math.floorMod((d & 1) == 0 ? x : z, 8) == 0 && Math.floorMod(lamps++, 3) == 0) { w.set(e, y + 1, k.g("rail")); w.set(e, y + 2, "lantern[hanging=false]"); } }
                 else if (!w.hard(e, y - 1) && !quay[c]) { w.set(e, y - 1, k.g("beam").endsWith("_log") ? k.g("beam") + "[axis=" + ((d & 1) == 0 ? "x" : "z") + "]" : k.g("beam")); if (drop) w.set(e, y, k.g("rail")); } } }
         // lamps along the dry lanes, on posts beside them
@@ -159,7 +167,7 @@ public final class Settlement {
         trimLanes(); boolean worn = false; for (House h : houses) worn |= h.wear != House.Wear.LIVED; for (int n = 0; worn && n < 40; n++) { List<Integer> l = w.unheld(w.mine); if (l.isEmpty()) break; for (int j : l) w.set(j / I.ny, j % I.ny - I.sea, "air"); } // what lost its hold in a ruin comes down
         if (wear == House.Wear.LIVED && bell < 0) for (int i = spine.size() / 2; i < spine.size() && bell < 0; i++) for (int d = 0; d < 4 && bell < 0; d++) { int e = spine.get(i)[0], n = 0; while (e >= 0 && lane[e] > -999 && n++ < 5) e = w.by(e, d); if (e < 0 || lane[e] > -999 || used[e] || !w.own(e, w.ground(e) - 1) || Math.abs(w.ground(e) - lane[spine.get(i)[0]]) > 1) continue; int g = w.ground(e); w.set(e, g, k.g("base")); w.set(e, g + 1, "bell[attachment=floor,facing=" + Masonry.DIR[d + 2 & 3] + "]"); used[e] = true; bell = e; bellY = g + 1; }
         if (yards) new Yards(this, new Rng(seed * 77 + 5), worn).lay();
-        steps(); ramps(); w.join(); BitSet walked = land == null ? new BitSet() : Check.walk(I, land[0], land[1], 3); people(); if (land != null) { I.landing(land[0], land[1], 5); I.mustSail(name + " landing", land[0], land[1], 14); }
+        trades(); porches(); steps(); ramps(); w.join(); BitSet walked = land == null ? new BitSet() : Check.walk(I, land[0], land[1], 3); people(); if (land != null) { I.landing(land[0], land[1], 5); I.mustSail(name + " landing", land[0], land[1], 14); }
         for (House h : houses) {
             for (House.Spot s : h.doors) { if (!near(walked, s.c(), s.y(), 1)) { if (h.wear != House.Wear.RUINED) faults.add("no way to the door of " + h.p); } else if (land != null && s == h.doors.get(0)) I.mustWalk(name + " " + h.p.name, land[0], land[1], I.X[s.c()], s.y(), I.Z[s.c()], 2); } if (h.wear == House.Wear.LIVED) { for (House.Spot s : h.beds) if (!near(walked, s.c(), s.y(), 2)) faults.add("no way to a bed in " + h.p); for (House.Spot s : h.jobs) if (!near(walked, s.c(), s.y(), 1)) faults.add("no way to work in " + h.p); }
         }
@@ -175,6 +183,13 @@ public final class Settlement {
             Feet f = new Feet(w, bell, bellY); for (House h : houses) for (House.Spot q : h.beds) for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int v = -3; v <= 1; v++) { int e = q.c() + dz * I.nx + dx; if (e >= 0 && e < I.n2 && !h.within(e)) f.also(e, q.y() + v); } /* the game may set a sleeper down on the far side of a wall */ Set<Long> in = new HashSet<>(); List<int[]> t = f.traps(); for (int[] p : t) in.add(p[0] * 1000L + p[1] + 500); int done = 0; Set<Integer> hit = new HashSet<>();
             for (int[] p : t) { if (done > 30) break; int c = p[0], y = p[1]; if (y < 1 || plot[c] || lane[c] > -999 || !w.own(c, y - 1) && !w.at(c, y - 1).contains("dirt") || hit.contains(c)) continue; boolean edge = false; for (int d = 0; d < 4 && !edge; d++) { int e = w.by(c, d); if (e >= 0) for (int v = 2; v <= 3; v++) edge |= f.reached(e, y + v) && !in.contains(e * 1000L + y + v + 500); } if (!edge) continue; w.set(c, y, w.at(c, y - 1)); hit.add(c); for (int d = 0; d < 4; d++) if (w.by(c, d) >= 0) hit.add(w.by(c, d)); done++; }
             if (done == 0) return; }
+    }
+    /** A few steps down from every open side of a house that lies higher than the ground there. */
+    private void porches() {
+        for (House h : houses) { if (h.wear == House.Wear.RUINED) continue; List<Integer> made = new ArrayList<>(); for (int u = 0; u < h.U; u++) for (int v = 0; v < h.D; v++) { int c = h.c(u, v), y = h.y0; if (c < 0 || !h.within(c) || !w.hard(c, y - 1) || w.hard(c, y) || w.hard(c, y + 1)) continue;
+            for (int d = 0; d < 4; d++) { int e = w.by(c, d); if (e < 0 || h.within(e) || lane[e] > -999 || !w.at(e, y).equals("air") || !w.at(e, y + 1).equals("air")) continue; int drop = y - w.ground(e); if (w.ground(e) < 1 || drop < 2 || drop > 6) continue; boolean ok = true; for (int m : made) ok &= Math.abs(m % I.nx - e % I.nx) + Math.abs(m / I.nx - e / I.nx) > 5;
+                int q = e; for (int i = 0; i < drop - 1 && ok; i++, q = w.by(q, d)) { ok = q >= 0 && lane[q] == -999 && !quay[q] && w.ground(q) >= 1 && w.ground(q) <= y - 1 - i && w.own(q, w.ground(q) - 1); for (House o : houses) ok &= q < 0 || !o.within(q); for (int k = 0; k < 3 && ok; k++) ok = !w.hard(q, y - 1 - i + k) || w.ground(q) > y - 1 - i + k; } if (!ok) continue;
+                q = e; for (int i = 0; i < drop - 1; i++, q = w.by(q, d)) { for (int t = w.ground(q); t <= y - 2 - i; t++) w.set(q, t, k.g("base")); used[q] = true; } made.add(e); } } }
     }
     /** Steps in every low cliff people could drop down from but would have to walk far round to come up again: three blocks at most, so one or two steps of the same ground. */
     private void steps() {

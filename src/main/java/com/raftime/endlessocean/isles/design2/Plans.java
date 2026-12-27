@@ -393,7 +393,7 @@ O#####O
 #z.z.z#
 #z...z#
 OR...RO
-#..C..#
+#C....#
 O##D##O
  #...#
  O#D#O
@@ -452,7 +452,7 @@ O##DO##DO
 #g__D,,,o
 #___#mr.#
 O#D#O#W#O
-* volcanic work forge h=5 roof=vault stone tall feat=buttress job=armorer:armorer fire=blast_furnace[facing=@F,lit=true] y=anvil[facing=@U] z=iron_bars
+* volcanic work forge h=5 roof=vault stone tall feat=buttress job=armorer:armorer fire=blast_furnace[facing=@F,lit=true] y=anvil[facing=@F] z=iron_bars
 O#H#O#H#O
 #........
 #..y...x#
@@ -650,8 +650,8 @@ O#W#W#O
 O#W##O###O
 #B..h#a.a#
 #b...D...#
-W.tc.#...G
-#.c..#w.aG
+Wtc..#...G
+#c...#w.aG
 O#WD#O##=O
 * highland work weaver roof=gable over=1 job=shepherd:shepherd x=white_wool;light_gray_wool;brown_wool z=brown_carpet y=light_gray_carpet
 O#W#W#O
@@ -689,8 +689,8 @@ o,,,,,o
 * highland stall cheese roof=lean over=1 stone job=farmer:cheesemonger top=yellow_carpet;potted_azure_bluet
 O###O
 #r.J#
-#...o
-OFfF.
+#....
+OFfFo
 * highland stall wool roof=cloth over=0 job=shepherd:wool_trader top=white_wool;brown_wool
 OR#RO
 J...o
