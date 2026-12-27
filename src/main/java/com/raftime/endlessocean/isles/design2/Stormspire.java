@@ -16,7 +16,7 @@ public final class Stormspire implements Blueprint {
     private static final class Work extends TrialKit {
         final Sketch S; final Frame F; final double[] focus, land; final double[][] way, shaft = new double[5][]; final int wind, lie; final double a0; double[] fall, out; final int[] bell; final double lx, lz, slant;
         Work(long seed) {
-            super(230, 126, seed, 30); pal = "storm heath"; temp = -.25; humid = .1; relief = .75; light = "storm";
+            super(230, 136, seed, 30); pal = "storm heath"; temp = -.25; humid = .1; relief = .75; light = "storm";
             int turn = (int) (hash(seed, 3, 102) * 4); S = new Sketch(PLAN, 180, seed, .07, hash(seed, 7, 41) < .5, turn * PI / 2); focus = S.spot("54"); land = S.spot("27");
             double ax = focus[0] - land[0], az = focus[1] - land[1]; int q = Math.abs(az) >= Math.abs(ax) ? az > 0 ? 0 : 2 : ax > 0 ? 3 : 1; F = new Frame(focus[0], focus[1], FLOOR, q); wind = hash(seed, 5, 102) < .5 ? 1 : -1; lie = (int) (hash(seed, 8, 102) * 3); a0 = -PI / 2 - wind * .5;
             double wx = F.X(0, -30) - land[0], wz = F.Z(0, -30) - land[1], bow = (hash(seed, 10, 102) - .5) * .6; way = new double[][]{land, {land[0] + wx * .5 - wz * bow, land[1] + wz * .5 + wx * bow}, F.P(0, -30), F.P(0, -14)};

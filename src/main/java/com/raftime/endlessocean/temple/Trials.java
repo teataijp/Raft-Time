@@ -137,6 +137,7 @@ final class Trials {
             if (won() || t % 4 != 0) return; int n = Integer.bitCount(lit()); BlockPos b = towers.get(n); if (t % 12 == 0) l.sendParticles(ParticleTypes.END_ROD, b.getX() + .5, b.getY() + 2.5, b.getZ() + .5, 5, .1, 1.4, .1, .01);
             for (ServerPlayer p : near) { if (!p.onGround()) continue; if (on(p, b)) { light(n, b); if (n + 1 == towers.size()) win(); else tell(p, "tower", n + 1, towers.size()); return; } if (t % 40 == 0) for (int i = n + 1; i < towers.size(); i++) if (on(p, towers.get(i))) tell(p, "in_order"); }
         }
+        @Override void open() { if (hooks.containsKey("bars.a")) for (BlockPos q : span("bars")) set(q, AIR); }
         private static boolean on(ServerPlayer p, BlockPos b) { return flat(p, b) < 3.6 && p.getY() > b.getY() - .1 && p.getY() < b.getY() + 3; }
         @Override public boolean use(ServerPlayer p, BlockPos b, ItemStack held) { return towers.contains(b); }
         @Override public String state() { return "towers " + Integer.bitCount(lit()) + " of " + towers.size(); }
