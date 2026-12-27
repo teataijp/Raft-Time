@@ -26,9 +26,12 @@ final class Planner {
     /** Per layout, see share(): asked for with every choice. */ private final Map<Layout, Double> shares = new IdentityHashMap<>();
 
     /** known = keys this world may use; null = a world of 2.0, where every place carries the design it was made for. */
-    Planner(Atlas a, Layouts all, Collection<String> known, Map<String, String> pins) {
+    Planner(Atlas a, Layouts all, Collection<String> known, Map<String, String> pins) { this(a, all, known, pins, Ledger.RULE); }
+    /** rule = of which release the lists of villages and of let-go designs are, see Layouts.peopled. */
+    Planner(Atlas a, Layouts all, Collection<String> known, Map<String, String> pins, int rule) {
+        people = Layouts.peopled(rule); retired = Layouts.retired(rule);
         atlas = a; seed = mix(a.seed, 0x2101, 77); this.all = all; legacy = known == null; this.known = legacy ? Set.of() : Set.copyOf(known); this.pins = Map.copyOf(pins);
-        for (Layout l : all.all()) if (l.no() > 0 && (l.gen() == 1 && (legacy || !Layouts.RETIRED.contains(l.no())) || this.known.contains(l.key()))) newest.merge(l.no(), l, (x, y) -> x.gen() >= y.gen() ? x : y);
+        for (Layout l : all.all()) if (l.no() > 0 && (l.gen() == 1 && (legacy || !retired.contains(l.no())) || this.known.contains(l.key()))) newest.merge(l.no(), l, (x, y) -> x.gen() >= y.gen() ? x : y);
         for (Kind k : Kind.values()) pool.put(k, newest.values().stream().filter(l -> l.kind() == k).filter(l -> l.no() != Layouts.MARKET).sorted(Comparator.comparingInt(Layout::no)).toList());
         for (Layout l : all.all()) shares.put(l, share(l));
         String f = System.getProperty("endlessocean.layout", ""); if (!f.isBlank() && !legacy) for (String key : f.split(",")) force(key.trim());
@@ -39,6 +42,8 @@ final class Planner {
         atlas.near(0, 0, 30000).stream().filter(i -> !special(i) && !pins.containsKey(i.id()) && !forced.containsKey(i.id()) && (i.place.group == 3) == grand && fits(i, l)).min(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))).ifPresentOrElse(i -> { forced.put(i.id(), key); Isles.LOG.info("[Isles] {} stands at {} {} for a test", key, i.x, i.z); }, () -> Isles.LOG.warn("[Isles] no place fits {}", key));
     }
 
+    private final Set<Integer> people, retired; private boolean lives(Layout l) { return l.gen() > 1 && people.contains(l.no()); }
+
     // ------------------------------------------------------------ the decision
     Layout choose(Isle i) {
         Layout own = own(i), l; String pin = pins.get(i.id()); if (pin == null) pin = forced.get(i.id());
@@ -48,15 +53,15 @@ final class Planner {
         if (i == atlas.start() || i.place.group > 5) { l = newest.get(own.no()); return l != null ? l : home(i, own); }
         if (trial(i)) return kindOfTrial(i, own);
         if (market(i)) return newest.get(Layouts.MARKET);
-        Kind k = kind(i); List<Layout> ok = pool.get(k).stream().filter(q -> fits(i, q)).toList(); boolean haven = atlas.haven(i) && ok.stream().anyMatch(q -> q.peopled() && !q.rare()); if (haven) ok = ok.stream().filter(q -> q.peopled() && !q.rare()).toList(); boolean rare = roll(i, 5) < rare(k) && ok.stream().anyMatch(Layout::rare); List<Layout> set = ok.stream().filter(q -> q.rare() == rare).toList(); if (set.isEmpty()) set = ok; if (set.isEmpty()) return home(i, own);
-        double f = set.stream().filter(Layout::peopled).count() / (double) set.size(), more = Math.min(Math.max(f, .9), f * PEOPLE); if (f > 0 && f < 1 && roll(i, 7) < (more - f) / (1 - f)) set = set.stream().filter(Layout::peopled).toList();
+        Kind k = kind(i); List<Layout> ok = pool.get(k).stream().filter(q -> fits(i, q)).toList(); boolean haven = atlas.haven(i) && ok.stream().anyMatch(q -> lives(q) && !q.rare()); if (haven) ok = ok.stream().filter(q -> lives(q) && !q.rare()).toList(); boolean rare = roll(i, 5) < rare(k) && ok.stream().anyMatch(Layout::rare); List<Layout> set = ok.stream().filter(q -> q.rare() == rare).toList(); if (set.isEmpty()) set = ok; if (set.isEmpty()) return home(i, own);
+        double f = set.stream().filter(this::lives).count() / (double) set.size(), more = Math.min(Math.max(f, .9), f * PEOPLE); if (f > 0 && f < 1 && roll(i, 7) < (more - f) / (1 - f)) set = set.stream().filter(this::lives).toList();
         Set<Integer> taken = new HashSet<>(); for (Isle n : elders(i, NEIGHBOURS)) if (!trial(n) && kind(n) == k) taken.add(n.plan().no()); List<Layout> r = ranked(i, set, 6);
         for (Layout q : r) if (!taken.contains(q.no())) return q; return r.get(0);
     }
     /** The design a place was made for. */
     Layout own(Isle i) { return all.get("old/" + i.place.name().toLowerCase(Locale.ROOT)); }
     /** Something that surely fits: its own design, or for the place of an old temple the smallest island. */
-    private Layout home(Isle i, Layout own) { if (Layouts.RETIRED.contains(own.no())) return ranked(i, pool.get(own.kind() == Kind.NETHER ? Kind.NETHER : Kind.LARGE).stream().filter(q -> !q.rare() && fits(i, q)).toList(), 6).stream().findFirst().orElse(own); return own.kind() != Kind.TRIAL ? own : pool.get(Kind.SMALL).stream().min(Comparator.comparingInt(Layout::span)).orElse(own); }
+    private Layout home(Isle i, Layout own) { if (retired.contains(own.no())) return ranked(i, pool.get(own.kind() == Kind.NETHER ? Kind.NETHER : Kind.LARGE).stream().filter(q -> !q.rare() && fits(i, q)).toList(), 6).stream().findFirst().orElse(own); return own.kind() != Kind.TRIAL ? own : pool.get(Kind.SMALL).stream().min(Comparator.comparingInt(Layout::span)).orElse(own); }
     private boolean special(Isle i) { return i == atlas.start() || i == atlas.temple() || i.place.group > 5; }
     private static double rare(Kind k) { return k == Kind.LARGE ? RARE_LARGE : k == Kind.GRAND ? RARE_GRAND : RARE_ELSE; }
     /**

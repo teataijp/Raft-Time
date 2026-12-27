@@ -46,7 +46,7 @@ final class IsleStore {
         Path f = dir == null ? null : dir.resolve(i.id() + ".isle");
         if (f != null && Files.exists(f)) try (DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(f))))) { Baked b = Baked.read(in); b.loose(); return b; } catch (IOException e) { Isles.LOG.warn("[Isles] {} is unreadable ({}), the island is drawn again", f, e.toString()); }
         Baked b = build(i); b.loose();
-        if (f != null) try { Files.createDirectories(dir); Path t = Files.createTempFile(dir, i.id(), ".part"); try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(t))))) { b.write(o); } Files.move(t, f, StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { Isles.LOG.warn("[Isles] could not keep {}: {}", f, e.toString()); }
+        if (f != null) try { Files.createDirectories(dir); Path t = Files.createTempFile(dir, i.id(), ".part"); try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(t))))) { b.write(o); } Files.move(t, f, StandardCopyOption.REPLACE_EXISTING); Ledger.keep(dir, i.id(), i.plan().key()); } catch (IOException e) { Isles.LOG.warn("[Isles] could not keep {}: {}", f, e.toString()); }
         return b;
     }
     /** How often an island of 2.1 is drawn again for something that is not held up. */
