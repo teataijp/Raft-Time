@@ -25,12 +25,17 @@ public final class Reel {
     enum State { OFF, RUNUP, HOLD, ROLL }
     static final double FPS = Integer.getInteger("endlessocean.filmfps", 30);
     private static volatile State state = State.OFF; private static volatile Shot shot; private static net.minecraft.util.TimeSource.NanoTimeSource clock;
-    private static long base, frames, now; private static volatile long nanos; private static boolean moved; private static int runup, held, frame, warm; private static String sections = ""; private static long steady;
+    private static long base, frames, now; private static volatile long nanos; private static boolean moved; private static int runup, held, frame, warm; private static String sections = ""; private static long steady; private static int same; private static boolean surveyed; private static double[] first;
     private static Process ffmpeg; private static WritableByteChannel out; private static ByteBuffer pixels; private static long began, last; private static final StringBuilder LOG = new StringBuilder();
     static volatile long serverTicks; private static long expected; static volatile String done;
     private static double[] view; static double time;
     private static void say(String s) { System.out.println("[FILM] " + s); }
 
+    private static volatile long beat = System.nanoTime(); private static Thread drawing;
+    /** Whoever stands still for long says where. */
+    private static void watch() {
+        Thread t = new Thread(() -> { int told = 0; while (true) { nap(5000); if (!running() || System.nanoTime() - beat < 60e9 || told > 5) continue; told++; beat = System.nanoTime() + 60_000_000_000L; say("FAIL nothing moved for a minute, server tick " + serverTicks + " of " + expected); for (Thread q : new Thread[]{drawing, Minecraft.getInstance().getSingleplayerServer().getRunningThread()}) { StringBuilder b = new StringBuilder(q.getName()); for (var f : q.getStackTrace()) b.append("\n[FILM]   ").append(f); say(b + ""); } } }, "film watch"); t.setDaemon(true); t.start();
+    }
     /** Asked from the director's thread; begins with the next frame. */
     static void roll(Shot s) { done = null; shot = s; }
     public static boolean running() { return state != State.OFF; }
@@ -44,14 +49,15 @@ public final class Reel {
     public static void advance() {
         Minecraft mc = Minecraft.getInstance(); var srv = mc.getSingleplayerServer(); if (shot == null || srv == null || mc.level == null) return;
         if (state == State.OFF) {
+            if (drawing == null) { drawing = Thread.currentThread(); watch(); } beat = System.nanoTime();
             clock = Util.timeSource; nanos = Util.getNanos(); Util.timeSource = () -> nanos; frames = 0; frame = 0; runup = (int) Math.round(shot.runup * FPS); state = State.RUNUP; expected = -1; view = null; LOG.setLength(0); LOG.append("frame,seconds,ticks,partial,shipx,shipy,shipz,shipyaw,camx,camy,camz,camyaw,campitch,real_s\n"); last = System.nanoTime();
             // a tick may be under way: let it end and see where the count stands
             nap(400); expected = serverTicks;
             // the server's ticks fall into the very frames in which the client ticks, one for one: ships are eased by the packets that came in between
             now = base = nanos = ((ServerClockMixin) (Object) srv).film$next() - 49_000_000L; say("lockstep from server tick " + expected); moved = false; return;
         }
-        moved = false; if (state == State.HOLD || warm > 0) return; // time stands still, the picture settles
-        step(srv); if (state == State.RUNUP && --runup <= 0) { state = State.HOLD; held = 0; steady = System.nanoTime(); }
+        beat = System.nanoTime(); moved = false; if (state == State.HOLD && !surveyed) { double[] v = shot.survey(hull(1)); if (v == null) surveyed = true; else view = v; } if (state == State.HOLD || warm > 0) return; // time stands still, the picture settles
+        step(srv); if (state == State.RUNUP && --runup <= 0) { state = State.HOLD; held = same = 0; surveyed = false; }
     }
     private static void step(net.minecraft.client.server.IntegratedServer srv) {
         moved = true; frames++; long to = base + Math.round(frames * 1e9 / FPS), next = ((ServerClockMixin) (Object) srv).film$next(); if (to >= next) expected += (to - next) / 50_000_000L + 1; nanos = now = to;
@@ -65,7 +71,7 @@ public final class Reel {
     /** Where the ship is drawn in this frame, and from there the camera. */
     public static void before(RenderFrameEvent.Pre e) {
         if (!running()) return; Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = true; if (mc.screen != null) mc.setScreen(null); if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-        if (!moved && view != null) return; float pt = mc.getTimer().getGameTimeDeltaPartialTick(false); Hull h = hull(pt); shot.frame(mc, h, time, pt); view = shot.camera(h, time);
+        if (!moved && view != null) return; float pt = mc.getTimer().getGameTimeDeltaPartialTick(false); Hull h = hull(pt); shot.frame(mc, h, time, pt); view = first = shot.camera(h, time);
     }
     /** The ship as drawn: middle of the core, heading, and her own frame to place things in. */
     record Hull(Vec3 at, double yaw, dev.ryanhcode.sable.companion.math.Pose3dc pose, net.minecraft.core.BlockPos core) {
@@ -84,8 +90,8 @@ public final class Reel {
     public static void after(RenderFrameEvent.Post e) {
         if (!running()) return; Minecraft mc = Minecraft.getInstance(); long n = System.nanoTime(); double real = (n - last) / 1e9; last = n;
         if (state == State.HOLD) {
-            held++; String st = mc.levelRenderer.getSectionStatistics(); if (!Objects.equals(st, sections) || !mc.levelRenderer.hasRenderedAllSections()) steady = n; sections = st; if (held % 10 == 1) say(String.format(Locale.ROOT, "settling, frame %d took %.2f s, %s", held, real, st));
-            if (held < shot.settle || n - steady < 5_000_000_000L && held < 4000) return; state = State.ROLL; frame = 0; warm = 0; open(mc); began = System.nanoTime(); save(mc, real); frame = 1; return;
+            held++; String st = mc.levelRenderer.getSectionStatistics(); if (!Objects.equals(st, sections) || !mc.levelRenderer.hasRenderedAllSections()) { steady = n; same = 0; } else same++; sections = st; if (held % 10 == 1) say(String.format(Locale.ROOT, "settling, frame %d took %.2f s, %s", held, real, st));
+            if (held < shot.settle || (n - steady < 4_000_000_000L || same < 3) && held < 4000) return; if (!surveyed) { surveyed = true; view = first; held = same = 0; steady = n; return; } state = State.ROLL; frame = 0; warm = 0; open(mc); began = System.nanoTime(); save(mc, real); frame = 1; return;
         }
         if (state != State.ROLL) return;
         // after a cut the picture settles first: shader packs mix each frame with the ones before
@@ -104,7 +110,13 @@ public final class Reel {
         var t = mc.getMainRenderTarget(); GlStateHelper.read(t.frameBufferId, t.width, t.height, pixels); try { pixels.rewind(); while (pixels.hasRemaining()) out.write(pixels); } catch (IOException x) { say("FAIL ffmpeg: " + x); }
         Hull h = hull(mc.getTimer().getGameTimeDeltaPartialTick(false)); double[] v = view;
         LOG.append(String.format(Locale.ROOT, "%d,%.4f,%d,%.3f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.3f,%.3f,%.2f\n", frame, frame / FPS, serverTicks, mc.getTimer().getGameTimeDeltaPartialTick(false), h == null ? 0 : h.at.x, h == null ? 0 : h.at.y, h == null ? 0 : h.at.z, h == null ? 0 : Math.toDegrees(h.yaw), v[0], v[1], v[2], v[3], v[4], real));
-        if (frame % 15 == 0) say(String.format(Locale.ROOT, "%s frame %d, %.2f s each", shot.name, frame, (System.nanoTime() - began) / 1e9 / Math.max(1, frame)));
+        if (still(frame)) shot(mc, t.width, t.height); if (frame % 15 == 0) say(String.format(Locale.ROOT, "%s frame %d, %.2f s each", shot.name, frame, (System.nanoTime() - began) / 1e9 / Math.max(1, frame)));
+    }
+    /** The first picture, and then one of each second, as a file of its own while the take goes on. */
+    private static boolean still(int f) { return f % (int) FPS == 0; }
+    private static void shot(Minecraft mc, int w, int h) {
+        var im = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB); int[] row = new int[w]; for (int y = 0; y < h; y++) { int at = (h - 1 - y) * w * 3; for (int x = 0; x < w; x++, at += 3) row[x] = (pixels.get(at) & 255) << 16 | (pixels.get(at + 1) & 255) << 8 | pixels.get(at + 2) & 255; im.setRGB(0, y, w, 1, row, 0, w); }
+        try { new File("film/live").mkdirs(); javax.imageio.ImageIO.write(im, "png", new File(String.format("film/live/%s_%03d.png", shot.name, frame))); } catch (IOException x) { say("still: " + x); }
     }
     private static void finish(Minecraft mc) {
         try { out.close(); ffmpeg.waitFor(); Files.writeString(Path.of("film/" + shot.name + ".csv"), LOG); } catch (IOException | InterruptedException x) { say("FAIL " + x); } MemoryUtil.memFree(pixels);

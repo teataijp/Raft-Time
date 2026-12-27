@@ -8,17 +8,19 @@ import java.util.UUID;
 
 /** One take: how long, what the stage does each tick, and where the camera is. Times count from the first saved picture; before that it is negative. */
 abstract class Shot {
-    final String name; final double length; /** Seconds the world runs unseen before the first picture, and frames a still picture gets to settle. */ double runup = 5; int settle = 14; UUID ship;
+    final String name; final double length; /** Seconds the world runs unseen before the first picture, and frames a still picture gets to settle. */ double runup = 8; int settle = 14; UUID ship;
     private double yaw = Double.NaN;
     Shot(String name, double length) { this.name = name; this.length = length; }
-    void tick(MinecraftServer s, double t) { Stage.steer(speed(t), Stage.start); }
+    void tick(MinecraftServer s, double t) { Stage.trim(); Stage.steer(speed(t), Stage.start); }
     double speed(double t) { return 9; }
     void tock(MinecraftServer s) {}
     void frame(Minecraft mc, Reel.Hull h, double t, float pt) {}
     /** Time of day, wave height, and how many Echoes are signed on. */
-    long daytime() { return 700; } double waves() { return .5; } int hands() { return 0; }
+    long daytime() { return 11800; } double waves() { return .5; } int hands() { return 0; }
     /** Once, when all else stands. */
     void set() {}
+    /** A place from which all the land and sea of the shot is seen once before it begins, so that every piece of it is built. */
+    double[] survey(Reel.Hull h) { return null; }
     boolean cuts(int frame) { return false; }
     /** x, y, z, yaw, pitch, field of view, roll. */
     abstract double[] camera(Reel.Hull h, double t);

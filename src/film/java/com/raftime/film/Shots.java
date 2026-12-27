@@ -36,12 +36,13 @@ final class Shots {
         /** Along the course, with the ship's middle at zero when the reel begins. */
         private double camAt = Double.NaN;
         Surface() { super("clip1", 15); runup = 3; }
-        @Override long daytime() { return 1300; } @Override double waves() { return .7; }
+        @Override long daytime() { return 10800; } @Override double waves() { return .7; }
         // the hull runs by from the third to the sixth second: about fifteen blocks a second faster than the camera
         @Override double speed(double t) { return t < 5.6 ? 18 : 18 - 7.5 * ease((t - 5.6) / 4); }
         private static double ease(double u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
         // speed of the camera along the course, its height, its distance to port of her keel, and where it looks: turn to starboard, up or down
         private final Path3 p = new Path3(new double[]{0, 2.6, -7.5, 14, 6, 3, 70}, new double[]{2, 2.6, -7.4, 14, 14, 2, 70}, new double[]{4, 2.8, -6.6, 14, 22, 6, 70}, new double[]{6, 4, -5, 13.6, 12, 12, 70}, new double[]{7.6, 6.5, -2.6, 13, 9, 12, 69}, new double[]{9, 9, .4, 12, 9, 4, 68}, new double[]{10.5, 10, 5, 10.6, 9, -3, 67}, new double[]{12.5, 10.4, 11.5, 8.6, 7, -7, 66}, new double[]{15, 10.5, 17, 7, 5, -8, 65});
+        @Override double[] survey(Reel.Hull h) { return h == null ? null : new double[]{h.at().x + 10, 110, h.at().z - 60, 0, 25, 105, 0}; }
         private double from = Double.NaN, last = 0;
         @Override double[] camera(Reel.Hull h, double t) {
             double[] k = p.at(Math.max(t, 0)); if (Double.isNaN(camAt)) { camAt = 0; last = t; } if (t > 0) camAt += k[0] * (t - last); last = t; if (t <= 0) from = h.at().z + 18 * -t + 18 * 3 + 27 - 2.7 * 3 - 5; // her stem is abreast at three seconds
@@ -50,16 +51,17 @@ final class Shots {
     }
 
     private static final class Sails extends Along {
-        Sails() { super("clip2", 6, new double[]{0, -17, 15, 21, -1, 15.5, 3, 50}, new double[]{3, -15.2, 15, 22.6, .8, 15.5, 4.6, 50}, new double[]{6, -13.2, 15, 24.4, 2.8, 15.5, 6.4, 50}); }
+        // sun in the west, on her starboard side; the camera goes to its own left
+        Sails() { super("clip2", 6, new double[]{0, 19, 13, 28, -2, 12.5, 2, 50}, new double[]{3, 20.7, 13.1, 26.8, -.3, 12.5, .8, 50}, new double[]{6, 22.6, 13.2, 25.4, 1.6, 12.6, -.6, 50}); }
         @Override double rides() { return .6; }
     }
 
     private static final class Captain extends Shot {
-        Captain() { super("clip3", 6); runup = 6; } private Vec3 soft; @Override double waves() { return .4; }
-        private final Path3 p = new Path3(new double[]{0, 20, 2.9, .62, 46}, new double[]{2, 34, 2.8, .52, 46}, new double[]{4, 60, 2.6, .36, 46}, new double[]{6, 88, 2.45, .2, 46});
+        Captain() { super("clip3", 6); } private Vec3 soft; @Override double waves() { return .4; }
+        private final Path3 p = new Path3(new double[]{0, 24, 2.15, .5, 45}, new double[]{2, 36, 2.1, .44, 45}, new double[]{4, 62, 2.05, .3, 45}, new double[]{6, 88, 2.05, .16, 45});
         @Override double[] camera(Reel.Hull h, double t) {
-            double[] k = p.at(t); double y = heading(h), a = Math.toRadians(k[0]); BlockPos s = Stage.plan.posts().helmStand(); Vec3 head = Ships.toWorld(h.pose(), new Vec3(h.core().getX() + s.getX() + .5, h.core().getY() + s.getY() + 1.42, h.core().getZ() + s.getZ() + .5)), rel = head.subtract(h.at()); soft = soft == null ? rel : soft.add(rel.subtract(soft).scale(.12)); Vec3 to = h.at().add(soft);
-            double side = Math.sin(a) * k[1], ahead = Math.cos(a) * k[1] + .3; Vec3 eye = to.add(-Math.cos(y) * side + Math.sin(y) * ahead, k[2], Math.sin(y) * side + Math.cos(y) * ahead); return look(eye, to.add(Math.sin(y) * .28, -.1, Math.cos(y) * .28), k[3], t, .7);
+            double[] k = p.at(t); double y = heading(h), a = Math.toRadians(k[0]); BlockPos s = Stage.plan.posts().helmStand(); Vec3 head = Ships.toWorld(h.pose(), new Vec3(h.core().getX() + s.getX() + .5, h.core().getY() + s.getY() + 1.42 + .1, h.core().getZ() + s.getZ() + .5)), rel = head.subtract(h.at()); soft = soft == null ? rel : soft.add(rel.subtract(soft).scale(.12)); Vec3 to = h.at().add(soft);
+            double side = Math.sin(a) * k[1], ahead = Math.cos(a) * k[1] + .3; Vec3 eye = to.add(-Math.cos(y) * side + Math.sin(y) * ahead, k[2], Math.sin(y) * side + Math.cos(y) * ahead); return look(eye, to.add(Math.sin(y) * .22, -.08, Math.cos(y) * .22), k[3], t, .7);
         }
         @Override void frame(Minecraft mc, Reel.Hull h, double t, float pt) { mc.options.keyLeft.setDown(t > .4 && t < 1.5 || t > 4.3 && t < 5); mc.options.keyRight.setDown(t > 2.3 && t < 3.6); mc.player.setYRot((float) (-Math.toDegrees(h.yaw()) + 14 * Math.sin(t * .7 + .4))); mc.player.setXRot((float) (3 + 3 * Math.sin(t * .9))); }
     }

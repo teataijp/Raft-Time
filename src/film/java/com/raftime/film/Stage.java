@@ -40,14 +40,17 @@ final class Stage {
     /** Way ahead in blocks a second, on a straight course south; with a line to keep, she comes back to it. Sails, waves and helm still work on her. */
     static void steer(double speed, Vec3 line) {
         var m = ship.motion; double vx = line == null ? 0 : Math.max(-1, Math.min(1, (line.x - ship.at.x) * .5)), vz = speed; if (speed == 0) { vz = Math.max(-1, Math.min(1, (line.z - ship.at.z) * .5)); if (!moored) vz = 0; }
-        ShipPhysics.shove(ship, (vx - m.vx) * .25, (vz - m.vz) * (speed == 0 ? .5 : .25), (-ship.yaw * .4 - m.wy) * .3);
+        // the sea holds a fast ship back, so what is still missing is added up
+        push = speed == 0 ? 0 : Math.max(-2, Math.min(6, push + (vz - m.vz) * .06)); ShipPhysics.shove(ship, (vx - m.vx) * .25, (vz - m.vz) * .5 + push, (-ship.yaw * .4 - m.wy) * .3);
     }
+    private static double push;
     static void sea(double height) { SeaData d = SeaData.get(srv); if (d.stormStart >= 0) Weather.end(d, l.random); d.nextStorm = Long.MAX_VALUE / 2; WaveState w = Ocean.of(l).state.copy(); w.storm = 0; w.waveHeight = height; w.rogueActive = false; Ocean.of(l).state = w; }
 
+    private static int tried;
     /** Deep water to sail south through, past a drawn island that stands ahead and to one side. */
     private static void lane(int side, int off, int ahead) {
         Atlas a = Isles.of(l); List<Isle> all = new ArrayList<>(a.near(0, 0, 6000)); all.removeIf(i -> !i.drawn() || Math.hypot(i.x, i.z) < 900); all.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))); String want = System.getProperty("endlessocean.filmisle", "");
-        int skip = Integer.getInteger("endlessocean.filmskip", 0); for (Isle i : all) {
+        int skip = Integer.getInteger("endlessocean.filmskip", 0) + tried; for (Isle i : all) {
             if (!want.isEmpty() && !i.type.name().equals(want)) continue; int x = (int) (i.x + side * (off + i.radius * .6)), z = i.z - ahead; boolean deep = true;
             for (int q = -120; q <= 320 && deep; q += 16) for (int w = -36; w <= 36 && deep; w += 18) deep = a.ground(x + w, z + q) < 46; if (!deep) continue;
             if (skip-- > 0) continue; isle = i; start = new Vec3(x, 63, z); say("island " + i + " size " + i.radius + ", start " + start + ", bottom " + a.ground(x, z)); return;
@@ -56,6 +59,15 @@ final class Stage {
     }
     static BlockPos on(int x, int y, int z) { return ship.core.offset(x, y, z); }
     static BlockPos on(BlockPos p) { return ship.core.offset(p); }
+
+    /** Weed that grows right up to the surface sticks out of the troughs of the waves and stands on the horizon like grass. For the film it is cut short. Also says whether a ruin stands in the way. */
+    private static final Set<Long> CUT = new HashSet<>(); private static int top = Integer.getInteger("endlessocean.filmweed", 52), cut;
+    static void trim() {
+        ChunkPos c = me.chunkPosition(); int r = srv.getPlayerList().getViewDistance() + 2; var water = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(); BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = c.x - r; x <= c.x + r; x++) for (int z = c.z - r; z <= c.z + r; z++) { if (CUT.contains(ChunkPos.asLong(x, z))) continue; var k = l.getChunkSource().getChunkNow(x, z); if (k == null) continue; CUT.add(ChunkPos.asLong(x, z));
+            for (int i = 0; i < 16; i++) for (int j = 0; j < 16; j++) for (int y = 62; y > top; y--) { BlockState s = k.getBlockState(p.set(x * 16 + i, y, z * 16 + j)); if (s.is(net.minecraft.world.level.block.Blocks.KELP) || s.is(net.minecraft.world.level.block.Blocks.KELP_PLANT)) { l.setBlock(p.immutable(), water, 2 | 16 | 32); cut++; } } }
+    }
+    private static boolean ruin() { for (int q = -70; q <= 260; q += 2) for (int w = -20; w <= 30; w += 2) for (int y = 40; y < 63; y += 3) { BlockPos p = new BlockPos((int) start.x + w, y, (int) start.z + q); if (l.hasChunkAt(p) && !l.getBlockState(p).getFluidState().is(net.minecraft.tags.FluidTags.WATER)) { say("in the way at " + p + ": " + l.getBlockState(p)); return true; } } return false; }
 
     private static void launch() {
         plan = EnemyYard.plan(EnemyYard.Type.WARSHIP, 16, Long.getLong("endlessocean.filmhull", 2L)); BlockPos c = BlockPos.containing(start.x, 200, start.z); Set<BlockPos> all = new LinkedHashSet<>();
@@ -90,9 +102,12 @@ final class Stage {
         String name = System.getProperty("endlessocean.film"); int far = Integer.getInteger("endlessocean.filmfar", 16); Shot shot = Shots.of(name); say("take " + name + ", view " + far);
         Minecraft mc = Minecraft.getInstance(); mc.submit(() -> { mc.options.pauseOnLostFocus = false; mc.options.renderDistance().set(far); mc.options.hideGui = true; mc.setScreen(null); }).join();
         on(() -> { EOConfig.WIND_SHIFT.set(0.0); EOConfig.HELM_VIEW.set(false); CrewConfig.ENEMIES.set(false); ShipPhysics.waits = false; var r = srv.getGameRules(); for (var k : List.of(GameRules.RULE_DAYLIGHT, GameRules.RULE_WEATHER_CYCLE, GameRules.RULE_DOMOBSPAWNING, GameRules.RULE_MOBGRIEFING)) r.getRule(k).set(false, srv); l.setWeatherParameters(12000, 0, false, false); l.setDayTime(shot.daytime()); sea(shot.waves());
-            me.setGameMode(GameType.CREATIVE); me.setInvulnerable(true); me.getInventory().clearContent(); lane(Integer.getInteger("endlessocean.filmside", 1), 70, 230); me.getAbilities().flying = true; me.onUpdateAbilities(); me.teleportTo(l, start.x, 90, start.z, 0, 20); });
-        long t0 = System.currentTimeMillis(); int r = far + 1, there = 0, all = (2 * r - 3) * (2 * r - 3); while (System.currentTimeMillis() - t0 < 1500_000) { ticks(20); there = get(() -> { int n = 0; ChunkPos c = me.chunkPosition(); for (int x = 2 - r; x < r - 1; x++) for (int z = 2 - r; z < r - 1; z++) if (l.getChunkSource().getChunkNow(c.x + x, c.z + z) != null) n++; return n; }); if (there >= all) break; } say("chunks " + there + " of " + all + " after " + (System.currentTimeMillis() - t0) / 1000 + " s");
-        on(Stage::launch); ticks(40); moored = true; on(() -> { for (Entity e : l.getAllEntities()) if (e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard(); });
+            me.setGameMode(GameType.CREATIVE); me.setInvulnerable(true); me.getInventory().clearContent(); me.getAbilities().flying = true; me.onUpdateAbilities(); });
+        for (; tried < 8; tried++) {
+            on(() -> { lane(Integer.getInteger("endlessocean.filmside", 1), 70, 230); me.teleportTo(l, start.x, 90, start.z, 0, 20); });
+            long t0 = System.currentTimeMillis(); int r = far + 1, there = 0, all = (2 * r - 3) * (2 * r - 3); while (System.currentTimeMillis() - t0 < 1500_000) { ticks(20); there = get(() -> { int n = 0; ChunkPos c = me.chunkPosition(); for (int x = 2 - r; x < r - 1; x++) for (int z = 2 - r; z < r - 1; z++) if (l.getChunkSource().getChunkNow(c.x + x, c.z + z) != null) n++; return n; }); if (there >= all) break; } say("chunks " + there + " of " + all + " after " + (System.currentTimeMillis() - t0) / 1000 + " s"); if (!get(Stage::ruin)) break;
+        }
+        on(Stage::launch); ticks(40); moored = true; on(Stage::trim); on(() -> { for (Entity e : l.getAllEntities()) if (e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard(); });
         BlockPos w = on(plan.posts().helm()), at = on(plan.posts().helmStand()); on(() -> { me.setGameMode(GameType.ADVENTURE); me.getAbilities().flying = false; me.onUpdateAbilities(); ShipSpots.put(me, ship.sub(l), at.getBottomCenter()); }); ticks(40);
         for (int i = 0; i < 20 && !get(() -> ShipControl.operate(me, w)); i++) ticks(10); ticks(20); say("captain at the wheel: " + get(() -> ShipControl.operator(l, w) == me)); on(() -> sails(true));
         if (shot.hands() > 0) { String[] k = {"japanese_samurai", "viking_berserker", "roman_legionary", "guandao_warrior", "egyptian_archer", "aztec_warrior"}; String[] c = new String[Math.min(shot.hands(), 12)]; for (int i = 0; i < c.length; i++) c[i] = k[i % k.length]; on(() -> crew(c)); ticks(120); say("hands on deck: " + get(() -> Crews.hands(ship.id).size()) + " of " + c.length + ", berths " + get(() -> Crews.berths(l, ship))); }
