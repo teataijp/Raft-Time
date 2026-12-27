@@ -53,6 +53,12 @@ public final class Reel {
         if (!running() || view == null || shot == null) return null; var l = Minecraft.getInstance().level; var p = net.minecraft.core.BlockPos.containing(view[0], view[1], view[2]); int b = l.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p) * 16, s = l.getBrightness(net.minecraft.world.level.LightLayer.SKY, p) * 16;
         if (!Objects.equals(TOLD.put("light", v + ""), v + "")) say("the shader hears light " + v + ", at the eye it is " + b + " " + s + ", frame " + frame + " " + state); return shot.own() || Shot.without("light") ? null : new org.joml.Vector2i(b, s);
     }
+    private static double under; private static int fogAt = -9; private static final double[] SEA = Arrays.stream(System.getProperty("endlessocean.filmsea", "0.02_0.30_0.38").split("_")).mapToDouble(Double::parseDouble).toArray();
+    /** What the pack takes the colour of its water from. Below the surface it gets a warm sea's, and three pictures later than the surface the sky's again. */
+    public static org.joml.Vector3d fog(org.joml.Vector3d v) {
+        if (!running() || view == null || shot == null || v == null) return null; if (frame != fogAt) { fogAt = frame; boolean wet = shot.wet(view) == 1; under = frame < 1 ? wet ? 1 : 0 : Math.max(0, Math.min(1, under + (wet ? .34 : -.34))); if (frame % 10 == 0) say(String.format(Locale.ROOT, "the shader hears fog %.4f %.4f %.4f, frame %d %s", v.x, v.y, v.z, frame, state)); }
+        return shot.own() || Shot.without("fog") || under <= 0 ? null : new org.joml.Vector3d(v).lerp(new org.joml.Vector3d(SEA[0], SEA[1], SEA[2]), under);
+    }
     /** The game's own camera, for shots that only watch. */
     public static boolean own() { return shot != null && shot.own(); }
     private static int told; public static int wet(Object game) { double[] v = view; int w = !running() || v == null || shot == null ? -1 : shot.wet(v); if (w >= 0 && (w == 1) != game.toString().equals("WATER") && told++ < 12) say("note: the game says " + game + " at height " + v[1] + ", frame " + frame); return w; }
