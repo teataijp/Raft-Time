@@ -689,8 +689,8 @@ o,,,,,o
 * highland stall cheese roof=lean over=1 stone job=farmer:cheesemonger top=yellow_carpet;potted_azure_bluet
 O###O
 #r.J#
-#...o
-OFfF.
+#....
+OFfFo
 * highland stall wool roof=cloth over=0 job=shepherd:wool_trader top=white_wool;brown_wool
 OR#RO
 J...o
