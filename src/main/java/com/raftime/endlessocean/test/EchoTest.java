@@ -82,7 +82,7 @@ public final class EchoTest {
     private static Mob foe(EntityType<? extends Mob> t, double x, double z) { Mob m = t.create(l); m.moveTo(at.x + x, at.y, at.z + z, 0, 0); m.setPersistenceRequired(); m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200); m.setHealth(200); l.addFreshEntity(m); return m; }
 
     private static void joined() {
-        finds(); for (String who : ONLY.equals("all") ? EchoReg.RELICS.keySet() : List.of(ONLY.split(","))) one(who);
+        finds(); archer(); for (String who : ONLY.equals("all") ? EchoReg.RELICS.keySet() : List.of(ONLY.split(","))) one(who);
     }
     // ---------------------------------------------------------------- one world: with the mod, without it, with it again
 
@@ -113,6 +113,17 @@ public final class EchoTest {
             check("chests hold relics at a small chance", found.size() == 61 && n > 450 && n < 1700, found.size() + " in " + n + " chests"); int trials = 0, odd = 0; for (var k : srv.reloadableRegistries().getKeys(net.minecraft.core.registries.Registries.LOOT_TABLE)) if (k.getNamespace().equals("endlessocean") && k.getPath().startsWith("chests/temple/")) { trials++; var x = srv.reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, k)); for (int i = 0; i < 150; i++) for (ItemStack q : x.getRandomItems(ps)) if (BuiltInRegistries.ITEM.getKey(q.getItem()).getPath().endsWith("_relic")) odd++; }
             check("trials pay no relics", trials >= 7 && odd == 0, odd + " in " + trials + " tables"); check("nobody comes twice before all sixty have been found", new HashSet<>(found.subList(0, Math.min(60, found.size()))).size() == 60, "");
         });
+    }
+
+    private static ServerPlayer far; private static int chunks; private static long began;
+    /** The mod's own archer, with somebody very far away: she must not load the world between them. */
+    private static void archer() {
+        step(5, "archer", () -> { box = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("echo_warrior", "test_echo_summoner"))); ask("item.EchoSummonerItem1211", "setRelicStack", box, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("echo_warrior", "egyptian_archer_relic")))); ask("item.SummonerFuel1211", "setAmount", box, ask("item.SummonerFuel1211", "capacity")); p.getInventory().clearContent(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, box); String said = Echoes.plain(p, box); echo = null; for (Entity e : l.getAllEntities()) if (e instanceof Mob m && Echoes.real(m) && m.isAlive()) echo = m; check("the mod's archer comes", echo != null, said); far = ShipTest.mock(srv, "Faraway"); far.setGameMode(GameType.SURVIVAL); far.teleportTo(l, at.x, at.y, at.z + 3, 0, 0); });
+        for (double off : new double[]{3000, 20479000}) {
+            step(60, "away", () -> { if (far == null) return; far.setPosRaw(at.x + off, at.y + 100, at.z); chunks = l.getChunkSource().getLoadedChunksCount(); began = System.nanoTime(); });
+            step(30, "watched", () -> { int more = l.getChunkSource().getLoadedChunksCount() - chunks; double ms = (System.nanoTime() - began) / 30e6; check("an archer does not load the world up to a player " + (int) off + " blocks away", more < 60 && ms < 100, more + " chunks more, " + Math.round(ms) + " ms a tick"); if (far != null) far.setPosRaw(at.x, at.y, at.z + 3); });
+        }
+        step(5, "archer home", () -> { dismiss(l, box); if (far != null) srv.getPlayerList().remove(far); far = null; });
     }
 
     private static void one(String who) {
