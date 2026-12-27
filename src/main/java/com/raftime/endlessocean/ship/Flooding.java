@@ -61,7 +61,11 @@ public final class Flooding {
         // shot to pieces: a raft has no hold to fill, but one that lost most of its timber goes down all the same
         double broken = v.lost / Math.max(1, v.lost + v.hull.mass);
         m.soak = Math.max(clamp((full - 0.6) / 0.35), clamp((broken - 0.5) / 0.15));
-        if (v.kind != Vessel.Kind.DERELICT && (m.soak >= 1 && (cap <= 0 || full > 0.93 || broken > 0.65) || cap <= 0 && v.awash > 0.8)) founder(l, v, s);
+        if (v.kind != Vessel.Kind.DERELICT && (m.soak >= 1 && (cap <= 0 || full > 0.93 || broken > 0.65) || cap <= 0 && v.awash > 0.8 && !pressed(l, v, s))) founder(l, v, s);
+    }
+    /** Whether a pirate has run over her: a sound raft comes up again when the other hull has passed. */
+    private static boolean pressed(ServerLevel l, Vessel v, ServerSubLevel s) {
+        var b = s.boundingBox(); for (Vessel o : Fleet.of(l).near(l, v.at, 60)) { if (o == v || o.kind != Vessel.Kind.GHOST || o.sinking || !(o.sub(l) instanceof ServerSubLevel q)) continue; var c = q.boundingBox(); if (c.minX() < b.maxX() + 1 && c.maxX() > b.minX() - 1 && c.minZ() < b.maxZ() + 1 && c.maxZ() > b.minZ() - 1 && c.maxY() > b.maxY()) return true; } return false;
     }
     private static double clamp(double x) { return Math.max(0, Math.min(1, x)); }
 
