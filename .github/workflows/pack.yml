@@ -73,6 +73,7 @@ jobs:
             plain) rm -rf crash-reports; printf -- '-Xmx%s\n' "${HEAP:-5000m}" > user_jvm_args.txt; $R soak $S $O/16-plain.log 1000 360; $R soak $S $O/17-plain-again.log 480 60;;
             old) rm -f mods/endlessocean*.jar; cp $(ls /tmp/beta5/build/libs/endlessocean-atm10a-*.jar | head -1) mods/; boot 30-beta5-isles.log 700 $E.isletest=true $E.isletest.types=CRESCENT_BAY $E.isletest.fly=75; boot 30b-beta5-flight.log 350 $E.isletest=true $E.isletest.types= $E.isletest.fluids= $E.isletest.fly=45; boot 31-beta5-nether.log 700 $E.nethertest=true $E.nethertest.only=nether $E.nethertest.islands=4
               rm -f mods/endlessocean*.jar; cp $J mods/; boot 32-old-world.log 800 $E.oldworldtest=true; boot 33-old-world-again.log 400 $E.oldworldtest=true;;
+            lamps) boot 28-lamps.log 1200 $E.lamptest=true $E.lamptest.world=MANGROVE_MAZE,THE_MAW,GLACIER_SHARDS,CRESCENT_BAY,HANGING_ISLES,STEPPING_STONES,SEA_STACKS,VOLCANO;;
             temples) boot 11-temples.log 900 $E.templetest=true;;
             trials) boot 25-trials.log 1000 $E.trialtest=true; boot 26-trials-again.log 500 $E.trialtest=true;;
             trialisles) boot 27-trialisles.log 1450 $E.trialtest=true $E.trialtest.real=true $E.layout=heart_of_the_tide,stormspire,drowned_foundry,divers_well,causeway,reef_vault,broadside_bastion;; # each on its own island, played to the end
@@ -80,6 +81,9 @@ jobs:
             nether) boot 12-nether.log 1200 $E.nethertest=true $E.nethertest.only=nether;;
             sail) sed -i "s/^view-distance=.*/view-distance=16/" server.properties; for n in 1; do rm -rf world; boot 18-sail-new-$n.log 700 $E.sailtest=true -XX:FlightRecorderOptions=stackdepth=200; rm -rf world; boot 19-sail-old-$n.log 700 $E.sailtest=true $E.gazetteer.always=true -XX:FlightRecorderOptions=stackdepth=200; done;;
             temple) boot 13-end-temple.log 800 $E.nethertest=true $E.nethertest.only=temple;;
+            serpents*) IFS=_ read -r _ share chance n <<< "$r"; boot 25-serpents-$share-$chance.log 1400 $E.serpenttest=true $E.serpenttest.share=$share ${chance:+$E.serpenttest.chance=$chance} $E.serpenttest.chunks=${n:-10000};; # serpents_SHARE[_CHANCE[_CHUNKS]]: sea serpents in fresh ocean
+            serpentrules) boot 26-serpent-rules.log 800 $E.serpenttest=true $E.serpenttest.rules=true $E.serpenttest.share=0 $E.serpenttest.chance=1; boot 27-serpent-again.log 500 $E.serpenttest=true $E.serpenttest.again=true $E.serpenttest.share=0
+              grep -rIl -i 'sea_\?serpent' config defaultconfigs kubejs world/datapacks 2>/dev/null > $O/serpent-files.txt; for j in mods/*.jar; do n=$(unzip -Z1 $j 2>/dev/null | grep -iE '^data/.*serpent' | grep -vE 'recipe|loot_table|advancement|tags/item|tags/block|banner' ); [ -n "$n" ] && printf '%s\n%s\n' "$j" "$n"; done >> $O/serpent-files.txt; grep -rIh -i -A3 'seaserpent\|dangerousDistance' config 2>/dev/null | head -30 >> $O/serpent-files.txt;;
             leviathan) boot 14-leviathan.log 1250 $E.leviathantest=true;;
           esac; done
           $R mixins $S $O/mixins.tsv; ls mods | sort > $O/mods-used.txt; ls aside > $O/mods-set-aside.txt 2>/dev/null; cp dump/packreport/* $O/; cp dump/*.vol $O/; cp crash-reports/*.txt $O/; free -m >> $O/machine.txt

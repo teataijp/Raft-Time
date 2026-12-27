@@ -18,6 +18,8 @@ public final class Baked {
     /** Per column: 1 sandy ground, 2 something built here, 4 outer ring of plain seabed, 8 no water weeds, 16 sailing lane, 32 on a walking route. */
     /** Blocks of built dry air that touch still water at a side or from above; known only right after building. */
     public int leaks;
+    /** Lamps that hang in the air on this island, looked for once. Empty on everything drawn since they are mended. */
+    private volatile int[][] loose; public int[][] loose() { int[][] l = loose; return l != null ? l : (loose = Lamps.loose(this)); }
     private final byte[] flags; private final double[][] clearings;
 
     public static Baked of(Volume v) {

@@ -32,6 +32,8 @@ public final class EOConfig {
     public static final ModConfigSpec.IntValue MAX_HEARTS;
     // islands
     public static final ModConfigSpec.BooleanValue ISLE_EFFECTS;
+    // creatures of other mods
+    public static final ModConfigSpec.DoubleValue SERPENTS;
     // client
     public static final ModConfigSpec.BooleanValue WAVES; public static final ModConfigSpec.IntValue WAVE_RANGE; public static final ModConfigSpec.DoubleValue CAMERA_ROCK;
     public static final ModConfigSpec.BooleanValue HELM_VIEW, HELM_RECENTRE, HELM_REDUCE, HELM_HUD; public static final ModConfigSpec.DoubleValue HELM_DISTANCE, HELM_TIME, HELM_ZOOM; public static final ModConfigSpec.IntValue HELM_HINTS;
@@ -109,6 +111,8 @@ public final class EOConfig {
         MAX_HEARTS = b.comment("Most extra hearts one player can gain from Tidal Hearts").defineInRange("maxExtraHearts", 20, 0, 500);
         b.pop().push("islands");
         ISLE_EFFECTS = b.comment("Smoke, steam, spray, fireflies and glints at special places on the islands. Particles only, sent to players near them").define("effects", true);
+        b.pop().push("creatures");
+        SERPENTS = b.comment("How many of the sea serpents of Ice and Fire Community Edition that nature would bring do appear. 0.5 is every second one, 1 leaves them as that mod has them. Counts for chunks made from now on; serpents that are there stay, and summoned, bred ones and those from eggs and spawners always come").defineInRange("seaSerpentShare", 0.5, 0, 1);
         b.pop();
         b.push("echoes"); DIG_SHARE = b.comment("Relics of our sixty Echoes under the brush at the dig sites of the Echo Warrior mod: 1 as often as the mod's own relics lie in ordinary blocks there, 0 never. The mod's own stay as likely as they are").defineInRange("digShare", 1.0, 0, 5); b.pop();
         COMMON = b.build();
