@@ -88,7 +88,7 @@ public final class ShipPhysics {
             double t = turn(way, bend, free + pace), nx = x + Math.sin(t) * pace, nz = z + Math.cos(t) * pace, dx = Math.cos(t) * side, dz = -Math.sin(t) * side;
             // over her whole beam: a hull that straddles two rows of chunks needs both. At the end to half a block, or her pace would fall in steps
             if (alive(l, v, nx, nz) && alive(l, v, nx + dx, nz + dz) && alive(l, v, nx - dx, nz - dz)) {
-                x = nx; z = nz; free += pace; if (v.shore > 1e8 && papers(v)) { double k = keel(s); if (floor(l, x, z) > k || floor(l, x + dx, z + dz) > k || floor(l, x - dx, z - dz) > k) v.shore = free - pace; }
+                x = nx; z = nz; free += pace; if (v.shore > 1e8 && papers(v)) { double k = keel(s); for (double q = Math.max(0, pace - 1); q >= 0; q--) { double px = x - Math.sin(t) * q, pz = z - Math.cos(t) * q; if (floor(l, px, pz) > k || floor(l, px + dx, pz + dz) > k || floor(l, px - dx, pz - dz) > k) { v.shore = Math.max(0, free - q - 1); break; } } } // block by block, or a thin wall slips through
             } else if (pace > .5) pace /= 2; else break;
         }
         // she stops four blocks short, so that her stern may still swing a little
@@ -100,8 +100,8 @@ public final class ShipPhysics {
         v.wasReady = here;
         v.waiting = v.edge <= 0 ? v.waiting + 1 : v.lenient ? 60 : 0; if (v.waiting % 60 == 40) for (var p : v.crew) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.ship.waiting"), true);
     }
-    /** The pace at which a ship with speed papers takes the ground: that of an ordinary one under good sails. */
-    private static final double LAND = 8;
+    /** The pace at which a ship with speed papers takes the ground: slow enough to cost her next to nothing. */
+    private static final double LAND = 2.3;
     private static boolean papers(Vessel v) { return v.kind == Vessel.Kind.CREWED && v.motion.quick > 1.02; }
     private static double keel(ServerSubLevel s) { return s.boundingBox().minY() + 0.1; }
     /** Top of the ground under the water, in a chunk that is known to be there. */

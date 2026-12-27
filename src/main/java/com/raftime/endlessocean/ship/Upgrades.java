@@ -25,11 +25,13 @@ public final class Upgrades {
     public static Kind kind(ItemStack s) { if (!s.isEmpty()) for (Kind k : Kind.values()) if (s.is(k.item())) return k; return null; }
 
     /** What so many papers of a kind give, as a share: 0.05 is five percent. Every paper of a kind gives the same. */
-    public static double bonus(Kind k, long n) { return n <= 0 ? 0 : Math.min(n, works(k)) * (switch (k) { case SPEED -> EOConfig.SPEED_PAPER; case CANNON -> EOConfig.CANNON_PAPER; case HULL -> EOConfig.HULL_PAPER; case CREW -> EOConfig.CREW_PAPER; }).get(); }
+    public static double bonus(Kind k, long n) { return worth(k, Math.min(n, works(k))); }
+    /** The same without the hold in the config. */
+    public static double worth(Kind k, long n) { return n <= 0 ? 0 : Math.min(n, most(k)) * (switch (k) { case SPEED -> EOConfig.SPEED_PAPER; case CANNON -> EOConfig.CANNON_PAPER; case HULL -> EOConfig.HULL_PAPER; case CREW -> EOConfig.CREW_PAPER; }).get(); }
     /** How many papers of a kind a ship takes: for speed there is an end, because the sea has to be there before she is. */
     public static int most(Kind k) { return k == Kind.SPEED ? EOConfig.SPEED_MOST.get() : Integer.MAX_VALUE; }
     /** How many of them work. Fewer than she takes only while the config holds her speed back; the others wait aboard. */
-    public static int works(Kind k) { return k == Kind.SPEED ? Math.min(most(k), EOConfig.SPEED_USE.get()) : Integer.MAX_VALUE; }
+    public static int works(Kind k) { return k == Kind.SPEED ? Math.min(most(k), EOConfig.SPEED_CALM.get()) : Integer.MAX_VALUE; }
     /** How many times as good as without papers. Only ships of players have any. */
     public static double factor(Vessel v, Kind k) { return v == null || v.kind != Vessel.Kind.CREWED ? 1 : 1 + bonus(k, v.papers[k.ordinal()]); }
     public static int count(Vessel v, Kind k) { return v.papers[k.ordinal()]; }

@@ -119,7 +119,7 @@ public final class ShipMenu extends AbstractContainerMenu {
         return new CrewNet.Book(containerId, v.name, Diplomacy.owns(v, who.getUUID()), b != null && b.repairs, (float) (Math.round(v.speed() * 10) / 10.0), new int[]{blocks, (int) Math.round(v.mass()), whole, worn, v.holes.size(), (int) Math.round(v.flooded() * 100), set, v.sails.size(), most}, needs, out, Berths.guests(v.id, b).stream().limit(Berths.MOST).map(h -> h.mob.getDisplayName()).toList(), sheets());
     }
     private CrewNet.Papers sheets() {
-        List<Integer> n = new ArrayList<>(); List<Double> now = new ArrayList<>(), next = new ArrayList<>(); for (Upgrades.Kind k : Upgrades.Kind.values()) { int c = Upgrades.count(v, k); double b = Upgrades.bonus(k, c); n.add(c); now.add(b); next.add(c >= Upgrades.works(k) && Upgrades.works(k) < Upgrades.most(k) ? -(double) Upgrades.works(k) : Upgrades.bonus(k, c + 1L) - b); } // below zero: only so many work
+        List<Integer> n = new ArrayList<>(); List<Double> now = new ArrayList<>(), next = new ArrayList<>(); for (Upgrades.Kind k : Upgrades.Kind.values()) { int c = Upgrades.count(v, k); double b = Upgrades.worth(k, c); boolean held = Upgrades.works(k) < Upgrades.most(k) && c >= Upgrades.works(k); n.add(c); now.add(b); next.add(held ? -Upgrades.bonus(k, c) : Upgrades.worth(k, c + 1L) - b); } // below zero: held at so much
         return new CrewNet.Papers(Upgrades.mayTake(v, who), n, now, next);
     }
     /** Blocks a ship needs for so many berths, or 0 when none is ever that large. The other way round of Crews.berths. */
