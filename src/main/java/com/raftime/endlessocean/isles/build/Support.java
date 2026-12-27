@@ -159,11 +159,10 @@ public final class Support {
         }
     }
     private static final Set<String> WAYS = Set.of(FACE);
-    /** From how far an inscription must be free to read. */ private static final int READ = 4;
-    /** Nothing may stand between a sign and somebody who reads it: whole blocks, thin ones and leaves cover it, water and herbs do not. */
+    /** Nothing may stand between a sign and the eyes of somebody four blocks away (Sight.SPACE): whole blocks, thin ones and leaves cover it, water and herbs do not. */
     private void legible(int i, State s, String n) {
         int f; if (s.p.containsKey("facing")) f = State.face(s.p.get("facing")); else { int r = Integer.parseInt(s.get("rotation", "0")); if (r % 4 != 0) return; f = new int[]{2, 3, 0, 1}[r / 4]; }
-        int j = i; for (int k = 1; k < READ; k++) { j = next(j, f); if (j < 0) return; State o = st(j); if (o.sort == Sort.SOLID || o.sort == Sort.FRAME || o.sort == Sort.LEAF) { find(true, "sign covered", i, 1, n + " facing " + FACE[f] + " has " + o.name + " " + k + " in front of it"); return; } }
+        int j = i, away = 0; for (int[] q : Sight.SPACE) { while (away < q[0]) { j = next(j, f); if (j < 0) return; away++; } if (i % v.ny + q[1] >= v.ny) continue; State o = st(j + q[1]); if (o.sort == Sort.SOLID || o.sort == Sort.FRAME || o.sort == Sort.LEAF) { find(true, "sign covered", i, 1, n + " facing " + FACE[f] + " has " + o.name + " " + q[0] + " in front of it" + (q[1] > 0 ? ", one up" : "")); return; } }
     }
     private static String plain(State s) { return s == null ? "nothing" : s.text.replace("minecraft:", ""); }
     /** Whether face of h can hold s. */

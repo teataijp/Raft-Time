@@ -149,10 +149,10 @@ public final class IsleTest {
     private static boolean fastened(ServerLevel l, BlockPos from) {
         Set<BlockPos> seen = new HashSet<>(Set.of(from)); ArrayDeque<BlockPos> q = new ArrayDeque<>(seen); while (!q.isEmpty() && seen.size() < 40) { BlockPos u = q.poll(); for (Direction d : Direction.values()) { BlockPos g = u.relative(d); if (seen.contains(g)) continue; BlockState s = l.getBlockState(g); if (s.isAir() || s.getCollisionShape(l, g).isEmpty()) continue; seen.add(g); q.add(g); } } return seen.size() >= 40;
     }
-    /** What stands within three blocks in front of a sign, or null. */
+    /** What stands between a sign and the eyes of a reader four blocks away, or null. */
     private static String covered(ServerLevel l, BlockPos p) {
         BlockState s = l.getBlockState(p); Direction d; if (s.getBlock() instanceof WallSignBlock) d = s.getValue(WallSignBlock.FACING); else { int r = s.getValue(StandingSignBlock.ROTATION); if (r % 4 != 0) return null; d = Direction.from2DDataValue(r / 4); }
-        for (int k = 1; k < 4; k++) { BlockPos q = p.relative(d, k); BlockState o = l.getBlockState(q); if (!o.getCollisionShape(l, q).isEmpty()) return p.toShortString() + " behind " + name(o) + " at " + k; } return null;
+        for (int[] k : Sight.SPACE) { BlockPos q = p.relative(d, k[0]).above(k[1]); BlockState o = l.getBlockState(q); if (!o.getCollisionShape(l, q).isEmpty()) return p.toShortString() + " behind " + name(o) + " at " + k[0] + "/" + k[1]; } return null;
     }
     /** Generates one drawn island to the end and holds it against its design. */
     static void whole(ServerLevel l, Atlas a, Isle i) throws IOException {
