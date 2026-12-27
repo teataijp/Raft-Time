@@ -34,7 +34,7 @@ jobs:
         run: |
           set -o pipefail; ./gradlew build --console=plain 2>&1 | tee $O/compile.log | tail -5
           # part "old": 2.0.0-beta.5 makes a world in the pack, which this version then opens
-          case " ${{ matrix.part }} " in *" old "*) V=f6f80fcf8ff3824b4fdb0f69b490341259d98e10; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta5 $V; (cd /tmp/beta5; ./gradlew build --console=plain 2>&1 | tail -3);; esac; ./gradlew --stop >/dev/null
+          case " ${{ matrix.part }} " in *" old "*) V=f6f80fcf8ff3824b4fdb0f69b490341259d98e10; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta5 $V; (cd /tmp/beta5; ./gradlew build --console=plain 2>&1 | tail -3);; *" oldshells_"*) V=fd4a4882c5bbc401eb0a5c9436805ac48a5c8701; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta11 $V; (cd /tmp/beta11; ./gradlew build --console=plain 2>&1 | grep -aE "error:|BUILD");; esac; ./gradlew --stop >/dev/null
       - name: The pack's server side
         shell: bash
         run: |
@@ -48,7 +48,7 @@ jobs:
         shell: bash
         timeout-minutes: 41
         run: |
-          set +e; . .github/pack-run; case " ${{ matrix.part }} " in *" old "*) T=2300;; *) T=1480;; esac; export DEADLINE=$(( $(date +%s) + T )); R="python3 $PWD/ci/pack_run.py"; J=$(ls $PWD/build/libs/endlessocean-atm10a-*.jar | head -1); cd $S; mkdir -p dump/packreport; E=-Dendlessocean
+          set +e; . .github/pack-run; case " ${{ matrix.part }} " in *" old "*|*" oldshells_"*) T=2300;; *) T=1480;; esac; export DEADLINE=$(( $(date +%s) + T )); R="python3 $PWD/ci/pack_run.py"; J=$(ls $PWD/build/libs/endlessocean-atm10a-*.jar | head -1); cd $S; mkdir -p dump/packreport; E=-Dendlessocean
           boot() { log=$1; secs=$2; shift 2; printf -- '-Xms1500m -Xmx%s -XX:+UseG1GC -XX:MaxMetaspaceSize=1500m -Djava.awt.headless=true %s\n' "${HEAP:-5000m}" "$*" > user_jvm_args.txt; $R boot $S $O/$log $secs $STOP; STOP=; }
           for r in ${{ matrix.part }}; do [ $r = base ] && rm -f mods/endlessocean*.jar || cp $J mods/; case $r in again|existing) ;; *) rm -rf world;; esac; case $r in
             base) STOP=stop; boot 01-pack-alone.log 900;; # the pack alone makes a world ...
@@ -90,6 +90,10 @@ jobs:
             count_*) sed -i "s/^level-seed=.*/level-seed=${r#count_}/" server.properties; boot 48-$r.log 1450 $E.oddities=true $E.oddities.parts=${WHY}survey,chests,meteors $E.oddities.dims=minecraft:overworld $E.oddities.seconds=700 $E.oddities.meteors=180 $E.oddities.plain=$GITHUB_WORKSPACE/ci/plain-rates.tsv;; # count_SEED: all the game lays out on 150 million square blocks against the pack alone; meteorites, their compass, treasure maps
             plain_*) sed -i "s/^level-seed=.*/level-seed=${r#plain_}/" server.properties; rm -f mods/endlessocean*.jar; STOP=stop; boot 49-alone.log 500; cp $J mods/; boot 50-$r.log 1300 $E.oddities=true $E.oddities.parts=survey,meteors $E.oddities.dims=minecraft:overworld $E.oddities.seconds=520 $E.oddities.meteors=200;; # the same in a world the pack made alone, which we leave as it is
             maps_*) sed -i "s/^level-seed=.*/level-seed=${r#maps_}/" server.properties; boot 51-$r.log 1450 $E.maptest=true $E.maptest.seconds=1100;; # maps_SEED: where treasure and explorer maps lead
+            shells_*) sed -i "s/^level-seed=.*/level-seed=${r#shells_}/" server.properties; boot 53-$r.log 720 $E.maptest=true $E.maptest.shells=true;; # shells_SEED: how often a single map chest holds no treasure map
+            # oldshells_SEED: 2.1.0-beta.1.1 (with a test that makes chunks) makes a world, this version opens it: how often a single map chest holds no treasure map, there and elsewhere
+            oldshells_*) sed -i "s/^level-seed=.*/level-seed=${r#oldshells_}/" server.properties; rm -f mods/endlessocean*.jar; cp $(ls /tmp/beta11/build/libs/endlessocean-atm10a-*.jar | head -1) mods/; boot 54-$r-made.log 560 $E.maptest=true $E.maptest.make=true $E.maptest.seconds=200
+              rm -f mods/endlessocean*.jar; cp $J mods/; boot 55-$r.log 640 $E.maptest=true $E.maptest.shells=true $E.maptest.old=true;;
             plainmaps_*) sed -i "s/^level-seed=.*/level-seed=${r#plainmaps_}/" server.properties; rm -f mods/endlessocean*.jar; STOP=stop; boot 49-alone.log 500; cp $J mods/; boot 52-$r.log 1250 $E.maptest=true $E.maptest.seconds=850;; # the same in a world the pack made alone
             oddities) boot 45-oddities.log 1450 $E.oddities=true $E.oddities.parts=survey $E.oddities.dims=minecraft:overworld $E.oddities.seconds=1150 $E.oddities.reach=576 $E.oddities.only=sites $E.oddities.missing=45;; # do the pack's kinds of buildings come up on islands within 9,000 blocks
             dens) boot 46-dens.log 1450 $E.oddities=true $E.oddities.parts=lairs,survey,truth $E.oddities.dims=minecraft:overworld,allthemodium:the_other $E.oddities.seconds=400,250 $E.oddities.reach=128 $E.oddities.only=sites;; # Ice and Fire on far islands and in The Other

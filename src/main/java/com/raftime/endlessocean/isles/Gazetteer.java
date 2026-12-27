@@ -145,28 +145,40 @@ public final class Gazetteer {
     /** Whether a map has been drawn to a chest in this chunk; also the maps of versions before 2.1.0-beta.1.2, which often led to nothing: where nobody has been yet the chest will be there. */
     boolean buried(ChunkPos p) { return chests.contains(p.toLong()) || given.contains(key(p.getBlockX(9), p.getBlockZ(9))); }
     /**
-     * The nearest place for a chest in the shallows. An island that nobody has seen is only a sketch by now, so the place is written down and gets its chest whatever the ground turns out to be.
-     * Where an island has been drawn the chunk may be laid out already, without one: there the chunk itself is asked before anybody is sent to it.
+     * The nearest place for a chest in the shallows. Where nobody has been yet the place is written down, and the chunk gets its chest whatever the ground turns out to be.
+     * A chunk that was made already is looked at as it is, in memory or on the disk: older versions made many without a chest. Nothing is laid out and no island drawn for it.
      */
     private Pair<BlockPos, Holder<Structure>> treasure(ServerLevel l, Holder<Structure> h, BlockPos from, boolean unseen) {
-        int now = l.getServer().getTickCount(); if (now != tick) { tick = now; digs = 0; } if (digs >= DIGS) return null; long t0 = System.nanoTime(), end = t0 + DIGS - digs;
+        int now = l.getServer().getTickCount(); if (now != tick) { tick = now; digs = 0; } tries = 0; why = ""; if (digs >= DIGS) { why = "no time left in this tick"; return null; } long t0 = System.nanoTime(), end = t0 + (digs == 0 ? FIRST : DIGS - digs);
         try {
-            Set<Long> empty = new HashSet<>(); for (int k = 0; k < 12 && (k == 0 || System.nanoTime() < end); k++) { Pair<BlockPos, Holder<Structure>> t = treasure(l, h, from, unseen, empty); if (t == null) return null; ChunkPos p = new ChunkPos(t.getFirst()); boolean fresh = chests.add(p.toLong());
-                if (unseen(p) || dug(l, p)) { if (fresh) SCRIBE.execute(this::save); return t; } if (fresh) chests.remove(p.toLong()); empty.add(p.toLong()); } return null;
+            ChunkGeneratorStructureState st = l.getChunkSource().getGeneratorState(); StructurePlacement pl = null; for (Holder<StructureSet> s : st.possibleStructureSets()) for (var e : s.value().structures()) if (e.structure().value() == h.value()) pl = s.value().placement(); if (pl == null) { why = "none in this world"; return null; }
+            record Shore(Isle i, double way) {} record Dig(ChunkPos p, BlockPos b, double way) {}
+            List<Shore> isles = new ArrayList<>(); for (Isle i : a.near(from.getX(), from.getZ(), REACH)) isles.add(new Shore(i, Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius() - 90)); isles.sort(Comparator.comparingDouble(Shore::way));
+            PriorityQueue<Dig> near = new PriorityQueue<>(Comparator.comparingDouble(Dig::way)); Set<Long> had = new HashSet<>(); int n = 0;
+            while (System.nanoTime() < end) {
+                if (n < isles.size() && (near.isEmpty() || isles.get(n).way <= near.peek().way)) { Isle i = isles.get(n++).i; int r = (int) (i.radius() + 60) >> 4;
+                    for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) { ChunkPos p = new ChunkPos((i.x >> 4) + x, (i.z >> 4) + z); if (!pl.isStructureChunk(st, p.x, p.z) || bare.contains(p.toLong()) || !had.add(p.toLong())) continue; BlockPos b = pl.getLocatePos(p); if (!unseen || !given.contains(key(b.getX(), b.getZ()))) near.add(new Dig(p, b, far(b, from))); } continue; }
+                Dig d = near.poll(); if (d == null) { why = "no place left"; return null; } if (!Isles.treasure(a, d.p)) continue; tries++; boolean fresh = chests.add(d.p.toLong()); int is = made(l, d.p, id(h));
+                if (is >= 0) { if (is > 0 && fresh) chests.remove(d.p.toLong()); else if (fresh) SCRIBE.execute(this::save); return Pair.of(d.b, h); } if (fresh) chests.remove(d.p.toLong()); if (bare.size() > 50000) bare.clear(); bare.add(d.p.toLong());
+            }
+            why = "time ran out"; return null;
         } finally { digs += System.nanoTime() - t0; }
     }
-    /** Time for all treasure searches of one tick together, however many chests ask: after that there is no map. */
-    private static final long DIGS = 100_000_000L; private long digs; private int tick = -1; /** For tests, which run within a single tick: as if the next one had begun. */ public void rested() { digs = 0; }
-    /** Whether an island that nobody ever drew reaches into a chunk or its neighbours. Then the chunk was never made, and asking for it would draw the island. */
-    private boolean unseen(ChunkPos p) { int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ(); for (Isle i : a.near(x, z, 960)) if (i.drawn() && Math.max(Math.abs(i.x - x), Math.abs(i.z - z)) <= i.size() / 2 + 90 + a.around() && !i.begun()) return true; return false; }
-    private Pair<BlockPos, Holder<Structure>> treasure(ServerLevel l, Holder<Structure> h, BlockPos from, boolean unseen, Set<Long> empty) {
-        ChunkGeneratorStructureState st = l.getChunkSource().getGeneratorState(); StructurePlacement pl = null; for (Holder<StructureSet> s : st.possibleStructureSets()) for (var e : s.value().structures()) if (e.structure().value() == h.value()) pl = s.value().placement(); if (pl == null) return null; List<Isle> isles = new ArrayList<>(a.near(from.getX(), from.getZ(), REACH)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius()));
-        BlockPos best = null; for (Isle i : isles) { double way = Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius() - 90; if (best != null && way > Math.sqrt(far(best, from))) break; int n = (int) (i.radius() + 60) >> 4;
-            for (int x = -n; x <= n; x++) for (int z = -n; z <= n; z++) { ChunkPos p = new ChunkPos((i.x >> 4) + x, (i.z >> 4) + z); if (!pl.isStructureChunk(st, p.x, p.z)) continue; BlockPos b = pl.getLocatePos(p); if (best != null && far(b, from) >= far(best, from) || unseen && given.contains(key(b.getX(), b.getZ())) || empty.contains(p.toLong()) || !Isles.treasure(a, p)) continue; best = b; } }
-        return best == null ? null : Pair.of(best, h);
+    /** Time for all treasure searches of one tick together, however many chests ask: after that there is no map. Whoever asks first may take longer, so that a single chest does not miss its map on a slow machine. */
+    private static final long DIGS = 100_000_000L, FIRST = 250_000_000L; private long digs; private int tick = -1; /** Chunks that were made without a chest; none ever comes later. */ private final Set<Long> bare = new HashSet<>();
+    /** For tests: why the last search named nothing, and how many places it looked at. */ public String why = ""; public int tries; /** Tests run within a single tick: as if the next one had begun. */ public void rested() { digs = 0; }
+    /** What is known of a chunk without making it: 1 = its chest is there or on its way, 0 = nobody has made it, -1 = made without one, or the chest has been opened. */
+    private static int made(ServerLevel l, ChunkPos p, String what) {
+        ChunkHolder o = ((com.raftime.endlessocean.mixin.ChunkMapAccess) l.getChunkSource().chunkMap).eo$holder(p.toLong()); ChunkAccess c = o == null ? null : o.getLatestChunk();
+        if (c != null) {
+            if (!c.getPersistedStatus().isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS)) return -1; boolean due = c.getAllStarts().entrySet().stream().anyMatch(s -> s.getValue().isValid() && s.getKey() instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure);
+            if (!due || !c.getPersistedStatus().isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.FEATURES)) return due ? 1 : -1; for (BlockPos b : c.getBlockEntitiesPos()) { var t = c.getBlockEntityNbtForSaving(b, l.registryAccess()); if (t != null && t.toString().contains("buried_treasure")) return 1; } return -1;
+        }
+        var look = new net.minecraft.nbt.visitors.CollectFields(new net.minecraft.nbt.visitors.FieldSelector(net.minecraft.nbt.StringTag.TYPE, "Status"), new net.minecraft.nbt.visitors.FieldSelector("structures", net.minecraft.nbt.CompoundTag.TYPE, "starts"), new net.minecraft.nbt.visitors.FieldSelector(net.minecraft.nbt.ListTag.TYPE, "block_entities"));
+        try { l.getChunkSource().chunkScanner().scanChunk(p, look).join(); } catch (CompletionException x) { return -1; }
+        if (!(look.getResult() instanceof net.minecraft.nbt.CompoundTag t) || !t.contains("Status")) return o == null ? 0 : -1; var start = t.getCompound("structures").getCompound("starts").getCompound(what); if (start.isEmpty() || start.getString("id").equals("INVALID")) return -1;
+        var status = net.minecraft.world.level.chunk.status.ChunkStatus.byName(t.getString("Status")); return !status.isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.FEATURES) || t.get("block_entities") != null && t.get("block_entities").toString().contains("buried_treasure") ? 1 : -1;
     }
-    /** Whether a chunk has its chest; one that is not there yet is laid out, no further. */
-    private static boolean dug(ServerLevel l, ChunkPos p) { return l.getChunk(p.x, p.z, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getAllStarts().keySet().stream().anyMatch(s -> s instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure); }
 
     /** What the game places by its own spacing (monuments, wrecks, ruins, things below ground): the places come from the grid, their biome from the chart, and the find is laid out once to be sure. */
     private Pair<BlockPos, Holder<Structure>> grid(ServerLevel l, List<Holder<Structure>> wild, BlockPos from, int radius, boolean unseen, long end) {
