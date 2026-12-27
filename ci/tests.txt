@@ -1,5 +1,5 @@
 # name  level-type  seconds  gradle properties (-Dt.NAME=v reaches the server as -Dendlessocean.NAME=v). A name with + in front keeps the world of the test before it.
-# The tests are dealt out over eight machines (ci/shard.py): "@n" in front of the name says which one.
+# The tests are dealt out over ten machines (ci/shard.py): "@n" in front of the name says which one.
 @1 isles minecraft:normal 1500 -Dt.isletest=true -Dt.isletest.types=CRESCENT_BAY,CORAL_ATOLL,MANGROVE_MAZE,HANGING_ISLES,PROVING_GROUND
 @2 medium1 minecraft:normal 1100 -Dt.isletest=true -Dt.isletest.types=VOLCANO,THE_MAW,TERRACES
 @3 medium2 minecraft:normal 1100 -Dt.isletest=true -Dt.isletest.types=SPLIT_CANYON,STEPPING_STONES,SUNDERED_GEODE
@@ -52,3 +52,6 @@
 @7 leviathan115 minecraft:normal 1400 -Dt.leviathantest=true -Dt.layout=the_kings_keel
 @8 temple116 minecraft:normal 600 -Dt.nethertest=true -Dt.nethertest.only=temple -Dt.layout=the_twin_sentinels
 @8 +temple116again minecraft:normal 240 -Dt.nethertest=true -Dt.nethertest.only=temple -Dt.layout=the_twin_sentinels
+@9 small1 minecraft:normal 2000 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=tidelands,sea_stacks,coral_atoll,mangrove_maze,inkcap_sound,the_observatory_of_rain,nightbloom_basin -Dt.isletest.types=tidelands,sea_stacks,coral_atoll,mangrove_maze,inkcap_sound,the_observatory_of_rain,nightbloom_basin
+@10 large1 minecraft:normal 2000 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=shattered_crown,hanging_isles,spiral_arms,the_spine -Dt.isletest.types=shattered_crown,hanging_isles,spiral_arms,the_spine
+@10 large2 minecraft:normal 2000 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.layout=the_porcelain_fleet,the_sand_organ,the_walking_forest -Dt.isletest.types=the_porcelain_fleet,the_sand_organ,the_walking_forest
