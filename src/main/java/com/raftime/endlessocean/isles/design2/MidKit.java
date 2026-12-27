@@ -188,9 +188,20 @@ public class MidKit extends Volume {
     }
     double[] land; private BitSet walked;
     /** Declares the landing and works out everything a player can walk to from it. Call when the island is finished. */
-    void arrive(double[] p, double r) { pits(90, (x, z, c) -> hypot(x - p[0], z - p[1]) < r + 4); land = p; landing(p[0], p[1], r); mustSail("open sea to the landing", p[0], p[1], 13); walked = roam(); }
+    void arrive(double[] p, double r) { pits(90, (x, z, c) -> hypot(x - p[0], z - p[1]) < r + 4); land = p; landing(p[0], p[1], r); mustSail("open sea to the landing", p[0], p[1], 13); walked = roam(); exits(); }
     /** Always clear of the edge of the grid. */
     @Override public void raft(double x, double z) { super.raft(clip(x, 9 - nx / 2., nx / 2. - 9), clip(z, 9 - nz / 2., nz / 2. - 9)); }
+    /** Digs a few steps out of every dry hollow one can drop into and not leave again: at most ten, the largest first. */
+    private void exits() {
+        List<int[]> holes = new ArrayList<>(); BitSet trap = spread(Check.walk(this, land[0], land[1], 5), false); trap.andNot(walked); int[] D = {1, -1, nx, -nx};
+        for (int i = trap.nextSetBit(0); i >= 0; i = trap.nextSetBit(i + 1)) { List<Integer> q = new ArrayList<>(List.of(i)); trap.clear(i); boolean out = false; int wet = 0; for (int a = 0; a < q.size(); a++) { int k = q.get(a), y = k % ny; if (v[k - 1] == fluid.id || y <= sea) wet++;
+                for (int t = 0; t < 2; t++) { String b = blocks.get(k + t); out |= v[k + t] == VINE.id || b != null && (b.contains("ladder") || b.contains("vine")); } for (int d : D) for (int t = -3; t <= 3; t++) { int e = k + d * ny + t; if (e >= 0 && e < v.length && trap.get(e)) { trap.clear(e); q.add(e); } } }
+            if (!out && q.size() >= 20 && wet * 4 < q.size()) holes.add(q.stream().mapToInt(Integer::intValue).toArray()); }
+        holes.sort((a, b) -> b.length - a.length); for (int[] h : holes.subList(0, Math.min(10, holes.size()))) {
+            // from the cell of the hollow that lies nearest to home ground, measured along a stair
+            double best = 1e9; int at = -1; for (int j = 0; j < h.length; j += Math.max(1, h.length / 60)) { int c = h[j] / ny, y = h[j] % ny; for (int r = 1; r < Math.min(best, 24); r++) for (int d = 0; d < 8; d++) { int x = c % nx + (int) Math.round(r * Math.cos(d * TAU / 8)), z = c / nx + (int) Math.round(r * Math.sin(d * TAU / 8)); if (x < 0 || z < 0 || x >= nx || z >= nz) continue; for (int t = (int) (-.7 * r); t <= .7 * r; t++) if (y + t > sea && y + t < ny && walked.get((z * nx + x) * ny + y + t) && r < best) { best = r; at = h[j]; } } }
+            if (at < 0 || walked.get(at)) continue; int c = at / ny, y = at % ny; Mat m = Mat.of(get(c, y - 1) & 255); link(X[c], y - sea, Z[c], 0, m == null || Mat.kind(m.id & 255) != 1 ? STONE : m); walked = roam(); }
+    }
     /** Where a player gets to from the landing and back again: no ledge one can only jump down to. */
     private BitSet roam() {
         BitSet w = Check.walk(this, land[0], land[1], 5), a = spread(w, false), b = spread(w, true); a.and(b); return a;
