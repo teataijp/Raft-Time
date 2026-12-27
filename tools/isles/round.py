@@ -7,7 +7,7 @@ def git(*a,ok=True):
     r=subprocess.run(['git',*a],text=True,capture_output=True)
     if ok and r.returncode: sys.exit(' '.join(a)+'\n'+r.stdout+r.stderr)
     return r.stdout
-OWN={'medium':range(47,71),'small':range(1,47),'small2':range(27,47),'large':range(71,101),'temples':range(101,113),'nether':range(113,125)}
+OWN={'medium':range(47,59),'small':range(1,47),'small2':range(27,47),'large':range(71,101),'temples':range(101,113),'nether':[*range(59,71),*range(113,125)]}
 OURS=['ci/tests.txt','.github/pack-run','.github/client-run','.github/audit-run','gradle.properties'];L='src/main/java/com/raftime/endlessocean/isles/Layouts.java'
 LINE=re.compile(r'^\s*(of\((\d+), "(\w+)".*?\)(?:\.with\w+\([^)]*\))*),?\s*(?://.*)?$');SEC=[(1,'skerries 1-20'),(21,'small 21-46'),(47,'medium 47-70'),(71,'large and grand 71-100'),(101,'trials 101-112'),(113,'End Portals 113-116 and Nether 117-124')]
 def lines(ref):

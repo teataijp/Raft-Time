@@ -216,10 +216,14 @@ public final class ClientDemo {
     private static void labour(ServerLevel l, Vec3 c, net.minecraft.world.entity.Mob m, String id) throws Exception {
         BlockPos b = BlockPos.containing(c).south(); stand(l, c.add(2.6, 1.5, 1.9), c.add(0, 0.95, 0.3)); ticks(10);
         for (String s : List.of("wheel", "fire", "mend", "haul", "lookout")) {
-            on(() -> { l.setBlock(b, s.equals("wheel") ? Reg.WHEEL.get().defaultBlockState().setValue(ShipWheelBlock.FACING, net.minecraft.core.Direction.SOUTH) : s.equals("fire") ? Reg.CANNON.get().defaultBlockState() : Blocks.AIR.defaultBlockState(), 3); ((com.raftime.endlessocean.skill.Caster) m).act(s, s.equals("fire") ? 40 : 200); });
+            on(() -> { l.setBlock(b, s.equals("wheel") ? Reg.WHEEL.get().defaultBlockState().setValue(ShipWheelBlock.FACING, net.minecraft.core.Direction.SOUTH) : s.equals("fire") ? Reg.CANNON.get().defaultBlockState() : s.equals("haul") ? Reg.SAIL.get().defaultBlockState() : Blocks.AIR.defaultBlockState(), 3); ((com.raftime.endlessocean.skill.Caster) m).act(s, s.equals("fire") ? 40 : 200); });
             ticks(s.equals("fire") ? 14 : 22); shot("work_" + id + "_" + s + "_0", 0); ticks(8); shot("work_" + id + "_" + s + "_1", 0); ticks(12);
         }
         on(() -> { l.setBlock(b, Blocks.AIR.defaultBlockState(), 3); ((com.raftime.endlessocean.skill.Caster) m).act("", 1); });
+        // sitting in a boat, and in the water
+        var boat = get(() -> { var q = new net.minecraft.world.entity.vehicle.Boat(l, c.x, c.y, c.z); l.addFreshEntity(q); m.startRiding(q, true); return q; }); ticks(20); shot("work_" + id + "_sit", 0); on(() -> { m.stopRiding(); boat.discard(); m.moveTo(c.x, c.y, c.z, 0, 0); });
+        BlockPos g = BlockPos.containing(c).below(); on(() -> { for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) for (int y = 0; y <= 2; y++) l.setBlock(g.offset(x, -y, z), y == 2 || Math.abs(x) == 2 || Math.abs(z) == 2 ? Blocks.GLASS.defaultBlockState() : Blocks.WATER.defaultBlockState(), 2 | 16); m.moveTo(c.x, c.y - 1.6, c.z, 0, 0); }); ticks(20); shot("work_" + id + "_swim_0", 0); ticks(6); shot("work_" + id + "_swim_1", 0);
+        on(() -> { for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) for (int y = 0; y <= 2; y++) l.setBlock(g.offset(x, -y, z), y == 0 ? Blocks.SMOOTH_STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2 | 16); m.moveTo(c.x, c.y, c.z, 0, 0); });
     }
     /** The active skill of one of them, seen from the side, three moments. */
     private static void deed(ServerLevel l, Vec3 c, net.minecraft.world.entity.Mob m, String id) throws Exception {

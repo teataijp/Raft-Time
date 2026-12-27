@@ -37,9 +37,41 @@ public final class EchoRenderer extends EntityRenderer<Entity> {
             Matrix4f o = base.pose(); double far = entityRenderDispatcher.camera == null ? -9 : entityRenderDispatcher.camera.getPosition().distanceTo(new net.minecraft.world.phys.Vec3(Mth.lerp(part, e.xo, e.getX()), Mth.lerp(part, e.yo, e.getY()), Mth.lerp(part, e.zo, e.getZ()))); seen = Math.abs(Math.sqrt(o.m30() * o.m30() + o.m31() * o.m31() + o.m32() * o.m32()) - far) < 0.6 && !IrisBridge.shadow(); int over = LivingEntityRenderer.getOverlayCoords(l, 0); boolean acting = p.moveTime(part) < p.moveTicks() && !p.move().equals("hurt") && !EchoPoses.work(p.move());
             VertexConsumer c = to.getBuffer(RenderType.entityCutout(m.skin)); for (int i = 0; i < m.bones.length; i++) if (m.bones[i].kind() != EchoModel.Kind.FLOATING || acting) draw(m.bones[i], at[i], base, c, light, over, false);
             VertexConsumer g = to.getBuffer(RenderType.entityTranslucentEmissive(m.glow)); for (int i = 0; i < m.bones.length; i++) if (m.bones[i].shines() && (m.bones[i].kind() != EchoModel.Kind.FLOATING || acting)) draw(m.bones[i], at[i], base, g, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, true);
+            if (p.work().equals("haul") && p.working(part) > 0.5f) rope(m, l, part, base, to, light);
             ps.popPose(); spent += System.nanoTime() - t0; drawn++;
         }
         super.render(e, yaw, part, ps, to, light);
+    }
+
+    // ---------------------------------------------------------------- the rope they haul on
+
+    private static final ResourceLocation ROPE = ResourceLocation.fromNamespaceAndPath(com.raftime.endlessocean.EndlessOcean.ID, "textures/entity/rope.png");
+    private record Mast(long looked, net.minecraft.core.BlockPos at) {}
+    private static final java.util.Map<Integer, Mast> MASTS = new java.util.HashMap<>();
+    /** The nearest mast within six blocks, ahead rather than behind, where its block lies; null without one. Looked for once a second. */
+    private static net.minecraft.core.BlockPos mast(LivingEntity e, dev.ryanhcode.sable.sublevel.SubLevel s) {
+        long now = e.level().getGameTime(); Mast m = MASTS.get(e.getId()); if (m != null && now - m.looked < 20 && now >= m.looked) return m.at; if (MASTS.size() > 200) MASTS.clear();
+        net.minecraft.world.phys.Vec3 here = s == null ? e.position() : com.raftime.endlessocean.ship.Ships.toLocal(s.logicalPose(), e.position()), look = net.minecraft.world.phys.Vec3.directionFromRotation(0, e.yBodyRot); if (s != null) { var a = com.raftime.endlessocean.ship.Ships.toLocal(s.logicalPose(), e.position().add(look)); look = a.subtract(here); }
+        net.minecraft.core.BlockPos c = net.minecraft.core.BlockPos.containing(here.x, here.y + 0.3, here.z), best = null; double least = 1e9; for (net.minecraft.core.BlockPos q : net.minecraft.core.BlockPos.betweenClosed(c.offset(-6, 0, -6), c.offset(6, 2, 6))) if (e.level().getBlockState(q).getBlock() instanceof com.raftime.endlessocean.block.SailBlock) { double x = q.getX() + 0.5 - here.x, z = q.getZ() + 0.5 - here.z, d = Math.hypot(x, z), k = d + (x * look.x + z * look.z < 0.5 * d ? 5 : 0); if (d > 0.7 && k < least) { least = k; best = q.immutable(); } }
+        MASTS.put(e.getId(), new Mast(now, best)); return best;
+    }
+    private void rope(EchoModel m, LivingEntity e, float part, PoseStack.Pose base, MultiBufferSource to, int light) {
+        Integer r = m.index.get("forearm_right"), l = m.index.get("forearm_left"); if (r == null || l == null) return; Vector3f a = at[r].transformPosition(new Vector3f(-5 / 16f, 9.6f / 16, 0)), b = at[l].transformPosition(new Vector3f(5 / 16f, 9.6f / 16, 0)), high = a.y > b.y ? a : b, low = high == a ? b : a, top = new Vector3f(0, 4.4f, 2.2f);
+        var s = com.raftime.endlessocean.ship.Ships.under(e); net.minecraft.core.BlockPos q = mast(e, s);
+        if (q != null) { // up to a block on the mast, from the side they stand on
+            net.minecraft.world.phys.Vec3 w = new net.minecraft.world.phys.Vec3(q.getX() + 0.5, q.getY() + 4.2, q.getZ() + 0.5); if (s != null) w = com.raftime.endlessocean.ship.Ships.toWorld(s instanceof dev.ryanhcode.sable.sublevel.ClientSubLevel c ? c.renderPose(part) : s.logicalPose(), w); w = w.subtract(e.getPosition(part));
+            top.set((float) w.x, (float) w.y, (float) w.z).rotateY(Mth.rotLerp(part, e.yBodyRotO, e.yBodyRot) * Mth.DEG_TO_RAD); float d = (float) Math.hypot(top.x, top.z), near = Math.max(0, d - 0.35f) / Math.max(0.01f, d); top.x *= near; top.z *= near;
+        }
+        VertexConsumer c = to.getBuffer(RenderType.entityCutoutNoCull(ROPE)); float v = piece(c, base, top, high, 0, light); v = piece(c, base, high, low, v, light);
+        Vector3f floor = new Vector3f(low.x + 0.12f, 0.04f, low.z - 0.05f), last = low, next; for (int i = 1; i <= 5; i++) { float k = i / 5f; next = new Vector3f(Mth.lerp(k * k, low.x, floor.x), Mth.lerp(k, low.y, floor.y), low.z + Mth.sin(k * Mth.PI) * 0.1f + (floor.z - low.z) * k); v = piece(c, base, last, next, v, light); last = next; }
+        for (int i = 1; i <= 9; i++) { float k = i * 0.75f, w = 0.2f + i * 0.008f; next = new Vector3f(floor.x + 0.2f - Mth.cos(k) * w, 0.04f + i * 0.004f, floor.z + Mth.sin(k) * w); v = piece(c, base, last, next, v, light); last = next; }
+    }
+    /** A straight piece of rope with four sides; gives back where the next one goes on in the picture. */
+    private float piece(VertexConsumer c, PoseStack.Pose base, Vector3f a, Vector3f b, float v, int light) {
+        Vector3f d = new Vector3f(b).sub(a); float len = d.length(); if (len < 1e-3f) return v; d.div(len); Vector3f x = new Vector3f(d).cross(Math.abs(d.y) > 0.9f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0)).normalize(), y = new Vector3f(d).cross(x); float h = 0.032f, u = v + len * 4;
+        for (int i = 0; i < 4; i++) { float p = i == 0 || i == 3 ? -h : h, q = i < 2 ? -h : h, p2 = i < 2 ? h : -h, q2 = i == 0 || i == 3 ? -h : h; Vector3f o1 = new Vector3f(x).mul(p).add(new Vector3f(y).mul(q)), o2 = new Vector3f(x).mul(p2).add(new Vector3f(y).mul(q2)), nn = base.normal().transform(new Vector3f(o1).add(o2).normalize());
+            for (int k = 0; k < 4; k++) { Vector3f w = new Vector3f(k < 2 ? a : b).add(k == 0 || k == 3 ? o1 : o2); base.pose().transformPosition(w); c.addVertex(w.x, w.y, w.z, -1, k == 0 || k == 3 ? 0 : 1, k < 2 ? v : u, OverlayTexture.NO_OVERLAY, light, nn.x, nn.y, nn.z); } }
+        return u;
     }
 
     private boolean seen;

@@ -181,15 +181,24 @@ final class Trials {
 
     /** The garrison rises when somebody enters the court. When it is nearly beaten the captain comes out of the keep; the arms chest opens when the captain falls. */
     static final class Bastion extends Trial {
-        private List<Mob> men = List.of(); private int empty;
-        Bastion(ServerLevel l, Site i, CompoundTag s, Runnable d) { super(l, i, s, d); }
+        private List<Mob> men = List.of(); private int empty; private final List<BlockPos> guns = all("gun");
+        Bastion(ServerLevel l, Site i, CompoundTag s, Runnable d) { super(l, i, s, d); if (!guns.isEmpty()) lamps("gun", guns); }
         @Override String name() { return "bastion"; }
+        /** Without a garrison the battery is laid to rest instead, gun by gun in the order shown over the door of the keep. A wrong one starts the count again. */
+        @Override public boolean use(ServerPlayer p, BlockPos b, ItemStack held) {
+            int i = guns.indexOf(b); if (i < 0) return false; if (won() || lit(i)) return true; if (l.getDifficulty() != Difficulty.PEACEFUL) { tell(p, "manned"); return true; } int n = Integer.bitCount(lit());
+            if ((int) r("rank" + i) != n) { for (int k = 0; k < guns.size(); k++) bulb(guns.get(k), false); s.putInt("lit", 0); save(); l.playSound(null, b, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1, .7f); tell(p, "wrong_gun"); return true; }
+            light(i, b); if (n + 1 == guns.size()) win(); else tell(p, "gun", n + 1, guns.size()); return true;
+        }
+        @Override void restore() { for (int k = 0; k < guns.size(); k++) bulb(guns.get(k), lit(k)); }
+        @Override void open() { if (hook("arms.a") != null) for (BlockPos q : span("arms")) set(q, AIR); }
         private int phase() { return s.getInt("phase"); }
         private void phase(int n) { s.putInt("phase", n); save(); }
+        /** Six rise for one player, two more for each other one, as many as the court has places. */
         @Override void garrison(List<ServerPlayer> near) {
             if (won()) return; BlockPos c = at("court"); boolean in = false; for (ServerPlayer p : near) in |= flat(p, c) < r("court") - 3 && p.getY() > c.getY() - 9 && !p.isCreative();
-            if (l.getDifficulty() == Difficulty.PEACEFUL) { for (ServerPlayer p : near) if (close(p, at("reward"), 4)) win(); return; }
-            if (phase() == 0) { if (!in || !l.isLoaded(c)) return; for (Isle.Place g : guards()) if (!g.arg().equals("captain")) Guardians.stand(l, g.pos(), g.arg(), mark()); phase(1); horn(1); for (ServerPlayer p : near) tell(p, "alarm"); men = alive(); empty = 0; return; }
+            if (l.getDifficulty() == Difficulty.PEACEFUL) { if (guns.isEmpty()) for (ServerPlayer p : near) if (close(p, at("reward"), 4)) win(); return; }
+            if (phase() == 0) { if (!in || !l.isLoaded(c)) return; int most = 4 + 2 * Math.max(1, near.size()), up = 0; for (Isle.Place g : guards()) if (!g.arg().equals("captain") && (guns.isEmpty() || up++ < most)) Guardians.stand(l, g.pos(), g.arg(), mark()); phase(1); horn(1); for (ServerPlayer p : near) tell(p, "alarm"); men = alive(); empty = 0; return; }
             men = alive(); if (!in && men.isEmpty()) return;
             if (phase() == 1 && men.size() <= 2 && in) { captain(); phase(2); horn(.7f); for (ServerPlayer p : near) tell(p, "captain"); }
             // the captain can be lost without a fight: it falls off the world, or its chunk was cut short
