@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates every model, texture, Blockbench source, recipe, loot table and data file of Endless Ocean.
 Run from the project root: python3 tools/gen_assets.py   (needs numpy and Pillow)"""
-import base64, io, json, math, os, random, uuid
+import base64, io, json, math, os, random, sys, uuid
 import numpy as np
 from PIL import Image
 R='src/main/resources/'; A=R+'assets/endlessocean/'; D=R+'data/endlessocean/'
@@ -48,6 +48,9 @@ def reinf(i,r):
     planks(4,30)(i,r)
     for s in ((slice(None),slice(0,2)),(slice(None),slice(14,16)),(slice(0,2),slice(None)),(slice(14,16),slice(None))): i[s][...,:3]=(128,132,140); 
     i[1,1,:3]=i[1,14,:3]=i[14,1,:3]=i[14,14,:3]=(200,204,210); grain(i,r,4)
+def silver(i,r):
+    n=i.shape[0]; yy,xx=np.mgrid[0:n,0:n]; d=(xx+yy)/(2*n-2); i[...,:3]+=(26*np.cos(d*7.5))[...,None]*np.array((1,.8,.7)); grain(i,r,2)   # old glass: one broad sheen, blind spots at the rim
+    for _ in range(9): x=int(r.integers(0,n)); y=int(r.choice((0,1,n-2,n-1))); i[y,x,:3]=(96,116,120)
 def net(i,r):
     i[...,3]=0
     for y in range(16):
@@ -84,7 +87,7 @@ T['wood']=tex('wood',(150,108,64),planks(4)); T['wood_dark']=tex('wood_dark',(92
 T['iron']=tex('iron',(120,124,132),metal); T['iron_dark']=tex('iron_dark',(58,60,68),metal); T['brass']=tex('brass',(198,154,66),metal); T['rope']=tex('rope',(194,162,108),rope)
 T['cloth']=tex('cloth',(226,214,186),cloth); T['net']=tex('net',(0,0,0),net); T['hole']=tex('hole',(0,0,0),hole); T['diamond']=tex('diamond',(92,214,208),metal); T['fire']=tex('fire',(66,48,44),fire); T['band']=tex('band',(58,60,68),band)
 T['parchment']=tex('parchment',(214,190,142),parchment); T['chart']=tex('chart',(222,200,152),chart,32); T['ink']=tex('ink',(24,24,34),hole)
-T['netherite']=tex('netherite',(66,60,64),plate)
+T['mirror']=tex('mirror',(176,204,214),silver); T['netherite']=tex('netherite',(66,60,64),plate)
 T['foundation']=tex('foundation',(156,112,66),lash); T['reinforced_foundation']=tex('reinforced_foundation',(128,92,56),reinf); T['core_side']=tex('core_side',(118,78,44),core); T['core_top']=tex('core_top',(134,90,50),core_top)
 def board(wet=0):
     # one long weathered board, 32 pixels for 32 units: grey silver on top of brown, dark grain, a knot or two; the lowest row is green from the sea
@@ -155,6 +158,9 @@ M['block/port_bench']=[b(1,0,1,3,14.3,3,'wood_dark'),b(13,0,1,15,14.3,3,'wood_da
     b(12.9,10.9,3.4,15.1,12.7,5.6,'iron_dark',_s),b(13.4,12.7,3.9,14.6,13.2,5.1,'ink',_s),b(13.8,12.6,4.3,14.2,15,4.7,'cloth',_s),b(13.4,14.6,4.2,14.6,19.2,4.8,'cloth',_s),b(13.7,19,4.3,14.3,20.4,4.7,'cloth',_s),
     b(12.8,10.9,9,14.8,11.5,11,'brass',_s),b(13.2,11.5,9.4,14.4,11.7,10.6,'parchment',_s),
     b(3.4,4.4,3.4,4.9,5.9,12.6,'parchment'),b(5.2,4.4,4.2,6.7,5.9,12.9,'parchment'),b(4.3,5.8,3.8,5.8,7.2,12.2,'parchment'),b(9.4,4.4,5,12.6,5.8,10,'band')]
+for _p,_a in ((2,45),(3,22.5),(4,0),(5,-22.5)):
+    _t=(lambda x0,y0,z0,x1,y1,z1,t,_a=_a: b(x0,y0,z0,x1,y1,z1,t,R_('y',_a,(8,8,8)) if _a else None))
+    M[f'block/mirror_{_p}']=[b(4.5,0,4.5,11.5,1.5,11.5,'brass'),b(6,1.5,6,10,2.6,10,'iron_dark'),_t(2,2.6,7,14,3.8,9,'brass'),_t(2,14.6,7,14,15.8,9,'brass'),_t(1.4,2.8,6.8,3,15.6,9.2,'brass'),_t(13,2.8,6.8,14.6,15.6,9.2,'brass'),_t(3,3.8,7.5,13,14.6,8.5,'mirror'),_t(6.8,15.8,7.2,9.2,16.8,8.8,'iron_dark')]
 M['block/rope_coil']=[b(2,0,2,14,2,5,'rope'),b(2,0,11,14,2,14,'rope'),b(2,0,5,5,2,11,'rope'),b(11,0,5,14,2,11,'rope'),b(3,2,3,13,4,5.5,'rope'),b(3,2,10.5,13,4,13,'rope'),b(3,2,5.5,5.5,4,10.5,'rope'),b(10.5,2,5.5,13,4,10.5,'rope'),b(4,4,4,12,5.6,6,'rope'),b(4,4,10,12,5.6,12,'rope'),b(4,4,6,6,5.6,10,'rope'),b(10,4,6,12,5.6,10,'rope')]
 M['block/cannon']=[b(2,2,1,4,9,14,'wood_dark'),b(12,2,1,14,9,14,'wood_dark'),b(3,3,2,13,5,13,'wood'),b(0.5,0,2,2.5,4,6,'iron_dark'),b(13.5,0,2,15.5,4,6,'iron_dark'),b(0.5,0,9,2.5,4,13,'iron_dark'),b(13.5,0,9,15.5,4,13,'iron_dark')]
 M['part/cannon_barrel']=[b(4.5,4.5,-3,11.5,11.5,8,'iron_dark'),b(5,5,8,11,11,20,'iron_dark'),b(4.6,4.6,19,11.4,11.4,22,'iron'),b(6.3,6.3,21.9,9.7,9.7,22.2,'hole'),b(4,4,-4,12,12,-2,'iron'),b(7,7,-7,9,9,-4,'brass'),b(4.2,4.2,7,11.8,11.8,8.6,'brass'),b(2.5,7,5,13.5,9,7,'iron')]
@@ -320,6 +326,7 @@ for n in ('foundation','reinforced_foundation'): w(f'art/blockbench/block_{n}.bb
 Y={'south':0,'west':90,'north':180,'east':270}
 def facing(m,off=0): return {'variants':{f'facing={k}':{'model':'endlessocean:block/'+m,'y':(v+off)%360} for k,v in Y.items()}}
 for n in ('port_bench','ship_wheel','rudder','anchor','cannon','harpoon_launcher','ballista','collection_net'): w(f'{A}blockstates/{n}.json',facing(n))
+w(A+'blockstates/mirror.json',{'variants':{f'pose={p}':{'model':f'endlessocean:block/mirror_{p if 2<=p<=5 else (p+4)%8}',**({} if 2<=p<=5 else {'y':90})} for p in range(8)}}); w(A+'models/item/mirror.json',{'parent':'endlessocean:block/mirror_2'})
 w(A+'blockstates/raft_core.json',facing('raft_core',180))   # the arrow is drawn pointing north
 for n in ('foundation','reinforced_foundation','rope_coil'): w(f'{A}blockstates/{n}.json',{'variants':{'':{'model':'endlessocean:block/'+n}}})
 for _n,_h,_yards,_bare in (('sail',5,(),{}),('medium_sail',9,(5,),{1:'rope',2:'iron'}),('large_sail',14,(7,10),{1:'rope',2:'iron',4:'iron'}),('grand_sail',20,(8,12,16),{1:'rope',2:'iron',4:'iron',6:'iron'})):
@@ -495,7 +502,7 @@ ledger()
 
 # ---------------------------------------------------------------- language
 L={'itemGroup.endlessocean':'Endless Ocean','key.categories.endlessocean':'Endless Ocean','key.endlessocean.return':'Return to Ship',
-'block.endlessocean.raft_core':'Raft Core','block.endlessocean.foundation':'Foundation','block.endlessocean.reinforced_foundation':'Reinforced Foundation','block.endlessocean.sail':'Small Sail','block.endlessocean.medium_sail':'Medium Sail','block.endlessocean.large_sail':'Large Sail','block.endlessocean.grand_sail':'Grand Sail','block.endlessocean.ship_wheel':'Ship Wheel','block.endlessocean.rudder':'Rudder','block.endlessocean.anchor':'Anchor','block.endlessocean.collection_net':'Collection Net','block.endlessocean.rope_coil':'Coil of Rope','block.endlessocean.port_bench':'Port Bench','block.endlessocean.cannon':'Cannon','block.endlessocean.harpoon_launcher':'Harpoon Launcher','block.endlessocean.ballista':'Ballista',
+'block.endlessocean.raft_core':'Raft Core','block.endlessocean.mirror':'Turning Mirror','block.endlessocean.foundation':'Foundation','block.endlessocean.reinforced_foundation':'Reinforced Foundation','block.endlessocean.sail':'Small Sail','block.endlessocean.medium_sail':'Medium Sail','block.endlessocean.large_sail':'Large Sail','block.endlessocean.grand_sail':'Grand Sail','block.endlessocean.ship_wheel':'Ship Wheel','block.endlessocean.rudder':'Rudder','block.endlessocean.anchor':'Anchor','block.endlessocean.collection_net':'Collection Net','block.endlessocean.rope_coil':'Coil of Rope','block.endlessocean.port_bench':'Port Bench','block.endlessocean.cannon':'Cannon','block.endlessocean.harpoon_launcher':'Harpoon Launcher','block.endlessocean.ballista':'Ballista',
 'item.endlessocean.wooden_hook':'Wooden Hook','item.endlessocean.iron_hook':'Iron Hook','item.endlessocean.diamond_hook':'Diamond Hook','item.endlessocean.paddle':'Paddle','item.endlessocean.repair_hammer':'Repair Hammer','item.endlessocean.rope':'Rope','item.endlessocean.netherite_hull':'Netherite Reinforced Hull','item.endlessocean.netherite_hull.desc':'Fits a whole ship. Running aground, ramming, waves and storms no longer damage her','item.endlessocean.tidal_heart':'Tidal Heart','item.endlessocean.tidal_heart.desc':'+%s hearts, forever','item.endlessocean.cannonball':'Cannonball','item.endlessocean.explosive_round':'Explosive Round','item.endlessocean.incendiary_round':'Incendiary Round','item.endlessocean.scatter_round':'Scatter Round','item.endlessocean.harpoon':'Harpoon','item.endlessocean.reinforced_harpoon':'Reinforced Harpoon','item.endlessocean.bolt':'Ballista Bolt','item.endlessocean.piercing_bolt':'Piercing Bolt','item.endlessocean.explosive_bolt':'Explosive Bolt',
 'endlessocean.storm.coming':'A storm is coming: furl the sails and turn into the waves','endlessocean.storm.passed':'The storm has passed','endlessocean.place.no_edge':'This has to go at the edge of the ship','endlessocean.heart.gained':'The sea has made you stronger: +%s hearts','endlessocean.heart.full':'Your heart can hold no more of the sea',
 'entity.endlessocean.floating_container':'Old Flotsam','entity.endlessocean.debris':'Old Flotsam','entity.endlessocean.hook':'Hook','entity.endlessocean.ship_projectile':'Shot','entity.endlessocean.rift':'Rift','entity.endlessocean.floating_crate':'Floating Crate',
@@ -553,6 +560,7 @@ for k in __import__('re').findall(r'(?:defineInRange|push|define)\("(\w+)"',_cre
 SND=json.load(open('tools/sounds/manifest.json'))
 for k,v in SND.items():
     if 'subtitle' in v: L['subtitles.endlessocean.'+k]=v['subtitle']
+sys.path.insert(0,'tools/echoes'); import skills as echo_skills; echo_skills.check(); L.update(echo_skills.texts())
 w(A+'lang/en_us.json',L)
 MUSIC={'music.great_exit':'great_exit_loop','music.pirate_battle':'pirate_battle','music.leviathan_fight':'leviathan_fight'} # cut by tools/music.py, joined by client/music/Reel
 w(A+'sounds.json',{**{k:{'sounds':[{'name':'endlessocean:music/'+f,'stream':True}]} for k,f in MUSIC.items()},**{k:{'sounds':[{'name':f'endlessocean:{k}'+(f'_{n}' if v['takes']>1 else ''),**({} if v['loop'] else {'attenuation_distance':v.get('range',16)})} for n in range(1,v['takes']+1)],**({'subtitle':'subtitles.endlessocean.'+k} if 'subtitle' in v else {})} for k,v in SND.items()}})
@@ -646,16 +654,24 @@ lang=json.load(open(A+'lang/en_us.json')); lang.update({'endlessocean.legend.'+k
 # ---- temples: what they say. Inscriptions are the Tidewrights' own words, four lines of a sign, about 15 letters each
 SIGNS={'heart.gate':['Who comes by sea','comes home.','','The Tidewrights'],'heart.trial':['Three seals:','low water, half,','high water.','Touch them all.'],'heart.secret':['We kept count of','every tide here.','The last one','kept count of us.'],
  'spire.landing':['The sky owes us','a light. We built','a hand to','take it.'],'spire.trial':['Ring the hoops,','lowest first.','Leave iron','at the door.'],
- 'foundry.landing':['Nine hulls we','launched. The','tenth was for','all of us.'],'foundry.trial':['Open the sluice','on the slope.','Light each block','while iron rises.'],'foundry.secret':['She floated for','one evening.','We drank to her','anyway.'],
+ 'foundry.landing':['Nine hulls we','launched. The','tenth was for','all of us.'],'foundry.trial':['Open the sluice','behind the roof.','Light each block','while iron rises.'],'foundry.sluice':['Lift the gate and','keep to the bank.','What runs below','wakes the iron.'],'foundry.secret':['She floated for','one evening.','We drank to her','anyway.'],
  'well.landing':['We dug for sweet','water. The sea','was there','before us.'],'well.trial':['Breathe in the','three bells.','Leave a lamp','in each.'],'well.secret':['Shut the door.','The blue eye','is always','looking in.'],
  'causeway.landing':['They walked to','the shrine dry','shod. Then the','sea leaned in.'],'causeway.trial':['Tower to tower,','none passed by.','A hook holds','on copper.'],'causeway.secret':['All who fell','were washed up','here. We left','them bread.'],
- 'reef.landing':['The shell shuts','on greedy hands.','Wait, or','bait a hook.'],'reef.trial':['Low water lifts','the hatch. Fish','brings the key.','Stone gives, too.'],'reef.secret':['Salt for the','long table.','No table now.','Salt remains.'],
+ 'reef.landing':['The shell shuts','on greedy hands.','Wait, or','bait a hook.'],'reef.trial':['The lock under','the pearl wants','its key. The','hatch the tide.'],'reef.rods':['Take a rod. The','key lies in the','ring of stakes.','Or go down dry.'],'reef.secret':['Salt for the','long table.','No table now.','Salt remains.'],
  'bastion.landing':['Every gun here','points outward.','That was the','mistake.'],'bastion.trial':['The guard still','stands its watch.','Its captain has','the last word.'],'bastion.secret':['Out by the sally','port, if the','walls fall. Tell','the others.']}
-SAY={'heart.wait_low':'This seal wakes at low water','heart.wait_middle':'This seal wakes when the tide is half way','heart.wait_high':'This seal wakes at high water','heart.won':'The seals burn, and the petals open over the Tidal Heart.',
+SIGNS.update({'prism.landing':['One lamp behind','the ice. We lit','it once. It has','not gone out.'],'prism.trial':['Turn the three.','Where the light','stops, turn','again.'],'prism.secret':['The eye saw us','leave. It shut,','so as not to','see the rest.']})
+SIGNS.update({'weigh.landing':['Here the sea was','weighed when it','was dry. Honest','to the grain.'],'weigh.trial':['Count the sacks.','Lay salt against','them till both','pans hang level.'],'weigh.trial2':['Two honest loads','draw the bolt.','A thumb on the','pan draws none.'],
+ 'weigh.mark1':['','I','',''],'weigh.mark2':['','I I','',''],'weigh.mark4':['','I I I I','',''],'weigh.clear':['','Clear the pan','','']})
+SIGNS.update({'moth.landing':['It came to the','lamp we left lit.','We kept it, page','by page.'],'moth.trial':['Pull the cord.','The wings read','first. Then you,','in their order.'],'moth.balcony':['From here one','sees all four.','Call them out to','the hands below.']})
+SIGNS.update({'seed.landing':['One seed for the','sea, one for the','hill, one for','whoever comes.'],'seed.trial':['Three bowls want','one seed each.','Set the forks,','then let it go.'],'seed.trial2':['The lever drops','a seed. A bowl','that is full','wants no more.']})
+SIGNS.update({'vane.landing':['The wind was here','first. We gave','it a door and','a day of work.'],'vane.trial':['Three vanes. Each','has its hour.','Draw full, wait,','let go.'],'vane.secret':['What the wind','has brought us','lies behind its','own shutters.']})
+SAY={'heart.awake':'This seal is awake. Touch it','vane.shoot':'It wants an arrow, not a hand','vane.lent':'The rack lends a bow and a few arrows','vane.enough':'You still have arrows of the shrine','vane.empty':'The rack is empty until tomorrow. Any arrow will do','vane.loan':"Lent by the Shrine",'vane.locked':'The vane locks open. %s of 3','vane.won':'All three vanes stand open. The wind takes the flywheel, and the shutters of the hall draw back.','seed.left':'The gate opens to the left, seen from the granary','seed.right':'The gate opens to the right, seen from the granary','seed.rolling':'A seed is still on its way','seed.blocked':'Something blocks the chute at %s %s %s','seed.taken':'That bowl has its seed. This one goes on the compost, and the hopper is full again','seed.grown':'It sprouts, and a root lets go of the door. %s of 3','seed.won':'Three shoots stand in the bowls. The last root lets go of the granary door.','moth.watch':'Watch the wings','moth.right':'%s of 4 in order','moth.wrong':'Out of order. Begin again, or pull the cord','moth.won':'Four marks, read in order. The panels fold apart.','weigh.laid':'Salt in the pan: %s','weigh.next':'Level. The bolt slides half way, and new sacks are hung on','weigh.won':'Two honest loads. The bolt is drawn, and the safe under the court stands open.','station.lost':'Its place is empty. Crouch here to set it right','station.covered':'Something stands in its place. Crouch here to work it all the same','reward.covered':'What you earned needs a free spot near %s %s %s',
+ 'prism.reset':'The mirrors swing back to where they were','prism.won':'The eye takes the light, and the iris behind it folds open.',
+ 'heart.wait_low':'This seal wakes at low water','heart.wait_middle':'This seal wakes when the tide is half way','heart.wait_high':'This seal wakes at high water','heart.won':'The seals burn, and the petals open over the Tidal Heart.',
  'spire.lower_first':'It stays silent. A lower hoop has not been rung','spire.rung':'Hoop %s of %s rings','spire.won':'The spire sings. The storm has struck its altar open.',
  'foundry.cold':'The hammers are cold. Open the sluice above the hall','foundry.hot':'Lava runs into the forge. The hammers wake','foundry.struck':'Hammer %s of %s is lit','foundry.won':'The hammers rest. What they made last lies by the great anvil.',
  'well.won':'Three lamps burn below. The altar in the drowned hall opens.','causeway.tower':'Tower %s of %s','causeway.in_order':'The lamp of an earlier tower is still dark','causeway.won':'Every tower burns. The gate shrine gives up what it kept.',
- 'reef.low':'The water falls. The hatch over the strongroom drops open','reef.high':'The water returns and lifts the hatch shut','reef.locked':'A brine-crusted lock. Its key went into the lagoon','reef.key':'Brine Key','reef.caught':'Something heavy was on the line','reef.won':'The lock turns. The strongroom stays open.',
+ 'reef.low':'The water falls. The hatch over the strongroom drops open','reef.high':'The water returns and lifts the hatch shut','reef.locked':'A brine-crusted lock. Its key went into the lagoon','reef.key':'Brine Key','reef.rod':'A rod from the rack. Cast near the ring of stakes','reef.rod_enough':'You already have a rod','reef.clue':'A second key lies in the wall, thick with salt','reef.enough':'You already carry a Brine Key','reef.full':'Your hands are full','reef.caught':'Something heavy was on the line','reef.won':'The lock turns. The strongroom stays open.',
  'bastion.alarm':'A horn sounds. The garrison is up','bastion.captain':'The captain of the bastion comes out of the keep','bastion.won':'The captain has fallen, and the arms chest stands open in the keep.','captain':'Captain of the Bastion'}
 for k,v in SIGNS.items():
     assert len(v)==4 and max(map(len,v))<=17,(k,v)
@@ -674,8 +690,25 @@ rich=[it('diamond',6,1,3),it('iron_ingot',10,3,8),it('gold_ingot',7,2,5),it('gun
 legend=lambda ch:(1,1,[{'type':'minecraft:loot_table','value':E+'chests/legendary'}],[{'condition':'minecraft:random_chance','chance':ch}])
 side=[(3,5,basic+food,None),(1,2,mid,None),(1,1,eye(4,8,7,45),None)]; grand=[(2,4,mid,None),(2,3,rich,None),(1,2,war,None),(1,2,eye(12,12,9,12),None)]
 table('chests/side',side); table('chests/main',grand+[legend(.06)]); table('chests/secret',grand+[legend(.12)])
-finds={k:leg(i,k,1,**e) for i,k,_,_,e in LEG}; finds['tidal_heart']=it(E+'tidal_heart',1)
-for t,ks in dict(heart_of_the_tide=['tidal_heart'],stormspire=['stormcaller','gale'],drowned_foundry=['hull_plate','mastfeller'],divers_well=['divers_crown','undertow'],causeway=['wavewalkers','long_arm'],reef_vault=['reefsplitter','old_faithful'],broadside_bastion=['broadside','tidebreaker']).items(): table('chests/temple/'+t,[(1,1,[finds[k]],None) for k in ks]+[(2,3,rich,None),(1,2,mid,None)])
+# temples: one strong piece that is always there, one chance in ten for one legendary of two, and supplies without any gear. The Tidal Heart is the Heart's own and stands apart
+gear=lambda item,**e:{'type':'minecraft:item','name':item if ':' in item else 'minecraft:'+item,'weight':1,'functions':[{'function':'minecraft:set_enchantments','enchantments':{'minecraft:'+k:v for k,v in e.items()}}]}
+finds={k:leg(i,k,1,**e) for i,k,_,_,e in LEG}
+swim=gear('diamond_helmet',protection=4,respiration=3,aqua_affinity=1,unbreaking=3); wade=gear('diamond_boots',protection=4,depth_strider=3,unbreaking=3)
+TEMPLES=dict(heart_of_the_tide=([swim,wade],('divers_crown','undertow')),
+ stormspire=([gear('bow',power=5,punch=2,flame=1,unbreaking=3),gear('trident',impaling=5,loyalty=3,unbreaking=3)],('stormcaller','gale')),
+ drowned_foundry=([gear('diamond_axe',efficiency=5,fortune=3,unbreaking=3),gear('diamond_chestplate',fire_protection=4,unbreaking=3),gear('diamond_leggings',fire_protection=4,unbreaking=3)],('hull_plate','mastfeller')),
+ divers_well=([swim,wade],('divers_crown','undertow')),
+ causeway=([gear('diamond_boots',protection=4,feather_falling=4,unbreaking=3),gear(E+'diamond_hook',unbreaking=3)],('wavewalkers','long_arm')),
+ reef_vault=([gear('diamond_pickaxe',efficiency=5,fortune=3,unbreaking=3),gear('fishing_rod',luck_of_the_sea=3,lure=3,unbreaking=3,mending=1)],('reefsplitter','old_faithful')),
+ broadside_bastion=([gear('crossbow',quick_charge=3,piercing=4,unbreaking=3),gear('diamond_sword',sharpness=5,looting=3,sweeping_edge=3,unbreaking=3)],('broadside','tidebreaker')),
+ prism_chapel=([gear('diamond_helmet',protection=4,unbreaking=3,mending=1),gear('bow',power=5,infinity=1,unbreaking=3)],('gale','divers_crown')),
+ sowers_stair=([gear('diamond_hoe',efficiency=5,fortune=3,unbreaking=3,mending=1),gear('diamond_axe',efficiency=5,silk_touch=1,unbreaking=3)],('mastfeller','reefsplitter')),
+ salt_weighhouse=([gear('diamond_shovel',efficiency=5,silk_touch=1,unbreaking=3,mending=1),gear('diamond_pickaxe',efficiency=5,silk_touch=1,unbreaking=3)],('reefsplitter','hull_plate')),
+ moth_archive=([gear('diamond_leggings',protection=4,swift_sneak=3,unbreaking=3),gear('diamond_boots',protection=4,feather_falling=4,unbreaking=3)],('wavewalkers','undertow')),
+ bellows_of_the_sun=([gear('crossbow',quick_charge=3,piercing=4,unbreaking=3),gear('bow',power=5,punch=2,unbreaking=3)],('broadside','stormcaller')))
+supplies=[it('diamond',7,1,3),it('iron_ingot',10,4,9),it('gold_ingot',8,3,7),it('experience_bottle',7,4,10),it('golden_apple',5,1,2),it('obsidian',4,3,8),it('blaze_rod',4,1,3),it('ender_pearl',4,1,3),it('gunpowder',6,3,8),it('arrow',6,12,28),it('lapis_lazuli',5,4,12),it('emerald',5,2,6)]
+for t,(sure,ks) in TEMPLES.items():
+    table('chests/temple/'+t,[(1,1,sure,None),(1,1,[finds[k] for k in ks],[{'condition':'minecraft:random_chance','chance':.1}])]+([(1,1,[it(E+'tidal_heart',1)],None)] if t=='heart_of_the_tide' else [])+[(4,6,supplies,None)])
 
 # enemy ships pay for the trouble, better with every tier of levels (1 to 3, 4 to 7, 8 to 12, 13 and up); nothing from the legendary table
 gem=[[it('iron_ingot',10,2,5),it('gold_ingot',5,1,3),it('emerald',4,1,3)],[it('iron_ingot',8,3,8),it('gold_ingot',7,2,5),it('emerald',6,2,5),it('diamond',3,1,2)],[it('gold_ingot',8,3,8),it('emerald',8,3,8),it('diamond',7,1,4),it('golden_apple',3,1,2)],[it('emerald',8,5,12),it('diamond',9,2,6),it('golden_apple',5,1,3),it('netherite_scrap',3,1,2),it('diamond_chestplate',2,ench=True),it('diamond_sword',2,ench=True),it('totem_of_undying',1)]]
@@ -685,7 +718,7 @@ for t in range(4):
     table(f'chests/enemy_captain_{t+1}',[(1+t//2,2+t,gem[t],None),(1+t//2,2+t//2,rich if t else mid,None),(1,2,[it('name_tag',4),it('spyglass',3),it('compass',4),it('map',4),it('experience_bottle',8,2+2*t,4+4*t),it('music_disc_wait',1)],None),(1,1,eye(4+3*t,6+t,5+t,40-9*t),None)])
 
 # ---------------------------------------------------------------- tags, damage, world
-w(R+'data/minecraft/tags/block/mineable/axe.json',{'values':[E+x for x in('port_bench','foundation','reinforced_foundation','sail','medium_sail','large_sail','grand_sail','ship_wheel','rudder','ballista')]}); w(R+'data/minecraft/tags/block/mineable/pickaxe.json',{'values':[E+x for x in('anchor','cannon','harpoon_launcher')]})
+w(R+'data/minecraft/tags/block/mineable/axe.json',{'values':[E+x for x in('port_bench','foundation','reinforced_foundation','sail','medium_sail','large_sail','grand_sail','ship_wheel','rudder','ballista')]}); w(R+'data/minecraft/tags/block/mineable/pickaxe.json',{'values':[E+x for x in('anchor','cannon','harpoon_launcher','mirror')]})
 for t in ('wither_immune','dragon_immune','features_cannot_replace'): w(f'{R}data/minecraft/tags/block/{t}.json',{'values':[E+'raft_core']})
 w(R+'data/minecraft/tags/item/durability_enchantable.json' if False else R+'data/minecraft/tags/item/enchantable/durability.json',{'values':[E+x for x in('wooden_hook','iron_hook','diamond_hook','repair_hammer')]})
 w(D+'damage_type/ship_weapon.json',{'message_id':'endlessocean.ship_weapon','exhaustion':0.1,'scaling':'never'})
@@ -693,5 +726,29 @@ w(D+'damage_type/ghost_blade.json',{'message_id':'endlessocean.ghost_blade','exh
 # ---- weights for Sable: the speed table counts a plank (0.5) as one ship block
 def weigh(n,ids,mass): w(f'{D}physics_block_properties/{n}.json',{'selector':ids,'priority':1200,'properties':{'sable:mass':mass}})
 for n,m in dict(port_bench=1,raft_core=1,foundation=.5,reinforced_foundation=.8,sail=.3,medium_sail=.6,large_sail=1,grand_sail=1.5,ship_wheel=.5,rudder=.5,anchor=2,collection_net=.1,rope_coil=.2,cannon=3,harpoon_launcher=1.5,ballista=1).items(): weigh(n,E+n,float(m))
+# ---- the people of the island villages: names of their trades, and the one trade the game does not know
+L=json.load(open(A+'lang/en_us.json')); L['entity.minecraft.villager.endlessocean.shipwright']='Shipwright'
+for t in 'shipwright boatbuilder sailmaker ferryman fisher fishmonger smoker pearl_diver shell_trader grocer fruit_seller date_seller cheesemonger mushroom_grower beekeeper herbalist brewer trap_maker cook shepherd wool_trader outfitter leatherworker furrier toolsmith quarry_worker armorer cutler mason ice_cutter prospector potter gem_cutter lapidary guild_master glassworker glass_seller cartographer pilot surveyor mineral_surveyor harbour_master factor elder warden water_warden keeper clerk'.split(): L['resident.endlessocean.'+t]={'factor':'Island Factor','keeper':'Light Keeper','warden':'Fire Warden','cook':'Cook'}.get(t,t.replace('_',' ').title())
+w(A+'lang/en_us.json',L); w(R+'data/minecraft/tags/point_of_interest_type/acquirable_job_site.json',{'values':[E+'shipwright']})
+def shipwright(): # laid over the villager of the climate: a blue headcloth, a dark jacket and a leather apron with a rule in its pocket
+    g=np.random.default_rng(77); i=np.zeros((64,64,4))
+    def f(x0,y0,x1,y1,c): i[y0:y1,x0:x1,:3]=np.array(c)+g.normal(0,5,(y1-y0,x1-x0,1)); i[y0:y1,x0:x1,3]=255
+    f(40,0,48,8,(52,84,122)); f(32,8,64,11,(52,84,122)); f(32,11,64,12,(36,60,92)); f(59,12,61,15,(44,72,106)) # headcloth, its knot behind
+    f(16,26,44,38,(46,54,66)); f(22,20,28,26,(46,54,66)); f(0,44,28,62,(46,54,66)); f(6,38,14,44,(46,54,66)) # jacket
+    f(23,28,29,38,(134,92,54)); f(7,47,13,61,(134,92,54)); f(0,52,28,53,(78,52,32)); f(8,55,12,58,(110,74,42)); f(10,53,11,57,(222,190,92)) # apron, belt, pocket, rule
+    f(44,22,60,34,(46,54,66)); return Image.fromarray(np.clip(i,0,255).astype('uint8'),'RGBA')
+for k in ('villager','zombie_villager'): p=f'{A}textures/entity/{k}/profession/shipwright.png'; os.makedirs(os.path.dirname(p),exist_ok=True); shipwright().save(p)
 w(R+'pack.mcmeta',{'pack':{'description':'Endless Ocean','pack_format':34}})
 print(len(M),'models;',FIXED[0],'flickering face pairs found,',FIXED[1],'left')
+
+# ---- words of the Echoes, each file kept by whoever makes them
+import glob
+lang=json.load(open(A+'lang/en_us.json'))
+for f in sorted(glob.glob('tools/echoes/lang_*.json')): lang.update(json.load(open(f)))
+w(A+'lang/en_us.json',lang)
+
+# ---- their relics lie in island chests, wrecks and captains' chests, never in what a trial pays; the function picks somebody the finder lacks
+CHANCE={'main':.07,'secret':.12,'side':.02,'wreck':.03,'wreck_main':.06,'wreck_war':.06,**{f'enemy_captain_{t}':c for t,c in ((1,.04),(2,.07),(3,.1),(4,.14))}}
+for n,c in CHANCE.items():
+    p=f'{D}loot_table/chests/{n}.json'; t=json.load(open(p)); t['pools']=[q for q in t['pools'] if 'any_echo' not in json.dumps(q)]
+    t['pools'].append({'rolls':1,'entries':[{'type':'minecraft:item','name':E+'lucerne_hale_relic','functions':[{'function':E+'any_echo'}]}],'conditions':[{'condition':'minecraft:random_chance','chance':c}]}); w(p,t)

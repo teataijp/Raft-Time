@@ -1,0 +1,97 @@
+package com.raftime.endlessocean.isles;
+
+import com.raftime.endlessocean.isles.Layout.Kind;
+import java.util.*;
+import java.util.stream.Collectors;
+import static com.raftime.endlessocean.isles.Noise.mix;
+
+/**
+ * Decides what stands on a place, after the chart has decided that there is one. A pure function of the world seed, the place, the layouts this world knows and the
+ * layouts kept from earlier versions (pins): no order of visits, no thread and no restart changes an answer. It never moves, adds or removes a place.
+ */
+final class Planner {
+    /** One ordinary place in twelve carries a trial, whichever kinds of trial there are. */
+    static final double TRIAL = 1 / 12.;
+    /** Part of the smallest places that become skerries once all twenty exist, and how often a place of a class shows an extreme skyline: together about one island in a hundred. */
+    private static final double SKERRY = .22, RARE_LARGE = .03, RARE_GRAND = .08, RARE_ELSE = .003;
+    /** Open sea kept between two shores, and how far a shore may lie outside the place's old bounds where there is more sea than that. */
+    static final int SEA_BETWEEN = 354, SLACK = 45, SLOPE = 48; private static final int NEIGHBOURS = 2600, DECK = 14000, FAR_TRIALS = 5000, SAFE = 1000;
+
+    private final Atlas atlas; private final long seed; final Layouts all; final boolean legacy; final Set<String> known; final Map<String, String> pins; private final Map<String, String> forced = new HashMap<>();
+    private final EnumMap<Kind, List<Layout>> pool = new EnumMap<>(Kind.class); private final Map<Integer, Layout> newest = new HashMap<>(); private volatile Map<Isle, Layout> deck;
+    /** Per layout, see share(): asked for with every choice. */ private final Map<Layout, Double> shares = new IdentityHashMap<>();
+
+    /** known = keys this world may use; null = a world of 2.0, where every place carries the design it was made for. */
+    Planner(Atlas a, Layouts all, Collection<String> known, Map<String, String> pins) {
+        atlas = a; seed = mix(a.seed, 0x2101, 77); this.all = all; legacy = known == null; this.known = legacy ? Set.of() : Set.copyOf(known); this.pins = Map.copyOf(pins);
+        for (Layout l : all.all()) if (l.no() > 0 && (l.gen() == 1 || this.known.contains(l.key()))) newest.merge(l.no(), l, (x, y) -> x.gen() >= y.gen() ? x : y);
+        for (Kind k : Kind.values()) pool.put(k, newest.values().stream().filter(l -> l.kind() == k).sorted(Comparator.comparingInt(Layout::no)).toList());
+        for (Layout l : all.all()) shares.put(l, share(l));
+        String f = System.getProperty("endlessocean.layout", ""); if (!f.isBlank() && !legacy) for (String key : f.split(",")) force(key.trim());
+    }
+    /** For tests: the nearest free place a layout fits on gets it. */
+    private void force(String key) {
+        Layout l = all.get(key); if (l == null) { Isles.LOG.warn("[Isles] no layout is called {}", key); return; } if (l.kind() == Kind.PORTAL) { if (atlas.temple() != null && !pins.containsKey(atlas.temple().id())) forced.put(atlas.temple().id(), key); return; } boolean grand = l.kind() == Kind.GRAND;
+        atlas.near(0, 0, 30000).stream().filter(i -> !special(i) && !pins.containsKey(i.id()) && !forced.containsKey(i.id()) && (i.place.group == 3) == grand && fits(i, l)).min(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))).ifPresentOrElse(i -> { forced.put(i.id(), key); Isles.LOG.info("[Isles] {} stands at {} {} for a test", key, i.x, i.z); }, () -> Isles.LOG.warn("[Isles] no place fits {}", key));
+    }
+
+    // ------------------------------------------------------------ the decision
+    Layout choose(Isle i) {
+        Layout own = own(i), l; String pin = pins.get(i.id()); if (pin == null) pin = forced.get(i.id());
+        if (pin != null) { l = all.get(pin); if (l != null) return l; Isles.LOG.warn("[Isles] {} was drawn as {}, which this version does not know", i.id(), pin); return own; }
+        if (legacy || i.place == IsleType.PROVING_GROUND || i.place == IsleType.SETTLEMENT_GROUND) return own;
+        if (i == atlas.temple()) return ranked(i, pool.get(Kind.PORTAL).stream().filter(q -> fits(i, q)).toList(), 4).stream().findFirst().orElse(own);
+        if (i == atlas.start() || i.place.group > 5) return newest.getOrDefault(own.no(), own);
+        if (trial(i)) return kindOfTrial(i, own);
+        Kind k = kind(i); List<Layout> ok = pool.get(k).stream().filter(q -> fits(i, q)).toList(); boolean rare = roll(i, 5) < rare(k) && ok.stream().anyMatch(Layout::rare);
+        List<Layout> set = ok.stream().filter(q -> q.rare() == rare).toList(); if (set.isEmpty()) set = ok; if (set.isEmpty()) return home(i, own);
+        Set<Integer> taken = new HashSet<>(); for (Isle n : elders(i, NEIGHBOURS)) if (!trial(n) && kind(n) == k) taken.add(n.plan().no()); List<Layout> r = ranked(i, set, 6);
+        for (Layout q : r) if (!taken.contains(q.no())) return q; return r.get(0);
+    }
+    /** The design a place was made for. */
+    Layout own(Isle i) { return all.get("old/" + i.place.name().toLowerCase(Locale.ROOT)); }
+    /** Something that surely fits: its own design, or for the place of an old temple the smallest island. */
+    private Layout home(Isle i, Layout own) { return own.kind() != Kind.TRIAL ? own : pool.get(Kind.SMALL).stream().min(Comparator.comparingInt(Layout::span)).orElse(own); }
+    private boolean special(Isle i) { return i == atlas.start() || i == atlas.temple() || i.place.group > 5; }
+    private static double rare(Kind k) { return k == Kind.LARGE ? RARE_LARGE : k == Kind.GRAND ? RARE_GRAND : RARE_ELSE; }
+    /** Class of an ordinary place. The places of the old temples are of the small class now. */
+    Kind kind(Isle i) { return switch (i.place.group) { case 1 -> Kind.MEDIUM; case 2 -> Kind.LARGE; case 3 -> Kind.GRAND; default -> roll(i, 3) < SKERRY * Math.min(1, pool.get(Kind.SKERRY).size() / 12.) ? Kind.SKERRY : Kind.SMALL; }; }
+
+    // ------------------------------------------------------------ trials
+    /** Why a place takes no part in the draw for trials, or null when it does. */
+    String barred(Isle i) {
+        if (i == atlas.start()) return "start"; if (i == atlas.temple()) return "end portal"; if (i.place.group > 5) return "other"; if (i.place.group == 3) return "grand, kept for great structures"; if (Math.hypot(i.x, i.z) < SAFE) return "within 1,000 blocks of the start";
+        return pool.get(Kind.TRIAL).stream().anyMatch(q -> fits(i, q)) ? null : "no trial fits";
+    }
+    boolean trial(Isle i) {
+        String p = pins.get(i.id()); if (p == null) p = forced.get(i.id()); if (p != null) { Layout l = all.get(p); return l != null && l.kind() == Kind.TRIAL; }
+        return legacy ? i.place.group == 4 || i.place.group == 5 : roll(i, 1) < TRIAL && barred(i) == null;
+    }
+    /** Near the start the kinds are dealt out from the middle outward, so that every kind comes up before any comes twice too often; farther out by lot, unlike the trials around. */
+    private Layout kindOfTrial(Isle i, Layout own) {
+        Map<Isle, Layout> d = deck; if (d == null) deck = d = deal(); Layout l = d.get(i); if (l != null) return l;
+        List<Layout> r = ranked(i, pool.get(Kind.TRIAL).stream().filter(q -> fits(i, q)).toList(), 2); Set<Integer> taken = new HashSet<>(); for (Isle n : elders(i, FAR_TRIALS)) if (trial(n)) taken.add(n.plan().no());
+        for (Layout q : r) if (!taken.contains(q.no())) return q; return r.isEmpty() ? own : r.get(0);
+    }
+    private Map<Isle, Layout> deal() {
+        Map<Isle, Layout> d = new IdentityHashMap<>(); Map<Integer, Integer> used = new HashMap<>(); List<Isle> t = atlas.near(0, 0, DECK).stream().filter(this::trial).sorted(Comparator.comparingDouble((Isle i) -> Math.hypot(i.x, i.z)).thenComparing(Isle::id)).toList();
+        for (Isle i : t) { String p = pins.getOrDefault(i.id(), forced.get(i.id())); Layout l = p != null ? all.get(p) : null;
+            if (l == null) { int n = used.values().stream().mapToInt(Integer::intValue).sum() / Math.max(1, pool.get(Kind.TRIAL).size()); l = pool.get(Kind.TRIAL).stream().filter(q -> fits(i, q)).min(Comparator.comparingInt((Layout q) -> used.getOrDefault(q.no(), 0)).thenComparingLong(q -> mix(seed + 9, q.no(), n))).orElse(null); }
+            if (l == null) continue; used.merge(l.no(), 1, Integer::sum); d.put(i, l); }
+        return d;
+    }
+
+    // ------------------------------------------------------------ room and lots
+    /** How far a shore may reach beyond the old bounds of the place on every side: never so far that two shores come closer than SEA_BETWEEN, whatever the neighbour carries. */
+    int slack(Isle i) { int s = i.slack; if (s >= 0) return s; double gap = 1e9; for (Isle n : atlas.near(i.x, i.z, 1700)) if (n != i) gap = Math.min(gap, Math.hypot(n.x - i.x, n.z - i.z) - i.place.size / 2. - n.place.size / 2.); return i.slack = Math.max(0, Math.min(SLACK, (int) ((gap - SEA_BETWEEN) / 2))); }
+    boolean fits(Isle i, Layout l) { int room = i.place.size + 2 * slack(i); return l.span() <= i.place.size || l.span() <= room && l.size() <= room + SLOPE; }
+    private double roll(Isle i, int stream) { return (mix(seed + stream, i.x, i.z) >>> 11) * 0x1.0p-53; }
+    /** A lot for every layout. Those that fit on few places of their class get a better one, so that each has its chance somewhere. */
+    private List<Layout> ranked(Isle i, List<Layout> set, int stream) {
+        Map<Layout, Double> lot = new IdentityHashMap<>(); for (Layout l : set) lot.put(l, -Math.log(1 - (mix(seed + stream, mix(7, i.x, i.z), l.no()) >>> 11) * 0x1.0p-53) * shares.get(l)); return set.stream().sorted(Comparator.comparingDouble(lot::get)).collect(Collectors.toList());
+    }
+    private static double share(Layout l) { if (l.kind() == Kind.PORTAL) return 1; int[] g = switch (l.kind()) { case MEDIUM -> new int[]{1}; case LARGE -> new int[]{2}; case GRAND -> new int[]{3}; case TRIAL -> new int[]{0, 1, 2, 4, 5}; default -> new int[]{0, 4, 5}; }; int n = 0, ok = 0; for (int q : g) for (IsleType t : IsleType.GROUPS[q]) { n++; if (l.span() <= t.size + 2 * SLACK) ok++; } return Math.max(.1, ok / (double) Math.max(1, n)); }
+    /** Neighbours that choose first. The order is fixed by lot, so asking them can never lead back here. */
+    private List<Isle> elders(Isle i, int reach) { List<Isle> l = new ArrayList<>(); for (Isle n : atlas.near(i.x, i.z, reach)) if (n != i && !special(n) && (turn(n) > turn(i) || turn(n) == turn(i) && n.id().compareTo(i.id()) > 0)) l.add(n); return l; }
+    private long turn(Isle i) { return mix(seed + 8, i.x, i.z); }
+}

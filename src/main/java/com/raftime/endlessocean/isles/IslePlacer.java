@@ -28,7 +28,8 @@ public final class IslePlacer {
         BlockState s = STATES[m.ordinal()]; if (s != null) return s;
         s = BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(m.block)).defaultBlockState(); if (s.hasProperty(BlockStateProperties.PERSISTENT)) s = s.setValue(BlockStateProperties.PERSISTENT, true); return STATES[m.ordinal()] = s;
     }
-    private static BlockState exact(String t, Mat m) { return EXACT.computeIfAbsent(t, k -> { try { return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), k, false).blockState(); } catch (CommandSyntaxException e) { Isles.LOG.error("[Isles] no such block: {}", k); return state(m); } }); }
+    /** A state written out in full; leaves stay green without a trunk unless the text says otherwise. */
+    private static BlockState exact(String t, Mat m) { return EXACT.computeIfAbsent(t, k -> { try { BlockState s = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), k, false).blockState(); return s.hasProperty(BlockStateProperties.PERSISTENT) && !k.contains("persistent") ? s.setValue(BlockStateProperties.PERSISTENT, true) : s; } catch (CommandSyntaxException e) { Isles.LOG.error("[Isles] no such block: {}", k); return state(m); } }); }
     /** Loot of an island chest: endlessocean:chests/main, side, secret or temple/NAME. */
     public static ResourceKey<net.minecraft.world.level.storage.loot.LootTable> loot(String tier) { return ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "chests/" + tier.replace(':', '/').toLowerCase(java.util.Locale.ROOT))); }
 
@@ -55,7 +56,8 @@ public final class IslePlacer {
     }
     private static void chests(Atlas a, Isle isle, Baked b, ChunkAccess chunk) {
         for (Isle.Place q : isle.places(Anchor.CHEST)) {
-            BlockPos p = q.pos(); if (p.getX() >> 4 != chunk.getPos().x || p.getZ() >> 4 != chunk.getPos().z) continue; BlockState s = chunk.getBlockState(p); if (!(s.getBlock() instanceof ChestBlock)) { Isles.LOG.warn("[Isles] {} lost its chest at {}", isle, p); continue; }
+            BlockPos p = q.pos(); if (p.getX() >> 4 != chunk.getPos().x || p.getZ() >> 4 != chunk.getPos().z) continue; BlockState s = chunk.getBlockState(p); if (q.arg().startsWith("temple:")) { chunk.setBlockState(p, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 0), false); continue; } // the trial sets this chest after the win; the unseen block tells it that none was drawn
+            if (!(s.getBlock() instanceof ChestBlock)) { Isles.LOG.warn("[Isles] {} lost its chest at {}", isle, p); continue; }
             ChestBlockEntity e = new ChestBlockEntity(p, s); e.setLootTable(loot(q.arg()), isle.seed ^ p.asLong() * 0x9E3779B97F4A7C15L); chunk.setBlockEntity(e);
         }
     }
@@ -67,20 +69,21 @@ public final class IslePlacer {
 
     /** Turns a material into the block that holds in its place; null leaves the spot alone. */
     private static BlockState fit(Baked b, int c, int y, Mat m) {
+        String look = b.look(m); BlockState own = look == null ? state(m) : exact(look, m);
         boolean down = y > 0 && b.solid(c, y - 1), up = b.solid(c, y + 1);
         switch (m) {
-            case LANTERN, SOUL_FIRE -> { if (down) return state(m); if (up) return state(m).setValue(LanternBlock.HANGING, true); return (m == Mat.LANTERN ? Blocks.OCHRE_FROGLIGHT : Blocks.VERDANT_FROGLIGHT).defaultBlockState(); }
-            case TORCH -> { if (down) return state(m); for (int i = 0; i < 4; i++) { int n = side(b, c, i); if (n >= 0 && b.solid(n, y)) return Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, FACES[i].getOpposite()); } return Blocks.GLOWSTONE.defaultBlockState(); }
-            case PATH -> { return up ? Blocks.DIRT.defaultBlockState() : state(m); }
-            case VINE -> { // a curtain hangs from the first block of it that touches a wall
-                for (int q = y; q < b.ny && b.code(c, q) == Baked.BUILT + Mat.VINE.ordinal(); q++) { BlockState s = state(m); boolean any = false; for (int i = 0; i < 4; i++) { int n = side(b, c, i); if (n >= 0 && b.solid(n, q)) { s = s.setValue(VineBlock.getPropertyForFace(FACES[i]), true); any = true; } } if (any) return s; } return null; }
-            case FLOWERS, WHEAT -> { return down ? state(m) : null; }
-            case KELP -> { return wet(b, c, y + 1) ? state(m) : null; }
-            case CHEST -> { for (int i = 2; i < 6; i++) { int n = side(b, c, i & 3); if (n >= 0 && gap(b, n, y) && !b.solid(c, y + 1)) return state(m).setValue(ChestBlock.FACING, FACES[i & 3]); } return state(m); }
-            case SAND -> { return down ? state(m) : Blocks.SANDSTONE.defaultBlockState(); }
-            case RED_SAND -> { return down ? state(m) : Blocks.RED_SANDSTONE.defaultBlockState(); }
-            case GRAVEL -> { return down ? state(m) : Blocks.ANDESITE.defaultBlockState(); }
-            default -> { return state(m); }
+            case LANTERN, SOUL_FIRE -> { if (down || !own.hasProperty(LanternBlock.HANGING)) return own; if (up) return own.setValue(LanternBlock.HANGING, true); return (m == Mat.LANTERN ? Blocks.OCHRE_FROGLIGHT : Blocks.VERDANT_FROGLIGHT).defaultBlockState(); }
+            case TORCH -> { if (down || look != null) return own; for (int i = 0; i < 4; i++) { int n = side(b, c, i); if (n >= 0 && b.solid(n, y)) return Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, FACES[i].getOpposite()); } return Blocks.GLOWSTONE.defaultBlockState(); }
+            case PATH -> { return up && look == null ? Blocks.DIRT.defaultBlockState() : own; }
+            case VINE -> { if (!(own.getBlock() instanceof VineBlock)) return own; // a curtain hangs from the first block of it that touches a wall
+                for (int q = y; q < b.ny && b.code(c, q) == Baked.BUILT + Mat.VINE.ordinal(); q++) { BlockState s = own; boolean any = false; for (int i = 0; i < 4; i++) { int n = side(b, c, i); if (n >= 0 && b.solid(n, q)) { s = s.setValue(VineBlock.getPropertyForFace(FACES[i]), true); any = true; } } if (any) return s; } return null; }
+            case FLOWERS, WHEAT -> { return down ? own : null; }
+            case KELP -> { return wet(b, c, y + 1) ? own : null; }
+            case CHEST -> { if (!own.hasProperty(ChestBlock.FACING)) return own; for (int i = 2; i < 6; i++) { int n = side(b, c, i & 3); if (n >= 0 && gap(b, n, y) && !b.solid(c, y + 1)) return own.setValue(ChestBlock.FACING, FACES[i & 3]); } return own; }
+            case SAND -> { return down || !(own.getBlock() instanceof FallingBlock) ? own : Blocks.SANDSTONE.defaultBlockState(); }
+            case RED_SAND -> { return down || !(own.getBlock() instanceof FallingBlock) ? own : Blocks.RED_SANDSTONE.defaultBlockState(); }
+            case GRAVEL -> { return down || !(own.getBlock() instanceof FallingBlock) ? own : Blocks.ANDESITE.defaultBlockState(); }
+            default -> { return own; }
         }
     }
 }

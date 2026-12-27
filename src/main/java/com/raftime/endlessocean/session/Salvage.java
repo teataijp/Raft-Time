@@ -56,7 +56,7 @@ public final class Salvage {
         if (nearHome(l, at) || crate(l, at) == null) return;
         v.sailed = 0; v.crateAt = next(l.random);
     }
-    private static boolean nearHome(ServerLevel l, Vec3 p) { Atlas a = Isles.of(l); Isle s = a == null ? null : a.start(); return s != null && Math.hypot(p.x - s.x, p.z - s.z) < s.radius + 300; }
+    private static boolean nearHome(ServerLevel l, Vec3 p) { Atlas a = Isles.of(l); Isle s = a == null ? null : a.start(); return s != null && Math.hypot(p.x - s.x, p.z - s.z) < s.radius() + 300; }
 
     /** Sets a full crate adrift. Null where there is no open sea, or a ship in the way. */
     public static FloatingCrate crate(ServerLevel l, Vec3 at) {

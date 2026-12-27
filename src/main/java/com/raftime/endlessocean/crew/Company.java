@@ -61,7 +61,7 @@ final class Company {
             Vessel t = null; for (Vessel o : prey) if (Sailor.clear(l, v, w.pos(), Sailor.lead(l, v, o, be))) { t = o; break; } if (t == null) continue;
             BlockPos at = mine != null && mine.stand != null && d.has(mine.stand) ? mine.stand : d.near(w.pos(), 2.5, taken); if (at == null) continue;
             if (mine != null) { mine.prey = t; taken.add(at); mine.order(Sailor.Job.GUN, w.pos(), at, null); free.remove(mine); continue; }
-            Sailor s = closest(l, free, w.pos()); s.prey = t; taken.add(at); s.order(Sailor.Job.GUN, w.pos(), at, null); free.remove(s);
+            Sailor s = closest(l, free, w.pos(), Sailor.Job.GUN); s.prey = t; taken.add(at); s.order(Sailor.Job.GUN, w.pos(), at, null); free.remove(s);
         }
         // ---- and worn planks
         if (v.kind == Vessel.Kind.CREWED && !v.damage.isEmpty() && !free.isEmpty()) { int look = 0; for (Crew.Worn b : Crew.damaged(l, v)) { if (free.isEmpty() || ++look > 8) break; if (Crew.count(l, v, RepairHammerItem.material(l.getBlockState(b.pos()))) == 0) continue; BlockPos at = d.near(b.pos(), 5, taken); if (at != null) give(l, free, Sailor.Job.MEND, b.pos(), at, taken); } }
@@ -70,10 +70,14 @@ final class Company {
     private static boolean closes(ItemStack s) { return s.is(ItemTags.PLANKS) || s.is(com.raftime.endlessocean.Reg.FOUNDATION.asItem()) || s.is(com.raftime.endlessocean.Reg.REINFORCED_FOUNDATION.asItem()); }
     /** Whoever is at it already stays at it, otherwise the nearest goes, gunners last. */
     private static boolean give(ServerLevel l, List<Sailor> free, Sailor.Job j, BlockPos spot, BlockPos at, Set<BlockPos> taken) {
-        Sailor s = null; for (Sailor q : free) if (q.job == j && spot.equals(q.spot)) s = q; if (s == null) { List<Sailor> idle = free.stream().filter(q -> q.job != Sailor.Job.GUN).toList(); s = closest(l, idle.isEmpty() ? free : idle, spot); }
+        Sailor s = null; for (Sailor q : free) if (q.job == j && spot.equals(q.spot)) s = q; if (s == null) { List<Sailor> idle = free.stream().filter(q -> q.job != Sailor.Job.GUN).toList(); s = closest(l, idle.isEmpty() ? free : idle, spot, j); }
         if (s.job == j && spot.equals(s.spot) && s.stand != null && !taken.contains(s.stand)) at = s.stand; taken.add(at); s.order(j, spot, at, null); free.remove(s); return true;
     }
-    private static Sailor closest(ServerLevel l, List<Sailor> of, BlockPos p) { var w = Crew.world(l, p); return of.stream().min(Comparator.comparingDouble(s -> s.mob.position().distanceToSqr(w))).orElseThrow(); }
+    /** The nearest, but somebody made for the work is worth a walk of a dozen steps. */
+    private static Sailor closest(ServerLevel l, List<Sailor> of, BlockPos p, Sailor.Job j) { var w = Crew.world(l, p); return of.stream().min(Comparator.comparingDouble(s -> s.mob.position().distanceTo(w) - 12 * suits(s, j))).orElseThrow(); }
+    private static final Map<Sailor.Job, String> DUTY = Map.of(Sailor.Job.GUN, "gunner", Sailor.Job.PATCH, "repairer", Sailor.Job.MEND, "repairer", Sailor.Job.FIGHT, "boarder");
+    /** 1 for somebody made for it, 0 for all others. */
+    static int suits(Sailor s, Sailor.Job j) { return s.mob instanceof com.raftime.endlessocean.echo.Performer p && p.duty().equals(DUTY.get(j)) ? 1 : 0; }
     private static void fight(Sailor s, List<LivingEntity> foes) { LivingEntity e = foes.stream().min(Comparator.comparingDouble(f -> f.distanceToSqr(s.mob))).orElseThrow(); s.order(Sailor.Job.FIGHT, null, null, e); }
     /** Nothing to do: a while at the rail, by a gun or the wheel, or in the middle of the deck, then somewhere else. */
     private static void rest(ServerLevel l, Sailor s, Deck d, Set<BlockPos> taken) {
@@ -110,6 +114,6 @@ final class Company {
         calm = 0; for (Sailor s : over) fight(s, foes); if (gap > jump) return;
         // somebody stays with the ship when there are enough hands; ghosts send half
         List<Sailor> home = new ArrayList<>(all); home.removeIf(s -> s.leaping() || !s.on.equals(ship)); int stay = v.kind == Vessel.Kind.GHOST ? (all.size() + 1) / 2 : all.size() > 2 ? 1 : 0;
-        home.sort(Comparator.comparing(s -> s.job == Sailor.Job.GUN)); for (int i = 0; i < home.size() - stay; i++) home.get(i).leap(l, t);
+        home.sort(Comparator.<Sailor>comparingInt(s -> -suits(s, Sailor.Job.FIGHT)).thenComparing(s -> s.job == Sailor.Job.GUN)); for (int i = 0; i < home.size() - stay; i++) home.get(i).leap(l, t);
     }
 }

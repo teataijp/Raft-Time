@@ -137,7 +137,7 @@ public final class ClientDemo {
     static BlockState winch() { return Reg.ANCHOR_WINCH.get().defaultBlockState().setValue(AnchorWinchBlock.FACING, Direction.WEST); }
     /** A fresh piece of open sea for each ship, with its chunks loaded. */
     private static Vec3 berth(int apart) throws InterruptedException { Vec3 p = sea.add((berths++ % 3 - 1) * apart, 0, 0); stand(l, p.add(0, 20, -30), p); ticks(100); quiet(90); return p; }
-    static Vec3 openSea(ServerLevel l) {
+    public static Vec3 openSea(ServerLevel l) {
         Atlas a = Isles.of(l);
         for (int r = 500; r < 8000; r += 100) for (int k = 0; k < 24; k++) {
             int x = (int) (Math.cos(k * .2618) * r), z = (int) (Math.sin(k * .2618) * r); if (Ocean.chart(l, x, z + 200, 600).length > 0) continue;
@@ -157,7 +157,7 @@ public final class ClientDemo {
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
             ticks(200); on(() -> sea = openSea(l)); say("open sea at " + f(sea)); order("far 7");
             scene("bay", ClientDemo::bay); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
-            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("guardian", ClientDemo::guardian); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("port", ClientDemo::port); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs); scene("orders", ClientDemo::orders); scene("mates", ClientDemo::mates); scene("helm_smooth", ClientDemo::smooth); scene("music", ClientDemo::music); scene("musicpause", ClientDemo::musicPause); scene("pirates", ClientDemo::pirates);
+            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("guardian", ClientDemo::guardian); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("port", ClientDemo::port); scene("echoes", ClientDemo::echoes); scene("skills", ClientDemo::skills); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs); scene("orders", ClientDemo::orders); scene("mates", ClientDemo::mates); scene("helm_smooth", ClientDemo::smooth); scene("music", ClientDemo::music); scene("musicpause", ClientDemo::musicPause); scene("pirates", ClientDemo::pirates);
         } catch (Throwable t) { check("script", false, t + ""); t.printStackTrace(); }
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
@@ -184,14 +184,49 @@ public final class ClientDemo {
     /** A picture under full sail, without letting them sail out of the loaded world while the camera gets ready. */
     private static void posed(String name, Vessel... all) throws InterruptedException { on(() -> { for (Vessel q : all) sails(l, q, true); }); ticks(25); shot(name, 0); on(() -> { for (Vessel q : all) sails(l, q, false); }); } // no hand on her speed: a sudden stop counts as running into something
 
+    /** Our Echoes in the game: each as on the design sheet; the first one named also from behind, walking, fighting and in the mod's own window. */
+    private static void echoes() throws Exception {
+        String[] who = System.getProperty("endlessocean.echoes.who", "lucerne_hale").split(","); if (who[0].equals("all")) who = com.raftime.endlessocean.echo.Cast.ALL.stream().map(com.raftime.endlessocean.echo.Cast.Hero::id).toArray(String[]::new);
+        Vec3 c = sea.add(0, 100, 0); BlockPos b = BlockPos.containing(c); stand(l, c.add(0, 6, 8), c); ticks(60); on(() -> { calm(); fill(b.getX() - 12, b.getY() - 1, b.getZ() - 12, b.getX() + 12, b.getY() - 1, b.getZ() + 12, Blocks.SMOOTH_STONE.defaultBlockState()); l.setDayTime(5000); }); order("hud 0"); boolean first = true; for (int i = 0; i < 200 && !get(() -> l.isPositionEntityTicking(b)); i++) ticks(10); ticks(60); quiet(90);
+        for (String id : who) {
+            on(() -> { me.setGameMode(GameType.CREATIVE); me.getAbilities().flying = true; me.onUpdateAbilities(); me.teleportTo(l, c.x, c.y + 1, c.z + 5, 180, 0); }); ticks(10); ItemStack box = get(() -> EchoTest.box(id)); String said = get(() -> { me.setItemInHand(InteractionHand.MAIN_HAND, box); return com.raftime.endlessocean.crew.Echoes.plain(me, box); });
+            net.minecraft.world.entity.Mob m = get(() -> { for (var e : l.getAllEntities()) if (e instanceof com.raftime.endlessocean.echo.Performer q && q.who().equals(id) && e instanceof net.minecraft.world.entity.Mob x && x.isAlive()) return x; return null; }); check(id + " comes", m != null, said); if (m == null) { on(() -> EchoTest.dismiss(l, box)); continue; }
+            on(() -> { m.setNoAi(true); m.moveTo(c.x, c.y, c.z, 0, 0); m.setYBodyRot(0); m.setYHeadRot(0); }); stand(l, c.add(1.1, 1.5, 3.1), c.add(0, 1.12, 0)); ticks(30); shot("echo_" + id, 0);
+            if (Boolean.getBoolean("endlessocean.echoes.skills")) deed(l, c, m, id);
+            else if (first) {
+                first = false; stand(l, c.add(-1.4, 1.8, -3.2), c.add(0, 1.1, 0)); ticks(15); shot("echo_" + id + "_back", 0); stand(l, c.add(4.4, 1.6, 0.6), c.add(0, 1, 0.6)); ticks(10);
+                for (int i = 0; i < 3; i++) { on(() -> { m.setPos(c.x, c.y, c.z - 1); }); for (int k = 0; k < 14 + i * 3; k++) { on(() -> m.setPos(m.getX(), c.y, m.getZ() + 0.14)); ticks(1); } shot("echo_" + id + "_walk_" + i, 0); }
+                on(() -> m.moveTo(c.x, c.y, c.z, 0, 0)); stand(l, c.add(2.6, 1.7, 2.6), c.add(0, 1, 0.4)); ticks(15);
+                for (String s : List.of("aim", "swing", "slam", "thrust", "raise", "spin")) for (int i = 1; i < 4; i++) { int at = i; on(() -> ((com.raftime.endlessocean.skill.Caster) m).act(s, 200)); ticks(at * 50); shot("echo_" + id + "_" + s + "_" + i, 0); ticks(210 - at * 50); }
+                // the skill itself, against somebody who can take it
+                net.minecraft.world.entity.Mob foe = get(() -> { var z = net.minecraft.world.entity.EntityType.HUSK.create(l); z.moveTo(c.x, c.y, c.z + 9, 180, 0); z.setNoAi(true); z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400); z.setHealth(400); l.addFreshEntity(z); return z; });
+                stand(l, c.add(6.5, 3, 3), c.add(0, 1, 4)); ticks(20); on(() -> { m.setNoAi(false); me.setLastHurtMob(foe); com.raftime.endlessocean.skill.Skills.use((com.raftime.endlessocean.skill.Caster) m, foe); }); for (int i = 0; i < 8; i++) { ticks(5); shot("echo_" + id + "_skill_" + i, 0); }
+                check("the skill hurts its target", foe.getHealth() < 400, foe.getHealth() + ""); on(() -> { foe.discard(); m.setNoAi(true); });
+                order("free"); on(() -> { me.setGameMode(GameType.CREATIVE); me.teleportTo(l, c.x, c.y, c.z + 4, 180, 10); }); order("screens 1"); ticks(10); on(() -> { me.setShiftKeyDown(false); box.use(l, me, InteractionHand.MAIN_HAND); }); ticks(30); shot("echo_" + id + "_window", 0); on(() -> me.closeContainer()); order("close"); order("screens 0"); ticks(10);
+            }
+            on(() -> EchoTest.dismiss(l, box)); ticks(5);
+        }
+        // twelve at once, walking about, and the same place without them
+        List<net.minecraft.world.entity.Mob> many = new ArrayList<>(); stand(l, c.add(0, 3.2, 9), c.add(0, 0.8, 0)); ticks(40); order("echoes before"); ticks(100); order("echoes without");
+        on(() -> { var all = com.raftime.endlessocean.echo.Cast.ALL; for (int i = 0; i < 12; i++) { var m = com.raftime.endlessocean.echo.Heroes.stray(l, all.get(i * 5 + 1).id(), me.getUUID()); m.setNoAi(true); m.moveTo(c.x - 5 + i % 6 * 2, c.y, c.z - 1 + i / 6 * 2.4, 0, 0); m.setYBodyRot(0); m.setYHeadRot(0); l.addFreshEntity(m); many.add(m); } }); ticks(60); order("echoes warm"); ticks(100); order("echoes twelve"); shot("echo_twelve", 0);
+        on(() -> { l.setDayTime(18000); }); ticks(40); shot("echo_twelve_night", 0); on(() -> { many.forEach(net.minecraft.world.entity.Entity::discard); l.setDayTime(5000); });
+    }
+
+    /** The active skill of one of them, seen from the side, three moments. */
+    private static void deed(ServerLevel l, Vec3 c, net.minecraft.world.entity.Mob m, String id) throws Exception {
+        net.minecraft.world.entity.Mob foe = get(() -> { var z = net.minecraft.world.entity.EntityType.HUSK.create(l); z.moveTo(c.x + 3, c.y, c.z + 4, 180, 0); z.setNoAi(true); z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400); z.setHealth(400); l.addFreshEntity(z); return z; });
+        stand(l, c.add(6, 3, 0.5), c.add(1.2, 1, 2)); ticks(15); on(() -> { m.setNoAi(false); m.setHealth(m.getMaxHealth() * 0.6f); me.setLastHurtMob(foe); com.raftime.endlessocean.skill.Skills.use((com.raftime.endlessocean.skill.Caster) m, foe); }); for (int i = 0; i < 3; i++) { ticks(7); shot("deed_" + id + "_" + i, 0); }
+        on(() -> { foe.discard(); m.setNoAi(true); });
+    }
+
     /** The Port Bench, its ledger, a ship that is called with the light over her, and the plates of a netherite hull. */
     private static void port() throws Exception {
-        Isle i = Isles.of(l).start(); Atlas a = Isles.of(l); double out = i.radius * 2; while (out > 0 && a.ground((int) (i.x + Math.cos(0.4) * out), (int) (i.z + Math.sin(0.4) * out)) < 63) out--; int bx = (int) (i.x + Math.cos(0.4) * (out - 4)), bz = (int) (i.z + Math.sin(0.4) * (out - 4));
+        Isle i = Isles.of(l).start(); Atlas a = Isles.of(l); double out = i.radius() * 2; while (out > 0 && a.ground((int) (i.x + Math.cos(0.4) * out), (int) (i.z + Math.sin(0.4) * out)) < 63) out--; int bx = (int) (i.x + Math.cos(0.4) * (out - 4)), bz = (int) (i.z + Math.sin(0.4) * (out - 4));
         stand(l, new Vec3(bx, 80, bz), new Vec3(bx + 40, 63, bz + 20)); ticks(200); BlockPos b = get(() -> new BlockPos(bx, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz), bz));
         on(() -> { for (int x = -2; x <= 2; x++) for (int z = -2; z <= 3; z++) { l.setBlock(b.offset(x, -1, z), Blocks.SPRUCE_PLANKS.defaultBlockState(), 3); for (int y = 0; y < 4; y++) l.setBlock(b.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3); } l.setBlock(b, Reg.PORT_BENCH.get().defaultBlockState(), 3); });
         Vec3 c = b.getCenter(); stand(l, c.add(0.9, 1.1, 1.5), c); ticks(60); quiet(60); stand(l, c.add(0.9, 1.1, 1.5), c); ticks(20); shot("port_bench_front", 0); stand(l, c.add(-1.5, 1, -1.3), c); ticks(30); shot("port_bench_back", 5);
         // a small fleet: one stored, one at sea in sight, one far away
-        Vec3 near = new Vec3(i.x + Math.cos(0.4) * (i.radius + 90), 63, i.z + Math.sin(0.4) * (i.radius + 90)); Vessel sloop = get(() -> boat(l, me, near, 15, 7, 3, true)), brig = get(() -> boat(l, me, near.add(-10, 0, 45), 27, 11, 5, true)); ticks(5);
+        Vec3 near = new Vec3(i.x + Math.cos(0.4) * (i.radius() + 90), 63, i.z + Math.sin(0.4) * (i.radius() + 90)); Vessel sloop = get(() -> boat(l, me, near, 15, 7, 3, true)), brig = get(() -> boat(l, me, near.add(-10, 0, 45), 27, 11, 5, true)); ticks(5);
         on(() -> { mast(sloop, Reg.MEDIUM_SAIL.get(), 0, 3, 3); set(sloop, 0, 3, -5, wheel()); set(sloop, -3, 4, 0, winch()); mast(brig, Reg.LARGE_SAIL.get(), 0, 5, 6); mast(brig, Reg.LARGE_SAIL.get(), 0, 5, -5); set(brig, 0, 5, -11, wheel()); set(brig, -5, 6, 0, winch()); Fleet.rename(l, sloop, "Wren"); Fleet.rename(l, brig, "Perseverance"); Fittings.fit(l, brig, new ItemStack(Reg.NETHERITE_HULL.get())); ShipDurability.damage(l, on(sloop, 1, 0, 1), 30, ShipDurability.Cause.IMPACT); }); ticks(60);
         follow(brig, 16, 5, 4, 0, 2, 0); ticks(60); quiet(60); shot("port_plated", 0); follow(brig, 7, 1.5, 3, 4, 1, 0); ticks(40); shot("port_plated_near", 5);
         order("free"); on(() -> { me.setGameMode(GameType.CREATIVE); me.getAbilities().flying = false; me.onUpdateAbilities(); me.teleportTo(l, c.x, b.getY(), c.z + 1.4, 180, 35); me.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.NETHERITE_HULL.get())); }); ticks(40); order("hud 1"); shot("port_hand_hull", 5); on(() -> me.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Reg.PORT_BENCH.get()))); ticks(20); shot("port_hand_bench", 5); on(() -> me.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
@@ -202,17 +237,42 @@ public final class ClientDemo {
         order("look " + f(-Math.toDegrees(Math.atan2(back.at.x - c.x, back.at.z - c.z))) + " 2"); ticks(20); quiet(60); shot("port_beam", 0); follow(back, 20, 9, -14, 0, 4, 2); ticks(60); quiet(60); shot("port_berth", 0);
     }
 
+    private record Actor(net.minecraft.world.entity.Mob m, String kit) implements com.raftime.endlessocean.skill.Caster {
+        public net.minecraft.world.entity.LivingEntity body() { return m; } public String kit() { return kit; } public int rank() { return 20; } public net.minecraft.world.entity.LivingEntity master() { return me; } public void act(String move, int ticks) {}
+    }
+    private static net.minecraft.world.entity.Mob man(Vessel v, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> t, double x, double y, double z) {
+        net.minecraft.world.entity.Mob m = t.create(l); m.goalSelector.removeAllGoals(g -> true); m.targetSelector.removeAllGoals(g -> true); m.setPersistenceRequired(); m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(150); m.setHealth(150); m.setSilent(true);
+        Vec3 w = Ships.toWorld(v.sub(l).logicalPose(), new Vec3(v.core.getX() + 0.5 + x, v.core.getY() + y, v.core.getZ() + 0.5 + z)); m.moveTo(w.x, w.y, w.z, (float) -Math.toDegrees(v.yaw), 0); l.addFreshEntity(m); return m;
+    }
+    /** All sixty active skills on the deck of a ship, each at two moments with the world held still, then small signs and twelve at once. */
+    private static void skills() throws Exception {
+        Vec3 at = berth(0); Vessel v = get(() -> boat(l, me, at, 48, 17, 4, true)); ticks(60); follow(v, -8, 9, -1, 0, 5, 7); ticks(60); quiet(90); String only = System.getProperty("endlessocean.skills", ""); int seen = 0, casts = 0;
+        for (var k : com.raftime.endlessocean.skill.Kit.all()) {
+            if (!only.isEmpty() && !List.of(only.split(",")).contains(k.id)) continue; var s = k.skills.get(0); double len = 0, last = 0; for (var q : s.look()) { len = Math.max(len, q.num("at", 0) + q.num("t", .6f)); last = Math.max(last, q.num("at", 0)); }
+            double far = Math.clamp(s.reach() * .7, 2.6, 8), t1 = Math.clamp(len * .3, .25, 1), t2 = last > t1 + .2 ? last + .2 : Math.min(len * .7, t1 + 1.5); List<net.minecraft.world.entity.Mob> all = new ArrayList<>(); Actor[] a = new Actor[1];
+            on(() -> { a[0] = new Actor(man(v, net.minecraft.world.entity.EntityType.VINDICATOR, 0, 4, 3), k.id); all.add(a[0].m); all.add(man(v, net.minecraft.world.entity.EntityType.HUSK, 0, 4, 3 + far)); all.add(man(v, net.minecraft.world.entity.EntityType.HUSK, 2.5, 4, 4 + far)); }); ticks(8);
+            boolean go = get(() -> { com.raftime.endlessocean.skill.Skills.use(a[0], all.get(1)); return com.raftime.endlessocean.skill.Skills.cooldown(a[0], 0) < 0.1; }); casts++; if (!go) say("refused " + k.id); ticks((int) (t1 * 20)); on(() -> srv.tickRateManager().setFrozen(true)); ticks(6); shot(String.format("skill_%02d_%s_1", k.number + 1, k.id), 0);
+            on(() -> srv.tickRateManager().setFrozen(false)); ticks((int) ((t2 - t1) * 20)); on(() -> srv.tickRateManager().setFrozen(true)); ticks(6); shot(String.format("skill_%02d_%s_2", k.number + 1, k.id), 0); if (go) seen++; on(() -> srv.tickRateManager().setFrozen(false)); ticks((int) Math.max(4, (len - t2) * 20)); on(() -> { com.raftime.endlessocean.skill.Skills.gone(a[0]); all.forEach(net.minecraft.world.entity.Entity::discard); }); ticks(4);
+        }
+        check("every active skill was used aboard", seen == casts, seen + " of " + casts); if (!only.isEmpty()) return;
+        // basic attacks, marks and things that circle, then a crowd
+        String[] few = {"cass_orrery", "jory_flint", "selwyn_tarr", "finch_arbor", "wilder_moss", "caspar_bellweather", "corin_pell", "nim_saltwhistle", "lucerne_hale", "tilda_fray", "nerida_bloom", "elia_harrow"}; List<Actor> men = new ArrayList<>(); List<net.minecraft.world.entity.Mob> foes = new ArrayList<>();
+        on(() -> { for (int i = 0; i < 12; i++) { men.add(new Actor(man(v, net.minecraft.world.entity.EntityType.VINDICATOR, i % 4 * 3 - 4.5, 4, i / 4 * -3 + 0.5), few[i])); foes.add(man(v, net.minecraft.world.entity.EntityType.HUSK, i % 6 * 2 - 5, 4, 4 + i / 6 * 3)); } }); follow(v, -11, 11, -9, 0, 4, 2); ticks(40);
+        for (int n = 0; n < 60; n++) { int q = n; on(() -> { for (int i = 0; i < 12; i++) { foes.get(i).setHealth(150); com.raftime.endlessocean.skill.Skills.tick(men.get(i), foes.get(i)); if (q % 15 == i) com.raftime.endlessocean.skill.Skills.strike(men.get(i), foes.get(i)); } }); ticks(1); if (n == 20 || n == 40) { on(() -> srv.tickRateManager().setFrozen(true)); ticks(6); shot("skill_crowd_" + n, 0); on(() -> srv.tickRateManager().setFrozen(false)); } }
+        on(() -> { men.forEach(m -> { com.raftime.endlessocean.skill.Skills.gone(m); m.m.discard(); }); foes.forEach(net.minecraft.world.entity.Entity::discard); });
+    }
+
     private static void bay() throws Exception {
         order("far 10"); ticks(100); quiet(120); shot("bay_spawn", 0); Vec3 at = me.position(); order("hud 0");
         for (int i = 0; i < 4; i++) { int q = i; on(() -> me.connection.teleport(at.x, at.y, at.z, q * 90, 4)); ticks(10); shot("bay_beach_" + i, 10); }
-        Isle i = Isles.of(l).start(); order("far 16"); double r = i.radius;
+        Isle i = Isles.of(l).start(); order("far 16"); double r = i.radius();
         for (int k = 0; k < 4; k++) { double a = k * Math.PI / 2 + 0.6; Vec3 e = new Vec3(i.x + Math.cos(a) * (r + 45), 70, i.z + Math.sin(a) * (r + 45)); stand(l, e, new Vec3(i.x, 74, i.z)); ticks(200); quiet(120); shot("bay_sea_" + k, 0); }
         stand(l, new Vec3(i.x + r * 1.1, 150, i.z + r * 1.1), new Vec3(i.x, 63, i.z)); ticks(200); quiet(120); shot("bay_air", 0);
     }
 
     private static void hang() throws Exception {
-        Isle i = get(() -> Isles.of(l).near(0, 0, 9000).stream().filter(q -> q.type == IsleType.HANGING_ISLES).min(Comparator.comparingDouble(q -> Math.hypot(q.x, q.z))).orElse(null)); check("there are Hanging Isles", i != null, i == null ? "" : i.x + " " + i.z); if (i == null) return;
-        order("far 18"); double r = i.radius; stand(l, new Vec3(i.x, 160, i.z), new Vec3(i.x + 50, 63, i.z)); ticks(900);
+        Isle i = get(() -> Isles.of(l).near(0, 0, 9000).stream().filter(q -> q.type() == IsleType.HANGING_ISLES).min(Comparator.comparingDouble(q -> Math.hypot(q.x, q.z))).orElse(null)); check("there are Hanging Isles", i != null, i == null ? "" : i.x + " " + i.z); if (i == null) return;
+        order("far 18"); double r = i.radius(); stand(l, new Vec3(i.x, 160, i.z), new Vec3(i.x + 50, 63, i.z)); ticks(900);
         for (int k = 0; k < 3; k++) { double a = k * 2.1 + 0.4; stand(l, new Vec3(i.x + Math.cos(a) * r * .95, 72, i.z + Math.sin(a) * r * .95), new Vec3(i.x, 100, i.z)); ticks(200); quiet(150); shot("hang_sea_" + k, 0); }
         stand(l, new Vec3(i.x + r * .9, 210, i.z + r * .7), new Vec3(i.x, 90, i.z)); ticks(200); quiet(150); shot("hang_air", 0);
         stand(l, new Vec3(i.x + 25, 68, i.z + 25), new Vec3(i.x - 30, 120, i.z - 20)); ticks(100); quiet(90); shot("hang_below", 0);
@@ -249,7 +309,7 @@ public final class ClientDemo {
         stand(l, p.add(4, -5, -14), p.add(0, 2, 6)); ticks(30); both("water_under"); stand(l, p.add(0, -4, -40), p.add(0, 12, -20)); ticks(20); shot("water_under_up", 0);
         on(() -> storm(8)); Vec3 w = p.add(0, 0, 200); stand(l, w.add(0, 9, 0), w.add(0, 0, 40)); ticks(60); quiet(100); ticks(20); both("water_storm"); order("cost"); stand(l, w.add(0, 40, 0), w.add(0, 0, 70)); ticks(20); quiet(100); shot("water_storm_air", 0); on(ClientDemo::calm); ticks(60);
         // the first island: its beach, a cave of its own at sea level if it has one, and one dug for the purpose
-        Isle i = Isles.of(l).start(); double r = i.radius; Vec3 mid = new Vec3(i.x, 63, i.z); stand(l, new Vec3(i.x, 110, i.z), mid); ticks(300); quiet(120); BlockPos[] spots = get(() -> places(i)); say("beach " + spots[0] + " cave " + spots[1] + " rock " + spots[2]);
+        Isle i = Isles.of(l).start(); double r = i.radius(); Vec3 mid = new Vec3(i.x, 63, i.z); stand(l, new Vec3(i.x, 110, i.z), mid); ticks(300); quiet(120); BlockPos[] spots = get(() -> places(i)); say("beach " + spots[0] + " cave " + spots[1] + " rock " + spots[2]);
         if (spots[0] != null) { Vec3 b = spots[0].getCenter(), out = b.subtract(mid).multiply(1, 0, 1).normalize(); stand(l, b.add(out.scale(16)).add(0, 7, 0), b.subtract(out.scale(6))); ticks(60); quiet(60); both("water_beach"); stand(l, b.subtract(out.scale(5)).add(0, 4, 0), b.add(out.scale(20))); ticks(30); both("water_beach_out"); }
         if (spots[1] != null) { Vec3 c = spots[1].getCenter(); on(() -> { for (int a = -8; a <= 8; a += 4) for (int b = -8; b <= 8; b += 4) { BlockPos q = spots[1].offset(a, 2, b); if (l.isEmptyBlock(q)) l.setBlock(q, Blocks.LIGHT.defaultBlockState(), 3); } }); stand(l, c.add(0, 2.2, 0), c.add(8, 0, 5)); ticks(60); quiet(60); both("water_cave_natural"); }
         if (spots[2] != null) {
@@ -306,7 +366,7 @@ public final class ClientDemo {
     }
     /** A beach, a natural cave with water at sea level, and rock high enough to dig in. */
     private static BlockPos[] places(Isle i) {
-        BlockPos[] out = new BlockPos[3]; int n = (int) i.radius + 10, most = 0; var top = net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE;
+        BlockPos[] out = new BlockPos[3]; int n = (int) i.radius() + 10, most = 0; var top = net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE;
         for (int a = -n; a <= n; a += 2) for (int b = -n; b <= n; b += 2) {
             int x = (int) i.x + a, z = (int) i.z + b, h = l.getHeight(top, x, z); BlockPos p = new BlockPos(x, 62, z); boolean wet = l.getFluidState(p).isSource();
             if (out[0] == null && h == 63 && wet && l.getHeight(top, x + 3, z) == 64 && l.getFluidState(p.east(3)).isEmpty()) out[0] = p;
@@ -364,13 +424,13 @@ public final class ClientDemo {
     }
     /** The nearest water for a raft that far off an island's shore, from the chart alone. */
     private static Vec3 offing(Isle i, double min, double max) {
-        Atlas a = Isles.of(l); for (double r = i.radius + min; r < i.radius + max; r += 6) for (int k = 0; k < 32; k++) { int x = (int) (i.x + Math.cos(k * .196) * r), z = (int) (i.z + Math.sin(k * .196) * r); boolean deep = true; for (int q = -8; q <= 8 && deep; q += 4) for (int w = -8; w <= 8 && deep; w += 4) deep = a.ground(x + q, z + w) < 58; if (deep) return new Vec3(x, 63, z); }
+        Atlas a = Isles.of(l); for (double r = i.radius() + min; r < i.radius() + max; r += 6) for (int k = 0; k < 32; k++) { int x = (int) (i.x + Math.cos(k * .196) * r), z = (int) (i.z + Math.sin(k * .196) * r); boolean deep = true; for (int q = -8; q <= 8 && deep; q += 4) for (int w = -8; w <= 8 && deep; w += 4) deep = a.ground(x + q, z + w) < 58; if (deep) return new Vec3(x, 63, z); }
         throw new IllegalStateException("no water off the island");
     }
     /** The owner's music through a whole voyage, by the client's own account; with "wave" the run records what one hears. */
     private static void music() throws Exception {
         order("volume 1 RECORDS"); order("volume 1 MUSIC"); order("far 7"); double r = com.raftime.endlessocean.client.music.Score.COAST; Isle home = Isles.of(l).start(); check("there is a spawn island", home != null, ""); if (home == null) return;
-        Vec3 near = get(() -> offing(home, 14, 70)), out = get(() -> offing(home, r + 15, 1200)); say("spawn island " + f(home.radius) + ", raft at " + f(near) + ", then " + f(out)); if (Math.hypot(out.x, out.z) < home.radius + r) check("the second raft is far enough", false, f(out));
+        Vec3 near = get(() -> offing(home, 14, 70)), out = get(() -> offing(home, r + 15, 1200)); say("spawn island " + f(home.radius()) + ", raft at " + f(near) + ", then " + f(out)); if (Math.hypot(out.x, out.z) < home.radius() + r) check("the second raft is far enough", false, f(out));
         stand(l, out.add(0, 20, -30), out); ticks(200); Vessel w = size(0, out); stand(l, near.add(0, 20, -30), near); ticks(200); Vessel v = size(0, near); order("vanilla"); ticks(60); order("music the_game's_own_ashore none"); order("hear the_game's_own_ashore 1 minecraft:"); aboard(v, 1, 1, -1, GameType.ADVENTURE); ticks(100); order("music on_the_raft GREAT_EXIT in"); quiet(5);
         on(() -> { me.teleportTo(l, near.x, 75, near.z - 20, 0, 0); me.setGameMode(GameType.SPECTATOR); }); ticks(100); order("music off_the_raft_five_seconds GREAT_EXIT out"); aboard(v, 1, 1, -1, GameType.ADVENTURE); ticks(80); order("music back_on_it GREAT_EXIT in");
         order("volume 0 RECORDS"); ticks(60); order("music slider_at_nothing none"); order("volume 1 RECORDS"); ticks(60); order("music slider_up_again GREAT_EXIT in"); order("volume 0 MUSIC"); ticks(60); order("music the_Music_slider_does_not_matter GREAT_EXIT in"); order("volume 1 MUSIC"); ticks(700); order("music thirty_blocks_out_the_second_part_follows_the_loop GREAT_EXIT climax in");
@@ -568,9 +628,9 @@ public final class ClientDemo {
 
     private static void temples() throws Exception {
         order("far 14"); Atlas a = Isles.of(l); List<Isle> all = new ArrayList<>(); if (a.temple() != null) all.add(a.temple());
-        for (IsleType t : new IsleType[]{IsleType.HEART_OF_THE_TIDE, IsleType.STORMSPIRE}) get(() -> a.near(0, 0, 9000).stream().filter(q -> q.type == t).min(Comparator.comparingDouble(q -> Math.hypot(q.x, q.z)))).ifPresent(all::add);
+        for (IsleType t : new IsleType[]{IsleType.HEART_OF_THE_TIDE, IsleType.STORMSPIRE}) get(() -> a.near(0, 0, 9000).stream().filter(q -> q.type() == t).min(Comparator.comparingDouble(q -> Math.hypot(q.x, q.z)))).ifPresent(all::add);
         for (Isle i : all) {
-            String n = i.type.name().toLowerCase(Locale.ROOT); stand(l, new Vec3(i.x, 170, i.z), new Vec3(i.x + 40, 63, i.z)); ticks(700); double r = i.radius;
+            String n = i.type().name().toLowerCase(Locale.ROOT); stand(l, new Vec3(i.x, 170, i.z), new Vec3(i.x + 40, 63, i.z)); ticks(700); double r = i.radius();
             for (int k = 0; k < 2; k++) { double q = .7 + k * 2.4; stand(l, new Vec3(i.x + Math.cos(q) * (r + 25), 76, i.z + Math.sin(q) * (r + 25)), new Vec3(i.x, 92, i.z)); ticks(200); quiet(100); shot("temple_" + n + "_" + k, 0); }
         }
     }

@@ -1,0 +1,89 @@
+package com.raftime.endlessocean.isles.design2;
+
+import com.raftime.endlessocean.isles.build.*;
+import java.util.*;
+import static com.raftime.endlessocean.isles.build.Grid.*;
+import static com.raftime.endlessocean.isles.build.Mat.*;
+import static com.raftime.endlessocean.isles.design2.Ground.*;
+
+/**
+ * 079 The Empty Council: a horseshoe of stone benches climbs the inside of a glacial bowl and looks at one lectern. The highest chair is a giant's, and the ice has taken half of it. Between two
+ * empty seats a stair goes down behind the frost into the chamber at the chair's back.
+ */
+public final class TheEmptyCouncil implements Blueprint {
+    private static final String PLAN = "48.2633426375 34.6677 24.17 23.45 x2.5746 12.46";
+    private record P(String n, String rock, Mat g, Mat g2, String bench, String bench2, String aisle, String seat, double temp, double humid, double snow, String light) {}
+    private static final P[] PAL = {
+        new P("clear", "grey", SNOW, GRASS_COLD, "andesite", "polished_andesite", "polished_diorite", "stone_brick", -.8, .1, 9, "cold"),
+        new P("dusk", "slate", SNOW, GRASS_COLD, "cobbled_deepslate", "polished_deepslate", "polished_andesite", "deepslate_brick", -.8, 0, 12, "sunset"),
+        new P("white", "chalk", SNOW, SNOW, "diorite", "polished_diorite", "smooth_quartz", "tuff_brick", -.9, .3, 3, "cold")};
+    private static final int FLOOR = 6, TIERS = 9; private static final double R1 = 21, TREAD = 5; // tread: a footwell of three and a bench of two
+
+    @Override public Volume build(long seed) {
+        final int n = 436; LargeKit I = new LargeKit(n, 24 + 112, seed, 24); Rng r = I.r; P p = PAL[mod((int) seed, 3)]; I.pal = p.n; I.temp = p.temp; I.humid = p.humid;
+        final Sketch K = new Sketch(PLAN, 378, seed, .04, r.random() < .5, r.integers(4) * Math.PI / 2); double[] c0 = K.spot("45"), back = K.spot("42"); final int bd = Joinery.face(back[0] - c0[0], back[1] - c0[1]); final double bx = Joinery.DX[bd], bz = Joinery.DZ[bd], cx = Joinery.mid(c0[0]), cz = Joinery.mid(c0[1]), RT = R1 + TIERS * TREAD, top = FLOOR + 2 * TIERS;
+        // polar places about the lectern; ang 0 = toward the great chair
+        double[] d = I.field((x, z, c) -> hypot(x - cx, z - cz)), ang = I.field((x, z, c) -> { double u = (x - cx) * bx + (z - cz) * bz, w = -(x - cx) * bz + (z - cz) * bx; return Math.atan2(w, u); }), rel = K.field(I); final double open = 1.95;
+        double[] h = I.field((x, z, c) -> { double e = rel[c] + .4 * fbm(x / 32, z / 32, seed + 1, 3), q = e <= 0 ? -99 : 1 + 8.5 * Math.pow(e, 1.12) + 9 * Math.pow(Math.abs(fbm(x / 26, z / 26, seed + 2, 4)), 1.2) * sm(.6, 2.6, e), a = Math.abs(ang[c]);
+            double rim = d[c] - RT - 3; if (a < open + .12) { double gully = 13 * ridge(ang[c] * 3.1 + 5, d[c] / 90, seed + 21, 3) * sm(4, 34, rim), crest = top + 17 - gully + 13 * Math.pow(Math.max(0, fbm(ang[c] * 4 + 9, d[c] / 40, seed + 3, 3) + .35), 1.1), w = Math.max(rim > 0 ? crest - Math.pow(Math.max(0, rim - 20), 1.12) * .78 - 5 * Math.max(0, 6 - rim) * .5 : -99, 0); if (rim > 0) q = Math.max(q, w * sm(open + .12, open - .1, a) + (1 - sm(open + .12, open - .1, a)) * Math.min(q, 6)); }
+            if (d[c] < RT + 3) { double s = a < open ? FLOOR + 2 * Math.max(0, Math.ceil((d[c] - R1) / TREAD)) : -99; if (d[c] < R1 + 2) s = FLOOR; if (s > 0) q = s; else q = Math.min(q, FLOOR - Math.min(3.3, Math.max(0, d[c] - R1 - 2) * .16)); } return q; });
+        // the meltwater channel leaves by the open side
+        double[] mouth = I.seg(new double[][]{{cx - bx * 46, cz - bz * 46}, {cx - bx * 90, cz - bz * 90}, {cx - bx * 230, cz - bz * 230}}).d(); { // snow does not lie on the ribs: cliffs break the outer flanks
+            double[] rb = I.field((x, z, c) -> d[c] < RT + 14 || d[c] > RT + 92 || Math.abs(ang[c]) > open ? 0 : sm(.05, .3, fbm(x / 22, z / 22, seed + 22, 3)) * 11 * (.5 + .5 * Math.sin(d[c] / 8 + 5 * fbm(x / 40, z / 40, seed + 23, 2)))); I.edit(h, (q, x, z, c) -> q > 8 ? Math.max(6, q - rb[c]) : q); }
+        I.edit(h, (q, x, z, c) -> mouth[c] < 26 ? Math.min(q, -5.5 + Math.max(0, mouth[c] - 11 + 4 * fbm(x / 12, z / 12, seed + 4, 2)) * .9) : q);
+        Port port = Port.shelf(I, h, K.spot("17"), cx, cz, 26, 5); double[] sea = I.edt((x, z, c) -> h[c] <= 0), sb = I.seabed(I.field((x, z, c) -> -sea[c]), 22, 10); I.edit(h, (q, x, z, c) -> q > 0 ? q : Math.max(sb[c], mouth[c] < 40 ? -9 : -99)); port.dredge(I, h);
+        LargeKit.Rock rk = new LargeKit.Rock().amp(2.2).dip(.06).notch(2); double[] still = I.field((x, z, c) -> d[c] < RT + 2.3 ? 0 : 99); I.build(h, p.rock, rk.trails(still)); I.rebed(); I.tidy(); I.dress(I.two(p.g, p.g2, 15, .12, 0), new LargeKit.Dress().ledge(SNOW).scree(false).snow(p.snow).cliff(1.45).beach(GRAVEL).shingle(GRAVEL)); I.flood();
+
+        benches(I, p, cx, cz, d, ang, open); double[] ch = chair(I, r, p, cx, cz, bx, bz, bd, (int) top, RT); lectern(I, p, cx, cz, bx, bz, bd); double[] sec = stair(I, p, cx, cz, bx, bz, bd, (int) top, RT, glide(I, bd)); glacier(I, cx, cz, d, ang, ch, RT, top);
+        // fjord village, and the road that comes in through the gap
+        double[] gap = v(cx - bx * 24, cz - bz * 24); double[] exit = v(port.pad[0] - port.qx * 23, port.pad[1] - port.qz * 23); port.build(I, Setting.GLACIAL, seed, SNOW, exit, 30, 6, 3, 1, 1, 1, "fjord village"); double sd = Math.signum(-(port.pad[0] - cx) * bz + (port.pad[1] - cz) * bx + .1); double[] turn = place(cx, cz, bx, bz, 2.42 * sd, RT + 14); List<double[]> road = Port.road(I, exit, turn, Double.NaN, Double.NaN, 1.8, SLEDGE, .5); way(I, overland(I, new double[][]{turn, place(cx, cz, bx, bz, 2.5 * sd, RT * .62), gap}, .5, road.get(road.size() - 1)[1], FLOOR), 1.8, SLEDGE); way(I, overland(I, new double[][]{gap, {cx - bx * 9, cz - bz * 9}}, .3, FLOOR, FLOOR), 2, SLEDGE); Port.lamps(I, road, 46, 3.2, "polished_andesite", "stone_brick_wall");
+        I.f = I.floor(); I.sl = I.slope(I.gau(Volume.real(I.f), 1.1)); I.woods(new String[]{"pine"}, .018, LargeKit.t().lo(4).hi(34).slope(.9).where((x, z, c) -> d[c] > RT + 26 || Math.abs(ang[c]) > open + .1 && d[c] > R1 + 22 ? 1 : 0), 8, .4); draft(I); Joinery.finish(I); Tidy.loose(I);
+        double[] pr = port.pr, hi = place(cx, cz, bx, bz, 1.1, RT - 4), st = place(cx, cz, bx, bz, 0, RT - 3.5); I.label(pr[0], pr[1], "Landing: fjord quay"); I.label(cx, cz, "Payoff: the lectern", FLOOR + 2); I.label(ch[0], ch[2], "The great chair", (int) ch[1]); I.label(hi[0], hi[1], "Upper benches", (int) top); I.label(sec[0], sec[2], "Secret: chamber behind the chair", (int) sec[1]); I.label(gap[0], gap[1], "The open side", FLOOR); I.label(exit[0], exit[1], "Fjord village", 5);
+        I.view(Math.toDegrees(Math.atan2(-bz, -bx)) + 90, 26, p.light, .95); sites(I, 4, 12, List.of()); I.mustSail("to the quay", pr[0], pr[1], 12); I.mustSail("up the melt channel", cx - bx * 120, cz - bz * 120, 14); I.mustWalk("to the lectern", pr[0], pr[1], cx, FLOOR + 1, cz, 5); I.mustWalk("up the aisle", pr[0], pr[1], st[0], top, st[1], 4); I.mustWalk("along the upper benches", pr[0], pr[1], hi[0], top, hi[1], 4); I.mustWalk("behind the great chair", pr[0], pr[1], sec[0], sec[1], sec[2], 3); Tidy.origins(I); Volume.Need q = I.needs.get(I.needs.size() - 1); Tidy.trace(I, q.ax(), q.az(), road);
+        if (Boolean.getBoolean("faults")) System.out.println(port.s.houses.size() + " houses " + port.s.faults); return I;
+    }
+    static final Paving SLEDGE = new Paving(new String[]{"packed_mud", "gravel", "cobblestone", "gravel"}, new String[]{"cobblestone_slab", "cobblestone_slab", "cobblestone_slab", "cobblestone_slab"}, STONE);
+    /** On which side of the great chair the ice stands: the stair goes down on the other. */
+    private static int glide(LargeKit I, int bd) { return hash(I.seed, 6, 2) < .5 ? -1 : 1; }
+    private static double[] place(double cx, double cz, double bx, double bz, double a, double q) { double u = Math.cos(a) * q, w = Math.sin(a) * q; return v(cx + bx * u - bz * w, cz + bz * u + bx * w); }
+
+    /** Rings of benches cut from the rock: footwell, bench, a step up. Aisles run out from the lectern; some seats have arms, some are drifted over. */
+    private static void benches(LargeKit I, P p, double cx, double cz, double[] d, double[] ang, double open) {
+        double[] aisle = {0, 1.0, -1.0, 1.82, -1.82}; for (int c = 0; c < I.n2; c++) { if (d[c] > R1 + TIERS * TREAD + 2.2 || Math.abs(ang[c]) > open + .02 && d[c] > R1) continue; double x = I.X[c], z = I.Z[c]; for (int y = FLOOR; y < FLOOR + 2 * TIERS + 9; y++) if (d[c] < R1 + 2 || Math.abs(ang[c]) < open) Spans.clear(I, x, Math.max(y, (int) (FLOOR + 2 * Math.max(0, Math.ceil((d[c] - R1) / TREAD)))), z); // clean air above
+            if (d[c] < R1) { Joinery.set(I, x, FLOOR - 1, z, d[c] > R1 - 1.2 || Math.abs(d[c] - 12) < .6 ? p.bench2 : hash((long) x / 3, (long) z / 3, 5) < .3 ? "stone" : p.bench); Joinery.set(I, x, FLOOR - 2, z, p.bench); continue; }
+            int t = (int) Math.ceil((d[c] - R1) / TREAD); double in = d[c] - R1 - (t - 1) * TREAD; if (t > TIERS) { t = TIERS; in = 0; } int y = FLOOR + 2 * t; boolean way = false; for (double a : aisle) if (Math.abs(ang[c] - a) * d[c] < 2.1) way = true; for (int q = 1; q < 4; q++) Joinery.set(I, x, y - q, z, way ? p.aisle : p.bench);
+            if (way) { if (in < 1.05 && in > 0) { Joinery.set(I, x, y - 1, z, p.aisle); } if (in > 4 && t < TIERS) Joinery.set(I, x, y, z, slab(p.aisle)); if (in > 0 && in <= 1) { } continue; }
+            if (in > 3 && t < TIERS) { double along = ang[c] * d[c]; int seat = (int) Math.floor((along + 900) / 4); boolean arm = (along + 900) / 4 - seat < .26; Joinery.set(I, x, y - 1, z, p.bench); if (arm && in < 5) Joinery.set(I, x, y, z, p.seat + "_slab[type=bottom]"); double snow = fbm(x / 9, z / 9, I.seed + 31, 3); if (!arm && snow > .22) Joinery.set(I, x, y, z, "snow[layers=" + (1 + (int) Math.min(6, (snow - .22) * 22)) + "]"); if (!arm && snow < -.45 && in < 4) Joinery.set(I, x, y - 1, z, "packed_ice"); } else if (in > 0 && in <= 1.05) Joinery.set(I, x, y - 1, z, p.bench2); }
+    }
+    private static String slab(String b) { return b.equals("smooth_quartz") ? "smooth_quartz_slab[type=bottom]" : b + "_slab[type=bottom]"; }
+
+    /** A chair forty high on the rim: seat, arms, a tall back with a brow over hidden lamps; blue ice has swallowed one side of it, one arm shows through a clear pane. Returns the middle of the seat. */
+    private static double[] chair(LargeKit I, Rng r, P p, double cx, double cz, double bx, double bz, int bd, int top, double RT) {
+        double[] m = v(cx + bx * (RT + 13), cz + bz * (RT + 13)); Joinery.Bench B = Joinery.Bench.facing(I, m[0], top, m[1], -bx, -bz); String w = p.seat + "s", ch = p.bench2; for (int a = -15; a <= 15; a++) for (int b = -12; b <= 11; b++) for (int q = 0; q < 46; q++) if (b < 6 || q < 3) B.air(a, q, b);
+        for (int a = -13; a <= 13; a++) for (int b = -11; b <= 11; b++) for (int q = -4; q < 42; q++) {
+            boolean plinth = q < 3 && b > -10 + q, seat = q < 13 && b > -6 && Math.abs(a) < 12, arm = Math.abs(a) >= 9 && Math.abs(a) < 13 && q < 21 && b > -8 + (q > 17 ? 1 : 0) && b < 8, bk = b >= 4 && b <= 9 && Math.abs(a) < 13 - Math.max(0, q - 33) * .9 && q < 41 - Math.abs(a) * Math.abs(a) * .03; if (!(plinth || seat || arm || bk)) continue;
+            // carving: panels in the back, scrolls on the arms, a broken corner
+            if (bk && !seat && b == 4 && Math.abs(a) < 9 && q > 15 && q < 34 && Math.floorMod(a, 6) != 3) continue; if (arm && !seat && Math.abs(a) == 12 && q > 13 && q < 19 && b > -5 && b < 3) continue; if (bk && a > 6 && q > 35 - (a - 6) * 1.5 + 2 * hash(a, b, 3)) continue; String s = arm && q == 20 || seat && q == 12 || plinth && q == 2 ? ch : bk && (q == 14 || q == 34) ? "chiseled_" + (p.seat.equals("stone_brick") ? "stone_bricks" : p.seat.equals("deepslate_brick") ? "deepslate" : "tuff_bricks") : hash(a * 3 + b, q, 8) < .13 ? "cracked_" + (p.seat.equals("tuff_brick") ? "stone_bricks" : w) : w; B.put(a, q, b, s); }
+        for (int a = -7; a <= 7; a++) { B.put(a, 34, 3, w); B.put(a, 35, 3, ch); B.put(a, 35, 2, p.seat + "_stairs[facing=south,half=top]"); B.put(a, 33, 4, a % 3 == 0 ? "sea_lantern" : w); } for (int a = -6; a <= 6; a += 3) { B.put(a, 22, 5, "sea_lantern"); B.put(a, 22, 4, p.seat + "_slab[type=top]"); }
+        return v(B.wx(0, -3), top + 13, B.wz(0, -3));
+    }
+    /** Ice over one half of the chair and in tongues down the terraces beside it. */
+    private static void glacier(LargeKit I, double cx, double cz, double[] d, double[] ang, double[] ch, double RT, double top) {
+        long sd = I.seed + 55; double s = hash(I.seed, 6, 2) < .5 ? 1 : -1; for (int c = 0; c < I.n2; c++) { double w = ang[c] * d[c] * s, dep = d[c] - RT - 13; if (w < 2.5 || w > 44 || d[c] < RT - 26) continue; double x = I.X[c], z = I.Z[c], n1 = fbm(x / 11, z / 11, sd, 3); double H = dep > -13 ? top + 37 * Math.sqrt(Math.max(0, 1 - Math.pow((w - 17) / 23, 2))) * sm(-13, -5, dep) + 5 * n1 : top - 40 + (d[c] - RT + 26) * 2.0 + 6 * n1 - Math.abs(w - 17) * 1.1; if (dep > 22) H -= (dep - 22) * 1.6; int f = I.floor(c) + 1 - I.sea; if (H < f + 1 && dep < -3) continue;
+            for (int y = (int) top - 24; y < H; y++) { if (y < f && dep < -12 && Joinery.solid(I, x, y, z)) continue; int i = Joinery.index(I, x, y, z); if (I.v[i] != 0 && Mat.kind(I.v[i]) != 4) continue; double q = fbm(x / 6, y / 5. + z / 9, sd + 2, 2); I.v[i] = (H - y < 1.6 ? SNOW : q > .2 ? BLUE_ICE : PACKED_ICE).id; I.tag[i] = Volume.BUILT; I.blocks.remove(i); } }
+        // the clear pane before the buried arm
+        Joinery.Bench B = Joinery.Bench.facing(I, ch[0], 0, ch[2], cx - ch[0], cz - ch[2]); int side = 0; for (int a = -11; a <= 11; a += 22) if (Joinery.mat(I, B.wx(a, -7), top + 15, B.wz(a, -7)) == PACKED_ICE.id || Joinery.mat(I, B.wx(a, -7), top + 15, B.wz(a, -7)) == BLUE_ICE.id || Joinery.mat(I, B.wx(a, -7), top + 15, B.wz(a, -7)) == SNOW.id) side = a; if (side != 0) for (int a = side - 3; a <= side + 3; a++) for (int q = 12; q < 23; q++) for (int b = -30; b <= -5; b++) { int k = Joinery.mat(I, B.wx(a, b), top + q, B.wz(a, b)); boolean ice = k == PACKED_ICE.id || k == BLUE_ICE.id || k == SNOW.id; if (!ice) continue; if (b < -6) B.air(a, (int) top + q, b); else B.put(a, (int) top + q, b, "light_blue_stained_glass"); }
+    }
+    /** Lectern on a round dais of three steps, with a lamp on each side. */
+    private static void lectern(LargeKit I, P p, double cx, double cz, double bx, double bz, int bd) {
+        for (int a = -7; a <= 7; a++) for (int b = -7; b <= 7; b++) { double q = hypot(a, b); int lv = q < 3.4 ? 2 : q < 5.2 ? 1 : 0; for (int y = 0; y < lv; y++) Joinery.set(I, cx + a, FLOOR + y, cz + b, y == lv - 1 ? p.aisle : p.bench2); if (lv == 1 && q > 4.4 || lv == 0 && q < 6.2) { if (lv == 0) Joinery.set(I, cx + a, FLOOR, cz + b, slab(p.aisle)); } }
+        Joinery.Bench B = Joinery.Bench.facing(I, cx, FLOOR + 2, cz, -bx, -bz); B.put(0, 0, 0, p.seat + "s"); B.put(0, 1, 0, "lectern[facing=north]"); B.put(-1, 0, 0, p.seat + "_stairs[facing=east,half=bottom]"); B.put(1, 0, 0, p.seat + "_stairs[facing=west,half=bottom]"); for (int g = -1; g < 2; g += 2) { B.put(2 * g, 0, 1, p.seat + "_wall"); B.put(2 * g, 1, 1, p.seat + "_wall"); B.put(2 * g, 2, 1, "soul_lantern[hanging=false]"); } I.chest(B.wx(0, -2), FLOOR + 2, B.wz(0, -2), "main"); I.protect(cx - 8, FLOOR - 3, cz - 8, cx + 8, FLOOR + 7, cz + 8); I.clear(cx, cz, R1);
+    }
+    /** From the footwell of the highest bench, between two empty seats, down under the chair into a chamber of frost. Returns a place in it. */
+    private static double[] stair(LargeKit I, P p, double cx, double cz, double bx, double bz, int bd, int top, double RT, int side) {
+        Joinery.Bench B = Joinery.Bench.facing(I, cx + bx * RT, top, cz + bz * RT, -bx, -bz); String w = p.seat + "s"; int a0 = 8 * side, lv = -1, b = 1; for (int g = -2; g <= 2; g++) for (int e = 0; e < 3; e++) { B.put(a0 + g, -1, e - 1, w); for (int q = 0; q < 5; q++) if (Math.abs(g) < 2) B.air(a0 + g, q, e - 1); } for (int g = -2; g <= 2; g += 4) for (int q = 0; q < 4; q++) for (int e = 0; e < 3; e++) B.put(a0 + g, q, e, q == 3 ? p.bench2 : w); for (int g = -1; g < 2; g++) { B.put(a0 + g, 3, 2, w); }
+        for (int i = 0; i < 9; i++, lv--, b++) for (int g = -2; g <= 2; g++) { if (Math.abs(g) == 2) { for (int q = 0; q < 5; q++) B.put(a0 + g, lv + q, b, hash(i, q, 4) < .5 ? "packed_ice" : w); continue; } B.put(a0 + g, lv, b, p.seat + "_stairs[facing=north,half=bottom]"); B.put(a0 + g, lv - 1, b, w); for (int q = 1; q < 5; q++) B.air(a0 + g, lv + q, b); B.put(a0 + g, lv + 5, b, w); }
+        int y = lv + 1; for (int a = -9; a <= 9; a++) for (int e = b; e < b + 12; e++) for (int q = -1; q < 7; q++) { boolean shell = Math.abs(a) == 9 || e == b + 11 || q < 0 || q == 6 || e == b; boolean door = e == b && Math.abs(a - a0) < 2 && q >= 0 && q < 4; if (door) { B.air(a, y + q, e); continue; } if (shell) B.put(a, y + q, e, q < 0 ? (a + e & 1) == 0 ? p.bench2 : p.aisle : hash(a + e * 5, q, 7) < .35 ? "packed_ice" : hash(a, q + e, 9) < .2 ? "blue_ice" : w); else B.air(a, y + q, e); }
+        for (int g = -6; g <= 6; g += 4) for (int e = b + 3; e < b + 10; e += 5) for (int q = 0; q < 6; q++) B.put(g, y + q, e, q == 0 || q == 5 ? p.bench2 : w); for (int g = -3; g <= 3; g++) B.put(g, y, b + 10, g == 0 ? p.bench2 : p.seat + "_stairs[facing=south,half=bottom]"); B.put(0, y + 1, b + 10, "sea_lantern"); I.chest(B.wx(0, b + 8), top + y, B.wz(0, b + 8), "secret"); I.secret(B.wx(0, b + 8), top + y, B.wz(0, b + 8)); for (int g = -8; g <= 8; g += 16) for (int e = b + 2; e < b + 10; e += 3) B.put(g, y + 3, e, "sea_lantern"); B.put(-7, y, b + 10, "decorated_pot[facing=north]"); B.put(7, y, b + 10, "decorated_pot[facing=north]"); I.protect(B.wx(-10, 0), top + y - 2, B.wz(-10, 0), B.wx(10, b + 12), top + 5, B.wz(10, b + 12)); return v(B.wx(2, b + 6), top + y, B.wz(2, b + 6));
+    }
+}
