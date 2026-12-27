@@ -16,6 +16,8 @@ final class EchoPoses {
     static final String PARTS = "WFOGBHLKMR", AXES = "xyzufp"; static final int N = PARTS.length() * AXES.length();
     private record Key(float t, float[] v) {}
     private static final Map<String, Key[]> MOVES = new HashMap<>();
+    record Loop(int ticks, Key[] keys) {}
+    private static final Map<String, Loop> LOOPS = new HashMap<>();
     private static void move(String names, String keys) {
         List<Key> out = new ArrayList<>(); out.add(new Key(0, new float[N])); out.addAll(keys(keys));
         out.add(new Key(1, new float[N])); for (String n : names.split(" ")) MOVES.put(n, out.toArray(Key[]::new));
@@ -51,8 +53,6 @@ final class EchoPoses {
         loop("fire", 28, "0 Ox-30 Gx-40 Wx-20 Wz10 Bx8 Lx-10 Mx14 Kx10; .3 Wx-74 Wy6 Fx-8 Ox-100 Oy20 Oz8 Gx-100 Bx16 Hx6 Lx-22 Mx20 Kx20 Ru-.8 Rf1; .5 Wx-74 Wy6 Fx-8 Ox-100 Oy20 Oz8 Gx-100 Bx16 Hx6 Lx-22 Mx20 Kx20 Ru-.8 Rf1; .62 Wx-34 Wz16 Fx-40 Ox-110 Oy22 Oz8 Gx-110 Bx-10 Hx10 Lx-6 Mx16 Kx14 Rf-1.6; .82 Wx-24 Wz12 Fx-30 Ox-60 Oy10 Gx-50 Bx0 Lx-6 Mx14 Kx10 Rf-.6");
         move("hurt", ".3 Bx-14 Hx-10 Wx16 Ox18 Rf-1");
     }
-    record Loop(int ticks, Key[] keys) {}
-    private static final Map<String, Loop> LOOPS = new HashMap<>();
     private static void loop(String name, int ticks, String keys) { List<Key> out = keys(keys); out.add(new Key(1, out.get(0).v)); LOOPS.put(name, new Loop(ticks, out.toArray(Key[]::new))); }
     static boolean work(String move) { return LOOPS.containsKey(move); }
     static int period(String work) { return LOOPS.get(work).ticks; }
