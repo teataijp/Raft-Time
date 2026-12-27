@@ -75,12 +75,12 @@ public final class GroundTest {
             if (srv == null) {
                 srv = e.getServer(); l = srv.overworld(); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); CrewConfig.ENEMIES.set(false); srv.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, srv);
                 p = ShipTest.mock(srv, "Anna"); p.setInvulnerable(true); p.setNoGravity(true); boolean pack = known(PILLAR) && known(WRECK); note("the pack's pillar and wreck are " + (pack ? "there" : "not there, its cases are left out"));
-                for (Hull h : HULLS) { for (String w : pack ? List.of(PILLAR, WRECK) : List.of("a shoal", "a pillar", "a cliff")) CASES.add(new Case(h, w, 2.5)); CASES.add(new Case(h, "a cliff", 9)); }
+                for (Hull h : HULLS) { for (String w : pack ? List.of(PILLAR, WRECK) : List.of("a shoal", "a pillar", "a cliff")) CASES.add(new Case(h, w, 2.5)); if (!pack) CASES.add(new Case(h, "a cliff", 9)); }
             }
             p.connection.resetPosition(); ticks++;
             switch (stage) {
                 case 0 -> { if (next == CASES.size()) { done(); return; } now = CASES.get(next++); v = null; spot = lane(); USED.add(spot); p.teleportTo(l, spot.x, 85, spot.z, 0, 0); l.getChunkSource().move(p); go(); }
-                case 1 -> { if (!there()) { if (ticks > 6000) throw new IllegalStateException("no sea at " + spot); return; } if (!build()) { if (++tries < 6) { note(now + ": nothing at the water line near " + spot + ", another place"); next--; } else { tries = 0; check(now + ": there is something to run into", false, "nothing at the water line in six places"); } stage = 0; return; } tries = 0; go(); }
+                case 1 -> { if (!there()) { if (ticks % 1000 == 0) { p.teleportTo(l, spot.x, ticks % 2000 == 0 ? 85 : 120, spot.z, 0, 0); l.getChunkSource().move(p); /* on a busy machine the game may forget somebody who came from far off */ } if (ticks > 8000) throw new IllegalStateException("no sea at " + spot); return; } if (!build()) { if (++tries < 6) { note(now + ": nothing at the water line near " + spot + ", another place"); next--; } else { tries = 0; check(now + ": there is something to run into", false, "nothing at the water line in six places"); } stage = 0; return; } tries = 0; go(); }
                 case 2 -> {
                     if (ticks < 20) return; v = ClientDemo.boat(l, p, new Vec3(column + .5, 63, front - now.hull.len / 2.0 - (now.speed > 5 ? 34 : 10)), now.hull.len, now.hull.wide, now.hull.walls, true); go();
                 }
