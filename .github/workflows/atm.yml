@@ -15,7 +15,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile
         shell: bash
-        run: mkdir -p /tmp/o; set -o pipefail; ./gradlew build --console=plain 2>&1 | tee /tmp/o/compile.log | tail -5; ./gradlew musicTest --console=plain > /tmp/o/music.log 2>&1 || true
+        run: mkdir -p /tmp/o; set -o pipefail; ./gradlew build --console=plain 2>&1 | tee /tmp/o/compile.log | grep -aE "error:|warning: \[removal|went wrong|BUILD|> " | head -40; ./gradlew musicTest --console=plain > /tmp/o/music.log 2>&1 || true
       - name: Tests named in ci/tests.txt, one server each
         shell: bash
         run: |
