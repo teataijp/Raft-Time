@@ -1,0 +1,265 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :downloadAssets
+Failed to read downloaded asset index: task ':downloadAssets' property 'assetPropertiesFile'
+Loaded 111 artifacts from /home/runner/work/Raft-Time/Raft-Time/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+
+> Task :writeServerLegacyClasspath
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[01:11:49] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --nogui]
+[01:11:49] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[01:11:49] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[01:11:49] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[01:11:49] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[01:11:50] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[01:11:50] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Endless Ocean 2.0.0-beta.5 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+[01:11:51] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[01:11:51] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[01:11:51] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:11:51] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:11:51] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:11:51] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:11:51] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:11:51] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[01:11:51] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[01:11:55] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[01:12:07] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[01:12:07] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[01:12:07] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[01:12:07] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[01:12:07] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[01:12:07] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[01:12:08] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[01:12:08] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[01:12:10] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[01:12:11] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[01:12:11] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[01:12:12] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[01:12:13] [main/INFO] [minecraft/RecipeManager]: Loaded 1575 recipes
+[01:12:13] [main/INFO] [minecraft/AdvancementTree]: Loaded 1458 advancements
+[01:12:13] [main/INFO] [Curios API/]: Loaded 14 curio slots
+[01:12:13] [main/WARN] [minecraft/MappedRegistry]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: cataclysm:needs_black_steel_tool, cataclysm:needs_monstrosity_tool
+[01:12:14] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[01:12:15] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[01:12:15] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[01:12:15] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[01:12:15] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[01:12:15] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[01:12:15] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[01:12:15] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[01:12:15] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[01:12:15] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[01:12:15] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[01:12:15] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[01:12:15] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[01:12:15] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[01:12:15] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[01:12:15] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Raft-Time/Raft-Time/run/.sable/natives
+[2026-12-27T01:12:15.559365870Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[01:12:15] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[01:12:16] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] coral_atoll stands at -484 -566 for a test
+[01:12:16] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] mangrove_maze stands at -600 544 for a test
+[01:12:16] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] inkcap_sound stands at 505 639 for a test
+[01:12:16] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] torn_pennant stands at 927 -836 for a test
+[01:12:16] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] foxfire_cairn stands at 1557 572 for a test
+[01:12:16] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] coral_atoll stands at -484 -566 for a test
+[01:12:16] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] mangrove_maze stands at -600 544 for a test
+[01:12:16] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] inkcap_sound stands at 505 639 for a test
+[01:12:16] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] torn_pennant stands at 927 -836 for a test
+[01:12:16] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] foxfire_cairn stands at 1557 572 for a test
+[01:12:16] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the overworld is an ocean of islands
+[01:12:22] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crescent Bay at 0 0 (cherry slopes) in 6276 ms, 1501 KB
+[01:12:22] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] spawn on the beach at BlockPos{x=33, y=65, z=5}
+[01:12:22] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-27T01:12:22.564392910Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[01:12:22] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[01:12:25] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew End Temple at 3002 208 (Black rock, green light) in 3331 ms, 1554 KB
+[01:12:26] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-27T01:12:26.473697783Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[01:12:26] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[01:12:26] [Server thread/WARN] [co.ra.en.is.Isles/]: [Isles] no place fits coral_atoll
+[01:12:26] [Server thread/WARN] [co.ra.en.is.Isles/]: [Isles] no place fits mangrove_maze
+[01:12:26] [Server thread/WARN] [co.ra.en.is.Isles/]: [Isles] no place fits inkcap_sound
+[01:12:26] [Server thread/WARN] [co.ra.en.is.Isles/]: [Isles] no place fits torn_pennant
+[01:12:26] [Server thread/WARN] [co.ra.en.is.Isles/]: [Isles] no place fits foxfire_cairn
+[01:12:26] [Server thread/WARN] [co.ra.en.is.Isles/]: [Isles] no place fits coral_atoll
+[01:12:26] [Server thread/WARN] [co.ra.en.is.Isles/]: [Isles] no place fits mangrove_maze
+[01:12:26] [Server thread/WARN] [co.ra.en.is.Isles/]: [Isles] no place fits inkcap_sound
+[01:12:26] [Server thread/WARN] [co.ra.en.is.Isles/]: [Isles] no place fits torn_pennant
+[01:12:26] [Server thread/WARN] [co.ra.en.is.Isles/]: [Isles] no place fits foxfire_cairn
+[01:12:26] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the Nether is a lava ocean
+[01:12:26] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[01:12:26] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:27] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:28] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:28] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:28] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:30] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Soul Terraces at 0 0 (Soul sand and basalt) in 3824 ms, 1169 KB
+[01:12:30] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:30] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:30] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:30] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:31] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:32] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:32] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:32] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:33] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:33] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:34] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:34] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:35] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:36] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:36] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:36] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:37] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:37] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:38] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:38] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:39] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:39] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:40] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:40] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:41] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:41] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:42] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:12:42] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 26%
+[01:12:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 59%
+[01:12:43] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 17168 ms
+[01:12:43] [Server thread/INFO] [minecraft/DedicatedServer]: Done (28.499s)! For help, type "help"
+[01:12:43] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[01:12:43] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[01:12:43] [Server thread/WARN] [ne.ne.ne.co.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[ISLETEST] ok   the overworld is an ocean
+[ISLETEST] biomes {below minecraft:badlands=1383, below minecraft:bamboo_jungle=607, below minecraft:beach=2714, below minecraft:birch_forest=2118, below minecraft:cherry_grove=190, below minecraft:cold_ocean=6582, below minecraft:dark_forest=1827, below minecraft:deep_cold_ocean=12954, below minecraft:deep_dark=7023, below minecraft:deep_frozen_ocean=5137, below minecraft:deep_lukewarm_ocean=12139, below minecraft:deep_ocean=17324, below minecraft:desert=6325, below minecraft:dripstone_caves=4664, below minecraft:eroded_badlands=804, below minecraft:flower_forest=876, below minecraft:forest=11446, below minecraft:frozen_ocean=3408, below minecraft:frozen_peaks=142, below minecraft:frozen_river=883, below minecraft:grove=952, below minecraft:ice_spikes=83, below minecraft:jagged_peaks=183, below minecraft:jungle=2822, below minecraft:lukewarm_ocean=6825, below minecraft:lush_caves=7426, below minecraft:mangrove_swamp=691, below minecraft:meadow=1322, below minecraft:mushroom_fields=490, below minecraft:ocean=10531, below minecraft:old_growth_birch_forest=2237, below minecraft:old_growth_pine_taiga=552, below minecraft:old_growth_spruce_taiga=668, below minecraft:plains=11572, below minecraft:river=6529, below minecraft:savanna=4909, below minecraft:savanna_plateau=361, below minecraft:snowy_beach=466, below minecraft:snowy_plains=2497, below minecraft:snowy_slopes=436, below minecraft:snowy_taiga=2749, below minecraft:sparse_jungle=1938, below minecraft:stony_peaks=92, below minecraft:stony_shore=793, below minecraft:sunflower_plains=776, below minecraft:swamp=736, below minecraft:taiga=2794, below minecraft:warm_ocean=9432, below minecraft:windswept_forest=183, below minecraft:windswept_gravelly_hills=34, below minecraft:windswept_hills=219, below minecraft:windswept_savanna=450, below minecraft:wooded_badlands=908, minecraft:bamboo_jungle=73, minecraft:beach=1, minecraft:birch_forest=84, minecraft:cherry_grove=5, minecraft:cold_ocean=7934, minecraft:dark_forest=162, minecraft:deep_cold_ocean=10734, minecraft:deep_frozen_ocean=4546, minecraft:deep_lukewarm_ocean=9404, minecraft:deep_ocean=13374, minecraft:desert=276, minecraft:flower_forest=26, minecraft:forest=158, minecraft:frozen_ocean=4659, minecraft:ice_spikes=47, minecraft:jungle=94, minecraft:lukewarm_ocean=11449, minecraft:mangrove_swamp=26, minecraft:mushroom_fields=18, minecraft:ocean=14845, minecraft:old_growth_birch_forest=61, minecraft:old_growth_pine_taiga=50, minecraft:old_growth_spruce_taiga=46, minecraft:plains=329, minecraft:savanna=147, minecraft:snowy_plains=54, minecraft:snowy_taiga=46, minecraft:sparse_jungle=28, minecraft:sunflower_plains=65, minecraft:swamp=34, minecraft:taiga=179, minecraft:warm_ocean=11647}
+[ISLETEST] ok   deep dark lies under the sea
+[ISLETEST] ok   asking for far biomes builds no islands: 0 built, survey took 2819 ms []
+[ISLETEST] ok   a hopeless biome search costs little more than in an ordinary world: 7259 ms, ordinary world 17308 ms, islands built for it 0
+[01:13:11] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] Fjordland at 17890 -19562 is promised to minecraft:village_snowy
+[ISLETEST] ok   locate village answers at once: 4 ms, found BlockPos{x=17890, y=69, z=-19562}, 2154 blocks away, server thread waited for 0
+[01:13:11] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] Crescent Bay at 20429 -20838 is promised to minecraft:mansion
+[ISLETEST] ok   locate on_woodland_explorer_maps answers at once: 1 ms, found BlockPos{x=20429, y=69, z=-20838}, 941 blocks away, server thread waited for 0
+[ISLETEST] ok   locate on_ocean_explorer_maps answers at once: 52 ms, found BlockPos{x=20272, y=0, z=-20112}, 294 blocks away, server thread waited for 0
+[ISLETEST] ok   locate shipwreck answers at once: 7 ms, found BlockPos{x=20112, y=0, z=-20256}, 279 blocks away, server thread waited for 0
+[ISLETEST] ok   locate mineshaft answers at once: 3 ms, found BlockPos{x=20048, y=0, z=-20032}, 57 blocks away, server thread waited for 0
+[ISLETEST] ok   there are islands to find: 77
+[ISLETEST] ok   no two islands overlap: 0 pairs
+[ISLETEST] ok   open sea between any two islands: least 433 blocks edge to edge (Sundered Geode at -563 -4366), 1022 on average to the four nearest
+[ISLETEST] ok   spawn is on the start island's beach: BlockPos{x=33, y=65, z=5} standing on Block{minecraft:sand}
+[01:13:12] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew Coral Atoll at -484 -566 (pink atoll) in 1434 ms, 1730 KB
+[ISLETEST] coral_atoll pink atoll at -484 -566: drawn in 1464 ms, 400 chunks in 44145 ms, sites 0, structures {minecraft:mineshaft=2, minecraft:ocean_ruin_warm=1, minecraft:trial_chambers=1}
+[ISLETEST] coral_atoll ground {bamboo_fence=15, bamboo_mosaic=36, bamboo_mosaic_slab=18, bamboo_planks=216, barrel=4, bone_block=42, calcite=161, campfire=1, cut_sandstone=66, jungle_log=229, jungle_stairs=20, mossy_cobblestone=1, polished_granite=22, sand=261, sandstone=18541, smooth_quartz_slab=44, spruce_fence=2, stone=74, stripped_oak_log=24, suspicious_sand=2} biomes {desert=18240, warm_ocean=1539}
+[ISLETEST] ok   coral_atoll rock is where it was drawn: 0 holes in 108936 guarded blocks 
+[ISLETEST] ok   coral_atoll nothing fills its open space: 0 of 1344257 
+[ISLETEST] ok   coral_atoll built blocks stand: 0 of 33713 missing {}
+[ISLETEST] ok   coral_atoll chests hold loot: 3 chests, 0 bad
+[ISLETEST] ok   coral_atoll is kept with the save
+[ISLETEST] ok   coral_atoll exact blocks are exact: 2206 blocks, 0 differ, 0 without block entity 
+[ISLETEST] FAIL coral_atoll routes work in the world: 4 routes, blocked [sail: lee pass to the lagoon]
+[01:14:00] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] mangrove_maze seed 597131 drawn again, blocked: [sail: lane 1]
+[01:14:01] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew Mangrove Maze at -600 544 (root and mud) in 1990 ms, 1568 KB
+[ISLETEST] mangrove_maze root and mud at -600 544: drawn in 2020 ms, 380 chunks in 34932 ms, sites 1, structures {cataclysm:amethyst_nest=1, minecraft:mineshaft=2, minecraft:ocean_ruin_warm=1, minecraft:ruined_portal_swamp=1, minecraft:shipwreck=1}
+[ISLETEST] mangrove_maze ground {andesite=51, barrel=2, chest=3, cobblestone_slab=1, cracked_stone_bricks=5, crying_obsidian=1, dirt=5, gold_block=1, grass_block=2480, gravel=2, lily_pad=57, mangrove_log=2353, mangrove_planks=114, mangrove_roots=999, mangrove_slab=89, mangrove_stairs=59, moss_block=602, moss_carpet=929, mossy_cobblestone=3, mossy_stone_brick_slab=10, mossy_stone_brick_stairs=3, mossy_stone_bricks=2, mud=12326, muddy_mangrove_roots=2054, netherrack=73, oak_log=2678, obsidian=5, sand=51, spruce_fence=2, stone_brick_slab=5, stone_brick_stairs=2, stone_bricks=7, stripped_mangrove_log=20, stripped_oak_log=12} biomes {lukewarm_ocean=5007, mangrove_swamp=19999}
+[ISLETEST] ok   mangrove_maze rock is where it was drawn: 31 holes in 130208 guarded blocks water at -642, 60, 433
+[ISLETEST] ok   mangrove_maze nothing fills its open space: 0 of 2101367 
+[ISLETEST] ok   mangrove_maze built blocks stand: 0 of 43473 missing {}
+[ISLETEST] ok   mangrove_maze chests hold loot: 3 chests, 0 bad
+[ISLETEST] ok   mangrove_maze is kept with the save
+[ISLETEST] ok   mangrove_maze exact blocks are exact: 458 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   mangrove_maze routes work in the world: 6 routes, blocked []
+[01:14:42] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew Inkcap Sound at 505 639 (ink and violet) in 572 ms, 663 KB
+[ISLETEST] inkcap_sound ink and violet at 505 639: drawn in 591 ms, 156 chunks in 15414 ms, sites 0, structures {}
+[ISLETEST] inkcap_sound ground {bamboo=852, barrel=1, black_carpet=2, black_terracotta=1908, blue_carpet=2, bricks=1, cobblestone_slab=1, dark_oak_slab=5, dark_oak_stairs=31, deepslate=18, deepslate_coal_ore=1, dirt_path=80, grass_block=248, gravel=4, jungle_log=44, mossy_cobblestone=2, mud=795, mushroom_stem=144, oak_log=39, podzol=1314, purple_terracotta=924, tuff=84} biomes {bamboo_jungle=5656, lukewarm_ocean=806, lush_caves=38}
+[ISLETEST] ok   inkcap_sound rock is where it was drawn: 0 holes in 44166 guarded blocks 
+[ISLETEST] ok   inkcap_sound nothing fills its open space: 1 of 564268 dirt at 531, 63, 691
+[ISLETEST] ok   inkcap_sound built blocks stand: 0 of 14921 missing {}
+[ISLETEST] ok   inkcap_sound chests hold loot: 3 chests, 0 bad
+[ISLETEST] ok   inkcap_sound is kept with the save
+[ISLETEST] ok   inkcap_sound exact blocks are exact: 421 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   inkcap_sound routes work in the world: 4 routes, blocked []
+[01:14:59] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew Torn Pennant at 927 -836 (grey granite) in 173 ms, 207 KB
+[ISLETEST] torn_pennant grey granite at 927 -836: drawn in 180 ms, 56 chunks in 7843 ms, sites 0, structures {minecraft:mineshaft=1}
+[ISLETEST] torn_pennant ground {andesite=65, chest=1, cobblestone_slab=2, copper_ore=4, dark_oak_planks=53, deepslate_coal_ore=1, diorite=7, granite=403, granite_slab=14, gravel=20, moss_block=28, mossy_cobblestone=2, oak_log=1, red_wool=6, spruce_planks=33, spruce_slab=19, spruce_stairs=8, stripped_oak_log=6, stripped_spruce_log=19, stripped_spruce_wood=1, tuff=85, white_wool=2} biomes {beach=35, forest=488, ocean=257}
+[ISLETEST] ok   torn_pennant rock is where it was drawn: 0 holes in 5212 guarded blocks 
+[ISLETEST] ok   torn_pennant nothing fills its open space: 0 of 72142 
+[ISLETEST] ok   torn_pennant built blocks stand: 0 of 334 missing {}
+[ISLETEST] ok   torn_pennant chests hold loot: 2 chests, 0 bad
+[ISLETEST] ok   torn_pennant is kept with the save
+[ISLETEST] ok   torn_pennant exact blocks are exact: 335 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   torn_pennant routes work in the world: 2 routes, blocked []
+[01:15:07] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew Foxfire Cairn at 1557 572 (blue foxfire) in 303 ms, 227 KB
+[ISLETEST] foxfire_cairn blue foxfire at 1557 572: drawn in 314 ms, 64 chunks in 8183 ms, sites 0, structures {minecraft:mineshaft=1}
+[ISLETEST] foxfire_cairn ground {andesite=91, barrel=3, bee_nest=1, birch_log=15, chest=1, coal_ore=2, cobblestone_slab=1, copper_ore=4, dirt_path=39, grass_block=805, gravel=64, mossy_cobblestone=118, mossy_cobblestone_wall=2, rooted_dirt=10, sand=102, spruce_fence=1, spruce_log=14, spruce_wood=2, stripped_oak_log=4, stripped_spruce_log=7, warped_nylium=48, warped_stem=8} biomes {birch_forest=1098, ocean=244}
+[ISLETEST] ok   foxfire_cairn rock is where it was drawn: 0 holes in 16918 guarded blocks 
+[ISLETEST] ok   foxfire_cairn nothing fills its open space: 0 of 113758 
+[ISLETEST] ok   foxfire_cairn built blocks stand: 0 of 774 missing {}
+[ISLETEST] ok   foxfire_cairn chests hold loot: 2 chests, 0 bad
+[ISLETEST] ok   foxfire_cairn is kept with the save
+[ISLETEST] ok   foxfire_cairn exact blocks are exact: 579 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   foxfire_cairn routes work in the world: 3 routes, blocked []
+[01:15:58] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 42200ms or 844 ticks behind
+[ISLETEST] ok   CRESCENT_BAY water and lava lie still when chunks tick: 117 blocks, 0 changed, 0 of 58 places beside them wet, 0 otherwise filled 
+[01:16:16] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2757ms or 55 ticks behind
+[ISLETEST] ok   CRESCENT_BAY water and lava lie still after stones were set beside them and broken again: 117 blocks, 0 changed, 0 of 58 places beside them wet, 0 otherwise filled 
+[ISLETEST] Crescent Bay at 0 0 chunks still loaded before the reload: 49
+[ISLETEST] ok   CRESCENT_BAY water and lava lie still after a reload: 117 blocks, 0 changed, 0 of 58 places beside them wet, 0 otherwise filled 
+[ISLETEST] ok   CRESCENT_BAY water and lava lie still after a reload and more updates: 117 blocks, 0 changed, 0 of 58 places beside them wet, 0 otherwise filled 
+[01:16:51] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] drew Proving Ground at 3978 3954 (test) in 704 ms, 477 KB
+[01:17:15] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 24242ms or 484 ticks behind
+[ISLETEST] ok   PROVING_GROUND water and lava lie still when chunks tick: 675 blocks, 0 changed, 0 of 504 places beside them wet, 0 otherwise filled 
+[ISLETEST] ok   PROVING_GROUND water and lava lie still after stones were set beside them and broken again: 675 blocks, 0 changed, 0 of 504 places beside them wet, 0 otherwise filled 
+[ISLETEST] Proving Ground at 3978 3954 chunks still loaded before the reload: 0
+[ISLETEST] ok   PROVING_GROUND chunks were unloaded: 0 still loaded
+[ISLETEST] ok   PROVING_GROUND water and lava lie still after a reload: 675 blocks, 0 changed, 0 of 504 places beside them wet, 0 otherwise filled 
+[ISLETEST] ok   PROVING_GROUND water and lava lie still after a reload and more updates: 675 blocks, 0 changed, 0 of 504 places beside them wet, 0 otherwise filled 
+[ISLETEST] ok   what locate named is there: on_ocean_explorer_maps: 20272, 0, -20112
+[ISLETEST] ok   what locate named is there: shipwreck: 20112, 0, -20256
+[ISLETEST] ok   what locate named is there: mineshaft: 20048, 0, -20032
+[01:18:16] [Endless Ocean gazetteer/WARN] [co.ra.en.is.Isles/]: [Isles] Fjordland at 17890 -19562: 13 blocks of built dry air touch still water and will flood
+[01:18:16] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Fjordland at 17890 -19562 (temperate) in 10798 ms, 6891 KB
+[ISLETEST] ok   a promised village stands on the island that was named: Fjordland at 17890 -19562, surveyed in 18496 ms, found BlockPos{x=17882, y=122, z=-19450} in 214 us, book [Spot[x=18004, y=122, z=-19574, what=minecraft:ruined_portal], Spot[x=17882, y=122, z=-19450, what=minecraft:village_snowy], Spot[x=17922, y=114, z=-19666, what=minecraft:mansion], Spot[x=18040, y=122, z=-19628, what=minecraft:mansion], Spot[x=17848, y=122, z=-19406, what=minecraft:mansion], Spot[x=17986, y=122, z=-19622, what=minecraft:mansion], Spot[x=18045, y=121, z=-19589, what=minecraft:mansion], Spot[x=18070, y=122, z=-19616, what=minecraft:mansion], Spot[x=18014, y=127, z=-19526, what=minecraft:village_plains], Spot[x=18058, y=123, z=-19544, what=minecraft:mansion], Spot[x=-564, y=65, z=460, what=minecraft:ruined_portal_swamp]]
+[ISLETEST] DONE 61 checks, 1 failed
+[01:18:24] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[01:18:24] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[01:18:24] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[01:18:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[01:18:25] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[01:18:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[01:18:25] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[01:18:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[01:18:25] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[01:18:25] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[01:18:25] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[01:18:25] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[01:18:25] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798333904686.json
+
+BUILD SUCCESSFUL in 6m 42s
+7 actionable tasks: 4 executed, 3 up-to-date
