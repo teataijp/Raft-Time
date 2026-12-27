@@ -62,6 +62,8 @@ final class Stage {
 
     /** Weed that grows right up to the surface sticks out of the troughs of the waves and stands on the horizon like grass. For the film it is cut short. Also says whether a ruin stands in the way. */
     private static final Set<Long> CUT = new HashSet<>(); private static int top = Integer.getInteger("endlessocean.filmweed", 52), cut;
+    /** Fish and loose things lie in the troughs of the waves as green and yellow specks. */
+    static void sweep() { List<Entity> o = new ArrayList<>(); l.getAllEntities().forEach(o::add); for (Entity e : o) if (e instanceof net.minecraft.world.entity.item.ItemEntity || e instanceof Mob) e.discard(); }
     static void trim() {
         ChunkPos c = me.chunkPosition(); int r = srv.getPlayerList().getViewDistance() + 2; var water = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(); BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int x = c.x - r; x <= c.x + r; x++) for (int z = c.z - r; z <= c.z + r; z++) { if (CUT.contains(ChunkPos.asLong(x, z))) continue; var k = l.getChunkSource().getChunkNow(x, z); if (k == null) continue; CUT.add(ChunkPos.asLong(x, z));
@@ -99,7 +101,7 @@ final class Stage {
     private static Method blow;
 
     private static void script() throws Exception {
-        String name = System.getProperty("endlessocean.film"); int far = Integer.getInteger("endlessocean.filmfar", 16); Shot shot = Shots.of(name); say("take " + name + ", view " + far);
+        String name = System.getProperty("endlessocean.film"); int far = Integer.getInteger("endlessocean.filmfar", 16); Shot shot = Shots.of(name); say("take " + name + ", view " + far); Reel.resting = true;
         Minecraft mc = Minecraft.getInstance(); mc.submit(() -> { mc.options.pauseOnLostFocus = false; mc.options.renderDistance().set(far); mc.options.hideGui = true; mc.setScreen(null); }).join();
         on(() -> { EOConfig.WIND_SHIFT.set(0.0); EOConfig.HELM_VIEW.set(false); CrewConfig.ENEMIES.set(false); ShipPhysics.waits = false; var r = srv.getGameRules(); for (var k : List.of(GameRules.RULE_DAYLIGHT, GameRules.RULE_WEATHER_CYCLE, GameRules.RULE_DOMOBSPAWNING, GameRules.RULE_MOBGRIEFING)) r.getRule(k).set(false, srv); l.setWeatherParameters(12000, 0, false, false); l.setDayTime(shot.daytime()); sea(shot.waves());
             me.setGameMode(GameType.CREATIVE); me.setInvulnerable(true); me.getInventory().clearContent(); me.getAbilities().flying = true; me.onUpdateAbilities(); });
@@ -112,6 +114,8 @@ final class Stage {
         for (int i = 0; i < 20 && !get(() -> ShipControl.operate(me, w)); i++) ticks(10); ticks(20); say("captain at the wheel: " + get(() -> ShipControl.operator(l, w) == me)); on(() -> sails(true));
         if (shot.hands() > 0) { String[] k = {"japanese_samurai", "viking_berserker", "roman_legionary", "guandao_warrior", "egyptian_archer", "aztec_warrior"}; String[] c = new String[Math.min(shot.hands(), 12)]; for (int i = 0; i < c.length; i++) c[i] = k[i % k.length]; on(() -> crew(c)); ticks(120); say("hands on deck: " + get(() -> Crews.hands(ship.id).size()) + " of " + c.length + ", berths " + get(() -> Crews.berths(l, ship))); }
         shot.ship = ship.id; on(() -> shot.set()); ticks(100); say("ship at " + ship.at + " yaw " + ship.yaw + ", moving " + ship.motion.vx + " " + ship.motion.vz);
+        // the client must have been sent all the land the server has
+        for (int i = 0, had = -1, same = 0; i < 600 && same < 12; i++) { ticks(20); int n = mc.submit(() -> mc.level.getChunkSource().getLoadedChunksCount()).join(); same = n == had ? same + 1 : 0; had = n; if (same == 12) say("the client has " + n + " chunks"); }
         Reel.roll(shot); while (Reel.done == null) Thread.sleep(50); say("hands in the end: " + get(() -> { StringBuilder b = new StringBuilder(); for (Mob m : Crews.hands(ship.id)) b.append(m.getType().toShortString()).append(' ').append(Crews.duty(m)).append(", "); return b + ""; }));
     }
 }

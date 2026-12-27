@@ -11,7 +11,7 @@ abstract class Shot {
     final String name; final double length; /** Seconds the world runs unseen before the first picture, and frames a still picture gets to settle. */ double runup = 8; int settle = 14; UUID ship;
     private double yaw = Double.NaN;
     Shot(String name, double length) { this.name = name; this.length = length; }
-    void tick(MinecraftServer s, double t) { Stage.trim(); Stage.steer(speed(t), Stage.start); }
+    void tick(MinecraftServer s, double t) { Stage.trim(); Stage.steer(speed(t), Stage.start); Stage.sweep(); }
     double speed(double t) { return 9; }
     void tock(MinecraftServer s) {}
     void frame(Minecraft mc, Reel.Hull h, double t, float pt) {}

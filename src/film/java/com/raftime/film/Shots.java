@@ -44,7 +44,9 @@ final class Shots {
         private final Path3 p = new Path3(new double[]{0, 2.6, -7.5, 14, 6, 3, 70}, new double[]{2, 2.6, -7.4, 14, 14, 2, 70}, new double[]{4, 2.8, -6.6, 14, 22, 6, 70}, new double[]{6, 4, -5, 13.6, 12, 12, 70}, new double[]{7.6, 6.5, -2.6, 13, 9, 12, 69}, new double[]{9, 9, .4, 12, 9, 4, 68}, new double[]{10.5, 10, 5, 10.6, 9, -3, 67}, new double[]{12.5, 10.4, 11.5, 8.6, 7, -7, 66}, new double[]{15, 10.5, 17, 7, 5, -8, 65});
         @Override double[] survey(Reel.Hull h) { return h == null ? null : new double[]{h.at().x + 10, 110, h.at().z - 60, 0, 25, 105, 0}; }
         private double from = Double.NaN, last = 0;
-        @Override double[] camera(Reel.Hull h, double t) {
+        /** The draft's own places; view angle and the hand's roll follow from the time as they did then. */
+        @Override double[] camera(Reel.Hull h, double t) { double[] e = Track.eye((int) Math.round(t * 30)); return new double[]{e[0], e[1], e[2], e[3], e[4], p.at(Math.max(t, 0))[5], Math.sin(t * .61 + 5) * .12 * 1.6}; }
+        private double[] made(Reel.Hull h, double t) {
             double[] k = p.at(Math.max(t, 0)); if (Double.isNaN(camAt)) { camAt = 0; last = t; } if (t > 0) camAt += k[0] * (t - last); last = t; if (t <= 0) from = h.at().z + 18 * -t + 18 * 3 + 27 - 2.7 * 3 - 5; // her stem is abreast at three seconds
             Vec3 eye = new Vec3(Stage.start.x + k[2], 62.9 + k[1], from + camAt); double a = Math.toRadians(k[3]), e = Math.toRadians(k[4]); return look(eye, eye.add(-Math.sin(a) * Math.cos(e) * 50, Math.sin(e) * 50, Math.cos(a) * Math.cos(e) * 50), k[5], t, 1.6);
         }
