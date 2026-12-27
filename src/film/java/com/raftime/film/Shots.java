@@ -14,7 +14,7 @@ import java.util.*;
 final class Shots {
     private Shots() {}
     static Shot of(String n) {
-        return switch (n) { case "proof" -> new Proof(); case "clip1" -> new Surface(); case "dive" -> new Dive(); case "clip2" -> new Sails(); case "clip3" -> new Captain(); case "clip4" -> new Work(); case "clip5" -> new Ascent(); default -> throw new IllegalArgumentException(n); };
+        return switch (n) { case "proof" -> new Proof(); case "clip1" -> new Surface(); case "dive" -> new Dive(); case "clip2" -> new Sails(); case "clip3" -> new Captain(); case "clip4" -> new Work(); case "clip5" -> new Ascent(); case "clip6" -> new Bow(); default -> throw new IllegalArgumentException(n); };
     }
     /** A path that rides along with the ship. */
     private abstract static class Along extends Shot {
@@ -73,6 +73,39 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
         @Override double[] camera(Reel.Hull h, double t) { var c = Minecraft.getInstance().player; return new double[]{c.getX(), c.getEyeY(), c.getZ(), c.getYRot(), c.getXRot(), 70, 0}; }
         @Override void frame(Minecraft mc, Reel.Hull h, double t, float pt) {}
     }
+    /**
+     * Just above the water ahead of her, looking up at the tip of the bowsprit while she comes on and grows. Where the tip and the horizon lie in the picture
+     * is laid down, view angle and tilt follow from it, so that she looms more and more and neither the tip nor the water is ever lost. The low sun stands behind the sails.
+     */
+    private static final class Bow extends Shot {
+        Bow() { super("clip6", 8); } @Override long daytime() { return Long.getLong("endlessocean.filmtime", 10800); } @Override double waves() { return .7; } @Override double course() { return Integer.getInteger("endlessocean.filmcourse", 55); } @Override double speed(double t) { return 6; }
+        // how far ahead of the tip the eye is; where the tip and, below the middle, the horizon lie: 0 the middle, 1 the edge
+        private final Path3 p = new Path3(new double[]{0, 17.5, .40, .56}, new double[]{2.5, 15, .42, .58}, new double[]{5.5, 10.4, .50, .64}, new double[]{8, 7, .56, .70});
+        private BlockPos tip; private BlockPos tip() { if (tip == null) { for (BlockPos q : Stage.plan.places()) if (tip == null || q.getZ() > tip.getZ() || q.getZ() == tip.getZ() && q.getY() > tip.getY()) tip = q; Stage.say("the tip of the bow is at " + tip); } return tip; }
+        /** The sea at a place, softened over a good second, and never less than a hand above it. */
+        private static double ride(Vec3 e, float pt) { var o = com.raftime.endlessocean.ocean.Ocean.client(); var l = Minecraft.getInstance().level; double s = 0, now = o.surface(l, e.x, e.z, pt); int n = 0; for (int i = -12; i <= 12; i += 2) { s += o.surface(l, e.x, e.z, pt + i); n++; } return Math.max(s / n + .62, now + .4); }
+        private static double angle(double a, double b, double e) { double lo = .05, hi = 3; for (int i = 0; i < 40; i++) { double m = (lo + hi) / 2; if (Math.atan(a * m) + Math.atan(b * m) < e) lo = m; else hi = m; } return lo; }
+        @Override double[] survey(Reel.Hull h) { return h == null ? null : look(place(0).add(Stage.ahead(70, 30)).add(0, 45, 0), place(0), 110, 0, 0); }
+        @Override double[] camera(Reel.Hull h, double t) {
+            double[] k = p.at(Math.max(t, 0)); BlockPos b = tip(); Vec3 q = place(t).add(Stage.ahead(b.getZ() + .5, 0)); double side = Math.toRadians(13), high = 59.95 + b.getY() + .5;
+            Vec3 eye = q.add(Stage.ahead(Math.cos(side) * k[0], Math.sin(side) * k[0])); eye = new Vec3(eye.x, ride(eye, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)), eye.z);
+            // the angle of view at which tip and horizon fall on their lines, and the tilt that belongs to it
+            double up = Math.atan2(high - eye.y, k[0]), m = angle(k[1], k[2], up), tilt = Math.atan(k[2] * m); Vec3 to = q.add(Stage.ahead(-5, 0)).subtract(eye), d = new Vec3(to.x, 0, to.z).normalize();
+            return look(eye, eye.add(d.x * Math.cos(tilt) * 50, Math.sin(tilt) * 50, d.z * Math.cos(tilt) * 50), Math.toDegrees(2 * Math.atan(m)), t, .8);
+        }
+        /** The captain has left the wheel and looks out from the bow. */
+        @Override void set() {
+            java.util.Map<BlockPos, Integer> top = new java.util.HashMap<>(); for (BlockPos q : Stage.plan.places()) if (q.getZ() > 6 && Math.abs(q.getX()) < 2) top.merge(new BlockPos(q.getX(), 0, q.getZ()), q.getY(), Math::max); var l = Stage.l;
+            for (int z = 24; z > 6; z--) for (int x : new int[]{0, 1, -1}) {
+                Integer a = top.get(new BlockPos(x, 0, z)); if (a == null || a > 16) continue; BlockPos f = Stage.on(x, a, z); if (!l.getBlockState(f).isCollisionShapeFullBlock(l, f) || !l.getBlockState(f.above()).isAir() || !l.getBlockState(f.above(2)).isAir()) continue;
+                com.raftime.endlessocean.ship.ShipControl.leave(Stage.me); com.raftime.endlessocean.ship.ShipSpots.put(Stage.me, Stage.ship.sub(l), new Vec3(f.getX() + .5, f.getY() + 1, f.getZ() + .5)); Stage.say("the captain looks out at " + x + " " + z + ", height " + (a + 1) + " on " + l.getBlockState(f)); return;
+            }
+            Stage.say("no place at the bow");
+        }
+        /** A little water thrown up on both sides of the stem. */
+        @Override void tock(MinecraftServer s) { if (without("spray") || Stage.ship == null) return; var r = Stage.l.random; for (int i = 0; i < 5; i++) { double w = r.nextBoolean() ? 1 : -1; Vec3 q = Stage.ship.at.add(Stage.ahead(19.5 - r.nextDouble() * 3, w * (.6 + r.nextDouble() * 1.6))); Stage.l.sendParticles(Stage.me, net.minecraft.core.particles.ParticleTypes.SPLASH, true, q.x, 63.1, q.z, 2, .2, .05, .2, .1); } }
+    }
+
     private static final class Sails extends Along {
         // from astern of the main sail, a little below, into the evening sun: her course is west
         Sails() { super("clip2", 6, new double[]{0, 3.8, 8.6, -12, -2.2, 14.6, 0, 55}, new double[]{3, .9, 8.65, -12, -4.6, 14.7, 0, 55}, new double[]{6, -2.2, 8.7, -12, -7, 14.8, 0, 55}); }
