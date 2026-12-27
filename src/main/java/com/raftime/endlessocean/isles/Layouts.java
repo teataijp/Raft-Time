@@ -117,6 +117,9 @@ public final class Layouts {
             of(78, "gallows_reach", 344, 392, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.GallowsReach()),
             of(79, "the_empty_council", 388, 436, Kind.LARGE, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.TheEmptyCouncil()),
             of(80, "ember_viaduct", 428, 476, Kind.LARGE, Setting.ASH, new com.raftime.endlessocean.isles.design2.EmberViaduct()).withRare(),
+            of(81, "honeycomb_head", 328, 376, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.HoneycombHead()),
+            of(82, "the_running_hills", 440, 488, Kind.LARGE, Setting.DESERT, new com.raftime.endlessocean.isles.design2.TheRunningHills()),
+            of(83, "arrowfall", 356, 404, Kind.LARGE, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.Arrowfall()).withRare(),
             of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()).withRare(),
 
             // ---- trials 101-112
