@@ -29,7 +29,7 @@ if __name__=='__main__':
     if git('status','--porcelain').strip(): sys.exit('commit or put away your own changes first: a merge would swallow them')
     git('fetch','-q','origin','+refs/heads/atm10*:refs/remotes/origin/atm10*');refs={}
     for b in sys.argv[1:] or ['medium','small','large','temples','nether','small2']:
-        r='origin/atm10-'+b
+        here=b.endswith('+');b=b.rstrip('+');r=('' if here else 'origin/')+'atm10-'+b # a + takes the branch as it stands in the leads' worktrees, not pushed yet
         if not git('rev-parse','-q','--verify',r,ok=False): print(b,'has nothing pushed');continue
         refs[b]=r;n=git('rev-list','--count','HEAD..'+r).strip()
         if n=='0': print(b,'nothing new');continue

@@ -141,6 +141,10 @@ public final class Atlas {
     public boolean kept(int x, int y, int z) { Tile t = tile(x, z); int c = t.col(x, z); return c >= 0 && t.b.kept(c, Math.max(0, y - level + t.b.sea)) && y >= level - t.b.sea; }
 
     /** Whether the pack may not grow kelp and seagrass here. */
+    /** Highest block weeds may reach: a storm's trough takes five blocks off deep water and, like the swell, less over a shallow bed (Ocean.MAX_DEPTH). */
+    public int weeds(int x, int z) { return level - 2 - (int) Math.ceil(5 * Math.min(1, Math.max(0, level - ground(x, z)) / 10.)); }
+    /** Room somebody needs on a route of the design. */
+    public boolean way(int x, int y, int z) { Tile t = tile(x, z); int c = t.col(x, z), h = y - level + (t.b == null ? 0 : t.b.sea); return c >= 0 && h >= 0 && h < t.b.ny && t.b.way(c, h); }
     public boolean bare(int x, int z) { Tile t = tile(x, z); int c = t.b == null ? -1 : t.b.col(x - t.own.x, z - t.own.z); return c >= 0 && t.b.bare(c); }
 
     /** The island a column belongs to, or null in open water. */

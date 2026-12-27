@@ -8,6 +8,7 @@ def fetch(b):
     return d+'/o' if ok else None
 def commit(d): return open(d+'/SOURCE_COMMIT.txt').read().strip()[:8] if d and os.path.exists(d+'/SOURCE_COMMIT.txt') else 'none'
 reg={int(m[1]):(m[2],m[3].split('.')[-1],'.withRare' in m[0]) for m in re.finditer(r'^\s+of\((\d+), "(\w+)".*?new ([\w.]+)\(.*$',open(I+'Layouts.java').read(),re.M)}
+held=set(map(int,re.search(r'HELD = Set.of\(([^)]*)\)',open(I+'Layouts.java').read())[1].split(',')))
 A=fetch('out-audit-'+B);audit={}
 if A:
     for l in open(A+'/audit.tsv'):
@@ -30,13 +31,21 @@ for c in json.load(open('docs/atm10/isles2/register.json')):
     if r:
         n['reg']+=1;p=I+'design2/'+r[1]+'.java';src=open(p).read() if os.path.exists(p) else '';what='trial' if c['kind']=='trial' else 'settlement' if re.search(r'\bSettlement\b',src) else 'End Portal' if c['kind']=='end' else ''
     au=f'{a[5]} of {a[6]} (seeds {a[4]})' if a else '';full=a and a[5]==a[6];n['aud']+=bool(full);pc=pics.get(k,'');n['pic']+=bool(pc);g=tested(c['key'],ci) if r else '';q=tested(c['key'],pack) if r else '';n['ci']+=g=='passed';n['pack']+=q in('passed','drawn')
-    rows.append(f"| {k} | {c['key']} | {c['kind']} | {'yes'+(', rare' if r[2] else '') if r else ''} | {au} | {(a[12]+' / '+a[13]) if a else ''} | {what} | {pc} | {g} | {q} |")
+    rows.append(f"| {k} | {c['key']} | {c['kind']} | {('held back' if k in held else 'yes')+(', rare' if r[2] else '') if r else ''} | {au} | {(a[12]+' / '+a[13]) if a else ''} | {what} | {pc} | {g} | {q} |")
+import statistics as st;cl={}
+for a in audit.values(): cl.setdefault(a[2],[]).append(a)
+times='\n'.join(f'| {k.lower()} | {len(v)} | {st.median(int(a[12]) for a in v):.0f} | {max(int(a[13]) for a in v)} | {max(int(a[14]) for a in v)} | {st.median(int(a[15]) for a in v):.0f} | {max(int(a[16]) for a in v)} |' for k,v in cl.items())
 fail=[f"* {a[1]}: {a[17]}"+(f", {a[10]} failed to build" if a[10]!='0' else '') for _,a in sorted(audit.items()) if a[5]!=a[6]]
 open('docs/atm10/isles2/COVERAGE.md','w').write(f'''# Coverage of the 124 cards
-Made by `tools/isles/coverage.py`, not by hand. Registered {n['reg']}, audited without a fault {n['aud']}, with a picture {n['pic']}, with a passed test of their own in the game {n['ci']}, seen in the full pack {n['pack']}.
+Made by `tools/isles/coverage.py`, not by hand. Registered {n['reg']}, of which {len(held&set(reg))} are held back from worlds until they pass, audited without a fault {n['aud']}, with a picture {n['pic']}, with a passed test of their own in the game {n['ci']}, seen in the full pack {n['pack']}.
 Audit of {commit(A)}, CI run of {commit(C)}, pack runs of {', '.join(sorted({commit(d) for d in P})) or 'none'}. "passed" = a test of its own ran and nothing about it failed; "drawn" = it only stood in a test world. Times are median / 95% in ms on the CI machine. A picture proves that there is one, not that somebody liked it.
 
 | no | key | class | registered | audit | drawing ms | carries | picture | game test | full pack |
 |---|---|---|---|---|---|---|---|---|---|
-'''+'\n'.join(rows)+'\n'+('\n## What the audit still finds\n'+'\n'.join(fail)+'\n' if fail else ''))
+'''+'\n'.join(rows)+'\n'+f'''
+## Times by class, ms on the CI machine
+| class | designs | drawing, middle design's median | drawing, slowest design's 95% | longest of all | looking over, median | looking over, 95% |
+|---|---|---|---|---|---|---|
+{times}
+'''+('\n## What the audit still finds\n'+'\n'.join(fail)+'\n' if fail else ''))
 print(n,'audit faults:',len(fail))
