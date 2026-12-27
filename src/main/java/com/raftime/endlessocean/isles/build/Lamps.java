@@ -21,14 +21,14 @@ public final class Lamps {
 
     /** Every body of blocks with a light in it that touches nothing else, by faces. Each is a list of indices, column * ny + level. */
     private static List<int[]> loose(int nx, int nz, int ny, BitSet solid, BitSet lit, Set<Integer> spare) {
-        List<int[]> out = new ArrayList<>(); BitSet known = new BitSet(); int row = nx * ny; int[] q = new int[MOST + 8];
+        List<int[]> out = new ArrayList<>(); BitSet known = new BitSet(), mine = new BitSet(); mine.set(nx * nz * ny); /* one for all bodies, emptied after each: a new one per lamp would be as long as the island. The bit past the end stays set, or every clear() would look through the whole length for the last one */ int row = nx * ny; int[] q = new int[MOST + 8];
         for (int i = lit.nextSetBit(0); i >= 0; i = lit.nextSetBit(i + 1)) {
-            if (known.get(i)) continue; int a = 0, b = 0; boolean held = false; q[b++] = i; BitSet mine = new BitSet(); mine.set(i);
+            if (known.get(i)) continue; int a = 0, b = 0; boolean held = false; q[b++] = i; mine.set(i);
             while (a < b && !held) {
                 int p = q[a++], y = p % ny, x = p / ny % nx, z = p / row; if (y == 0 || x == 0 || z == 0 || x == nx - 1 || z == nz - 1 || spare.contains(p)) { held = true; break; }
                 for (int n : new int[]{p + 1, p - 1, p + ny, p - ny, p + row, p - row}) { if (n % ny == 0 && n == p + 1 || !solid.get(n) || mine.get(n)) continue; if (known.get(n) || b >= MOST) { held = true; break; } mine.set(n); q[b++] = n; }
             }
-            if (held) known.or(mine); else { for (int k = 0; k < b; k++) lit.clear(q[k]); out.add(Arrays.copyOf(q, b)); }
+            for (int k = 0; k < b; k++) { mine.clear(q[k]); if (held) known.set(q[k]); } if (!held) { for (int k = 0; k < b; k++) lit.clear(q[k]); out.add(Arrays.copyOf(q, b)); }
         }
         return out;
     }

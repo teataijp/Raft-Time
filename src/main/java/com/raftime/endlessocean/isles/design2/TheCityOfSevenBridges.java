@@ -19,7 +19,7 @@ public final class TheCityOfSevenBridges implements Blueprint {
     private static final Paving STREET = new Paving(new String[]{"stone_bricks", "andesite", "stone_bricks", "polished_andesite"}, new String[]{"stone_brick_slab", "andesite_slab", "stone_brick_slab", "polished_andesite_slab"}, STONE);
 
     /** The city's own axes: u along the shore, v inland, both whole numbers in the middle of a block. */
-    private record Axes(double ox, double oz, double ux, double uz, double vx, double vz) {
+    record Axes(double ox, double oz, double ux, double uz, double vx, double vz) {
         double x(double u, double v) { return ox + ux * u + vx * v; } double z(double u, double v) { return oz + uz * u + vz * v; } double u(double x, double z) { return (x - ox) * ux + (z - oz) * uz; } double v(double x, double z) { return (x - ox) * vx + (z - oz) * vz; }
         double[] p(double u, double v) { return new double[]{x(u, v), z(u, v)}; } String dir(double du, double dv) { return Joinery.FACE[Joinery.face(ux * du + vx * dv, uz * du + vz * dv)]; } /** The same as the number a Settlement takes for a front. */ int front(double du, double dv) { return Joinery.face(ux * du + vx * dv, uz * du + vz * dv) + 1 & 3; } String axis(boolean alongU) { return Math.abs(alongU ? ux : vx) > .5 ? "x" : "z"; }
     }
