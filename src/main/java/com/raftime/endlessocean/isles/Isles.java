@@ -2,7 +2,7 @@ package com.raftime.endlessocean.isles;
 
 import com.google.gson.*;
 import com.mojang.logging.LogUtils;
-import com.raftime.endlessocean.isles.build.Anchor;
+import com.raftime.endlessocean.isles.build.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -52,12 +52,23 @@ public final class Isles {
     /** Chunks a dimension has on disk in any state, by region (x << 32 | z): for tests. */
     public static Map<Long, BitSet> onDisk(ServerLevel l) throws java.io.IOException { return Ledger.started(regions(l)); }
     private static java.nio.file.Path regions(ServerLevel l) { return net.minecraft.world.level.dimension.DimensionType.getStorageFolder(l.dimension(), l.getServer().getWorldPath(LevelResource.ROOT)).resolve("region"); }
+    /** What our own files in a save say about islands: names of trials and villages, and where the ships lie, the pirates' too. Asked for once, when a world of 2.0 is opened. */
+    private static void mentioned(Path data, Set<String> named, List<int[]> spots) {
+        if (!Files.isDirectory(data)) return; try (var l = Files.list(data)) { for (Path p : l.filter(q -> q.getFileName().toString().matches("endlessocean_.*\\.dat")).toList()) try { walk(net.minecraft.nbt.NbtIo.readCompressed(p, net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompound("data"), named, spots); } catch (java.io.IOException | RuntimeException e) { LOG.warn("[Isles] could not look into {}: {}", p, e.toString()); } } catch (java.io.IOException e) { LOG.warn("[Isles] could not look into {}: {}", data, e.toString()); }
+    }
+    private static final java.util.regex.Pattern NAME = java.util.regex.Pattern.compile("[a-z_]+_-?\\d+_-?\\d+");
+    private static void walk(net.minecraft.nbt.Tag t, Set<String> named, List<int[]> spots) {
+        if (t instanceof net.minecraft.nbt.CompoundTag q && q.contains("atX") && q.contains("atZ")) spots.add(new int[]{(int) Math.floor(q.getDouble("atX")), (int) Math.floor(q.getDouble("atZ"))}); // a ship
+        if (t instanceof net.minecraft.nbt.CompoundTag c) for (String k : c.getAllKeys()) {
+            if (NAME.matcher(k).matches()) named.add(k); net.minecraft.nbt.Tag v = c.get(k); walk(v, named, spots);
+        } else if (t instanceof net.minecraft.nbt.ListTag l) l.forEach(v -> walk(v, named, spots)); else if (t instanceof net.minecraft.nbt.StringTag s && NAME.matcher(s.getAsString()).matches()) named.add(s.getAsString());
+    }
     public static void register(RandomState s, Atlas a, ServerLevel level) {
-        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); a.serve(level.getServer().getRunningThread()); a.book.open(a.store.dir.resolve("buildings.txt")); Ledger.open(a, a.store.dir, regions(level), a.book.promised()); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
+        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); a.serve(level.getServer().getRunningThread()); a.book.open(a.store.dir.resolve("buildings.txt")); Set<String> named = new HashSet<>(a.book.promised()); List<int[]> spots = new ArrayList<>(a.book.handed()); if (!Ledger.sorted(a.store.dir)) mentioned(regions(level).resolveSibling("data"), named, spots); Ledger.open(a, a.store.dir, regions(level), named, spots); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
     }
     /** Called while the overworld is being set up; null leaves the world as it is. */
     public static RandomState create(ServerLevel level, NoiseGeneratorSettings settings, net.minecraft.core.HolderGetter<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noises, long seed) {
-        if (!ocean(level)) return null; Atlas a = new Atlas(seed); if (Boolean.getBoolean("endlessocean.isletest") || Boolean.getBoolean("endlessocean.oldworldtest")) a.promise(IsleType.PROVING_GROUND); if (Boolean.getBoolean("endlessocean.settletest")) a.promise(IsleType.SETTLEMENT_GROUND); RandomState s = RandomState.create(IsleRouter.reshape(settings, a, level.registryAccess().lookupOrThrow(Registries.DENSITY_FUNCTION), noises), noises, seed);
+        if (!ocean(level)) return null; Atlas a = new Atlas(seed, Sea.OVERWORLD); if (Boolean.getBoolean("endlessocean.isletest") || Boolean.getBoolean("endlessocean.lamptest") || Boolean.getBoolean("endlessocean.oldworldtest")) a.promise(IsleType.PROVING_GROUND); if (Boolean.getBoolean("endlessocean.settletest")) a.promise(IsleType.SETTLEMENT_GROUND); RandomState s = RandomState.create(IsleRouter.reshape(settings, a, level.registryAccess().lookupOrThrow(Registries.DENSITY_FUNCTION), noises), noises, seed);
         register(s, a, level); LOG.info("[Isles] the overworld is an ocean of islands"); return s;
     }
 
@@ -102,7 +113,9 @@ public final class Isles {
     }
     /** Whether a building would stand on an island's landing, its moorings or something a trial needs. */
     private static boolean blocks(Atlas a, BoundingBox b, int cx, int cz) {
-        Isle i = a.isle(cx, cz); if (i == null || !i.drawn() || i.group() == 3 && Math.max(b.getXSpan(), b.getZSpan()) >= 64) return false; /* towns are promised to the huge islands */ List<Isle.Place> l = i.placesNow(); if (l == null && a.serving()) return false; /* only a guess for a map */ for (Isle.Place p : l != null ? l : i.places()) { boolean land = p.kind().equals(Anchor.LANDING) || p.kind().equals(Anchor.SPAWN); if (!land && !p.kind().equals(Anchor.MOORING) && !p.kind().equals(Anchor.HOOK)) continue; double r = land ? Math.max(3, p.r() * .6) : 1; if (p.pos().getX() + r >= b.minX() && p.pos().getX() - r <= b.maxX() && p.pos().getZ() + r >= b.minZ() && p.pos().getZ() - r <= b.maxZ() && (land || p.pos().getY() >= b.minY() - 1 && p.pos().getY() <= b.maxY() + 1)) return true; } return false;
+        Isle i = a.isle(cx, cz); if (i == null || !i.drawn() || i.group() == 3 && Math.max(b.getXSpan(), b.getZSpan()) >= 64) return false; /* towns are promised to the huge islands */ List<Isle.Place> l = i.placesNow(); if (l == null && a.serving()) return false; /* only a guess for a map */ for (Isle.Place p : l != null ? l : i.places()) { boolean land = p.kind().equals(Anchor.LANDING) || p.kind().equals(Anchor.SPAWN); if (!land && !p.kind().equals(Anchor.MOORING) && !p.kind().equals(Anchor.HOOK)) continue; double r = land ? Math.max(3, p.r() * .6) : 1; if (p.pos().getX() + r >= b.minX() && p.pos().getX() - r <= b.maxX() && p.pos().getZ() + r >= b.minZ() && p.pos().getZ() - r <= b.maxZ() && (land || p.pos().getY() >= b.minY() - 1 && p.pos().getY() <= b.maxY() + 1)) return true; }
+        // and not across the ways a design promises
+        Baked k = i.peek(); if (k == null && a.serving()) return false; if (k == null) k = i.baked(); if (i.plan().gen() == 1) return false; int over = 0; for (int x = b.minX(); x <= b.maxX(); x++) for (int z = b.minZ(); z <= b.maxZ(); z++) { int c = k.col(x - i.x, z - i.z); if (c >= 0 && k.routed(c) && ++over > 14) return true; } return false;
     }
 
     /** The flat place in this chunk that is kept for a building, if any. */

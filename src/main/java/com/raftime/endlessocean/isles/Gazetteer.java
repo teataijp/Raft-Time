@@ -76,6 +76,8 @@ public final class Gazetteer {
     private static String id(Holder<Structure> h) { return h.unwrapKey().map(k -> k.location().toString()).orElse("?"); }
     /** Everything written down, for tests and commands. */
     public List<Spot> spots() { List<Spot> l = new ArrayList<>(); pages.values().forEach(p -> l.addAll(p.spots.values())); return l; }
+    /** Places a map was drawn for, x and z. */
+    List<int[]> handed() { List<int[]> l = new ArrayList<>(); for (long k : given) l.add(new int[]{ChunkPos.getX(k), ChunkPos.getZ(k)}); return l; }
     /** Names of the islands a building was promised to. */
     Set<String> promised() { return Set.copyOf(promised.keySet()); }
     public boolean surveyed(Isle i) { Page p = pages.get(i.id()); return p != null && p.whole; }

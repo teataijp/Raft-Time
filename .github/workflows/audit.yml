@@ -1,29 +1,39 @@
 name: audit
 # Every registered design with many seeds against the construction standard, and its drawing times. Runs when a design, the kit or .github/audit-run changes. The table goes to the branch out-audit-BRANCH.
-on: { push: { branches: ['atm10-isles', 'atm10-nether'], paths: ['src/main/java/com/raftime/endlessocean/isles/**', '.github/audit-run', '.github/workflows/audit.yml'] } }
+on: { push: { branches: ['atm10-isles', 'atm10-echovillage', 'atm10-nether', 'atm10-temples'], paths: ['src/main/java/com/raftime/endlessocean/isles/**', '.github/audit-run', '.github/workflows/audit.yml', 'tools/isles/walk/**'] } }
 concurrency: { group: "audit-${{ github.ref }}", cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
   audit:
     strategy: { fail-fast: false, matrix: { shard: [0, 1, 2, 3, 4, 5, 6, 7] } }
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 95
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
-      - run: . .github/audit-run; export ONLY; HEAP=6g tools/isles/auditor.sh ${{ matrix.shard }} 8 $SEEDS $FIRST /tmp/audit-${{ matrix.shard }}.tsv $OLD
+      - run: . .github/audit-run; export ONLY; for f in $FIRST; do HEAP=6g tools/isles/auditor.sh ${{ matrix.shard }} 8 $SEEDS $f /tmp/audit-${{ matrix.shard }}-$f.tsv $OLD; done
+      - run: python3 tools/isles/walk/gate.py run ${{ matrix.shard }} 8 1001,1002,1003 /tmp/walk-${{ matrix.shard }}.tsv | tail -400
+        timeout-minutes: 40
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "audit-${{ matrix.shard }}", path: '/tmp/audit-*.tsv', retention-days: 3 }
+        with:
+          name: "audit-${{ matrix.shard }}"
+          path: |
+            /tmp/audit-*.tsv
+            /tmp/walk-*.tsv
+          retention-days: 3
   publish:
     needs: audit
     if: always() && !cancelled()
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: /tmp/o, merge-multiple: true }
       - shell: bash
         run: |
-          cd /tmp/o; cat audit-*.tsv | grep -v '^#' | sort -n > audit.tsv; cat audit-*.tsv | grep '^#' > findings.tsv; rm audit-*.tsv; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-audit-${GITHUB_REF_NAME}"
+          cd /tmp/o; cat audit-*.tsv | grep -v '^#' | sort -n > audit.tsv; cat audit-*.tsv | grep '^#' > findings.tsv; rm audit-*.tsv; cat walk-*.tsv | sort > walk.tsv; rm walk-*.tsv; python3 $GITHUB_WORKSPACE/tools/isles/walk/gate.py judge walk.tsv > severity1.txt || true; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-audit-${GITHUB_REF_NAME}"
           git init -q -b "$B"; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Audit of $GITHUB_SHA"; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} "$B"
+      - name: No design in use has a fault of severity 1
+        run: python3 tools/isles/walk/gate.py judge /tmp/o/walk.tsv

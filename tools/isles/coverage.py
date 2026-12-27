@@ -1,4 +1,4 @@
-"""Writes docs/atm10/isles2/COVERAGE.md: what exists of the 124 cards and what was proved about each. tools/isles/coverage.py [folder of pictures]
+"""Writes docs/atm10/isles2/COVERAGE.md: what exists of the 151 cards and what was proved about each. tools/isles/coverage.py [folder of pictures]
 Sources, none typed in by hand: register.json, Layouts.java, the audit's table (branch out-audit-BRANCH), the logs of the last CI run (out-BRANCH) and full pack run (out-pack-BRANCH-*), pictures by file name."""
 import json,os,re,subprocess,sys,tempfile,glob
 R=subprocess.check_output(['git','rev-parse','--show-toplevel'],text=True).strip();os.chdir(R);B=subprocess.check_output(['git','branch','--show-current'],text=True).strip();PIC=sys.argv[1] if len(sys.argv)>1 else '/home/claude/out/isles2'
@@ -36,7 +36,7 @@ import statistics as st;cl={}
 for a in audit.values(): cl.setdefault(a[2],[]).append(a)
 times='\n'.join(f'| {k.lower()} | {len(v)} | {st.median(int(a[12]) for a in v):.0f} | {max(int(a[13]) for a in v)} | {max(int(a[14]) for a in v)} | {st.median(int(a[15]) for a in v):.0f} | {max(int(a[16]) for a in v)} |' for k,v in cl.items())
 fail=[f"* {a[1]}: {a[17]}"+(f", {a[10]} failed to build" if a[10]!='0' else '') for _,a in sorted(audit.items()) if a[5]!=a[6]]
-open('docs/atm10/isles2/COVERAGE.md','w').write(f'''# Coverage of the 124 cards
+open('docs/atm10/isles2/COVERAGE.md','w').write(f'''# Coverage of the 151 cards
 Made by `tools/isles/coverage.py`, not by hand. Registered {n['reg']}, of which {len(held&set(reg))} are held back from worlds until they pass, audited without a fault {n['aud']}, with a picture {n['pic']}, with a passed test of their own in the game {n['ci']}, seen in the full pack {n['pack']}.
 Audit of {commit(A)}, CI run of {commit(C)}, pack runs of {', '.join(sorted({commit(d) for d in P})) or 'none'}. "passed" = a test of its own ran and nothing about it failed; "drawn" = it only stood in a test world. Times are median / 95% in ms on the CI machine. A picture proves that there is one, not that somebody liked it.
 

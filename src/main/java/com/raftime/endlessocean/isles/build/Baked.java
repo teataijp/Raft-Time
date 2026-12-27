@@ -18,6 +18,8 @@ public final class Baked {
     /** Per column: 1 sandy ground, 2 something built here, 4 outer ring of plain seabed, 8 no water weeds, 16 sailing lane, 32 on a walking route. */
     /** Blocks of built dry air that touch still water at a side or from above; known only right after building. */
     public int leaks;
+    /** Lamps that hang in the air on this island, looked for once. Empty on everything drawn since they are mended. */
+    private volatile int[][] loose; public int[][] loose() { int[][] l = loose; return l != null ? l : (loose = Lamps.loose(this)); }
     private final byte[] flags; private final double[][] clearings;
 
     public static Baked of(Volume v) {
@@ -97,7 +99,8 @@ public final class Baked {
     public boolean sandy(int c) { return (flags[c] & 1) != 0; }
     public boolean bare(int c) { return (flags[c] & 8) != 0; }
     /** Where somebody on one of the design's routes needs room for feet and head: no trunk and no bamboo there. */
-    public boolean way(int c, int y) { if ((flags[c] & 32) == 0) return false; int g = local(c, y); return y >= g && y < g + 3; }
+    public boolean routed(int c) { return (flags[c] & 32) != 0; }
+    public boolean way(int c, int y) { if (!routed(c)) return false; int g = local(c, y); return y >= g && y < g + 3; }
     /** On the way a raft takes in. */
     public boolean lane(int c) { return (flags[c] & 16) != 0; }
     public boolean busy(int c) { return (flags[c] & 2) != 0; }
@@ -114,6 +117,9 @@ public final class Baked {
         if (y >= sea - 1 && y >= top(c)) for (double[] q : clearings) if (hypot(x - q[0], z - q[1]) < q[2]) return true;
         return boxed(x, y - sea, z);
     }
+    /** Whether the design has protected boxes at all, and whether one covers this block. */
+    public boolean boxes() { return boxes.length > 0; }
+    public boolean boxed(int c, int y) { return boxed(c % nx - nx / 2. + .5, y - sea, c / nx - nz / 2. + .5); }
     private boolean boxed(double x, int y, double z) { for (double[] q : boxes) if (x >= q[0] && x <= q[3] && z >= q[2] && z <= q[5] && y >= q[1] && y <= q[4]) return true; return false; }
     /** Rock no cave may open. */
     public boolean guarded(int c, int y) { if (y < 0 || y >= ny) return false; int k = code(c, y); return k == GUARDED || k >= PLACE || k == ROCK && boxes.length > 0 && boxed(c % nx - nx / 2. + .5, y - sea, c / nx - nz / 2. + .5); }

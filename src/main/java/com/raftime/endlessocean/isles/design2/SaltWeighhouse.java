@@ -126,7 +126,7 @@ public final class SaltWeighhouse implements Blueprint {
             for (Scale.Cell q : Scale.cells(Scale.tilt(0, load[0]), 0, load[0])) F.block(q.u(), q.y(), q.v(), q.state(), q.state().contains("calcite") ? CALCITE : q.state().contains("wool") ? PLANKS_DARK : q.state().contains("chain") ? IRON : q.state().contains("blackstone") ? BRICK_BLACK : COPPER); F.hook("scale", 0, 0, 0, F.q);
         }
         /** A short text on the front of a block. */
-        void wall(double u, double y, double v, String key) { b(u, y, v, "oak_wall_sign[facing=" + F.dir(0, -1) + ",waterlogged=false]", LEAVES); F.hook("sign:" + key, u, y, v, 0); }
+        void wall(double u, double y, double v, String key) { b(u, y, v, "oak_wall_sign[facing=" + F.dir(0, -1) + ",waterlogged=false]", LEAVES); reads.add(new Read(key, cell(F.X(u, v), F.Z(u, v)), (int) y + F.y + sea, Sight.of(F.dir(0, -1)), true)); F.put(u, y + 1, -10, AIR); }
         void done() {
             F.reach("gate", 0, 0, -8, 1.5, 0); F.reach("levers", 6, 0, -8, 1.5, 0); F.reach("counting room", 2, -8, 0, 2, 0); F.reach("bolt", -4, -8, 0, 1.5, 0); reach("back way", out[0], FLOOR - 9, out[2], 5, 0);
             F.protect(-14, -12, -12, 13, 26, 13); look(Math.atan2(land[1] - focus[1], land[0] - focus[0]), 28, 12); pitch = 27; zoom = 1.3; finish();

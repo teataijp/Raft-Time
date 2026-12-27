@@ -37,7 +37,7 @@ final class Sailor {
         mob = m; m.goalSelector.removeAllGoals(g -> g instanceof SailorGoal || ghost && !(g instanceof net.minecraft.world.entity.ai.goal.FloatGoal)); if (ghost) m.targetSelector.removeAllGoals(g -> true);
         m.goalSelector.addGoal(0, new SailorGoal(this)); m.getPersistentData().putUUID(TAG, home); m.setPersistenceRequired();
     }
-    void release() { mob.goalSelector.removeAllGoals(g -> g instanceof SailorGoal); mob.getPersistentData().remove(TAG); mob.setNoGravity(false); }
+    void release() { mob.goalSelector.removeAllGoals(g -> g instanceof SailorGoal); mob.getPersistentData().remove(TAG); mob.setNoGravity(false); Drill.tune(mob, 1); }
     boolean dead() { return mob.isDeadOrDying() || mob.isRemoved() && mob.getRemovalReason() != null && mob.getRemovalReason().shouldDestroy(); }
     boolean here() { return !mob.isRemoved() && mob.isAlive(); }
     boolean leaping() { return to != null; }
@@ -51,7 +51,8 @@ final class Sailor {
     void work() {
         ServerLevel l = level(); Vessel v = Fleet.of(l).get(on); ServerSubLevel s = v == null ? null : v.sub(l); Company c = Crews.company(home); if (s == null || c == null || leaping()) return;
         if (cool > 0) cool--; mob.getNavigation().stop(); mob.fallDistance = 0; Deck d = Crews.deck(l, v);
-        if (job == Job.FIGHT) { fight(l, v, s, d); return; }
+        boolean ours = mob instanceof com.raftime.endlessocean.skill.Caster k && (com.raftime.endlessocean.skill.Skills.busy(k) || com.raftime.endlessocean.skill.Skills.held(k)); if (ours) return;
+        if (job == Job.FIGHT) { if (mob instanceof com.raftime.endlessocean.skill.Caster) mob.setTarget(foe); fight(l, v, s, d); return; } if (mob instanceof com.raftime.endlessocean.skill.Caster && mob.getTarget() != null) mob.setTarget(null);
         if (stand == null || !go(l, s, d, stand)) return;
         if (spot != null) { Vec3 w = Crew.world(l, spot); mob.getLookControl().setLookAt(w.x, w.y, w.z, 30, 30); }
         switch (job) {
@@ -64,8 +65,9 @@ final class Sailor {
 
     /** Looks out over the rail or about the deck, and now and then at whoever is close. */
     private void idle(ServerLevel l, ServerSubLevel s) {
+        if (mob instanceof com.raftime.endlessocean.echo.Performer p && p.hauling() != null) return;
         if (--gaze <= 0) {
-            gaze = 40 + l.random.nextInt(90); turn = (l.random.nextFloat() - 0.5f) * 1.4f; face = null;
+            gaze = 40 + l.random.nextInt(90); if (mob instanceof com.raftime.endlessocean.echo.Performer p) p.pastime(l.random); turn = (l.random.nextFloat() - 0.5f) * 1.4f; face = null;
             if (l.random.nextInt(3) == 0) for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(5, 2, 5), e -> e != mob && e.isAlive() && !e.isSpectator())) if (face == null || e.distanceToSqr(mob) < face.distanceToSqr(mob)) face = e;
         }
         if (face != null && face.isAlive() && face.distanceToSqr(mob) < 49) { mob.getLookControl().setLookAt(face, 12, 20); return; }

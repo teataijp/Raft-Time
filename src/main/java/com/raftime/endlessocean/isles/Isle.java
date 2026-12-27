@@ -68,6 +68,8 @@ public final class Isle {
     public boolean drawn() { return plan().design() != null; }
     /** Seed of the n-th try at drawing this island (0 .. 999,999, the numbers the preview tool takes). */
     public long drawing(int n) { Layout l = plan(); return Math.floorMod((l.gen() == 1 ? seed : mix(seed, l.key().hashCode(), 21)) + n * 7919L, 1000000L); }
+    /** Height of the sea around it. */
+    public int level() { return sea.level(); }
     /** Name that stays the same for the life of the world. */
     public String id() { return place.name().toLowerCase(Locale.ROOT) + "_" + x + "_" + z; }
     @Override public String toString() { return plan().title() + " at " + x + " " + z; }
@@ -77,7 +79,9 @@ public final class Isle {
     boolean begun() { java.nio.file.Path d = store.dir; return baked != null || d != null && java.nio.file.Files.exists(d.resolve(id() + ".isle")); }
     /** The finished island if it is at hand; never waits. */
     public Baked peek() { return baked; }
-    public void prepare() { if (baked == null && drawn()) store.ahead(this); }
+    public void prepare() { prepare(0); }
+    /** far = how urgent, in blocks: the smallest is drawn first. */
+    public void prepare(double far) { if (baked == null && drawn()) store.ahead(this, far); }
     /** Climate the design asked for; kept when the island itself is put away. */
     private volatile double ownTemp = Double.NaN, ownHumid = Double.NaN, ownRelief = Double.NaN; private volatile int variant; private volatile Climate zones;
     void learn(Baked b) { ownTemp = b.temp; ownHumid = b.humid; ownRelief = b.relief; variant = b.variant; zones = b.climate; }

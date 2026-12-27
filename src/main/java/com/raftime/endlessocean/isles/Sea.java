@@ -7,7 +7,12 @@ import com.raftime.endlessocean.isles.build.Mat;
  * groups with their weights fill the cells (an empty group is skipped), giants fill the huge grid; each of rare exists at least once within 6,000 blocks, none within 1,000 of the middle.
  * temple is a single island 3,000 to 4,500 blocks out. Blocks are only written from minY to maxY. allSurface: the dimension has no surface/underground split.
  */
-public record Sea(String name, int level, Mat fluid, int cell, int huge, IsleType[][] groups, double[] weights, float empty, IsleType[] giants, IsleType[] rare, IsleType start, IsleType temple, int minY, int maxY, boolean allSurface, Bed bed) {
+public record Sea(String name, int level, Mat fluid, int cell, int huge, IsleType[][] groups, double[] weights, float empty, IsleType[] giants, IsleType[] rare, IsleType start, IsleType temple, int minY, int maxY, boolean allSurface, Bed bed, double k) {
+    public Sea(String name, int level, Mat fluid, int cell, int huge, IsleType[][] groups, double[] weights, float empty, IsleType[] giants, IsleType[] rare, IsleType start, IsleType temple, int minY, int maxY, boolean allSurface, Bed bed) { this(name, level, fluid, cell, huge, groups, weights, empty, giants, rare, start, temple, minY, maxY, allSurface, bed, 1); }
+    /** Distances between the places of 2.1 against those of 2.0: about 1.38 times as many islands on the same water. The islands themselves keep their size. */
+    public static final double DENSE = .85;
+    /** The same ocean on the chart of 2.1. k scales every distance the chart keeps between places. */
+    public Sea dense() { return new Sea(name, level, fluid, (int) Math.round(cell * DENSE), (int) Math.round(huge * DENSE), groups, weights, empty, giants, rare, start, temple, minY, maxY, allSurface, bed, DENSE); }
     /** Height of the open seabed relative to the sea. */
     @FunctionalInterface public interface Bed { double at(double x, double z, long seed); }
 

@@ -247,7 +247,9 @@ public class LargeKit extends Volume {
     }
     public void cairn(double x, double z, double s) { int y = at(x, z); double[] q = {1.6, 1.3, .9, .6}; built(() -> { for (int i = 0; i < 4; i++) ball(x, y + i * 1.4 * s, z, q[i] * s, i % 2 == 1 ? ANDESITE : STONE, .9 * s); }); }
     public void henge(double x, double z, double R, int n, Mat m, int h, Mat core, double fall) {
-        int y = at(x, z); built(() -> { for (int k = 0; k < n; k++) { double t = k / (double) n * 6.283 + .2, a = x + Math.cos(t) * R, b = z + Math.sin(t) * R; int q = r.random() > fall ? h : 2; box(a - .5, at(a, b) - 2, b - .5, a + .5, at(a, b) + q - 1, b + .5, m); if (q == h && k % 2 == 0) { double u = (k + 1) / (double) n * 6.283 + .2; tube(new double[][]{{a, y + h, b}, {x + Math.cos(u) * R, y + h, z + Math.sin(u) * R}}, 1, m); } } cyl(x, y - 1, y, z, 3, m); cyl(x, y + 1, y + 1, z, 1.7, m); put(x, y + 2, z, core); });
+        int y = at(x, z); int[] top = new int[n]; built(() -> { for (int k = 0; k < n; k++) { double t = k / (double) n * 6.283 + .2, a = x + Math.cos(t) * R, b = z + Math.sin(t) * R; int g = at(a, b), q = r.random() > fall ? h : 2; box(a - .5, g - 2, b - .5, a + .5, g + q - 1, b + .5, m); top[k] = q == h ? g + h : -999 - k; }
+            // a lintel lies only on two stones that stand and are level
+            for (int k = 0; k + 1 < n; k += 2) if (top[k] == top[k + 1]) { double t = k / (double) n * 6.283 + .2, u = (k + 1) / (double) n * 6.283 + .2; tube(new double[][]{{x + Math.cos(t) * R, top[k], z + Math.sin(t) * R}, {x + Math.cos(u) * R, top[k], z + Math.sin(u) * R}}, 1, m); } cyl(x, y - 1, y, z, 3, m); cyl(x, y + 1, y + 1, z, 1.7, m); put(x, y + 2, z, core); });
     }
     public void henge(double x, double z, double R, int n) { henge(x, z, R, n, BRICK_MOSSY, 5, LANTERN, .25); }
     /** Chest with a lantern beside it. */

@@ -12,9 +12,11 @@ import static com.raftime.endlessocean.isles.build.Mat.*;
 public final class Causeway implements Blueprint {
     private static final String PLAN = "33.17 15.36 16.45 17.64 26.73 34.82"; private static final int N = 5, HIGH = 22, FIRST = 11; private static final double R = 4.6;
     @Override public Volume build(long seed) { return new Work(seed); }
+    /** The widest jump of every leg from the landing to the shrine, without water, ladders or a hook. For the tests. */
+    public static int[] jumps(long seed) { return new Work(seed).jumps; }
 
     private static final class Work extends TrialKit {
-        final Sketch S; final Frame F; final double[] focus, land; final double[][] pier = new double[N][]; final double[] end; final int[] top = new int[N + 1], kind = new int[N]; final double[][] line; double[][] way; double[] fall; final int den;
+        final Sketch S; final Frame F; final double[] focus, land; final double[][] pier = new double[N][]; final double[] end; final int[] top = new int[N + 1], kind = new int[N]; final double[][] line; double[][] way; double[] fall; final int den; int[] jumps;
         Work(long seed) {
             super(288, 96, seed, 26); pal = "highland"; temp = -.1; humid = .3; relief = .4;
             int turn = (int) (hash(seed, 3, 105) * 4); S = new Sketch(PLAN, 236, seed, .05, hash(seed, 7, 41) < .5, turn * PI / 2); focus = S.spot("82"); land = S.spot("17"); double[] a = S.spot("36"), b = S.spot("45"), m = S.spot("64"), e = S.spot("73");
@@ -80,7 +82,7 @@ public final class Causeway implements Blueprint {
             String dir = ux > 0 ? "east" : ux < 0 ? "west" : uz > 0 ? "south" : "north"; double fx = x + ux * (q + 1), fz = z + uz * (q + 1); for (int o = -2; o <= 2; o++) for (int e = 1; e <= 3; e++) { double px = x + ux * (q + e) + uz * o, pz = z + uz * (q + e) + ux * o; for (int y = -sea + 1; y <= -1; y++) course(px, y, pz); for (int y = 0; y < T + 2; y++) { int yy = y; built(() -> put(px, yy, pz, AIR)); } } for (int y = 0; y < T; y++) { int yy = y; built(() -> block(fx, yy, fz, "minecraft:ladder[facing=" + dir + "]", VINE)); } reach("ladder " + (k + 1), fx, 0, fz, 2, 0);
             for (int o = -2; o <= 2; o += 4) { bw(x + ux * (q + 1) + uz * o, 0, z + uz * (q + 1) + ux * o, "stone_brick_wall[up=true]", BRICK); bw(x + ux * (q + 1) + uz * o, 1, z + uz * (q + 1) + ux * o, "lantern[hanging=false]", LANTERN); }
             if (k == den) { // a dry room behind the shelf, for whoever was washed up
-                for (int e = 0; e <= q; e++) for (int o = -1; o <= 1; o++) for (int y = 0; y < 3; y++) { boolean door = e > 4; if (door && (o != -1 || y > 1)) continue; double px = x + ux * e + uz * o * (1), pz = z + uz * e + ux * o; int yy = y; built(() -> put(px, yy, pz, AIR)); } double hx = x, hz = z; chest(hx, 0, hz, "secret"); secret(hx, 0, hz); bw(x + uz, 0, z + ux, "hay_block[axis=y]", LEAVES_GOLD); bw(x + ux * 2 + uz, 2, z + uz * 2 + ux, "lantern[hanging=true]", LANTERN); reach("room of the washed up", x + ux * 2, 0, z + uz * 2, 1.4, 0); built(() -> { block(x + ux * 3 + uz, 0, z + uz * 3 + ux, "minecraft:dark_oak_sign[rotation=" + (ux > 0 ? 12 : ux < 0 ? 4 : uz > 0 ? 0 : 8) + ",waterlogged=false]", LEAVES); }); hook("sign:causeway.secret", x + ux * 3 + uz, 0, z + uz * 3 + ux, 0); }
+                for (int e = 0; e <= q; e++) for (int o = -1; o <= 1; o++) for (int y = 0; y < 3; y++) { boolean door = e > 4; if (door && (o != -1 || y > 1)) continue; double px = x + ux * e + uz * o * (1), pz = z + uz * e + ux * o; int yy = y; built(() -> put(px, yy, pz, AIR)); } double hx = x, hz = z; chest(hx, 0, hz, "secret"); secret(hx, 0, hz); bw(x + uz, 0, z + ux, "hay_block[axis=y]", LEAVES_GOLD); bw(x + ux * 2 + uz, 2, z + uz * 2 + ux, "lantern[hanging=true]", LANTERN); reach("room of the washed up", x + ux * 2, 0, z + uz * 2, 1.4, 0); reads.add(new Read("causeway.secret", cell(x + ux * 4 + uz, z + uz * 4 + ux), sea, Sight.of(ux > 0 ? "west" : ux < 0 ? "east" : uz > 0 ? "north" : "south"), false)); }
             protect(x - 9, -sea + 1, z - 9, x + 9, T + 9, z + 9); double[] h = new double[]{x + ux * 14, z + uz * 14}; if (k == 2) { label(h[0], h[1], "eye: ladder", 4); label(x, z, "aim: ladder", 8); }
         }
         /** Steps from the landing up to the first pier. */
@@ -113,7 +115,7 @@ public final class Causeway implements Blueprint {
         void done() {
             F.reach("shrine", 0, 0, 2, 2, 3); F.protect(-18, -4, -18, 18, 26, 18); double ax = (land[0] + focus[0]) / 2, az = (land[1] + focus[1]) / 2; double an = Math.atan2(focus[1] - land[1], focus[0] - land[0]); look(an + PI / 2, 20, 12); pitch = 26; zoom = 1.25; finish();
             // the way as it is meant: from the landing over all piers to the shrine, dry shod, without a ladder, no jump wider than three blocks
-            double[][] p = new double[N + 2][]; p[0] = new double[]{land[0], at(land[0], land[1]), land[1]}; for (int k = 0; k < N; k++) p[k + 1] = new double[]{pier[k][0], top[k], pier[k][1]}; p[N + 1] = new double[]{F.X(0, 0), HIGH, F.Z(0, 0)}; int[] w = leaps(p); note = "jumps " + Arrays.toString(w); for (int i = 0; i < w.length; i++) if (w[i] > 3) { unreached.add("leap " + i); needs.add(new Need(false, p[0][0], p[0][2], 1e6, Double.NaN, 1e6, 0, "leap " + i)); }
+            double[][] p = new double[N + 2][]; p[0] = new double[]{land[0], at(land[0], land[1]), land[1]}; for (int k = 0; k < N; k++) p[k + 1] = new double[]{pier[k][0], top[k], pier[k][1]}; p[N + 1] = new double[]{F.X(0, 0), HIGH, F.Z(0, 0)}; int[] w = jumps = leaps(p); for (int i = 0; i < w.length; i++) if (w[i] > 3) { unreached.add("leap " + i); needs.add(new Need(false, p[0][0], p[0][2], 1e6, Double.NaN, 1e6, 0, "leap " + i)); }
         }
     }
 }

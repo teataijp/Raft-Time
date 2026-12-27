@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates every model, texture, Blockbench source, recipe, loot table and data file of Endless Ocean.
 Run from the project root: python3 tools/gen_assets.py   (needs numpy and Pillow)"""
-import base64, io, json, math, os, random, uuid
+import base64, io, json, math, os, random, sys, uuid
 import numpy as np
 from PIL import Image
 R='src/main/resources/'; A=R+'assets/endlessocean/'; D=R+'data/endlessocean/'
@@ -362,6 +362,13 @@ def heart(i,r):
     for (x,y) in ((8,7),(9,8)): i[y,x]=(214,70,92,255)
 tex('tidal_heart',(0,0,0),heart,16,'item'); w(A+'models/item/tidal_heart.json',{'parent':'minecraft:item/generated','textures':{'layer0':'endlessocean:item/tidal_heart'}})
 
+# ---------------------------------------------------------------- coins and papers, drawn by hand: art/upgrades
+import shutil
+PAPER=['upgrade_speed','upgrade_cannon_damage','upgrade_hull','upgrade_crew']
+os.makedirs(A+'textures/gui',exist_ok=True)
+for _n in ['gold_coin']+PAPER: shutil.copyfile(f'art/upgrades/item/{_n}.png',f'{A}textures/item/{_n}.png'); w(f'{A}models/item/{_n}.json',{'parent':'minecraft:item/generated','textures':{'layer0':'endlessocean:item/'+_n}})
+for _n in ['slot_'+k for k in PAPER]+['tab_ship_upgrades']: shutil.copyfile(f'art/upgrades/gui/{_n}.png',f'{A}textures/gui/{_n}.png')
+
 # ---------------------------------------------------------------- pictures of the action wheel, one letter a pixel; a dark rim is added around them
 PIC={'menu':"""
 .......g........
@@ -523,6 +530,7 @@ CONF=dict(port='Port Bench',berthReach='Search for a berth (blocks)',calmSeconds
  stormMinMinutes='Shortest time between storms (minutes)',stormMaxMinutes='Longest time between storms (minutes)',peakMinSeconds='Shortest storm peak (seconds)',peakMaxSeconds='Longest storm peak (seconds)',rampSeconds='Storm build-up time (seconds)',calmWaveMin='Smallest calm waves',calmWaveMax='Largest calm waves',stormSeaMin='Smallest storm waves',stormSeaMax='Largest storm waves',bossSea='Waves during the Leviathan fight',rogueChance='Rogue wave chance',rogueSeaMin='Smallest rogue wave',rogueSeaMax='Largest rogue wave',
  stormDanger='Storm danger',stormDamage='Storm damage (0 = off)',waveSlamDamage='Wave slam damage',waveSlamMinSeconds='Shortest time between wave slams (seconds)',waveSlamMaxSeconds='Longest time between wave slams (seconds)',gustMinSeconds='Shortest time between gusts (seconds)',gustMaxSeconds='Longest time between gusts (seconds)',sailTearChance='Chance a gust tears an open sail',lightningMinSeconds='Shortest time between strikes on the ship (seconds)',lightningMaxSeconds='Longest time between strikes on the ship (seconds)',lightningHearts='Hearts lost to a direct strike',lightningHullDamage='Lightning damage to the ship',lightningRodRadius='Lightning rod reach (blocks)',
  strandedSeconds='Time before rescue (seconds)',strandedDistance='Distance before rescue (blocks)',gathering='Crates and nets',floatingCrates='Floating crates',crateMinMinutes='Shortest time under sail between crates (minutes)',crateMaxMinutes='Longest time under sail between crates (minutes)',netMinutes='Time between two catches of one net (minutes)',
+ upgrades='Ship upgrades',speedPaper='Each speed paper adds (share)',speedPapersMost='Most speed papers on a ship',cannonPaper='Each cannon paper adds (share)',hullPaper='Each hull paper adds (share)',crewPaper='Each crew paper adds (share)',coins='Gold coins',coinChance='Share of chests with coins',coinMin='Fewest coins in a chest',coinMax='Most coins in a chest',
  grapple='Grappling hooks',hookGrapple='Hooks bite into blocks and ships',hookReach='Rope length (times normal)',hookReelSpeed='Reeling speed (times normal)',hookSwing='Swing strength (times normal)',hints='Hints',hookHint='Show the grapple keys once',
  cannonDamage='Cannon damage',cannonReloadTicks='Cannon reload time (ticks)',harpoonReloadTicks='Harpoon reload time (ticks)',ballistaReloadTicks='Ballista reload time (ticks)',
  boss='Leviathan',breachMinSeconds='Shortest time between surface attacks (seconds)',breachMaxSeconds='Longest time between surface attacks (seconds)',shipHit='Damage to the ship per hit',leviathanSize='Leviathan size (times normal)',leashBlocks='Farthest distance from the ship (blocks)',maxExtraHearts='Most extra hearts per player')
@@ -547,6 +555,11 @@ L.update({'endlessocean.crew.hint':'Right-click %s with an empty hand to sign it
  'endlessocean.enemy.attacks':'%s %s (level %s) sounds the attack!','endlessocean.enemy.wary':'%s %s (level %s) has seen you and runs out her guns','endlessocean.enemy.boarders':'Pirates are coming over the rail!','endlessocean.enemy.beaten':'The %s has lost her crew. She will go down in %s seconds',
  'endlessocean.enemy.carrier':'Pirate Carrier','endlessocean.enemy.warship':'Pirate Battleship','endlessocean.enemy.fighter':'Pirate Fighter','endlessocean.enemy.sailor':'Pirate','endlessocean.enemy.captain':'Pirate Captain',
  'death.attack.endlessocean.ghost_blade':'%1$s was cut down by pirates','death.attack.endlessocean.ghost_blade.player':'%1$s was cut down by pirates'})
+# coins, papers and the tab they go into
+L.update({'item.endlessocean.gold_coin':'Gold Coin','item.endlessocean.upgrade_speed':'Upgrade Paper: Speed','item.endlessocean.upgrade_cannon_damage':'Upgrade Paper: Cannon Damage','item.endlessocean.upgrade_hull':'Upgrade Paper: Hull','item.endlessocean.upgrade_crew':'Upgrade Paper: Crew',
+ 'endlessocean.menu.tab.ship':'Ship','endlessocean.menu.tab.upgrades':'Ship upgrades','endlessocean.upgrade.speed':'Speed','endlessocean.upgrade.cannon_damage':'Cannon damage','endlessocean.upgrade.hull':'Hull','endlessocean.upgrade.crew':'Crew',
+ 'endlessocean.upgrade.speed.desc':'She sails faster in fair weather. A ship takes 100 at most','endlessocean.upgrade.cannon_damage.desc':'All her guns hit harder','endlessocean.upgrade.hull.desc':'Every block of her bears more','endlessocean.upgrade.crew.desc':'The Echoes signed on her have more health and hit harder',
+ 'endlessocean.upgrade.how':'Goes into the ship menu, under "Ship upgrades"','endlessocean.upgrade.next':'Next paper: +%s%%','endlessocean.upgrade.full':'She takes no more of these','endlessocean.upgrade.enough':'A ship takes no more than %s speed papers','endlessocean.upgrade.aboard':'%s aboard: +%s%%','endlessocean.upgrade.put':'Put in as many papers as you like','endlessocean.upgrade.take':'Click to take a stack out again','endlessocean.upgrade.not_yours':'Only the owner of the ship can take papers out','endlessocean.upgrade.owner':'Only %s, who owns the ship, can take papers out'})
 # the helmsman's orders and the ship's menu
 L.update({'key.endlessocean.orders':"Orders at the Ship's Wheel (hold)",'endlessocean.orders.menu':'Ship menu','endlessocean.orders.drop':'Drop anchor','endlessocean.orders.raise':'Raise anchor','endlessocean.orders.no_winch':'No anchor','endlessocean.orders.name':'Name ship','endlessocean.orders.rename':'Rename ship',
  'endlessocean.orders.repairs':'Focus repairs','endlessocean.orders.free':'Free duties','endlessocean.orders.ship':'Your ship','endlessocean.orders.let_go':'Choose','endlessocean.orders.cancel':'Cancel','endlessocean.orders.hint':'Hold %s for orders',
@@ -560,6 +573,7 @@ for k in __import__('re').findall(r'(?:defineInRange|push|define)\("(\w+)"',_cre
 SND=json.load(open('tools/sounds/manifest.json'))
 for k,v in SND.items():
     if 'subtitle' in v: L['subtitles.endlessocean.'+k]=v['subtitle']
+sys.path.insert(0,'tools/echoes'); import skills as echo_skills; echo_skills.check(); L.update(echo_skills.texts())
 w(A+'lang/en_us.json',L)
 MUSIC={'music.great_exit':'great_exit_loop','music.pirate_battle':'pirate_battle','music.leviathan_fight':'leviathan_fight'} # cut by tools/music.py, joined by client/music/Reel
 w(A+'sounds.json',{**{k:{'sounds':[{'name':'endlessocean:music/'+f,'stream':True}]} for k,f in MUSIC.items()},**{k:{'sounds':[{'name':f'endlessocean:{k}'+(f'_{n}' if v['takes']>1 else ''),**({} if v['loop'] else {'attenuation_distance':v.get('range',16)})} for n in range(1,v['takes']+1)],**({'subtitle':'subtitles.endlessocean.'+k} if 'subtitle' in v else {})} for k,v in SND.items()}})
@@ -596,6 +610,8 @@ shaped('cannon',['III','IGI','PIP'],{'I':IR,'G':'gunpowder','P':P}); shaped('har
 shapeless('cannonball',[(IR,3)],4); shapeless('explosive_round',[(E+'cannonball',4),('tnt',1)],4); shapeless('incendiary_round',[(E+'cannonball',4),('coal',2),('gunpowder',1)],4); shapeless('scatter_round',[('iron_nugget',6),('gunpowder',1),('paper',1)],4)
 shapeless('bolt',[(K,3),(IR,1),('feather',1)],6); shapeless('piercing_bolt',[(E+'bolt',6),('diamond',1)],6); shapeless('explosive_bolt',[(E+'bolt',4),('gunpowder',2)],4)
 shaped('port_bench',['AIF','PCP','P P'],{'A':'paper','I':'ink_sac','F':'feather','P':P,'C':'compass'},1,'building')
+shaped('gold_coin',['III','IBI','III'],{'I':'gold_ingot','B':'gold_block'},cat='misc')
+w(R+'data/neoforge/loot_modifiers/global_loot_modifiers.json',{'replace':False,'entries':[E+'dug_echo',E+'coins']}); w(D+'loot_modifiers/coins.json',{'type':E+'coins','conditions':[]})
 shaped('netherite_hull',['LDL','DND','LDL'],{'L':'#minecraft:logs','D':'diamond_block','N':'netherite_block'})
 shapeless('harpoon',[(IR,2),(K,3),(RP,1)],3); shapeless('reinforced_harpoon',[(E+'harpoon',3),(IR,1),('chain',1)],3)
 
@@ -657,7 +673,7 @@ SIGNS={'heart.gate':['Who comes by sea','comes home.','','The Tidewrights'],'hea
  'well.landing':['We dug for sweet','water. The sea','was there','before us.'],'well.trial':['Breathe in the','three bells.','Leave a lamp','in each.'],'well.secret':['Shut the door.','The blue eye','is always','looking in.'],
  'causeway.landing':['They walked to','the shrine dry','shod. Then the','sea leaned in.'],'causeway.trial':['Tower to tower,','none passed by.','A hook holds','on copper.'],'causeway.secret':['All who fell','were washed up','here. We left','them bread.'],
  'reef.landing':['The shell shuts','on greedy hands.','Wait, or','bait a hook.'],'reef.trial':['The lock under','the pearl wants','its key. The','hatch the tide.'],'reef.rods':['Take a rod. The','key lies in the','ring of stakes.','Or go down dry.'],'reef.secret':['Salt for the','long table.','No table now.','Salt remains.'],
- 'bastion.landing':['Every gun here','points outward.','That was the','mistake.'],'bastion.trial':['The guard still','stands its watch.','Its captain has','the last word.'],'bastion.secret':['Out by the sally','port, if the','walls fall. Tell','the others.']}
+ 'bastion.landing':['Every gun here','points outward.','That was the','mistake.'],'bastion.trial':['The guard still','stands its watch.','Its captain has','the last word.'],'bastion.guns':['Fire as the board','over the keep','says. Bars in the','floor name a gun.'],'bastion.secret':['Out by the sally','port, if the','walls fall. Tell','the others.']}
 SIGNS.update({'prism.landing':['One lamp behind','the ice. We lit','it once. It has','not gone out.'],'prism.trial':['Turn the three.','Where the light','stops, turn','again.'],'prism.secret':['The eye saw us','leave. It shut,','so as not to','see the rest.']})
 SIGNS.update({'weigh.landing':['Here the sea was','weighed when it','was dry. Honest','to the grain.'],'weigh.trial':['Count the sacks.','Lay salt against','them till both','pans hang level.'],'weigh.trial2':['Two honest loads','draw the bolt.','A thumb on the','pan draws none.'],
  'weigh.mark1':['','I','',''],'weigh.mark2':['','I I','',''],'weigh.mark4':['','I I I I','',''],'weigh.clear':['','Clear the pan','','']})
@@ -671,7 +687,7 @@ SAY={'heart.awake':'This seal is awake. Touch it','vane.shoot':'It wants an arro
  'foundry.cold':'The hammers are cold. Open the sluice above the hall','foundry.hot':'Lava runs into the forge. The hammers wake','foundry.struck':'Hammer %s of %s is lit','foundry.won':'The hammers rest. What they made last lies by the great anvil.',
  'well.won':'Three lamps burn below. The altar in the drowned hall opens.','causeway.tower':'Tower %s of %s','causeway.in_order':'The lamp of an earlier tower is still dark','causeway.won':'Every tower burns. The gate shrine gives up what it kept.',
  'reef.low':'The water falls. The hatch over the strongroom drops open','reef.high':'The water returns and lifts the hatch shut','reef.locked':'A brine-crusted lock. Its key went into the lagoon','reef.key':'Brine Key','reef.rod':'A rod from the rack. Cast near the ring of stakes','reef.rod_enough':'You already have a rod','reef.clue':'A second key lies in the wall, thick with salt','reef.enough':'You already carry a Brine Key','reef.full':'Your hands are full','reef.caught':'Something heavy was on the line','reef.won':'The lock turns. The strongroom stays open.',
- 'bastion.alarm':'A horn sounds. The garrison is up','bastion.captain':'The captain of the bastion comes out of the keep','bastion.won':'The captain has fallen, and the arms chest stands open in the keep.','captain':'Captain of the Bastion'}
+ 'bastion.manned':'The garrison holds the guns. Its captain has the key to the arms','bastion.gun':'Gun %s of %s is laid to rest','bastion.wrong_gun':'Not in the order of the board. The guns stand ready again','bastion.alarm':'A horn sounds. The garrison is up','bastion.captain':'The captain of the bastion comes out of the keep','bastion.won':'The captain has fallen, and the arms chest stands open in the keep.','captain':'Captain of the Bastion'}
 for k,v in SIGNS.items():
     assert len(v)==4 and max(map(len,v))<=17,(k,v)
     lang.update({f'endlessocean.sign.{k}.{i+1}':x for i,x in enumerate(v)})
@@ -739,3 +755,15 @@ def shipwright(): # laid over the villager of the climate: a blue headcloth, a d
 for k in ('villager','zombie_villager'): p=f'{A}textures/entity/{k}/profession/shipwright.png'; os.makedirs(os.path.dirname(p),exist_ok=True); shipwright().save(p)
 w(R+'pack.mcmeta',{'pack':{'description':'Endless Ocean','pack_format':34}})
 print(len(M),'models;',FIXED[0],'flickering face pairs found,',FIXED[1],'left')
+
+# ---- words of the Echoes, each file kept by whoever makes them
+import glob
+lang=json.load(open(A+'lang/en_us.json'))
+for f in sorted(glob.glob('tools/echoes/lang_*.json')): lang.update(json.load(open(f)))
+w(A+'lang/en_us.json',lang)
+
+# ---- their relics lie in island chests, wrecks and captains' chests, never in what a trial pays; the function picks somebody the finder lacks
+CHANCE={'main':.07,'secret':.12,'side':.02,'wreck':.03,'wreck_main':.06,'wreck_war':.06,**{f'enemy_captain_{t}':c for t,c in ((1,.04),(2,.07),(3,.1),(4,.14))}}
+for n,c in CHANCE.items():
+    p=f'{D}loot_table/chests/{n}.json'; t=json.load(open(p)); t['pools']=[q for q in t['pools'] if 'any_echo' not in json.dumps(q)]
+    t['pools'].append({'rolls':1,'entries':[{'type':'minecraft:item','name':E+'lucerne_hale_relic','functions':[{'function':E+'any_echo'}]}],'conditions':[{'condition':'minecraft:random_chance','chance':c}]}); w(p,t)

@@ -19,7 +19,7 @@ final class Port {
     private final List<double[][]> past = new ArrayList<>();
     /** The island's own roads near the port: no house stands on them. Call before build. */
     Port past(List<LargeKit.Trail> roads) { for (LargeKit.Trail t : roads) past.add(t.line()); return this; }
-    void dredge(LargeKit I, double[] h) { roadstead(I, h, pad, qx, qz, 17); }
+    void dredge(LargeKit I, double[] h) { rim(I, h); roadstead(I, h, pad, qx, qz, 17); }
     /** Quay, main lane from it over the shelf toward exit (where the island's own road takes over), a cross lane, and the houses. */
     Port build(LargeKit I, Setting k, long seed, Mat turf, double[] exit, double wide, int homes, int works, int stalls, int stores, int halls, String name) {
         s = new Settlement(I, k, seed).turf(turf); q0 = edge(I, null, pad, qx, qz, bay); q0[0] = Joinery.mid(q0[0] - qx * 2); q0[1] = Joinery.mid(q0[1] - qz * 2); s.quay(q0[0], q0[1], (int) qx, (int) qz, 9); s.lane(s.route(q0[0] - qx, q0[1] - qz, pad[0], pad[1]), 3.2); s.reserve(exit[0], exit[1], 4.5); s.lane(s.route(pad[0], pad[1], exit[0], exit[1]), 3.2);
