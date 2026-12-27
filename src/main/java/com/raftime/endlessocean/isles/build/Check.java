@@ -18,7 +18,7 @@ public final class Check {
         bad.addAll(Sight.hidden(v)); return bad;
     }
     /** Whether everything is held up, block by block (see Support). For designers: tools/isles/check.sh runs it over many seeds. */
-    public static List<Support.Finding> audit(Volume v) { return Escape.check(v, Access.check(v, Lights.check(v, Support.findings(v)))); }
+    public static List<Support.Finding> audit(Volume v) { return Ends.check(v, Escape.check(v, Access.check(v, Lights.check(v, Support.findings(v))))); }
     /** Columns of one shortest way for every walking route, a single file. Null when the design asks for none. */
     public static boolean[] ways(Volume v) {
         boolean[] out = null; Map<Long, int[][]> trees = new HashMap<>(); // per start: the cells in the order they are reached, and where each was reached from
@@ -52,7 +52,7 @@ public final class Check {
     private static boolean floats(Volume v, int m) { return m == v.fluid.id || m == Mat.KELP.id; }
     public static boolean near(Volume v, boolean[] m, double x, double z, double r) { for (int c = 0; c < v.n2; c++) if (m[c] && hypot(v.X[c] - x, v.Z[c] - z) <= r) return true; return false; }
     private static boolean hard(int k) { return k == 1 || k == 3; }
-    private static boolean stands(Volume v, int i) { // i = feet block
+    static boolean stands(Volume v, int i) { // i = feet block
         int y = i % v.ny; if (y < 1 || y >= v.ny - 1) return false; int a = Mat.KIND[v.v[i]], b = Mat.KIND[v.v[i + 1]], u = Mat.KIND[v.v[i - 1]]; boolean wild = v.tag[i] == Volume.WILD, wildUp = v.tag[i + 1] == Volume.WILD;
         return (!hard(a) && a != 2 || wild) && (!hard(b) || wildUp) && (hard(u) || u == 2);
     }
