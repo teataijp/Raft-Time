@@ -15,7 +15,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class EndlessOcean {
     public static final String ID = "endlessocean";
     public EndlessOcean(IEventBus bus, ModContainer mod) {
-        Reg.init(bus);
+        Reg.init(bus); com.raftime.endlessocean.echo.EchoReg.init(bus); NeoForge.EVENT_BUS.addListener(com.raftime.endlessocean.echo.EchoReg::joined);
         Fleet.init(); Raiders.init();
         bus.addListener(Net::register); bus.addListener(CrewNet::register); ShipMenu.TYPES.register(bus); Berths.init(); bus.addListener(com.raftime.endlessocean.net.PortNet::register); com.raftime.endlessocean.boss.TempleStorm.register(bus); com.raftime.endlessocean.boss.Temple.init();
         com.raftime.endlessocean.nether.NetherSea.init(); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.nether.NetherSea.class);

@@ -46,6 +46,7 @@ public final class ClientEvents {
         mod.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         bus.addListener((RegisterKeyMappingsEvent e) -> e.register(RETURN));
         bus.addListener((ModelEvent.RegisterAdditional e) -> { for (String s : Parts.ALL) e.register(Parts.id(s)); });
+        bus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) r -> EchoModel.forget()));
         bus.addListener(ClientEvents::setup); bus.addListener(ClientEvents::renderers); bus.addListener(ClientEvents::extensions);
         NeoForge.EVENT_BUS.addListener(SeaChunks::loaded); NeoForge.EVENT_BUS.addListener(SeaChunks::unloaded); NeoForge.EVENT_BUS.addListener(SeaRenderer::frame); NeoForge.EVENT_BUS.addListener(HoldRenderer::render); NeoForge.EVENT_BUS.addListener(EntityRenderers2.Crate::shine); NeoForge.EVENT_BUS.addListener(StormSky::render); NeoForge.EVENT_BUS.addListener(StormSky::dazzle); NeoForge.EVENT_BUS.addListener(PlateRenderer::render); NeoForge.EVENT_BUS.addListener(PortClient::render);
         NeoForge.EVENT_BUS.addListener(Muffle::started); bus.addListener((SoundEngineLoadEvent e) -> Muffle.engineLoaded());
@@ -60,6 +61,7 @@ public final class ClientEvents {
         e.registerBlockEntityRenderer(Reg.CORE_BE.get(), BlockRenderers.Core::new); e.registerBlockEntityRenderer(Reg.SAIL_BE.get(), BlockRenderers.Sail::new); e.registerBlockEntityRenderer(Reg.WHEEL_BE.get(), BlockRenderers.Wheel::new);
         e.registerBlockEntityRenderer(Reg.RUDDER_BE.get(), BlockRenderers.Rudder::new); e.registerBlockEntityRenderer(Reg.WINCH_BE.get(), BlockRenderers.Winch::new); e.registerBlockEntityRenderer(Reg.WEAPON_BE.get(), BlockRenderers.Weapon::new);
         e.registerEntityRenderer(Reg.CRATE.get(), EntityRenderers2.Crate::new); e.registerEntityRenderer(Reg.OLD_CONTAINER.get(), net.minecraft.client.renderer.entity.NoopRenderer::new); e.registerEntityRenderer(Reg.OLD_DEBRIS.get(), net.minecraft.client.renderer.entity.NoopRenderer::new); e.registerBlockEntityRenderer(Reg.NET_BE.get(), BlockRenderers.Net::new); e.registerEntityRenderer(Reg.HOOK.get(), EntityRenderers2.Hook::new);
+        if (com.raftime.endlessocean.echo.Join.ready()) e.registerEntityRenderer(com.raftime.endlessocean.echo.EchoReg.ECHO.get(), EchoRenderer::new); else e.registerEntityRenderer(com.raftime.endlessocean.echo.EchoReg.ECHO.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         e.registerEntityRenderer(Reg.PROJECTILE.get(), EntityRenderers2.Shot::new); e.registerEntityRenderer(Reg.RIFT.get(), EntityRenderers2.Rift::new);
     }
 

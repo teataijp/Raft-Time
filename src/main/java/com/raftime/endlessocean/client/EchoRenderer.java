@@ -1,0 +1,79 @@
+package com.raftime.endlessocean.client;
+
+import com.mojang.blaze3d.vertex.*;
+import com.mojang.math.Axis;
+import com.raftime.endlessocean.echo.Performer;
+import net.minecraft.client.renderer.*;
+import net.minecraft.client.renderer.entity.*;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.*;
+import org.joml.*;
+
+import java.lang.Math;
+
+/** Draws our Echoes: one figure for each, bent by {@link EchoPoses}, with hair and cloth that follow and pieces that shine. */
+final class EchoRenderer extends EntityRenderer<Entity> {
+    EchoRenderer(EntityRendererProvider.Context c) { super(c); shadowRadius = 0.45f; }
+    /** Nanoseconds spent here since the last look, and figures drawn, for the tests. */
+    static long spent; static int drawn;
+    private static final int MOST = 64; private final Matrix4f[] at = new Matrix4f[MOST]; private final float[] add = new float[EchoPoses.N]; { for (int i = 0; i < MOST; i++) at[i] = new Matrix4f(); }
+    private final Matrix4f whole = new Matrix4f(); private final Matrix3f turn = new Matrix3f(); private final Vector3f n = new Vector3f();
+
+    private static EchoModel model(Performer p) { var r = net.minecraft.client.Minecraft.getInstance().getResourceManager(); EchoModel m = EchoModel.of(r, p.who()); return m != null ? m : EchoModel.of(r, "lucerne_hale"); }
+    @Override public ResourceLocation getTextureLocation(Entity e) { EchoModel m = e instanceof Performer p ? model(p) : null; return m == null ? net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation() : m.skin; }
+
+    @Override public void render(Entity e, float yaw, float part, PoseStack ps, MultiBufferSource to, int light) {
+        if (e instanceof LivingEntity l && e instanceof Performer p && !e.isInvisible() && model(p) instanceof EchoModel m && m.bones.length <= MOST) {
+            long t0 = System.nanoTime(); ps.pushPose(); ps.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(part, l.yBodyRotO, l.yBodyRot)));
+            if (l.deathTime > 0) ps.mulPose(Axis.ZP.rotationDegrees(90 * Math.min(1, Mth.sqrt(Math.max(0, (l.deathTime + part - 1) / 20 * 1.6f)))));
+            pose(m, l, p, part); PoseStack.Pose base = ps.last(); int over = LivingEntityRenderer.getOverlayCoords(l, 0); boolean acting = p.moveTime(part) < p.moveTicks() && !p.move().equals("hurt");
+            VertexConsumer c = to.getBuffer(RenderType.entityCutout(m.skin)); for (int i = 0; i < m.bones.length; i++) if (m.bones[i].kind() != EchoModel.Kind.FLOATING || acting) draw(m.bones[i], at[i], base, c, light, over, false);
+            VertexConsumer g = to.getBuffer(RenderType.entityTranslucentEmissive(m.glow)); for (int i = 0; i < m.bones.length; i++) if (m.bones[i].shines() && (m.bones[i].kind() != EchoModel.Kind.FLOATING || acting)) draw(m.bones[i], at[i], base, g, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, true);
+            ps.popPose(); spent += System.nanoTime() - t0; drawn++;
+        }
+        super.render(e, yaw, part, ps, to, light);
+    }
+
+    private void draw(EchoModel.Bone b, Matrix4f m, PoseStack.Pose base, VertexConsumer c, int light, int over, boolean glow) {
+        base.pose().mul(m, whole); m.normal(turn); base.normal().mul(turn, turn); float[] v = b.v(), nn = b.n(); boolean[] g = b.glows();
+        float a = whole.m00(), d = whole.m10(), f = whole.m20(), i = whole.m30(), a2 = whole.m01(), d2 = whole.m11(), f2 = whole.m21(), i2 = whole.m31(), a3 = whole.m02(), d3 = whole.m12(), f3 = whole.m22(), i3 = whole.m32();
+        for (int q = 0, k = 0; q < g.length; q++) {
+            if (glow && !g[q]) { k += 20; continue; } turn.transform(n.set(nn[q * 3], nn[q * 3 + 1], nn[q * 3 + 2])).normalize();
+            for (int e = 0; e < 4; e++, k += 5) { float x = v[k], y = v[k + 1], z = v[k + 2]; c.addVertex(a * x + d * y + f * z + i, a2 * x + d2 * y + f2 * z + i2, a3 * x + d3 * y + f3 * z + i3, -1, v[k + 3], v[k + 4], over, light, n.x, n.y, n.z); }
+        }
+    }
+
+    // ---------------------------------------------------------------- the pose
+
+    private float get(int part, int axis) { return add[part * 5 + axis]; }
+    private void pose(EchoModel m, LivingEntity e, Performer p, float part) {
+        java.util.Arrays.fill(add, 0); float t = p.moveTime(part); int len = p.moveTicks(); if (len > 0 && t < len) EchoPoses.add(p.move(), t / len, add);
+        float age = e.tickCount + part + e.getId() * 7, go = e.isPassenger() ? 0 : Math.min(1, e.walkAnimation.speed(part)), step = e.walkAnimation.position(part) * 0.6662f; boolean swim = e.isInWater() && !e.onGround(), sit = e.isPassenger();
+        float look = Mth.clamp(Mth.wrapDegrees(Mth.rotLerp(part, e.yHeadRotO, e.yHeadRot) - Mth.rotLerp(part, e.yBodyRotO, e.yBodyRot)), -70, 70), nod = Mth.lerp(part, e.xRotO, e.getXRot()), breath = Mth.sin(age * 0.09f), h = m.hand;
+        // how the air passes: forward speed and rise lift what hangs, a turn of the body throws it aside
+        float rise = (float) Mth.clamp(e.getY() - e.yo, -0.6, 0.6), wind = go * 26 + Math.max(0, -rise) * 70, aside = Mth.clamp(Mth.wrapDegrees(e.yBodyRot - e.yBodyRotO) * 1.6f, -30, 30);
+        float whirl = get(9, 1) * -h;
+        for (int i = 0; i < m.bones.length; i++) {
+            EchoModel.Bone b = m.bones[i]; float[] q = b.pose(); float x = 0, y = 0, z = 0, ou = 0, of = 0, keep = 1; String s = b.name(); int side = s.endsWith("_right") ? -1 : 1; boolean mine = side == h;
+            switch (s) {
+                case "body" -> { x = get(4, 0) + go * 5; y = get(4, 1) * -h; z = get(4, 2); ou = breath * 0.12f; if (swim) x += 24; }
+                case "head" -> { x = get(5, 0) + nod - go * 3; y = get(5, 1) * -h - look; if (swim) x -= 20; }
+                case "arm_right", "arm_left" -> { int k = mine ? 0 : 2; x = get(k, 0) + Mth.cos(step + (side < 0 ? 0 : Mth.PI)) * go * (mine ? 12 : 26); y = get(k, 1) * side * -1; z = get(k, 2) * side + breath * 1.2f * side; ou = get(k, 3); of = get(k, 4); }
+                case "forearm_right", "forearm_left" -> { int k = mine ? 1 : 3; x = get(k, 0) - go * 8; y = get(k, 1) * side * -1; z = get(k, 2) * side; }
+                case "leg_right", "leg_left" -> { float c = Mth.cos(step + (side < 0 ? Mth.PI : 0)); keep = 1 - Math.min(1, go * 1.6f); x = get(6, 0) + (mine ? get(8, 0) : 0) + c * go * 46; if (swim) { keep = 0; x = 20 + Mth.sin(age * 0.5f + side) * 18; } if (sit) { keep = 0; x = -82; y = side * 9; } }
+                case "shin_right", "shin_left" -> { float c = Mth.sin(step + (side < 0 ? Mth.PI : 0)); keep = 1 - Math.min(1, go * 1.6f); x = get(7, 0) + (8 + Math.max(0, -c) * 46) * go; if (swim) { keep = 0; x = 14; } if (sit) { keep = 0; x = 80; } }
+                default -> {
+                    if (b.kind() == EchoModel.Kind.SWING) { boolean front = s.startsWith("hair_front") || s.startsWith("hair_right") || s.startsWith("hair_left"), hair = s.startsWith("hair") || s.startsWith("plume") || s.startsWith("braid"); float f = front ? 0.25f : hair ? 0.7f : 1.1f; x = Math.max(-2, wind * f + Mth.sin(age * 0.11f + i * 1.7f) * (1.6f + go * 4)); z = aside * f + Mth.sin(age * 0.07f + i) * 1.3f; }
+                    else if (b.kind() == EchoModel.Kind.FLOATING) { ou = Mth.sin(age * 0.14f + i * 1.3f) * 0.7f; y = age * 1.5f % 360; }
+                }
+            }
+            Matrix4f w = at[i]; if (b.parent() >= 0) w.set(at[b.parent()]); else { w.identity(); w.translate(0, get(9, 3) / 16, get(9, 4) / 16); if (whirl != 0) w.rotateY(whirl * Mth.DEG_TO_RAD); }
+            if (sit && b.parent() < 0) w.translate(0, -0.55f, 0);
+            w.translate(b.px() + q[3] / 16, b.py() + (q[4] + ou) / 16, b.pz() + (q[5] + of) / 16);
+            if (x != 0 || y != 0 || z != 0) w.rotateZ(z * Mth.DEG_TO_RAD).rotateY(y * Mth.DEG_TO_RAD).rotateX(x * Mth.DEG_TO_RAD);
+            w.rotateZ(q[2] * keep * Mth.DEG_TO_RAD).rotateY(q[1] * keep * Mth.DEG_TO_RAD).rotateX(q[0] * keep * Mth.DEG_TO_RAD).translate(-b.px(), -b.py(), -b.pz());
+        }
+    }
+}

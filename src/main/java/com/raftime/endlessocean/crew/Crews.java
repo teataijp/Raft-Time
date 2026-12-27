@@ -31,6 +31,8 @@ public final class Crews {
     public static UUID marked(UUID ship) { Company c = COMPANIES.get(ship); return c == null ? null : c.mark; }
     static Company company(UUID ship) { return COMPANIES.get(ship); }
     static Company companyOf(UUID ship) { return COMPANIES.computeIfAbsent(ship, Company::new); }
+    /** Whether somebody is a hand of a ship and has work there. */
+    public static boolean onDuty(Entity e) { Sailor s = HANDS.get(e.getUUID()); return s != null && s.onDuty(); }
     static Sailor sailor(Entity e) { return HANDS.get(e.getUUID()); }
     public static boolean ghostly(Entity e) { Sailor s = HANDS.get(e.getUUID()); return s != null && s.ghost; }
     static Collection<Company> companies() { return COMPANIES.values(); }

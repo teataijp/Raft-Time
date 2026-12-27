@@ -1,0 +1,10 @@
+package com.raftime.endlessocean.echo;
+
+/** What the picture of an Echo needs to know, without a word about the mod it belongs to. */
+public interface Performer {
+    String who();
+    /** The latest movement, how long it lasts, and how long ago it began. */
+    String move();
+    int moveTicks();
+    float moveTime(float partial);
+}
