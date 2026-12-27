@@ -18,10 +18,30 @@ final class Feet {
     }
     /** Everything that can be got to from here as well, though perhaps with no way back. */
     void also(int c, int y) { int k = at(c, y); if (k < 0 || far[k] >= 0 || !stand(c, y)) return; far[k] = 9000; ArrayDeque<int[]> q = new ArrayDeque<>(); q.add(new int[]{c, y}); run(q); }
-    private void run(ArrayDeque<int[]> q) {
-        while (!q.isEmpty()) { int[] p = q.poll(); int a = p[0], b = p[1], k = at(a, b); double f = b - 1 + top(a, b - 1); for (int d = 0; d < 4; d++) { int e = w.by(a, d); if (e < 0) continue;
-            for (int v = 1; v >= (even ? -1 : -3); v--) { int g = b + v; if (v == 1 && !clear(a, b + 2) || even && v == -1 && (!w.in(e, g) || !clear(e, g + 2) || f - (g - 1 + top(e, g - 1)) > 1.125) || !w.in(e, g) || !stand(e, g) || g - 1 + top(e, g - 1) - f > 1.125) continue; boolean ok = true; for (int h = g + 2; h < b + 2 && ok; h++) ok = clear(e, h); if (!ok) continue; int n = at(e, g); if (n >= 0 && far[n] < 0) { far[n] = (short) (far[k] + 1); q.add(new int[]{e, g}); } break; } } }
+    /** Spreads from the given places. Reads the drawing through indices of the window; only next to its floor and lid through the slower questions below, which mind the edge. */
+    private void run(ArrayDeque<int[]> first) {
+        final int W = 2 * R + 1, nx = I.nx, nz = I.nz; final byte[] tops = new byte[far.length]; int[] q = new int[1 << 12]; int i = 0, n = 0; for (int[] p : first) { if (n == q.length) q = Arrays.copyOf(q, n * 2); q[n++] = at(p[0], p[1]); }
+        while (i < n) {
+            int k = q[i++], u = k % ny, col = k / ny, x = col % W, z = col / W, a = (z + z0) * nx + x + x0, b = u + base - I.sea; if (n + 4 > q.length) q = Arrays.copyOf(q, q.length * 2);
+            if (u < 5 || u > ny - 6) { for (int d = 0; d < 4; d++) { int m = edge(a, b, d); if (m >= 0) { far[m] = (short) (far[k] + 1); q[n++] = m; } } continue; }
+            double f = b - 1 + top(tops, k - 1, a, b - 1);
+            for (int d = 0; d < 4; d++) {
+                int dx = Masonry.DX[d], dz = Masonry.DZ[d], x1 = x + dx, z1 = z + dz; if (x1 < 0 || z1 < 0 || x1 >= W || z1 >= W || x1 + x0 < 0 || z1 + z0 < 0 || x1 + x0 >= nx || z1 + z0 >= nz) continue; int e = a + dx + dz * nx, m = k + (dx + dz * W) * ny;
+                for (int v = 1; v >= (even ? -1 : -3); v--) {
+                    int g = b + v, o = m + v; if (v == 1 && type(k + 2, a, b + 2) != 0 || type(o, e, g) != 0 || type(o + 1, e, g + 1) != 0 || type(o - 1, e, g - 1) != 1 || even && v == -1 && type(o + 2, e, g + 2) != 0) continue;
+                    double t = g - 1 + top(tops, o - 1, e, g - 1); if (t - f > 1.125 || even && v == -1 && f - t > 1.125) continue; boolean ok = true; for (int h = g + 2; h < b + 2 && ok; h++) ok = type(m + h - b, e, h) == 0; if (!ok) continue;
+                    if (far[o] < 0) { far[o] = (short) (far[k] + 1); q[n++] = o; } break; } }
+        }
     }
+    /** One step from (a, b) toward side d near the edge of the window: the index of a new place, or -1. */
+    private int edge(int a, int b, int d) {
+        int e = w.by(a, d); if (e < 0) return -1; double f = b - 1 + top(a, b - 1);
+        for (int v = 1; v >= (even ? -1 : -3); v--) { int g = b + v; if (v == 1 && !clear(a, b + 2) || even && v == -1 && (!w.in(e, g) || !clear(e, g + 2) || f - (g - 1 + top(e, g - 1)) > 1.125) || !w.in(e, g) || !stand(e, g) || g - 1 + top(e, g - 1) - f > 1.125) continue; boolean ok = true; for (int h = g + 2; h < b + 2 && ok; h++) ok = clear(e, h); if (!ok) continue; int n = at(e, g); return n >= 0 && far[n] < 0 ? n : -1; } return -1;
+    }
+    private int type(int k, int c, int y) { int t = kind[k]; if (t == 0) kind[k] = (byte) (t = 1 + look(c, y)); return t - 1; }
+    private static final double[] TOP = {0, 0, 1.5, .5, .5625, 1};
+    /** Height of what one stands on, kept for the length of one search. */
+    private double top(byte[] tops, int k, int c, int y) { int t = tops[k]; if (t == 0) { double h = top(c, y); t = 1; while (TOP[t] != h) t++; tops[k] = (byte) t; } return TOP[t]; }
     private int at(int c, int y) { int x = c % I.nx - x0, z = c / I.nx - z0, v = y + I.sea - base; return x < 0 || z < 0 || x > 2 * R || z > 2 * R || v < 0 || v >= ny ? -1 : (z * (2 * R + 1) + x) * ny + v; }
     /** The way from a place to where this began, every sixth step of it, as {column, level}. */
     List<int[]> way(int c, int y) {
