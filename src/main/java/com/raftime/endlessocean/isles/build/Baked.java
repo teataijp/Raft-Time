@@ -97,7 +97,8 @@ public final class Baked {
     public boolean sandy(int c) { return (flags[c] & 1) != 0; }
     public boolean bare(int c) { return (flags[c] & 8) != 0; }
     /** Where somebody on one of the design's routes needs room for feet and head: no trunk and no bamboo there. */
-    public boolean way(int c, int y) { if ((flags[c] & 32) == 0) return false; int g = local(c, y); return y >= g && y < g + 3; }
+    public boolean routed(int c) { return (flags[c] & 32) != 0; }
+    public boolean way(int c, int y) { if (!routed(c)) return false; int g = local(c, y); return y >= g && y < g + 3; }
     /** On the way a raft takes in. */
     public boolean lane(int c) { return (flags[c] & 16) != 0; }
     public boolean busy(int c) { return (flags[c] & 2) != 0; }
