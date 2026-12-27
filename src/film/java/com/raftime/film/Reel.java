@@ -34,7 +34,7 @@ public final class Reel {
     private static volatile long beat = System.nanoTime(); private static Thread drawing;
     /** Whoever stands still for long says where. */
     private static void watch() {
-        Thread t = new Thread(() -> { int told = 0; while (true) { nap(5000); if (!running() || System.nanoTime() - beat < 60e9 || told > 5) continue; told++; beat = System.nanoTime() + 60_000_000_000L; say("FAIL nothing moved for a minute, server tick " + serverTicks + " of " + expected); for (Thread q : new Thread[]{drawing, Minecraft.getInstance().getSingleplayerServer().getRunningThread()}) { StringBuilder b = new StringBuilder(q.getName()); for (var f : q.getStackTrace()) b.append("\n[FILM]   ").append(f); say(b + ""); } } }, "film watch"); t.setDaemon(true); t.start();
+        Thread t = new Thread(() -> { int told = 0; while (true) { nap(5000); if (!running() || System.nanoTime() - beat < 25e9 || told > 5) continue; told++; beat = System.nanoTime(); say("FAIL nothing moves, server tick " + serverTicks + " of " + expected); for (Thread q : new Thread[]{drawing, Minecraft.getInstance().getSingleplayerServer().getRunningThread()}) { StringBuilder b = new StringBuilder(q.getName()); for (var f : q.getStackTrace()) b.append("\n[FILM]   ").append(f); say(b + ""); } } }, "film watch"); t.setDaemon(true); t.start();
     }
     /** Asked from the director's thread; begins with the next frame. */
     static void roll(Shot s) { done = null; shot = s; }
@@ -89,8 +89,9 @@ public final class Reel {
     }
     public static void fov(ViewportEvent.ComputeFov e) { if (running() && view != null) e.setFOV(view[5]); }
     /** No blur of being under water or swimming on top of the pack's own. */
-    public static void serverTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e) { Shot s = shot; if (running() && s != null) s.tick(e.getServer(), (nanos - base) / 1e9 - s.runup); }
-    public static void serverDone(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) { Shot s = shot; if (running() && s != null) s.tock(e.getServer()); serverTicks++; }
+    private static volatile long tickBegan; public static boolean late() { long b = tickBegan; return b != 0 && running() && System.nanoTime() - b > 50_000_000L; }
+    public static void serverTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e) { tickBegan = System.nanoTime(); Shot s = shot; if (running() && s != null) s.tick(e.getServer(), (nanos - base) / 1e9 - s.runup); }
+    public static void serverDone(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) { Shot s = shot; if (running() && s != null) s.tock(e.getServer()); tickBegan = 0; serverTicks++; }
 
     public static void after(RenderFrameEvent.Post e) {
         if (!running()) return; Minecraft mc = Minecraft.getInstance(); try { picture(mc); } finally { Glide.back(mc); }
@@ -104,7 +105,7 @@ public final class Reel {
         if (state != State.ROLL) return;
         // after a cut the picture settles first: shader packs mix each frame with the ones before
         if (moved && !blind() && (shot.cuts(frame) || !STILLS.isEmpty())) warm = shot.settle + (STILLS.isEmpty() ? 0 : 8); if (warm > 0 && --warm > 0) return;
-        save(mc, real); if (++frame >= Math.round(shot.length * FPS)) finish(mc);
+        save(mc, real); if (++frame >= Math.round(shot.length * FPS) || stop) finish(mc);
     }
     private static void open(Minecraft mc) {
         var t = mc.getMainRenderTarget(); pixels = MemoryUtil.memAlloc(t.width * t.height * 3); try {
@@ -114,9 +115,15 @@ public final class Reel {
         } catch (IOException x) { throw new UncheckedIOException(x); }
         say("rolling " + shot.name + " at " + t.width + "x" + t.height + ", held " + held + " frames");
     }
+    private static Vec3 was, step;
+    /** The ship must move evenly from picture to picture, or the take is worth nothing. */
+    private static void even(Hull h) {
+        if (h == null) return; if (was != null) { Vec3 s = h.at.subtract(was); if (step != null && s.distanceTo(step) > .005 + shot.bump() && uneven++ < 5) { say(String.format(Locale.ROOT, "FAIL uneven: frame %d, step %s after %s", frame, s, step)); if (uneven >= 5 && STILLS.isEmpty()) stop = true; } step = s; } was = h.at;
+    }
+    private static int uneven; private static boolean stop;
     private static void save(Minecraft mc, double real) {
-        var t = mc.getMainRenderTarget(); if (!blind()) GlStateHelper.read(t.frameBufferId, t.width, t.height, pixels); try { pixels.rewind(); while (STILLS.isEmpty() && pixels.hasRemaining()) out.write(pixels); } catch (IOException x) { say("FAIL ffmpeg: " + x); }
-        Hull h = hull(mc.getTimer().getGameTimeDeltaPartialTick(false)); double[] v = view;
+        var t = mc.getMainRenderTarget(); boolean seen = !blind(); if (seen) GlStateHelper.read(t.frameBufferId, t.width, t.height, pixels); try { pixels.rewind(); while (seen && STILLS.isEmpty() && pixels.hasRemaining()) out.write(pixels); } catch (IOException x) { say("FAIL ffmpeg: " + x); }
+        Hull h = hull(mc.getTimer().getGameTimeDeltaPartialTick(false)); even(h); double[] v = view;
         LOG.append(String.format(Locale.ROOT, "%d,%.4f,%d,%.3f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.3f,%.3f,%.2f\n", frame, frame / FPS, serverTicks, mc.getTimer().getGameTimeDeltaPartialTick(false), h == null ? 0 : h.at.x, h == null ? 0 : h.at.y, h == null ? 0 : h.at.z, h == null ? 0 : Math.toDegrees(h.yaw), v[0], v[1], v[2], v[3], v[4], real));
         if (still(frame)) shot(mc, t.width, t.height); if (frame % 15 == 0) say(String.format(Locale.ROOT, "%s frame %d, %.2f s each", shot.name, frame, (System.nanoTime() - began) / 1e9 / Math.max(1, frame)));
     }

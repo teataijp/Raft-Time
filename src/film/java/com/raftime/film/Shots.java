@@ -37,7 +37,7 @@ final class Shots {
      */
     private static final class Surface extends Shot {
         Surface() { super("clip1", 15); runup = 5; }
-        @Override long daytime() { return Long.getLong("endlessocean.filmtime", 11300); } @Override double waves() { return .6; } @Override double course() { return -108; } @Override boolean reef() { return true; }
+        @Override long daytime() { return Long.getLong("endlessocean.filmtime", 11300); } @Override double waves() { return .6; } @Override double course() { return -108; } @Override double bump() { return .005; } @Override boolean reef() { return true; }
         private static double ease(double u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
         @Override double speed(double t) { return 19 - 9.5 * ease((t - 5.2) / 3.6); }
         // how far ahead of her middle the camera is, how far to port of her keel, its height over the resting sea; where it looks: turn to starboard, up; field of view
@@ -68,7 +68,7 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
 
     private static final class Sails extends Along {
         // from astern of the main sail, a little below, into the evening sun: her course is west
-        Sails() { super("clip2", 6, new double[]{0, 2.9, 9.6, -11.6, 1.7, 15.4, 0, 52}, new double[]{3, .1, 9.7, -11.6, -.7, 15.5, 0, 52}, new double[]{6, -2.7, 9.8, -11.6, -3.1, 15.6, 0, 52}); }
+        Sails() { super("clip2", 6, new double[]{0, 3.8, 8.6, -12, -2.2, 14.6, 0, 55}, new double[]{3, .9, 8.65, -12, -4.6, 14.7, 0, 55}, new double[]{6, -2.2, 8.7, -12, -7, 14.8, 0, 55}); }
         @Override double course() { return -80; }
         @Override double rides() { return .6; }
     }
