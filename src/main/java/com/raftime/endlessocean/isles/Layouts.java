@@ -19,7 +19,7 @@ public final class Layouts {
     /** What this version offers a world. Saves write it down, so a design that is let go later counts as new then. */
     public List<String> keys() { return byKey.values().stream().filter(l -> l.gen() == 1 || !HELD.contains(l.no())).map(Layout::key).toList(); }
     /** Registered, audited and to be had for tests (-Dt.layout), but not given to any world yet: too many seeds of them fail the audit, or their lead is still at them. */
-    static final Set<Integer> HELD = Set.of(22, 30, 32, 44, 45, 60, 67, 68, 73, 75, 76, 82, 83, 107);
+    static final Set<Integer> HELD = Set.of(60, 67, 68, 73, 75, 76, 82, 83, 84, 85, 86);
 
     /** grid = span and at least 24 blocks of slope on each side. Rebuilt designs keep the type of their forerunner, so old rules still find them. */
     public static Layout of(int no, String key, int span, int grid, Kind kind, Setting setting, Blueprint design) {
@@ -120,6 +120,9 @@ public final class Layouts {
             of(81, "honeycomb_head", 328, 376, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.HoneycombHead()),
             of(82, "the_running_hills", 440, 488, Kind.LARGE, Setting.DESERT, new com.raftime.endlessocean.isles.design2.TheRunningHills()),
             of(83, "arrowfall", 356, 404, Kind.LARGE, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.Arrowfall()).withRare(),
+            of(84, "the_iron_orchard", 408, 456, Kind.LARGE, Setting.ASH, new com.raftime.endlessocean.isles.design2.TheIronOrchard()),
+            of(85, "the_mariners_hands", 380, 428, Kind.LARGE, Setting.REEF, new com.raftime.endlessocean.isles.design2.TheMarinersHands()).withRare(),
+            of(86, "mistral_roost", 368, 416, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.MistralRoost()),
             of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()).withRare(),
 
             // ---- trials 101-112
