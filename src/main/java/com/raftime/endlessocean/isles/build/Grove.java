@@ -32,14 +32,13 @@ public final class Grove {
         double[] near; { boolean[] core = new boolean[v.n2]; boolean some = false; for (int t = 1; t < n; t++) if (gay[t] >= 8) { core[trunk.get(t).a[0] / ny] = true; some = true; } if (!some) return null; near = v.edt((x, z, c) -> !core[c]); }
         int planted = 0, left = 0; for (int t = 1; t < n; t++) {
             Ints w = trunk.get(t); if (near[w.a[0] / ny] > REACH) continue; boolean ok = false, bad = false; int pale = 0;
-            for (int k = 0; k < w.n; k++) { int i = w.a[k], c = i / ny, y = i % ny; if (v.v[i] == Mat.LOG_PALE.id) pale++; if (!wood(v, i - 1)) { if (y == low[c] + 1 && y > v.sea && v.tag[i - 1] == Volume.AUTO && !v.blocks.containsKey(i - 1)) ok = true; } bad |= noTrunk[c] && y < low[c] + 6; for (int d : step) { int e = i + d; if (e >= 0 && e < N && v.tag[e] == Volume.BUILT && (d != 1 || i % ny < ny - 1)) bad = true; } }
+            for (int k = 0; k < w.n; k++) { int i = w.a[k], c = i / ny, y = i % ny; if (v.v[i] == Mat.LOG_PALE.id) pale++; if (!wood(v, i - 1)) { if (y == low[c] + 1 && y > v.sea && firm(v, i - 1)) ok = true; } bad |= noTrunk[c] && y < low[c] + 6; for (int d : step) { int e = i + d; if (e >= 0 && e < N && v.tag[e] == Volume.BUILT && (d != 1 || i % ny < ny - 1)) bad = true; } }
             int got = crown[t] == null ? 0 : crown[t].n; if (!ok || bad || got < all[t] * .7) { left++; continue; } planted++;
             for (int k = 0; k < w.n; k++) v.tag[w.a[k]] = Volume.GROWN; for (int k = 0; k < got; k++) { int i = crown[t].a[k]; v.tag[i] = Volume.GROWN; if (pale * 2 > w.n && v.v[i] == Mat.LEAVES.id) v.blocks.put(i, "minecraft:birch_leaves"); }
         }
-        // what hangs on the rest by an edge only would float: it stays a picture
-        BitSet held = new BitSet(N); Ints go = new Ints(); for (int i = 1; i < N; i++) if (v.tag[i] == Volume.GROWN && WOOD[v.v[i] & 255] && i % ny == low[i / ny] + 1) { held.set(i); go.add(i); }
-        for (int k = 0; k < go.n; k++) { int i = go.a[k], y = i % ny, c = i / ny, x = c % nx, z = c / nx; for (int d = 0; d < 6; d++) { if (d == 0 && y == ny - 1 || d == 1 && y == 0 || d == 2 && x == nx - 1 || d == 3 && x == 0 || d == 4 && z == nz - 1 || d == 5 && z == 0) continue; int e = i + step[d]; if (v.tag[e] == Volume.GROWN && !held.get(e)) { held.set(e); go.add(e); } } }
-        for (int i = 0; i < N; i++) if (v.tag[i] == Volume.GROWN && !held.get(i)) { v.tag[i] = Volume.WILD; v.blocks.remove(i); }
+        // the tip of a limb that meets it at a corner only becomes a leaf of its crown; what then still hangs on nothing stays a picture
+        BitSet held = held(v, low, false); for (int i = 1; i < N; i++) { if (v.tag[i] != Volume.GROWN || !WOOD[v.v[i] & 255] || held.get(i)) continue; for (int d : step) { int e = i + d; if (e >= 0 && e < N && v.tag[e] == Volume.GROWN && LEAF[v.v[e] & 255]) { v.v[i] = v.v[e]; String s = v.blocks.get(e); if (s != null) v.blocks.put(i, s); break; } } }
+        held = held(v, low, true); for (int i = 0; i < N; i++) if (v.tag[i] == Volume.GROWN && !held.get(i)) { v.tag[i] = Volume.WILD; v.blocks.remove(i); }
         v.grove = new boolean[v.n2]; int land = 0, ours = 0; for (int c = 0; c < v.n2; c++) { v.grove[c] = near[c] <= REACH; if (low[c] > v.sea) { land++; if (v.grove[c]) ours++; } }
         if (ours * 2 > land) Arrays.fill(v.grove, true); // an island that is mostly autumn is so to its last corner
         return new int[]{planted, left};
@@ -49,6 +48,15 @@ public final class Grove {
     static int tufts(Volume v) {
         int n = 0; for (int c = 0; c < v.n2; c++) for (int y = v.sea + 1; y < v.ny; y++) { int i = c * v.ny + y; if (v.v[i] != Mat.WHEAT.id || v.tag[i] != Volume.WILD || v.tag[i - 1] != Volume.AUTO || v.blocks.containsKey(i - 1)) continue; int g = v.v[i - 1] & 255; if (DRY[g] || SOFT[g] && v.grove != null && v.grove[c]) { v.tag[i] = Volume.GROWN; n++; } } return n;
     }
+    /** What is joined to a foot on firm ground: wood by faces and edges, as limbs grow, leaves by faces. */
+    private static BitSet held(Volume v, int[] low, boolean leaves) {
+        int ny = v.ny, nx = v.nx, N = v.v.length; BitSet held = new BitSet(N); Ints go = new Ints(); for (int i = 1; i < N; i++) if (v.tag[i] == Volume.GROWN && WOOD[v.v[i] & 255] && i % ny == low[i / ny] + 1 && firm(v, i - 1)) { held.set(i); go.add(i); }
+        for (int k = 0; k < go.n; k++) { int i = go.a[k], y = i % ny, c = i / ny, x = c % nx, z = c / nx; boolean log = WOOD[v.v[i] & 255];
+            for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) for (int h = -1; h <= 1; h++) { int far = Math.abs(a) + Math.abs(b) + Math.abs(h); if (far == 0 || far == 3 || x + a < 0 || z + b < 0 || x + a >= nx || z + b >= v.nz || y + h < 0 || y + h >= ny) continue; int e = ((z + b) * nx + x + a) * ny + y + h; if (v.tag[e] != Volume.GROWN || held.get(e)) continue; if (WOOD[v.v[e] & 255] ? far == 1 || log : leaves && far == 1) { held.set(e); go.add(e); } } }
+        return held;
+    }
+    /** Ground that is there in the game too and carries a tree. */
+    private static boolean firm(Volume v, int i) { return v.tag[i] == Volume.AUTO && Mat.KIND[v.v[i]] == 1 && !v.blocks.containsKey(i); }
     private static boolean wood(Volume v, int i) { return v.tag[i] == Volume.WILD && WOOD[v.v[i] & 255]; }
     /** Columns without trunks. noLeaf: without leaves either. */
     private static boolean[] bans(Volume v, boolean[] way, boolean[] lane, boolean[] noLeaf) {
