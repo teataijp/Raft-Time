@@ -93,18 +93,25 @@ public final class PirateEcho extends EquippedEchoMob1211 implements EchoWarrior
     @Override public float moveTime(float partial) { return tickCount + partial - moveStart; }
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> k) { super.onSyncedDataUpdated(k); if (BEAT.equals(k) && entityData.get(BEAT) != moveSeen) { moveSeen = entityData.get(BEAT); moveStart = tickCount; } }
 
+    private float up, upBefore; private static final Set<String> CALM = Set.of("", "hurt", "lookout", "haul", "mend", "wheel", "read", "play", "sing");
+    @Override public float raised(float partial) { return net.minecraft.util.Mth.lerp(partial, upBefore, up); }
+    private void stance() { boolean acts = moveTime(0) < moveTicks() && !CALM.contains(move()); upBefore = up; up = Math.clamp(up + (acts ? 0.34f : isAggressive() ? 0.2f : -0.1f), 0, 1); }
+    /** A body that acts looks where its deed goes. */
+    private void face(LivingEntity t) { float y = (float) Math.toDegrees(Math.atan2(t.getZ() - getZ(), t.getX() - getX())) - 90; y = net.minecraft.util.Mth.approachDegrees(getYRot(), y, 24); setYRot(y); setYHeadRot(y); setYBodyRot(y); }
+
     // ---------------------------------------------------------------- every tick
 
     private boolean busy() { return Skills.busy(this) || Skills.held(this); }
     @Override public void aiStep() {
         // the mod's own record decides whether this body still belongs to its summoner
         if (level() instanceof ServerLevel l && !EchoBindingSystem1211.validateAndSnapshot(this, l)) { discard(); return; }
-        super.aiStep(); if (!(level() instanceof ServerLevel l) || !isAlive()) return;
+        super.aiStep(); if (level().isClientSide) { stance(); if (up > 0.6f && moveTime(0) < moveTicks() && !isPassenger()) yBodyRot = net.minecraft.util.Mth.approachDegrees(yBodyRot, yHeadRot, 24); }
+        if (!(level() instanceof ServerLevel l) || !isAlive()) return;
         if (waiting != null) { Skills.load(this, waiting); waiting = null; }
         LivingEntity o = getOwner(); if (o instanceof Player p && (!p.isAlive() || p.isSpectator() || p.level() != l)) o = null;
         if (tickCount % 20 == 0) { ItemStack r = activeRelic(); if (!r.isEmpty()) applyRelicState(r, false); }
         if (tickCount % 5 == 0 && !busy() && !working()) { LivingEntity t = choose(l, o); if (t != getTarget()) setTarget(t); if (t == null) seen = null; }
-        boundary(); LivingEntity t = getTarget(); Skills.tick(this, t); fight(l, t);
+        boundary(); LivingEntity t = getTarget(); if (isAggressive() != (t != null)) setAggressive(t != null); Skills.tick(this, t); fight(l, t); if (t != null && Skills.busy(this) && !Skills.held(this)) face(t);
         if (!working()) { EchoActivityMovement1211.tick(l, this, activity, anchor, t != null || busy()); if (o != null && shouldFollowOwner()) EchoWaterSafety1211.tick(l, this, o, true); }
         heal(l); if (tickCount % 5 == 0) Heroes.gauge(relicId, Skills.cooldown(this, 0));
     }

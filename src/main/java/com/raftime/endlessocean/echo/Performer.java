@@ -7,6 +7,8 @@ public interface Performer {
     String move();
     int moveTicks();
     float moveTime(float partial);
+    /** How far the weapon is raised from rest to the fighting stance, 0 to 1. */
+    float raised(float partial);
     /** What they are best at aboard: gunner, repairer, boarder, lookout or sailor. */
     String duty();
     /** Something to do for a hand that has nothing to do. */

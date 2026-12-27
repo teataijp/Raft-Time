@@ -192,7 +192,8 @@ public final class ClientDemo {
             on(() -> { me.setGameMode(GameType.CREATIVE); me.getAbilities().flying = true; me.onUpdateAbilities(); me.teleportTo(l, c.x, c.y + 1, c.z + 5, 180, 0); }); ticks(10); ItemStack box = get(() -> EchoTest.box(id)); String said = get(() -> { me.setItemInHand(InteractionHand.MAIN_HAND, box); return com.raftime.endlessocean.crew.Echoes.plain(me, box); });
             net.minecraft.world.entity.Mob m = get(() -> { for (var e : l.getAllEntities()) if (e instanceof com.raftime.endlessocean.echo.Performer q && q.who().equals(id) && e instanceof net.minecraft.world.entity.Mob x && x.isAlive()) return x; return null; }); check(id + " comes", m != null, said); if (m == null) { on(() -> EchoTest.dismiss(l, box)); continue; }
             on(() -> { m.setNoAi(true); m.moveTo(c.x, c.y, c.z, 0, 0); m.setYBodyRot(0); m.setYHeadRot(0); }); stand(l, c.add(1.1, 1.5, 3.1), c.add(0, 1.12, 0)); ticks(30); shot("echo_" + id, 0);
-            if (first) {
+            if (Boolean.getBoolean("endlessocean.echoes.skills")) deed(l, c, m, id);
+            else if (first) {
                 first = false; stand(l, c.add(-1.4, 1.8, -3.2), c.add(0, 1.1, 0)); ticks(15); shot("echo_" + id + "_back", 0); stand(l, c.add(4.4, 1.6, 0.6), c.add(0, 1, 0.6)); ticks(10);
                 for (int i = 0; i < 3; i++) { on(() -> { m.setPos(c.x, c.y, c.z - 1); }); for (int k = 0; k < 14 + i * 3; k++) { on(() -> m.setPos(m.getX(), c.y, m.getZ() + 0.14)); ticks(1); } shot("echo_" + id + "_walk_" + i, 0); }
                 on(() -> m.moveTo(c.x, c.y, c.z, 0, 0)); stand(l, c.add(2.6, 1.7, 2.6), c.add(0, 1, 0.4)); ticks(15);
@@ -209,6 +210,13 @@ public final class ClientDemo {
         List<net.minecraft.world.entity.Mob> many = new ArrayList<>(); stand(l, c.add(0, 3.2, 9), c.add(0, 0.8, 0)); ticks(40); order("echoes before"); ticks(100); order("echoes without");
         on(() -> { var all = com.raftime.endlessocean.echo.Cast.ALL; for (int i = 0; i < 12; i++) { var m = com.raftime.endlessocean.echo.Heroes.stray(l, all.get(i * 5 + 1).id(), me.getUUID()); m.setNoAi(true); m.moveTo(c.x - 5 + i % 6 * 2, c.y, c.z - 1 + i / 6 * 2.4, 0, 0); m.setYBodyRot(0); m.setYHeadRot(0); l.addFreshEntity(m); many.add(m); } }); ticks(60); order("echoes warm"); ticks(100); order("echoes twelve"); shot("echo_twelve", 0);
         on(() -> { l.setDayTime(18000); }); ticks(40); shot("echo_twelve_night", 0); on(() -> { many.forEach(net.minecraft.world.entity.Entity::discard); l.setDayTime(5000); });
+    }
+
+    /** The active skill of one of them, seen from the side, three moments. */
+    private static void deed(ServerLevel l, Vec3 c, net.minecraft.world.entity.Mob m, String id) throws Exception {
+        net.minecraft.world.entity.Mob foe = get(() -> { var z = net.minecraft.world.entity.EntityType.HUSK.create(l); z.moveTo(c.x + 3, c.y, c.z + 4, 180, 0); z.setNoAi(true); z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400); z.setHealth(400); l.addFreshEntity(z); return z; });
+        stand(l, c.add(6, 3, 0.5), c.add(1.2, 1, 2)); ticks(15); on(() -> { m.setNoAi(false); m.setHealth(m.getMaxHealth() * 0.6f); me.setLastHurtMob(foe); com.raftime.endlessocean.skill.Skills.use((com.raftime.endlessocean.skill.Caster) m, foe); }); for (int i = 0; i < 3; i++) { ticks(7); shot("deed_" + id + "_" + i, 0); }
+        on(() -> { foe.discard(); m.setNoAi(true); });
     }
 
     /** The Port Bench, its ledger, a ship that is called with the light over her, and the plates of a netherite hull. */

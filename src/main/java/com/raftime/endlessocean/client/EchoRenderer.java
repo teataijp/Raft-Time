@@ -20,7 +20,7 @@ public final class EchoRenderer extends EntityRenderer<Entity> {
     static long spent; static int drawn;
     public static String cost() { String s = String.format(java.util.Locale.ROOT, "%d figures drawn, %.3f ms each", drawn, drawn == 0 ? 0 : spent / 1e6 / drawn); spent = 0; drawn = 0; return s; }
     private static final int MOST = 64; private final Matrix4f[] at = new Matrix4f[MOST]; private final float[] add = new float[EchoPoses.N]; { for (int i = 0; i < MOST; i++) at[i] = new Matrix4f(); }
-    private final Matrix4f whole = new Matrix4f(); private final Matrix3f turn = new Matrix3f(); private final Vector3f n = new Vector3f(), ahead = new Vector3f(); private final Quaternionf aim = new Quaternionf(), still = new Quaternionf();
+    private final Matrix4f whole = new Matrix4f(); private final Matrix3f turn = new Matrix3f(); private final Vector3f n = new Vector3f(), ahead = new Vector3f(), high = new Vector3f(); private final Quaternionf aim = new Quaternionf(), still = new Quaternionf(), stand = new Quaternionf();
 
     private static EchoModel model(Performer p) { var r = net.minecraft.client.Minecraft.getInstance().getResourceManager(); EchoModel m = EchoModel.of(r, p.who()); return m != null ? m : EchoModel.of(r, "lucerne_hale"); }
     @Override public ResourceLocation getTextureLocation(Entity e) { EchoModel m = e instanceof Performer p ? model(p) : null; return m == null ? net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation() : m.skin; }
@@ -42,10 +42,12 @@ public final class EchoRenderer extends EntityRenderer<Entity> {
     private boolean seen;
     private void draw(EchoModel.Bone b, Matrix4f m, PoseStack.Pose base, VertexConsumer c, int light, int over, boolean glow) {
         base.pose().mul(m, whole); m.normal(turn); base.normal().mul(turn, turn); float[] v = b.v(), nn = b.n(); boolean[] g = b.glows();
+        boolean lift = b.name().equals("head"); if (lift) base.normal().transform(high.set(0, 0.4f, 0)); // faces catch a little more of the light from above
         float a = whole.m00(), d = whole.m10(), f = whole.m20(), i = whole.m30(), a2 = whole.m01(), d2 = whole.m11(), f2 = whole.m21(), i2 = whole.m31(), a3 = whole.m02(), d3 = whole.m12(), f3 = whole.m22(), i3 = whole.m32();
         for (int q = 0, k = 0; q < g.length; q++) {
             if (glow && !g[q]) { k += 20; continue; } turn.transform(n.set(nn[q * 3], nn[q * 3 + 1], nn[q * 3 + 2])).normalize();
             if (seen) { float x = v[k], y = v[k + 1], z = v[k + 2]; if (n.x * (a * x + d * y + f * z + i) + n.y * (a2 * x + d2 * y + f2 * z + i2) + n.z * (a3 * x + d3 * y + f3 * z + i3) > 0.02f) { k += 20; continue; } }
+            if (lift) n.add(high).normalize();
             for (int e = 0; e < 4; e++, k += 5) { float x = v[k], y = v[k + 1], z = v[k + 2]; c.addVertex(a * x + d * y + f * z + i, a2 * x + d2 * y + f2 * z + i2, a3 * x + d3 * y + f3 * z + i3, -1, v[k + 3], v[k + 4], over, light, n.x, n.y, n.z); }
         }
     }
@@ -60,7 +62,7 @@ public final class EchoRenderer extends EntityRenderer<Entity> {
         float look = Mth.clamp(Mth.wrapDegrees(Mth.rotLerp(part, e.yHeadRotO, e.yHeadRot) - Mth.rotLerp(part, e.yBodyRotO, e.yBodyRot)), -70, 70), nod = Mth.lerp(part, e.xRotO, e.getXRot()), breath = Mth.sin(age * 0.09f), h = m.hand;
         // how the air passes: forward speed and rise lift what hangs, a turn of the body throws it aside
         float rise = (float) Mth.clamp(e.getY() - e.yo, -0.6, 0.6), wind = go * 26 + Math.max(0, -rise) * 70, aside = Mth.clamp(Mth.wrapDegrees(e.yBodyRot - e.yBodyRotO) * 1.6f, -30, 30);
-        float whirl = get(9, 1) * -h;
+        float whirl = get(9, 1) * -h, up = Mth.clamp(p.raised(part), 0, 1); up = up * up * (3 - 2 * up);
         for (int i = 0; i < m.bones.length; i++) {
             EchoModel.Bone b = m.bones[i]; float[] q = b.pose(); float x = 0, y = 0, z = 0, ou = 0, of = 0, keep = 1; String s = b.name(); int side = s.endsWith("_right") ? -1 : 1; boolean mine = side == h;
             switch (s) {
@@ -72,18 +74,20 @@ public final class EchoRenderer extends EntityRenderer<Entity> {
                 case "shin_right", "shin_left" -> { float c = Mth.sin(step + (side < 0 ? Mth.PI : 0)); keep = 1 - Math.min(1, go * 1.6f); x = get(7, 0) + (8 + Math.max(0, -c) * 46) * go; if (swim) { keep = 0; x = 14; } if (sit) { keep = 0; x = 80; } }
                 default -> {
                     if (b.kind() == EchoModel.Kind.SWING) { boolean front = s.startsWith("hair_front") || s.startsWith("hair_right") || s.startsWith("hair_left"), hair = s.startsWith("hair") || s.startsWith("plume") || s.startsWith("braid"); float f = front ? 0.25f : hair ? 0.7f : 1.1f; x = Math.max(-2, wind * f + Mth.sin(age * 0.11f + i * 1.7f) * (1.6f + go * 4)); z = aside * f + Mth.sin(age * 0.07f + i) * 1.3f; }
+                    else if (b.kind() == EchoModel.Kind.COMPANY) { ou = Mth.sin(age * 0.12f + i * 2.1f) * 1.4f; of = Mth.sin(age * 0.05f + i) * 1.2f; z = Mth.sin(age * 0.12f + i * 2.1f + 1) * 7; }
                     else if (b.kind() == EchoModel.Kind.FLOATING) { ou = Mth.sin(age * 0.14f + i * 1.3f) * 0.7f; y = age * 1.5f % 360; }
                 }
             }
             Matrix4f w = at[i]; if (b.parent() >= 0) w.set(at[b.parent()]); else { w.identity(); w.translate(0, get(9, 3) / 16, get(9, 4) / 16); if (whirl != 0) w.rotateY(whirl * Mth.DEG_TO_RAD); }
             if (sit && b.parent() < 0) w.translate(0, -0.55f, 0);
-            w.translate(b.px() + q[3] / 16, b.py() + (q[4] + ou) / 16, b.pz() + (q[5] + of) / 16);
+            float[] o = b.ease(); w.translate(b.px() + Mth.lerp(up, o[3], q[3]) / 16, b.py() + (Mth.lerp(up, o[4], q[4]) + ou) / 16, b.pz() + (Mth.lerp(up, o[5], q[5]) + of) / 16);
             if (x != 0 || y != 0 || z != 0) w.rotateZ(z * Mth.DEG_TO_RAD).rotateY(y * Mth.DEG_TO_RAD).rotateX(x * Mth.DEG_TO_RAD);
             if (get(0, 5) > 0 && m.tip != null && mineArm(s, m.hand)) {
                 // where straight ahead lies, seen from the body as it is turned right now, and a little down when the head looks down
                 Matrix4f body = at[b.parent()]; ahead.set(body.m02(), body.m12() - Mth.sin(nod * Mth.DEG_TO_RAD), body.m22()).normalize(); aim.rotationTo(m.tip, ahead); w.rotate(still.identity().slerp(aim, get(0, 5)));
             }
-            w.rotateZ(q[2] * keep * Mth.DEG_TO_RAD).rotateY(q[1] * keep * Mth.DEG_TO_RAD).rotateX(q[0] * keep * Mth.DEG_TO_RAD).translate(-b.px(), -b.py(), -b.pz());
+            if (o == q || up >= 1) stand.set(b.drawn()); else if (up <= 0) stand.set(b.rest()); else b.rest().slerp(b.drawn(), up, stand);
+            if (keep < 1) still.identity().slerp(stand, keep, stand); w.rotate(stand).translate(-b.px(), -b.py(), -b.pz());
         }
     }
 }

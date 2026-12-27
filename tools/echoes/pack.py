@@ -3,6 +3,7 @@ Writes cast.json, one packed model a person, textures, item models and the Engli
 import json, os, shutil, struct, sys
 import numpy as np
 from PIL import Image
+import rest
 SRC = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/out/echoes_export'; TEXTS = sys.argv[2] if len(sys.argv) > 2 else '/home/claude/out/echoes2/echoes.json'
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..'); A = ROOT + '/src/main/resources/assets/endlessocean'; D = ROOT + '/src/main/resources/data/endlessocean'
 def folder(p): os.makedirs(p, exist_ok=True); return p
@@ -26,6 +27,7 @@ for p in people:
             u, v = q[3::5], q[4::5]; u0, v0 = int(max(0, np.floor(min(u)))), int(max(0, np.floor(min(v)))); s = glow[v0:max(v0 + 1, int(np.ceil(max(v)))), u0:max(u0 + 1, int(np.ceil(max(u))))]
             for i in range(4): body += struct.pack('>5h', *(round(c * 256) for c in q[i * 5:i * 5 + 3]), *(round(c * 64) for c in q[i * 5 + 3:i * 5 + 5]))
             body.append(1 if s.any() else 0)
-    head = json.dumps(dict(size=[w, h], bones=[dict(name=b['name'], parent=names.index(b['parent']) if b['parent'] else -1, pivot=b['pivot'], kind=b['kind'], quads=len(b['quads']), pose=pose.get(b['name'], [0] * 6)) for b in m['bones']]), separators=(',', ':')).encode()
+    stands, calm = rest.rest(k, [(b['name'], names.index(b['parent']) if b['parent'] else -1, b['pivot'], b['kind'], np.array([q[i * 5:i * 5 + 3] for q in b['quads'] for i in range(4)], float).reshape(-1, 3)) for b in m['bones']], pose); pose.update(stands)
+    head = json.dumps(dict(size=[w, h], bones=[dict(name=b['name'], parent=names.index(b['parent']) if b['parent'] else -1, pivot=b['pivot'], kind='company' if b['name'] in rest.STAY.get(k, ()) else b['kind'], quads=len(b['quads']), pose=pose.get(b['name'], [0] * 6), **(dict(rest=calm[b['name']]) if b['name'] in calm else {})) for b in m['bones']]), separators=(',', ':')).encode()
     open(folder(A + '/echo_models') + f'/{k}.bin', 'wb').write(struct.pack('>i', len(head)) + head + body)
 json.dump(cast, open(folder(D + '/echoes') + '/cast.json', 'w'), ensure_ascii=False, indent=0); json.dump(lang, open(HERE + '/lang_people.json', 'w'), ensure_ascii=False, indent=0); print(len(cast), 'people,', len(done), 'with a figure')

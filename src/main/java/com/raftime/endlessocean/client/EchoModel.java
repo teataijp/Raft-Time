@@ -11,9 +11,9 @@ import java.util.*;
 
 /** The figure of one of our Echoes: bones that carry free, tapered quads. Made by tools/echoes/pack.py; here in blocks, y up, looking to +z. */
 final class EchoModel {
-    enum Kind { BODY, SWING, HELD, RIGID, FLOATING }
-    /** v: four corners of x y z u v for each quad; n: its normal; glows: whether anything of it shines. */
-    record Bone(String name, int parent, float px, float py, float pz, Kind kind, float[] pose, float[] v, float[] n, boolean[] glows, boolean shines) {}
+    enum Kind { BODY, SWING, HELD, RIGID, FLOATING, COMPANY }
+    /** v: four corners of x y z u v for each quad; n: its normal; glows: whether anything of it shines; drawn, rest: the turn in the fighting stance and at rest; ease: where it is moved at rest. */
+    record Bone(String name, int parent, float px, float py, float pz, Kind kind, float[] pose, org.joml.Quaternionf drawn, org.joml.Quaternionf rest, float[] ease, float[] v, float[] n, boolean[] glows, boolean shines) {}
     final Bone[] bones; final ResourceLocation skin, glow; final Map<String, Integer> index = new HashMap<>(); /** The hand that holds the weapon: -1 right, 1 left. */ final int hand; /** Where the weapon points in the frame of the body as drawn, from the grip to its far end; null without one. */ final org.joml.Vector3f tip;
     private static final Map<String, EchoModel> ALL = new HashMap<>(); private static final Set<String> BAD = new HashSet<>();
 
@@ -30,16 +30,17 @@ final class EchoModel {
         skin = at("textures/entity/echo/" + id + ".png"); glow = at("textures/entity/echo/" + id + "_glow.png"); byte[] h = in.readNBytes(in.readInt()); JsonObject o = JsonParser.parseString(new String(h, StandardCharsets.UTF_8)).getAsJsonObject();
         float w = o.getAsJsonArray("size").get(0).getAsFloat() * 64, d = o.getAsJsonArray("size").get(1).getAsFloat() * 64; JsonArray a = o.getAsJsonArray("bones"); bones = new Bone[a.size()];
         for (int i = 0; i < bones.length; i++) {
-            JsonObject b = a.get(i).getAsJsonObject(); JsonArray p = b.getAsJsonArray("pivot"), s = b.getAsJsonArray("pose"); int q = b.get("quads").getAsInt(); float[] pose = new float[6], v = new float[q * 20], n = new float[q * 3]; boolean[] g = new boolean[q]; boolean any = false; for (int k = 0; k < 6; k++) pose[k] = s.get(k).getAsFloat();
+            JsonObject b = a.get(i).getAsJsonObject(); JsonArray p = b.getAsJsonArray("pivot"), s = b.getAsJsonArray("pose"); int q = b.get("quads").getAsInt(); float[] pose = new float[6], v = new float[q * 20], n = new float[q * 3]; boolean[] g = new boolean[q]; boolean any = false; for (int k = 0; k < 6; k++) pose[k] = s.get(k).getAsFloat(); float[] ease = pose; if (b.has("rest")) { ease = new float[6]; for (int k = 0; k < 6; k++) ease[k] = b.getAsJsonArray("rest").get(k).getAsFloat(); }
             for (int k = 0; k < q; k++) {
                 int c = k * 20; for (int e = 0; e < 4; e++) { for (int x = 0; x < 3; x++) v[c + e * 5 + x] = in.readShort() / 4096f; v[c + e * 5 + 3] = in.readShort() / w; v[c + e * 5 + 4] = in.readShort() / d; } g[k] = in.readByte() != 0; any |= g[k];
                 // across both diagonals, so that a quad with a point instead of an edge has a normal too
                 float ax = v[c + 10] - v[c], ay = v[c + 11] - v[c + 1], az = v[c + 12] - v[c + 2], bx = v[c + 15] - v[c + 5], by = v[c + 16] - v[c + 6], bz = v[c + 17] - v[c + 7], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, l = (float) Math.sqrt(nx * nx + ny * ny + nz * nz); if (l > 1e-9f) { n[k * 3] = nx / l; n[k * 3 + 1] = ny / l; n[k * 3 + 2] = nz / l; } else n[k * 3 + 1] = 1;
             }
-            String name = b.get("name").getAsString(); bones[i] = new Bone(name, b.get("parent").getAsInt(), p.get(0).getAsFloat() / 16, p.get(1).getAsFloat() / 16, p.get(2).getAsFloat() / 16, Kind.valueOf(b.get("kind").getAsString().toUpperCase(Locale.ROOT)), pose, v, n, g, any); index.put(name, i);
+            String name = b.get("name").getAsString(); bones[i] = new Bone(name, b.get("parent").getAsInt(), p.get(0).getAsFloat() / 16, p.get(1).getAsFloat() / 16, p.get(2).getAsFloat() / 16, Kind.valueOf(b.get("kind").getAsString().toUpperCase(Locale.ROOT)), pose, turn(pose), ease == pose ? turn(pose) : turn(ease), ease, v, n, g, any); index.put(name, i);
         }
         hand = !index.containsKey("weapon") && index.containsKey("offhand") ? 1 : -1; tip = point(index.get(hand < 0 ? "weapon" : "offhand"));
     }
+    private static org.joml.Quaternionf turn(float[] p) { float r = (float) Math.PI / 180; return new org.joml.Quaternionf().rotateZ(p[2] * r).rotateY(p[1] * r).rotateX(p[0] * r); }
     private org.joml.Vector3f point(Integer held) {
         if (held == null) return null; org.joml.Matrix4f m = new org.joml.Matrix4f(); Bone w = bones[held]; List<Bone> up = new ArrayList<>(); for (int i = held; i >= 0 && !bones[i].name.equals("body"); i = bones[i].parent) up.add(0, bones[i]);
         for (Bone b : up) { float r = (float) Math.PI / 180; m.translate(b.px + b.pose[3] / 16, b.py + b.pose[4] / 16, b.pz + b.pose[5] / 16).rotateZ(b.pose[2] * r).rotateY(b.pose[1] * r).rotateX(b.pose[0] * r).translate(-b.px, -b.py, -b.pz); }
