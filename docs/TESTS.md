@@ -8,6 +8,9 @@
 `test/SalvageTest`, also started twice: leftovers of older versions, a long run without anything loose, how often crates come, what is in them, a ship at 12 blocks a second meeting one, opening, emptying, sinking, breaking, hook, nets, and whether a first ship can be made on the start island without mobs or chests.
 Not covered there: FTB Teams, storm damage, rescue and coming back aboard after a ship has moved, the Leviathan.
 
+## Version 2.x, a raft against the smallest pirate
+`test/RaiderTest` with `-Dt.raidertest.duel=N` fights N times a lone captain on a raft against a FIGHTER of level 1 and tells what happened to a raft that is lost. Up to 2.1.0-beta.1.1 the fighter ran into the raft in 38 of 100 fights and pressed 3 of 140 rafts under, whole as they were; since then in none of 100.
+
 ## Version 2.x, coins, papers and the tab "Ship upgrades"
 `tools/ships/SpeedSim.java` tries the speeds without the game. `test/UpgradeTest` (`-Dt.upgradetest=true`, started twice; `-Dt.upgradetest.only=sailing` for a part) covers coins in chests, the recipe, every way of putting papers in and taking them out with thousands of wild clicks, what each paper does, papers in the wreck, saving, and ships at 0, 25 and 100 speed papers, held at 25 as released (`-Dt.upgradetest.hold=100` lets all work): straight on, hard over, a jump, a storm, a cliff, a wall, a shoal, a beach, with cows, a signed-on hand and a stand-in player on deck.
 Pack parts `upgrades`, `papers`, `fast`, `aground`; `calm25` to `calm100` make the sea first and so measure the ship and not how fast the machine makes chunks. The pack's test machine has two cores: in new sea it stops ships with and without papers. Client scene `upgrades`: the tab with real clicks at interface sizes 1 to 4 in windows of 1280x720 and 854x480.
