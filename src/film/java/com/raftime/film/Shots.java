@@ -95,12 +95,12 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
     private static BlockPos p(int x, int y, int z) { return new BlockPos(x, y, z); }
     // the camera passes along the port side, so nearly everybody faces it or stands in profile
     private static final Station[] WATCH = {
-        new Station("rusk_calder", p(3, 7, -5), p(5, 7, -5), "mend", 96),
-        new Station("mab_thistledown", p(4, 7, -3), p(8, 7, -4), "fire", 34, "", 16, "signal", 24, "", 14),
+        new Station("rusk_calder", p(3, 7, -5), p(4, 6, 1), "mend", 96),
+        new Station("mab_thistledown", p(4, 7, -3), p(8, 8, 1), "fire", 34, "", 16, "signal", 24, "", 14),
         new Station("dorrit_vane", p(-3, 7, -3), p(-1, 7, -3), "mend", 96),
         new Station("nella_coil", p(1, 7, 1), p(1, 8, -6), "haul", 88),
         new Station("tobin_reyl", p(1, 7, 3), p(1, 8, -6), "haul", 88),
-        new Station("lucerne_hale", p(4, 7, 3), p(9, 9, 2), "signal", 24, "", 26),
+        new Station("lucerne_hale", p(4, 7, 3), p(9, 9, 4), "signal", 24, "", 26),
         new Station("brin_tallow", p(-4, 7, 1), p(0, 7, 2), "mend", 96),
         new Station("finch_arbor", p(4, 7, 7), p(9, 9, 8), "signal", 24, "", 34),
         new Station("sorrel_knox", p(3, 8, 15), p(9, 9, 19), "lookout", 160)};
@@ -115,16 +115,20 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
         }
     }
     private static final class Work extends Along {
-        Work() { super("clip4", 8, new double[]{0, -8.4, 6.7, -6.4, -1, 4.6, -3.6, 50}, new double[]{4, -8.2, 6.6, .8, -1, 4.6, 2.6, 50}, new double[]{8, -8.2, 6.8, 7.8, -1, 4.9, 9.4, 50}); }
+        Work() { super("clip4", 8, new double[]{0, -8.4, 7.6, -6.2, -1.6, 4, -3.8, 50}, new double[]{2.4, -8.2, 7.5, -2, -1.6, 4, -.3, 50}, new double[]{4, -7.9, 7.4, 1, -2.2, 4.3, 2.2, 50}, new double[]{5, -7.6, 7.3, 2.5, -2.8, 4.5, 3.3, 50}, new double[]{6.2, -7.6, 7.3, 4, -2.8, 4.5, 4.4, 50}, new double[]{8, -7.9, 7.4, 7.6, -1.8, 4.4, 8, 50}); }
+        // the low sun stands ahead and to the left of the camera, which looks to starboard; the cap of the port rail is taken off for this shot
+        @Override double course() { return -45; } @Override void set() { for (int z = -8; z <= 9; z++) { BlockPos q = Stage.on(5, 8, z); if (Stage.l.getBlockState(q).getBlock() instanceof net.minecraft.world.level.block.SlabBlock) Stage.l.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16); } }
         private int k; @Override String[] cast() { return names(); } @Override void places() { put(); } @Override double rides() { return .7; } @Override void tock(MinecraftServer s) { work(k++); }
     }
 
     /** Out and up behind the working ship; a dragon overtakes above her; then its head from the front, and its body over the camera. */
     private static final class Ascent extends Along {
         private static final double CUT = 11;
-        Ascent() { super("clip5", 15, new double[]{0, 6, 11, -34, 0, 9, 4, 60}, new double[]{2.5, 6.3, 11.3, -35.5, 0, 9, 4, 60}, new double[]{5, 7, 13, -39, 0, 9, 4, 60}, new double[]{7, 10, 34, -52, 0, 9, 4, 60}, new double[]{9, 14, 74, -68, 0, 12, 6, 60}, new double[]{11, 18, 112, -80, 0, 14, 8, 60}); }
+Ascent() { super("clip5", 15, new double[]{0, 14, 15, -27, 0, 6, 1, 60}, new double[]{2.5, 14.6, 15.6, -28.6, 0, 6, 1, 60}, new double[]{5, 16, 18.5, -33, 0, 6, 2, 60}, new double[]{6, 16.5, 31, -41, 0, 7, 2, 60}, new double[]{7, 16.5, 49, -51, 0, 8, 3, 60}, new double[]{8, 16, 60, -59, 0, 9, 4, 60}, new double[]{9.5, 16, 64.5, -64, 0, 10, 5, 60}, new double[]{11, 17, 66, -67, 0, 11, 6, 60}); }
         /** The dragon's way in the ship's frame: starboard, up, ahead. */
-        private final Path3 way = new Path3(new double[]{0, -30, 96, -190}, new double[]{5, -26, 84, -120}, new double[]{7, -14, 66, -72}, new double[]{9, -5, 54, -34}, new double[]{11, 0, 50, -4}, new double[]{13, 0, 50, 22}, new double[]{15, 0, 50, 48});
+        private final Path3 way = new Path3(new double[]{0, -30, 104, -200}, new double[]{5, -26, 92, -128}, new double[]{7, -13, 75, -80}, new double[]{8, -8, 66, -57}, new double[]{9, -5, 57, -31}, new double[]{10, -3, 51, -5}, new double[]{11, 0, 48, 20}, new double[]{13, 0, 50, 48}, new double[]{15, 0, 50, 76});
+        /** After the cut the camera flies along with him. From his head: to starboard, up, ahead; and, from thirteen seconds on, from the middle of his body, under which it ends. */
+        private final Path3 face = new Path3(new double[]{11, 6.5, -3, 13.5}, new double[]{12.2, 5, -3.4, 11.6}, new double[]{13, 1.6, -4.4, 5}, new double[]{13.6, .4, -4, -1}, new double[]{15, 0, -4, -4}), under = new Path3(new double[]{12.6, 1, 0, 9}, new double[]{13.4, .5, 1.6, 4}, new double[]{14, 0, 3.9, .8}, new double[]{15, 0, 4.6, -.4});
         private net.minecraft.world.entity.Mob beast; private int k; private boolean roared; private double yaw = Double.NaN;
         @Override String[] cast() { return names(); } @Override void places() { put(); } @Override boolean cuts(int f) { return f == Math.round(CUT * Reel.FPS); }
         private static Object call(Object o, String n, Object... a) { try { for (var m : o.getClass().getMethods()) if (m.getName().equals(n) && m.getParameterCount() == a.length) return m.invoke(o, a); } catch (ReflectiveOperationException e) { Stage.say("FAIL dragon " + n + ": " + e.getCause()); } Stage.say("FAIL no " + n); return null; }
@@ -137,12 +141,15 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
         /** The picture's own dragon is put exactly where this frame wants it, not where the last packet left it. */
         @Override void frame(Minecraft mc, Reel.Hull h, double t, float pt) {
             gaze(mc, t); if (beast == null || h == null || !(mc.level.getEntity(beast.getId()) instanceof Mob m)) return; Vec3 p = at(h, t), q = at(h, t + .05).subtract(p); m.setPos(p); m.xo = m.xOld = p.x; m.yo = m.yOld = p.y; m.zo = m.zOld = p.z; float y = (float) -Math.toDegrees(h.yaw()); m.setYRot(y); m.yRotO = m.yBodyRot = m.yBodyRotO = m.yHeadRot = m.yHeadRotO = y;
-            if (t > CUT + .25 && !roared) { roared = true; try { call(m, "setAnimation", m.getClass().getField("ANIMATION_ROAR").get(null)); call(m, "setAnimationTick", 0); } catch (ReflectiveOperationException e) { Stage.say("FAIL roar: " + e); } Stage.say("roar"); }
+            if (t > CUT + .15 && !roared) { roared = true; try { call(m, "setAnimation", m.getClass().getField("ANIMATION_ROAR").get(null)); call(m, "setAnimationTick", 0); } catch (ReflectiveOperationException e) { Stage.say("FAIL roar: " + e); } Stage.say("roar"); }
+            if (t > CUT + .5 && t < CUT + 1.7 && soft != null) { Vec3 e = p.add(soft); var r = mc.level.random; for (int i = 0; i < 3; i++) mc.level.addParticle(i == 0 ? net.minecraft.core.particles.ParticleTypes.FLAME : net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, true, e.x + r.nextGaussian() * .5, e.y - .8 + r.nextGaussian() * .3, e.z + r.nextGaussian() * .5, q.x * .4 + r.nextGaussian() * .03, .03, q.z * .4 + r.nextGaussian() * .03); }
         }
         private Vec3 at(Reel.Hull h, double t) { double[] d = way.at(t); return h.level(d[0], d[1], d[2], h.yaw()); }
         @Override double[] camera(Reel.Hull h, double t) {
-            if (t < CUT - 1e-6) return super.camera(h, t); heading(h); double[] d = way.at(13.4); Vec3 eye = h.level(d[0] + 1.2, d[1] + 1.5, d[2], h.yaw()), head = at(h, t).add(0, 5, 0), to = head.subtract(eye); // it looks into the coming face, then up along the belly
-            double z = to.horizontalDistance(); Vec3 look = z > 6 && h.level(0, 0, 0, h.yaw()).z < eye.z ? head : eye.add(0, 10, -4); return look(eye, look, 58, t, 1);
+            if (t < CUT - 1e-6) return super.camera(h, t); heading(h); Vec3 body = at(h, t), head = body.add(h.level(0, 0, 0, h.yaw()).subtract(h.level(0, 0, -11, h.yaw()))).add(0, 9, 0); var m = beast == null ? null : Minecraft.getInstance().level.getEntity(beast.getId());
+            if (m != null && call(m, "getHeadPosition") instanceof Vec3 v) { soft = soft == null ? v.subtract(body) : soft.add(v.subtract(body).subtract(soft).scale(.2)); head = body.add(soft); if (Math.abs(t * 2 - Math.round(t * 2)) < .01) Stage.say("head " + v.subtract(body) + " of the body, " + t); }
+            double u = Math.max(0, Math.min(1, (t - 12.6) / .9)); u = u * u * (3 - 2 * u); double[] f = face.at(t), g = under.at(Math.max(t, 12.6)); Vec3 eye = off(h, head, f).lerp(off(h, body, g), u), look = off(h, head, new double[]{0, -.6, 1}).lerp(off(h, body, new double[]{0, 16, 3}), u); return look(eye, look, 55, t, 1);
         }
+        private Vec3 soft; private static Vec3 off(Reel.Hull h, Vec3 from, double[] d) { return from.add(h.level(d[0], d[1], d[2], h.yaw()).subtract(h.level(0, 0, 0, h.yaw()))); }
     }
 }
