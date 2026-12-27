@@ -105,7 +105,7 @@ public final class Residents extends SavedData {
     /** One small jump toward the next bend: whoever is caught on an edge comes free of it, and to people looking on it is only a hop. */
     private static void hop(Villager v, Isle.Place q, BlockPos at, boolean night, double up) { if (!v.onGround() && !v.isInWater()) return; BlockPos to = next(q, at, night); if (to == null) to = night ? q.pos() : job(q); Vec3 d = Vec3.atBottomCenterOf(to).subtract(v.position()).multiply(1, 0, 1); if (d.lengthSqr() < 1) return; d = d.normalize().yRot((v.getRandom().nextFloat() - .5f) * 1.6f).scale(.24); v.setDeltaMovement(d.x, up, d.z); v.hasImpulse = true; }
     private static String l(Villager v, BlockPos p) { return name((ServerLevel) v.level(), p); }
-    private static String ahead(Villager v, Isle.Place q, BlockPos at, String why) { BlockPos to = next(q, at, why.equals("not in bed")); if (to == null) return " at the end of the way"; var p = v.getNavigation().createPath(to, 1); return " next bend " + to.toShortString() + (p == null ? " no path" : p.canReach() ? " path" : " path only to " + p.getEndNode().asBlockPos().toShortString()) + " at " + v.position() + " beside " + l(v, at.north()) + " " + l(v, at.east()) + " " + l(v, at.south()) + " " + l(v, at.west()) + " " + v.getBlockStateOn(); }
+    public static String ahead(Villager v, Isle.Place q, BlockPos at, String why) { BlockPos to = next(q, at, why.equals("not in bed")); if (to == null) return " at the end of the way"; var p = v.getNavigation().createPath(to, 1); return " next bend " + to.toShortString() + (p == null ? " no path" : p.canReach() ? " path" : " path only to " + p.getEndNode().asBlockPos().toShortString()) + " at " + v.position() + " beside " + l(v, at.north()) + " " + l(v, at.east()) + " " + l(v, at.south()) + " " + l(v, at.west()) + " " + v.getBlockStateOn(); }
     /** Nobody is to see it happen. */
     private static boolean watched(ServerLevel l, BlockPos p) { for (ServerPlayer q : l.players()) if (!q.isSpectator() && q.blockPosition().closerThan(p, 64)) return true; return false; }
     private static String name(ServerLevel l, BlockPos p) { return BuiltInRegistries.BLOCK.getKey(l.getBlockState(p).getBlock()).getPath(); }
@@ -120,9 +120,9 @@ public final class Residents extends SavedData {
         p.sort(Comparator.comparingDouble(b -> b.distSqr(at))); for (BlockPos b : p) { var w = v.getNavigation().createPath(b, 1); if (w != null && w.canReach()) return b; } return null;
     }
     private static BlockPos next(Isle.Place q, BlockPos at, boolean home) {
-        String[] a = q.arg().split("\\|"); if (a.length < 6 || a[5].isEmpty() || at.closerThan(home ? q.pos() : job(q), 5)) return null; String[] w = a[5].split(";"); int near = -1; double best = 1e9; BlockPos[] p = new BlockPos[w.length];
+        String[] a = q.arg().split("\\|"); if (a.length < 6 || a[5].isEmpty()) return null; String[] w = a[5].split(";"); int near = -1; double best = 1e9; BlockPos[] p = new BlockPos[w.length];
         for (int i = 0; i < w.length; i++) { String[] d = w[i].split(","); p[i] = q.pos().offset(Integer.parseInt(d[0]), Integer.parseInt(d[1]), Integer.parseInt(d[2])); double h = Math.hypot(p[i].getX() - at.getX(), p[i].getZ() - at.getZ()) + 3 * Math.abs(p[i].getY() - at.getY()); if (h < best) { best = h; near = i; } }
-        int to = best > 5 ? near : home ? near - 2 : near + 2; to = Math.max(0, Math.min(p.length - 1, to)); return at.closerThan(p[to], 2) ? null : p[to]; // to the very last bend, the rest the game finds by itself
+        int to = best > 5 ? near : home ? near - 2 : near + 2; to = Math.max(0, Math.min(p.length - 1, to)); /* to the very last bend, not only near it: a bench three blocks away can be on the other side of a wall */ return at.closerThan(p[to], 2) ? null : p[to];
     }
     private static String look(String setting) { return com.raftime.endlessocean.isles.design2.Setting.valueOf(setting.toUpperCase(Locale.ROOT)).look; }
     /** Takes a bed, a work place or a seat at the bell. Blocks laid while a chunk is made are not on the game's list of such places before its next loading, so they are put there first. */
