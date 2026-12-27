@@ -17,13 +17,15 @@ final class Doorway {
         Anchor land = null; for (Anchor a : I.anchors) if (a.kind().equals(Anchor.LANDING)) { land = a; break; } if (land == null) return 0; int done = 0; Set<Integer> given = new HashSet<>();
         for (int pass = 0; pass < 8; pass++) {
             BitSet w = walk(I, land.x(), land.z()); int[] best = null; int cost = 90, at = -1;
-            for (Map.Entry<Integer, String> e : I.blocks.entrySet()) { String t = e.getValue(); if (!t.contains("_door[") || !t.contains("half=lower") || given.contains(e.getKey())) continue; int i = e.getKey(), a = t.contains("facing=north") || t.contains("facing=south") ? I.ny * I.nx : I.ny; boolean fore = beside(w, i + a), aft = beside(w, i - a); if (fore && aft) continue; if (upstairs(I, i)) continue; int[] way = plan(I, w, i, fore ? -a : aft ? a : 0, cost); if (way != null) { best = way; cost = way[0]; at = i; } }
+            Map<Integer, Integer> shut = new LinkedHashMap<>(); // door -> side to look at, 0 = both
+            for (Map.Entry<Integer, String> e : I.blocks.entrySet()) { String t = e.getValue(); if (!t.contains("_door[") || !t.contains("half=lower")) continue; int i = e.getKey(), a = t.contains("facing=north") || t.contains("facing=south") ? I.ny * I.nx : I.ny; boolean fore = beside(w, i + a), aft = beside(w, i - a); if (!fore || !aft) shut.put(i, fore ? -a : aft ? a : 0); }
+            for (int i : shut.keySet()) { if (given.contains(i) || upstairs(I, i, shut.keySet(), given)) continue; int[] way = plan(I, w, i, shut.get(i), cost); if (way != null) { best = way; cost = way[0]; at = i; } }
             if (best == null) return done; given.add(at); carve(I, best, floor); done++;
         }
         return done;
     }
     /** The door of an upper floor waits for the one below: whoever gets in there finds the stairs. */
-    private static boolean upstairs(LargeKit I, int i) { int c = i / I.ny; for (int a = -7; a <= 7; a++) for (int b = -7; b <= 7; b++) for (int y = 3; y < 7; y++) { int j = (c + a * I.nx + b) * I.ny + i % I.ny - y; if (j > 0 && j < I.v.length && I.blocks.getOrDefault(j, "").contains("_door[")) return true; } return false; }
+    private static boolean upstairs(LargeKit I, int i, Set<Integer> shut, Set<Integer> given) { int c = i / I.ny; for (int a = -7; a <= 7; a++) for (int b = -7; b <= 7; b++) for (int y = 3; y < 7; y++) { int j = (c + a * I.nx + b) * I.ny + i % I.ny - y; if (shut.contains(j) && !given.contains(j)) return true; } return false; }
     private static boolean beside(BitSet w, int i) { return w.get(i) || w.get(i - 1) || w.get(i + 1); }
     /** What Check.walk finds, less the steps at which the head would hit the ceiling. */
     private static BitSet walk(LargeKit I, double x, double z) {
