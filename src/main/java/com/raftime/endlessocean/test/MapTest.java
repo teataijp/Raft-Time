@@ -72,7 +72,7 @@ public final class MapTest {
 
     private static String follow(ServerLevel l, Kind k, String how, BlockPos from, BlockPos p, long ms, PrintWriter f) {
         String result, what = ""; if (p == null) result = "no map"; else {
-            ChunkPos c0 = new ChunkPos(p); Atlas a = Isles.of(l); Isle on = a == null ? null : a.isle(p.getX(), p.getZ()); what = "island " + (on == null ? "none" : on.layout() + (on.begun() ? " seen" : " not seen yet")) + "; "; boolean there = l.hasChunk(c0.x, c0.z);
+            ChunkPos c0 = new ChunkPos(p); Atlas a = Isles.of(l); Isle on = a == null ? null : a.isle(p.getX(), p.getZ()); what = "island " + (on == null ? "none" : on.layout() + (on.peek() != null ? " drawn" : " not drawn yet")) + "; "; boolean there = l.hasChunk(c0.x, c0.z);
             make(l, around(c0, k.name.equals("treasure") ? 1 : 0), ChunkStatus.FULL, 120); StructureStart s = null; ChunkPos at = null; HolderSet<Structure> want = l.registryAccess().registryOrThrow(Registries.STRUCTURE).getOrCreateTag(k.tag);
             for (var x : l.getChunk(c0.x, c0.z).getAllStarts().entrySet()) if (x.getValue().isValid() && want.contains(l.registryAccess().registryOrThrow(Registries.STRUCTURE).wrapAsHolder(x.getKey()))) { s = x.getValue(); at = c0; }
             int floor = l.getHeight(Heightmap.Types.OCEAN_FLOOR, p.getX(), p.getZ()); what += "floor " + floor + ", biome " + l.getBiome(new BlockPos(p.getX(), Math.min(floor, 62), p.getZ())).unwrapKey().map(q -> q.location().toString()).orElse("?") + (there ? ", chunk was there before" : "") + "; ";
