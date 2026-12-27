@@ -22,7 +22,9 @@ abstract class Shot {
     /** Where the plan has the middle of her core at a time. */
     Vec3 place(double t) { return Stage.start.add(Stage.ahead(way(t) + speed(0) * runup, 0)); }
     void tock(MinecraftServer s) {}
-    void frame(Minecraft mc, Reel.Hull h, double t, float pt) {}
+    void frame(Minecraft mc, Reel.Hull h, double t, float pt) { gaze(mc, t); }
+    /** The captain looks past the masts to the horizon. Echoes follow a player's gaze, and where it rests on a block of the ship they search a line to where she is stored, twenty million blocks off. */
+    static void gaze(Minecraft mc, double t) { var p = mc.player; if (p == null) return; p.setYRot((float) (-Math.toDegrees(Stage.course) + 17 + 2 * Math.sin(t * .5))); p.setXRot((float) (-13 + Math.sin(t * .7))); p.yRotO = p.getYRot(); p.xRotO = p.getXRot(); }
     /** Time of day, wave height, and how many Echoes are signed on. */
     long daytime() { return 11800; } double waves() { return .5; } int hands() { return 0; } double course() { return 0; } double shallow() { return 44; } double deepest() { return 20; }
     /** The course the script steers, for paths that must not follow the small swings of the bow. */
