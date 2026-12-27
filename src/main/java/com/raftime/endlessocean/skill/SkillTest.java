@@ -136,7 +136,7 @@ public final class SkillTest {
             case "legs" -> legs(k, n, p, id, d);
             case "orbit" -> orbit(k, n, p, id, d);
             case "copy" -> add(id, 130, () -> { scene(k.id, n, d); two = stand("garrick_bolt", 2, 3, -3); Skills.gone(two); STANDS.remove(two); two = stand("rusk_calder", 1, 3, -3); base(foe, Attributes.ARMOR, 20); }, () -> { if (tick == 120) { hp = plain(); strikeOnce(); } }, () -> check(id, !blows(foe).isEmpty() && Math.abs(blows(foe).get(0) - through(10)) < 0.05, "half of Rip Cut: " + blows(foe) + " of " + f(through(10)) + ", plain " + f(hp)));
-            case "swap" -> add(id, 60, () -> { scene(k.id, n, d); ally.moveTo(O.x - 6, Y, O.z + 5); ally.setHealth(10); foe.moveTo(O.x - 5, Y, O.z + 7); foeAt = ally.position(); }, null, () -> check(id, me.m.position().distanceTo(foeAt) < 1 && ally.position().distanceTo(meAt) < 1, "Echo at " + me.m.position().subtract(O) + ", friend at " + ally.position().subtract(O)));
+            case "swap" -> add(id, 60, () -> { scene(k.id, n, d); ally.moveTo(O.x - 6, Y, O.z + 5); ally.setHealth(10); foe.moveTo(O.x - 5, Y, O.z + 7); foeAt = ally.position(); high = -1; }, () -> { /* where the friend is as soon as they have changed places: later others may jostle it */ if (high < 0 && me.m.position().distanceTo(foeAt) < 1) high = ally.position().distanceTo(meAt); }, () -> check(id, me.m.position().distanceTo(foeAt) < 1 && high >= 0 && high < 1, "friend put down " + f(high) + " from the Echo's place, at the end Echo at " + me.m.position().subtract(O) + ", friend at " + ally.position().subtract(O)));
             default -> check(id, false, "no test for " + p.block); }
     }
     /** Both are put back first: every blow throws the foe a little, and they jostle each other. */

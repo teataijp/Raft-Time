@@ -69,7 +69,12 @@ public final class IsleEffects {
             case FIREFLIES -> { if (l.getSkyDarken() >= 5 && !l.isRaining()) for (int i = 0; i < 2; i++) { double a = r.nextDouble() * Mth.TWO_PI, q = Math.sqrt(r.nextDouble()) * s.r; many(l, p, s, FIREFLY, x + Math.cos(a) * q, y + r.nextDouble() * 5, z + Math.sin(a) * q, 1, .1, .1, .1); } }
             case BLOWHOLE -> { long k = Math.floorMod(beat + s.pos.hashCode(), 40L); if (k < 4) { many(l, p, s, ParticleTypes.SPLASH, x, y + 1 + k, z, 14, .5, .8, .5); for (int i = 0; i < 3; i++) one(l, p, s, ParticleTypes.CLOUD, true, x + r.nextGaussian() * .4, y + .5, z + r.nextGaussian() * .4, r.nextGaussian() * .04, .35 + r.nextDouble() * .25, r.nextGaussian() * .04); } } // breathes every ten seconds
             case SURF -> { if (beat % 6 < 2) { many(l, p, s, ParticleTypes.SPLASH, x + Math.cos(g) * s.r, y + .3, z + Math.sin(g) * s.r, 8, .8, .3, .8); } }
-            case SPARKLE -> { for (int i = 0; i < 6; i++) { BlockPos q = BlockPos.containing(p.getX() + r.nextInt(33) - 16, p.getY() + r.nextInt(25) - 8, p.getZ() + r.nextInt(33) - 16); if (Math.hypot(q.getX() - x, q.getZ() - z) > s.r) continue; LevelChunk c = l.getChunkSource().getChunkNow(q.getX() >> 4, q.getZ() >> 4); if (c == null) continue; BlockState b = c.getBlockState(q); if (CRYSTAL.contains(b.getBlock()) && c.getBlockState(q.above()).isAir()) { many(l, p, s, ParticleTypes.END_ROD, q.getX() + r.nextDouble(), q.getY() + 1.1, q.getZ() + r.nextDouble(), 1, 0, .1, 0); break; } } }
+            case SPARKLE -> { // a column near the player, and in it the highest crystal under open air: single blocks at random hardly ever hit one
+                boolean lit = false; for (int i = 0; i < 6 && !lit; i++) {
+                    int qx = p.getBlockX() + r.nextInt(33) - 16, qz = p.getBlockZ() + r.nextInt(33) - 16; if (Math.hypot(qx - x, qz - z) > s.r) continue; LevelChunk c = l.getChunkSource().getChunkNow(qx >> 4, qz >> 4); if (c == null) continue;
+                    BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos(); boolean open = false; for (int h = p.getBlockY() + 17; h >= p.getBlockY() - 8 && !lit; h--) { BlockState b = c.getBlockState(q.set(qx, h, qz)); if (open && CRYSTAL.contains(b.getBlock())) { many(l, p, s, ParticleTypes.END_ROD, qx + r.nextDouble(), h + 1.1, qz + r.nextDouble(), 1, 0, .1, 0); lit = true; } open = b.isAir(); }
+                }
+            }
         }
     }
     /** A single particle with its own speed: a count of 0 makes the three spreads its direction. far = also beyond 32 blocks. */

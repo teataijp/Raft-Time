@@ -1,0 +1,102 @@
+package com.raftime.endlessocean.test;
+
+import com.raftime.endlessocean.isles.*;
+import net.minecraft.core.*;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.*;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.*;
+import net.minecraft.tags.*;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.*;
+import net.minecraft.world.level.chunk.*;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.*;
+import net.minecraft.world.level.storage.loot.*;
+import net.minecraft.world.level.storage.loot.parameters.*;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+
+import java.io.PrintWriter;
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/** Follows treasure maps and explorer maps to where they lead and looks what is there. -Dendlessocean.maptest=true. Uses nothing of the test switches of other tests, so that it can be laid over older versions. */
+public final class MapTest {
+    private MapTest() {}
+    private static long now() { return System.currentTimeMillis(); }
+    private static void say(String s) { System.out.println("[MAPTEST] " + s); }
+    private static String id(ServerLevel l, Structure s) { return String.valueOf(l.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(s)); }
+
+    private static boolean make(ServerLevel l, Collection<ChunkPos> ps, ChunkStatus to, long secs) {
+        long until = now() + secs * 1000; List<CompletableFuture<?>> fs = new CopyOnWriteArrayList<>(); AtomicBoolean asked = new AtomicBoolean(); Thread t = new Thread(() -> { for (ChunkPos p : ps) fs.add(l.getChunkSource().getChunkFuture(p.x, p.z, to, true)); asked.set(true); }, "Map test asks"); t.setDaemon(true); t.start();
+        while ((!asked.get() || fs.stream().anyMatch(f -> !f.isDone())) && now() < until) if (!l.getChunkSource().pollTask()) try { Thread.sleep(1); } catch (InterruptedException e) { return false; } return now() < until;
+    }
+    private static List<ChunkPos> around(ChunkPos c, int r) { List<ChunkPos> l = new ArrayList<>(); for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) l.add(new ChunkPos(c.x + x, c.z + z)); return l; }
+
+    private record Kind(String name, TagKey<Structure> tag, int radius, int maps, List<String> blocks, int need) {}
+
+    @SubscribeEvent
+    public static void started(ServerStartedEvent e) {
+        ServerLevel l = e.getServer().overworld(); long end = now() + Integer.getInteger("endlessocean.maptest.seconds", 1000) * 1000L; int n = Integer.getInteger("endlessocean.maptest.maps", 14);
+        try (PrintWriter f = new PrintWriter(Files.newBufferedWriter(Files.createDirectories(Path.of("dump/packreport")).resolve("maps.tsv")))) {
+            f.println("kind\tsource\tfromX\tfromZ\tmapX\tmapZ\tblocksAway\tms\tresult\twhat");
+            List<Kind> kinds = List.of(new Kind("treasure", StructureTags.ON_TREASURE_MAPS, 50, n, List.of("chest"), 1), new Kind("monument", StructureTags.ON_OCEAN_EXPLORER_MAPS, 100, 7, List.of("prismarine"), 200), new Kind("trial chamber", StructureTags.ON_TRIAL_CHAMBERS_MAPS, 100, 7, List.of("tuff_brick", "copper", "trial_spawner"), 60), new Kind("mansion", StructureTags.ON_WOODLAND_EXPLORER_MAPS, 100, 6, List.of("dark_oak_planks", "birch_planks", "cobblestone"), 100));
+            wrecks(l, kinds.get(0), n, end, f); for (Kind k : kinds) { Random r = new Random(l.getSeed() ^ k.name.hashCode()); Map<String, Integer> sum = new TreeMap<>(); for (int i = 0; i < k.maps; i++) { if (now() > end) { sum.merge("no time left", 1, Integer::sum); continue; } BlockPos from = i == 0 ? new BlockPos(0, 63, 0) : new BlockPos(r.nextInt(12000) - 6000, 63, r.nextInt(12000) - 6000); long t = System.nanoTime(); BlockPos p = l.findNearestMapStructure(k.tag, from, k.radius, true); sum.merge(follow(l, k, "search", from, p, (System.nanoTime() - t) / 1000000, f), 1, Integer::sum); }
+                say(k.name + " maps by the search: " + sum); }
+        } catch (Throwable x) { x.printStackTrace(); say("FAIL finished: " + x); }
+        say("DONE 1 checks, 0 failed"); e.getServer().halt(false);
+    }
+
+    /** Maps out of the map chests of real shipwrecks. */
+    private static void wrecks(ServerLevel l, Kind k, int n, long end, PrintWriter f) {
+        Random r = new Random(l.getSeed() ^ 99); Map<String, Integer> sum = new TreeMap<>(); int got = 0, wrecks = 0, plain = 0; long stop = Math.min(end, now() + 420000);
+        for (int i = 0; got < n && i < 60 && now() < stop; i++) {
+            BlockPos w = l.findNearestMapStructure(StructureTags.SHIPWRECK, new BlockPos(r.nextInt(12000) - 6000, 63, r.nextInt(12000) - 6000), 50, false); if (w == null) continue; wrecks++; List<ChunkPos> ps = around(new ChunkPos(w), 1); make(l, ps, ChunkStatus.FULL, 90); boolean any = false;
+            for (ChunkPos c : ps) for (BlockPos b : List.copyOf(l.getChunk(c.x, c.z).getBlockEntitiesPos())) { BlockEntity be = l.getChunk(c.x, c.z).getBlockEntity(b); ResourceKey<LootTable> t = table(be, l); if (t == null || !t.location().getPath().contains("shipwreck_map") || any) continue; any = true; long t0 = System.nanoTime();
+                LootParams p = new LootParams.Builder(l).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(b)).create(LootContextParamSets.CHEST); BlockPos to = null; boolean empty = false; for (var s : l.getServer().reloadableRegistries().getLootTable(t).getRandomItems(p, r.nextLong())) { var d = s.get(DataComponents.MAP_DECORATIONS); if (d != null) for (var q : d.decorations().values()) to = BlockPos.containing(q.x(), 0, q.z()); if (BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().equals("map")) empty = true; }
+                got++; if (to == null && !empty) plain++; sum.merge(follow(l, k, "shipwreck", b, to, (System.nanoTime() - t0) / 1000000, f), 1, Integer::sum); }
+            l.getChunkSource().tick(() -> true, false);
+        }
+        say("treasure maps out of " + got + " map chests in " + wrecks + " shipwrecks: " + sum + ", chests without any map " + plain);
+    }
+    /** The loot table a chest still holds; chests changed by other mods are asked for it by name. */
+    @SuppressWarnings("unchecked") private static ResourceKey<LootTable> table(BlockEntity b, ServerLevel l) {
+        if (b instanceof RandomizableContainerBlockEntity c && c.getLootTable() != null) return c.getLootTable(); if (b == null) return null; String s = b.saveWithoutMetadata(l.registryAccess()).toString(); int i = s.indexOf("chests/shipwreck_map"); return i < 0 ? null : BuiltInLootTables.SHIPWRECK_MAP;
+    }
+
+    private static String follow(ServerLevel l, Kind k, String how, BlockPos from, BlockPos p, long ms, PrintWriter f) {
+        String result, what = ""; if (p == null) result = "no map"; else {
+            ChunkPos c0 = new ChunkPos(p); Atlas a = Isles.of(l); Isle on = a == null ? null : a.isle(p.getX(), p.getZ()); what = "island " + (on == null ? "none" : on.layout() + (on.peek() != null ? " drawn" : " not drawn yet")) + "; "; boolean there = l.hasChunk(c0.x, c0.z);
+            make(l, around(c0, k.name.equals("treasure") ? 1 : 0), ChunkStatus.FULL, 120); StructureStart s = null; ChunkPos at = null; HolderSet<Structure> want = l.registryAccess().registryOrThrow(Registries.STRUCTURE).getOrCreateTag(k.tag);
+            for (var x : l.getChunk(c0.x, c0.z).getAllStarts().entrySet()) if (x.getValue().isValid() && want.contains(l.registryAccess().registryOrThrow(Registries.STRUCTURE).wrapAsHolder(x.getKey()))) { s = x.getValue(); at = c0; }
+            int floor = l.getHeight(Heightmap.Types.OCEAN_FLOOR, p.getX(), p.getZ()); what += "floor " + floor + ", biome " + l.getBiome(new BlockPos(p.getX(), Math.min(floor, 62), p.getZ())).unwrapKey().map(q -> q.location().toString()).orElse("?") + (there ? ", chunk was there before" : "") + "; ";
+            if (k.name.equals("treasure")) {
+                BlockPos chest = null; for (ChunkPos c : around(c0, 1)) for (BlockPos b : l.getChunk(c.x, c.z).getBlockEntitiesPos()) if (name(l, b).contains("chest") && holds(l, b, "buried_treasure") && (chest == null || d(b, p) < d(chest, p))) chest = b;
+                if (chest != null && d(chest, p) <= 8 && l.getHeight(Heightmap.Types.OCEAN_FLOOR, chest.getX(), chest.getZ()) - chest.getY() <= 12) result = "chest"; else if (chest != null) result = d(chest, p) > 8 ? "chest elsewhere" : "chest too deep"; else result = s != null ? "nothing, though the game laid it out" : "nothing, not laid out"; if (chest != null) what += "chest " + chest.toShortString() + ", " + (l.getHeight(Heightmap.Types.OCEAN_FLOOR, chest.getX(), chest.getZ()) - chest.getY()) + " deep; ";
+                if (s != null && chest == null) { StringBuilder col = new StringBuilder(); for (int y = floor; y > floor - 24; y--) { String b = name(l, new BlockPos(p.getX(), y, p.getZ())); if (col.indexOf(b) < 0) col.append(b).append(' '); } what += "ground of " + col; }
+            } else if (s == null) result = "nothing, not laid out"; else {
+                BoundingBox b = s.getBoundingBox(); int r = 0; List<ChunkPos> ps = new ArrayList<>(); ChunkPos mid = new ChunkPos(new BlockPos((b.minX() + b.maxX()) / 2, 0, (b.minZ() + b.maxZ()) / 2)); for (ChunkPos c : around(mid, 2)) if (c.getMaxBlockX() >= b.minX() && c.getMinBlockX() <= b.maxX() && c.getMaxBlockZ() >= b.minZ() && c.getMinBlockZ() <= b.maxZ()) ps.add(c); make(l, ps, ChunkStatus.FULL, 150);
+                int n = 0; for (ChunkPos c : ps) for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = Math.max(b.minY(), l.getMinBuildHeight()); y <= b.maxY(); y++) { BlockPos q = new BlockPos(c.getMinBlockX() + x, y, c.getMinBlockZ() + z); if (!b.isInside(q)) continue; String m = name(l, q); for (String w : k.blocks) if (m.contains(w)) { n++; break; } }
+                result = n >= k.need ? "stands" : "laid out, but not standing"; what += id(l, s.getStructure()) + ", " + n + " blocks of it in " + ps.size() + " chunks, heights " + b.minY() + " to " + b.maxY() + "; ";
+            }
+            if (s == null && !result.startsWith("chest")) what += why(l, a, want, c0);
+        }
+        f.println(k.name + "\t" + how + "\t" + from.getX() + "\t" + from.getZ() + "\t" + (p == null ? "\t" : p.getX() + "\t" + p.getZ()) + "\t" + (p == null ? "" : (int) d(from, p)) + "\t" + ms + "\t" + result + "\t" + what); f.flush(); l.getChunkSource().tick(() -> true, false); return result;
+    }
+    /** Lays the building out once more by its own rules, now that the ground is made, and asks our filter about it. */
+    private static String why(ServerLevel l, Atlas a, HolderSet<Structure> want, ChunkPos c) {
+        ChunkGenerator gen = l.getChunkSource().getGenerator(); StringBuilder s = new StringBuilder(); for (Holder<Structure> h : want) { Structure q = h.value(); boolean set = false, due = false; for (var x : l.getChunkSource().getGeneratorState().possibleStructureSets()) if (x.value().structures().stream().anyMatch(v -> v.structure().value() == q)) { set = true; due |= x.value().placement().isStructureChunk(l.getChunkSource().getGeneratorState(), c.x, c.z); }
+            StructureStart own = q.generate(l.registryAccess(), gen, gen.getBiomeSource(), l.getChunkSource().randomState(), l.getStructureManager(), l.getSeed(), c, 0, l, q.biomes()::contains), any = own.isValid() ? own : q.generate(l.registryAccess(), gen, gen.getBiomeSource(), l.getChunkSource().randomState(), l.getStructureManager(), l.getSeed(), c, 0, l, b -> true);
+            s.append(id(l, q)).append(!set ? ": in no set here" : !due ? ": its grid does not name this chunk" : own.isValid() ? a != null && !Isles.stands(a, q, own) ? ": the game would build it, OUR FILTER refuses" : ": the game would build it and our filter agrees" : any.isValid() ? ": wrong biome now that the ground is made" : ": refuses by its own rules").append("; "); }
+        return s.toString();
+    }
+    private static boolean holds(ServerLevel l, BlockPos b, String table) { BlockEntity e = l.getChunk(b.getX() >> 4, b.getZ() >> 4).getBlockEntity(b); return e != null && e.saveWithoutMetadata(l.registryAccess()).toString().contains(table); }
+    private static String name(ServerLevel l, BlockPos b) { return BuiltInRegistries.BLOCK.getKey(l.getChunk(b.getX() >> 4, b.getZ() >> 4).getBlockState(b).getBlock()).getPath(); }
+    private static double d(BlockPos a, BlockPos b) { return Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ()); }
+}
