@@ -60,7 +60,17 @@ public final class PeopleTest {
         for (Cast.Hero h : Cast.ALL) step(2, h.id(), () -> quest(h.id()));
         step(5, "bitten", () -> { p.getInventory().clearContent(); v = villager(); v.getPersistentData().putString("eoPerson", "brin_tallow"); v.addTag("endlessocean.resident"); z = v.convertTo(EntityType.ZOMBIE_VILLAGER, false); net.neoforged.neoforge.event.EventHooks.onLivingConvert(v, z); check("a bite does not make them forget who they are", "brin_tallow".equals(People.who(z)), People.who(z) + ""); });
         step(5, "cured", () -> { try { var f = ZombieVillager.class.getDeclaredMethod("finishConversion", ServerLevel.class); f.setAccessible(true); f.invoke(z, l); } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); } Villager c = l.getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(10)).stream().findFirst().orElse(null); check("and cured they are back", c != null && "brin_tallow".equals(People.who(c)) && c.getTags().contains("endlessocean.resident"), c + ""); if (c != null) c.discard(); });
-        if (Join.ready()) { step(5, "brush", PeopleTest::brush); step(20, "sites", PeopleTest::sites); }
+        if (Join.ready()) { step(5, "brush", PeopleTest::brush); step(20, "sites", PeopleTest::sites);
+            // and by itself, the way it goes in play: somebody is on an island for a while
+            step(1, "ashore", () -> { srv.tickRateManager().setTickRate(200); isle = Isles.of(l).start(); p.setGameMode(GameType.CREATIVE); p.setInvulnerable(true); for (int x = -7; x <= 7; x++) for (int q = -7; q <= 7; q++) l.setChunkForced((isle.x >> 4) + x, (isle.z >> 4) + q, true); p.teleportTo(l, isle.x, 120, isle.z, 0, 0); p.setNoGravity(true); l.getChunkSource().move(p); });
+            for (int i = 0; i < 80; i++) step(200, "dig", () -> { ticks += 200; if (!digs().isEmpty()) while (!STEPS.isEmpty() && STEPS.peek()[1].equals("dig")) STEPS.poll(); });
+            step(1, "found", () -> { var d = digs(); check("the mod lays a dig site on the spawn island by itself", !d.isEmpty(), d.size() + " brushable blocks after " + ticks + " ticks: " + d.stream().limit(8).toList()); }); }
+    }
+
+    private static Isle isle; private static int ticks;
+    /** Every block of an Echo Warrior site in the chunks round the island. */
+    private static List<String> digs() {
+        List<String> out = new ArrayList<>(); for (int x = -9; x <= 9; x++) for (int q = -9; q <= 9; q++) { var c = l.getChunkSource().getChunkNow((isle.x >> 4) + x, (isle.z >> 4) + q); if (c != null) for (var b : c.getBlockEntities().values()) if (b instanceof net.minecraft.world.level.block.entity.BrushableBlockEntity) { String t = b.saveWithoutMetadata(l.registryAccess()).getString("LootTable"); if (t.startsWith("echo_warrior")) out.add(b.getBlockPos().toShortString() + " " + t.substring(t.lastIndexOf('/') + 1)); } } return out;
     }
 
     private static void quest(String who) {
@@ -71,7 +81,7 @@ public final class PeopleTest {
         m.getSlot(0).set(new ItemStack(w.item(), w.count())); m.slotsChanged(m.getSlot(0).container); m.clicked(2, 0, ClickType.QUICK_MOVE, p); int twice = relics(who); m.getSlot(0).set(ItemStack.EMPTY); p.closeContainer(); p.getInventory().clearContent();
         m = open(); MerchantOffer again = m.getOffers().get(m.getOffers().size() - 1); boolean grey = again.isOutOfStock() && again.getDemand() == Quests.TRADED; p.closeContainer(); boolean plain = v.getOffers().size() == 2; v.discard();
         // somebody else of the same person: open although the relic has been lost, closed while it is carried
-        v = villager(); v.getPersistentData().putString("eoPerson", who); boolean free = !end(open()).isOutOfStock(); p.closeContainer(); p.getInventory().add(new ItemStack(EchoReg.RELICS.get(who).get())); MerchantOffer owned = end(open()); boolean shut = owned.isOutOfStock() && owned.getDemand() == Quests.OWNED; p.closeContainer(); v.discard();
+        v = villager(); v.getPersistentData().putString("eoPerson", who); boolean free = !end(open()).isOutOfStock(); p.closeContainer(); p.getInventory().setItem(5, new ItemStack(EchoReg.RELICS.get(who).get())); MerchantOffer owned = end(open()); boolean shut = owned.isOutOfStock() && owned.getDemand() == Quests.OWNED; p.closeContainer(); v.discard();
         check(who + "'s quest", last && saved == 2 && !shown.isEmpty() && got == 1 && paid && orbs == 0 && twice == 1 && grey && plain && free && shut && v.getVillagerXp() == xp, "last line " + last + ", saved offers " + saved + ", result " + shown + ", relics " + got + " then " + twice + ", paid " + paid + ", experience orbs " + orbs + ", closed afterwards " + grey + ", own list untouched " + plain + ", open again elsewhere " + free + ", closed while carried " + shut);
     }
     private static MerchantOffer end(MerchantMenu m) { return m.getOffers().get(m.getOffers().size() - 1); }
@@ -86,10 +96,10 @@ public final class PeopleTest {
     private static void sites() {
         try {
             Class<?> c = Class.forName("com.yuriscat.echowarrior.compat.world.BattlefieldSystem1211"), d = Class.forName("com.yuriscat.echowarrior.compat.world.BattlefieldSavedData1211"); var get = d.getMethod("get", ServerLevel.class); Object data = get.invoke(null, l); var surface = c.getDeclaredMethod("naturalSurface", ServerLevel.class, int.class, int.class); surface.setAccessible(true); var tag = net.minecraft.tags.TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("echo_warrior", "has_battlefield_ruin")); var safe = Arrays.stream(c.getDeclaredMethods()).filter(m -> m.getName().equals("isSafeSite")).findFirst().orElseThrow(); safe.setAccessible(true);
-            int islands = 0, able = 0; for (Isle i : Isles.of(l).near(0, 0, 3000)) { if (islands++ >= 12) break; int land = 0, biome = 0, refs = 0, good = 0; Map<String, Integer> names = new TreeMap<>(); int r = (int) Math.min(i.size() / 2, 120);
+            int islands = 0, able = 0; for (Isle i : Isles.of(l).near(0, 0, 3000)) { if (islands++ >= 3) break; int land = 0, biome = 0, refs = 0, good = 0; Map<String, Integer> names = new TreeMap<>(); int r = (int) Math.min(i.size() / 2, 120);
                 for (int x = -r; x <= r; x += 12) for (int q = -r; q <= r; q += 12) { var chunk = l.getChunk(i.x + x >> 4, i.z + q >> 4); BlockPos s = (BlockPos) surface.invoke(null, l, i.x + x, i.z + q); if (s == null || s.getY() < 63) continue; land++; var b = l.getBiome(s); names.merge(b.unwrapKey().map(k -> k.location().getPath()).orElse("?"), 1, Integer::sum); if (b.is(tag)) biome++; if (!chunk.getAllReferences().isEmpty()) refs++; if ((Boolean) safe.invoke(null, l, data, s, 6)) good++; }
                 if (good > 0) able++; System.out.println("[XTEST] note " + i + ": " + land + " places with ground, " + biome + " in a biome the mod likes, " + refs + " in a chunk with a structure, " + good + " good for a site; " + names); }
-            System.out.println("[XTEST] note the mod could dig on " + able + " of " + Math.min(12, islands) + " islands");
+            System.out.println("[XTEST] note the mod could dig on " + able + " of " + Math.min(3, islands) + " islands");
         } catch (ReflectiveOperationException x) { throw new IllegalStateException(x); }
     }
 }
