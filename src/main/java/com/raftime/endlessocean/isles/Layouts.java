@@ -147,7 +147,7 @@ public final class Layouts {
             of(88, "ricepaper_delta", 448, 496, Kind.LARGE, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.RicepaperDelta()),
             of(89, "the_star_calendar", 352, 400, Kind.LARGE, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.TheStarCalendar()),
             of(90, "the_flooded_theatre", 392, 440, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheFloodedTheatre()),
-            of(91, "continent", 752, 800, Kind.GRAND, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.Continent()),
+            of(91, "continent", 704, 752, Kind.GRAND, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.Continent()),
             of(92, "fjordland", 600, 648, Kind.GRAND, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.Fjordland()),
             of(94, "dragon_mountains", 510, 558, Kind.GRAND, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.DragonMountains()),
             of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()).withRare(),
