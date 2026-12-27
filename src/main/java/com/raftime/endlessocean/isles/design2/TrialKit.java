@@ -158,6 +158,8 @@ class TrialKit extends Volume {
     void finish() {
         stale(); drop(); join(); settle(); coral(); legible(); byte[] k = null; Map<Integer, BitSet> seen = new HashMap<>();
         for (Goal g : goals) { if (k == null) k = TrialRoute.look(this); byte[] K = k; BitSet b = seen.computeIfAbsent(g.gap, n -> TrialRoute.from(this, K, from[0], (int) from[1], from[2], n, 3)); if (!TrialRoute.hits(this, b, g.x, g.y, g.z, g.r)) { unreached.add(g.name); needs.add(new Need(false, from[0], from[2], 1e6, Double.NaN, 1e6, 0, g.name)); } }
+        // rock on too thin a foot is rare, and drawing the island once more is the surest cure
+        if (unreached.isEmpty()) for (Support.Finding q : Check.audit(this)) if (q.must() && q.kind().startsWith("thin")) { needs.add(new Need(false, 0, 0, 1e6, Double.NaN, 1e6, 0, q.kind())); break; }
     }
     /** An inscription: the cell it stands in, the way it looks (see Sight). */
     record Read(String key, int c, int y, int way, boolean wall) {}
