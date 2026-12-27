@@ -12,15 +12,17 @@ final class Doorway {
     private static final int R = 13, UP = 8;
     private static final String[] SOFT = {"_leaves", "gravel", "dirt", "grass", "cobblestone", "andesite", "_slab", "_fence", "tuff", "farmland", "moss", "hay_block", "barrel", "composter", "podzol", "mud", "carpet", "blackstone", "deepslate"};
 
+    private static final String[] THIN = {"_door", "carpet", "grass", "fern", "tulip", "poppy", "dandelion", "cornflower", "allium", "daisy", "bluet", "orchid", "bush", "snow", "cobweb", "vine", "petals", "roots", "carrots", "wheat", "potatoes", "beetroots"};
+
     /** Opens what it can; returns how many doors it saw to. from = a place on the way from the landing. */
     static int open(LargeKit I, String floor) {
-        Anchor land = null; for (Anchor a : I.anchors) if (a.kind().equals(Anchor.LANDING)) { land = a; break; } if (land == null) return 0; int done = 0; Set<Integer> given = new HashSet<>();
-        for (int pass = 0; pass < 8; pass++) {
-            BitSet w = walk(I, land.x(), land.z()); int[] best = null; int cost = 90, at = -1;
+        Anchor land = null; for (Anchor a : I.anchors) if (a.kind().equals(Anchor.LANDING)) { land = a; break; } if (land == null) return 0; int done = 0, last = -1, step = -1; Set<Integer> given = new HashSet<>(); Map<Integer, Object[]> was = new HashMap<>();
+        for (int pass = 0; pass < 9; pass++) {
+            BitSet w = walk(I, land.x(), land.z()); int[] best = null; int cost = 90, at = -1; if (last >= 0) { if (!w.get(last) || !w.get(step)) { for (Map.Entry<Integer, Object[]> e : was.entrySet()) { int i = e.getKey(); I.v[i] = (byte) e.getValue()[0]; I.tag[i] = (byte) e.getValue()[1]; if (e.getValue()[2] == null) I.blocks.remove(i); else I.blocks.put(i, (String) e.getValue()[2]); } done--; w = walk(I, land.x(), land.z()); } last = -1; was.clear(); } // what did not help is put back
             Map<Integer, Integer> shut = new LinkedHashMap<>(); // door -> side to look at, 0 = both
             for (Map.Entry<Integer, String> e : I.blocks.entrySet()) { String t = e.getValue(); if (!t.contains("_door[") || !t.contains("half=lower")) continue; int i = e.getKey(), a = t.contains("facing=north") || t.contains("facing=south") ? I.ny * I.nx : I.ny; boolean fore = beside(w, i + a), aft = beside(w, i - a); if (!fore || !aft) shut.put(i, fore ? -a : aft ? a : 0); }
             for (int i : shut.keySet()) { if (given.contains(i) || upstairs(I, i, shut.keySet(), given)) continue; int[] way = plan(I, w, i, shut.get(i), cost); if (way != null) { best = way; cost = way[0]; at = i; } }
-            if (best == null) return done; given.add(at); carve(I, best, floor); done++;
+            if (best == null) return done; given.add(at); last = at; step = best[2]; for (int n = 1; n < best.length; n++) for (int y = -9; y < 5; y++) { int i = best[n] + y; if (i >= 0 && i < I.v.length) was.putIfAbsent(i, new Object[]{I.v[i], I.tag[i], I.blocks.get(i)}); } carve(I, best, floor); done++;
         }
         return done;
     }
@@ -37,7 +39,7 @@ final class Doorway {
     private static boolean hard(LargeKit I, int i) { int k = Mat.kind(I.v[i] & 255); return (k == 1 || k == 3) && !I.blocks.getOrDefault(i, "").contains("_door["); }
     /** What it costs to have a block out of the way: nothing for air, -1 for what has to stay. */
     private static int free(LargeKit I, int i) {
-        if (I.v[i] == I.fluid.id) return -1; if (!hard(I, i)) return 0; if (I.tag[i] == Volume.WILD || I.v[i] == Mat.CHEST.id) return -1; String s = I.blocks.get(i); if (s == null) return I.tag[i] == Volume.AUTO ? 3 : -1; s = Joinery.id(s); for (String o : SOFT) if (s.contains(o)) return s.endsWith("_leaves") ? 1 : 4; return -1;
+        if (I.v[i] == I.fluid.id) return -1; if (!hard(I, i)) { String t = I.blocks.get(i); if (t == null) return 0; t = Joinery.id(t); for (String o : THIN) if (t.contains(o)) return 0; return -1; } if (I.tag[i] == Volume.WILD || I.v[i] == Mat.CHEST.id) return -1; String s = I.blocks.get(i); if (s == null) return I.tag[i] == Volume.AUTO ? 3 : -1; s = Joinery.id(s); boolean soft = false; for (String o : SOFT) soft |= s.contains(o); if (!soft) return -1; if (s.endsWith("_leaves")) return 1; String up = I.blocks.get(i + 1); return up != null && hard(I, i + 1) && !up.contains("_slab") && !up.contains("_leaves") && !s.contains("gravel") && !s.contains("dirt") && !s.contains("grass") ? -1 : 4; // two courses of stone are a wall
     }
     /** Cost first, then the feet of every step from the door outward. */
     private static int[] plan(LargeKit I, BitSet w, int door, int side, int most) {
