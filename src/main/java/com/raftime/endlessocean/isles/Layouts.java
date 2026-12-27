@@ -74,7 +74,18 @@ public final class Layouts {
             of(32, "the_green_cataract", 192, 263, Kind.SMALL, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.TheGreenCataract()),
             of(33, "opal_quarry", 174, 244, Kind.SMALL, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.OpalQuarry()),
             of(34, "the_sleeping_forge", 160, 229, Kind.SMALL, Setting.ASH, new com.raftime.endlessocean.isles.design2.TheSleepingForge()),
-            of(35, "puffin_steps", 116, 182, Kind.SMALL, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.PuffinSteps())
+            of(35, "puffin_steps", 116, 182, Kind.SMALL, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.PuffinSteps()),
+            of(36, "the_crooked_library", 196, 267, Kind.SMALL, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheCrookedLibrary()),
+            of(37, "sunspoke_flats", 208, 280, Kind.SMALL, Setting.DESERT, new com.raftime.endlessocean.isles.design2.SunspokeFlats()),
+            of(38, "needlewood", 142, 209, Kind.SMALL, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.Needlewood()),
+            of(39, "the_coral_choir", 188, 259, Kind.SMALL, Setting.REEF, new com.raftime.endlessocean.isles.design2.TheCoralChoir()),
+            of(40, "broken_hourglass", 152, 220, Kind.SMALL, Setting.DESERT, new com.raftime.endlessocean.isles.design2.BrokenHourglass()),
+            of(41, "the_winter_garden", 202, 274, Kind.SMALL, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.TheWinterGarden()),
+            of(42, "the_black_comb", 184, 254, Kind.SMALL, Setting.ASH, new com.raftime.endlessocean.isles.design2.TheBlackComb()),
+            of(43, "tideglass_beacon", 136, 203, Kind.SMALL, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.TideglassBeacon()),
+            of(44, "sailmakers_refuge", 122, 188, Kind.SMALL, Setting.REEF, new com.raftime.endlessocean.isles.design2.SailmakersRefuge()),
+            of(45, "white_antlers", 218, 291, Kind.SMALL, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.WhiteAntlers()),
+            of(46, "the_crab_pots", 108, 173, Kind.SMALL, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.TheCrabPots())
 
             // ---- medium 47-70
 
