@@ -1,0 +1,604 @@
+Compiled from "DragonColor.java"
+public final class com.iafenvoy.iceandfire.data.DragonColor {
+  public net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.item.Item, net.minecraft.world.item.Item> helmet;
+  public net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.item.Item, net.minecraft.world.item.Item> chestplate;
+  public net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.item.Item, net.minecraft.world.item.Item> leggings;
+  public net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.item.Item, net.minecraft.world.item.Item> boots;
+  public com.iafenvoy.iceandfire.data.DragonColor(java.lang.String, net.minecraft.ChatFormatting, com.iafenvoy.iceandfire.data.DragonType, java.util.function.Supplier<net.minecraft.world.item.Item>, java.util.function.Supplier<net.minecraft.world.item.Item>);
+  public com.iafenvoy.iceandfire.data.DragonColor(java.lang.String, net.minecraft.ChatFormatting, com.iafenvoy.iceandfire.data.DragonType, java.util.function.BiFunction<com.iafenvoy.iceandfire.data.DragonType, java.lang.String, com.iafenvoy.iceandfire.render.texture.DragonTextureProvider>, java.util.function.Supplier<net.minecraft.world.item.Item>, java.util.function.Supplier<net.minecraft.world.item.Item>);
+  public static void initArmors();
+  public static com.iafenvoy.iceandfire.data.DragonColor getById(java.lang.String);
+  public com.iafenvoy.iceandfire.render.texture.DragonTextureProvider getTextureProvider();
+  public net.minecraft.world.item.Item getEggItem();
+  public net.minecraft.world.item.Item getScaleItem();
+  public java.lang.String getName();
+  public net.minecraft.ChatFormatting getColorFormatting();
+  public com.iafenvoy.iceandfire.data.DragonType getType();
+  public net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.item.ArmorMaterial, net.minecraft.world.item.ArmorMaterial> getMaterial();
+}
+Compiled from "DragonBaseEntity.java"
+class com.iafenvoy.iceandfire.entity.DragonBaseEntity$1 {
+}
+Compiled from "DragonBaseEntity.java"
+final class com.iafenvoy.iceandfire.entity.DragonBaseEntity$DragonAnimationPool extends java.lang.Enum<com.iafenvoy.iceandfire.entity.DragonBaseEntity$DragonAnimationPool> {
+  public static final com.iafenvoy.iceandfire.entity.DragonBaseEntity$DragonAnimationPool DEAD;
+  public static final com.iafenvoy.iceandfire.entity.DragonBaseEntity$DragonAnimationPool SWIMMING;
+  public static final com.iafenvoy.iceandfire.entity.DragonBaseEntity$DragonAnimationPool AIRBORNE;
+  public static final com.iafenvoy.iceandfire.entity.DragonBaseEntity$DragonAnimationPool GROUND;
+  public static com.iafenvoy.iceandfire.entity.DragonBaseEntity$DragonAnimationPool[] values();
+  public static com.iafenvoy.iceandfire.entity.DragonBaseEntity$DragonAnimationPool valueOf(java.lang.String);
+}
+Compiled from "DragonBaseEntity.java"
+public abstract class com.iafenvoy.iceandfire.entity.DragonBaseEntity extends net.minecraft.world.entity.TamableAnimal implements net.minecraft.world.MenuProvider,com.iafenvoy.uranus.object.entity.pathfinding.raycoms.IPassabilityNavigator,com.iafenvoy.iceandfire.entity.util.ISyncMount,com.iafenvoy.iceandfire.entity.util.IFlyingMount,com.iafenvoy.iceandfire.entity.util.IMultipartEntity,com.iafenvoy.uranus.animation.IAnimatedEntity,com.iafenvoy.iceandfire.entity.util.dragon.IDragonFlute,com.iafenvoy.iceandfire.entity.util.IDeadMob,com.iafenvoy.iceandfire.entity.util.IVillagerFear,com.iafenvoy.iceandfire.entity.util.IAnimalFear,com.iafenvoy.iceandfire.entity.util.IHasCustomizableAttributes,com.iafenvoy.uranus.object.entity.pathfinding.raycoms.pathjobs.ICustomSizeNavigator,com.iafenvoy.iceandfire.entity.util.ICustomMoveController,net.minecraft.world.ContainerListener,software.bernie.geckolib.animatable.GeoEntity {
+  public static final int FLIGHT_CHANCE_PER_TICK;
+  public static com.iafenvoy.uranus.animation.Animation ANIMATION_FIRECHARGE;
+  public static com.iafenvoy.uranus.animation.Animation ANIMATION_EAT;
+  public static com.iafenvoy.uranus.animation.Animation ANIMATION_SPEAK;
+  public static com.iafenvoy.uranus.animation.Animation ANIMATION_BITE;
+  public static com.iafenvoy.uranus.animation.Animation ANIMATION_SHAKEPREY;
+  public static com.iafenvoy.uranus.animation.Animation ANIMATION_WINGBLAST;
+  public static com.iafenvoy.uranus.animation.Animation ANIMATION_ROAR;
+  public static com.iafenvoy.uranus.animation.Animation ANIMATION_EPIC_ROAR;
+  public static com.iafenvoy.uranus.animation.Animation ANIMATION_TAILWHACK;
+  public final com.iafenvoy.iceandfire.data.DragonType dragonType;
+  public final double minimumDamage;
+  public final double maximumDamage;
+  public final double minimumHealth;
+  public final double maximumHealth;
+  public final double minimumSpeed;
+  public final double maximumSpeed;
+  public final double minimumArmor;
+  public final double maximumArmor;
+  public final float[] prevAnimationProgresses;
+  public final com.iafenvoy.iceandfire.render.model.util.LegSolverQuadruped legSolver;
+  public final com.iafenvoy.iceandfire.entity.util.dragon.IafDragonLogic logic;
+  public final com.iafenvoy.iceandfire.entity.util.dragon.IafDragonFlightManager flightManager;
+  public final boolean allowLocalMotionControl;
+  public final boolean allowMousePitchControl;
+  public float sitProgress;
+  public float sleepProgress;
+  public float hoverProgress;
+  public float flyProgress;
+  public float fireBreathProgress;
+  public float diveProgress;
+  public float prevDiveProgress;
+  public float prevFireBreathProgress;
+  public int fireStopTicks;
+  public int flyTicks;
+  public float modelDeadProgress;
+  public float prevModelDeadProgress;
+  public float ridingProgress;
+  public float tackleProgress;
+  public boolean isSwimming;
+  public float prevSwimProgress;
+  public float swimProgress;
+  public int ticksSwiming;
+  public int swimCycle;
+  public boolean isDaytime;
+  public int flightCycle;
+  public com.iafenvoy.iceandfire.entity.util.HomePosition homePos;
+  public boolean hasHomePosition;
+  public com.iafenvoy.iceandfire.render.model.IFChainBuffer roll_buffer;
+  public com.iafenvoy.iceandfire.render.model.IFChainBuffer pitch_buffer;
+  public com.iafenvoy.iceandfire.render.model.IFChainBuffer pitch_buffer_body;
+  public com.iafenvoy.iceandfire.entity.util.ReversedBuffer turn_buffer;
+  public com.iafenvoy.iceandfire.entity.util.ChainBuffer tail_buffer;
+  public int spacebarTicks;
+  public int walkCycle;
+  public net.minecraft.core.BlockPos burningTarget;
+  public int burnProgress;
+  public double burnParticleX;
+  public double burnParticleY;
+  public double burnParticleZ;
+  public float prevDragonPitch;
+  public com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Air airAttack;
+  public com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Ground groundAttack;
+  public boolean usingGroundAttack;
+  public int hoverTicks;
+  public int tacklingTicks;
+  public int ticksStill;
+  public int navigatorType;
+  public net.minecraft.world.SimpleContainer dragonInventory;
+  public boolean lookingForRoostAIFlag;
+  public int flyHovering;
+  public boolean hasHadHornUse;
+  public int blockBreakCounter;
+  public int fireBreathTicks;
+  protected boolean gliding;
+  protected float glidingSpeedBonus;
+  protected float riderWalkingExtraY;
+  public com.iafenvoy.iceandfire.entity.DragonBaseEntity(net.minecraft.world.entity.EntityType<? extends com.iafenvoy.iceandfire.entity.DragonBaseEntity>, net.minecraft.world.level.Level, com.iafenvoy.iceandfire.data.DragonType, double, double, double, double, double, double);
+  public static net.minecraft.world.entity.ai.attributes.AttributeSupplier$Builder bakeAttributes();
+  public void setConfigurableAttributes();
+  public net.minecraft.core.BlockPos getRestrictCenter();
+  public float getRestrictRadius();
+  public java.lang.String getHomeDimensionName();
+  public boolean hasRestriction();
+  protected void registerGoals();
+  protected abstract boolean shouldTarget(net.minecraft.world.entity.Entity);
+  public void updateScale(float);
+  public void removeParts();
+  public void updateParts();
+  public void updateBurnTarget();
+  protected abstract void breathFireAtPos(net.minecraft.core.BlockPos);
+  protected com.iafenvoy.uranus.object.entity.pathfinding.raycoms.PathingStuckHandler createStuckHandler();
+  protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(net.minecraft.world.level.Level);
+  protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigator(net.minecraft.world.level.Level, com.iafenvoy.uranus.object.entity.pathfinding.raycoms.AdvancedPathNavigate$MovementType);
+  protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigator(net.minecraft.world.level.Level, com.iafenvoy.uranus.object.entity.pathfinding.raycoms.AdvancedPathNavigate$MovementType, com.iafenvoy.uranus.object.entity.pathfinding.raycoms.PathingStuckHandler);
+  protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigator(net.minecraft.world.level.Level, com.iafenvoy.uranus.object.entity.pathfinding.raycoms.AdvancedPathNavigate$MovementType, com.iafenvoy.uranus.object.entity.pathfinding.raycoms.PathingStuckHandler, float);
+  public void switchNavigator(int);
+  public boolean canRide(net.minecraft.world.entity.Entity);
+  protected void customServerAiStep();
+  public void checkDespawn();
+  public boolean canDestroyBlock(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  public boolean isMobDead();
+  public int getMaxHeadYRot();
+  public net.minecraft.world.inventory.AbstractContainerMenu createMenu(int, net.minecraft.world.entity.player.Inventory, net.minecraft.world.entity.player.Player);
+  public void writeClientSideData(net.minecraft.world.inventory.AbstractContainerMenu, net.minecraft.network.RegistryFriendlyByteBuf);
+  public int getAmbientSoundInterval();
+  protected void tickDeath();
+  protected void spawnDeathParticles();
+  public void spawnBabyParticles();
+  public void remove(net.minecraft.world.entity.Entity$RemovalReason);
+  public int getBaseExperienceReward();
+  public boolean isNoAi();
+  protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData$Builder);
+  public boolean isGoingUp();
+  public boolean isGoingDown();
+  public boolean isAggressive();
+  public boolean isStriking();
+  public boolean isDismounting();
+  public void up(boolean);
+  public void down(boolean);
+  public void attack(boolean);
+  public void strike(boolean);
+  public void dismount(boolean);
+  public byte getControlState();
+  public void setControlState(byte);
+  public int getCommand();
+  public void setCommand(int);
+  public float getDragonPitch();
+  public void setDragonPitch(float);
+  public void incrementDragonPitch(float);
+  public void decrementDragonPitch(float);
+  public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag);
+  public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag);
+  public int getContainerSize();
+  protected void createInventory();
+  protected void updateContainerEquipment();
+  public boolean hasInventoryChanged(net.minecraft.world.Container);
+  public net.minecraft.world.entity.LivingEntity getControllingPassenger();
+  public net.minecraft.world.entity.player.Player getRidingPlayer();
+  public void refreshDirtyAttributes();
+  public int getHunger();
+  public void setHunger(int);
+  public java.lang.String getVariant();
+  public void setVariant(java.lang.String);
+  public int getAgeInDays();
+  public void setAgeInDays(int);
+  public int getAgeInTicks();
+  public void setAgeInTicks(int);
+  public int getDeathStage();
+  public void setDeathStage(int);
+  public boolean isMale();
+  public boolean isModelDead();
+  public void setModelDead(boolean);
+  public boolean isHovering();
+  public void setHovering(boolean);
+  public boolean isFlying();
+  public void setFlying(boolean);
+  public boolean useFlyingPathFinder();
+  public void setGender(boolean);
+  public boolean isSleeping();
+  public boolean isBlinking();
+  public boolean isBreathingFire();
+  public void setBreathingFire(boolean);
+  protected boolean canAddPassenger(net.minecraft.world.entity.Entity);
+  public boolean isOrderedToSit();
+  public void setOrderedToSit(boolean);
+  public void setInSittingPose(boolean);
+  public java.lang.String getCustomPose();
+  public void setCustomPose(java.lang.String);
+  public void riderShootFire(net.minecraft.world.entity.Entity);
+  public boolean canMove();
+  public boolean isFuelingForge();
+  public boolean isAlive();
+  public net.minecraft.world.InteractionResult interactAt(net.minecraft.world.entity.player.Player, net.minecraft.world.phys.Vec3, net.minecraft.world.InteractionHand);
+  public net.minecraft.world.InteractionResult mobInteract(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand);
+  public boolean canFallInLove();
+  public abstract net.minecraft.world.level.ItemLike getHeartItem();
+  public abstract net.minecraft.world.item.Item getBloodItem();
+  public abstract net.minecraft.world.item.Item getFleshItem();
+  public abstract net.minecraft.world.item.Item getSkull();
+  public boolean canPositionBeSeen(double, double, double);
+  public abstract net.minecraft.resources.ResourceLocation getDeadLootTable();
+  public net.minecraft.world.item.ItemStack getItemFromLootTable();
+  public boolean requiresCustomPersistence();
+  public boolean isPersistenceRequired();
+  public void growDragon(int);
+  public void spawnItemCrackParticles(net.minecraft.world.item.Item);
+  public boolean isTimeToWake();
+  public boolean isOverAir();
+  public boolean isDiving();
+  public boolean isBeyondHeight();
+  public void breakBlock(net.minecraft.core.BlockPos);
+  public void breakBlocks(boolean);
+  protected boolean isBreakable(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, float, com.iafenvoy.iceandfire.entity.DragonBaseEntity);
+  public void spawnGroundEffects();
+  public boolean isActuallyBreathingFire();
+  public boolean doesWantToLand();
+  public abstract java.lang.String getVariantName(int);
+  public void positionRider(net.minecraft.world.entity.Entity, net.minecraft.world.entity.Entity$MoveFunction);
+  protected void updatePreyInMouth(net.minecraft.world.entity.Entity);
+  public int getDragonStage();
+  public boolean isTeen();
+  public boolean isMature();
+  public boolean shouldDropLoot();
+  public boolean isBaby();
+  public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor, net.minecraft.world.DifficultyInstance, net.minecraft.world.entity.MobSpawnType, net.minecraft.world.entity.SpawnGroupData);
+  public boolean hurt(net.minecraft.world.damagesource.DamageSource, float);
+  public void refreshDimensions();
+  public float maxUpStep();
+  public void tick();
+  public void aiStep();
+  public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose);
+  public float getAgeScale();
+  protected void checkFallDamage(double, boolean, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos);
+  public float getRenderSize();
+  public boolean doHurtTarget(net.minecraft.world.entity.Entity);
+  public void rideTick();
+  public void updateRiding(net.minecraft.world.entity.Entity);
+  public int getAnimationTick();
+  public void setAnimationTick(int);
+  public com.iafenvoy.uranus.animation.Animation getAnimation();
+  public void setAnimation(com.iafenvoy.uranus.animation.Animation);
+  public void playAmbientSound();
+  protected void playHurtSound(net.minecraft.world.damagesource.DamageSource);
+  public com.iafenvoy.uranus.animation.Animation[] getAnimations();
+  public net.minecraft.world.entity.AgeableMob getBreedOffspring(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.AgeableMob);
+  public boolean canMate(net.minecraft.world.entity.animal.Animal);
+  public com.iafenvoy.iceandfire.entity.DragonEggEntity createEgg();
+  public int getStartMetaForType();
+  public boolean isTargetBlocked(net.minecraft.world.phys.Vec3);
+  public boolean isTackling();
+  public void setTackling(boolean);
+  public boolean isAgingDisabled();
+  public void setAgingDisabled(boolean);
+  public boolean isBoundToCrystal();
+  public void setCrystalBound(boolean);
+  public float getDistanceSquared(net.minecraft.world.phys.Vec3);
+  public boolean isImmobile();
+  public boolean isInWater();
+  public void travel(net.minecraft.world.phys.Vec3);
+  public void updatePitch(double);
+  public void updateRider();
+  public void move(net.minecraft.world.entity.MoverType, net.minecraft.world.phys.Vec3);
+  public void updateCheckPlayer();
+  public boolean isDirectPathBetweenPoints(net.minecraft.world.phys.Vec3, net.minecraft.world.phys.Vec3);
+  public void die(net.minecraft.world.damagesource.DamageSource);
+  protected void removePassenger(net.minecraft.world.entity.Entity);
+  public void onHearFlute(net.minecraft.world.entity.player.Player);
+  public abstract net.minecraft.sounds.SoundEvent getRoarSound();
+  public void roar();
+  public boolean isDirectPathBetweenPoints(net.minecraft.world.entity.Entity, net.minecraft.world.phys.Vec3, net.minecraft.world.phys.Vec3);
+  public boolean shouldRenderEyes();
+  public boolean shouldAnimalsFear(net.minecraft.world.entity.Entity);
+  public boolean isChained();
+  protected void dropFromLootTable(net.minecraft.world.damagesource.DamageSource, boolean);
+  public net.minecraft.world.phys.HitResult rayTraceRider(net.minecraft.world.entity.Entity, double, float);
+  protected float getRideHeightBase();
+  protected float getRideHorizontalBase();
+  public net.minecraft.world.phys.Vec3 getRiderPosition();
+  public net.minecraft.world.phys.Vec3 getDismountLocationForPassenger(net.minecraft.world.entity.LivingEntity);
+  public void kill();
+  public boolean isAlliedTo(net.minecraft.world.entity.Entity);
+  public net.minecraft.world.phys.Vec3 getHeadPosition();
+  public final void breathAttack(double, double, double, boolean);
+  protected void performNormalBreathAttack(double, double, double);
+  protected void performChargeAttack(double, double, double);
+  public abstract net.minecraft.world.entity.Entity createCharge(double, double, double);
+  public abstract net.minecraft.core.particles.ParticleOptions createBreathParticle();
+  public void randomizeAttacks();
+  public boolean shouldBlockExplode(net.minecraft.world.level.Explosion, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, float);
+  public void tryScorchTarget();
+  public void setTarget(net.minecraft.world.entity.LivingEntity);
+  public boolean wantsToAttack(net.minecraft.world.entity.LivingEntity, net.minecraft.world.entity.LivingEntity);
+  public boolean canAttack(net.minecraft.world.entity.LivingEntity);
+  public boolean isPart(net.minecraft.world.entity.Entity);
+  public double getFlightSpeedModifier();
+  public boolean isAllowedToTriggerFlight();
+  public net.minecraft.core.BlockPos getEscortPosition();
+  public boolean shouldTPtoOwner();
+  public boolean isSkeletal();
+  public boolean save(net.minecraft.nbt.CompoundTag);
+  public void playSound(net.minecraft.sounds.SoundEvent, float, float);
+  public net.minecraft.sounds.SoundSource getSoundSource();
+  public boolean hasFlightClearance();
+  public net.minecraft.world.item.ItemStack getItemBySlot(net.minecraft.world.entity.EquipmentSlot);
+  public void setItemSlot(net.minecraft.world.entity.EquipmentSlot, net.minecraft.world.item.ItemStack);
+  public net.minecraft.sounds.SoundEvent getBabyFireSound();
+  public boolean isPlayingAttackAnimation();
+  protected com.iafenvoy.iceandfire.entity.util.dragon.IafDragonLogic createDragonLogic();
+  public int getFlightChancePerTick();
+  public void onClientRemoval();
+  public int maxSearchNodes();
+  public boolean isSmallerThanBlock();
+  public float getXZNavSize();
+  public int getYNavSize();
+  public void containerChanged(net.minecraft.world.Container);
+  public boolean canSprint();
+  public net.minecraft.world.phys.Vec3 handleRelativeFrictionAndCalculateMovement(net.minecraft.world.phys.Vec3, float);
+  public boolean isBlockExplicitlyPassable(net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, net.minecraft.core.BlockPos);
+  public boolean isBlockExplicitlyNotPassable(net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, net.minecraft.core.BlockPos);
+  public void registerControllers(software.bernie.geckolib.animation.AnimatableManager$ControllerRegistrar);
+  public software.bernie.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache();
+  public double getBoneResetTime();
+  public boolean shouldPlayAnimsWhileGamePaused();
+}
+Compiled from "FireDragonEntity.java"
+public class com.iafenvoy.iceandfire.entity.FireDragonEntity extends com.iafenvoy.iceandfire.entity.DragonBaseEntity {
+  public static final net.minecraft.resources.ResourceLocation FEMALE_LOOT;
+  public static final net.minecraft.resources.ResourceLocation MALE_LOOT;
+  public static final net.minecraft.resources.ResourceLocation SKELETON_LOOT;
+  public com.iafenvoy.iceandfire.entity.FireDragonEntity(net.minecraft.world.entity.EntityType<? extends com.iafenvoy.iceandfire.entity.FireDragonEntity>, net.minecraft.world.level.Level);
+  protected void registerGoals();
+  protected boolean shouldTarget(net.minecraft.world.entity.Entity);
+  public java.lang.String getVariantName(int);
+  public boolean doHurtTarget(net.minecraft.world.entity.Entity);
+  public void aiStep();
+  protected void breathFireAtPos(net.minecraft.core.BlockPos);
+  public void riderShootFire(net.minecraft.world.entity.Entity);
+  protected float getBlockSpeedFactor();
+  public void travel(net.minecraft.world.phys.Vec3);
+  public net.minecraft.resources.ResourceLocation getDeadLootTable();
+  public net.minecraft.world.entity.Entity createCharge(double, double, double);
+  public net.minecraft.core.particles.ParticleOptions createBreathParticle();
+  protected net.minecraft.sounds.SoundEvent getAmbientSound();
+  protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource);
+  protected net.minecraft.sounds.SoundEvent getDeathSound();
+  public net.minecraft.sounds.SoundEvent getRoarSound();
+  public com.iafenvoy.uranus.animation.Animation[] getAnimations();
+  public boolean isFood(net.minecraft.world.item.ItemStack);
+  protected void spawnDeathParticles();
+  public void spawnBabyParticles();
+  public net.minecraft.world.item.Item getSkull();
+  public net.minecraft.world.item.Item getBloodItem();
+  public net.minecraft.world.item.Item getFleshItem();
+  public net.minecraft.world.level.ItemLike getHeartItem();
+}
+Compiled from "IceDragonEntity.java"
+public class com.iafenvoy.iceandfire.entity.IceDragonEntity extends com.iafenvoy.iceandfire.entity.DragonBaseEntity {
+  public static final net.minecraft.resources.ResourceLocation FEMALE_LOOT;
+  public static final net.minecraft.resources.ResourceLocation MALE_LOOT;
+  public static final net.minecraft.resources.ResourceLocation SKELETON_LOOT;
+  public com.iafenvoy.iceandfire.entity.IceDragonEntity(net.minecraft.world.entity.EntityType<? extends com.iafenvoy.iceandfire.entity.IceDragonEntity>, net.minecraft.world.level.Level);
+  protected boolean shouldTarget(net.minecraft.world.entity.Entity);
+  protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData$Builder);
+  public java.lang.String getVariantName(int);
+  public boolean isPushedByFluid();
+  public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag);
+  public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag);
+  public boolean doHurtTarget(net.minecraft.world.entity.Entity);
+  public void aiStep();
+  public void riderShootFire(net.minecraft.world.entity.Entity);
+  public boolean checkSpawnObstruction(net.minecraft.world.level.LevelReader);
+  public void onInsideBubbleColumn(boolean);
+  public void onAboveBubbleCol(boolean);
+  public void travel(net.minecraft.world.phys.Vec3);
+  public net.minecraft.resources.ResourceLocation getDeadLootTable();
+  public net.minecraft.world.entity.Entity createCharge(double, double, double);
+  public net.minecraft.core.particles.ParticleOptions createBreathParticle();
+  public boolean isSwimming();
+  public void setSwimming(boolean);
+  protected net.minecraft.sounds.SoundEvent getAmbientSound();
+  protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource);
+  protected net.minecraft.sounds.SoundEvent getDeathSound();
+  public net.minecraft.sounds.SoundEvent getRoarSound();
+  public com.iafenvoy.uranus.animation.Animation[] getAnimations();
+  public boolean isFood(net.minecraft.world.item.ItemStack);
+  protected void breathFireAtPos(net.minecraft.core.BlockPos);
+  public double getFlightSpeedModifier();
+  public boolean isAllowedToTriggerFlight();
+  public void spawnBabyParticles();
+  public int getStartMetaForType();
+  public net.minecraft.sounds.SoundEvent getBabyFireSound();
+  public net.minecraft.world.item.Item getSkull();
+  public boolean useFlyingPathFinder();
+  public net.minecraft.world.item.Item getBloodItem();
+  public net.minecraft.world.item.Item getFleshItem();
+  public net.minecraft.world.level.ItemLike getHeartItem();
+}
+Compiled from "IafDragonAttacks.java"
+public final class com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Air extends java.lang.Enum<com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Air> {
+  public static final com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Air SCORCH_STREAM;
+  public static final com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Air HOVER_BLAST;
+  public static final com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Air TACKLE;
+  public static com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Air[] values();
+  public static com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Air valueOf(java.lang.String);
+}
+Compiled from "IafDragonAttacks.java"
+public final class com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Ground extends java.lang.Enum<com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Ground> {
+  public static final com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Ground BITE;
+  public static final com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Ground SHAKE_PREY;
+  public static final com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Ground TAIL_WHIP;
+  public static final com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Ground WING_BLAST;
+  public static final com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Ground FIRE;
+  public static com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Ground[] values();
+  public static com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks$Ground valueOf(java.lang.String);
+}
+Compiled from "IafDragonAttacks.java"
+public class com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks {
+  public com.iafenvoy.iceandfire.entity.util.dragon.IafDragonAttacks();
+}
+Compiled from "IafDragonDestructionManager.java"
+public class com.iafenvoy.iceandfire.entity.util.dragon.IafDragonDestructionManager {
+  public com.iafenvoy.iceandfire.entity.util.dragon.IafDragonDestructionManager();
+  public static void destroyAreaBreath(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, com.iafenvoy.iceandfire.entity.DragonBaseEntity);
+  public static void destroyAreaCharge(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, com.iafenvoy.iceandfire.entity.DragonBaseEntity);
+  public static net.minecraft.world.level.block.state.BlockState transformBlockFire(net.minecraft.world.level.block.state.BlockState);
+  public static net.minecraft.world.level.block.state.BlockState transformBlockIce(net.minecraft.world.level.block.state.BlockState);
+  public static net.minecraft.world.level.block.state.BlockState transformBlockLightning(net.minecraft.world.level.block.state.BlockState);
+}
+Compiled from "IafDragonFlightManager.java"
+public class com.iafenvoy.iceandfire.entity.util.dragon.IafDragonFlightManager$FlightMoveHelper extends net.minecraft.world.entity.ai.control.MoveControl {
+  public com.iafenvoy.iceandfire.entity.util.dragon.IafDragonFlightManager$FlightMoveHelper(com.iafenvoy.iceandfire.entity.DragonBaseEntity);
+  public void tick();
+}
+Compiled from "IafDragonFlightManager.java"
+public class com.iafenvoy.iceandfire.entity.util.dragon.IafDragonFlightManager$GroundMoveHelper extends net.minecraft.world.entity.ai.control.MoveControl {
+  public com.iafenvoy.iceandfire.entity.util.dragon.IafDragonFlightManager$GroundMoveHelper(net.minecraft.world.entity.Mob);
+  public float distance(float, float);
+  public void tick();
+}
+Compiled from "IafDragonFlightManager.java"
+public class com.iafenvoy.iceandfire.entity.util.dragon.IafDragonFlightManager$PlayerFlightMoveHelper<T extends net.minecraft.world.entity.Mob & com.iafenvoy.iceandfire.entity.util.IFlyingMount> extends net.minecraft.world.entity.ai.control.MoveControl {
+  public com.iafenvoy.iceandfire.entity.util.dragon.IafDragonFlightManager$PlayerFlightMoveHelper(T);
+  public void tick();
+  public double speedMod();
+}
+Compiled from "IafDragonFlightManager.java"
+public class com.iafenvoy.iceandfire.entity.util.dragon.IafDragonFlightManager {
+  public com.iafenvoy.iceandfire.entity.util.dragon.IafDragonFlightManager(com.iafenvoy.iceandfire.entity.DragonBaseEntity);
+  public static float approach(float, float, float);
+  public static float approachDegrees(float, float, float);
+  public static float degreesDifferenceAbs(float, float);
+  public void update();
+  public net.minecraft.world.phys.Vec3 getFlightTarget();
+  public void setFlightTarget(net.minecraft.world.phys.Vec3);
+  public void onSetAttackTarget(net.minecraft.world.entity.LivingEntity);
+}
+Compiled from "IafDragonLogic.java"
+public class com.iafenvoy.iceandfire.entity.util.dragon.IafDragonLogic {
+  public com.iafenvoy.iceandfire.entity.util.dragon.IafDragonLogic(com.iafenvoy.iceandfire.entity.DragonBaseEntity);
+  public void updateDragonServer();
+  public boolean attackTarget(net.minecraft.world.entity.Entity, net.minecraft.world.entity.player.Player, float);
+  public void updateDragonClient();
+  public void updateDragonCommon();
+  public void updateDragonAttack();
+  public void debug();
+}
+Compiled from "IafDragonColors.java"
+public final class com.iafenvoy.iceandfire.registry.IafDragonColors {
+  public static final com.iafenvoy.iceandfire.data.DragonColor RED;
+  public static final com.iafenvoy.iceandfire.data.DragonColor GREEN;
+  public static final com.iafenvoy.iceandfire.data.DragonColor BRONZE;
+  public static final com.iafenvoy.iceandfire.data.DragonColor GRAY;
+  public static final com.iafenvoy.iceandfire.data.DragonColor BLUE;
+  public static final com.iafenvoy.iceandfire.data.DragonColor WHITE;
+  public static final com.iafenvoy.iceandfire.data.DragonColor SAPPHIRE;
+  public static final com.iafenvoy.iceandfire.data.DragonColor SILVER;
+  public static final com.iafenvoy.iceandfire.data.DragonColor ELECTRIC;
+  public static final com.iafenvoy.iceandfire.data.DragonColor AMETHYST;
+  public static final com.iafenvoy.iceandfire.data.DragonColor COPPER;
+  public static final com.iafenvoy.iceandfire.data.DragonColor BLACK;
+  public com.iafenvoy.iceandfire.registry.IafDragonColors();
+  public static void init();
+}
+Compiled from "IafDragonTypes.java"
+public final class com.iafenvoy.iceandfire.registry.IafDragonTypes {
+  public static final com.iafenvoy.iceandfire.data.DragonType FIRE;
+  public static final com.iafenvoy.iceandfire.data.DragonType ICE;
+  public static final com.iafenvoy.iceandfire.data.DragonType LIGHTNING;
+  public com.iafenvoy.iceandfire.registry.IafDragonTypes();
+  public static void init();
+}
+Compiled from "IafEntities.java"
+public final class com.iafenvoy.iceandfire.registry.IafEntities {
+  public static final net.neoforged.neoforge.registries.DeferredRegister<net.minecraft.world.entity.EntityType<?>> REGISTRY;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.DragonPartEntity>> DRAGON_MULTIPART;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.SlowPartEntity>> SLOW_MULTIPART;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.HydraHeadEntity>> HYDRA_MULTIPART;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.CyclopsEyeEntity>> CYCLOPS_MULTIPART;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.DragonEggEntity>> DRAGON_EGG;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.DragonArrowEntity>> DRAGON_ARROW;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.DragonSkullEntity>> DRAGON_SKULL;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.FireDragonEntity>> FIRE_DRAGON;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.IceDragonEntity>> ICE_DRAGON;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.LightningDragonEntity>> LIGHTNING_DRAGON;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.FireDragonChargeEntity>> FIRE_DRAGON_CHARGE;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.IceDragonChargeEntity>> ICE_DRAGON_CHARGE;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.LightningDragonChargeEntity>> LIGHTNING_DRAGON_CHARGE;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.HippogryphEggEntity>> HIPPOGRYPH_EGG;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.HippogryphEntity>> HIPPOGRYPH;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.StoneStatueEntity>> STONE_STATUE;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.GorgonEntity>> GORGON;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.PixieEntity>> PIXIE;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.CyclopsEntity>> CYCLOPS;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.SirenEntity>> SIREN;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.HippocampusEntity>> HIPPOCAMPUS;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.DeathWormEntity>> DEATH_WORM;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.DeathWormEggEntity>> DEATH_WORM_EGG;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.CockatriceEntity>> COCKATRICE;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.CockatriceEggEntity>> COCKATRICE_EGG;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.StymphalianBirdEntity>> STYMPHALIAN_BIRD;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.StymphalianFeatherEntity>> STYMPHALIAN_FEATHER;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.StymphalianArrowEntity>> STYMPHALIAN_ARROW;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.TrollEntity>> TROLL;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.AmphithereEntity>> AMPHITHERE;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.AmphithereArrowEntity>> AMPHITHERE_ARROW;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.SeaSerpentEntity>> SEA_SERPENT;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.SeaSerpentBubblesEntity>> SEA_SERPENT_BUBBLES;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.SeaSerpentArrowEntity>> SEA_SERPENT_ARROW;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.ChainTieEntity>> CHAIN_TIE;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.PixieChargeEntity>> PIXIE_CHARGE;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.TideTridentEntity>> TIDE_TRIDENT;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.MobSkullEntity>> MOB_SKULL;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.DreadThrallEntity>> DREAD_THRALL;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.DreadGhoulEntity>> DREAD_GHOUL;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.DreadBeastEntity>> DREAD_BEAST;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.DreadScuttlerEntity>> DREAD_SCUTTLER;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.DreadLichEntity>> DREAD_LICH;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.DreadLichSkullEntity>> DREAD_LICH_SKULL;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.DreadKnightEntity>> DREAD_KNIGHT;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.DreadHorseEntity>> DREAD_HORSE;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.HydraEntity>> HYDRA;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.HydraBreathEntity>> HYDRA_BREATH;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.HydraArrowEntity>> HYDRA_ARROW;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.GhostEntity>> GHOST;
+  public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.iafenvoy.iceandfire.entity.GhostSwordEntity>> GHOST_SWORD;
+  public com.iafenvoy.iceandfire.registry.IafEntities();
+  public static void registerAttributes(net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent);
+  public static void modifyDefaultAttributes(net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent);
+  public static void registerPlacements(net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent);
+}
+Compiled from "DragonBaseEntityRenderer.java"
+public class com.iafenvoy.iceandfire.render.entity.DragonBaseEntityRenderer<T extends com.iafenvoy.iceandfire.entity.DragonBaseEntity> extends software.bernie.geckolib.renderer.GeoEntityRenderer<T> {
+  public com.iafenvoy.iceandfire.render.entity.DragonBaseEntityRenderer(net.minecraft.client.renderer.entity.EntityRendererProvider$Context);
+  public void preRender(com.mojang.blaze3d.vertex.PoseStack, T, software.bernie.geckolib.cache.object.BakedGeoModel, net.minecraft.client.renderer.MultiBufferSource, com.mojang.blaze3d.vertex.VertexConsumer, boolean, float, int, int, int);
+  public net.minecraft.resources.ResourceLocation getTextureLocation(T);
+  public void preRender(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.world.entity.Entity, software.bernie.geckolib.cache.object.BakedGeoModel, net.minecraft.client.renderer.MultiBufferSource, com.mojang.blaze3d.vertex.VertexConsumer, boolean, float, int, int, int);
+  public net.minecraft.resources.ResourceLocation getTextureLocation(net.minecraft.world.entity.Entity);
+  public void preRender(com.mojang.blaze3d.vertex.PoseStack, software.bernie.geckolib.animatable.GeoAnimatable, software.bernie.geckolib.cache.object.BakedGeoModel, net.minecraft.client.renderer.MultiBufferSource, com.mojang.blaze3d.vertex.VertexConsumer, boolean, float, int, int, int);
+  public net.minecraft.resources.ResourceLocation getTextureLocation(software.bernie.geckolib.animatable.GeoAnimatable);
+}
+Compiled from "DragonBaseModel.java"
+public abstract class com.iafenvoy.iceandfire.render.model.DragonBaseModel<T extends net.minecraft.world.entity.Entity> extends com.iafenvoy.uranus.client.model.AdvancedEntityModel<T> implements com.iafenvoy.iceandfire.render.model.ICustomStatueModel {
+  public com.iafenvoy.iceandfire.render.model.DragonBaseModel();
+  public void progressRotationInterp(com.iafenvoy.uranus.client.model.AdvancedModelBox, float, float, float, float, float);
+  public void progressPositionInterp(com.iafenvoy.uranus.client.model.AdvancedModelBox, float, float, float, float, float);
+  public void progressRotation(com.iafenvoy.uranus.client.model.AdvancedModelBox, float, float, float, float);
+  public void progressRotationPrev(com.iafenvoy.uranus.client.model.AdvancedModelBox, float, float, float, float);
+  public void progressPosition(com.iafenvoy.uranus.client.model.AdvancedModelBox, float, float, float, float);
+  public void progressPositionPrev(com.iafenvoy.uranus.client.model.AdvancedModelBox, float, float, float, float);
+  public void faceTarget(float, float, float, com.iafenvoy.uranus.client.model.AdvancedModelBox...);
+}
+Compiled from "SystemTimeUniforms.java"
+public class net.irisshaders.iris.uniforms.SystemTimeUniforms$FrameCounter implements java.util.function.IntSupplier {
+  public int getAsInt();
+  public void beginFrame();
+  public void reset();
+}
+Compiled from "SystemTimeUniforms.java"
+public final class net.irisshaders.iris.uniforms.SystemTimeUniforms$Timer {
+  public net.irisshaders.iris.uniforms.SystemTimeUniforms$Timer();
+  public void beginFrame(long);
+  public float getFrameTimeCounter();
+  public float getLastFrameTime();
+  public void reset();
+}
+Compiled from "SystemTimeUniforms.java"
+public final class net.irisshaders.iris.uniforms.SystemTimeUniforms {
+  public static final net.irisshaders.iris.uniforms.SystemTimeUniforms$Timer TIMER;
+  public static final net.irisshaders.iris.uniforms.SystemTimeUniforms$FrameCounter COUNTER;
+  public static void addSystemTimeUniforms(net.irisshaders.iris.gl.uniform.UniformHolder);
+}
