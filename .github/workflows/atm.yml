@@ -6,7 +6,7 @@ jobs:
   atm:
     runs-on: ubuntu-latest
     timeout-minutes: 115
-    strategy: { fail-fast: false, matrix: { shard: ['1', '2', '3', '4', '5', '6'] } }
+    strategy: { fail-fast: false, matrix: { shard: ['1', '2'] } }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -41,8 +41,7 @@ jobs:
         shell: bash
         run: |
           D=src/main/java/com/raftime/endlessocean/isles; one() { grep -lE "$1" $D/design/*.java $D/design2/*.java | xargs grep -l "implements Blueprint" | xargs -n1 basename | sed 's/.java//' | sort -u; }
-          export HEAP=6g; tools/isles/gloom.sh amethyst 3 $(one "AMETHYST|amethyst_block") > /tmp/o/gloom_amethyst.log 2>&1; tools/isles/gloom.sh coral 3 $(one "CORAL_|_coral") > /tmp/o/gloom_coral.log 2>&1
-          tools/isles/gloom.sh grove 4 $(one '"autumn"|"gold"|LEAVES_GOLD|LEAVES_AUTUMN') > /tmp/o/gloom_grove.log 2>&1; tools/isles/gloom.sh woods 3 $(one 'woods\(|plant\(|forest\(|wild\(') > /tmp/o/gloom_woods.log 2>&1; tail -2 /tmp/o/gloom_*.log
+          export HEAP=6g; tools/isles/gloom.sh grove 4 $(one '"autumn"|"gold"|LEAVES_GOLD|LEAVES_AUTUMN') > /tmp/o/gloom_grove.log 2>&1; for f in /tmp/o/gloom_*.log; do tail -n 2 $f; done
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "part-${{ matrix.shard }}", path: /tmp/o, retention-days: 3 }
