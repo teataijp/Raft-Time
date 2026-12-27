@@ -54,7 +54,7 @@ final class Stage {
     static void sea(double height) { SeaData d = SeaData.get(srv); if (d.stormStart >= 0) Weather.end(d, l.random); d.nextStorm = Long.MAX_VALUE / 2; WaveState w = Ocean.of(l).state.copy(); w.storm = 0; w.waveHeight = height; w.rogueActive = false; Ocean.of(l).state = w; }
 
     /** Where every shot is filmed, in the world with the seed "raft": x and z. Null while the scout looks for it. */
-    private static final double[] SITE = null;
+    private static final double[] SITE = site(System.getProperty("endlessocean.filmsite", "")); private static double[] site(String s) { return s.isEmpty() ? null : Arrays.stream(s.split("_")).mapToDouble(Double::parseDouble).toArray(); }
     private static int tried;
     /** Deep water to sail south through, past a drawn island that stands ahead and to one side. */
     private static void lane(int side, int off, int ahead) {
