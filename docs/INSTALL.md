@@ -64,6 +64,11 @@ Copy the world folder before you start 2.1 for the first time. The way back is t
 * Treasure maps drawn before 2.1.0-beta.1.2 often led to nothing. Where nobody has been yet, the chest will be there now; at places already visited the map stays without one. Old woodland maps stay as they are.
 * What was decided is written to `endlessocean/isles/<dimension>/layouts.txt` in the world folder, and what stood there before to `layouts-before-2.1.txt`. Do not edit or delete these files.
 
+### Known limits of 2.1.0-beta.2
+* Treasure maps: each map leads to a buried chest, and each chest is given out once. After about thirty maps found or opened at one and the same spot the search for a new chest there may take too long. The map chest then holds two nautilus shells instead of a map. A few hundred blocks farther on it works again as usual.
+* With many speed papers a ship outruns the making of new sea on slow computers. She then settles to the pace at which the sea comes. On water that has been sailed before she makes her full speed.
+* Ruins and wrecks of other mods stand in the open sea too. A fast ship that runs into one takes damage.
+
 ## Echoes of the sea and the Echo Warrior mod
 Sixty Echoes of our own join the Echo Warrior mod, version 0.6.x. Without that mod, or with a version they do not know, they sleep: the log says so in one line, operators are told when they join, and everything else in Endless Ocean works as usual.
 
