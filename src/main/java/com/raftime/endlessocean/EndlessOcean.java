@@ -16,6 +16,7 @@ public final class EndlessOcean {
     public static final String ID = "endlessocean";
     public EndlessOcean(IEventBus bus, ModContainer mod) {
         Reg.init(bus); com.raftime.endlessocean.echo.EchoReg.init(bus); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.echo.EchoReg.class);
+        if (Boolean.getBoolean("endlessocean.peopletest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.PeopleTest.class);
         if (Boolean.getBoolean("endlessocean.echotest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.EchoTest.class);
         Fleet.init(); Raiders.init(); com.raftime.endlessocean.isles.settle.Residents.register(bus); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.settle.Residents.class);
         bus.addListener(Net::register); bus.addListener(CrewNet::register); bus.addListener(com.raftime.endlessocean.skill.SkillNet::register); ShipMenu.TYPES.register(bus); Berths.init(); bus.addListener(com.raftime.endlessocean.net.PortNet::register); com.raftime.endlessocean.boss.TempleStorm.register(bus); com.raftime.endlessocean.boss.Temple.init();
