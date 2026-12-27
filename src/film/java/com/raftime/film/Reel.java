@@ -46,6 +46,7 @@ public final class Reel {
     public static long thirds() { return frames * 2; }
     public static int stepThirds() { return moved ? 2 : 0; }
     public static double[] view() { return view; }
+    private static int told; public static int wet(Object game) { double[] v = view; int w = !running() || v == null || shot == null ? -1 : shot.wet(v); if (w >= 0 && (w == 1) != game.toString().equals("WATER") && told++ < 12) say("note: the game says " + game + " at height " + v[1] + ", frame " + frame); return w; }
 
     /** Called at the head of every frame. */
     public static void advance() {
