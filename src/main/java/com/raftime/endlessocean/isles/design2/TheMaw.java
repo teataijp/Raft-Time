@@ -24,7 +24,7 @@ public final class TheMaw implements Blueprint {
         double[] out = I.sdist(I.mask((x, z, c) -> sk[c] <= 0)), ax = I.field((x, z, c) -> 2 * Math.abs(fbm(x / 13, z / 13, seed + 11, 2)));
         double[] h = I.field((x, z, c) -> {
             if (out[c] > 0) { double s = I.sea(out[c], x, z); return u[c] > 0 && Math.abs(w[c]) < 40 ? Math.min(s, -7) : s; } double in = -out[c], hill = 1 - sm(R + 10, R + 44, fr[c]), v = pw(sk[c], 0, .8, .6, 3, 2, 10, 4, 20, 7, 31) + 2 * fbm(x / 15, z / 15, seed + 4, 2) * sm(3, 12, in);
-            v = Math.max(v, (H + 17 + 4 * fbm(x / 20, z / 20, seed + 6, 2)) * hill * (hill > .02 ? 1 : 0)); double front = sm(10, 0, face[c] - u[c]) * (Math.abs(w[c]) < 40 ? 1 : 0); // the brow stands sheer over the sea
+            v = Math.max(v, (H + 17 + 4 * fbm(x / 20, z / 20, seed + 6, 2)) * hill * (hill > .02 ? 1 : 0)); double front = sm(28, 16, face[c] - u[c]) * (Math.abs(w[c]) < 40 ? 1 : 0); // the brow stands sheer over the sea
             double cap = .8 + in * (.42 + .25 * I.bays(x, z)) + 3 * Math.max(0, in - 14); return Math.min(v + 1.4 * ax[c] * hill, front > 0 ? 999 : cap); });
         // ---- meadow, bay, the ramp up to the hole in the hill
         double t1 = dir(F, land0); if (adiff(t1, a) < 1.2) t1 = a + Math.copySign(1.5, turn(t1 - a)); double Rs = I.shore(sk, F, t1); double[] bay = off(F, t1, Rs), md = off(F, t1 + .16, Math.max(R + 34, Rs - 34)); int s = turn(a - t1) > 0 ? -1 : 1; // s: the way round the lake, away from the jaw first
@@ -39,6 +39,8 @@ public final class TheMaw implements Blueprint {
         I.sdf((x, y, z) -> { double X = (x - F[0]) / R, Z = (z - F[1]) / R, Y = (y + 1) / (y > -1 ? H : 9), k = .16 * fbm(x / 9, z / 9 + y * .12, seed + 21, 2); return Math.sqrt(X * X + Y * Y + Z * Z) - 1 + k; }, null, F[0] - R * 1.3, F[0] + R * 1.3, -11, H + 5, F[1] - R * 1.3, F[1] + R * 1.3);
         double sky = r.uniform(9.5, 11.5); for (int c = 0; c < I.n2; c++) if (fr[c] < sky + 1.0 * fbm(I.X[c] / 5, I.Z[c] / 5, seed + 22, 2)) for (int y = S + 12; y < ny; y++) I.drop(c, y);
         double hw = 13, hh = 13; for (int c = 0; c < I.n2; c++) { if (u[c] < 8 || u[c] > face[c] + 7 || Math.abs(w[c]) > hw + 3) continue; double g = sm(jaw * .5, jaw, u[c]), W = hw - 2.5 + 3.5 * g + 1.5 * fbm(u[c] / 6, w[c] > 0 ? 1 : 7, seed + 23, 2), top = (hh - 3 + 5 * g) * Math.sqrt(Math.max(0, 1 - w[c] * w[c] / (W * W))) + 1; if (Math.abs(w[c]) < W) for (int y = -8; y < top; y++) I.drop(c, S + y); }
+        // no thin lips; the brow over the jaw stays nine blocks thick
+        I.lips(5, (x, z, c) -> fr[c] < R + 12); for (int c = 0; c < I.n2; c++) if (u[c] > 6 && u[c] < face[c] - 1 && Math.abs(w[c]) < hw + 6 && fr[c] > sky + 4) { int y = S + 6; while (y < ny - 12 && !I.hard(c, y)) y++; if (y < ny - 12) for (int k = y; k < y + 9; k++) if (!I.hard(c, k)) I.set(c, k, p.rock[0]); }
         return inside(I, r, p, F, a, s, jaw, face, u, w, fr, out, h, R, H, sky, md, mh, mq, bay, bi, door, e0, (int) y0, up, over, tr, t2, brook, fa, spout, brow, t1, band);
     }
 
@@ -46,7 +48,7 @@ public final class TheMaw implements Blueprint {
         final int S = I.sea, ny = I.ny; final long seed = I.seed; double ca = Math.cos(a), sa = Math.sin(a);
         // ---- teeth: blunt, in the same bands above and below; the middle stays open for boats
         for (int i = 0; i < 7; i++) { double W = -12 + 4 * i; for (int row = 0; row < 2; row++) { double du = row * 5.5, wx = W + row * 2; if (row == 1 && i == 6) continue; double[] q = {F[0] + ca * (I.samp(face, F[0] + ca * jaw - sa * wx, F[1] + sa * jaw + ca * wx) - 2.5 - du) - sa * wx, F[1] + sa * (I.samp(face, F[0] + ca * jaw - sa * wx, F[1] + sa * jaw + ca * wx) - 2.5 - du) + ca * wx}; double len = r.uniform(4.5, 7.5) - row * 1.2, fat = r.uniform(2.1, 2.7); int c0 = I.cell(q[0], q[1]), roof = S + 2; while (roof < ny - 1 && !I.hard(c0, roof)) roof++; if (roof > S + 24) continue; double top = roof - S;
-            I.sdf((x, y, z) -> { double t = (top + 2 - y) / (len + 2); return t < 0 || t > 1 ? 1 : hypot(x - q[0], z - q[1]) - fat * (1 - .55 * t); }, TUFF, q[0] - 4, q[0] + 4, Math.max(5, top - len), top + 3, q[1] - 4, q[1] + 4);
+            I.sdf((x, y, z) -> { double t = (top + 2 - y) / (len + 2); return t < 0 || t > 1 ? 1 : hypot(x - q[0], z - q[1]) - fat * (1 - .55 * t); }, TUFF, q[0] - 4, q[0] + 4, Math.max(Math.abs(wx) < 7 ? 10 : 5, top - len), top + 3, q[1] - 4, q[1] + 4);
             if (Math.abs(wx) > 8.5) { double lh = r.uniform(3, 5.5); int bed = I.floor(c0) - S; I.sdf((x, y, z) -> { double t = (y - bed) / (lh - bed); return t > 1 ? 1 : hypot(x - q[0], z - q[1]) - (fat + 1.2) * (1 - .55 * Math.max(0, t)); }, TUFF, q[0] - 5, q[0] + 5, bed - 1, lh, q[1] - 5, q[1] + 5); } } }
         for (int c = 0; c < I.n2; c++) if (Math.abs(u[c] - face[c] + 5) < 12 && Math.abs(w[c]) < 18) for (int y = S - 8; y < S + 22; y++) if (I.is(c, y, TUFF) && Math.abs(y - S - 5) % 4 == 3) I.set(c, y, band); // the bite closes band on band
         // ---- the way in, and the ledge down round the lake on corbels of rock
@@ -80,7 +82,8 @@ public final class TheMaw implements Blueprint {
         final int S = I.sea; int top = (int) Math.min(H - 6, 15); I.built(() -> {
             I.tube(new double[][]{{F[0], 0, F[1]}, {F[0] + .6, top * .5, F[1] - .4}, {F[0], top, F[1]}}, new double[]{2.7, 2.0, 1.8, 1.5}, LOG);
             for (int i = 0; i < 7; i++) { double t = TAU * i / 7 + r.uniform(-.2, .2), l = r.uniform(6.5, 9); double[] m = off(F, t, 3.4), e = off(F, t + r.uniform(-.3, .3), l); I.tube(new double[][]{{F[0], 4.2, F[1]}, {m[0], 2.6, m[1]}, {e[0], -.6, e[1]}, {off(F, t, l + 1)[0], -4, off(F, t, l + 1)[1]}}, new double[]{1.3, 1.1, .95, .9}, LOG); }
-            for (int i = 0; i < 6; i++) { double t = TAU * i / 6 + r.uniform(-.25, .25), l = r.uniform(4.5, 6.5), y = top - 3 + r.uniform(0, 4); double[] e = off(F, t, l); I.tube(new double[][]{{F[0], y - 2, F[1]}, {off(F, t, l * .5)[0], y, off(F, t, l * .5)[1]}, {e[0], y + 2, e[1]}}, new double[]{1.2, 1.0, .9}, LOG); crown(I, p, e[0], y + 3, e[1], r.uniform(2.9, 3.7), seed + i); }
+            double[][] tip = new double[6][]; for (int i = 0; i < 6; i++) { double t = TAU * i / 6 + r.uniform(-.25, .25), l = r.uniform(4.5, 6.5), y = top - 3 + r.uniform(0, 4); double[] e = off(F, t, l); I.tube(new double[][]{{F[0], y - 2, F[1]}, {off(F, t, l * .5)[0], y, off(F, t, l * .5)[1]}, {e[0], y + 2, e[1]}}, new double[]{1.2, 1.0, .9}, LOG); tip[i] = new double[]{e[0], y + 3, e[1]}; }
+            for (int i = 0; i < 6; i++) crown(I, p, tip[i][0], tip[i][1], tip[i][2], r.uniform(2.9, 3.7), seed + i); // leaves last, round the finished wood
             crown(I, p, F[0], top + 3, F[1], 4.2, seed + 9);
         });
     }
