@@ -95,9 +95,16 @@ public final class Isles {
 
     private static Kind kind(Atlas a, Structure s) { Kind k = kind(s); return k == Kind.FREE && a != null && a.sea.allSurface() ? Kind.LAND : k; }
 
+    /** The ground a building really takes. A meteorite of Applied Energistics claims every chunk its crater could reach, 64 blocks to each side: measured by that it would fit on no island. */
+    private static BoundingBox real(Structure s, BoundingBox b) {
+        var k = net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE.getKey(s.type()); if (k == null || !k.getNamespace().equals("ae2") || Math.max(b.getXSpan(), b.getZSpan()) <= 2 * METEOR) return b;
+        int x = (b.minX() + b.maxX()) / 2, z = (b.minZ() + b.maxZ()) / 2; return new BoundingBox(x - METEOR, b.minY(), z - METEOR, x + METEOR, b.maxY(), z + METEOR);
+    }
+    private static final int METEOR = 18;
+
     /** Whether a structure the game just laid out has ground to stand on. Land buildings need four fifths of their footprint on an island. */
     public static boolean stands(Atlas a, Structure s, StructureStart start) {
-        BoundingBox b = start.getBoundingBox(); WIDE.merge(s, Math.max(b.getXSpan(), b.getZSpan()), (x, y) -> (x + y) / 2); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; if (!a.sea.allSurface() && s.terrainAdaptation() == net.minecraft.world.level.levelgen.structure.TerrainAdjustment.BURY && !buried(a, b)) return false;
+        BoundingBox b = real(s, start.getBoundingBox()); WIDE.merge(s, Math.max(b.getXSpan(), b.getZSpan()), (x, y) -> (x + y) / 2); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; if (!a.sea.allSurface() && s.terrainAdaptation() == net.minecraft.world.level.levelgen.structure.TerrainAdjustment.BURY && !buried(a, b)) return false;
         Kind kind = kind(a, s); if (kind != Kind.LAND && kind != Kind.SHORE) return true; if (!a.sea.allSurface() && blocks(a, b, cx, cz)) return false; double g = a.ground(cx, cz); Isle on = a.isle(cx, cz); if (a.temple() != null && on == a.temple()) return false;
         if (!a.sea.allSurface() && on != null && g > a.sea.level() && Math.max(b.getXSpan(), b.getZSpan()) >= BIG && b.minY() < g + 24 && b.maxY() > g - 4 && !anywhere() /* a promised village may take any place of its island, no other big one is offered there */ && !main(a, on, SITE.get())) return false;
         if (!a.sea.allSurface() && on != null && SITE.get() != null && !anywhere() && covers(a, on, start)) return false;
@@ -216,7 +223,7 @@ public final class Isles {
     private static boolean main(Atlas a, Isle i, Isle.Site s) { if (s == null || Lairs.sort(a, i) != null || a.book.den(i) != null) return false; Isle.Site best = null; for (Isle.Site q : i.sites(a)) if (best == null || q.room() > best.room()) best = q; return s.equals(best); }
     /** Whether a building would stand on what is drawn there: houses, walls and paths of ours. A corner of one piece in ten is forgiven. */
     private static boolean covers(Atlas a, Isle i, StructureStart s) {
-        com.raftime.endlessocean.isles.build.Baked d = i.baked(); if (d == null) return false; int all = 0, on = 0; for (net.minecraft.world.level.levelgen.structure.StructurePiece p : s.getPieces()) { BoundingBox b = p.getBoundingBox(); boolean busy = false; int nx = Math.max(2, b.getXSpan() / 6), nz = Math.max(2, b.getZSpan() / 6); for (int x = 0; !busy && x <= nx; x++) for (int z = 0; z <= nz; z++) { int c = d.col(b.minX() + (b.maxX() - b.minX()) * x / nx - i.x, b.minZ() + (b.maxZ() - b.minZ()) * z / nz - i.z); if (c >= 0 && d.busy(c)) { busy = true; break; } } all++; if (busy) on++; }
+        com.raftime.endlessocean.isles.build.Baked d = i.baked(); if (d == null) return false; int all = 0, on = 0; for (net.minecraft.world.level.levelgen.structure.StructurePiece p : s.getPieces()) { BoundingBox b = real(s.getStructure(), p.getBoundingBox()); boolean busy = false; int nx = Math.max(2, b.getXSpan() / 6), nz = Math.max(2, b.getZSpan() / 6); for (int x = 0; !busy && x <= nx; x++) for (int z = 0; z <= nz; z++) { int c = d.col(b.minX() + (b.maxX() - b.minX()) * x / nx - i.x, b.minZ() + (b.maxZ() - b.minZ()) * z / nz - i.z); if (c >= 0 && d.busy(c)) { busy = true; break; } } all++; if (busy) on++; }
         return on * 10 > all;
     }
     /** Whether the sea is close enough for a lighthouse or a beach bar. */
