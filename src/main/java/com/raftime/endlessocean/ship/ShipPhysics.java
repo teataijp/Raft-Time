@@ -74,16 +74,18 @@ public final class ShipPhysics {
         double ux = speed < 0.3 ? Math.sin(v.yaw) : v.motion.vx / speed, uz = speed < 0.3 ? Math.cos(v.yaw) : v.motion.vz / speed; var b = s.boundingBox(); double hx = (b.maxX() - b.minX()) / 2, hz = (b.maxZ() - b.minZ()) / 2, cx = b.minX() + hx, cz = b.minZ() + hz, bow = Math.abs(ux) * hx + Math.abs(uz) * hz;
         // the way of the next eight seconds is asked for first, in a narrow lane: every ticket makes work around it. A fast ship swings far in a second, so she asks more often
         double soon = Math.max(4, Math.min(v.motion.top(), speed + 8)); int often = speed > 14 ? 5 : 20;
-        if ((l.getGameTime() + v.id.hashCode()) % often == 0) for (double d = 0; d <= bow + soon * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
+        if ((l.getGameTime() + v.id.hashCode()) % often == 0) for (double d = -bow; d <= bow + soon * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
         // the ground under the hull itself, and as far ahead as she needs to lose her way
         v.lenient = false; boolean here = true; for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, v, cx + hx * i, cz + hz * k);
         // she takes her way off like a ship and not like a cart against a wall: 6 blocks a second every second, so a fast one looks 150 blocks ahead
-        double free = 0, need = 4 + (speed + 2) * (speed + 2) / (2 * EASE), pace = speed > 14 ? 4 : 2; if (here) while (free < need && alive(l, v, cx + ux * (bow + free + pace), cz + uz * (bow + free + pace))) free += pace;
+        double free = 0, need = 4 + (speed + 2) * (speed + 2) / (2 * EASE), pace = speed > 14 ? 4 : 2, side = Math.abs(uz) * hx + Math.abs(ux) * hz; if (here) while (free < need && clear(l, v, cx + ux * (bow + free + pace), cz + uz * (bow + free + pace), uz * side, -ux * side)) free += pace;
         // to half a block, or her pace would fall in steps
-        if (here && free < need) while (alive(l, v, cx + ux * (bow + free + .5), cz + uz * (bow + free + .5)) && pace > 0) { free += .5; pace -= .5; }
+        if (here && free < need) while (pace > 0 && clear(l, v, cx + ux * (bow + free + .5), cz + uz * (bow + free + .5), uz * side, -ux * side)) { free += .5; pace -= .5; }
         v.wasReady = here; v.free = free; v.slow = Math.max(EASE, speed * speed / (2 * Math.max(.5, free - 2))); v.edge = !here ? 0 : free >= need ? 1 : Math.min(1, Math.sqrt(2 * EASE * Math.max(0, free - 2)) / v.motion.top());
         v.waiting = v.edge <= 0 ? v.waiting + 1 : v.lenient ? 60 : 0; if (v.waiting % 60 == 40) for (var p : v.crew) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.ship.waiting"), true);
     }
+    /** Over her whole beam: a hull that straddles two rows of chunks needs both. */
+    private static boolean clear(ServerLevel l, Vessel v, double x, double z, double dx, double dz) { return alive(l, v, x, z) && alive(l, v, x + dx, z + dz) && alive(l, v, x - dx, z - dz); }
     private static boolean alive(ServerLevel l, Vessel v, double x, double z) {
         BlockPos p = BlockPos.containing(x, 0, z); if (l.isPositionEntityTicking(p)) return true;
         // on a busy server a chunk can be there and in range for many seconds before the game lets creatures move in it. A pirate does not lie still for that, her
