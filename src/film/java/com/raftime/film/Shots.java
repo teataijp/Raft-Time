@@ -14,7 +14,7 @@ import java.util.*;
 final class Shots {
     private Shots() {}
     static Shot of(String n) {
-        return switch (n) { case "proof" -> new Proof(); case "clip1" -> new Surface(); case "dive" -> new Dive(); case "clip2" -> new Sails(); case "clip3" -> new Captain(); case "clip4" -> new Work(); case "clip5" -> new Ascent(); default -> throw new IllegalArgumentException(n); };
+        return switch (n) { case "proof" -> new Proof(); case "clip1" -> new Surface(); case "dive" -> new Dive(); case "clip2" -> new Sails(); case "clip3" -> new Captain(); case "clip4" -> new Work(); case "clip5" -> new Ascent(); case "clip7" -> new Away(); default -> throw new IllegalArgumentException(n); };
     }
     /** A path that rides along with the ship. */
     private abstract static class Along extends Shot {
@@ -154,5 +154,42 @@ Ascent() { super("clip5", 15, new double[]{0, 14, 15, -27, 0, 6, 1, 60}, new dou
             double u = Math.max(0, Math.min(1, (t - 12.75) / .85)); u = u * u * (3 - 2 * u); double[] f = face.at(t), g = under.at(Math.max(t, 12.6)); Vec3 eye = off(h, head, f).lerp(off(h, body, g), u), look = off(h, head, new double[]{0, -.6, 1}).lerp(off(h, body, new double[]{0, 16, 3}), u); return look(eye, look, 55, t, 1);
         }
         private Vec3 soft; private static Vec3 off(Reel.Hull h, Vec3 from, double[] d) { return from.add(h.level(d[0], d[1], d[2], h.yaw()).subtract(h.level(0, 0, 0, h.yaw()))); }
+    }
+
+    /**
+     * What follows clip 5: under his belly, where that one ends, he flies on, the camera falls back until he is whole; the ship comes in beneath him, and both curve
+     * away to starboard into the low sun, while the camera comes to rest. Places are blocks from where the ship lies at the cut: x to the east, z to the south.
+     */
+    private static final class Away extends Shot {
+        Away() { super("clip7", 20); }
+        private static double ease(double u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
+        /** Her heading at a time: straight on, then a wide turn into the west. */
+        @Override double heading(double t) { return Math.toRadians(-75 * ease((t - 4) / 17)); }
+        private static final double STEP = 1 / 240.; private double[][] line;
+        @Override Vec3 place(double t) {
+            if (line == null) { int n = (int) (22 / STEP); double[][] l = new double[n][2]; for (int i = 1; i < n; i++) { double a = heading((i - .5) * STEP); l[i][0] = l[i - 1][0] + 9 * Math.sin(a) * STEP; l[i][1] = l[i - 1][1] + 9 * Math.cos(a) * STEP; } line = l; }
+            Vec3 o = Stage.start.add(0, 0, 9 * runup); if (t <= 0) return o.add(0, 0, 9 * t); double k = Math.min(line.length - 2, t / STEP); int i = (int) k; double f = k - i; return o.add(line[i][0] + (line[i + 1][0] - line[i][0]) * f, 0, line[i][1] + (line[i + 1][1] - line[i][1]) * f);
+        }
+        private final Path3 lead = new Path3(new double[]{0, 74, 52}, new double[]{1, 87.6, 52.2}, new double[]{2, 99, 52.8}, new double[]{4, 113, 55}, new double[]{7, 122, 58}, new double[]{12, 130, 61.5}, new double[]{20, 142, 66});
+        private final Path3 back = new Path3(new double[]{0, 0, 56.6, 73.6, -73.4, 0, 55}, new double[]{.5, 0, 56.6, 85, -73.2, 0, 55}, new double[]{1, 0, 56.5, 95.8, -72, 0, 55}, new double[]{1.5, 0, 56.4, 105.6, -66, 0, 55}, new double[]{2.2, 0, 55.6, 115.5, -53, 0, 55}, new double[]{3.2, 1, 53.4, 117.6, -32, 1, 56}, new double[]{4.5, 3, 50.6, 106.5, -12, 3, 58}, new double[]{6, 6, 49.6, 84, 2, 7, 61}, new double[]{8, 10, 50, 50, 16, 15, 65}, new double[]{10, 14.4, 52.4, 26, 19.8, 23.2, 66.5}, new double[]{12, 18, 55, 13, 18.5, 32, 66.5}, new double[]{15, 21.4, 57.6, 4.4, 14.5, 45, 65.5}, new double[]{18, 22.6, 58.5, 1.6, 12, 54, 64.5}, new double[]{20, 22.8, 58.7, 1.2, 11.5, 56, 64});
+        private Vec3 at(double t) { double[] d = lead.at(t < 0 ? 0 : t); double q = t < 0 ? d[0] + 13.7 * t : d[0], a = Math.toRadians(-60 * ease((t - 3.5) / 22)); return place(t).add(Math.sin(a) * q, 62.9 + d[1] - 63, Math.cos(a) * q); }
+        private float way(double t) { Vec3 v = at(t + .1).subtract(at(t - .1)); return (float) -Math.toDegrees(Math.atan2(v.x, v.z)); }
+        private Mob beast; private int k; private double now;
+        @Override String[] cast() { return names(); } @Override void places() { put(); }
+        private static Object call(Object o, String n, Object... a) { try { for (var m : o.getClass().getMethods()) if (m.getName().equals(n) && m.getParameterCount() == a.length) return m.invoke(o, a); } catch (ReflectiveOperationException e) { Stage.say("FAIL dragon " + n + ": " + e.getCause()); } Stage.say("FAIL no " + n); return null; }
+        @Override void set() {
+            var e = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.ResourceLocation.parse("iceandfire:fire_dragon")).map(t -> t.create(Stage.l)).orElse(null); if (!(e instanceof Mob m)) { Stage.say("FAIL no dragon here"); return; }
+            beast = m; call(m, "setGender", true); call(m, "setAgeInDays", 125); call(m, "setAgeInTicks", 125 * 24000); call(m, "setVariant", "red"); m.setNoAi(true); m.setNoGravity(true); m.setInvulnerable(true); m.setPersistenceRequired(); fly(-runup); Stage.say("dragon comes: " + Stage.l.addFreshEntity(m));
+        }
+        private void fly(double t) { Vec3 w = at(t); beast.setPos(w); float y = way(t); beast.setYRot(y); beast.setYBodyRot(y); beast.setYHeadRot(y); beast.setXRot(0); call(beast, "setHovering", false); call(beast, "setFlying", true); }
+        @Override void tick(MinecraftServer s, double t) { Stage.course = heading(t); super.tick(s, t); now = t; } @Override void tock(MinecraftServer s) { work(k++); if (beast != null) fly(now); }
+        @Override void frame(Minecraft mc, Reel.Hull h, double t, float pt) {
+            gaze(mc, t); if (beast == null || !(mc.level.getEntity(beast.getId()) instanceof Mob m)) return; Vec3 p = at(t); m.setPos(p); m.xo = m.xOld = p.x; m.yo = m.yOld = p.y; m.zo = m.zOld = p.z; float y = way(t); m.setYRot(y); m.yRotO = m.yBodyRot = m.yBodyRotO = m.yHeadRot = m.yHeadRotO = y; Jaw.open = 0;
+        }
+        @Override double[] survey(Reel.Hull h) { Vec3 o = place(0); return look(o.add(20, 60, -20), o.add(-60, 0, 60), 110, 0, 0); }
+        @Override double[] camera(Reel.Hull h, double t) {
+            double[] b = back.at(Math.max(t, 0)); if (t < 0) { b = b.clone(); b[2] += 22.8 * t; } Vec3 eye = place(0).add(b[0], 0, b[2]); eye = new Vec3(eye.x, 62.9 + b[1], eye.z); double p = Math.toRadians(b[3]), y = Math.toRadians(b[4]);
+            return look(eye, eye.add(-Math.sin(y) * Math.cos(p) * 50, -Math.sin(p) * 50, Math.cos(y) * Math.cos(p) * 50), b[5], t + 15, 1 - .5 * ease((t - 12) / 7)); // the hand goes on where clip 5 left it
+        }
     }
 }

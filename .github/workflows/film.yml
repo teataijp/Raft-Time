@@ -1,7 +1,7 @@
 # Films the running game picture by picture (src/film): each entry of .github/film-run is one take on a machine of its own. The game's clock waits for
 # every picture, so it does not matter how long one takes. Mods and shader packs are fetched for the run only. Output: branches out-film-NAME.
 name: film
-on: { push: { branches: ['atm10-film', 'atm10-film2'], paths: ['.github/film-run'] } }
+on: { push: { branches: ['atm10-film', 'atm10-film2', 'atm10-film-clip7'], paths: ['.github/film-run'] } }
 # runs do not cancel each other: a look at one shot must not stop the take of another
 concurrency: { group: "film-${{ github.run_id }}" }
 permissions: { contents: write }

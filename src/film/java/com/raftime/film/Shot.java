@@ -23,6 +23,8 @@ abstract class Shot {
     double way(double t) { if (t <= 0) return speed(0) * t; double s = 0; int n = 300; for (int i = 0; i < n; i++) s += speed((i + .5) * t / n) * t / n; return s; }
     /** Where the plan has the middle of her core at a time. */
     Vec3 place(double t) { return Stage.start.add(Stage.ahead(way(t) + speed(0) * runup, 0)); }
+    /** The heading she is drawn with. */
+    double heading(double t) { return Stage.course; }
     void tock(MinecraftServer s) {}
     void frame(Minecraft mc, Reel.Hull h, double t, float pt) { gaze(mc, t); }
     /** The captain looks past the masts to the horizon. Echoes follow a player's gaze, and where it rests on a block of the ship they search a line to where she is stored, twenty million blocks off. */
