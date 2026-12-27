@@ -53,7 +53,7 @@ public final class Vessel {
     // ---- only while loaded
     public final Motion motion = new Motion(); Motion.Hull hull; HullProfile hullOf; final org.joml.Vector3d hullAt = new org.joml.Vector3d(); double hullMass;
     /** Share of the top speed the loaded world allows right now, whether the ground under the hull was alive at the last look, and creatures aboard. */
-    public double edge = 1; boolean wasReady = true, lenient; int riders, waiting;
+    public double edge = 1, free, slow; boolean wasReady = true, lenient; int riders, waiting;
     boolean stirred; long steppedAt = -1, struckAt = -100; public int struckTimes;
     /** Sable's own flat-water push of this tick, straight and turning, and how the body moved right after the last step. */
     double bx, by, bz, bwx, bwy, bwz; final org.joml.Vector3d after = new org.joml.Vector3d(), afterSpin = new org.joml.Vector3d();

@@ -72,13 +72,16 @@ public final class ShipPhysics {
         if (!waits || v.emptyTicks > 0 && v.riders == 0 || speed < 0.3 && v.power <= 0 && v.wasReady) return;
         // at rest under sail she is about to move the way her bow points
         double ux = speed < 0.3 ? Math.sin(v.yaw) : v.motion.vx / speed, uz = speed < 0.3 ? Math.cos(v.yaw) : v.motion.vz / speed; var b = s.boundingBox(); double hx = (b.maxX() - b.minX()) / 2, hz = (b.maxZ() - b.minZ()) / 2, cx = b.minX() + hx, cz = b.minZ() + hz, bow = Math.abs(ux) * hx + Math.abs(uz) * hz;
-        // the way of the next eight seconds is asked for first, in a narrow lane: every ticket makes work around it
-        if ((l.getGameTime() + v.id.hashCode()) % 20 == 0) for (double d = 0; d <= bow + Math.max(4, speed) * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
+        // the way of the next eight seconds is asked for first, in a narrow lane: every ticket makes work around it. A fast ship swings far in a second, so she asks more often
+        double soon = Math.max(4, Math.min(v.motion.top(), speed + 8)); int often = speed > 14 ? 5 : 20;
+        if ((l.getGameTime() + v.id.hashCode()) % often == 0) for (double d = 0; d <= bow + soon * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
         // the ground under the hull itself, and as far ahead as she needs to lose her way
         v.lenient = false; boolean here = true; for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, v, cx + hx * i, cz + hz * k);
         // she takes her way off like a ship and not like a cart against a wall: 6 blocks a second every second, so a fast one looks 150 blocks ahead
         double free = 0, need = 4 + (speed + 2) * (speed + 2) / (2 * EASE), pace = speed > 14 ? 4 : 2; if (here) while (free < need && alive(l, v, cx + ux * (bow + free + pace), cz + uz * (bow + free + pace))) free += pace;
-        v.wasReady = here; v.edge = !here ? 0 : free >= need ? 1 : Math.min(1, Math.sqrt(2 * EASE * Math.max(0, free - 2)) / v.motion.top());
+        // to half a block, or her pace would fall in steps
+        if (here && free < need) while (alive(l, v, cx + ux * (bow + free + .5), cz + uz * (bow + free + .5)) && pace > 0) { free += .5; pace -= .5; }
+        v.wasReady = here; v.free = free; v.slow = Math.max(EASE, speed * speed / (2 * Math.max(.5, free - 2))); v.edge = !here ? 0 : free >= need ? 1 : Math.min(1, Math.sqrt(2 * EASE * Math.max(0, free - 2)) / v.motion.top());
         v.waiting = v.edge <= 0 ? v.waiting + 1 : v.lenient ? 60 : 0; if (v.waiting % 60 == 40) for (var p : v.crew) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.ship.waiting"), true);
     }
     private static boolean alive(ServerLevel l, Vessel v, double x, double z) {
@@ -108,7 +111,10 @@ public final class ShipPhysics {
         Ocean o = Ocean.of(level); boolean waves = o.appliesTo(level) && Math.abs(py - Ocean.rest(level)) < 40;
         if (v.steppedAt != level.getGameTime()) { v.steppedAt = level.getGameTime(); own(level, v, hull, r, px, py, pz, waves ? Ocean.seaLevel(level) : Math.ceil(o.surfaceNear(level, px, py, pz)), lin, ang); }
 
-        if (v.edge < 1) { double most = m.top() * v.edge, now = Math.hypot(m.vx, m.vz); if (now > most) { double k = Math.max(most / now, 1 - 6 * dt); m.vx *= k; m.vz *= k; } }
+        if (v.edge < 1) { double most = m.top() * v.edge, now = Math.hypot(m.vx, m.vz); if (now > most) {
+            // as gently as the way that is left allows; only over ground that stands still she stops at once
+            double k = Math.max(most / now, v.edge <= 0 ? 1 - 6 * dt : 1 - v.slow * dt / now); m.vx *= k; m.vz *= k;
+        } }
         for (Field f : FIELDS) { Vec3 a = f.at(level, px, pz); m.vx += a.x * dt; m.vy += a.y * dt; m.vz += a.z * dt; }
         m.water = v.water; m.lift = Ocean.density(level); m.sinking = v.sinking;
         double adrift = v.kind == Vessel.Kind.CREWED && v.crew.isEmpty() || v.holding ? 0 : 1; // a ship left alone stays where it was left

@@ -29,6 +29,8 @@ final class ShipScreen extends AbstractContainerScreen<ShipMenu> {
     private int tabAt(double x, double y) { if (y >= topPos - TAB && y < topPos) for (int i = 0; i < 2; i++) if (x >= tabLeft(i) && x < tabLeft(i) + tabWide(i)) return i; return -1; }
     /** What is dropped on a tab is not thrown into the sea. */
     @Override protected boolean hasClickedOutside(double x, double y, int l, int t, int b) { return tabAt(x, y) < 0 && super.hasClickedOutside(x, y, l, t, b); }
+    /** For the client test: a real click on a tab. */
+    boolean press(int i) { double x = tabLeft(i) + tabWide(i) / 2.0, y = topPos - TAB / 2.0; boolean took = mouseClicked(x, y, 0); mouseReleased(x, y, 0); return took && menu.tab == i; }
     void turn(int i) { if (menu.tab == i) return; menu.tab = i; minecraft.gameMode.handleInventoryButtonClick(menu.containerId, ShipMenu.TAB + i); minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, 1)); }
     private void tabs(GuiGraphics g, int mx, int my) {
         for (int i = 0; i < 2; i++) {
