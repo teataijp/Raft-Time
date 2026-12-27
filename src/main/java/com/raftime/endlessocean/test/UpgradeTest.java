@@ -63,7 +63,7 @@ public final class UpgradeTest {
     private static void script() {
         try {
             if (Fleet.of(l).all().stream().anyMatch(v -> v.name.equals("Ledger"))) { again(); return; }
-            check("as released, the first 25 speed papers work", EOConfig.SPEED_CALM.getDefault() == 25, EOConfig.SPEED_CALM.getDefault() + ""); EOConfig.SPEED_CALM.set(100); numbers(); part("coins", UpgradeTest::coins); on(() -> sea = ClientDemo.openSea(l)); a = get(() -> ShipTest.mock(srv, "Anna")); mate = get(() -> ShipTest.mock(srv, "Mate")); on(() -> { for (ServerPlayer p : List.of(a, mate)) { p.setGameMode(GameType.SURVIVAL); p.setInvulnerable(true); p.setNoGravity(true); } }); at(sea); settle();
+            check("as released, all 100 speed papers work", EOConfig.SPEED_CALM.getDefault() == 100, EOConfig.SPEED_CALM.getDefault() + ""); EOConfig.SPEED_CALM.set(100); numbers(); part("coins", UpgradeTest::coins); on(() -> sea = ClientDemo.openSea(l)); a = get(() -> ShipTest.mock(srv, "Anna")); mate = get(() -> ShipTest.mock(srv, "Mate")); on(() -> { for (ServerPlayer p : List.of(a, mate)) { p.setGameMode(GameType.SURVIVAL); p.setInvulnerable(true); p.setNoGravity(true); } }); at(sea); settle();
             part("menu", UpgradeTest::menu); part("strength", UpgradeTest::strength); part("lost", UpgradeTest::lost); EOConfig.SPEED_CALM.set(HOLD); if (ONLY.isEmpty() || ONLY.contains("sailing")) if (Arrays.stream(SPEEDS).anyMatch(n -> n == 25)) part("sailing", UpgradeTest::manned); part("sailing", UpgradeTest::sailing); part("sailing", UpgradeTest::look); if (ONLY.contains("calm")) part("calm", UpgradeTest::calm); part("rocks", UpgradeTest::rocks); part("saved", UpgradeTest::saved);
         } catch (Throwable t) { t.printStackTrace(); check("script", false, t + ""); }
         finally { each = null; System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
@@ -167,7 +167,7 @@ public final class UpgradeTest {
     private static Body body; private static Vessel v; private static final List<Mob> COWS = new ArrayList<>(); private static int held, airborne, looks, dead; private static double top, tilt, brake, was; private static String why = ""; private static boolean left; private static long clock;
     private static final int[] SPEEDS = Arrays.stream(System.getProperty("endlessocean.upgradetest.speeds", "0,25,100").split(",")).mapToInt(Integer::parseInt).toArray();
     /** How many papers are let work while the ships sail: as released, unless asked for more. */
-    private static final int HOLD = Integer.getInteger("endlessocean.upgradetest.hold", 25); private static double times(int papers) { return 1 + .025 * Math.min(papers, HOLD); }
+    private static final int HOLD = Integer.getInteger("endlessocean.upgradetest.hold", 100); private static double times(int papers) { return 1 + .025 * Math.min(papers, HOLD); }
     /** A hand aboard is a check of its own: one that walks about sets the animals moving, at any speed. */ private static boolean HAND; private static int under; private static double slowest;
     private static Mob hand; private static final int[] ahead = new int[3];
     /** Blocks ahead of her in which the world is loaded and alive, up to 400. */
