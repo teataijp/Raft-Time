@@ -16,7 +16,13 @@ public final class Escape {
     private static boolean water(Volume v, int i) { if (v.v[i] == v.fluid.id || v.v[i] == Mat.KELP.id) return true; String s = v.blocks.get(i); return s != null && (s.contains("waterlogged=true") || s.contains("kelp") || s.contains("seagrass") || s.contains("sea_pickle")); }
     private static boolean landed(Volume v) { for (Anchor a : v.anchors) if (a.kind().equals(Anchor.LANDING)) return true; return false; }
     /** What one gets to from any landing, and from where one gets back to any of them: like Access. */
-    private static BitSet in(Volume v) { BitSet o = new BitSet(); for (Anchor a : v.anchors) if (a.kind().equals(Anchor.LANDING)) o.or(Check.strict(v, a.x(), a.z(), 6)); return o; }
+    private static BitSet in(Volume v) { BitSet o = new BitSet(); for (Anchor a : v.anchors) if (a.kind().equals(Anchor.LANDING)) o.or(Check.strict(v, a.x(), a.z(), 6)); overboard(v, o); return o; }
+    /** Adds where a swimmer gets to who fell off a ship beside the island: the quay may be too high to have been walked down from. */
+    private static void overboard(Volume v, BitSet o) {
+        if (v.fluid == Mat.LAVA) return; int ny = v.ny; int[] D = {1, -1, v.nx, -v.nx}, q = new int[1 << 14]; int a = 0, b = 0;
+        for (int c = 0; c < v.n2; c++) { int x = c % v.nx, z = c / v.nx, i = c * ny + v.sea; if (x > 0 && z > 0 && x < v.nx - 1 && z < v.nz - 1 || o.get(i) || v.v[i - 1] != v.fluid.id || !Check.stands(v, i)) continue; o.set(i); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = i; }
+        while (a < b) { int i = q[a++], c = i / ny, x = c % v.nx, z = c / v.nx; for (int d = 0; d < 4; d++) { if (d == 0 && x == v.nx - 1 || d == 1 && x == 0 || d == 2 && z == v.nz - 1 || d == 3 && z == 0) continue; int e = c + D[d]; for (int k = 1; k >= -3; k--) { int y = i % ny + k, j = e * ny + y; if (y < 1 || y >= ny - 1 || o.get(j) || !Check.stands(v, j) || !Check.steps(v, i, e, i % ny, k)) continue; o.set(j); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = j; } } }
+    }
     private static BitSet home(Volume v, BitSet in) { BitSet o = new BitSet(); for (Anchor a : v.anchors) if (a.kind().equals(Anchor.LANDING)) o.or(Check.back(v, in, a.x(), a.z(), 6)); return o; }
 
     /**
@@ -25,29 +31,29 @@ public final class Escape {
      */
     private static List<Trap> traps(Volume v, BitSet in, BitSet home) {
         List<Anchor> spare = new ArrayList<>(); for (Anchor a : v.anchors) if (a.kind().equals(Anchor.HOOK) && a.arg().equals("hidden")) spare.add(a);
-        BitSet trap = (BitSet) in.clone(); trap.andNot(home); BitSet good = (BitSet) home.clone(), known = new BitSet(); int ny = v.ny, n = v.v.length; int[] D = {ny, -ny, ny * v.nx, -ny * v.nx}; List<int[]> all = new ArrayList<>(); List<BitSet> to = new ArrayList<>(); List<Boolean> soggy = new ArrayList<>();
+        BitSet trap = (BitSet) in.clone(); trap.andNot(home); BitSet good = (BitSet) home.clone(), known = new BitSet(); int ny = v.ny, n = v.v.length; int[] D = {ny, -ny, ny * v.nx, -ny * v.nx}; List<int[]> all = new ArrayList<>(); List<Set<Integer>> to = new ArrayList<>(); BitSet mark = new BitSet(n); /* one for all: a set as long as the island for every hollow would fill the memory */ List<Boolean> soggy = new ArrayList<>();
         for (int i = trap.nextSetBit(0); i >= 0; i = trap.nextSetBit(i + 1)) {
-            int[] q = new int[64]; int a = 0, b = 0, wet = 0; boolean free = false; BitSet exits = new BitSet(); q[b++] = i; trap.clear(i);
+            int[] q = new int[64]; int a = 0, b = 0, wet = 0; boolean free = false; Set<Integer> exits = new HashSet<>(); q[b++] = i; trap.clear(i);
             while (a < b) {
                 int k = q[a++], c = k / ny; if (v.v[k - 1] == v.fluid.id) wet++; free |= good.get(k);
-                if (water(v, k)) { int y = k; while (y % ny < ny - 2 && water(v, y)) y++; if (!shut(v, y)) exits.set(y); } // one swims up
-                for (int d = -1; d < 4; d++) for (int y = -1; y < 3; y++) { int e = k + y + (d < 0 ? 0 : D[d]); if (e < 1 || e >= n || !climb(v, e)) continue; int t = e; while (t % ny < ny - 3 && climb(v, t + 1)) t++; for (int h = 0; h < 3; h++) for (int f = -1; f < 4; f++) { int j = t + h + (f < 0 ? 0 : D[f]); if (j > 0 && j + 1 < n && j != k && Check.stands(v, j)) exits.set(j); } }
-                for (int d : D) { int e = k + d; if (e < 4 || e + 1 >= n || shut(v, e) || shut(v, e + 1)) continue; int y = 1; while (y < e % ny && !shut(v, e - y) && v.v[e - y] != v.fluid.id) y++; if (y >= 5 && (y < 23 || v.v[e - y] == v.fluid.id)) exits.set(e - y + 1); }
+                if (water(v, k)) { int y = k; while (y % ny < ny - 2 && water(v, y)) y++; if (!shut(v, y)) exits.add(y); } // one swims up
+                for (int d = -1; d < 4; d++) for (int y = -1; y < 3; y++) { int e = k + y + (d < 0 ? 0 : D[d]); if (e < 1 || e >= n || !climb(v, e)) continue; int t = e; while (t % ny < ny - 3 && climb(v, t + 1)) t++; for (int h = 0; h < 3; h++) for (int f = -1; f < 4; f++) { int j = t + h + (f < 0 ? 0 : D[f]); if (j > 0 && j + 1 < n && j != k && Check.stands(v, j)) exits.add(j); } }
+                for (int d : D) { int e = k + d; if (e < 4 || e + 1 >= n || shut(v, e) || shut(v, e + 1)) continue; int y = 1; while (y < e % ny && !shut(v, e - y) && v.v[e - y] != v.fluid.id) y++; if (y >= 5 && (y < 23 || v.v[e - y] == v.fluid.id)) exits.add(e - y + 1); }
                 for (Anchor s : spare) if (Math.hypot(v.X[c] - s.x(), v.Z[c] - s.z()) <= s.r() + 2) free = true;
                 for (int d : D) for (int dy = -3; dy <= 3; dy++) { int e = k + d + dy; if (e >= 0 && e < n && trap.get(e)) { trap.clear(e); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = e; } }
             }
             if (v.fluid == Mat.LAVA && wet * 2 > b) free = true; /* nobody swims in lava */ int[] cells = Arrays.copyOf(q, b); if (free) { for (int k : cells) good.set(k); continue; } all.add(cells); to.add(exits); soggy.add(wet * 2 > b);
         }
         // exits lead into other pieces, so it takes a few rounds until nothing changes
-        for (boolean more = true; more; ) { more = false; for (int t = 0; t < all.size(); t++) { if (all.get(t) == null) continue; boolean out = false; BitSet e = to.get(t); for (int j = e.nextSetBit(0); j >= 0 && !out; j = e.nextSetBit(j + 1)) out = good.get(j) || !in.get(j) && leads(v, j, good, known, D); if (out) { for (int k : all.get(t)) good.set(k); all.set(t, null); more = true; } } if (more) known.clear(); }
+        for (boolean more = true; more; ) { more = false; for (int t = 0; t < all.size(); t++) { if (all.get(t) == null) continue; boolean out = false; for (int j : to.get(t)) if (out = good.get(j) || !in.get(j) && leads(v, j, good, known, mark, D)) break; if (out) { for (int k : all.get(t)) good.set(k); all.set(t, null); more = true; } } if (more) known.clear(); }
         List<Trap> out = new ArrayList<>(); for (int t = 0; t < all.size(); t++) if (all.get(t) != null && all.get(t).length >= LEAST) out.add(new Trap(all.get(t), soggy.get(t)));
         out.sort((x, y) -> y.cells.length - x.cells.length); return out;
     }
     /** Whether one walks from a place nobody had reached before to ground that leads home. known = places that do not. */
-    private static boolean leads(Volume v, int from, BitSet good, BitSet known, int[] D) {
-        if (known.get(from) || !Check.stands(v, from)) return false; int ny = v.ny; BitSet seen = new BitSet(); ArrayDeque<Integer> q = new ArrayDeque<>(); q.add(from); seen.set(from); int n = 0;
-        while (!q.isEmpty()) { int i = q.poll(), x = i / ny % v.nx, z = i / ny / v.nx; if (good.get(i)) return true; if (++n > 20000) return true; /* that is no hole */ for (int d = 0; d < 4; d++) { if (d == 0 && x == v.nx - 1 || d == 1 && x == 0 || d == 2 && z == v.nz - 1 || d == 3 && z == 0) continue; for (int k = 1; k >= -3; k--) { int j = i + D[d] + k; if (i % ny + k < 1 || i % ny + k >= ny - 1 || seen.get(j) || !Check.stands(v, j) || !Check.steps(v, i, (i + D[d]) / ny, i % ny, k)) continue; seen.set(j); q.add(j); } } }
-        known.or(seen); return false;
+    private static boolean leads(Volume v, int from, BitSet good, BitSet known, BitSet seen, int[] D) {
+        if (known.get(from) || !Check.stands(v, from)) return false; int ny = v.ny, a = 0, b = 0; int[] q = new int[256]; q[b++] = from; seen.set(from); boolean yes = false;
+        while (a < b && !yes) { int i = q[a++], x = i / ny % v.nx, z = i / ny / v.nx; if (yes = good.get(i) || a > 20000 /* that is no hole */) break; for (int d = 0; d < 4; d++) { if (d == 0 && x == v.nx - 1 || d == 1 && x == 0 || d == 2 && z == v.nz - 1 || d == 3 && z == 0) continue; for (int k = 1; k >= -3; k--) { int j = i + D[d] + k; if (i % ny + k < 1 || i % ny + k >= ny - 1 || seen.get(j) || !Check.stands(v, j) || !Check.steps(v, i, (i + D[d]) / ny, i % ny, k)) continue; seen.set(j); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = j; } } }
+        for (int k = 0; k < b; k++) { seen.clear(q[k]); if (!yes) known.set(q[k]); } return yes;
     }
     /** Lowers a natural bank by one block, three wide where it can, on every pool that has none to walk out over. For the game and the audit alike; gives the number of pools freed. A dry hollow gets a fan of rubble against its lowest rim; between masonry and under cliffs a ladder hangs there. */
     public static int free(Volume v) {
