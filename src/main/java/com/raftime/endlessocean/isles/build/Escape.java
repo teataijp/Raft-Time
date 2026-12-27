@@ -30,14 +30,15 @@ public final class Escape {
         }
         out.sort((x, y) -> y.cells.length - x.cells.length); return out;
     }
-    /** Lowers a natural bank by one block, three wide where it can, on every pool that has none to walk out over. For the game and the audit alike; gives the number of pools freed. A dry hollow gets a fan of rubble against its lowest rim. */
+    /** Lowers a natural bank by one block, three wide where it can, on every pool that has none to walk out over. For the game and the audit alike; gives the number of pools freed. A dry hollow gets a fan of rubble against its lowest rim; between masonry and under cliffs a ladder hangs there. */
     public static int free(Volume v) {
         Anchor from = landing(v); if (from == null) return 0; int done = 0, ny = v.ny; int[] D = {ny, -ny, ny * v.nx, -ny * v.nx};
-        for (int pass = 0; pass < 2; pass++) {
+        for (int pass = 0; pass < 4; pass++) { // one way out can open the next pool, seldom twice
             BitSet in = Check.strict(v, from.x(), from.z(), 6), home = Check.back(v, in, from.x(), from.z(), 6); int now = 0;
-            for (Trap t : traps(v, in, home)) { if (!t.wet) { if (scree(v, home, t, D)) now++; continue; } int best = -1, side = 0, most = -1;
+            for (Trap t : traps(v, in, home)) { if (!t.wet) { if (scree(v, home, t, D) || rungs(v, home, t, D)) now++; continue; } int best = -1, side = 0, most = -1;
                 for (int k : t.cells) { if (v.v[k - 1] != v.fluid.id) continue; for (int d = 0; d < 4; d++) { int e = k + D[d]; if (!bank(v, home, e, D)) continue; int s = D[(d + 2) % 4], wide = (bank(v, home, e + s, D) ? 1 : 0) + (bank(v, home, e - s, D) ? 1 : 0); if (wide > most) { most = wide; best = e; side = s; } } }
-                if (best < 0) { if (scree(v, home, t, D)) now++; continue; } boolean l = bank(v, home, best + side, D), r = bank(v, home, best - side, D); lower(v, best); if (l) lower(v, best + side); if (r) lower(v, best - side); now++; }
+                if (best < 0) { if (scree(v, home, t, D) || rungs(v, home, t, D)) now++; continue; } boolean l = bank(v, home, best + side, D), r = bank(v, home, best - side, D); lower(v, best); if (l) lower(v, best + side); if (r) lower(v, best - side); now++; }
+            if (pass == 0 && shore(v, in, home, D)) now++;
             done += now; if (now == 0) break;
         }
         return done;
@@ -50,6 +51,18 @@ public final class Escape {
             for (int y = want - 1; y > 0; y--) { int i = c * ny + y; if (v.v[i] != 0 && v.v[i] != v.fluid.id || v.blocks.containsKey(i)) break; v.v[i] = stone; v.tag[i] = Volume.AUTO; } done = true; }
         return done;
     }
+    /** Whoever falls into the open sea must be able to land somewhere: where no beach and no step allows it, a ladder hangs on the quay or the lowest cliff. */
+    private static boolean shore(Volume v, BitSet in, BitSet home, int[] D) {
+        int ny = v.ny, n = 0; boolean open = false; int[] q = new int[1 << 12]; for (int i = in.nextSetBit(0); i >= 0; i = in.nextSetBit(i + 1)) { if (v.v[i - 1] != v.fluid.id) continue; int c = i / ny, x = c % v.nx, z = c / v.nx; if (x < 3 || z < 3 || x > v.nx - 4 || z > v.nz - 4) { if (home.get(i)) return false; open = true; continue; } if (home.get(i)) continue; boolean wall = false; for (int d : D) { wall |= shut(v, i + d); if (climb(v, i + d) || climb(v, i + d - 1)) return false; } if (climb(v, i) || climb(v, i - 1)) return false; if (!wall) continue; if (n == q.length) q = Arrays.copyOf(q, n * 2); q[n++] = i; }
+        return open && n > 0 && rungs(v, home, new Trap(Arrays.copyOf(q, n), true), D);
+    }
+    /** A ladder up the lowest whole wall that ends where one gets home. */
+    private static boolean rungs(Volume v, BitSet home, Trap t, int[] D) {
+        int ny = v.ny, foot = -1, side = 0, rise = 25; for (int k : t.cells) for (int d = 0; d < 4; d++) for (int up = 1; up < rise; up++) { int e = k + D[d] + up; if (e < 0 || e + 2 >= v.v.length || k % ny + up + 2 >= ny || !whole(v, e - 1) || v.v[k + up - 1] != 0 || v.blocks.containsKey(k + up - 1)) break; if (up > 1 && home.get(e) && v.v[k + up] == 0 && v.v[k + up + 1] == 0) { rise = up; foot = k; side = d; break; } }
+        if (foot < 0) return false; int from = foot; if (v.v[foot - 1] == v.fluid.id && whole(v, foot - 1 + D[side])) from--; Mat m = Mat.VINE; String[] away = {"west", "east", "north", "south"}; // D: east, west, south, north
+        for (int i = from; i < foot + rise; i++) v.block(i / ny, i % ny, "minecraft:ladder[facing=" + away[side] + ",waterlogged=" + (i < foot) + "]", m); return true;
+    }
+    private static boolean whole(Volume v, int i) { if (!shut(v, i) || (Mat.kind(v.v[i] & 255)) != 1) return false; String s = v.blocks.get(i); return s == null || !s.matches(".*(slab|stairs|_wall|fence|pane|bars|door|lantern|chain|chest|barrel|cauldron|campfire|carpet|candle|pot|bed|sign|banner|leaves|ice|glass|shulker|rod|anvil|bell|lectern|end_portal).*"); }
     /** Open natural ground or plain water under the feet. */
     private static boolean loose(Volume v, int k) { return !v.blocks.containsKey(k - 1) && (v.v[k - 1] == v.fluid.id || shut(v, k - 1) && v.tag[k - 1] == Volume.AUTO); }
     /** A block of natural ground level with the feet of a swimmer, open above, from whose top one gets home over ground no higher. */
