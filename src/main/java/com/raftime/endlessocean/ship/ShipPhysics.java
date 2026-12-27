@@ -71,7 +71,7 @@ public final class ShipPhysics {
         // at rest under sail she is about to move the way her bow points
         double ux = speed < 0.3 ? Math.sin(v.yaw) : v.motion.vx / speed, uz = speed < 0.3 ? Math.cos(v.yaw) : v.motion.vz / speed; var b = s.boundingBox(); double hx = (b.maxX() - b.minX()) / 2, hz = (b.maxZ() - b.minZ()) / 2, cx = b.minX() + hx, cz = b.minZ() + hz, bow = Math.abs(ux) * hx + Math.abs(uz) * hz;
         // the way of the next eight seconds is asked for first, in a narrow lane: every ticket makes work around it
-        if (pace == speed && (l.getGameTime() + v.id.hashCode()) % 20 == 0) for (double d = 0; d <= bow + Math.max(4, speed) * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
+        if (!fast && (l.getGameTime() + v.id.hashCode()) % 20 == 0) for (double d = 0; d <= bow + Math.max(4, speed) * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
         // the ground under the hull itself, and as far ahead as she needs to lose her way
         v.lenient = false; boolean here = true; if (fast) here = afloat(l, v, s); else for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, v, cx + hx * i, cz + hz * k);
         double free = 0, most = pace + 2; if (here) while (free < most && alive(l, v, cx + ux * (bow + free + 2), cz + uz * (bow + free + 2))) free += 2;
@@ -95,7 +95,8 @@ public final class ShipPhysics {
     private static final double EASE = 6;
     /**
      * Only for ships with speed papers: before the end of the loaded world, and before a shore she would touch, what the papers add comes off her in time. Never more than that: her own speed,
-     * the one she would have without papers (v.own), is the floor, and from there on she is an ordinary ship and the rules above hold. Only a shore right ahead may slow her further.
+     * the one she would have without papers (v.own), is the floor, and from there on she is an ordinary ship and the rules above hold. Only a shore right ahead may slow her further,
+     * and sea that is made more slowly than she sails: there she keeps the pace at which it comes (settle) instead of running up to its end and waiting, again and again.
      */
     private static void haste(ServerLevel l, Vessel v, ServerSubLevel s, double speed, boolean here) {
         if (v.power > 0 && v.hull != null) v.own = Math.max(1, Motion.cruise(v.hull.blocks(v.water), v.power)); double own = v.own;
@@ -107,10 +108,13 @@ public final class ShipPhysics {
         // the way of the next eight seconds is asked for first, in a narrow lane: every ticket makes work around it. A fast ship swings far in a second, so she asks more often.
         // In a bend she also asks for the way straight on, as far as she needs to stop: the helm may be let go at any time
         side += 1 + Math.min(3, Math.abs(bend) * 60); // the stern swings out in a bend
-        double near = own + 4, need = near + 4 + Math.max(0, speed * speed - own * own) / (2 * EASE), soon = Math.max(4, speed + 8 * Math.max(0, Math.min(1, (speed - 12) / 6))) * 8; int often = speed > 14 ? 5 : 20; // asking for more than she needs only makes the nearest come later
-        if (speed > own && (l.getGameTime() + v.id.hashCode()) % often == 0) {
-            ask(l, c.x, c.z, way, bend, -bow, bow + soon, side + 3); if (speed > 14 && Math.abs(bend * need) > .2) ask(l, c.x, c.z, way, 0, bow, bow + need, side + 3);
+        double near = own + 4, need = near + 4 + Math.max(0, speed * speed - own * own) / (2 * EASE); long now = l.getGameTime() + v.id.hashCode();
+        // the next hundred blocks beyond the living sea come first, as wide as her beam and no wider: every row of chunks more costs five. What lies further off, twelve seconds of her course, is only got ready
+        if (now % 5 == 0) {
+            double first = v.lead + 96; ask(l, c.x, c.z, way, bend, -bow, bow + first, side + .5, 2); if (Math.abs(bend * need) > .2) ask(l, c.x, c.z, way, 0, bow, bow + need, side + .5, 2);
+            if (now % 20 == 0) ask(l, c.x, c.z, way, bend, bow + first, bow + Math.min(400, Math.max(first, Math.max(speed, v.steady) * 12)), 0, 0);
         }
+        if (now % 10 == 0) settle(l, v, c, way, bend, bow, side, speed, here);
         // she takes her way off like a ship and not like a cart against a wall: 6 blocks a second every second, so a fast one looks 150 blocks ahead
         v.shore = papers(v) && blocked(l, s, c.x + Math.sin(way) * bow, c.z + Math.cos(way) * bow) ? 0 : 1e9; double free = 0, x = c.x + Math.sin(way) * bow, z = c.z + Math.cos(way) * bow; if (here) for (double pace = speed > 14 ? 4 : 2; free < need; ) {
             double t = turn(way, bend, free + pace), nx = x + Math.sin(t) * pace, nz = z + Math.cos(t) * pace, dx = Math.cos(t) * side, dz = -Math.sin(t) * side;
@@ -123,6 +127,7 @@ public final class ShipPhysics {
         if (!here) most = own; else if (free < need) { most = Math.sqrt(own * own + 2 * EASE * Math.max(0, free - near)); slow = Math.max(EASE, Math.min(over / Math.max(1, free - near), Math.max(12, over / Math.max(1, free)))); }
         // the one exception is land right ahead: the papers stop pulling, and she touches it at a crawl, slow enough to cost her next to nothing
         if (v.shore < 1e8) { most = Math.min(most, Math.sqrt(LAND * LAND + 2 * EASE * Math.max(0, v.shore - 2))); slow = Math.max(slow, Math.max(0, speed * speed - LAND * LAND) / 2 / Math.max(2, v.shore - 2)); }
+        if (v.steady < most) { most = v.steady; slow = Math.max(3, speed > most + 4 ? slow : 0); }
         v.soft = most; v.slow = slow; v.open = Math.max(0, Math.min(1, (v.shore - 4) / 40));
     }
     private static final double LAND = 2.3;
@@ -148,11 +153,27 @@ public final class ShipPhysics {
         double go = (v.motion.vx * d.x + v.motion.vz * d.z) / far; if (go < 1.5 && v.slips++ < 1200) push(v, d.x / far * 1.2, v.motion.vy < 0.5 ? 1 : 0, d.z / far * 1.2, 0, 0, 0);
     }
     private static double turn(double way, double bend, double d) { return way + Math.max(-Math.PI, Math.min(Math.PI, bend * d)); }
-    /** Tickets for every chunk her beam will pass over, and no more: each brings only the ring around it that it needs to be alive. */
-    private static void ask(ServerLevel l, double x, double z, double way, double bend, double from, double to, double side) {
+    /**
+     * Twice a second: how far the living sea reaches ahead, how fast its end moves on, and from both the pace she can keep. A little below that rate, faster while there is sea in hand and slower
+     * when it runs short, and never changed by a jerk. Where no end is in sight she sails as fast as she can.
+     */
+    private static void settle(ServerLevel l, Vessel v, Vec3 c, double way, double bend, double bow, double side, double speed, boolean here) {
+        double sight = Math.min(420, 80 + 10 * Math.max(speed, v.steady)), lead = 0, x = c.x + Math.sin(way) * bow, z = c.z + Math.cos(way) * bow;
+        if (here) while (lead < sight) {
+            double t = turn(way, bend, lead + 8), nx = x + Math.sin(t) * 8, nz = z + Math.cos(t) * 8, dx = Math.cos(t) * side, dz = -Math.sin(t) * side;
+            if (!alive(l, v, nx, nz) || !alive(l, v, nx + dx, nz + dz) || !alive(l, v, nx - dx, nz - dz)) break; x = nx; z = nz; lead += 8;
+        }
+        double came = v.at.subtract(v.leadAt).horizontalDistance(), top = v.motion.top(); boolean straight = Math.abs(bend) < .004 && came < 40; v.leadAt = v.at;
+        if (straight && !v.endless) v.rate += (Math.max(0, Math.min(60, (lead - v.lead + came) * 2)) - v.rate) * .08; // about six seconds
+        v.endless = lead >= sight; v.lead = lead; if (v.endless) v.rate = Math.max(v.rate, speed);
+        double hand = 20 + 2.5 * v.steady, want = v.endless ? top : v.rate * .97 + (lead - hand) / 8; want = Math.max(2, Math.min(top, want));
+        v.steady = Math.min(top, v.steady + Math.max(-1, Math.min(v.endless ? 3 : .6, want - v.steady)));
+    }
+    /** Tickets for the chunks of a lane, half as wide as side says to each hand. deep 2: alive, with the ring that takes; 0: only made. */
+    private static void ask(ServerLevel l, double x, double z, double way, double bend, double from, double to, double side, int deep) {
         var seen = new it.unimi.dsi.fastutil.longs.LongOpenHashSet(); int n = (int) Math.ceil(side / 8); x += Math.sin(way) * from; z += Math.cos(way) * from;
         for (double d = from; d <= to; d += 8) {
-            double t = turn(way, bend, Math.max(0, d)); for (int i = -n; i <= n; i++) { double o = side * i / n; var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(x + Math.cos(t) * o, 0, z - Math.sin(t) * o)); if (seen.add(c.toLong())) l.getChunkSource().addRegionTicket(WAY, c, 2, c); }
+            double t = turn(way, bend, Math.max(0, d)); for (int i = -n; i <= n; i++) { double o = n == 0 ? 0 : side * i / n; var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(x + Math.cos(t) * o, 0, z - Math.sin(t) * o)); if (seen.add(c.toLong())) l.getChunkSource().addRegionTicket(WAY, c, deep, c); }
             x += Math.sin(t) * 8; z += Math.cos(t) * 8;
         }
     }
