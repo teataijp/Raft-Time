@@ -47,12 +47,14 @@ public final class Escape {
     }
     /** Rubble from the ground of the lowest rim, from one block under it down by one with every step away; in a pool it runs out level with the water. Natural ground only, and nothing where a chest or the like stands. */
     private static boolean scree(Volume v, BitSet home, Trap t, int[] D) {
-        int ny = v.ny, foot = -1, rise = t.wet ? 15 : 10; byte stone = 0; for (int k : t.cells) { if (!loose(v, k)) continue; for (int d : D) for (int up = t.wet ? 1 : 2; up < rise; up++) { int e = k + d + up; if (e < 0 || e >= v.v.length || e / ny != (k + d) / ny) break; if (home.get(e) && shut(v, e - 1) && v.tag[e - 1] == Volume.AUTO) { rise = up; foot = k; stone = v.v[e - 1]; break; } } }
+        int ny = v.ny, foot = -1, rise = t.wet ? 15 : 10; byte stone = 0; for (int k : t.cells) { if (!loose(v, k)) continue; for (int d : D) for (int up = t.wet ? 1 : 2; up < rise; up++) { int e = k + d + up; if (e < 0 || e >= v.v.length || e / ny != (k + d) / ny) break; if (home.get(e) && shut(v, e - 1) && v.tag[e - 1] == Volume.AUTO && open(v, k, up + 2)) { rise = up; foot = k; stone = v.v[e - 1]; break; } } }
         if (foot < 0) return false; int x0 = foot / ny % v.nx, z0 = foot / ny / v.nx, top = foot % ny + rise - 1; boolean done = false;
         for (int k : t.cells) { int c = k / ny, far = Math.abs(c % v.nx - x0) + Math.abs(c / v.nx - z0), want = Math.min(top - far, ny - 4); boolean pool = v.v[k - 1] == v.fluid.id; if (want < k % ny || want == k % ny && !pool || !loose(v, k)) continue; boolean ok = true; for (int y = k % ny; y < want + 2 && ok; y++) ok = v.v[c * ny + y] == 0 && !v.blocks.containsKey(c * ny + y); for (Anchor a : v.anchors) ok &= a.kind().equals(Anchor.SITE) || Math.abs(a.x() - v.X[c]) >= 2 || Math.abs(a.z() - v.Z[c]) >= 2; if (!ok) continue;
             for (int y = want - 1; y > 0; y--) { int i = c * ny + y; if (v.v[i] != 0 && v.v[i] != v.fluid.id || v.blocks.containsKey(i)) break; v.v[i] = stone; v.tag[i] = Volume.AUTO; } done = true; }
         return done;
     }
+    /** Air over a place, so many blocks high: under an overhang a ramp leads the head against the rock. */
+    private static boolean open(Volume v, int k, int high) { for (int y = 0; y < high; y++) if (k + y >= v.v.length || v.v[k + y] != 0) return false; return true; }
     /** Open natural ground or plain water under the feet. */
     private static boolean loose(Volume v, int k) { return !v.blocks.containsKey(k - 1) && (v.v[k - 1] == v.fluid.id || shut(v, k - 1) && v.tag[k - 1] == Volume.AUTO); }
     /** A block of natural ground level with the feet of a swimmer, open above, from whose top one gets home over ground no higher. */
