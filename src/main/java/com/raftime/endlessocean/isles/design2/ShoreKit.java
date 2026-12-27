@@ -319,7 +319,17 @@ public class ShoreKit extends SmallKit {
         }); return L;
     }
     /** Chest on the open ground of a column. */
-    public void cache(int c, String tier) { cache(c, feet(X[c], Z[c]), tier); }
+    public void cache(int c, String tier) { if (tier.equals("side")) c = ashoreOf(c); cache(c, feet(X[c], Z[c]), tier); }
+    /** The nearest place to a column that one can walk to from the landing over open ground, one block up at a time; the column itself when nothing else will do. */
+    private int ashoreOf(int c) {
+        double[] l; try { l = land(); } catch (IllegalStateException e) { return c; } boolean[] on = new boolean[n2]; int[] q = new int[n2], f = new int[n2]; int a = 0, b = 0; for (int i = 0; i < n2; i++) f[i] = feet(X[i], Z[i]); for (int i = 0; i < n2; i++) if (hypot(X[i] - l[0], Z[i] - l[1]) < 3 && f[i] > 0 && f[i] < 5) { on[i] = true; q[b++] = i; } int[] D = {1, -1, nx, -nx};
+        while (a < b) { int i = q[a++], x = i % nx; for (int d : D) { int j = i + d; if (j < 0 || j >= n2 || on[j] || Math.abs(j % nx - x) > 1 || f[j] < 1 || f[j] > f[i] + 1 || f[j] < f[i] - 1) continue; on[j] = true; q[b++] = j; } } if (on[c]) return c;
+        int best = c; double m = 1e18; for (int i = 0; i < b; i++) { int j = q[i]; if (tag[j * ny + f[j] + sea - 1] == BUILT || get(j, f[j] + sea) != 0 || hypot(X[j] - l[0], Z[j] - l[1]) < 7) continue; double d = hypot(X[j] - X[c], Z[j] - Z[c]); if (d < m) { m = d; best = j; } } return best;
+    }
+    /** A bank round a levelled place, so that it does not stand there like a cake: falls by slope blocks a block from height y (feet) at its edge. half, front and back as given to the lot. */
+    public void skirt(Lot q, int half, int back, int front, int y, double slope, Mat fill, Mat top) {
+        for (int a = -half - 16; a <= half + 16; a++) for (int f = -back - 16; f <= front + 16; f++) { double d = hypot(Math.max(0, Math.abs(a) - half), Math.max(0, Math.max(f - front, -back - f))) + 1.3 * fbm(q.px(a, f) / 5, q.pz(a, f) / 5, sd + 91, 2); if (Math.abs(a) <= half && f >= -back && f <= front || d <= 0) continue; int t = (int) Math.floor(y - 1 - slope * d), c = cell(q.px(a, f), q.pz(a, f)); if (t < -3 || t + 1 <= feet(X[c], Z[c]) || get(c, t + sea) != 0 && get(c, t + sea) != fluid.id) continue; pile(X[c], t, Z[c], fill); if (t >= 0) set(c, t + sea, top); }
+    }
     /** Chest on the floor whose feet level is y, with room to open it. */
     public void cache(int c, int y, String tier) { int k = y + sea; for (int q = k; q < k + 3; q++) { blocks.remove(c * ny + q); set(c, q, AIR); } chest(X[c], y, Z[c], tier); held(); }
     /** Pier straight out from the shore: slabs on cross beams, piles down to the sea floor, a lantern on every third pair. Deck level = top of the slab one block above the water. */

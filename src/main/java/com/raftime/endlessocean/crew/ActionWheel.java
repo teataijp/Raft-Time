@@ -53,6 +53,8 @@ public final class ActionWheel {
     /** Whether the wheel is on the screen and has the mouse. */
     public static boolean open() { return open; }
     public static boolean atWheel() { Minecraft mc = Minecraft.getInstance(); return ClientState.station != null && mc.level != null && mc.player != null && mc.level.getBlockState(ClientState.station).getBlock() instanceof ShipWheelBlock; }
+    /** For the tests: clicks a tab of the ship's menu, and whether it is open then. */
+    public static boolean tab(int i) { return Minecraft.getInstance().screen instanceof ShipScreen s && s.press(i); }
     /** For the tests. */
     public static String report() { StringBuilder b = new StringBuilder("open " + open + " pick " + pick + " of"); for (Choice c : choices()) b.append(' ').append(c.text.substring(c.text.lastIndexOf('.') + 1)).append(c.live ? "" : "(off)").append(c.on ? "(on)" : ""); return b.toString(); }
 
