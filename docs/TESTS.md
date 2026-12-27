@@ -129,3 +129,9 @@ None on the tested jar.
 ## Reproducing
 `./gradlew runServer -Dselftest=true` runs the checks (a second run on the same world runs the restart checks). (Both belong to 1.x and are gone.)
 If something goes wrong in play, keep `logs/latest.log` and the world folder, and note the last `/raft` command used.
+
+## Soft grounding
+
+`groundtest`, pack part `ground`: hulls of 9, 15 and 28 blocks without papers run onto a shoal, a pillar and a cliff at 2.5 blocks a second, in the pack onto its own ocean pillar and wreck instead, and are pressed against it for 15 seconds more. No block may be lost and no hole made. At 9 blocks a second a cliff must break timber. The limit is `softTouchSpeed` in the config (3 blocks a second, 0 switches it off); between it and 2 blocks a second more the damage grows to the full blow. Blows of other ships, shots and beasts are not touched by it.
+
+Not covered: lava ships in the Nether, a ship that is already worn or holed, seas in a storm.

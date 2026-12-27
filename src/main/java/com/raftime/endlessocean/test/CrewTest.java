@@ -129,10 +129,12 @@ public final class CrewTest {
 
     // ---- the mod's archer looks whether anybody looks at her: a line from each player's eye to her head
 
-    private static long tickFrom, slowest; private static int ticks, chunks; private static double longest; private static Mob archer;
+    private static long tickFrom, slowest; private static int ticks, chunks; private static double longest; private static Mob archer; private static int road;
     @SubscribeEvent public static void before(ServerTickEvent.Pre e) { tickFrom = System.nanoTime(); }
-    private static void measure() { slowest = Math.max(slowest, System.nanoTime() - tickFrom); ticks++; if (archer != null) for (ServerPlayer p : srv.getPlayerList().getPlayers()) for (Mob m : crew) longest = Math.max(longest, p.getEyePosition().distanceTo(m.position())); }
-    private static void fresh() { slowest = 0; ticks = 0; longest = 0; chunks = l.getChunkSource().getLoadedChunksCount(); }
+    private static void measure() { slowest = Math.max(slowest, System.nanoTime() - tickFrom); ticks++; if (archer != null) for (ServerPlayer p : srv.getPlayerList().getPlayers()) for (Mob m : crew) longest = Math.max(longest, p.getEyePosition().distanceTo(m.position())); if (bob != null) road = Math.max(road, between()); }
+    /** Chunks there are halfway to the friend, where nobody is: only a look all the way across brings any. */
+    private static int between() { int n = 0; for (int x = 400; x <= 1100; x += 16) if (l.getChunkSource().getChunkNow(BlockPos.containing(sea.x + x, 0, 0).getX() >> 4, BlockPos.containing(0, 0, sea.z).getZ() >> 4) != null) n++; return n; }
+    private static void fresh() { slowest = 0; ticks = 0; longest = 0; road = 0; chunks = l.getChunkSource().getLoadedChunksCount(); }
     /** Whether the time since fresh() was calm. Chunks: only what the world loads for the players themselves may come. */
     private static void calm(String n) { int more = l.getChunkSource().getLoadedChunksCount() - chunks; check(n, more < 60 && slowest < 1_000_000_000L, more + " chunks more, slowest of " + ticks + " ticks " + slowest / 1000000 + " ms, longest line " + f(longest) + ", captain at " + alice.position() + " eye " + alice.getEyePosition() + ", crew at " + crew.stream().map(m -> m.position() + (m.isAlive() ? "" : " dead")).toList()); }
     private static void archer() {
@@ -153,7 +155,7 @@ public final class CrewTest {
         step(1, "use", () -> { fresh(); BlockPos c = on(a, 0, 0, 2); alice.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK)); alice.gameMode.useItemOn(alice, l, alice.getMainHandItem(), InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(c), Direction.UP, c, false)); }); step(40, "used", () -> calm("the captain uses a deck block"));
         step(1, "night", () -> { l.setDayTime(18000); HELM.clear(); Vec3 w = Crew.world(l, on(a, 0, 1, -3)); alice.teleportTo(l, w.x, w.y, w.z, 0, 0); }); step(10, "bed", () -> { fresh(); var r = alice.startSleepInBed(on(a, 1, 1, -3)); note("to bed: " + r + ", sleeping " + alice.isSleeping()); }); step(60, "slept", () -> { calm("the captain sleeps aboard"); if (alice.isSleeping()) alice.stopSleepInBed(true, true); HELM.put(a, alice); l.setDayTime(6000); });
         step(40, "friend", () -> { bob = ShipTest.mock(srv, "Bob"); bob.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); bob.setNoGravity(true); bob.teleportTo(l, sea.x + 1500, 120, sea.z, 0, 0); l.getChunkSource().move(bob); note("a friend 1500 blocks away"); });
-        step(400, "friend there", CrewTest::fresh); for (int i = 0; i < 60; i++) step(60, "friend settles", () -> { int more = l.getChunkSource().getLoadedChunksCount() - chunks; fresh(); if (more == 0) while (!STEPS.isEmpty() && STEPS.peek()[1].equals("friend settles")) STEPS.poll(); }); step(100, "friend stays", () -> calm("a friend sails 1500 blocks away"));
+        step(400, "friend there", CrewTest::fresh); for (int i = 0; i < 60; i++) step(60, "friend settles", () -> { int more = l.getChunkSource().getLoadedChunksCount() - chunks; fresh(); if (more == 0) while (!STEPS.isEmpty() && STEPS.peek()[1].equals("friend settles")) STEPS.poll(); }); step(100, "friend stays", () -> { int more = l.getChunkSource().getLoadedChunksCount() - chunks; check("a friend sails 1500 blocks away", longest > 1000 && road == 0 && slowest < 1_000_000_000L, road + " chunks on the way to the friend, " + more + " more in all, slowest of " + ticks + " ticks " + slowest / 1000000 + " ms, longest line " + f(longest)); });
     }
 
     private static void script() {

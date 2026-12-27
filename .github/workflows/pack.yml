@@ -64,10 +64,11 @@ jobs:
             enemy) boot 20-enemy.log 1200 $E.enemytest=true $E.pregen=15;;
             upgrades) boot 29-upgrades.log 1440 $E.upgradetest=true $E.upgradetest.only=${UPGRADES:-coins,strength,sailing,rocks};;
             papers) boot 34-papers.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=25,100 $E.upgradetest.look=900,787,1100,728;;
-            fast) boot 35-fast.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=100,25,0;;
+            fast) boot 35-fast.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=50,75,100 $E.upgradetest.hold=100;;
             calm25|calm50|calm75|calm100) boot 38-$r.log 1440 $E.upgradetest=true $E.upgradetest.only=calm $E.upgradetest.speeds=${r#calm} $E.upgradetest.hold=100;;
             papers2) boot 37-papers2.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=25,100;;
-            aground) boot 36-aground.log 1440 $E.upgradetest=true $E.upgradetest.only=rocks;;
+            aground) boot 36-aground.log 1440 $E.upgradetest=true $E.upgradetest.only=rocks $E.upgradetest.hold=${HOLD:-25};;
+            ground) boot 39-ground.log 1440 $E.groundtest=true;;
             port) boot 18-port.log 1100 $E.porttest=true $E.pregen=15; boot 19-port-again.log 500 $E.porttest=true;;
             world) boot 08-world.log 1300 $E.packreport=true $E.packreport.parts=biomes,structures;;
             again) boot 09-ocean-again.log 500 $E.packreport=true $E.packreport.again=true;;
