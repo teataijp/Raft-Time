@@ -62,3 +62,9 @@ def rest(who, bones, pose):
             out[held] = angles(place({**pose, **out})[up][0].T @ want) + [0, 0, 0]; r, t = place({**pose, **out})[i]
             if (bones[i][4] @ r.T + t)[:, 1].min() > -.3: break
     return ground, out
+def stow(name, pivot, c):
+    """Where a held thing hangs while both hands work, as three rows of a matrix on the body: long things across the back, short ones at the belt."""
+    pivot = np.array(pivot, float); mid = (c.min(0) + c.max(0)) / 2; far = max(c - pivot, key=lambda v: v @ v); size = np.linalg.norm(c.max(0) - c.min(0)); m = -1 if name == 'weapon' else 1
+    axes = np.linalg.eigh((c - c.mean(0)).T @ (c - c.mean(0)))[1]; long, thin = axes[:, 2], axes[:, 0]; long = -long if long @ far < 0 else long; half = np.abs((c - mid) @ thin).max(); back = size > 14
+    to = np.array([-.5 * m, .86, 0]) if back else np.array([0, -1., 0]); to = to / np.linalg.norm(to); out = np.array([0, 0, 1.]) if back else np.array([1., 0, 0]); p = np.array([0, 17.5, -4.4 - (1.6 if m > 0 else 0) - half]) if back else np.array([(6.2 + half) * m, 11, 0])
+    q = np.stack([to, out, np.cross(to, out)], 1) @ np.stack([long, thin, np.cross(long, thin)], 1).T; return [round(float(v), 4) for v in np.concatenate([q, (p - q @ mid)[:, None]], 1).ravel()]

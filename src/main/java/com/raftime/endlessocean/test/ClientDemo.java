@@ -157,7 +157,7 @@ public final class ClientDemo {
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
             ticks(200); on(() -> sea = openSea(l)); say("open sea at " + f(sea)); order("far 7");
             scene("bay", ClientDemo::bay); scene("hang", ClientDemo::hang); scene("fleet", ClientDemo::fleet); scene("anchor", ClientDemo::anchor); scene("flood", ClientDemo::flood);
-            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("guardian", ClientDemo::guardian); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("port", ClientDemo::port); scene("echoes", ClientDemo::echoes); scene("skills", ClientDemo::skills); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs); scene("orders", ClientDemo::orders); scene("mates", ClientDemo::mates); scene("helm_smooth", ClientDemo::smooth); scene("music", ClientDemo::music); scene("musicpause", ClientDemo::musicPause); scene("pirates", ClientDemo::pirates);
+            scene("storm", ClientDemo::storm); scene("hands", ClientDemo::hands); scene("deck", ClientDemo::deck); scene("lag", ClientDemo::lagging); scene("sound", ClientDemo::sound); scene("nether", ClientDemo::nether); scene("crew", ClientDemo::crew); scene("temples", ClientDemo::temples); scene("guardian", ClientDemo::guardian); scene("water", ClientDemo::water); scene("hulls", ClientDemo::hulls); scene("still", ClientDemo::still); scene("night", ClientDemo::night); scene("port", ClientDemo::port); scene("echoes", ClientDemo::echoes); scene("skills", ClientDemo::skills); scene("crate", ClientDemo::crate); scene("grapple", ClientDemo::grapple); scene("helm_raft", () -> helm(0)); scene("helm_sloop", () -> helm(1)); scene("helm_grand", () -> helm(2)); scene("helm_sails", ClientDemo::sailing); scene("helm_cliff", ClientDemo::cliffs); scene("orders", ClientDemo::orders); scene("mates", ClientDemo::mates); scene("gaze", ClientDemo::gaze); scene("helm_smooth", ClientDemo::smooth); scene("music", ClientDemo::music); scene("musicpause", ClientDemo::musicPause); scene("pirates", ClientDemo::pirates);
         } catch (Throwable t) { check("script", false, t + ""); t.printStackTrace(); }
         finally { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
@@ -192,7 +192,7 @@ public final class ClientDemo {
             on(() -> { me.setGameMode(GameType.CREATIVE); me.getAbilities().flying = true; me.onUpdateAbilities(); me.teleportTo(l, c.x, c.y + 1, c.z + 5, 180, 0); }); ticks(10); ItemStack box = get(() -> EchoTest.box(id)); String said = get(() -> { me.setItemInHand(InteractionHand.MAIN_HAND, box); return com.raftime.endlessocean.crew.Echoes.plain(me, box); });
             net.minecraft.world.entity.Mob m = get(() -> { for (var e : l.getAllEntities()) if (e instanceof com.raftime.endlessocean.echo.Performer q && q.who().equals(id) && e instanceof net.minecraft.world.entity.Mob x && x.isAlive()) return x; return null; }); check(id + " comes", m != null, said); if (m == null) { on(() -> EchoTest.dismiss(l, box)); continue; }
             on(() -> { m.setNoAi(true); m.moveTo(c.x, c.y, c.z, 0, 0); m.setYBodyRot(0); m.setYHeadRot(0); }); stand(l, c.add(1.1, 1.5, 3.1), c.add(0, 1.12, 0)); ticks(30); shot("echo_" + id, 0);
-            if (Boolean.getBoolean("endlessocean.echoes.skills")) deed(l, c, m, id);
+            if (Boolean.getBoolean("endlessocean.echoes.work")) labour(l, c, m, id); else if (Boolean.getBoolean("endlessocean.echoes.skills")) deed(l, c, m, id);
             else if (first) {
                 first = false; stand(l, c.add(-1.4, 1.8, -3.2), c.add(0, 1.1, 0)); ticks(15); shot("echo_" + id + "_back", 0); stand(l, c.add(4.4, 1.6, 0.6), c.add(0, 1, 0.6)); ticks(10);
                 for (int i = 0; i < 3; i++) { on(() -> { m.setPos(c.x, c.y, c.z - 1); }); for (int k = 0; k < 14 + i * 3; k++) { on(() -> m.setPos(m.getX(), c.y, m.getZ() + 0.14)); ticks(1); } shot("echo_" + id + "_walk_" + i, 0); }
@@ -212,6 +212,15 @@ public final class ClientDemo {
         on(() -> { l.setDayTime(18000); }); ticks(40); shot("echo_twelve_night", 0); on(() -> { many.forEach(net.minecraft.world.entity.Entity::discard); l.setDayTime(5000); });
     }
 
+    /** The five postures of ship's work, each at two moments, the wheel and the gun with something to stand at. */
+    private static void labour(ServerLevel l, Vec3 c, net.minecraft.world.entity.Mob m, String id) throws Exception {
+        BlockPos b = BlockPos.containing(c).south(); stand(l, c.add(2.6, 1.5, 1.9), c.add(0, 0.95, 0.3)); ticks(10);
+        for (String s : List.of("wheel", "fire", "mend", "haul", "lookout")) {
+            on(() -> { l.setBlock(b, s.equals("wheel") ? Reg.WHEEL.get().defaultBlockState().setValue(ShipWheelBlock.FACING, net.minecraft.core.Direction.SOUTH) : s.equals("fire") ? Reg.CANNON.get().defaultBlockState() : Blocks.AIR.defaultBlockState(), 3); ((com.raftime.endlessocean.skill.Caster) m).act(s, s.equals("fire") ? 40 : 200); });
+            ticks(s.equals("fire") ? 14 : 22); shot("work_" + id + "_" + s + "_0", 0); ticks(8); shot("work_" + id + "_" + s + "_1", 0); ticks(12);
+        }
+        on(() -> { l.setBlock(b, Blocks.AIR.defaultBlockState(), 3); ((com.raftime.endlessocean.skill.Caster) m).act("", 1); });
+    }
     /** The active skill of one of them, seen from the side, three moments. */
     private static void deed(ServerLevel l, Vec3 c, net.minecraft.world.entity.Mob m, String id) throws Exception {
         net.minecraft.world.entity.Mob foe = get(() -> { var z = net.minecraft.world.entity.EntityType.HUSK.create(l); z.moveTo(c.x + 3, c.y, c.z + 4, 180, 0); z.setNoAi(true); z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400); z.setHealth(400); l.addFreshEntity(z); return z; });
@@ -421,6 +430,34 @@ public final class ClientDemo {
             check("in fifty seconds under way they walk about and nobody leaves the deck of the " + n, off[0] <= 2 && places.values().stream().filter(s -> s.size() > 3).count() >= Math.max(1, places.size() - 1), off[0] + " times off, places " + places.values().stream().map(Set::size).toList() + ", " + does); order("mates " + v.id + " " + most);
             spectate(); double s = kind == 1 ? 9 : 5; for (int i = 0; i < 3; i++) { follow(v, i == 1 ? -s : s, s * .6, i == 2 ? s : -s * .3, 0, kind == 1 ? 3 : 1, 0); ticks(60); shot("mates_" + n + "_deck_" + i, i == 0 ? 15 : 0); } if (kind == 1) { follow(v, 0, 4.8, -5, 0, 4, 6); ticks(10); shot("mates_sloop_among", 0); } order("free"); on(() -> { ShipControl.leave(me); remove(v); }); ticks(20);
         }
+    }
+    /** Tick times, the raw places of players and Echoes, and every chunk that is loaded or made, while somebody watches. */
+    public static final class Watch {
+        long from, worst, sum; int n; double line; String odd = ""; final List<String> far = new ArrayList<>(); int all; private Vec3 home; private Vessel v;
+        @net.neoforged.bus.api.SubscribeEvent public void pre(net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e) { from = System.nanoTime(); }
+        @net.neoforged.bus.api.SubscribeEvent public void post(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) {
+            long t = System.nanoTime() - from; worst = Math.max(worst, t); sum += t; n++;
+            for (var m : com.raftime.endlessocean.crew.Crews.hands(v.id)) for (ServerPlayer p : l.players()) { double d = p.getEyePosition().distanceTo(m.position()); if (d > line) { line = d; if (d > 64 && odd.length() < 1200) odd += " | " + p.getScoreboardName() + " eye " + p.getEyePosition() + " raw " + p.getX() + " " + p.getZ() + ", " + net.minecraft.world.entity.EntityType.getKey(m.getType()).getPath() + " " + m.position() + " age " + m.tickCount; } }
+        }
+        @net.neoforged.bus.api.SubscribeEvent public void load(net.neoforged.neoforge.event.level.ChunkEvent.Load e) {
+            if (e.getLevel() != l) return; var c = e.getChunk().getPos(); all++; double d = Math.min(Math.hypot(c.getMiddleBlockX() - home.x, c.getMiddleBlockZ() - home.z), Math.hypot(c.getMiddleBlockX() - v.core.getX(), c.getMiddleBlockZ() - v.core.getZ())); if (d > 500 && far.size() < 4000) far.add(c.toString());
+        }
+        void fresh() { worst = sum = n = 0; line = 0; odd = ""; far.clear(); all = 0; home = me.position(); }
+        void tell(String s) { check(s, far.isEmpty() && worst < 1_000_000_000L, n + " ticks, " + f(sum / 1e6 / Math.max(1, n)) + " ms on average, " + worst / 1000000 + " at most, " + all + " chunks loaded, " + far.size() + " of them far off " + far.subList(0, Math.min(6, far.size())) + ", longest line " + f(line) + odd); }
+    }
+    /** All six kinds of the Echo Warrior mod's people aboard, called by their berths, while the captain looks at things, at the wheel and away from it. */
+    private static void gaze() throws Exception {
+        order("far 8"); String[] k = {"aztec_warrior_relic", "egyptian_archer_relic", "roman_legionary_relic", "guandao_warrior_relic", "viking_berserker_relic", "japanese_samurai_relic"}; Vessel v = helmed(1, berth(0)); take(v, 1, "", 0); Watch w = new Watch(); w.v = v; on(w::fresh);
+        on(() -> { net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(w); me.setGameMode(GameType.SURVIVAL); me.getInventory().clearContent(); for (int i = 0; i < 6; i++) me.getInventory().setItem(i, WheelTest.crafted(k[i])); }); ticks(100); on(() -> w.tell("the captain alone aboard")); on(w::fresh);
+        on(() -> { com.raftime.endlessocean.crew.ShipMenu.open(me, v); for (int i = 0; i < 6; i++) me.containerMenu.clicked(40 + i, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, me); me.closeContainer(); }); for (int i = 0; i < 100 && get(() -> com.raftime.endlessocean.crew.Crews.hands(v.id).size()) < 6; i++) ticks(2);
+        check("six kinds aboard", get(() -> com.raftime.endlessocean.crew.Crews.hands(v.id).size()) == 6, get(() -> com.raftime.endlessocean.crew.Crews.hands(v.id) + "")); ticks(40); on(() -> w.tell("they come aboard"));
+        for (int place = 0; place < 2; place++) {
+            String at = place == 0 ? "at the wheel" : "on deck"; if (place == 1) { on(() -> ShipControl.leave(me)); ticks(60); }
+            for (Object[] q : new Object[][]{{"the deck", 180.0, 55.0}, {"the wheel", 0.0, 40.0}, {"the mast", 0.0, -50.0}, {"the sea", 90.0, 12.0}}) { order("look " + f(-Math.toDegrees(v.yaw) + (double) q[1]) + " " + f((double) q[2])); on(w::fresh); ticks(100); on(() -> { var h = me.pick(8, 1, false); w.tell(at + " the captain looks at " + q[0] + " (" + h.getType() + ")"); }); }
+            if (place == 0) { on(() -> sails(l, v, true)); ticks(100); on(w::fresh); ticks(100); on(() -> w.tell("under way at " + f(v.speed()))); on(() -> sails(l, v, false)); }
+        }
+        on(w::fresh); on(() -> { for (var m : com.raftime.endlessocean.crew.Crews.hands(v.id)) m.hurt(l.damageSources().genericKill(), 1e6f); }); ticks(700); on(() -> w.tell("they fall and are called again")); say(get(() -> com.raftime.endlessocean.crew.Crews.hands(v.id).size()) + " back aboard");
+        on(() -> { net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(w); remove(v); });
     }
     /** The nearest water for a raft that far off an island's shore, from the chart alone. */
     private static Vec3 offing(Isle i, double min, double max) {
