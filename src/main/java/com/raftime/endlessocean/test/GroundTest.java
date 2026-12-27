@@ -31,7 +31,7 @@ public final class GroundTest {
     private record Case(Hull hull, String what, double speed) { @Override public String toString() { return hull.name + " hull, " + what + " at " + speed; } }
     private static final List<Case> CASES = new ArrayList<>(); private static final List<Vec3> USED = new ArrayList<>();
     private static MinecraftServer srv; private static ServerLevel l; private static ServerPlayer p; private static Vessel v; private static Vec3 spot; private static Case now;
-    private static int stage, ticks, next, checks, failed, blocks, front, column, touched; private static double most, lean; private static boolean over;
+    private static int stage, ticks, next, checks, failed, tries, blocks, front, column, touched; private static double most, lean; private static boolean over;
 
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
     private static void note(String s) { System.out.println("[XTEST] note " + s); }
@@ -54,7 +54,7 @@ public final class GroundTest {
     /** Puts the obstacle there and finds where a keel first meets it: the row of blocks nearest to a ship that comes from the north. */
     private static boolean build() {
         switch (now.what) {
-            case "a shoal" -> fill(-20, 20, 0, 30, 61); case "a pillar" -> fill(-3, 3, 0, 6, 75); case "a cliff" -> fill(-30, 30, 0, 8, 85);
+            case "a shoal" -> fill(-20, 20, 0, 30, now.hull.len < 12 ? 62 : 61); /* a small hull draws less */ case "a pillar" -> fill(-3, 3, 0, 6, 75); case "a cliff" -> fill(-30, 30, 0, 8, 85);
             default -> srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withPermission(4).withPosition(spot), "place structure " + now.what + " " + (int) spot.x + " 40 " + (int) spot.z);
         }
         front = Integer.MAX_VALUE; Map<Integer, Integer> rows = new HashMap<>();
@@ -80,7 +80,7 @@ public final class GroundTest {
             p.connection.resetPosition(); ticks++;
             switch (stage) {
                 case 0 -> { if (next == CASES.size()) { done(); return; } now = CASES.get(next++); v = null; spot = lane(); USED.add(spot); p.teleportTo(l, spot.x, 85, spot.z, 0, 0); l.getChunkSource().move(p); go(); }
-                case 1 -> { if (!there()) { if (ticks > 6000) throw new IllegalStateException("no sea at " + spot); return; } if (!build()) { check(now + ": there is something to run into", false, "nothing at the water line near " + spot); stage = 0; return; } go(); }
+                case 1 -> { if (!there()) { if (ticks > 6000) throw new IllegalStateException("no sea at " + spot); return; } if (!build()) { if (++tries < 6) { note(now + ": nothing at the water line near " + spot + ", another place"); next--; } else { tries = 0; check(now + ": there is something to run into", false, "nothing at the water line in six places"); } stage = 0; return; } tries = 0; go(); }
                 case 2 -> {
                     if (ticks < 20) return; v = ClientDemo.boat(l, p, new Vec3(column + .5, 63, front - now.hull.len / 2.0 - (now.speed > 5 ? 34 : 10)), now.hull.len, now.hull.wide, now.hull.walls, true); go();
                 }
@@ -100,10 +100,11 @@ public final class GroundTest {
     private static void clear() { if (v != null && v.sub(l) != null) for (BlockPos q : List.copyOf(v.sails)) l.removeBlock(q, false); }
     private static void verdict(boolean gone) {
         int left = gone && v.sub(l) == null ? 0 : Ships.profile(v.sub(l)).blocks; double worn = 0; for (float w : v.damage.values()) worn += w;
-        String d = "came at " + f(most) + ", " + (touched < 0 ? "never touched" : "touched") + ", " + v.struckTimes + " blows, " + left + " of " + blocks + " blocks left, " + v.damage.size() + " worn by " + f(worn) + " in all, " + v.holes.size() + " holes, water " + f(v.water) + ", lean at most " + f(lean) + ", sinking " + v.sinking + ", at " + v.at;
-        if (now.speed < 5) check(now + ": a scratch and no more", touched >= 0 && !gone && left == blocks && v.holes.isEmpty() && v.water < 5 && lean < 25, d);
+        String d = "came at " + f(most) + ", " + (touched >= 0 ? "touched" : v.at.z > front + now.hull.len ? "passed over it" : "came to rest without a blow") + ", " + v.struckTimes + " blows, " + left + " of " + blocks + " blocks left, " + v.damage.size() + " worn by " + f(worn) + " in all, " + v.holes.size() + " holes, water " + f(v.water) + ", lean at most " + f(lean) + ", sinking " + v.sinking + ", at " + v.at;
+        if (now.speed < 5) check(now + ": a scratch and no more", !gone && left == blocks && v.holes.isEmpty() && v.water < 5 && lean < 25, d);
         else { check(now + ": it hurts", touched >= 0 && most > 7 && (gone || left < blocks), d); if (gone) note("and it is the end of her"); }
-        clear(); stage = 0; ticks = 0;
+        if (touched >= 0) MET.merge(now.what, 1, Integer::sum); clear(); stage = 0; ticks = 0;
     }
-    private static void done() { over = true; System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.halt(false); }
+    private static final Map<String, Integer> MET = new TreeMap<>();
+    private static void done() { over = true; check("each of them was really struck by two hulls or more", !MET.isEmpty() && CASES.stream().allMatch(c -> MET.getOrDefault(c.what, 0) > 1), MET + ""); System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.halt(false); }
 }

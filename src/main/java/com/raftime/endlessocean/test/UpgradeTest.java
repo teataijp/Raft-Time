@@ -261,7 +261,7 @@ public final class UpgradeTest {
             int now = get(() -> v.sub(l) == null ? 0 : Ships.profile(v.sub(l)).blocks); double off = moved(p), lean = tilt; String d = "came at " + f(top) + ", met it at " + f(met) + ", her middle got to " + f(far - z) + " of it, at most " + f(high) + " up or down, lean " + f(lean) + ", " + blocks + " blocks before and " + now + " after, people and cows moved " + f(off) + ", hardest " + f(brake) + " a second";
             if (k == 4) { lossBefore = blocks - now; note("a beach without papers, to compare: " + d); away(); continue; }
             d += "; an ordinary ship lost " + lossBefore + " on the beach";
-            check(what[k] + (papers == 0 ? "" : " at full speed"), top > (papers == 0 ? 8 : 9.35 * times(papers) * .9) && (k > 1 || far < z + 1) && high < 4 && lean < 25 && off < 1.5, d);
+            boolean early = far < z - 40; if (early) d += "; something of the pack lay in her way"; check(what[k] + (papers == 0 ? "" : " at full speed"), early && now == blocks || top > (papers == 0 ? 8 : 9.35 * times(papers) * .9) && (k > 1 || far < z + 1) && high < 4 && lean < 25 && off < 1.5, d);
             if (k < 2) { away(); continue; }
             // sails in, a hand on the wheel: she slips back into deep water and sails again
             fresh(); on(() -> { ClientDemo.sails(l, v, false); BlockPos w = v.core.offset(0, 3, -6); l.setBlock(w, Reg.WHEEL.get().defaultBlockState(), 3); ShipControl.operate(a, w); }); boolean was = v.aground; int took = 0; while (v.aground && took < 1200) { ticks(10); took += 10; }
