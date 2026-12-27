@@ -160,7 +160,7 @@ public final class ClientDemo {
 
     private static void script() {
         try {
-            if (List.of(SCENES.split(",")).stream().anyMatch(n -> n.startsWith("sail"))) ready();
+            if (List.of(SCENES.split(",")).stream().anyMatch(n -> n.startsWith("sail") || n.equals("upgrades"))) ready();
             long t0 = System.currentTimeMillis(); while (srv.getPlayerList().getPlayers().isEmpty()) { if (System.currentTimeMillis() - t0 > 600_000) { check("a client joins", false, "nobody came in ten minutes"); return; } Thread.sleep(200); }
             me = srv.getPlayerList().getPlayers().get(0); check("a client joins", true, me.getGameProfile().getName() + " at " + f(me.position()) + " after " + (System.currentTimeMillis() - t0) / 1000 + " s");
             on(() -> { srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, srv); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); me.setInvulnerable(true); calm(); EOConfig.WIND_SHIFT.set(0.0); });
