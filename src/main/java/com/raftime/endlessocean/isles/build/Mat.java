@@ -30,7 +30,7 @@ public enum Mat {
     BRICK_RED(0x5C0E12,1,'B',"red_nether_bricks"), BRICK_END(0xDEE4A6,1,'B',"end_stone_bricks"), PURPUR(0xAC7EAC,1,'B',"purpur_block"), 
     QUARTZ(0xEEE8E0,1,'B',"smooth_quartz"), GOLD(0xFAD240,1,'B',"gold_block"), COPPER(0xC06C50,1,'B',"waxed_exposed_copper"), 
     VERDIGRIS(0x54A688,1,'B',"waxed_oxidized_copper"), IRON(0xDEDEDE,1,'B',"iron_block"), DIAMOND(0x6CECE2,1,'B',"diamond_block"), 
-    AMETHYST(0x9268CC,3,'B',"amethyst_block"), GLOWSTONE(0xFFD682,3,'B',"glowstone"), LANTERN(0xFFBE60,3,'B',"lantern"), SOUL_FIRE(0x56E0E8,3,'B',"soul_lantern"), 
+    AMETHYST(0x9268CC,1,'B',"amethyst_block"), GLOWSTONE(0xFFD682,3,'B',"glowstone"), LANTERN(0xFFBE60,3,'B',"lantern"), SOUL_FIRE(0x56E0E8,3,'B',"soul_lantern"), 
     PORTAL(0x28E8BE,3,'B',"sea_lantern"), TORCH(0xFFC85C,3,'B',"torch"), BONE(0xE4E0CC,1,'C',"bone_block"), WOOL_WHITE(0xEAECEC,1,'B',"white_wool"), 
     WOOL_RED(0xA42824,1,'B',"red_wool"), WOOL_BLUE(0x363CA0,1,'B',"blue_wool"), CHEST(0xB07628,1,'B',"chest"), NETHERRACK(0x723232,1,'C',"netherrack"), 
     CRIMSON(0x941C20,1,'C',"crimson_nylium"), WARPED(0x1A7A70,1,'C',"warped_nylium"), CRIMSON_CAP(0x820608,4,'B',"nether_wart_block"), 
