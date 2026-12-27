@@ -45,7 +45,7 @@ final class Planner {
         if (pin != null) { l = all.get(pin); if (l != null) return l; Isles.LOG.warn("[Isles] {} was drawn as {}, which this version does not know", i.id(), pin); return own; }
         if (legacy || i.place == IsleType.PROVING_GROUND || i.place == IsleType.SETTLEMENT_GROUND) return own;
         if (i == atlas.temple()) return ranked(i, pool.get(Kind.PORTAL).stream().filter(q -> fits(i, q)).toList(), 4).stream().findFirst().orElse(own);
-        if (i == atlas.start() || i.place.group > 5) return newest.getOrDefault(own.no(), own);
+        if (i == atlas.start() || i.place.group > 5) { l = newest.get(own.no()); return l != null ? l : home(i, own); }
         if (trial(i)) return kindOfTrial(i, own);
         if (market(i)) return newest.get(Layouts.MARKET);
         Kind k = kind(i); List<Layout> ok = pool.get(k).stream().filter(q -> fits(i, q)).toList(); boolean haven = atlas.haven(i) && ok.stream().anyMatch(q -> q.peopled() && !q.rare()); if (haven) ok = ok.stream().filter(q -> q.peopled() && !q.rare()).toList(); boolean rare = roll(i, 5) < rare(k) && ok.stream().anyMatch(Layout::rare); List<Layout> set = ok.stream().filter(q -> q.rare() == rare).toList(); if (set.isEmpty()) set = ok; if (set.isEmpty()) return home(i, own);
@@ -56,7 +56,7 @@ final class Planner {
     /** The design a place was made for. */
     Layout own(Isle i) { return all.get("old/" + i.place.name().toLowerCase(Locale.ROOT)); }
     /** Something that surely fits: its own design, or for the place of an old temple the smallest island. */
-    private Layout home(Isle i, Layout own) { if (Layouts.RETIRED.contains(own.no())) return ranked(i, pool.get(Kind.LARGE).stream().filter(q -> !q.rare() && fits(i, q)).toList(), 6).stream().findFirst().orElse(own); return own.kind() != Kind.TRIAL ? own : pool.get(Kind.SMALL).stream().min(Comparator.comparingInt(Layout::span)).orElse(own); }
+    private Layout home(Isle i, Layout own) { if (Layouts.RETIRED.contains(own.no())) return ranked(i, pool.get(own.kind() == Kind.NETHER ? Kind.NETHER : Kind.LARGE).stream().filter(q -> !q.rare() && fits(i, q)).toList(), 6).stream().findFirst().orElse(own); return own.kind() != Kind.TRIAL ? own : pool.get(Kind.SMALL).stream().min(Comparator.comparingInt(Layout::span)).orElse(own); }
     private boolean special(Isle i) { return i == atlas.start() || i == atlas.temple() || i.place.group > 5; }
     private static double rare(Kind k) { return k == Kind.LARGE ? RARE_LARGE : k == Kind.GRAND ? RARE_GRAND : RARE_ELSE; }
     /**

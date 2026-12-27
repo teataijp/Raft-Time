@@ -55,25 +55,26 @@ public final class Temples {
     /** Asks for the chunks a sleeping trial has parts in; runs out by itself. */
     private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> PARTS = net.minecraft.server.level.TicketType.create("endlessocean_trial", Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 200);
     /**
-     * Whether a trial can wake: the island is drawn and every chunk with a part of it is loaded. A trial looks at all its parts when it wakes, and an island is wider than most players see, so the
-     * chunks that are missing are asked for and come on the game's own threads; the server thread never waits for them.
+     * Whether a trial can work: the island is drawn and every chunk with a working part of it is loaded. An island is wider than most players see, so those chunks are asked for, again and again
+     * while somebody is there, and come on the game's own threads; the server thread never waits for them. Landings, secret chests, view points and signs may lie far off and are not waited for.
      */
     private static boolean there(ServerLevel l, Isle i) {
         List<Isle.Place> q = i.placesNow(); if (q == null) { i.prepare(); return false; } boolean all = true; Set<net.minecraft.world.level.ChunkPos> seen = new HashSet<>();
-        for (Isle.Place p : q) if (p.kind().equals(Anchor.HOOK) || p.kind().equals(Anchor.CHEST) || p.kind().equals(Anchor.GUARD)) { net.minecraft.world.level.ChunkPos c = new net.minecraft.world.level.ChunkPos(p.pos()); if (!seen.add(c) || l.isLoaded(p.pos())) continue; all = false; l.getChunkSource().addRegionTicket(PARTS, c, 1, c); }
+        for (Isle.Place p : q) if (p.kind().equals(Anchor.HOOK) && !p.arg().startsWith("sign:")) { net.minecraft.world.level.ChunkPos c = new net.minecraft.world.level.ChunkPos(p.pos()); if (!seen.add(c)) continue; all &= l.isLoaded(p.pos()); l.getChunkSource().addRegionTicket(PARTS, c, 1, c); }
         return all;
     }
+    /** Trials of islands whose parts were all loaded when last asked. */ private static final Set<String> READY = new HashSet<>();
     @SubscribeEvent
     public static void tick(LevelTickEvent.Post e) {
         if (!(e.getLevel() instanceof ServerLevel l) || l.dimension() != Level.OVERWORLD) return; long now = l.getGameTime();
         if (now % 40 == 0) {
             AWAKE.values().removeIf(t -> { if (l.players().stream().anyMatch(p -> near(t, p, SLEEP))) return false; t.sleep(); return true; });
-            for (ServerPlayer p : l.players()) for (Isle i : Isles.near(l, p.blockPosition(), 240)) if (Site.key(i) != null && !AWAKE.containsKey(i.id()) && Math.hypot(p.getX() - i.x, p.getZ() - i.z) < i.radius() + WAKE && there(l, i)) open(l, i);
+            for (ServerPlayer p : l.players()) for (Isle i : Isles.near(l, p.blockPosition(), 240)) if (Site.key(i) != null && Math.hypot(p.getX() - i.x, p.getZ() - i.z) < i.radius() + WAKE) { if (!there(l, i)) READY.remove(i.id()); else { READY.add(i.id()); if (!AWAKE.containsKey(i.id())) open(l, i); } }
             for (Site q : EXTRA.values()) if (!AWAKE.containsKey(q.id())) for (ServerPlayer p : l.players()) if (Math.hypot(p.getX() - q.x(), p.getZ() - q.z()) < q.radius() + WAKE) { open(l, q); break; }
         }
         if (AWAKE.isEmpty()) return;
         for (Trial t : List.copyOf(AWAKE.values())) {
-            List<ServerPlayer> n = new ArrayList<>(); for (ServerPlayer p : l.players()) if (!p.isSpectator() && p.isAlive() && near(t, p, WAKE)) n.add(p); if (n.isEmpty()) continue;
+            List<ServerPlayer> n = new ArrayList<>(); for (ServerPlayer p : l.players()) if (!p.isSpectator() && p.isAlive() && near(t, p, WAKE)) n.add(p); if (n.isEmpty() || !EXTRA.containsKey(t.site.id()) && !READY.contains(t.site.id())) continue;
             try { t.tick(n, now); } catch (RuntimeException x) { Isles.LOG.error("[Temples] {} stopped", t.site, x); AWAKE.remove(t.site.id()); }
         }
     }

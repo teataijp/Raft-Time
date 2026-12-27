@@ -14,6 +14,7 @@ CUT = '/tmp/pack-cut' # left behind by a start that ran out of time
 
 # console commands for a server without any test switch: land and sea of both oceans kept loaded, storms and all
 SOAK = ['forceload add -96 -96 95 95', 'execute in minecraft:the_nether run forceload add -64 -64 63 63', 'list', 'time set night', 'weather thunder 6000', 'locate structure #minecraft:village', 'locate structure minecraft:monument', 'tick query']
+if os.environ.get('SAY'): SOAK = os.environ['SAY'].split(';')
 
 def once(d, log, secs, stop, soak=0):
     reports = set(glob.glob(d + '/crash-reports/*'))
