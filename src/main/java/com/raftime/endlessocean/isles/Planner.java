@@ -56,7 +56,7 @@ final class Planner {
     /** The design a place was made for. */
     Layout own(Isle i) { return all.get("old/" + i.place.name().toLowerCase(Locale.ROOT)); }
     /** Something that surely fits: its own design, or for the place of an old temple the smallest island. */
-    private Layout home(Isle i, Layout own) { return own.kind() != Kind.TRIAL ? own : pool.get(Kind.SMALL).stream().min(Comparator.comparingInt(Layout::span)).orElse(own); }
+    private Layout home(Isle i, Layout own) { if (Layouts.RETIRED.contains(own.no())) return ranked(i, pool.get(Kind.LARGE).stream().filter(q -> !q.rare() && fits(i, q)).toList(), 6).stream().findFirst().orElse(own); return own.kind() != Kind.TRIAL ? own : pool.get(Kind.SMALL).stream().min(Comparator.comparingInt(Layout::span)).orElse(own); }
     private boolean special(Isle i) { return i == atlas.start() || i == atlas.temple() || i.place.group > 5; }
     private static double rare(Kind k) { return k == Kind.LARGE ? RARE_LARGE : k == Kind.GRAND ? RARE_GRAND : RARE_ELSE; }
     /**
