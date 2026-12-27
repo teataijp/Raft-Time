@@ -26,7 +26,7 @@ public final class Escape {
                 for (int d : D) { int e = k + d; if (e < 4 || e + 1 >= n || shut(v, e) || shut(v, e + 1)) continue; boolean floor = false; for (int y = 1; y < 5; y++) floor |= shut(v, e - y) || v.v[e - y] == v.fluid.id; if (!floor) free = true; }
                 for (Anchor s : spare) if (Math.hypot(v.X[c] - s.x(), v.Z[c] - s.z()) <= s.r() + 2) free = true; if (k % ny <= 1 || c % v.nx < 2 || c % v.nx > v.nx - 3 || c / v.nx < 2 || c / v.nx > v.nz - 3) free = true;
                 for (int d : D) for (int dy = -3; dy <= 3; dy++) { int e = k + d + dy; if (e >= 0 && e < n && trap.get(e)) { trap.clear(e); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = e; } } }
-            if (!free && b >= LEAST) out.add(new Trap(Arrays.copyOf(q, b), wet * 2 > b));
+            if (v.fluid == Mat.LAVA && wet * 2 > b) free = true; /* nobody swims in lava */ if (!free && b >= LEAST) out.add(new Trap(Arrays.copyOf(q, b), wet * 2 > b));
         }
         out.sort((x, y) -> y.cells.length - x.cells.length); return out;
     }
