@@ -55,6 +55,7 @@ public final class EndlessOcean {
         if (Boolean.getBoolean("endlessocean.raidertest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.RaiderTest.class);
         if (Boolean.getBoolean("endlessocean.wheeltest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.WheelTest.class);
         if (Boolean.getBoolean("endlessocean.skilltest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.skill.SkillTest.class);
+        if (Boolean.getBoolean("endlessocean.exchangetest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.ExchangeTest.class);
         if (Boolean.getBoolean("endlessocean.markettest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.MarketTest.class);
         if (Boolean.getBoolean("endlessocean.serpenttest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.SerpentTest.class);
         if (Boolean.getBoolean("endlessocean.crewtest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.CrewTest.class);
