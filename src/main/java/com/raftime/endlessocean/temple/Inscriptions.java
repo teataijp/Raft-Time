@@ -17,13 +17,14 @@ import java.util.*;
 
 /** The signs of one temple: written, standing, and free to be read from four blocks away (see Sight). */
 public final class Inscriptions {
-    private final ServerLevel l; private final CompoundTag s; private final Runnable dirty; private final List<Isle.Place> texts = new ArrayList<>();
+    private final ServerLevel l; private final CompoundTag s; private final Runnable dirty; /** What our own drawing gives for a place, or null. */ private final java.util.function.Function<BlockPos, BlockState> drawing; private final List<Isle.Place> texts = new ArrayList<>();
     /** Played before there was this care: whoever built here since may have meant it. */
     private final boolean aged; private int cleared;
 
     /** s is the temple's saved page, before anything else is written to it. */
-    Inscriptions(ServerLevel l, List<Isle.Place> places, CompoundTag s, Runnable dirty) {
-        this.l = l; this.s = s; this.dirty = dirty; aged = !s.isEmpty() && !s.contains("read"); if (!aged && !s.contains("read")) s.putInt("read", 0); for (Isle.Place p : places) if (p.kind().equals(Anchor.HOOK) && p.arg().startsWith("sign:")) texts.add(p);
+    Inscriptions(ServerLevel l, List<Isle.Place> places, CompoundTag s, Runnable dirty) { this(l, places, s, dirty, p -> null); }
+    Inscriptions(ServerLevel l, List<Isle.Place> places, CompoundTag s, Runnable dirty, java.util.function.Function<BlockPos, BlockState> drawing) {
+        this.drawing = drawing; this.l = l; this.s = s; this.dirty = dirty; aged = !s.isEmpty() && !s.contains("read"); if (!aged && !s.contains("read")) s.putInt("read", 0); for (Isle.Place p : places) if (p.kind().equals(Anchor.HOOK) && p.arg().startsWith("sign:")) texts.add(p);
     }
     /** Blocks taken away or signs put back since the temple woke. */
     public int cleared() { return cleared; }
@@ -39,14 +40,19 @@ public final class Inscriptions {
      */
     private void keep(int n) {
         Isle.Place q = texts.get(n); BlockPos p = q.pos(); if (!l.isLoaded(p)) return; BlockState b = l.getBlockState(p); int code = (int) q.r(), way = Sight.way(code); boolean told = way >= 0, first = n < 31 && (s.getInt("read") >> n & 1) == 0;
-        if (!told && b.getBlock() instanceof StandingSignBlock) { int turn = b.getValue(StandingSignBlock.ROTATION); for (int i = 0; i < 4; i++) if (Sight.turn(i) == turn) way = i; } if (way < 0) { write(q); return; } int dx = Sight.WAY[way][0], dz = Sight.WAY[way][1]; if (!l.isLoaded(p.offset(dx * 4, 0, dz * 4))) return;
+        if (!told && b.getBlock() instanceof StandingSignBlock) { int turn = b.getValue(StandingSignBlock.ROTATION); for (int i = 0; i < 4; i++) if (Sight.turn(i) == turn) way = i; } BlockState own = told ? null : drawing.apply(p); if (way < 0 && own != null && own.getBlock() instanceof StandingSignBlock) for (int i = 0; i < 4; i++) if (Sight.turn(i) == own.getValue(StandingSignBlock.ROTATION)) way = i; if (way < 0) { write(q); return; } int dx = Sight.WAY[way][0], dz = Sight.WAY[way][1]; if (!l.isLoaded(p.offset(dx * 4, 0, dz * 4))) return;
         if (!(b.getBlock() instanceof SignBlock)) {
-            if (!told || !(b.isAir() || b.liquid() || first && !l.getBlockState(p).hasBlockEntity() && !aged || natural(b, first))) return; boolean wet = b.getFluidState().is(FluidTags.WATER); BlockPos u = p.below(); if (!Sight.wall(code) && !l.getBlockState(u).isFaceSturdy(l, u, Direction.UP) && l.getBlockState(u).canBeReplaced()) l.setBlock(u, Blocks.DEEPSLATE.defaultBlockState(), Trial.QUIET);
+            if (!told && !(own != null && own.getBlock() instanceof StandingSignBlock) || !(b.isAir() || b.liquid() || told && first && !l.getBlockState(p).hasBlockEntity() && !aged || natural(b, first))) return; boolean wet = b.getFluidState().is(FluidTags.WATER); BlockPos u = p.below(); if (!Sight.wall(code) && !l.getBlockState(u).isFaceSturdy(l, u, Direction.UP) && l.getBlockState(u).canBeReplaced()) l.setBlock(u, Blocks.DEEPSLATE.defaultBlockState(), Trial.QUIET);
             BlockState o = Sight.wall(code) ? Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.byName(Sight.name(way))) : Blocks.DARK_OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, Sight.turn(way)); l.setBlock(p, o.setValue(SignBlock.WATERLOGGED, wet), Trial.QUIET); cleared++;
         }
-        for (int[] e : Sight.SPACE) { BlockPos c = p.offset(dx * e[0], e[1], dz * e[0]); BlockState o = l.getBlockState(c); if (o.isAir() || o.getBlock() instanceof LiquidBlock || o.getBlock() instanceof BubbleColumnBlock || !(told && first && !aged && !o.hasBlockEntity() || natural(o, told && first))) continue; if (o.getBlock() instanceof DoublePlantBlock) { BlockPos h = o.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER ? c.above() : c.below(); if (l.getBlockState(h).is(o.getBlock())) l.setBlock(h, l.getFluidState(h).createLegacyBlock(), Trial.QUIET); } l.setBlock(c, o.getFluidState().createLegacyBlock(), Trial.QUIET); cleared++; }
+        // an old drawing: many a sign looked at a wall of its own temple. It turns to where it can be read; only when there is no such way, what we drew in front of it goes
+        if (!told && first && l.getBlockState(p).getBlock() instanceof StandingSignBlock) { int turn = -1; for (int t : new int[]{0, 1, 3, 2}) if (turn < 0 && open(p, (way + t) % 4)) turn = (way + t) % 4; if (turn >= 0 && turn != way) { way = turn; dx = Sight.WAY[way][0]; dz = Sight.WAY[way][1]; l.setBlock(p, l.getBlockState(p).setValue(StandingSignBlock.ROTATION, Sight.turn(way)), Trial.QUIET); cleared++; } }
+        for (int[] e : Sight.SPACE) { BlockPos c = p.offset(dx * e[0], e[1], dz * e[0]); BlockState o = l.getBlockState(c); if (o.isAir() || o.getBlock() instanceof LiquidBlock || o.getBlock() instanceof BubbleColumnBlock || !(told && first && !aged && !o.hasBlockEntity() || natural(o, told && first) && dry(p, c, o) || !told && first && e[0] < 3 && !o.hasBlockEntity() && o == drawing.apply(c) && dry(p, c, o))) continue; if (o.getBlock() instanceof DoublePlantBlock) { BlockPos h = o.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER ? c.above() : c.below(); if (l.getBlockState(h).is(o.getBlock())) l.setBlock(h, l.getFluidState(h).createLegacyBlock(), Trial.QUIET); } l.setBlock(c, o.getFluidState().createLegacyBlock(), Trial.QUIET); cleared++; }
         write(q); if (first && n < 31) { s.putInt("read", s.getInt("read") | 1 << n); dirty.run(); }
     }
+    private boolean open(BlockPos p, int way) { for (int[] e : Sight.SPACE) { BlockPos c = p.offset(Sight.WAY[way][0] * e[0], e[1], Sight.WAY[way][1] * e[0]); if (!l.isLoaded(c)) return false; BlockState o = l.getBlockState(c); if (!o.isAir() && !(o.getBlock() instanceof LiquidBlock) && !(o.getBlock() instanceof BubbleColumnBlock) && !natural(o, false)) return false; } return true; }
+    /** Taking this block away lets no water into a dry room. */
+    private boolean dry(BlockPos sign, BlockPos c, BlockState o) { if (!o.blocksMotion() || l.getFluidState(sign).is(FluidTags.WATER)) return true; for (Direction d : Direction.values()) if (!l.getFluidState(c.relative(d)).isEmpty()) return false; return true; }
     /** What grows, falls or freezes by itself; ground too for a sign nobody has looked after yet. */
     private static boolean natural(BlockState b, boolean ground) {
         Block k = b.getBlock(); if (b.hasBlockEntity()) return false; if (k instanceof BushBlock || k instanceof GrowingPlantBlock || k instanceof VineBlock || k instanceof MultifaceBlock || k instanceof CarpetBlock && b.is(Blocks.MOSS_CARPET) || k instanceof SnowLayerBlock || k instanceof BaseCoralPlantTypeBlock || k instanceof BambooStalkBlock || k instanceof SugarCaneBlock || k instanceof CactusBlock) return true;
