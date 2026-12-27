@@ -19,26 +19,26 @@ import java.util.*;
 public final class SkillNet {
     private SkillNet() {}
     public static final int HIT = 0, BLOCK = 1, HEAL = 2, MARK = 3, GIFT = 4, RISE = 5, BURST = 6, RING = 7, GHOST = 8, LAMP = 9, MINE = 10, LINE = 11, SLASH = 12, FAN = 13, ORBIT = 14, END = 15; private static final double FAR = 64;
-    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> id(String n) { return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, n)); }
+    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> type(String n) { return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, n)); }
     private static void vec(FriendlyByteBuf b, Vec3 v) { b.writeDouble(v.x); b.writeDouble(v.y); b.writeDouble(v.z); } private static Vec3 vec(FriendlyByteBuf b) { return new Vec3(b.readDouble(), b.readDouble(), b.readDouble()); }
     private static void spot(FriendlyByteBuf b, Spot s) { b.writeBoolean(s.ship() != null); if (s.ship() != null) b.writeUUID(s.ship()); vec(b, s.at()); } private static Spot spot(FriendlyByteBuf b) { return new Spot(b.readBoolean() ? b.readUUID() : null, vec(b)); }
 
     /** A skill was used. dir, end and strikes are in the measure of the ground of from. */
     public record Cast(int kit, int body, int foe, Spot from, Vec3 dir, Vec3 end, int[] ids, List<Vec3> strikes) implements CustomPacketPayload {
-        public static final Type<Cast> TYPE = id("skill_cast");
+        public static final Type<Cast> TYPE = type("skill_cast");
         public static final StreamCodec<FriendlyByteBuf, Cast> CODEC = StreamCodec.of((b, p) -> { b.writeVarInt(p.kit); b.writeVarInt(p.body); b.writeVarInt(p.foe); spot(b, p.from); vec(b, p.dir); vec(b, p.end); b.writeVarIntArray(p.ids); b.writeVarInt(p.strikes.size()); for (Vec3 v : p.strikes) vec(b, v); },
                 b -> { int k = b.readVarInt(), a = b.readVarInt(), f = b.readVarInt(); Spot s = spot(b); Vec3 d = vec(b), e = vec(b); int[] i = b.readVarIntArray(64); int n = Math.min(32, b.readVarInt()); List<Vec3> l = new ArrayList<>(); for (int q = 0; q < n; q++) l.add(vec(b)); return new Cast(k, a, f, s, d, e, i, l); });
         @Override public Type<Cast> type() { return TYPE; }
     }
     /** A small sign on a creature or at a place, or a line between two. */
     public record Puff(int kind, int colour, int on, int to, Spot at, float size, int ticks) implements CustomPacketPayload {
-        public static final Type<Puff> TYPE = id("skill_puff");
+        public static final Type<Puff> TYPE = type("skill_puff");
         public static final StreamCodec<FriendlyByteBuf, Puff> CODEC = StreamCodec.of((b, p) -> { b.writeByte(p.kind); b.writeInt(p.colour); b.writeVarInt(p.on + 1); b.writeVarInt(p.to + 1); spot(b, p.at); b.writeFloat(p.size); b.writeVarInt(p.ticks); }, b -> new Puff(b.readByte(), b.readInt(), b.readVarInt() - 1, b.readVarInt() - 1, spot(b), b.readFloat(), b.readVarInt()));
         @Override public Type<Puff> type() { return TYPE; }
     }
     /** A shot of a basic attack sets out. */
     public record Fly(int kit, int id, int body, boolean back, Vec3 at, Vec3 v, float g) implements CustomPacketPayload {
-        public static final Type<Fly> TYPE = id("skill_fly");
+        public static final Type<Fly> TYPE = type("skill_fly");
         public static final StreamCodec<FriendlyByteBuf, Fly> CODEC = StreamCodec.of((b, p) -> { b.writeVarInt(p.kit); b.writeVarInt(p.id); b.writeVarInt(p.body); b.writeBoolean(p.back); vec(b, p.at); vec(b, p.v); b.writeFloat(p.g); }, b -> new Fly(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean(), vec(b), vec(b), b.readFloat()));
         @Override public Type<Fly> type() { return TYPE; }
     }

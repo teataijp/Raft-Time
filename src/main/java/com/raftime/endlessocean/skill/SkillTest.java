@@ -37,7 +37,7 @@ public final class SkillTest {
     /** The Echo of the test. */
     static final class Stand implements Caster {
         final Mob m; final String kit; int level = L, only; LivingEntity target; String did = ""; Stand(Mob m, String kit, int only) { this.m = m; this.kit = kit; this.only = only; }
-        public LivingEntity body() { return m; } public String kit() { return kit; } public int level() { return level; } public LivingEntity master() { return alice; } public void act(String move, int ticks) { did += move + " "; } public boolean enabled(int s) { return only == 3 || s == only; }
+        public LivingEntity body() { return m; } public String kit() { return kit; } public int rank() { return level; } public LivingEntity master() { return alice; } public void act(String move, int ticks) { did += move + " "; } public boolean enabled(int s) { return only == 3 || s == only; }
     }
     private static final List<Stand> STANDS = new ArrayList<>(); private static final List<Mob> MOBS = new ArrayList<>(); private static Stand me, two; private static Mob foe, foe2, ally, sheep, folk; private static int tick;
     /** Damage by the Echo on each, blow by blow, and that on friends and bystanders. */
