@@ -23,7 +23,8 @@ Read from the mod's class files. Nothing of its pictures, models, sounds or text
 5. `LegacyGearPlatform.preview` (client)
 6. `SummonerRelicIconProperty1211.selectedRelicIcon` (client)
 7. `SummonerScreen1211.renderSkills`, `renderSkillTooltip` (client)
-8. `EgyptianArcherEchoEntity1211.hasClearViewFromPlayer`: a guard for the mod's own archer, who otherwise loads every chunk between her and each player of the world, every tick. The sixty do not depend on it
+
+Besides these there is `mixin.GazeMixin`, a guard for four of the mod's own people (archer, aztec, legionary, guandao), who otherwise load every chunk between them and each player of the world, every tick. The sixty do not depend on it.
 
 If the mod is missing or another version, none is applied, and no item or entity of the sixty is registered.
 
