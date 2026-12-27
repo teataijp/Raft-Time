@@ -77,9 +77,9 @@ public final class ShipPhysics {
         double bend = speed < 0.3 ? 0 : Math.max(-.1, Math.min(.1, v.motion.wy / Math.max(4, speed)));
         // the way of the next eight seconds is asked for first, in a narrow lane: every ticket makes work around it. A fast ship swings far in a second, so she asks more often.
         // In a bend she also asks for the way straight on, as far as she needs to stop: the helm may be let go at any time
-        double need = 4 + (speed + 2) * (speed + 2) / (2 * EASE), soon = Math.max(4, Math.min(v.motion.top(), speed + 8)) * 8; int often = speed > 14 ? 5 : 20, wide = side > 14 ? 4 : 3;
+        double need = 4 + (speed + 2) * (speed + 2) / (2 * EASE), soon = Math.max(4, speed + 8 * Math.max(0, Math.min(1, (speed - 12) / 6))) * 8; int often = speed > 14 ? 5 : 20; // asking for more than she needs only makes the nearest come later
         if ((l.getGameTime() + v.id.hashCode()) % often == 0) {
-            ask(l, c.x, c.z, way, bend, -bow, bow + soon, wide); if (Math.abs(bend * need) > .2) ask(l, c.x, c.z, way, 0, bow, bow + need, wide);
+            ask(l, c.x, c.z, way, bend, -bow, bow + soon, side + 3); if (speed > 14 && Math.abs(bend * need) > .2) ask(l, c.x, c.z, way, 0, bow, bow + need, side + 3);
         }
         // the ground under the hull itself, and as far ahead as she needs to lose her way
         v.lenient = false; boolean here = true; for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, v, c.x + fz * hx * i + fx * hz * k, c.z - fx * hx * i + fz * hz * k);
@@ -119,10 +119,12 @@ public final class ShipPhysics {
         double go = (v.motion.vx * d.x + v.motion.vz * d.z) / far; if (go < 1.5 && v.slips++ < 1200) push(v, d.x / far * 1.2, v.motion.vy < 0.5 ? 1 : 0, d.z / far * 1.2, 0, 0, 0);
     }
     private static double turn(double way, double bend, double d) { return way + Math.max(-Math.PI, Math.min(Math.PI, bend * d)); }
-    private static void ask(ServerLevel l, double x, double z, double way, double bend, double from, double to, int wide) {
-        x += Math.sin(way) * from; z += Math.cos(way) * from; for (double d = from; d <= to; d += 8) {
-            if (Math.round((d - from) / 8) % (bend == 0 ? 4 : 2) == 0) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(x, 0, z)); l.getChunkSource().addRegionTicket(WAY, c, wide, c); }
-            double t = turn(way, bend, Math.max(0, d)); x += Math.sin(t) * 8; z += Math.cos(t) * 8;
+    /** Tickets for every chunk her beam will pass over, and no more: each brings only the ring around it that it needs to be alive. */
+    private static void ask(ServerLevel l, double x, double z, double way, double bend, double from, double to, double side) {
+        var seen = new it.unimi.dsi.fastutil.longs.LongOpenHashSet(); int n = (int) Math.ceil(side / 8); x += Math.sin(way) * from; z += Math.cos(way) * from;
+        for (double d = from; d <= to; d += 8) {
+            double t = turn(way, bend, Math.max(0, d)); for (int i = -n; i <= n; i++) { double o = side * i / n; var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(x + Math.cos(t) * o, 0, z - Math.sin(t) * o)); if (seen.add(c.toLong())) l.getChunkSource().addRegionTicket(WAY, c, 2, c); }
+            x += Math.sin(t) * 8; z += Math.cos(t) * 8;
         }
     }
     private static boolean alive(ServerLevel l, Vessel v, double x, double z) {
