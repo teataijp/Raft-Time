@@ -68,6 +68,8 @@ public final class Isle {
     public boolean drawn() { return plan().design() != null; }
     /** Seed of the n-th try at drawing this island (0 .. 999,999, the numbers the preview tool takes). */
     public long drawing(int n) { Layout l = plan(); return Math.floorMod((l.gen() == 1 ? seed : mix(seed, l.key().hashCode(), 21)) + n * 7919L, 1000000L); }
+    /** Height of the sea around it. */
+    public int level() { return sea.level(); }
     /** Name that stays the same for the life of the world. */
     public String id() { return place.name().toLowerCase(Locale.ROOT) + "_" + x + "_" + z; }
     @Override public String toString() { return plan().title() + " at " + x + " " + z; }

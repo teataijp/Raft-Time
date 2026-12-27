@@ -22,6 +22,11 @@ public final class Settlement {
     public Settlement deck(int y) { deck = y; return this; }
     /** What became of the houses set from now on. */
     public Settlement wear(House.Wear v) { wear = v; return this; }
+    private String[] role; private int coins;
+    /** A market of masters: everybody gets the mark "high" in their record, the last so many (they stand at the stalls) "coin". See isles.settle.Residents. */
+    public Settlement masters(int coins) { role = new String[0]; this.coins = coins; return this; }
+    /** People with a work place. */
+    public int residents() { int n = 0; for (House h : houses) n += h.jobs.size(); return n; }
     /** Ground cover for banked earth. */
     public Settlement turf(Mat m) { turf = m; return this; }
     String turf() { return turf.block; }
@@ -38,6 +43,8 @@ public final class Settlement {
     /** Leaves the ground between the houses to the design. */
     public Settlement bare() { yards = false; return this; }
     void bell(int c, int y) { if (bell < 0 && wear == House.Wear.LIVED) { bell = c; bellY = y; } }
+    /** Puts the bell where the design wants it, beside a lane in the middle of the place; without this it hangs in the hall or stands by the main lane. */
+    public void bell(double x, double z) { int c = I.cell(x, z), g = w.ground(c); w.set(c, g, k.g("base")); w.set(c, g + 1, "bell[attachment=floor,facing=south]"); used[c] = true; bell(c, g + 1); }
     void smoke(int c, int y) { I.hook("smoke", I.X[c], y, I.Z[c], 1); }
 
     // ---------------------------------------------------------------- lanes
@@ -191,7 +198,7 @@ public final class Settlement {
     /** Everybody gets the nearest bed to where they work; both are written down for the game (see isles.settle.Residents). */
     private void people() {
         List<House.Spot> beds = new ArrayList<>(), jobs = new ArrayList<>(); for (House h : houses) { beds.addAll(h.beds); jobs.addAll(h.jobs); if (h.wear == House.Wear.LIVED) for (House.Spot s : h.chests) I.anchors.add(new Anchor(Anchor.CHEST, I.X[s.c()], s.y(), I.Z[s.c()], s.what(), 0)); else if (!h.chests.isEmpty()) for (House.Spot s : h.chests) if (w.at(s.c(), s.y()).startsWith("chest")) I.anchors.add(new Anchor(Anchor.CHEST, I.X[s.c()], s.y(), I.Z[s.c()], "side", 0)); }
-        int n = 0; for (House.Spot j : jobs) { Feet way = new Feet(w, j.c(), j.y(), true); if (bell >= 0 && way.to(bell, bellY) < 0) faults.add("no way for a villager from the bell to the " + j.what()); House.Spot b = null; double best = 1e9; for (House.Spot q : beds) { double d = way.to(q.c(), q.y()); if (d < 0) d = 9000; if (d < best) { best = d; b = q; } } if (b == null) { faults.add("no bed for the " + j.what()); continue; } if (best >= 9000) faults.add("no way for a villager from a bed to the " + j.what()); beds.remove(b); I.anchors.add(new Anchor(RESIDENT, I.X[b.c()], b.y(), I.Z[b.c()], j.what() + "|" + k.key() + "|" + (int) (I.X[j.c()] - I.X[b.c()]) + "," + (j.y() - b.y()) + "," + (int) (I.Z[j.c()] - I.Z[b.c()]) + "|" + n++ + "|" + route(way, b), 0)); }
+        int n = 0; for (House.Spot j : jobs) { Feet way = new Feet(w, j.c(), j.y(), true); if (bell >= 0 && way.to(bell, bellY) < 0) faults.add("no way for a villager from the bell to the " + j.what()); House.Spot b = null; double best = 1e9; for (House.Spot q : beds) { double d = way.to(q.c(), q.y()); if (d < 0) d = 9000; if (d < best) { best = d; b = q; } } if (b == null) { faults.add("no bed for the " + j.what()); continue; } if (best >= 9000) faults.add("no way for a villager from a bed to the " + j.what()); beds.remove(b); I.anchors.add(new Anchor(RESIDENT, I.X[b.c()], b.y(), I.Z[b.c()], j.what() + "|" + k.key() + "|" + (int) (I.X[j.c()] - I.X[b.c()]) + "," + (j.y() - b.y()) + "," + (int) (I.Z[j.c()] - I.Z[b.c()]) + "|" + n++ + "|" + route(way, b) + (role == null ? "" : n > jobs.size() - coins ? "|coin" : "|high"), 0)); }
         if (bell >= 0) I.anchors.add(new Anchor(BELL, I.X[bell], bellY, I.Z[bell], k.key(), 0));
     }
 }
