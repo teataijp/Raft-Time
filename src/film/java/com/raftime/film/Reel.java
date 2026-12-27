@@ -43,13 +43,17 @@ public final class Reel {
     /** While the stage is set and between the parts nothing is drawn; the world runs on all the same. */
     public static boolean blind() { return state == State.OFF && resting || state == State.RUNUP; }
     /** The frames this machine draws, as first-last pairs in order. Before each part the picture settles and LEAD frames are drawn in moving time and thrown away: shader packs mix each frame with those before. */
-    private static final int LEAD = 24; private static final List<int[]> PARTS = new ArrayList<>(); static { for (String q : System.getProperty("endlessocean.filmparts", "0-449").split("_")) { String[] a = q.split("-"); PARTS.add(new int[]{Integer.parseInt(a[0]), Integer.parseInt(a[a.length - 1])}); } }
+    private static final int LEAD = Integer.getInteger("endlessocean.filmlead", 24); private static final List<int[]> PARTS = new ArrayList<>(); static { for (String q : System.getProperty("endlessocean.filmparts", "0-449").split("_")) { String[] a = q.split("-"); PARTS.add(new int[]{Integer.parseInt(a[0]), Integer.parseInt(a[a.length - 1])}); } }
     private static int part, wide, high; private static boolean full; private static final boolean STILLS = PARTS.stream().allMatch(a -> a[0] == a[1]);
     private static void size(Minecraft mc, int w, int h) { full = w == wide; org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), w, h); }
     /** Ticks since the start, in thirds: every picture lasts two of them. */
     public static long thirds() { return frames * 2; }
     public static int stepThirds() { return moved ? 2 : 0; }
     public static double[] view() { return view; }
+
+    /** Shader time and the count its dither goes by hang on the frame alone, so that two machines draw the same ripples. */
+    public static float shaderTime(float v) { if (!running()) return v; if (!told) { told = true; say("shader time is ours, it was " + v); } return (float) (200 + frame / FPS); }
+    public static int shaderCount(int v) { return state == State.ROLL ? 5000 + frame : v; } private static boolean told;
 
     /** Called at the head of every frame. */
     public static void advance() {

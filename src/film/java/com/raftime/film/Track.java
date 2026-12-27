@@ -20,7 +20,7 @@ import java.util.*;
 final class Track {
     private Track() {}
     /** World time at the first picture, found from how the draft's ship rose and fell on the waves. */
-    static final long TIME = Long.getLong("endlessocean.filmworld", 10182);
+    static final long TIME = Long.getLong("endlessocean.filmworld", 10186);
     private static final List<double[]> ROW = read("draft1.csv"), LEAN = read("draft1_lean.csv");
     private static List<double[]> read(String n) {
         List<double[]> o = new ArrayList<>(); var in = Track.class.getResourceAsStream("/assets/eofilm/" + n); if (in == null) return o;
@@ -29,7 +29,7 @@ final class Track {
     /** Column of a frame; before the first and after the last it goes straight on. */
     private static double at(List<double[]> l, int f, int c) { int n = l.size(); return f < 0 ? l.get(0)[c] + (l.get(1)[c] - l.get(0)[c]) * f : f >= n ? l.get(n - 1)[c] + (l.get(n - 1)[c] - l.get(n - 2)[c]) * (f - n + 1) : l.get(f)[c]; }
     static Vec3 ship(int f) { return new Vec3(at(ROW, f, 4), at(ROW, f, 5), at(ROW, f, 6)); }
-    static double[] eye(int f) { return new double[]{at(ROW, f, 8), at(ROW, f, 9) + (f == LIFT ? .09 : 0), at(ROW, f, 10), at(ROW, f, 11), at(ROW, f, 12)}; }
+    static double[] eye(int f) { return new double[]{at(ROW, f, 8), at(ROW, f, 9) + (f == LIFT ? -.06 : 0), at(ROW, f, 10), at(ROW, f, 11), at(ROW, f, 12)}; }
     /** The one picture in which the eye stood in the very skin of the water and half the sky was missing. */
     private static final int LIFT = Integer.getInteger("endlessocean.filmlift", -999);
 

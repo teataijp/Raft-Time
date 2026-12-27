@@ -1,47 +1,38 @@
 [
  {
-  "name": "d1_same",
-  "wide": 960,
-  "high": 540,
-  "clip": "clip1",
-  "shader": "complementary-unbound",
-  "with": "-Dt.filmskip=2 "
- },
- {
-  "name": "d1_high",
+  "name": "d1_take0",
   "clip": "clip1",
   "shader": "complementary-unbound",
   "wide": 3840,
   "high": 2160,
-  "with": "-Dt.filmskip=2 -Dt.filmparts=60_180_240_261_300_420"
+  "with": "-Dt.filmskip=2 -Dt.filmlift=261 -Dt.filmlead=45 -Dt.filmparts=0-123",
+  "round": 2
  },
  {
-  "name": "d1_fine",
+  "name": "d1_take1",
   "clip": "clip1",
   "shader": "complementary-unbound",
   "wide": 3840,
   "high": 2160,
-  "options": "SHADOW_QUALITY=4 LIGHTSHAFT_QUALI_DEFINE=4 CLOUD_QUALITY=3 DETAIL_QUALITY=3 SSAO_QUALI_DEFINE=3",
-  "with": "-Dt.filmskip=2 -Dt.filmparts=60_180_240_261_300_420"
+  "with": "-Dt.filmskip=2 -Dt.filmlift=261 -Dt.filmlead=45 -Dt.filmparts=120-243",
+  "round": 2
  },
  {
-  "name": "d1_ultra",
+  "name": "d1_take2",
   "clip": "clip1",
   "shader": "complementary-unbound",
   "wide": 3840,
   "high": 2160,
-  "profile": "ULTRA",
-  "options": "COLORED_LIGHTING=0 WORLD_SPACE_REFLECTIONS=-1",
-  "with": "-Dt.filmskip=2 -Dt.filmparts=60_180_240_261_300_420"
+  "with": "-Dt.filmskip=2 -Dt.filmlift=261 -Dt.filmlead=45 -Dt.filmparts=240-345",
+  "round": 2
  },
  {
-  "name": "d1_far",
+  "name": "d1_take3",
   "clip": "clip1",
   "shader": "complementary-unbound",
   "wide": 3840,
   "high": 2160,
-  "options": "SHADOW_QUALITY=4 LIGHTSHAFT_QUALI_DEFINE=4 CLOUD_QUALITY=3 DETAIL_QUALITY=3 SSAO_QUALI_DEFINE=3",
-  "far": 24,
-  "with": "-Dt.filmskip=2 -Dt.filmparts=60_180_240_261_300_420"
+  "with": "-Dt.filmskip=2 -Dt.filmlift=261 -Dt.filmlead=45 -Dt.filmparts=342-449",
+  "round": 2
  }
 ]
