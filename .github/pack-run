@@ -1,8 +1,8 @@
 # Change this file to start a pack run, or use ci/pack.sh.
 # JOBS: machines separated by |, each does its parts one after the other (22 minutes of testing at most).
 # Parts: base existing (in this order on one machine) isles big ships restart (a ship saved by one start and looked at by the next) loot world again (after world) chunks temples nether temple crews wheel (orders, ship menu and berths) enemy plain (no test switch, left running) serpents_SHARE_CHANCE_CHUNKS serpentrules echoes (all sixty)
-# run 119 (soft grounding)
-JOBS="ground | aground"
+# run 120 (soft grounding)
+JOBS="ground"
 ISLES=CRESCENT_BAY,CORAL_ATOLL,volcano,the_maw,terraces,split_canyon,stepping_stones,sundered_geode
 BIG=spiral_arms,INLAND_SEA,FJORDLAND
 UPGRADES=coins,strength,sailing,rocks
