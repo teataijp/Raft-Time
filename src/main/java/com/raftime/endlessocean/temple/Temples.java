@@ -52,8 +52,8 @@ public final class Temples {
     public static void rest() { for (Trial t : AWAKE.values()) t.sleep(); AWAKE.clear(); }
     private static boolean near(Trial t, net.minecraft.world.entity.Entity e, double more) { return e.level() == t.l && Math.hypot(e.getX() - t.site.x(), e.getZ() - t.site.z()) < t.site.radius() + more; }
 
-    /** Whether the island is drawn and every chunk with a part of the trial in it is loaded: a trial looks at its parts when it wakes, and the server thread must not wait for chunks. */
-    private static boolean there(ServerLevel l, Isle i) { List<Isle.Place> q = i.placesNow(); if (q == null) { i.prepare(); return false; } for (Isle.Place p : q) if (!l.isLoaded(p.pos())) return false; return true; }
+    /** Whether the island is drawn and every chunk with a working part of the trial in it is loaded: a trial looks at its parts when it wakes, and the server thread must not wait for chunks. Landings, secret chests, view points and signs may lie far off at the shore; a small view distance never loads them all at once, so they are not waited for. */
+    private static boolean there(ServerLevel l, Isle i) { List<Isle.Place> q = i.placesNow(); if (q == null) { i.prepare(); return false; } for (Isle.Place p : q) if (p.kind().equals(Anchor.HOOK) && !p.arg().startsWith("sign:") && !l.isLoaded(p.pos())) return false; return true; }
     @SubscribeEvent
     public static void tick(LevelTickEvent.Post e) {
         if (!(e.getLevel() instanceof ServerLevel l) || l.dimension() != Level.OVERWORLD) return; long now = l.getGameTime();
