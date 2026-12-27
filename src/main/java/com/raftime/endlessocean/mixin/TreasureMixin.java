@@ -1,0 +1,30 @@
+package com.raftime.endlessocean.mixin;
+
+import com.raftime.endlessocean.isles.*;
+import net.minecraft.core.*;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.*;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.structures.BuriedTreasurePieces;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** The game digs down until it meets plain stone, which the ground of our islands often has none of: then the chest lies far too deep or nowhere. In our ocean it lies four blocks under the ground. */
+@Mixin(BuriedTreasurePieces.BuriedTreasurePiece.class)
+public abstract class TreasureMixin extends StructurePiece {
+    protected TreasureMixin(StructurePieceType t, int depth, BoundingBox b) { super(t, depth, b); }
+
+    @Inject(method = "postProcess", at = @At("HEAD"), cancellable = true)
+    private void eo$shallow(WorldGenLevel l, StructureManager m, ChunkGenerator g, RandomSource r, BoundingBox box, ChunkPos c, BlockPos at, CallbackInfo ci) {
+        Atlas a = Isles.of(l.getLevel()); if (a == null || a.sea.allSurface()) return; int x = boundingBox.minX(), z = boundingBox.minZ(), top = l.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+        for (int deep = 4; deep <= 10; deep++) { BlockPos p = new BlockPos(x, top - deep, z); if (a.kept(x, p.getY(), z)) continue; for (Direction d : Direction.values()) { BlockPos q = p.relative(d); BlockState s = l.getBlockState(q); if (s.isAir() || !s.getFluidState().isEmpty()) l.setBlock(q, Blocks.SAND.defaultBlockState(), 3); }
+            boundingBox = new BoundingBox(p); if (createChest(l, box, r, p, BuiltInLootTables.BURIED_TREASURE, null)) { ci.cancel(); return; } }
+    }
+}

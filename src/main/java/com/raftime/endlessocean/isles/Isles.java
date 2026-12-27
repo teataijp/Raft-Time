@@ -102,21 +102,23 @@ public final class Isles {
     }
     private static final int METEOR = 18;
 
+    /** The dens of Ars Nouveau take 62 to 64 blocks: no castle, but judged like a village, whose outskirts may reach the shore. */
+    private static boolean wilden(Structure s) { var k = net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE.getKey(s.type()); return k != null && k.getNamespace().equals("ars_nouveau"); }
     private static boolean meteor(Structure s) { var k = net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE.getKey(s.type()); return k != null && k.getNamespace().equals("ae2"); }
     /** A meteorite may come down anywhere, on the open seabed as on and under an island, only not in what is drawn there: buildings, paths, caves, lanes, landings, trials and the End temple. */
     private static boolean falls(Atlas a, int cx, int cz) {
-        int r = METEOR + 4; for (int x = -r; x <= r; x += 4) for (int z = -r; z <= r; z += 4) { if (x * x + z * z > r * r) continue; Isle i = a.isle(cx + x, cz + z); if (i == null) continue; if (i == a.temple() || i.drawn() && i.trial()) return false; if (!i.drawn()) continue; com.raftime.endlessocean.isles.build.Baked d = a.serving() ? i.peek() : i.baked(); if (d == null) continue; int c = d.col(cx + x - i.x, cz + z - i.z); if (c >= 0 && (d.busy(c) || d.lane(c) || d.low(c) < d.top(c))) return false; }
+        int r = METEOR + 4; for (int x = -r; x <= r; x += 4) for (int z = -r; z <= r; z += 4) { if (x * x + z * z > r * r) continue; Isle i = a.isle(cx + x, cz + z); if (i == null) continue; if (i == a.temple() || i.drawn() && i.trial()) return false; if (!i.drawn()) continue; com.raftime.endlessocean.isles.build.Baked d = a.serving() ? i.peek() : i.baked(); if (d == null) continue; int c = d.col(cx + x - i.x, cz + z - i.z); if (c >= 0 && (d.busy(c) || d.lane(c) || d.routed(c) || d.low(c) < d.top(c))) return false; }
         Isle i = a.isle(cx, cz); if (i == null || !i.drawn() || a.serving() && i.peek() == null) return true; for (Isle.Place p : i.places()) if ((p.kind().equals(Anchor.LANDING) || p.kind().equals(Anchor.SPAWN) || p.kind().equals(Anchor.MOORING) || p.kind().equals(Anchor.HOOK)) && Math.hypot(p.pos().getX() - cx, p.pos().getZ() - cz) < r + p.r()) return false; return true;
     }
 
-    /** How far under water a chest is still found by a swimmer, and how many of the places that would do get one. */ private static final int DIVE = 9; private static final double CHESTS = .5;
+    /** How far under water a chest is still found by a swimmer. */ private static final int DIVE = 9;
     /**
      * Buried treasure wants a beach, and ours are strips a few blocks wide: so it also lies in the shallows before an island's shore, where a map can lead and one can dig.
      */
     public static boolean treasure(Atlas a, ChunkPos p) {
-        if (a == null || a.sea.allSurface()) return false; if (a.book.buried(p)) return true; int x = p.getBlockX(9), z = p.getBlockZ(9); if ((Noise.mix(a.seed + 81, p.x, p.z) >>> 11) * 0x1.0p-53 >= CHESTS) return false;
+        if (a == null || a.sea.allSurface()) return false; if (a.book.buried(p)) return true; int x = p.getBlockX(9), z = p.getBlockZ(9);
         double g = a.ground(x, z) - a.sea.level(); if (g > 0 || g < -DIVE) return false; boolean land = false; for (int d = 12; !land && d <= 48; d += 12) for (int k = 0; k < 8; k++) if (a.ground(x + (int) (d * Math.cos(k * .7854)), z + (int) (d * Math.sin(k * .7854))) > a.sea.level() + .5) { land = true; break; } if (!land) return false;
-        Isle i = a.isle(x, z); if (i == null) return true; if (i == a.temple() || !i.drawn() || i.trial()) return false; com.raftime.endlessocean.isles.build.Baked d = a.serving() ? i.peek() : i.baked(); if (d == null) return true; for (int q = -4; q <= 4; q += 4) for (int w = -4; w <= 4; w += 4) { int c = d.col(x + q - i.x, z + w - i.z); if (c >= 0 && (d.busy(c) || d.lane(c))) return false; } return true;
+        Isle i = a.isle(x, z); if (i == null) return true; if (i == a.temple() || !i.drawn() || i.trial()) return false; com.raftime.endlessocean.isles.build.Baked d = a.serving() ? i.peek() : i.baked(); if (d == null) return true; for (int q = -4; q <= 4; q += 4) for (int w = -4; w <= 4; w += 4) { int c = d.col(x + q - i.x, z + w - i.z); if (c >= 0 && (d.busy(c) || d.lane(c) || d.routed(c))) return false; } return true;
     }
     private static volatile HolderSet<Biome> everywhere; private static volatile net.minecraft.world.level.biome.BiomeSource everywhereOf;
     /** Every biome of a dimension: for what we have found a place for ourselves. */
@@ -127,12 +129,12 @@ public final class Isles {
         BoundingBox b = real(s, start.getBoundingBox()); WIDE.merge(s, Math.max(b.getXSpan(), b.getZSpan()), (x, y) -> (x + y) / 2); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; if (!a.sea.allSurface() && s.terrainAdaptation() == net.minecraft.world.level.levelgen.structure.TerrainAdjustment.BURY && !buried(a, b)) return false;
         if (!a.sea.allSurface() && meteor(s)) return falls(a, cx, cz);
         Kind kind = kind(a, s); if (kind != Kind.LAND && kind != Kind.SHORE) return true; if (!a.sea.allSurface() && blocks(a, b, cx, cz)) return false; double g = a.ground(cx, cz); Isle on = a.isle(cx, cz); if (a.temple() != null && on == a.temple()) return false;
-        if (!a.sea.allSurface() && on != null && g > a.sea.level() && Math.max(b.getXSpan(), b.getZSpan()) >= BIG && b.minY() < g + 24 && b.maxY() > g - 4 && !anywhere() /* a promised village may take any place of its island, no other big one is offered there */ && !main(a, on, SITE.get())) return false;
+        if (!a.sea.allSurface() && on != null && g > a.sea.level() && Math.max(b.getXSpan(), b.getZSpan()) >= BIG && !wilden(s) && b.minY() < g + 24 && b.maxY() > g - 4 && !anywhere() /* a promised village may take any place of its island, no other big one is offered there */ && !main(a, on, SITE.get())) return false;
         if (!a.sea.allSurface() && on != null && SITE.get() != null && !anywhere() && covers(a, on, start)) return false;
         if (a.sea.allSurface()) { Isle i = a.isle(cx, cz); if (i == null || g < a.sea.level() || i.group() != 7 && Math.max(b.getXSpan(), b.getZSpan()) > i.radius() * 1.05) return false; }
         if (!a.sea.allSurface()) if (b.maxY() < g - 4 || b.minY() > Math.max(g, a.sea.level()) + 24) return true;
         int dry = 0; for (int i = 0; i < 7; i++) for (int k = 0; k < 7; k++) if (a.ground(b.minX() + (b.maxX() - b.minX()) * i / 6, b.minZ() + (b.maxZ() - b.minZ()) * k / 6) > a.sea.level() - .5) dry++;
-        boolean town = Math.max(b.getXSpan(), b.getZSpan()) >= 64; // villages and the big dungeons are wider than most level ground; their outskirts may reach the shore, their middle may not
+        boolean town = Math.max(b.getXSpan(), b.getZSpan()) >= 64 || wilden(s); // villages and the big dungeons are wider than most level ground; their outskirts may reach the shore, their middle may not
         if (REFUSED != null) { int d = dry; REFUSED.merge(s, new int[]{1, d, Math.max(b.getXSpan(), b.getZSpan())}, (x, y) -> new int[]{x[0] + 1, Math.max(x[1], y[1]), y[2]}); }
         return dry >= (a.sea.allSurface() ? 15 : kind == Kind.SHORE ? 24 : town ? 30 : 39) && (!town || a.sea.allSurface() || g > a.sea.level()); // a fortress is wider than most islands, and its piers may stand in the lava
     }
@@ -241,7 +243,7 @@ public final class Isles {
     private static boolean narrow(Structure s, Isle.Site site, double most) { Integer w = WIDE.get(s); return w != null && w / 2 > Math.max(most, site.room() * 1.5 + 6); }
     /** Wider than this it is a village or a castle, and an island carries one of those at most: on its widest place. */ private static final int BIG = 64;
     private static final ThreadLocal<Isle.Site> SITE = new ThreadLocal<>();
-    static boolean big(Structure s) { return WIDE.getOrDefault(s, 0) >= BIG; }
+    static boolean big(Structure s) { return WIDE.getOrDefault(s, 0) >= BIG && !wilden(s); }
     private static boolean main(Atlas a, Isle i, Isle.Site s) { if (s == null || Lairs.sort(a, i) != null || a.book.den(i) != null) return false; Isle.Site best = null; for (Isle.Site q : i.sites(a)) if (best == null || q.room() > best.room()) best = q; return s.equals(best); }
     /** Whether a building would stand on what is drawn there: houses, walls and paths of ours. A corner of one piece in ten is forgiven. */
     private static boolean covers(Atlas a, Isle i, StructureStart s) {

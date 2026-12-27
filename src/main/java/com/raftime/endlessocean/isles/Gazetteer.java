@@ -98,12 +98,12 @@ public final class Gazetteer {
 
     /** Nearest wanted structure, within BUDGET. unseen: leave out what a map was already drawn for. Runs on the server thread. */
     public Pair<BlockPos, Holder<Structure>> find(ServerLevel l, HolderSet<Structure> wanted, BlockPos from, int radius, boolean unseen) {
-        long end = System.nanoTime() + BUDGET; Map<String, Holder<Structure>> land = new LinkedHashMap<>(); List<Holder<Structure>> wild = new ArrayList<>(); for (Holder<Structure> h : wanted) { if (Isles.land(a, h.value())) land.put(id(h), h); if (Isles.spread(a, h.value())) wild.add(h); }
+        long end = System.nanoTime() + BUDGET; Map<String, Holder<Structure>> land = new LinkedHashMap<>(); List<Holder<Structure>> wild = new ArrayList<>(); for (Holder<Structure> h : wanted) { if (Isles.land(a, h.value())) land.put(id(h), h); if (Isles.spread(a, h.value()) && (a.sea.allSurface() || !(h.value() instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure))) wild.add(h); } // the beaches of islands nobody has seen are guesses, and maps by them led to nothing: see treasure
         Pair<BlockPos, Holder<Structure>> best = null; List<Isle> isles = a.near(from.getX(), from.getZ(), REACH);
         if (!land.isEmpty()) for (Isle i : isles) { Page p = pages.get(i.id()); if (p != null) for (Spot s : p.spots.values()) { Holder<Structure> h = land.get(s.what); if (h == null || unseen && given.contains(key(s.x, s.z))) continue; BlockPos b = new BlockPos(s.x, s.y, s.z); if (best == null || far(b, from) < far(best.getFirst(), from)) best = Pair.of(b, h); } }
         Pair<BlockPos, Holder<Structure>> d = den(wanted, from, unseen); if (d != null && (best == null || far(d.getFirst(), from) < far(best.getFirst(), from))) best = d;
         if (!wild.isEmpty()) { Pair<BlockPos, Holder<Structure>> w = grid(l, wild, from, radius, unseen, end); if (w != null && (best == null || far(w.getFirst(), from) < far(best.getFirst(), from))) best = w; }
-        for (Holder<Structure> h : wanted) if (h.value() instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure && !a.sea.allSurface()) { Pair<BlockPos, Holder<Structure>> t = treasure(l, h, from, unseen, System.nanoTime() + BUDGET); if (t != null && (best == null || far(t.getFirst(), from) < far(best.getFirst(), from))) best = t; }
+        for (Holder<Structure> h : wanted) if (h.value() instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure && !a.sea.allSurface()) { Pair<BlockPos, Holder<Structure>> t = treasure(l, h, from, unseen); if (t != null && (best == null || far(t.getFirst(), from) < far(best.getFirst(), from))) best = t; }
         if (best == null && !land.isEmpty()) best = promise(l, land, from, isles);
         if (best != null && unseen) { given.add(key(best.getFirst().getX(), best.getFirst().getZ())); SCRIBE.execute(this::save); } return best;
     }
@@ -128,12 +128,15 @@ public final class Gazetteer {
     }
 
     /** Whether a map has been drawn to a chest in this chunk. */ boolean buried(ChunkPos p) { return chests.contains(p.toLong()); }
-    /** The nearest place for a chest in the shallows. An island nobody has seen is only a sketch by now, so the place is written down and gets its chest whatever the ground turns out to be. */
-    private Pair<BlockPos, Holder<Structure>> treasure(ServerLevel l, Holder<Structure> h, BlockPos from, boolean unseen, long end) {
-        ChunkGeneratorStructureState st = l.getChunkSource().getGeneratorState(); StructurePlacement pl = null; for (Holder<StructureSet> s : st.possibleStructureSets()) for (var e : s.value().structures()) if (e.structure().value() == h.value()) pl = s.value().placement(); if (pl == null) return null; int cx = from.getX() >> 4, cz = from.getZ() >> 4;
-        for (int r = 0; r <= 250; r++) { ChunkPos best = null; for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z += Math.abs(x) == r ? 1 : Math.max(1, 2 * r)) { if (System.nanoTime() > end) return null; ChunkPos p = new ChunkPos(cx + x, cz + z); if (!pl.isStructureChunk(st, p.x, p.z) || unseen && given.contains(key(pl.getLocatePos(p).getX(), pl.getLocatePos(p).getZ())) || !Isles.treasure(a, p)) continue; if (best == null || far(pl.getLocatePos(p), from) < far(pl.getLocatePos(best), from)) best = p; }
-            if (best != null) { if (chests.add(best.toLong())) SCRIBE.execute(this::save); return Pair.of(pl.getLocatePos(best), h); } } return null;
+    /** The nearest place for a chest in the shallows, island by island. One that nobody has seen is only a sketch by now, so the place is written down and gets its chest whatever the ground turns out to be. */
+    private Pair<BlockPos, Holder<Structure>> treasure(ServerLevel l, Holder<Structure> h, BlockPos from, boolean unseen) {
+        ChunkGeneratorStructureState st = l.getChunkSource().getGeneratorState(); StructurePlacement pl = null; for (Holder<StructureSet> s : st.possibleStructureSets()) for (var e : s.value().structures()) if (e.structure().value() == h.value()) pl = s.value().placement(); if (pl == null) return null; List<Isle> isles = new ArrayList<>(a.near(from.getX(), from.getZ(), REACH)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius()));
+        BlockPos best = null; for (Isle i : isles) { double way = Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius() - 90; if (best != null && way > Math.sqrt(far(best, from))) break; int n = (int) (i.radius() + 60) >> 4;
+            for (int x = -n; x <= n; x++) for (int z = -n; z <= n; z++) { ChunkPos p = new ChunkPos((i.x >> 4) + x, (i.z >> 4) + z); if (!pl.isStructureChunk(st, p.x, p.z)) continue; BlockPos b = pl.getLocatePos(p); if (best != null && far(b, from) >= far(best, from) || unseen && given.contains(key(b.getX(), b.getZ())) || l.hasChunk(p.x, p.z) && !dug(l, p) || !Isles.treasure(a, p)) continue; best = b; } }
+        if (best == null) return null; if (chests.add(new ChunkPos(best).toLong())) SCRIBE.execute(this::save); return Pair.of(best, h);
     }
+    /** Whether a chunk that is loaded already has its chest: worlds made by older versions have none in the shallows. */
+    private static boolean dug(ServerLevel l, ChunkPos p) { return l.getChunk(p.x, p.z).getAllStarts().keySet().stream().anyMatch(s -> s instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure); }
 
     /** What the game places by its own spacing (monuments, wrecks, ruins, things below ground): the places come from the grid, their biome from the chart, and the find is laid out once to be sure. */
     private Pair<BlockPos, Holder<Structure>> grid(ServerLevel l, List<Holder<Structure>> wild, BlockPos from, int radius, boolean unseen, long end) {
