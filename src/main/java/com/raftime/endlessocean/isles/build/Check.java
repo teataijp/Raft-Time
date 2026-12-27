@@ -7,11 +7,13 @@ import static com.raftime.endlessocean.isles.build.Grid.*;
 public final class Check {
     private Check() {}
     /** Names of the routes that are blocked; empty when the island is good. */
-    public static List<String> problems(Volume v) {
+    public static List<String> problems(Volume v) { return problems(v, false); }
+    /** strict: head room over the higher side of every step, and no climbing out of deep water up a whole block. For the audit; what the game asks when it draws an island stays as it was. */
+    public static List<String> problems(Volume v, boolean strict) {
         List<String> bad = new ArrayList<>(); boolean[] sea = null; Map<Long, BitSet> walks = new HashMap<>();
         for (Volume.Need n : v.needs) {
             if (n.sail()) { if (sea == null) sea = sail(v, 7, 9); if (!near(v, sea, n.bx(), n.bz(), n.r())) bad.add("sail: " + n.name()); }
-            else { BitSet w = walks.computeIfAbsent(Double.doubleToLongBits(n.ax()) * 31 + Double.doubleToLongBits(n.az()), k -> walk(v, n.ax(), n.az(), 5)); if (!(n.by() == n.by() ? reachedAt(v, w, n.bx(), n.by(), n.bz(), n.r()) : reached(v, w, n.bx(), n.bz(), n.r()))) bad.add("walk: " + n.name()); }
+            else { BitSet w = walks.computeIfAbsent(Double.doubleToLongBits(n.ax()) * 31 + Double.doubleToLongBits(n.az()), k -> walk(v, n.ax(), n.az(), 5, null, strict)); if (!(n.by() == n.by() ? reachedAt(v, w, n.bx(), n.by(), n.bz(), n.r()) : reached(v, w, n.bx(), n.bz(), n.r()))) bad.add("walk: " + n.name()); }
         }
         bad.addAll(Sight.hidden(v)); return bad;
     }
@@ -21,7 +23,7 @@ public final class Check {
     public static boolean[] ways(Volume v) {
         boolean[] out = null; Map<Long, int[][]> trees = new HashMap<>(); // per start: the cells in the order they are reached, and where each was reached from
         for (Volume.Need n : v.needs) {
-            if (n.sail()) continue; int[][] t = trees.computeIfAbsent(Double.doubleToLongBits(n.ax()) * 31 + Double.doubleToLongBits(n.az()), k -> { int[][] g = new int[2][1 << 12]; walk(v, n.ax(), n.az(), 5, g); return g; });
+            if (n.sail()) continue; int[][] t = trees.computeIfAbsent(Double.doubleToLongBits(n.ax()) * 31 + Double.doubleToLongBits(n.az()), k -> { int[][] g = new int[2][1 << 12]; walk(v, n.ax(), n.az(), 5, g, false); return g; });
             int goal = -1; for (int k = 0; k < t[0].length && t[0][k] != 0; k++) { int c = t[0][k] / v.ny, y = t[0][k] % v.ny; if (hypot(v.X[c] - n.bx(), v.Z[c] - n.bz()) <= n.r() && (n.by() == n.by() ? Math.abs(y - (int) n.by() - v.sea) <= 3 : y == v.floor(c) + 1)) { goal = k; break; } }
             if (goal < 0) continue; if (out == null) out = new boolean[v.n2]; for (int k = goal; k >= 0; k = t[1][k]) out[t[0][k] / v.ny] = true;
         }
@@ -55,18 +57,24 @@ public final class Check {
         return (!hard(a) && a != 2 || wild) && (!hard(b) || wildUp) && (hard(u) || u == 2);
     }
     /** Every place a player can get to from a point: indices of the block the feet are in. */
-    public static BitSet walk(Volume v, double x, double z, double r) { return walk(v, x, z, r, null); }
-    private static BitSet walk(Volume v, double x, double z, double r, int[][] tree) {
+    public static BitSet walk(Volume v, double x, double z, double r) { return walk(v, x, z, r, null, false); }
+    private static BitSet walk(Volume v, double x, double z, double r, int[][] tree, boolean strict) {
         BitSet seen = new BitSet(v.v.length); int[] q = new int[1 << 16], from = tree == null ? null : new int[1 << 16]; int a = 0, b = 0, y0 = Math.max(v.at(x, z), 0) + v.sea;
         for (int c = 0; c < v.n2; c++) if (hypot(v.X[c] - x, v.Z[c] - z) <= r) for (int y = Math.max(1, y0 - 3); y <= Math.min(v.ny - 2, y0 + 3); y++) if (stands(v, c * v.ny + y)) { seen.set(c * v.ny + y); if (b == q.length) q = Arrays.copyOf(q, b * 2); if (from != null) { if (b >= from.length) from = Arrays.copyOf(from, b * 2); from[b] = -1; } q[b++] = c * v.ny + y; }
         int[] D = {1, -1, v.nx, -v.nx};
         while (a < b) {
             int i = q[a++], c = i / v.ny, y = i % v.ny, cx = c % v.nx, cz = c / v.nx;
             for (int d = 0; d < 4; d++) { if (d == 0 && cx == v.nx - 1 || d == 1 && cx == 0 || d == 2 && cz == v.nz - 1 || d == 3 && cz == 0) continue; int e = c + D[d];
-                for (int dy = 1; dy >= -3; dy--) { int j = e * v.ny + y + dy; if (y + dy < 1 || y + dy >= v.ny - 1 || seen.get(j) || !stands(v, j)) continue; if (b == q.length) q = Arrays.copyOf(q, b * 2); seen.set(j); if (from != null) { if (b >= from.length) from = Arrays.copyOf(from, b * 2); from[b] = a - 1; } q[b++] = j; } }
+                for (int dy = 1; dy >= -3; dy--) { int j = e * v.ny + y + dy; if (strict && !steps(v, i, e, y, dy)) continue; if (y + dy < 1 || y + dy >= v.ny - 1 || seen.get(j) || !stands(v, j)) continue; if (b == q.length) q = Arrays.copyOf(q, b * 2); seen.set(j); if (from != null) { if (b >= from.length) from = Arrays.copyOf(from, b * 2); from[b] = a - 1; } q[b++] = j; } }
         }
         if (tree != null) { tree[0] = Arrays.copyOf(q, b + 1); tree[0][b] = 0; tree[1] = from; } return seen;
     }
+    /** Whether a body gets from feet block i to the column e, dy higher. */
+    private static boolean steps(Volume v, int i, int e, int y, int dy) {
+        if (dy == 1) { if (y + 2 < v.ny && hard(v, i + 2)) return false; if (v.v[i - 1] == v.fluid.id) { String s = v.blocks.get(e * v.ny + y); return s != null && (s.contains("_stairs") || s.contains("_slab") && !s.contains("type=double") && !s.contains("type=top")); } }
+        for (int k = y + dy + 2; k < y + 2; k++) if (k > 0 && k < v.ny && hard(v, e * v.ny + k)) return false; return true;
+    }
+    private static boolean hard(Volume v, int i) { return hard(Mat.KIND[v.v[i]]) && v.tag[i] != Volume.WILD; }
     /** Standing on top of the ground of any column within r of a point. */
     public static boolean reached(Volume v, BitSet w, double x, double z, double r) { for (int c = 0; c < v.n2; c++) if (hypot(v.X[c] - x, v.Z[c] - z) <= r && w.get(c * v.ny + v.floor(c) + 1)) return true; return false; }
     public static boolean reachedAt(Volume v, BitSet w, double x, double y, double z, double r) { int t = (int) y + v.sea; for (int c = 0; c < v.n2; c++) if (hypot(v.X[c] - x, v.Z[c] - z) <= r) for (int k = Math.max(1, t - 3); k <= Math.min(v.ny - 2, t + 3); k++) if (w.get(c * v.ny + k)) return true; return false; }
