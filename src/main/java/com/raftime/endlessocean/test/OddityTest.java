@@ -52,6 +52,7 @@ public final class OddityTest {
         for (ServerLevel l : dims) if (Isles.of(l) != null && l.dimension() == net.minecraft.world.level.Level.OVERWORLD) step("lairs " + dim(l), parts, () -> lairs(l));
         for (ServerLevel l : dims) if (Isles.of(l) != null && l.dimension() == net.minecraft.world.level.Level.OVERWORLD) step("marks " + dim(l), parts, () -> marks(l));
         for (ServerLevel l : dims) step("survey " + dim(l), parts, () -> found.put(l, survey(l)));
+        for (ServerLevel l : dims) if (Isles.of(l) != null && l.dimension() == net.minecraft.world.level.Level.OVERWORLD) step("chests " + dim(l), parts, () -> chests(l));
         for (ServerLevel l : dims) if (Isles.of(l) != null && l.dimension() == net.minecraft.world.level.Level.OVERWORLD) step("why " + dim(l), parts, () -> why(l));
         for (ServerLevel l : dims) step("meteors " + dim(l), parts, () -> meteors(l, found.getOrDefault(l, Map.of())));
         for (ServerLevel l : dims) step("truth " + dim(l), parts, () -> truth(l, found.getOrDefault(l, Map.of())));
@@ -130,7 +131,17 @@ public final class OddityTest {
     private static void ratio(ServerLevel l, Map<Structure, List<Found>> found, double area) {
         if (!l.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) return; Registry<Structure> reg = l.registryAccess().registryOrThrow(Registries.STRUCTURE); Map<String, Double> plain; try { plain = plain(); } catch (java.io.IOException e) { check("the pack's own rates can be read", false, e); return; } if (plain.isEmpty()) return; int low = 0; StringBuilder s = new StringBuilder();
         try (PrintWriter f = file("odd-ratio-overworld.tsv")) { f.println("id\tours\tplain\tratio"); for (var e : plain.entrySet()) { Structure q = reg.get(ResourceLocation.parse(e.getKey())); if (q == null || e.getValue() <= 0) continue; double r = found.getOrDefault(q, List.of()).size() * 1e6 / area; f.println(String.format(Locale.ROOT, "%s\t%.4f\t%.4f\t%.2f", e.getKey(), r, e.getValue(), r / e.getValue())); if (r < e.getValue() / 3) { low++; if (!Isles.land(Isles.of(l), q)) s.append(' ').append(e.getKey()).append(String.format(Locale.ROOT, "=%.2f", r / e.getValue())); } } } catch (Exception e) { check("the ratios are written", false, e); }
-        say(low + " kinds come at less than a third of the pack's rate, of those not bound to dry land:" + s);
+        say(low + " kinds come at less than a third of the pack's rate, of those not bound to dry land:" + s); double t = found.getOrDefault(reg.get(ResourceLocation.parse("minecraft:buried_treasure")), List.of()).size() * 1e6 / area, want = plain.getOrDefault("minecraft:buried_treasure", 0.); if (want > 0) check("buried treasure comes at a third to two thirds of the pack's rate", t >= want / 3 && t <= want * .67, String.format(Locale.ROOT, "%.2f to a million square blocks, %.2f in the pack alone", t, want));
+    }
+
+    // ------------------------------------------------------------ chests in the shallows, and the maps to them
+
+    private static void chests(ServerLevel l) throws Exception {
+        Atlas a = Isles.of(l); ChunkGenerator gen = l.getChunkSource().getGenerator(); Random r = new Random(l.getSeed() ^ 5); int maps = 0, there = 0; List<String> bad = new ArrayList<>(); double sum = 0; long slow = 0; List<String> at = new ArrayList<>();
+        for (int k = 0; k < 14; k++) { BlockPos from = new BlockPos(k == 0 ? 0 : r.nextInt(12000) - 6000, 63, k == 0 ? 0 : r.nextInt(12000) - 6000); long t0 = System.nanoTime(); var way = gen.findNearestMapStructure(l, l.registryAccess().registryOrThrow(Registries.STRUCTURE).getOrCreateTag(net.minecraft.tags.StructureTags.ON_TREASURE_MAPS), from, 50, true); slow = Math.max(slow, System.nanoTime() - t0); maps++; if (way == null) { bad.add("no map from " + from.toShortString()); continue; }
+            BlockPos p = way.getFirst(); ChunkPos c0 = new ChunkPos(p); make(l, List.of(c0), ChunkStatus.FULL, now() + 60000); ChunkAccess c = l.getChunk(c0.x, c0.z); BlockPos chest = null; for (BlockPos q : c.getBlockEntitiesPos()) { String n = BuiltInRegistries.BLOCK.getKey(c.getBlockState(q).getBlock()).toString(); if (n.contains("chest") && Math.hypot(q.getX() - p.getX(), q.getZ() - p.getZ()) < 12) chest = q; }
+            int floor = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, p.getX(), p.getZ()); sum += Math.hypot(p.getX() - from.getX(), p.getZ() - from.getZ()); if (chest == null) bad.add("no chest at " + p.toShortString() + ", ground " + floor); else if (floor - chest.getY() > 12) bad.add("too deep: " + chest.toShortString() + ", ground " + floor); else { there++; at.add(chest.toShortString() + " under " + floor); } l.getChunkSource().tick(() -> true, false); }
+        check("every treasure map leads to a chest one can dig up", there == maps, there + " of " + maps + ", on average " + (int) (sum / maps) + " blocks away, the slowest search " + slow / 1000000 + " ms, not " + bad + ", chests " + at);
     }
 
     // ------------------------------------------------------------ why some kinds refuse a place

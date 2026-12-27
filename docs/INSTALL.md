@@ -61,6 +61,7 @@ Copy the world folder before you start 2.1 for the first time. The way back is t
 * Along the edge of what you have explored some places stay empty, so that no new island stands on or right beside an old one. There the sea is a little wider than elsewhere.
 * Chunks that exist are not changed. An old island therefore does not turn into its new version, and buildings and things that are new in 2.1 are found in new waters only.
 * Maps that draw far land in advance or from memory, and waypoints you set by hand on islands you only saw from afar, may show islands that are no longer there. Clear the far view's data for this world if it shows land where there is none.
+* Treasure maps drawn before 2.1.0-beta.1.2 often led to nothing. Where nobody has been yet, the chest will be there now; at places already visited the map stays without one. Old woodland maps stay as they are.
 * What was decided is written to `endlessocean/isles/<dimension>/layouts.txt` in the world folder, and what stood there before to `layouts-before-2.1.txt`. Do not edit or delete these files.
 
 ## Echoes of the sea and the Echo Warrior mod

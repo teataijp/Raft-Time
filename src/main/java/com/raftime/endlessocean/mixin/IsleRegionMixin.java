@@ -28,5 +28,5 @@ public abstract class IsleRegionMixin {
     @Inject(method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z", at = @At("HEAD"), cancellable = true)
     private void eo$lakes(BlockPos p, BlockState s, int flags, int depth, CallbackInfoReturnable<Boolean> ci) { if ((s.isAir() || s.getBlock() instanceof LiquidBlock) && eo$chart() != null && eo$atlas.guarded(p.getX(), p.getY(), p.getZ())) ci.setReturnValue(false); }
     @Inject(method = "ensureCanWrite", at = @At("HEAD"), cancellable = true)
-    private void eo$keep(BlockPos p, CallbackInfoReturnable<Boolean> ci) { if (eo$chart() != null && eo$atlas.kept(p.getX(), p.getY(), p.getZ())) ci.setReturnValue(false); }
+    private void eo$keep(BlockPos p, CallbackInfoReturnable<Boolean> ci) { if (eo$chart() != null && eo$atlas.kept(p.getX(), p.getY(), p.getZ()) && !Isles.digging()) ci.setReturnValue(false); }
 }

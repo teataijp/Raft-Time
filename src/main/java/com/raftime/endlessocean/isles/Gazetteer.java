@@ -30,7 +30,7 @@ public final class Gazetteer {
     private static final int REACH = 5700; private static final long BUDGET = 30_000_000L;
     private static final ExecutorService SCRIBE = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "Endless Ocean gazetteer"); t.setDaemon(true); t.setPriority(Thread.MIN_PRIORITY); return t; });
 
-    private final Atlas a; private final Map<String, Page> pages = new ConcurrentHashMap<>(); private final Map<String, String> promised = new ConcurrentHashMap<>(); private final Map<String, String> dens = new ConcurrentHashMap<>(); private final Map<Long, Spot> marks = new ConcurrentHashMap<>(); private final Map<String, Spot> lairs = new ConcurrentHashMap<>(); private final Set<Long> given = ConcurrentHashMap.newKeySet(); private final AtomicBoolean busy = new AtomicBoolean(); private volatile Path file;
+    private final Atlas a; private final Map<String, Page> pages = new ConcurrentHashMap<>(); private final Map<String, String> promised = new ConcurrentHashMap<>(); private final Map<String, String> dens = new ConcurrentHashMap<>(); private final Set<Long> chests = ConcurrentHashMap.newKeySet(); private final Map<Long, Spot> marks = new ConcurrentHashMap<>(); private final Map<String, Spot> lairs = new ConcurrentHashMap<>(); private final Set<Long> given = ConcurrentHashMap.newKeySet(); private final AtomicBoolean busy = new AtomicBoolean(); private volatile Path file;
     Gazetteer(Atlas a) { this.a = a; }
     private static long key(int x, int z) { return ChunkPos.asLong(x, z); }
 
@@ -60,9 +60,19 @@ public final class Gazetteer {
     void survey(ServerLevel l, List<BlockPos> around) {
         // drawing islands takes a processor for itself. While somebody travels it is needed for the chunks in front of them, and in between the thread rests three times as long as it works
         boolean travels = false; for (BlockPos b : around) { boolean near = false; for (BlockPos o : before) near |= far(b, o) < 30; travels |= !near; } before = List.copyOf(around);
-        if (around.isEmpty() || !ALWAYS && (travels || System.nanoTime() < rested) || busy.get() || l.getServer().getCurrentSmoothedTickTime() > 35) return; Isle next = null; double best = 1e18;
+        if (around.isEmpty() || !ALWAYS && (travels || System.nanoTime() < rested) || busy.get() || l.getServer().getCurrentSmoothedTickTime() > 35) return; Isle next = null; double best = 1e18; for (BlockPos b : around) order(l, b);
         for (BlockPos b : around) for (Isle i : a.near(b.getX(), b.getZ(), REACH)) { if (i == a.start() || i == a.temple()) continue; Page p = pages.get(i.id()); if (p != null && p.whole) continue; double d = Math.hypot(i.x - b.getX(), i.z - b.getZ()) - (promised.containsKey(i.id()) ? 1e6 : 0); if (d < best) { best = d; next = i; } }
         if (next != null) survey(l, next);
+    }
+    /**
+     * Sees to it that every building the villagers draw maps to, and which stands on islands, is laid out somewhere around before anybody asks: an island is promised one and surveyed next.
+     * Returns that island, or null when one is written down already.
+     */
+    public Isle order(ServerLevel l, BlockPos b) {
+        List<Isle> isles = new ArrayList<>(a.near(b.getX(), b.getZ(), REACH)); Isle due = null; for (Holder<Structure> h : l.registryAccess().registryOrThrow(Registries.STRUCTURE).getOrCreateTag(net.minecraft.tags.StructureTags.ON_WOODLAND_EXPLORER_MAPS)) { if (!Isles.land(a, h.value())) continue; String w = id(h); boolean there = false; Isle open = null;
+            for (Isle i : isles) { Page p = pages.get(i.id()); if (p != null) for (Spot s : p.spots.values()) if (s.what.equals(w) && !given.contains(key(s.x, s.z))) there = true; if (w.equals(promised.get(i.id())) && !surveyed(i)) open = i; } if (there) continue;
+            if (open == null) { Pair<BlockPos, Holder<Structure>> t = promise(l, new LinkedHashMap<>(Map.of(w, h)), b, isles, true); if (t != null) for (Isle i : isles) if (i.x == t.getFirst().getX() && i.z == t.getFirst().getZ()) open = i; } if (open != null) due = open; }
+        return due;
     }
     /** Writes one island's page in the background. */
     public Future<?> survey(ServerLevel l, Isle i) {
@@ -77,11 +87,11 @@ public final class Gazetteer {
 
     void open(Path f) {
         file = f; if (!Files.exists(f)) return;
-        try { for (String s : Files.readAllLines(f)) { String[] w = s.split(" ", -1); switch (w[0]) { case "P" -> pages.computeIfAbsent(w[1], k -> new Page()).whole = true; case "S" -> { int x = Integer.parseInt(w[2]), z = Integer.parseInt(w[4]); pages.computeIfAbsent(w[1], k -> new Page()).spots.put(key(x, z), new Spot(x, Integer.parseInt(w[3]), z, w[5])); } case "W" -> promised.put(w[1], w[2]); case "O" -> mark(new BlockPos(Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3])), w[4]); case "D" -> dens.put(w[1], w[2]); case "L" -> lairs.put(w[1], new Spot(Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4]), w[5])); case "G" -> given.add(Long.parseLong(w[1])); default -> {} } } }
+        try { for (String s : Files.readAllLines(f)) { String[] w = s.split(" ", -1); switch (w[0]) { case "P" -> pages.computeIfAbsent(w[1], k -> new Page()).whole = true; case "S" -> { int x = Integer.parseInt(w[2]), z = Integer.parseInt(w[4]); pages.computeIfAbsent(w[1], k -> new Page()).spots.put(key(x, z), new Spot(x, Integer.parseInt(w[3]), z, w[5])); } case "W" -> promised.put(w[1], w[2]); case "B" -> chests.add(Long.parseLong(w[1])); case "O" -> mark(new BlockPos(Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3])), w[4]); case "D" -> dens.put(w[1], w[2]); case "L" -> lairs.put(w[1], new Spot(Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4]), w[5])); case "G" -> given.add(Long.parseLong(w[1])); default -> {} } } }
         catch (IOException | RuntimeException e) { Isles.LOG.warn("[Isles] the book of buildings is unreadable and is written anew: {}", e.toString()); pages.clear(); }
     }
     private synchronized void save() {
-        Path f = file; if (f == null) return; StringBuilder b = new StringBuilder(); pages.forEach((i, p) -> { if (p.whole) b.append("P ").append(i).append('\n'); p.spots.values().forEach(s -> b.append("S ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); }); promised.forEach((i, w) -> b.append("W ").append(i).append(' ').append(w).append('\n')); marks.values().forEach(s -> b.append("O ").append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); dens.forEach((i, w) -> b.append("D ").append(i).append(' ').append(w).append('\n')); lairs.forEach((i, s) -> b.append("L ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); given.forEach(g -> b.append("G ").append(g).append('\n'));
+        Path f = file; if (f == null) return; StringBuilder b = new StringBuilder(); pages.forEach((i, p) -> { if (p.whole) b.append("P ").append(i).append('\n'); p.spots.values().forEach(s -> b.append("S ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); }); promised.forEach((i, w) -> b.append("W ").append(i).append(' ').append(w).append('\n')); chests.forEach(c -> b.append("B ").append(c).append('\n')); marks.values().forEach(s -> b.append("O ").append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); dens.forEach((i, w) -> b.append("D ").append(i).append(' ').append(w).append('\n')); lairs.forEach((i, s) -> b.append("L ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); given.forEach(g -> b.append("G ").append(g).append('\n'));
         try { Files.createDirectories(f.getParent()); Path t = f.resolveSibling(f.getFileName() + ".part"); Files.writeString(t, b); Files.move(t, f, StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { Isles.LOG.warn("[Isles] could not keep the book of buildings: {}", e.toString()); }
     }
 
@@ -98,12 +108,14 @@ public final class Gazetteer {
 
     /** Nearest wanted structure, within BUDGET. unseen: leave out what a map was already drawn for. Runs on the server thread. */
     public Pair<BlockPos, Holder<Structure>> find(ServerLevel l, HolderSet<Structure> wanted, BlockPos from, int radius, boolean unseen) {
-        long end = System.nanoTime() + BUDGET; Map<String, Holder<Structure>> land = new LinkedHashMap<>(); List<Holder<Structure>> wild = new ArrayList<>(); for (Holder<Structure> h : wanted) { if (Isles.land(a, h.value())) land.put(id(h), h); if (Isles.spread(a, h.value())) wild.add(h); }
+        long end = System.nanoTime() + BUDGET; Map<String, Holder<Structure>> land = new LinkedHashMap<>(); List<Holder<Structure>> wild = new ArrayList<>(); for (Holder<Structure> h : wanted) { if (Isles.land(a, h.value())) land.put(id(h), h); if (Isles.spread(a, h.value()) && (a.sea.allSurface() || !(h.value() instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure))) wild.add(h); } // the beaches of islands nobody has seen are guesses, and maps by them led to nothing: see treasure
         Pair<BlockPos, Holder<Structure>> best = null; List<Isle> isles = a.near(from.getX(), from.getZ(), REACH);
         if (!land.isEmpty()) for (Isle i : isles) { Page p = pages.get(i.id()); if (p != null) for (Spot s : p.spots.values()) { Holder<Structure> h = land.get(s.what); if (h == null || unseen && given.contains(key(s.x, s.z))) continue; BlockPos b = new BlockPos(s.x, s.y, s.z); if (best == null || far(b, from) < far(best.getFirst(), from)) best = Pair.of(b, h); } }
         Pair<BlockPos, Holder<Structure>> d = den(wanted, from, unseen); if (d != null && (best == null || far(d.getFirst(), from) < far(best.getFirst(), from))) best = d;
         if (!wild.isEmpty()) { Pair<BlockPos, Holder<Structure>> w = grid(l, wild, from, radius, unseen, end); if (w != null && (best == null || far(w.getFirst(), from) < far(best.getFirst(), from))) best = w; }
-        if (best == null && !land.isEmpty()) best = promise(l, land, from, isles);
+        for (Holder<Structure> h : wanted) if (h.value() instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure && !a.sea.allSurface()) { Pair<BlockPos, Holder<Structure>> t = treasure(l, h, from, unseen); if (t != null && (best == null || far(t.getFirst(), from) < far(best.getFirst(), from))) best = t; }
+        // a map cannot be corrected later, so it only names what a survey has laid out; what is missing is ordered, and the next map finds it. /locate may name an island and is told better when asked again
+        if (best == null && !land.isEmpty()) { best = promise(l, land, from, isles); if (unseen) return null; }
         if (best != null && unseen) { given.add(key(best.getFirst().getX(), best.getFirst().getZ())); SCRIBE.execute(this::save); } return best;
     }
 
@@ -116,15 +128,44 @@ public final class Gazetteer {
     }
 
     /** Nothing written down: the nearest undrawn island whose climate suits the building will carry it. */
-    private Pair<BlockPos, Holder<Structure>> promise(ServerLevel l, Map<String, Holder<Structure>> land, BlockPos from, List<Isle> isles) {
+    private Pair<BlockPos, Holder<Structure>> promise(ServerLevel l, Map<String, Holder<Structure>> land, BlockPos from, List<Isle> isles) { return promise(l, land, from, isles, false); }
+    /** ordered: for a map. Then only islands wide enough for a mansion, first those of the right country, then of a similar one, then any. */
+    private Pair<BlockPos, Holder<Structure>> promise(ServerLevel l, Map<String, Holder<Structure>> land, BlockPos from, List<Isle> isles, boolean ordered) {
         BiomeSource bs = l.getChunkSource().getGenerator().getBiomeSource(); Climate.Sampler sm = l.getChunkSource().randomState().sampler(); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ())));
         for (Isle i : isles) { String w = promised.get(i.id()); if (w != null && land.containsKey(w) && !owed(i, null).isEmpty() && !surveyed(i)) return Pair.of(new BlockPos(i.x, a.sea.level() + 6, i.z), land.get(w)); }
-        for (int pass = 0; pass < 2; pass++) for (Isle i : isles) { // villages and great dungeons are only promised to huge islands, which have room for them; dungeons take a huge island of any climate when none suits
-            if (i == a.start() || i == a.temple() || !i.drawn() || i.plan().sites() == 0 || promised.containsKey(i.id()) || pages.containsKey(i.id()) || dens.containsKey(i.id()) || i.begun() || Lairs.sort(a, i) != null) continue; Holder<Biome> b = bs.getNoiseBiome(i.x >> 2, a.sea.level() + 6 >> 2, i.z >> 2, sm);
-            for (var e : land.entrySet()) if (Isles.great(e.getValue()) ? i.group() == 3 && (Isles.suits(e.getValue(), b) || pass == 1 && Isles.dungeon(e.getValue())) : pass == 0 && Isles.suits(e.getValue(), b)) { promised.put(i.id(), e.getKey()); SCRIBE.execute(this::save); Isles.LOG.info("[Isles] {} is promised to {}", i, e.getKey()); return Pair.of(new BlockPos(i.x, a.sea.level() + 6, i.z), e.getValue()); }
+        for (int pass = 0; pass < (ordered ? 3 : 2); pass++) for (Isle i : isles) { // villages and great dungeons are only promised to huge islands, which have room for them; dungeons take a huge island of any climate when none suits
+            if (i == a.start() || i == a.temple() || !i.drawn() || i.plan().sites() == 0 || ordered && i.radius() < 70 || promised.containsKey(i.id()) || pages.containsKey(i.id()) || dens.containsKey(i.id()) || i.begun() || Lairs.sort(a, i) != null) continue; Holder<Biome> b = bs.getNoiseBiome(i.x >> 2, a.sea.level() + 6 >> 2, i.z >> 2, sm);
+            for (var e : land.entrySet()) if (Isles.great(e.getValue()) ? i.group() == 3 && (Isles.suits(e.getValue(), b) || pass == 1 && Isles.dungeon(e.getValue())) : pass == 0 && Isles.suits(e.getValue(), b) || ordered && (pass == 2 || pass == 1 && Isles.alike(e.getValue().value().biomes(), b))) { promised.put(i.id(), e.getKey()); SCRIBE.execute(this::save); Isles.LOG.info("[Isles] {} is promised to {}", i, e.getKey()); return Pair.of(new BlockPos(i.x, a.sea.level() + 6, i.z), e.getValue()); }
         }
         return null;
     }
+
+    /** Whether a map leads to a chest so close to a building's place that the building would stand on it. */ public boolean dugUnder(Isle.Site s) { for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (buried(new ChunkPos((s.x() >> 4) + x, (s.z() >> 4) + z))) return true; return false; }
+    /** Whether a map has been drawn to a chest in this chunk; also the maps of versions before 2.1.0-beta.1.2, which often led to nothing: where nobody has been yet the chest will be there. */
+    boolean buried(ChunkPos p) { return chests.contains(p.toLong()) || given.contains(key(p.getBlockX(9), p.getBlockZ(9))); }
+    /**
+     * The nearest place for a chest in the shallows. An island that nobody has seen is only a sketch by now, so the place is written down and gets its chest whatever the ground turns out to be.
+     * Where an island has been drawn the chunk may be laid out already, without one: there the chunk itself is asked before anybody is sent to it.
+     */
+    private Pair<BlockPos, Holder<Structure>> treasure(ServerLevel l, Holder<Structure> h, BlockPos from, boolean unseen) {
+        int now = l.getServer().getTickCount(); if (now != tick) { tick = now; digs = 0; } if (digs >= DIGS) return null; long t0 = System.nanoTime(), end = t0 + DIGS - digs;
+        try {
+            Set<Long> empty = new HashSet<>(); for (int k = 0; k < 12 && (k == 0 || System.nanoTime() < end); k++) { Pair<BlockPos, Holder<Structure>> t = treasure(l, h, from, unseen, empty); if (t == null) return null; ChunkPos p = new ChunkPos(t.getFirst()); boolean fresh = chests.add(p.toLong());
+                if (unseen(p) || dug(l, p)) { if (fresh) SCRIBE.execute(this::save); return t; } if (fresh) chests.remove(p.toLong()); empty.add(p.toLong()); } return null;
+        } finally { digs += System.nanoTime() - t0; }
+    }
+    /** Time for all treasure searches of one tick together, however many chests ask: after that there is no map. */
+    private static final long DIGS = 100_000_000L; private long digs; private int tick = -1; /** For tests, which run within a single tick: as if the next one had begun. */ public void rested() { digs = 0; }
+    /** Whether an island that nobody ever drew reaches into a chunk or its neighbours. Then the chunk was never made, and asking for it would draw the island. */
+    private boolean unseen(ChunkPos p) { int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ(); for (Isle i : a.near(x, z, 960)) if (i.drawn() && Math.max(Math.abs(i.x - x), Math.abs(i.z - z)) <= i.size() / 2 + 90 + a.around() && !i.begun()) return true; return false; }
+    private Pair<BlockPos, Holder<Structure>> treasure(ServerLevel l, Holder<Structure> h, BlockPos from, boolean unseen, Set<Long> empty) {
+        ChunkGeneratorStructureState st = l.getChunkSource().getGeneratorState(); StructurePlacement pl = null; for (Holder<StructureSet> s : st.possibleStructureSets()) for (var e : s.value().structures()) if (e.structure().value() == h.value()) pl = s.value().placement(); if (pl == null) return null; List<Isle> isles = new ArrayList<>(a.near(from.getX(), from.getZ(), REACH)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius()));
+        BlockPos best = null; for (Isle i : isles) { double way = Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius() - 90; if (best != null && way > Math.sqrt(far(best, from))) break; int n = (int) (i.radius() + 60) >> 4;
+            for (int x = -n; x <= n; x++) for (int z = -n; z <= n; z++) { ChunkPos p = new ChunkPos((i.x >> 4) + x, (i.z >> 4) + z); if (!pl.isStructureChunk(st, p.x, p.z)) continue; BlockPos b = pl.getLocatePos(p); if (best != null && far(b, from) >= far(best, from) || unseen && given.contains(key(b.getX(), b.getZ())) || empty.contains(p.toLong()) || !Isles.treasure(a, p)) continue; best = b; } }
+        return best == null ? null : Pair.of(best, h);
+    }
+    /** Whether a chunk has its chest; one that is not there yet is laid out, no further. */
+    private static boolean dug(ServerLevel l, ChunkPos p) { return l.getChunk(p.x, p.z, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getAllStarts().keySet().stream().anyMatch(s -> s instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure); }
 
     /** What the game places by its own spacing (monuments, wrecks, ruins, things below ground): the places come from the grid, their biome from the chart, and the find is laid out once to be sure. */
     private Pair<BlockPos, Holder<Structure>> grid(ServerLevel l, List<Holder<Structure>> wild, BlockPos from, int radius, boolean unseen, long end) {
@@ -135,7 +176,7 @@ public final class Gazetteer {
             for (StructureSet s : sets) { RandomSpreadStructurePlacement pl = (RandomSpreadStructurePlacement) s.placement(); int gap = pl.spacing();
                 for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z += Math.abs(x) == r ? 1 : Math.max(1, 2 * r)) {
                     if (System.nanoTime() > end) return best; ChunkPos p = pl.getPotentialStructureChunk(st.getLevelSeed(), cx + gap * x, cz + gap * z); BlockPos b = pl.getLocatePos(p); if (best != null && far(b, from) >= far(best.getFirst(), from) || unseen && given.contains(key(b.getX(), b.getZ())) || !pl.isStructureChunk(st, p.x, p.z)) continue;
-                    StructureSet.StructureSelectionEntry e = chosen(s, st.getLevelSeed(), p, gen.getBiomeSource(), sm); if (e == null || !want.contains(e.structure().value())) continue; Structure q = e.structure().value();
+                    StructureSet.StructureSelectionEntry e = chosen(s, st.getLevelSeed(), p, gen.getBiomeSource(), sm); if (e == null || !want.contains(e.structure().value())) continue; Structure q = e.structure().value(); if (blank(p)) continue; // the ground there is a guess, and with it the answer
                     if (System.nanoTime() < end - BUDGET / 4) try { StructureStart t = q.generate(l.registryAccess(), gen, gen.getBiomeSource(), cs.randomState(), l.getStructureManager(), st.getLevelSeed(), p, 0, l, q.biomes()::contains); if (!t.isValid() || !Isles.stands(a, q, t)) continue; } catch (RuntimeException x2) { continue; }
                     best = Pair.of(b, e.structure());
                 } }
@@ -144,10 +185,13 @@ public final class Gazetteer {
         return best;
     }
     /** Which member of a set the game picks at a place: the same draws as in ChunkGenerator, with the biome on the chart standing in for a full layout. */
+    private static boolean below(Structure s) { return s.step().ordinal() < GenerationStep.Decoration.SURFACE_STRUCTURES.ordinal() || s.step() == GenerationStep.Decoration.STRONGHOLDS || s.step() == GenerationStep.Decoration.UNDERGROUND_DECORATION; }
+    /** Whether an island nobody has drawn yet reaches near a chunk. */
+    private boolean blank(ChunkPos p) { for (Isle i : a.near(p.getMiddleBlockX(), p.getMiddleBlockZ(), 1000)) if (i.drawn() && i.peek() == null && Math.max(Math.abs(i.x - p.getMiddleBlockX()), Math.abs(i.z - p.getMiddleBlockZ())) <= i.size() / 2 + 110) return true; return false; }
     private StructureSet.StructureSelectionEntry chosen(StructureSet s, long seed, ChunkPos p, BiomeSource bs, Climate.Sampler sm) {
         int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ(); List<Holder<Biome>> here = new ArrayList<>(4); for (int y : new int[]{(int) a.ground(x, z), a.sea.level(), -8, -40}) here.add(bs.getNoiseBiome(x >> 2, y >> 2, z >> 2, sm));
         List<StructureSet.StructureSelectionEntry> left = new ArrayList<>(s.structures()); WorldgenRandom r = new WorldgenRandom(new LegacyRandomSource(0L)); r.setLargeFeatureSeed(seed, p.x, p.z); int sum = 0; for (var e : left) sum += e.weight();
-        while (!left.isEmpty()) { int k = 0; if (s.structures().size() > 1) { int j = r.nextInt(sum); for (var e : left) { j -= e.weight(); if (j < 0) break; k++; } } var e = left.get(k); boolean below = e.structure().value().step().ordinal() < GenerationStep.Decoration.SURFACE_STRUCTURES.ordinal() || e.structure().value().step() == GenerationStep.Decoration.STRONGHOLDS || e.structure().value().step() == GenerationStep.Decoration.UNDERGROUND_DECORATION; for (int i = 0; i < (below ? 4 : 2); i++) if (e.structure().value().biomes().contains(here.get(i))) return e; sum -= e.weight(); left.remove(k); if (sum <= 0) return null; }
+        while (!left.isEmpty()) { int k = 0; if (s.structures().size() > 1) { int j = r.nextInt(sum); for (var e : left) { j -= e.weight(); if (j < 0) break; k++; } } var e = left.get(k); boolean below = below(e.structure().value()); for (int i = 0; i < (below ? 4 : 2); i++) if (e.structure().value().biomes().contains(here.get(i))) return e; sum -= e.weight(); left.remove(k); if (sum <= 0) return null; }
         return null;
     }
 }
