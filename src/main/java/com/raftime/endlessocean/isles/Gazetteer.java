@@ -43,6 +43,7 @@ public final class Gazetteer {
     void mark(BlockPos p, String what) { marks.put(key(p.getX(), p.getZ()), new Spot(p.getX(), p.getY(), p.getZ(), what)); }
     /** How many of each landmark stand within reach. */ Map<String, Integer> marks(int x, int z, int reach) { Map<String, Integer> n = new HashMap<>(); for (Spot s : marks.values()) if (Math.hypot(s.x - x, s.z - z) <= reach) n.merge(s.what, 1, Integer::sum); return n; }
     public Collection<Spot> marks() { return List.copyOf(marks.values()); }
+    /** The den that was laid out on an island, or null. */ Spot lairOf(Isle i) { return lairs.get(i.id()); }
     /** Dens laid out so far. */ public Collection<Spot> lairs() { return List.copyOf(lairs.values()); }
     /** Called whenever a site's chunk has been laid out, by the game or by a survey. */
     public void note(Isle i, Isle.Site s, int y, String what) { pages.computeIfAbsent(i.id(), k -> new Page()).spots.put(key(s.x(), s.z()), new Spot(s.x(), y, s.z(), what)); }

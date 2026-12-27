@@ -48,11 +48,11 @@ final class Ledger {
             Isles.LOG.error("[Isles] could not sort out the islands of this world or write {}; it stays as it was for now", f, e); Book was = new Book(); try { if (Files.exists(f)) was.read(f); } catch (IOException | RuntimeException x) { was = new Book(); }
             a.chart(first); if (was.grid > 1) merge(a, was); a.plan(new Planner(a, all, was.known, was.pins, was.rule)); return;
         }
-        a.plan(new Planner(a, all, now, b.pins)); a.seen = seen(a, dir, made, named);
+        a.plan(new Planner(a, all, now, b.pins)); a.seen = seen(a, dir, made, named, b.rule != RULE);
     }
     /** Islands somebody knew when this save first met a version with dens: written once, so that none turns up where people have been. */
-    private static Set<String> seen(Atlas a, Path dir, Map<Long, BitSet> made, Collection<String> named) {
-        Path f = dir.resolve("no-dens.txt"); try { if (Files.exists(f)) return Set.copyOf(Files.readAllLines(f)); List<String> l = new ArrayList<>(); if (!made.isEmpty() || drawn(dir)) for (Isle i : touched(a, dir, made, named)) l.add(i.id()); Files.createDirectories(dir); Files.write(f, l); return Set.copyOf(l); }
+    private static Set<String> seen(Atlas a, Path dir, Map<Long, BitSet> made, Collection<String> named, boolean older) {
+        Path f = dir.resolve("no-dens.txt"); try { if (Files.exists(f)) { Set<String> had = new TreeSet<>(Files.readAllLines(f)); if (older) { for (Isle i : touched(a, dir, made, named)) if (a.book.lairOf(i) == null) had.add(i.id()); Files.write(f, had); } return Set.copyOf(had); } /* the lots change with a rule: no den comes to an island known without one */ List<String> l = new ArrayList<>(); if (!made.isEmpty() || drawn(dir)) for (Isle i : touched(a, dir, made, named)) l.add(i.id()); Files.createDirectories(dir); Files.write(f, l); return Set.copyOf(l); }
         catch (IOException | RuntimeException e) { Isles.LOG.error("[Isles] could not tell which islands were seen; no dens in this world for now", e); return null; }
     }
     /** Whether this save is on the chart of 2.1 already. */

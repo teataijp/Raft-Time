@@ -25,7 +25,7 @@ import static com.raftime.endlessocean.isles.Noise.mix;
 public final class Lairs {
     private Lairs() {}
     private static final String MOD = "iceandfire:";
-    /** Large and huge islands for each that may be a lair: 12,050 to 3,848 on 200 charts, 3,200 to 10,000 blocks out. */ private static final double OUT_OF = 3.13;
+    /** Large and huge islands for each that may be a lair, 3,200 to 10,000 blocks out. Measured by the test "dens as rare as they should be": it grows with every large design that has a village. */ private static final double OUT_OF = 5.29;
     /** What the ground must be like. */
     enum Ground { /** Level and empty. */ LAND, /** Level, with the sea in sight. */ COAST, /** Shallow water off the shore. */ SHOAL, /** Anything dry: it lies deep below. */ BELOW }
     /** The six dragon places are one sort. */
@@ -63,7 +63,7 @@ public final class Lairs {
     public static boolean fit(Atlas a, Isle i) { return !a.sea.allSurface() && a.seen != null && i != a.start() && i != a.temple() && (i.group() == 2 || i.group() == 3) && i.drawn() && !i.trial() && !i.plan().peopled() && i.plan().no() != Layouts.MARKET && !a.haven(i) && !a.book.bound(i) && !a.seen.contains(i.id()); }
     /** The sort of den the chart gives an island, or null. */
     static Sort sort(Atlas a, Isle i) {
-        if (i.place.group != 2 && i.place.group != 3) return null; double p = roll(i, 61);
+        if (i.place.group != 2 && i.place.group != 3) return null; Gazetteer.Spot laid = a.book.lairOf(i); if (laid != null) return sortOf(laid.what()); /* what stands stays, whatever the lots of a later version say */ double p = roll(i, 61);
         for (Sort s : Sort.values()) if ((p -= s.chance()) < 0) return Math.hypot(i.x, i.z) + i.radius() >= from(s.dangerous) + HOME && fit(a, i) ? s : null; return null; // the lot first: whether an island fits asks for its layout and that of its neighbours
     }
     /** Whether a village here would have a den for a neighbour. */
@@ -71,7 +71,7 @@ public final class Lairs {
 
     /** The den of an island and where it goes; draws the island if need be. Found once and kept with the island. */
     static Isle.Den seat(Atlas a, Isle i, Climate2 climate) {
-        Isle.Den s = i.den; if (s != null) return s; String told = a.book.den(i); Sort sort = told == null ? sort(a, i) : null; if (told == null && sort == null) return i.den = NONE;
+        Isle.Den s = i.den; if (s != null) return s; Gazetteer.Spot laid = a.book.lairOf(i); if (laid != null) for (Den d : Den.values()) if (d.id.equals(laid.what())) return i.den = new Isle.Den(d.id, laid.x(), laid.z(), d.r, d.ground == Ground.BELOW); String told = a.book.den(i); Sort sort = told == null ? sort(a, i) : null; if (told == null && sort == null) return i.den = NONE;
         List<Den> dens = new ArrayList<>(); for (Den d : Den.values()) if (told != null ? d.id.equals(told) : d.sort == sort) dens.add(d);
         // where the climate will not have the sort that was drawn, one that is as harmless or as dangerous takes its place
         if (told == null) { List<Den> rest = new ArrayList<>(); for (Den d : Den.values()) if (d.sort != sort && d.sort.dangerous == sort.dangerous) rest.add(d); Collections.shuffle(dens, new Random(mix(i.seed, 63, 1))); Collections.shuffle(rest, new Random(mix(i.seed, 63, 2))); dens.addAll(rest); }
