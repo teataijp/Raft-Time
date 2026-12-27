@@ -31,7 +31,7 @@ public final class EOConfig {
     public static final ModConfigSpec.IntValue BREACH_MIN, BREACH_MAX, LEASH; public static final ModConfigSpec.DoubleValue SHIP_HIT, LEVIATHAN_SIZE;
     public static final ModConfigSpec.IntValue MAX_HEARTS;
     // islands
-    public static final ModConfigSpec.BooleanValue ISLE_EFFECTS;
+    public static final ModConfigSpec.BooleanValue ISLE_EFFECTS; public static final ModConfigSpec.IntValue LAIR_DRAGONS, LAIR_DANGERS, LAIR_MILD, LAIRS_FROM, LAIRS_MILD_FROM;
     // creatures of other mods
     public static final ModConfigSpec.DoubleValue SERPENTS;
     // client
@@ -111,6 +111,9 @@ public final class EOConfig {
         MAX_HEARTS = b.comment("Most extra hearts one player can gain from Tidal Hearts").defineInRange("maxExtraHearts", 20, 0, 500);
         b.pop().push("islands");
         ISLE_EFFECTS = b.comment("Smoke, steam, spray, fireflies and glints at special places on the islands. Particles only, sent to players near them").define("effects", true);
+        LAIR_DRAGONS = b.comment("Ice and Fire away from The Other: one dragon's roost or cave to this many large and huge islands. 0 = none. These settings change only islands nobody has seen").defineInRange("islandsPerDragonLair", 70, 0, 100000);
+        LAIR_DANGERS = b.comment("The same for hydras, cyclopes, gorgons, sirens and mausoleums taken together").defineInRange("islandsPerMonsterLair", 70, 0, 100000); LAIR_MILD = b.comment("The same for pixie villages and graveyards taken together").defineInRange("islandsPerMildLair", 40, 0, 100000);
+        LAIRS_FROM = b.comment("How far from the start the dangerous ones begin, in blocks, and how far the pixies and graveyards").defineInRange("lairsFrom", 6000, 1000, 100000); LAIRS_MILD_FROM = b.defineInRange("mildLairsFrom", 3000, 1000, 100000);
         b.pop().push("creatures");
         SERPENTS = b.comment("How many of the sea serpents of Ice and Fire Community Edition that nature would bring do appear. 0.5 is every second one, 1 leaves them as that mod has them. Counts for chunks made from now on; serpents that are there stay, and summoned, bred ones and those from eggs and spawners always come").defineInRange("seaSerpentShare", 0.5, 0, 1);
         b.pop();
