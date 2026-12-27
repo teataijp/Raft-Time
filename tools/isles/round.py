@@ -8,7 +8,7 @@ def git(*a,ok=True):
     if ok and r.returncode: sys.exit(' '.join(a)+'\n'+r.stdout+r.stderr)
     return r.stdout
 OWN={'medium':range(47,71),'small':range(1,47),'small2':range(27,47),'large':range(71,101),'temples':range(101,113),'nether':range(113,125)}
-OURS=['ci/tests.txt','.github/pack-run','.github/client-run'];L='src/main/java/com/raftime/endlessocean/isles/Layouts.java'
+OURS=['ci/tests.txt','.github/pack-run','.github/client-run','.github/audit-run','gradle.properties'];L='src/main/java/com/raftime/endlessocean/isles/Layouts.java'
 LINE=re.compile(r'^\s*(of\((\d+), "(\w+)".*?\)(?:\.with\w+\([^)]*\))*),?\s*(?://.*)?$');SEC=[(1,'skerries 1-20'),(21,'small 21-46'),(47,'medium 47-70'),(71,'large and grand 71-100'),(101,'trials 101-112'),(113,'End Portals 113-116 and Nether 117-124')]
 def lines(ref):
     s=git('show',ref+':'+L,ok=False);out={}
@@ -26,6 +26,7 @@ def weave(refs):
         end=SEC[k+1][0] if k+1<len(SEC) else 999;t+=('\n' if k else '')+f'            // ---- {name}\n'+''.join(f'            {all_[n]}{"" if n==last else ","}\n' for n in sorted(all_) if first<=n<end)
     open(L,'w').write(s[:a]+t.rstrip('\n')+s[e:]);return all_
 if __name__=='__main__':
+    if git('status','--porcelain').strip(): sys.exit('commit or put away your own changes first: a merge would swallow them')
     git('fetch','-q','origin','+refs/heads/atm10*:refs/remotes/origin/atm10*');refs={}
     for b in sys.argv[1:] or ['medium','small','large','temples','nether','small2']:
         r='origin/atm10-'+b

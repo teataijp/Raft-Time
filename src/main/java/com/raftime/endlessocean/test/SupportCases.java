@@ -41,8 +41,10 @@ public final class SupportCases {
     }
     /** What the audit gets wrong; empty is right. */
     public static List<String> mistakes() {
-        List<String> bad = new ArrayList<>(); WRONG.forEach((k, f) -> { List<Support.Finding> l = Check.audit(isle(f)); if (l.stream().noneMatch(q -> q.must() && q.kind().equals(k.trim()))) bad.add("missed: " + k + " " + l); }); RIGHT.forEach((k, f) -> { List<Support.Finding> l = Check.audit(isle(f)); if (!l.isEmpty()) bad.add("false alarm: " + k + " " + l); }); return bad;
+        List<String> bad = new ArrayList<>(); WRONG.forEach((k, f) -> { List<Support.Finding> l = Check.audit(isle(f)); if (l.stream().noneMatch(q -> q.must() && q.kind().equals(k.trim()))) bad.add("missed: " + k + " " + l); }); RIGHT.forEach((k, f) -> { List<Support.Finding> l = Check.audit(isle(f)); if (!l.isEmpty()) bad.add("false alarm: " + k + " " + l); });
+        for (String k : List.of("loose", "lamp without hold", "chain without an anchor", "ladder without hold", "leaves without a branch", "plant on the wrong ground", "vine without a wall")) { Volume v = isle(WRONG.get(k)); List<Support.Finding> l = Support.mend(v); if (!l.isEmpty() || !Check.audit(v).isEmpty()) bad.add("not mended: " + k + " " + l); }
+        for (String k : List.of("half a door", "chest cannot open", "thin stem")) if (Support.mend(isle(WRONG.get(k))).isEmpty()) bad.add("mended what it must leave: " + k); return bad;
     }
-    public static int cases() { return WRONG.size() + RIGHT.size(); }
+    public static int cases() { return WRONG.size() + RIGHT.size() + 10; }
     public static void main(String[] a) { List<String> bad = mistakes(); bad.forEach(System.out::println); System.out.println(cases() + " cases, " + bad.size() + " wrong"); }
 }

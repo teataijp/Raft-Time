@@ -96,6 +96,20 @@ public final class Support {
 
     // ---------------------------------------------------------------- the findings
     public static List<Finding> findings(Volume v) { Support s = new Support(v); s.joined(); s.fixtures(); s.arms(); s.stems(); s.foliage(); s.chests(); s.many.forEach((k, n) -> { if (n > EACH) s.out.add(new Finding(!k.startsWith("?"), k.startsWith("?") ? k.substring(1) : k, 0, 0, 0, 1, "and " + (n - EACH) + " more of these elsewhere")); }); return s.out; }
+    /**
+     * For the game, on an island nobody has seen in the audit: takes away small things that nothing holds (a lamp, a tuft of leaves, a loose plank), which spares drawing the whole island again.
+     * Never touches what the island is played by: chests, doors, beds, and anything a hook or label stands on. Gives the faults that are left.
+     */
+    public static List<Finding> mend(Volume v) {
+        for (int pass = 0; ; pass++) {
+            Support s = new Support(v); s.waste = new BitSet(); s.joined(); s.fixtures(); s.arms(); s.stems(); s.foliage(); s.chests(); BitSet w = s.waste; for (Anchor a : v.anchors) { int c = v.cell(a.x(), a.z()), y = a.y() + v.sea; if (c >= 0) for (int k = -1; k < 3; k++) if (y + k >= 0 && y + k < v.ny) w.clear(c * v.ny + y + k); }
+            if (w.isEmpty() || pass == 3) return s.out.stream().filter(Finding::must).toList();
+            for (int i = w.nextSetBit(0); i >= 0; i = w.nextSetBit(i + 1)) { boolean wet = false; if (i % v.ny < v.sea) for (int d = 0; d < 5; d++) { int j = s.next(i, d); if (j >= 0 && v.v[j] == v.fluid.id) wet = true; } v.v[i] = wet ? v.fluid.id : 0; v.tag[i] = Volume.AUTO; v.blocks.remove(i); }
+        }
+    }
+    private BitSet waste; /** A loose piece larger than this is part of the picture, and worth another drawing. */ private static final int SCRAP = 40;
+    private void drop(int i) { if (waste != null) waste.set(i); }
+    private void drop(int[] w, int e) { if (waste != null && e <= SCRAP) for (int k = 0; k < e; k++) waste.set(w[k]); }
     private void find(boolean must, String kind, int i, int n, String what) { if (many.merge((must ? "" : "?") + kind, 1, Integer::sum) > EACH) return; int c = i / v.ny; out.add(new Finding(must, kind, (int) Math.floor(v.X[c]), i % v.ny - v.sea, (int) Math.floor(v.Z[c]), n, what)); }
     private static boolean carries(State s) { return s.sort == Sort.SOLID || s.sort == Sort.FRAME; }
 
@@ -114,9 +128,9 @@ public final class Support {
             while (a < e) { int k = w[a++]; State s = st(k); names.merge(s.name, 1, Integer::sum); if (v.tag[k] == Volume.BUILT || Mat.of(v.v[k] & 255).use == 'B') rock = false;
                 for (int d = 0; d < 6; d++) { int j = next(k, d); if (j < 0) continue; State t = st(j); if (t.sort == Sort.ROPE && rope.get(j) && (t.touch >> BACK[d] & 1) == 1) ties++; if (carries(t) && !seen.get(j) && !held.get(j) && (s.touch >> d & 1) == 1 && (t.touch >> BACK[d] & 1) == 1) { seen.set(j); if (e == w.length) w = Arrays.copyOf(w, e * 2); w[e++] = j; } } }
             if (ties > 0 && !rock && e <= 16 * ties) { for (int k = 0; k < e; k++) held.set(w[k]); continue; }
-            find(true, ties > 0 ? "too heavy for its chains" : rock ? "rock in mid-air" : "loose", w[lowest(w, e)], e, common(names) + (ties > 0 ? " on " + ties + " chain ends" : ""));
+            drop(w, e); find(true, ties > 0 ? "too heavy for its chains" : rock ? "rock in mid-air" : "loose", w[lowest(w, e)], e, common(names) + (ties > 0 ? " on " + ties + " chain ends" : ""));
         }
-        for (int k0 = 0; k0 < odds; k0++) { int i = odd[k0]; if (st(i).sort != Sort.ROPE || rope.get(i)) continue; int t = st(i).touch, up = next(i, (t & U) != 0 ? 4 : (t & E) != 0 ? 1 : 0); if (up >= 0 && st(up).sort == Sort.ROPE && (st(up).touch & t) != 0) continue; find(true, "chain without an anchor", i, 1, "its " + ((t & U) != 0 ? "upper" : "far") + " end meets " + (up < 0 ? "nothing" : st(up).text)); }
+        for (int k0 = 0; k0 < odds; k0++) { int i = odd[k0]; if (st(i).sort != Sort.ROPE || rope.get(i)) continue; int t = st(i).touch, up = next(i, (t & U) != 0 ? 4 : (t & E) != 0 ? 1 : 0); if (up >= 0 && st(up).sort == Sort.ROPE && (st(up).touch & t) != 0) continue; drop(i); find(true, "chain without an anchor", i, 1, "its " + ((t & U) != 0 ? "upper" : "far") + " end meets " + (up < 0 ? "nothing" : st(up).text)); }
     }
     private static int[] more(int[] q, int b) { return b == q.length ? Arrays.copyOf(q, b * 2) : q; }
     private int lowest(int[] w, int e) { int b = 0; for (int k = 1; k < e; k++) if (w[k] % v.ny < w[b] % v.ny) b = k; return b; }
@@ -134,10 +148,10 @@ public final class Support {
             if (exact && n.equals("dirt_path") && above >= 0 && st(above).full) find(true, "path under a block", i, 1, "turns to dirt under " + st(above).name);
             if (s.host >= 0) {
                 int j = next(i, s.host); State h = j < 0 ? null : st(j); boolean upper = "upper".equals(s.p.get("half"));
-                if (!upper && (h == null || !holds(s, n, h, BACK[s.host]))) find(true, (n.contains("lantern") || n.contains("torch") ? "lamp" : n.contains("sign") || n.contains("banner") ? "sign or banner" : n.equals("ladder") ? "ladder" : "fixture") + " without hold", i, 1, plain(s) + " needs its " + FACE[s.host] + " side held, there is " + plain(h));
-                else if (exact && !upper && soil(n) && !earth(h, j)) find(true, "plant on the wrong ground", i, 1, n + " on " + h.name);
-            } else if (s.host == -2) { int f = State.face(s.get("facing", "north")); boolean ok = false; for (int d : new int[]{(f + 1) % 4, (f + 3) % 4}) { int j = next(i, d); if (j >= 0 && (carries(st(j)) && (st(j).touch >> BACK[d] & 1) == 1 || st(j).host == -2)) ok = true; } if (!ok) find(true, "sign or banner without hold", i, 1, n + " facing " + FACE[f] + " needs a wall at one end"); }
-            else if (s.host == -3) { boolean ok = false; String want = ""; for (int d = 0; d < 6; d++) if ("true".equals(s.p.get(FACE[d]))) { want += FACE[d] + " "; int j = next(i, d); if (j >= 0 && (st(j).firm >> BACK[d] & 1) == 1) ok = true; } if (above >= 0 && st(above).name.equals(n)) ok = true; if (!ok) find(true, "vine without a wall", i, 1, n + " on side " + (want.isEmpty() ? "(none given)" : want.trim())); }
+                if (!upper && (h == null || !holds(s, n, h, BACK[s.host]))) { if (!n.endsWith("_door") && !n.endsWith("_bed")) drop(i); find(true, (n.contains("lantern") || n.contains("torch") ? "lamp" : n.contains("sign") || n.contains("banner") ? "sign or banner" : n.equals("ladder") ? "ladder" : "fixture") + " without hold", i, 1, plain(s) + " needs its " + FACE[s.host] + " side held, there is " + plain(h)); }
+                else if (exact && !upper && soil(n) && !earth(h, j)) { drop(i); find(true, "plant on the wrong ground", i, 1, n + " on " + h.name); }
+            } else if (s.host == -2) { int f = State.face(s.get("facing", "north")); boolean ok = false; for (int d : new int[]{(f + 1) % 4, (f + 3) % 4}) { int j = next(i, d); if (j >= 0 && (carries(st(j)) && (st(j).touch >> BACK[d] & 1) == 1 || st(j).host == -2)) ok = true; } if (!ok) drop(i); if (!ok) find(true, "sign or banner without hold", i, 1, n + " facing " + FACE[f] + " needs a wall at one end"); }
+            else if (s.host == -3) { boolean ok = false; String want = ""; for (int d = 0; d < 6; d++) if ("true".equals(s.p.get(FACE[d]))) { want += FACE[d] + " "; int j = next(i, d); if (j >= 0 && (st(j).firm >> BACK[d] & 1) == 1) ok = true; } if (above >= 0 && st(above).name.equals(n)) ok = true; if (!ok) drop(i); if (!ok) find(true, "vine without a wall", i, 1, n + " on side " + (want.isEmpty() ? "(none given)" : want.trim())); }
             else if (s.host == -4 && (u == null || u.sort != Sort.WET)) find(true, "fixture without hold", i, 1, "lily_pad needs water below");
             if (!exact) continue; halves(i, s, n, below, above);
             if ((n.endsWith("_fence") || n.endsWith("_wall") || n.endsWith("glass_pane") || n.equals("iron_bars")) && !s.p.containsKey("north") && !s.p.containsKey("east") && !s.p.containsKey("south") && !s.p.containsKey("west")) for (int d = 0; d < 4; d++) { int j = next(i, d); if (j >= 0 && st(j).name.equals(n)) { find(false, "does not join", i, 1, n + " beside another: the state names no side (north=true ...), so it is placed as a lone post"); break; } }
@@ -168,7 +182,7 @@ public final class Support {
         boolean door = n.endsWith("_door"), bed = n.endsWith("_bed"), low = s.get("half", "lower").equals("lower"), foot = s.get("part", "foot").equals("foot"); if (!door && !bed && !TALL.contains(n)) return; int f = State.face(s.get("facing", "north"));
         int j = bed ? next(i, foot ? f : BACK[f]) : low ? above : below; State o = j < 0 ? null : st(j); boolean ok = o != null && o.name.equals(n) && (bed ? o.get("part", "foot").equals("foot") != foot : o.get("half", "lower").equals("lower") != low);
         for (String k : bed ? new String[]{"facing"} : door ? new String[]{"facing", "hinge", "open"} : new String[0]) ok = ok && Objects.equals(o.p.get(k), s.p.get(k));
-        if (!ok) find(true, "half a " + (door ? "door" : bed ? "bed" : "plant"), i, 1, plain(s) + " finds " + plain(o) + " where its other half belongs");
+        if (!ok && !door && !bed) drop(i); if (!ok) find(true, "half a " + (door ? "door" : bed ? "bed" : "plant"), i, 1, plain(s) + " finds " + plain(o) + " where its other half belongs");
     }
     /** A chest opens only when no whole block lies on it; and every declared chest has to be one. */
     private void chests() {
@@ -221,7 +235,7 @@ public final class Support {
         for (int k0 = 0; k0 < odds; k0++) {
             int i = odd[k0]; if (st(i).sort != Sort.LEAF || seen.get(i)) continue; int e = 0; w[e++] = i; seen.set(i); List<Integer> near = new ArrayList<>();
             for (int a = 0; a < e; a++) { boolean wood = false; for (int d = 0; d < 6; d++) { int j = next(w[a], d); if (j < 0) continue; State t = st(j); if (carries(t) && held.get(j)) wood = true; if (t.sort == Sort.LEAF && !seen.get(j)) { seen.set(j); w = more(w, e); w[e++] = j; } } if (wood) near.add(w[a]); }
-            if (near.isEmpty()) { find(true, "leaves without a branch", w[lowest(w, e)], e, st(i).name); continue; }
+            if (near.isEmpty()) { drop(w, e); find(true, "leaves without a branch", w[lowest(w, e)], e, st(i).name); continue; }
             Map<Integer, Integer> dist = new HashMap<>(); ArrayDeque<Integer> q = new ArrayDeque<>(near); int m = 1, last = i; for (int k : near) dist.put(k, 1);
             while (!q.isEmpty()) { int k = q.poll(); m = dist.get(k); last = k; for (int d = 0; d < 6; d++) { int j = next(k, d); if (j >= 0 && st(j).sort == Sort.LEAF && dist.putIfAbsent(j, m + 1) == null) q.add(j); } }
             if (m > 8) find(false, "foliage far from wood", last, 1, st(i).name + ", " + m + " blocks from the nearest branch");

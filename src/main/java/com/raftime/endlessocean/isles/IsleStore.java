@@ -44,11 +44,11 @@ final class IsleStore {
     /** How often an island of 2.1 is drawn again for something that is not held up. */
     private static final int CARE = 4; /** Islands drawn again for that, and time spent looking, in ms. */ static final AtomicInteger UNSOUND = new AtomicInteger(), LOOKING = new AtomicInteger();
     /**
-     * Things on an island of 2.1 that nothing holds up (see build.Support). Designs are audited over many seeds before they are released, so this finds little; when it does, the next seed is
-     * drawn, as for a blocked route, and the best of a few is kept. The answer hangs on the seed alone, so a world always gets the same island.
+     * What on an island of 2.1 nothing holds up (see build.Support). Designs are audited over many seeds before they are released, so this finds little. Small things are taken away; for the rest
+     * the next seed is drawn, as for a blocked route, and the best of a few is kept. The answer hangs on the seed alone, so a world always gets the same island.
      */
     private static int faults(Isle i, Volume v, long seed) {
-        long t = System.nanoTime(); List<Support.Finding> f; try { f = Check.audit(v).stream().filter(Support.Finding::must).toList(); } catch (OutOfMemoryError e) { Isles.LOG.warn("[Isles] no memory to look over {}", i.name()); return 0; } LOOKING.addAndGet((int) ((System.nanoTime() - t) / 1000000)); if (!f.isEmpty()) { UNSOUND.incrementAndGet(); Isles.LOG.info("[Isles] {} seed {}: {} things without hold, first {}", i.name(), seed, f.size(), f.get(0)); } return f.size();
+        long t = System.nanoTime(); List<Support.Finding> f; try { f = Support.mend(v); } catch (OutOfMemoryError e) { Isles.LOG.warn("[Isles] no memory to look over {}", i.name()); return 0; } LOOKING.addAndGet((int) ((System.nanoTime() - t) / 1000000)); if (!f.isEmpty()) { UNSOUND.incrementAndGet(); Isles.LOG.info("[Isles] {} seed {}: {} faults, first {}", i.name(), seed, f.size(), f.get(0)); } return f.size();
     }
     /** What keeps a new End layout from being used: blocked routes, and anything the way to the End needs. */
     private static List<String> unfit(Volume v, List<String> bad) { List<String> o = new ArrayList<>(bad); o.addAll(com.raftime.endlessocean.isles.design2.EndCheck.problems(v)); if (Boolean.getBoolean("endlessocean.rejectend")) o.add("refused for a test"); return o; }
