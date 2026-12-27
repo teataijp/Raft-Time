@@ -1,0 +1,451 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :downloadAssets
+Failed to read downloaded asset index: task ':downloadAssets' property 'assetPropertiesFile'
+Loaded 111 artifacts from /home/runner/work/Raft-Time/Raft-Time/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+
+> Task :writeServerLegacyClasspath
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[12:59:50] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --nogui]
+[12:59:50] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[12:59:50] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[12:59:51] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[12:59:51] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[12:59:51] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[12:59:51] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Endless Ocean 2.1.0-beta.1 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+[12:59:53] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[12:59:53] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[12:59:53] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:59:53] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:59:53] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:59:53] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:59:53] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:59:53] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[12:59:53] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[12:59:54] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/EgyptianArcherEchoEntity1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.EgyptianArcherEchoEntity1211)
+[12:59:54] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/AztecWarriorEchoEntity1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.AztecWarriorEchoEntity1211)
+[12:59:54] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/RomanLegionaryEchoEntity1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.RomanLegionaryEchoEntity1211)
+[12:59:54] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/GuandaoVisualBehavior1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.GuandaoVisualBehavior1211)
+[12:59:56] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[13:00:08] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[13:00:08] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[13:00:08] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[13:00:08] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[13:00:08] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[13:00:08] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[13:00:08] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[13:00:09] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[13:00:12] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[13:00:12] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[13:00:12] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[13:00:13] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[13:00:14] [main/INFO] [minecraft/RecipeManager]: Loaded 1576 recipes
+[13:00:15] [main/INFO] [minecraft/AdvancementTree]: Loaded 1459 advancements
+[13:00:15] [main/INFO] [Curios API/]: Loaded 14 curio slots
+[13:00:15] [main/WARN] [minecraft/MappedRegistry]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: cataclysm:needs_black_steel_tool, cataclysm:needs_monstrosity_tool
+[13:00:16] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[13:00:16] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[13:00:16] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[13:00:16] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[13:00:16] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[13:00:16] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[13:00:16] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[13:00:16] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[13:00:16] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[13:00:16] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[13:00:16] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[13:00:16] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[13:00:16] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[13:00:16] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[13:00:16] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[13:00:16] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Raft-Time/Raft-Time/run/.sable/natives
+[2026-12-27T13:00:16.792168992Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[13:00:16] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[13:00:17] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the overworld is an ocean of islands
+[13:00:26] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crescent Bay at 0 0 (cherry slopes) in 8875 ms, 1501 KB
+[13:00:26] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] spawn on the beach at BlockPos{x=33, y=65, z=5}
+[13:00:26] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-27T13:00:26.242201934Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[13:00:26] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[13:00:26] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-27T13:00:26.477869525Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[13:00:26] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[13:00:26] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the Nether is a lava ocean
+[13:00:26] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[13:00:26] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:27] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:28] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:28] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:28] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:29] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:29] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:30] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:33] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Twin Sentinels at 3002 208 (violet) in 7572 ms, 1546 KB
+[13:00:34] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:34] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:34] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:34] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:34] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:34] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:34] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:34] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:34] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:35] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:35] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:36] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:36] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:37] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:38] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:38] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:38] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:39] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:39] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:40] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:40] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Soul Terraces at 0 0 (basalt tiers) in 6407 ms, 1671 KB
+[13:00:41] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:41] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:41] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:42] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:42] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:44] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:44] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:45] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:45] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:46] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:46] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:47] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:47] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:48] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:00:48] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 34%
+[13:00:49] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 22622 ms
+[13:00:49] [Server thread/INFO] [minecraft/DedicatedServer]: Done (32.624s)! For help, type "help"
+[13:00:49] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[13:00:49] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[13:00:49] [Server thread/WARN] [ne.ne.ne.co.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[XTEST] ok   raft of 3, sails furled: from 52.82% to 75.19% of the way down, 22.28% of the width, horizon at 33.19%; 7.08 blocks away, 2.23 above the sea, looks down 13.24 degrees
+[XTEST] ok   raft of 3, sails furled stays in the picture: margin 0.23
+[XTEST] ok   raft of 3, sails furled while looking round: furthest point 0.65
+[XTEST] ok   raft of 5, sails furled: from 49.00% to 88.00% of the way down, 17.14% of the width, horizon at 35.55%; 14.07 blocks away, 7.58 above the sea, looks down 11.44 degrees
+[XTEST] ok   raft of 5, sails furled stays in the picture: margin 0.04
+[XTEST] ok   raft of 5, sails furled while looking round: furthest point 0.76
+[XTEST] ok   raft of 5, sails set: from 49.00% to 88.00% of the way down, 17.14% of the width, horizon at 35.55%; 14.07 blocks away, 7.58 above the sea, looks down 11.44 degrees
+[XTEST] ok   raft of 5, sails set stays in the picture: margin 0.04
+[XTEST] ok   raft of 5, sails set while looking round: furthest point 0.76
+[XTEST] ok   small ship of 9, sails furled: from 49.00% to 88.00% of the way down, 16.21% of the width, horizon at 35.55%; 16.65 blocks away, 8.06 above the sea, looks down 11.44 degrees
+[XTEST] ok   small ship of 9, sails furled stays in the picture: margin 0.04
+[XTEST] ok   small ship of 9, sails furled while looking round: furthest point 0.76
+[XTEST] ok   small ship of 9, sails set: from 49.00% to 88.00% of the way down, 16.21% of the width, horizon at 35.55%; 16.65 blocks away, 8.06 above the sea, looks down 11.44 degrees
+[XTEST] ok   small ship of 9, sails set stays in the picture: margin 0.04
+[XTEST] ok   small ship of 9, sails set while looking round: furthest point 0.76
+[XTEST] ok   sloop of 15, sails furled: from 44.16% to 88.00% of the way down, 13.48% of the width, horizon at 34.70%; 27.86 blocks away, 14.69 above the sea, looks down 12.09 degrees
+[XTEST] ok   sloop of 15, sails furled stays in the picture: margin 0.04
+[XTEST] ok   sloop of 15, sails furled while looking round: furthest point 0.76
+[XTEST] ok   sloop of 15, sails set: from 44.16% to 88.00% of the way down, 13.48% of the width, horizon at 34.70%; 27.86 blocks away, 14.69 above the sea, looks down 12.09 degrees
+[XTEST] ok   sloop of 15, sails set stays in the picture: margin 0.04
+[XTEST] ok   sloop of 15, sails set while looking round: furthest point 0.76
+[XTEST] ok   broad barge of 14, sails furled: from 45.52% to 88.00% of the way down, 30.59% of the width, horizon at 34.94%; 26.11 blocks away, 13.62 above the sea, looks down 11.91 degrees
+[XTEST] ok   broad barge of 14, sails furled stays in the picture: margin 0.04
+[XTEST] ok   broad barge of 14, sails furled while looking round: furthest point 0.76
+[XTEST] ok   broad barge of 14, sails set: from 45.52% to 88.00% of the way down, 30.59% of the width, horizon at 34.94%; 26.11 blocks away, 13.62 above the sea, looks down 11.91 degrees
+[XTEST] ok   broad barge of 14, sails set stays in the picture: margin 0.04
+[XTEST] ok   broad barge of 14, sails set while looking round: furthest point 0.76
+[XTEST] ok   brig of 27, sails furled: from 32.18% to 88.00% of the way down, 18.56% of the width, horizon at 32.59%; 35.87 blocks away, 17.84 above the sea, looks down 13.70 degrees
+[XTEST] ok   brig of 27, sails furled stays in the picture: margin 0.04
+[XTEST] ok   brig of 27, sails furled while looking round: furthest point 0.76
+[XTEST] ok   brig of 27, sails set: from 32.18% to 88.00% of the way down, 18.56% of the width, horizon at 32.59%; 35.87 blocks away, 17.84 above the sea, looks down 13.70 degrees
+[XTEST] ok   brig of 27, sails set stays in the picture: margin 0.04
+[XTEST] ok   brig of 27, sails set while looking round: furthest point 0.76
+[XTEST] ok   longship of 40, sails furled: from 37.55% to 88.00% of the way down, 8.34% of the width, horizon at 33.54%; 42.23 blocks away, 17.23 above the sea, looks down 12.98 degrees
+[XTEST] ok   longship of 40, sails furled stays in the picture: margin 0.04
+[XTEST] ok   longship of 40, sails furled while looking round: furthest point 0.80
+[XTEST] ok   longship of 40, sails set: from 37.55% to 88.00% of the way down, 10.41% of the width, horizon at 33.54%; 42.23 blocks away, 17.23 above the sea, looks down 12.98 degrees
+[XTEST] ok   longship of 40, sails set stays in the picture: margin 0.04
+[XTEST] ok   longship of 40, sails set while looking round: furthest point 0.78
+[XTEST] ok   grand ship of 48, sails furled: from 22.50% to 88.00% of the way down, 23.14% of the width, horizon at 30.87%; 51.22 blocks away, 23.40 above the sea, looks down 15.00 degrees
+[XTEST] ok   grand ship of 48, sails furled stays in the picture: margin 0.04
+[XTEST] ok   grand ship of 48, sails furled while looking round: furthest point 0.80
+[XTEST] ok   grand ship of 48, sails set: from 22.50% to 88.00% of the way down, 23.14% of the width, horizon at 30.87%; 51.22 blocks away, 23.40 above the sea, looks down 15.00 degrees
+[XTEST] ok   grand ship of 48, sails set stays in the picture: margin 0.04
+[XTEST] ok   grand ship of 48, sails set while looking round: furthest point 0.80
+[XTEST] ok   grand ship of 60, sails furled: from 22.50% to 88.00% of the way down, 25.30% of the width, horizon at 30.87%; 57.89 blocks away, 24.11 above the sea, looks down 15.00 degrees
+[XTEST] ok   grand ship of 60, sails furled stays in the picture: margin 0.04
+[XTEST] ok   grand ship of 60, sails furled while looking round: furthest point 0.80
+[XTEST] ok   grand ship of 60, sails set: from 22.50% to 88.00% of the way down, 25.30% of the width, horizon at 30.87%; 57.89 blocks away, 24.11 above the sea, looks down 15.00 degrees
+[XTEST] ok   grand ship of 60, sails set stays in the picture: margin 0.04
+[XTEST] ok   grand ship of 60, sails set while looking round: furthest point 0.80
+[XTEST] ok   tower raft, sails furled: from 28.84% to 88.00% of the way down, 11.08% of the width, horizon at 32.00%; 26.38 blocks away, 19.02 above the sea, looks down 14.15 degrees
+[XTEST] ok   tower raft, sails furled stays in the picture: margin 0.04
+[XTEST] ok   tower raft, sails furled while looking round: furthest point 0.80
+[XTEST] ok   tower raft, sails set: from 28.84% to 88.00% of the way down, 24.47% of the width, horizon at 32.00%; 26.38 blocks away, 19.02 above the sea, looks down 14.15 degrees
+[XTEST] ok   tower raft, sails set stays in the picture: margin 0.04
+[XTEST] ok   tower raft, sails set while looking round: furthest point 0.80
+[XTEST] ok   raft of 5 at 12 blocks a second straight on: pixels from frame to frame: 60 fps 0.00, 144 fps 0.00, uneven frames 0.00, uneven ticks 60 fps 0.00, uneven ticks 144 fps 0.00, uneven ticks uneven frames 0.00, sharpest change of that speed 0.00
+[XTEST] ok   raft of 5 at 12 blocks a second in a turn: pixels from frame to frame: 60 fps 0.00, 144 fps 0.00, uneven frames 0.00, uneven ticks 60 fps 0.00, uneven ticks 144 fps 0.00, uneven ticks uneven frames 0.00, sharpest change of that speed 0.00
+[XTEST] ok   raft of 5 at 12 blocks a second in a swell of 3: pixels from frame to frame: 60 fps 0.00, 144 fps 0.00, uneven frames 0.00, uneven ticks 60 fps 0.00, uneven ticks 144 fps 0.00, uneven ticks uneven frames 0.00, sharpest change of that speed 0.00
+[XTEST] ok   raft of 5 at 12 blocks a second in a storm of 9: pixels from frame to frame: 60 fps 0.03, 144 fps 0.04, uneven frames 0.05, uneven ticks 60 fps 0.02, uneven ticks 144 fps 0.00, uneven ticks uneven frames 0.02, sharpest change of that speed 0.11
+[XTEST] ok   sloop of 15 at 12 blocks a second straight on: pixels from frame to frame: 60 fps 0.00, 144 fps 0.00, uneven frames 0.00, uneven ticks 60 fps 0.00, uneven ticks 144 fps 0.00, uneven ticks uneven frames 0.00, sharpest change of that speed 0.00
+[XTEST] ok   sloop of 15 at 12 blocks a second in a turn: pixels from frame to frame: 60 fps 0.00, 144 fps 0.00, uneven frames 0.00, uneven ticks 60 fps 0.00, uneven ticks 144 fps 0.00, uneven ticks uneven frames 0.00, sharpest change of that speed 0.00
+[XTEST] ok   sloop of 15 at 12 blocks a second in a swell of 3: pixels from frame to frame: 60 fps 0.00, 144 fps 0.00, uneven frames 0.00, uneven ticks 60 fps 0.00, uneven ticks 144 fps 0.00, uneven ticks uneven frames 0.00, sharpest change of that speed 0.00
+[XTEST] ok   sloop of 15 at 12 blocks a second in a storm of 9: pixels from frame to frame: 60 fps 0.01, 144 fps 0.00, uneven frames 0.01, uneven ticks 60 fps 0.00, uneven ticks 144 fps 0.00, uneven ticks uneven frames 0.00, sharpest change of that speed 0.00
+[XTEST] ok   grand ship of 60 at 12 blocks a second straight on: pixels from frame to frame: 60 fps 0.00, 144 fps 0.00, uneven frames 0.00, uneven ticks 60 fps 0.00, uneven ticks 144 fps 0.00, uneven ticks uneven frames 0.00, sharpest change of that speed 0.00
+[XTEST] ok   grand ship of 60 at 12 blocks a second in a turn: pixels from frame to frame: 60 fps 0.00, 144 fps 0.00, uneven frames 0.00, uneven ticks 60 fps 0.00, uneven ticks 144 fps 0.00, uneven ticks uneven frames 0.00, sharpest change of that speed 0.00
+[XTEST] ok   grand ship of 60 at 12 blocks a second in a swell of 3: pixels from frame to frame: 60 fps 0.00, 144 fps 0.00, uneven frames 0.00, uneven ticks 60 fps 0.00, uneven ticks 144 fps 0.00, uneven ticks uneven frames 0.00, sharpest change of that speed 0.00
+[XTEST] ok   grand ship of 60 at 12 blocks a second in a storm of 9: pixels from frame to frame: 60 fps 0.00, 144 fps 0.00, uneven frames 0.00, uneven ticks 60 fps 0.00, uneven ticks 144 fps 0.00, uneven ticks uneven frames 0.00, sharpest change of that speed 0.00
+[XTEST] ok   raft of 5 at 12 blocks a second: on a ship that is drawn with jolts of 34.62 mm the camera makes the same, 34.62; she moves at most 0.00 pixels a frame on a screen of 720
+[XTEST] ok   raft of 5 in a turn: trails by up to 10.67 degrees, passes by 0.00
+[XTEST] ok   raft of 5 turns alike at any frame rate: behind by 10.67, 10.67 and 10.67 degrees at 2, 30 and 240 frames a second
+[XTEST] ok   raft of 5 with uneven frames: off by 0.00 blocks
+[XTEST] ok   brig of 27 at 12 blocks a second: on a ship that is drawn with jolts of 34.62 mm the camera makes the same, 34.62; she moves at most 0.00 pixels a frame on a screen of 720
+[XTEST] ok   brig of 27 in a turn: trails by up to 10.67 degrees, passes by 0.00
+[XTEST] ok   brig of 27 turns alike at any frame rate: behind by 10.67, 10.67 and 10.67 degrees at 2, 30 and 240 frames a second
+[XTEST] ok   brig of 27 with uneven frames: off by 0.00 blocks
+[XTEST] ok   grand ship of 60 at 12 blocks a second: on a ship that is drawn with jolts of 34.62 mm the camera makes the same, 34.62; she moves at most 0.00 pixels a frame on a screen of 720
+[XTEST] ok   grand ship of 60 in a turn: trails by up to 10.67 degrees, passes by 0.00
+[XTEST] ok   grand ship of 60 turns alike at any frame rate: behind by 10.67, 10.67 and 10.67 degrees at 2, 30 and 240 frames a second
+[XTEST] ok   grand ship of 60 with uneven frames: off by 0.00 blocks
+[XTEST] ok   raft of 5, the wheel of the mouse: close: 3.00 behind the helmsman's head and 1.36 above it, head at -0.33; whole ship 14.07, furthest 33.77 blocks; at most 0.70 blocks a frame on the way in
+[XTEST] ok   raft of 5, close by in the swell: the helmsman's head gets no further than 0.34 from the middle
+[XTEST] ok   sloop of 15, the wheel of the mouse: close: 3.00 behind the helmsman's head and 1.35 above it, head at -0.33; whole ship 27.86, furthest 66.83 blocks; at most 1.59 blocks a frame on the way in
+[XTEST] ok   sloop of 15, close by in the swell: the helmsman's head gets no further than 0.34 from the middle
+[XTEST] ok   brig of 27, the wheel of the mouse: close: 2.99 behind the helmsman's head and 1.36 above it, head at -0.33; whole ship 35.87, furthest 86.12 blocks; at most 1.89 blocks a frame on the way in
+[XTEST] ok   brig of 27, close by in the swell: the helmsman's head gets no further than 0.34 from the middle
+[XTEST] ok   grand ship of 60, the wheel of the mouse: close: 2.99 behind the helmsman's head and 1.36 above it, head at -0.33; whole ship 57.89, furthest 139.06 blocks; at most 2.67 blocks a frame on the way in
+[XTEST] ok   grand ship of 60, close by in the swell: the helmsman's head gets no further than 0.34 from the middle
+[XTEST] ok   the view returns behind the ship while steering: from 120.00 to 0.50
+[XTEST] ok   unless that is switched off: 90.50
+[XTEST] ok   never further than the world is drawn: 40.00
+[XTEST] ok   raft of 5, a cliff astern: seen 100.00% on average, at least 100.00%; a plain camera would fall to 0.00%; quickest move 0.04 blocks a frame, ends 7.74 away, down 46.46
+[XTEST] ok   raft of 5, a cliff alongside: seen 100.00% on average, at least 100.00%; a plain camera would fall to 0.00%; quickest move 0.05 blocks a frame, ends 7.09 away, down 57.47
+[XTEST] ok   raft of 5, sailing past a stack: seen 100.00% on average, at least 100.00%; a plain camera would fall to 0.00%; quickest move 0.39 blocks a frame, ends 16.37 away, down 11.44
+[XTEST] ok   raft of 5, sailing under an arch: seen 100.00% on average, at least 100.00%; a plain camera would fall to 100.00%; quickest move 0.09 blocks a frame, ends 14.99 away, down 11.44
+[XTEST] ok   sloop of 15, a cliff astern: seen 100.00% on average, at least 100.00%; a plain camera would fall to 0.00%; quickest move 0.11 blocks a frame, ends 16.21 away, down 58.12
+[XTEST] ok   sloop of 15, a cliff alongside: seen 100.00% on average, at least 100.00%; a plain camera would fall to 0.00%; quickest move 0.10 blocks a frame, ends 11.46 away, down 58.13
+[XTEST] ok   sloop of 15, sailing past a stack: seen 99.87% on average, at least 82.00%; a plain camera would fall to 0.00%; quickest move 3.09 blocks a frame, ends 29.67 away, down 12.09
+[XTEST] ok   sloop of 15, sailing under an arch: seen 100.00% on average, at least 100.00%; a plain camera would fall to 0.00%; quickest move 0.22 blocks a frame, ends 29.67 away, down 12.09
+[XTEST] ok   brig of 27, a cliff astern: seen 100.00% on average, at least 100.00%; a plain camera would fall to 0.00%; quickest move 0.16 blocks a frame, ends 28.34 away, down 59.73
+[XTEST] ok   brig of 27, a cliff alongside: seen 100.00% on average, at least 100.00%; a plain camera would fall to 0.00%; quickest move 0.14 blocks a frame, ends 17.26 away, down 59.75
+[XTEST] ok   brig of 27, sailing past a stack: seen 99.59% on average, at least 82.00%; a plain camera would fall to 0.00%; quickest move 12.02 blocks a frame, ends 37.97 away, down 13.70
+[XTEST] ok   brig of 27, sailing under an arch: seen 100.00% on average, at least 100.00%; a plain camera would fall to 100.00%; quickest move 0.00 blocks a frame, ends 38.20 away, down 13.70
+[XTEST] ok   grand ship of 60, a cliff astern: seen 100.00% on average, at least 100.00%; a plain camera would fall to 0.00%; quickest move 0.27 blocks a frame, ends 59.20 away, down 61.03
+[XTEST] ok   grand ship of 60, a cliff alongside: seen 100.00% on average, at least 100.00%; a plain camera would fall to 0.00%; quickest move 0.30 blocks a frame, ends 32.87 away, down 73.03
+[XTEST] ok   grand ship of 60, sailing past a stack: seen 99.30% on average, at least 82.00%; a plain camera would fall to 0.00%; quickest move 1.00 blocks a frame, ends 59.44 away, down 15.00
+[XTEST] ok   grand ship of 60, sailing under an arch: seen 100.00% on average, at least 100.00%; a plain camera would fall to 100.00%; quickest move 0.00 blocks a frame, ends 61.65 away, down 15.00
+[XTEST] ok   raft of 3 on waves of 3.00: at least 1.91 above the water, furthest point of the ship at 0.60, heave 0.38 blocks a second at most
+[XTEST] ok   raft of 3 on waves of 11.00: at least 1.80 above the water, furthest point of the ship at 0.44, heave 0.69 blocks a second at most
+[XTEST] ok   raft of 5 on waves of 3.00: at least 7.38 above the water, furthest point of the ship at 0.76, heave 0.77 blocks a second at most
+[XTEST] ok   raft of 5 on waves of 11.00: at least 4.49 above the water, furthest point of the ship at 0.88, heave 2.78 blocks a second at most
+[XTEST] ok   sloop of 15 on waves of 3.00: at least 14.18 above the water, furthest point of the ship at 0.73, heave 0.77 blocks a second at most
+[XTEST] ok   sloop of 15 on waves of 11.00: at least 10.15 above the water, furthest point of the ship at 0.82, heave 2.79 blocks a second at most
+[XTEST] ok   grand ship of 60 on waves of 3.00: at least 22.51 above the water, furthest point of the ship at 0.68, heave 0.77 blocks a second at most
+[XTEST] ok   grand ship of 60 on waves of 11.00: at least 17.32 above the water, furthest point of the ship at 0.74, heave 2.79 blocks a second at most
+[XTEST] ok   setting sail: down 13.70 to 13.70, away 35.87 to 35.87, at most 0.00 blocks a second
+[XTEST] ok   a bigger ship all at once: away 35.87 to 45.09, at most 2.85 blocks a second
+[XTEST] helm camera: 118 checks, 0 failed
+[XTEST] ok   the helm's camera, by numbers: 118 looks at ships from 3 to 60 blocks
+[13:00:51] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2239ms or 223 ticks behind
+[XTEST] ok   this world is an ocean and its waves run: 
+[XTEST] ok   open water found: (232.0, 63.0, -869.0)
+[XTEST] ok   waves are held back around an island and free at sea: 0.12 there, 1.00 here
+[XTEST] ok   recipe raft_core: 
+[XTEST] ok   recipe medium_sail: 
+[XTEST] ok   recipe large_sail: 
+[XTEST] ok   recipe grand_sail: 
+[13:00:52] [Server thread/INFO] [minecraft/PlayerList]: Founder[embedded] logged in with entity id 19 at (31.5, 65.0, 5.5)
+[13:00:52] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Founder
+[13:00:52] [Server thread/INFO] [minecraft/MinecraftServer]: Founder joined the game
+[13:01:00] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Crab Pots at 927 -836 (smoke and mud) in 2386 ms, 632 KB
+[13:01:06] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Scorpion Tail at -484 -566 (dusk violet) in 8903 ms, 2530 KB
+[XTEST] ok   a raft core used on water launches a raft: CONSUME
+[XTEST] ok   its nine blocks move as one structure: 9 blocks, mass 5.0
+[13:01:10] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Mooncalf Cove at 574 -1887 (shell sandstone) in 3187 ms, 973 KB
+[13:01:10] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Ships Nail at 1604 -697 (black socket) in 310 ms, 190 KB
+[XTEST] ok   the raft rides the surface: core -0.07 from the surface
+[XTEST] ok   its owner counts as aboard: 1
+[XTEST] ok   a stroke on the port side moves the raft on and its bow to starboard: stroke true spin -0.26
+[XTEST] ok   the stroke still drives the raft six ticks later and has not hurt her: speed through the water -0.02 to 0.91, spin -0.16, 0 damaged
+[XTEST] ok   a bare raft packs up into its core and is gone at once: packed true
+[13:01:13] [Server thread/INFO] [minecraft/PlayerList]: Helm0[embedded] logged in with entity id 81 at (31.5, 65.0, 3.5)
+[13:01:13] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Helm0
+[13:01:13] [Server thread/INFO] [minecraft/MinecraftServer]: Helm0 joined the game
+[13:01:15] [Server thread/INFO] [minecraft/PlayerList]: Helm1[embedded] logged in with entity id 83 at (31.5, 65.0, 5.5)
+[13:01:15] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Helm1
+[13:01:15] [Server thread/INFO] [minecraft/MinecraftServer]: Helm1 joined the game
+[13:01:15] [Server thread/INFO] [minecraft/PlayerList]: Helm2[embedded] logged in with entity id 84 at (34.5, 65.0, 6.5)
+[13:01:15] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Helm2
+[13:01:15] [Server thread/INFO] [minecraft/MinecraftServer]: Helm2 joined the game
+[13:01:15] [Server thread/INFO] [minecraft/PlayerList]: Helm3[embedded] logged in with entity id 85 at (35.5, 65.0, 5.5)
+[13:01:15] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Helm3
+[13:01:15] [Server thread/INFO] [minecraft/MinecraftServer]: Helm3 joined the game
+[13:01:26] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Sand Organ at 505 639 (goldmesa) in 7658 ms, 4978 KB
+[XTEST] ok   a small raft with a heavy load on one side sits level: leans -0.31 degrees on the whole, 6.20 at most
+[XTEST] ok   a hull of 20 lies level and quiet: tilt 1.06 speed 0.44 hold 0.00 ride -0.18
+[XTEST] ok   a hull of 64 lies level and quiet: tilt 0.52 speed 0.44 hold 0.00 ride -0.15
+[XTEST] ok   a hull of 235 lies level and quiet: tilt 0.52 speed 0.44 hold 174.00 ride -0.76
+[XTEST] ok   a hull of 758 lies level and quiet: tilt 0.54 speed 0.44 hold 1006.00 ride -0.72
+[13:02:13] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 70190ms or 7019 ticks behind
+[13:02:23] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Dragonfly Fen at -600 544 (turning copper) in 4441 ms, 2407 KB
+[XTEST] ok   speed of 20 ship blocks under sail 1.0: 4.08 against 4.08
+[XTEST] ok   speed of 64 ship blocks under sail 4.0: 5.53 against 5.54
+[XTEST] ok   speed of 235 ship blocks under sail 7.0: 4.74 against 4.75
+[XTEST] ok   speed of 758 ship blocks under sail 18.0: 5.15 against 5.16
+[XTEST] note four ships sailing: 32.32 ms a tick, 1.78 of it ours, before 37.11
+[XTEST] ok   they keep their course: 0.81 degrees
+[XTEST] ok   a wheel takes a helmsman: 
+[XTEST] ok   the rudder turns the ship to starboard: -25.42 degrees at rudder 1.00
+[XTEST] ok   the anchor flies to the side the wheel is turned to: 9.67 blocks to starboard
+[XTEST] ok   both anchors hold: 
+[XTEST] ok   a fast light ship swings round its anchor: 185.97 degrees in 10 s, never further than 16.99
+[XTEST] ok   a heavy ship drags its anchor along: 31.53 blocks
+[XTEST] ok   raising it mid-swing sets the ship free at once, still turning: spin -4.94 then -3.47
+[13:02:52] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Spine at 1557 572 (frost) in 13767 ms, 3274 KB
+[13:02:55] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 31177ms or 3117 ticks behind
+[XTEST] ok   a slow ship comes to rest at its anchor: 0.01 blocks/s after 4.64 blocks
+[XTEST] ok   and stays there: 0.00 blocks in 10 s
+[XTEST] ok   a load on one side leaves her level: -0.05 to 0.21 degrees toward the load
+[13:03:08] [Server thread/INFO] [minecraft/PlayerList]: Helm4[embedded] logged in with entity id 1623 at (31.5, 65.0, 3.5)
+[13:03:08] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Helm4
+[13:03:08] [Server thread/INFO] [minecraft/MinecraftServer]: Helm4 joined the game
+[XTEST] ok   crew finds the weapon and it is free: [Weapon[pos=BlockPos{x=20481033, y=129, z=20481032}, kind=CANNON, loaded=false, ready=false, free=true]]
+[XTEST] ok   crew claims it: 
+[XTEST] ok   crew loads it out of a chest: 
+[XTEST] ok   not ready before its reload time: 
+[XTEST] ok   strangers are not at war: 
+[XTEST] ok   deck has room: 15
+[XTEST] ok   crew fires at a ship: range 24.90
+[XTEST] ok   the gun kicks the light ship back: 0.00 to -0.90
+[XTEST] ok   she still runs back five ticks later, unhurt by it: 0.00 to -0.44, 0 damaged before, 0 after
+[XTEST] ok   the shot harms a ship nobody is aboard, as only players' may: 0 damaged, 75 of 76 blocks left
+[XTEST] ok   which starts a war: 
+[XTEST] ok   weather and creatures leave a ship without people alone: 
+[XTEST] ok   a stranger aboard does not lay a ship open, one of her own does: 
+[XTEST] ok   a vanilla team sails together where FTB Teams is missing: 
+[XTEST] ok   crew goes over to the other ship: (186.9777141121122, 64.75735847153622, -607.4840906972689)
+[XTEST] ok   damage is kept with the ship it belongs to: 
+[XTEST] ok   crew mends it with planks from the chest: listed true, mended true, worn 15.00 of [Worn[pos=BlockPos{x=20481032, y=128, z=20481033}, hp=10.0, max=50.0]], core BlockPos{x=20481032, y=128, z=20481032}, planks 9, chests [BlockPos{x=20481032, y=129, z=20481030}]
+[XTEST] ok   a net on any ship holds a crate that drifts by: (165.96072019669887, 62.13651216589054, -607.9737768038411) net (164.9004966535123, 62.351815775042894, -607.6221820922419)
+[13:03:20] [Server thread/INFO] [minecraft/PlayerList]: Helm5[embedded] logged in with entity id 1962 at (31.5, 65.0, 4.5)
+[13:03:20] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Helm5
+[13:03:20] [Server thread/INFO] [minecraft/MinecraftServer]: Helm5 joined the game
+[13:03:34] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 28026ms or 2802 ticks behind
+[XTEST] ok   a ship under sail stoves in a raft: 5 damaged, 16 of 16 blocks left
+[XTEST] ok   and hardly loses way herself: 4.38 to 4.70
+[XTEST] ok   the raft was pushed along: 43.15
+[13:03:35] [Server thread/INFO] [minecraft/PlayerList]: Helm6[embedded] logged in with entity id 2299 at (31.5, 65.0, 5.5)
+[13:03:35] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Helm6
+[13:03:35] [Server thread/INFO] [minecraft/MinecraftServer]: Helm6 joined the game
+[XTEST] ok   one hull of netherite fits a ship, and nothing else: left in hand 1
+[XTEST] ok   rammed, she is pushed but not scratched: 2 blows, 0 damaged, 16 of 16 blocks, pushed 63.30
+[XTEST] ok   waves and rocks do nothing, teeth and cannon still do: 0.0, 5.0, 10.0
+[XTEST] ok   taken off, it comes back and she is wood again: 1 endlessocean:netherite_hull
+[XTEST] ok   and back through the slot: 
+[XTEST] ok   ships follow storm waves without standing on end: tilt 17.09 and 15.41, off the surface 0.64
+[XTEST] ok   a cow keeps its feet on the deck: moved 0.05, in the air for 0 of 400 ticks
+[13:04:24] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Hollow Compass at 1868 -1560 (rose) in 6581 ms, 2560 KB
+[XTEST] ok   a sound hull keeps the sea out: hold 174.00 water 0.00
+[13:04:27] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 42138ms or 4213 ticks behind
+[XTEST] ok   a hole in the floor is found and lets water in: 1 holes, 5.59 blocks of water
+[XTEST] ok   water stands in the hold: 129.09807
+[XTEST] ok   crew patches it from the chest: 
+[XTEST] ok   patched, she is pumped dry: 5.59 to 0.00
+[13:05:00] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Honeycomb Head at -1607 -725 (amber) in 8171 ms, 3166 KB
+[XTEST] ok   water aboard presses her down: 0.69 to 1.03 under the surface with 27.01 to 42.40 blocks of water
+[13:05:19] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 41518ms or 4151 ticks behind
+[13:05:34] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] inland_sea seed 261262 drawn again, blocked: [walk: swim to the temple isle]
+[13:05:49] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Inland Sea at -1368 -1715 (autumn) in 22757 ms, 5936 KB
+[13:05:50] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[13:05:52] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[13:05:52] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[13:06:26] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 55783ms or 5578 ticks behind
+[XTEST] ok   left alone with six holes she founders: water 173.00 of 173.00
+[13:07:10] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Split Canyon at 573 -2664 (autumn) in 3736 ms, 1532 KB
+[13:07:21] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 43378ms or 4337 ticks behind
+[13:08:20] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 48244ms or 4824 ticks behind
+[13:08:27] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Sunspoke Flats at 347 1854 (red coast, white salt) in 3947 ms, 2788 KB
+[XTEST] ok   her record is closed: at (302.97320556640625, 45.961788177490234, -28.36277198791504)
+[XTEST] ok   she lies on the seabed as ordinary blocks: 205 planks at BlockPos{x=302, y=44, z=-28}
+[XTEST] ok   with her cargo: 13 emeralds
+[XTEST] ok   and her netherite hull: 1
+[13:08:58] [Server thread/INFO] [minecraft/PlayerList]: Helm7[embedded] logged in with entity id 7221 at (31.5, 65.0, 6.5)
+[13:08:58] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Helm7
+[13:08:58] [Server thread/INFO] [minecraft/MinecraftServer]: Helm7 joined the game
+[13:09:08] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Empty Council at -537 1700 (white) in 13141 ms, 6370 KB
+[XTEST] ok   her masts stand twenty high: 4 sails
+[13:09:25] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 54563ms or 5456 ticks behind
+[XTEST] ok   speed of the grand ship of 2742 blocks: 7.04 against 7.04
+[XTEST] note grand ship: 59.21 ms a tick, 0.53 of it ours
+[XTEST] ok   a raft floats on a lake above the sea: core at 120.83, water at 120.89
+[13:10:19] [Server thread/INFO] [minecraft/MinecraftServer]: Founder has made the advancement [We Need to Go Deeper]
+[13:10:27] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Rift at -1101 -955 (basalt wall) in 8076 ms, 1683 KB
+[13:10:32] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Rift at -1161 -268 (basalt wall) in 4410 ms, 1675 KB
+[13:10:35] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crimson Bay at -1091 464 (blackstone ridge) in 3022 ms, 1316 KB
+[13:10:39] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crimson Bay at -922 1048 (basalt ridge) in 3719 ms, 1315 KB
+[13:10:41] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crimson Bay at -253 1012 (blackstone ridge) in 2599 ms, 1318 KB
+[13:10:44] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Stilled Wave at 444 -1165 (blackstone, broken at the mouth) in 2102 ms, 1341 KB
+[13:10:47] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crimson Bay at 319 920 (blackstone ridge) in 2988 ms, 1317 KB
+[13:10:51] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Warped Crown at 1035 -241 (basalt slabs) in 4102 ms, 1754 KB
+[13:10:53] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crimson Bay at 1056 325 (basalt ridge) in 1839 ms, 1315 KB
+[13:10:55] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 79003ms or 7900 ticks behind
+[XTEST] ok   there is a berth on lava: BlockPos{x=-79, y=31, z=-63}
+[XTEST] ok   a raft core on lava launches an obsidian raft: at BlockPos{x=-79, y=31, z=-63}
+[XTEST] ok   it floats on the lava: core at 31.69
+[XTEST] ok   the fleet knows its owners: 
+[XTEST] ok   the hammer still repairs: 
+[XTEST] ok   one ship is ready for the restart: 1 holes, anchor true
+[XTEST] DONE 83 checks, 0 failed
+[13:11:19] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[13:11:19] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[13:11:19] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Founder lost connection: Server closed
+[13:11:19] [Server thread/INFO] [minecraft/MinecraftServer]: Founder left the game
+[13:11:19] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Helm1 lost connection: Server closed
+[13:11:19] [Server thread/INFO] [minecraft/MinecraftServer]: Helm1 left the game
+[13:11:19] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Helm3 lost connection: Server closed
+[13:11:19] [Server thread/INFO] [minecraft/MinecraftServer]: Helm3 left the game
+[13:11:19] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Helm5 lost connection: Server closed
+[13:11:19] [Server thread/INFO] [minecraft/MinecraftServer]: Helm5 left the game
+[13:11:19] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Helm7 lost connection: Server closed
+[13:11:19] [Server thread/INFO] [minecraft/MinecraftServer]: Helm7 left the game
+[13:11:19] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[13:11:30] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[13:11:30] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[13:11:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[13:11:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[13:11:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[13:11:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[13:11:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[13:11:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[13:11:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[13:11:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798376386727.json
+
+BUILD SUCCESSFUL in 11m 49s
+7 actionable tasks: 4 executed, 3 up-to-date
