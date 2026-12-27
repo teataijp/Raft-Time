@@ -29,7 +29,9 @@ public final class EchoRenderer extends EntityRenderer<Entity> {
         if (e instanceof LivingEntity l && e instanceof Performer p && !e.isInvisible() && model(p) instanceof EchoModel m && m.bones.length <= MOST) {
             long t0 = System.nanoTime(); ps.pushPose(); ps.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(part, l.yBodyRotO, l.yBodyRot)));
             if (l.deathTime > 0) ps.mulPose(Axis.ZP.rotationDegrees(90 * Math.min(1, Mth.sqrt(Math.max(0, (l.deathTime + part - 1) / 20 * 1.6f)))));
-            pose(m, l, p, part); PoseStack.Pose base = ps.last(); int over = LivingEntityRenderer.getOverlayCoords(l, 0); boolean acting = p.moveTime(part) < p.moveTicks() && !p.move().equals("hurt");
+            pose(m, l, p, part); PoseStack.Pose base = ps.last();
+            // in the world the eye is where the stack begins, so faces turned away can be left out before they are made; in a window it is somewhere else
+            Matrix4f o = base.pose(); double far = entityRenderDispatcher.camera == null ? -9 : entityRenderDispatcher.camera.getPosition().distanceTo(new net.minecraft.world.phys.Vec3(Mth.lerp(part, e.xo, e.getX()), Mth.lerp(part, e.yo, e.getY()), Mth.lerp(part, e.zo, e.getZ()))); seen = Math.abs(Math.sqrt(o.m30() * o.m30() + o.m31() * o.m31() + o.m32() * o.m32()) - far) < 0.6 && !IrisBridge.shadow(); int over = LivingEntityRenderer.getOverlayCoords(l, 0); boolean acting = p.moveTime(part) < p.moveTicks() && !p.move().equals("hurt");
             VertexConsumer c = to.getBuffer(RenderType.entityCutout(m.skin)); for (int i = 0; i < m.bones.length; i++) if (m.bones[i].kind() != EchoModel.Kind.FLOATING || acting) draw(m.bones[i], at[i], base, c, light, over, false);
             VertexConsumer g = to.getBuffer(RenderType.entityTranslucentEmissive(m.glow)); for (int i = 0; i < m.bones.length; i++) if (m.bones[i].shines() && (m.bones[i].kind() != EchoModel.Kind.FLOATING || acting)) draw(m.bones[i], at[i], base, g, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, true);
             ps.popPose(); spent += System.nanoTime() - t0; drawn++;
@@ -37,11 +39,13 @@ public final class EchoRenderer extends EntityRenderer<Entity> {
         super.render(e, yaw, part, ps, to, light);
     }
 
+    private boolean seen;
     private void draw(EchoModel.Bone b, Matrix4f m, PoseStack.Pose base, VertexConsumer c, int light, int over, boolean glow) {
         base.pose().mul(m, whole); m.normal(turn); base.normal().mul(turn, turn); float[] v = b.v(), nn = b.n(); boolean[] g = b.glows();
         float a = whole.m00(), d = whole.m10(), f = whole.m20(), i = whole.m30(), a2 = whole.m01(), d2 = whole.m11(), f2 = whole.m21(), i2 = whole.m31(), a3 = whole.m02(), d3 = whole.m12(), f3 = whole.m22(), i3 = whole.m32();
         for (int q = 0, k = 0; q < g.length; q++) {
             if (glow && !g[q]) { k += 20; continue; } turn.transform(n.set(nn[q * 3], nn[q * 3 + 1], nn[q * 3 + 2])).normalize();
+            if (seen) { float x = v[k], y = v[k + 1], z = v[k + 2]; if (n.x * (a * x + d * y + f * z + i) + n.y * (a2 * x + d2 * y + f2 * z + i2) + n.z * (a3 * x + d3 * y + f3 * z + i3) > 0.02f) { k += 20; continue; } }
             for (int e = 0; e < 4; e++, k += 5) { float x = v[k], y = v[k + 1], z = v[k + 2]; c.addVertex(a * x + d * y + f * z + i, a2 * x + d2 * y + f2 * z + i2, a3 * x + d3 * y + f3 * z + i3, -1, v[k + 3], v[k + 4], over, light, n.x, n.y, n.z); }
         }
     }
