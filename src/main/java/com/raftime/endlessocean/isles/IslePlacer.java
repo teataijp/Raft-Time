@@ -39,6 +39,7 @@ public final class IslePlacer {
         for (int x = p.getMinBlockX(); x <= p.getMaxBlockX(); x++) for (int z = p.getMinBlockZ(); z <= p.getMaxBlockZ(); z++) {
             Atlas.Drawn w = a.drawn(x, z); if (w == null) continue; isle = w.isle(); Baked k = b = w.b(); int c = w.col(), base = a.sea.level() - k.sea, X = x, Z = z;
             if (k.top(c) <= k.sea) for (int q = k.sea; q < k.sea + 4; q++) if (k.code(c, q) == Baked.AIR) { at.set(x, base + q, z); if (!chunk.getBlockState(at).isAir()) chunk.setBlockState(at, AIR, false); } // the game sometimes walls off its aquifers right at the waterline; open water stays open
+            if (k.routed(c)) for (int q = 1; q < k.ny; q++) if (k.code(c, q) == Baked.AIR && k.way(c, q) && base + q >= lo && base + q <= hi && !chunk.getBlockState(at.set(x, base + q, z)).isAir()) chunk.setBlockState(at, AIR, false); // a building the pack sets beside a route heaps earth around itself; the route stays open
             k.runs(c, (from, to, code) -> {
                 if (code == Baked.ROCK || code == Baked.GUARDED) { // cold biomes lay pits of powder snow into the top of the ground, where a design has a path or a meadow
                     if (to + base >= a.sea.level() && !a.sea.allSurface()) for (int q = to; q >= from && q > to - 6; q--) if (base + q >= lo && base + q <= hi && chunk.getBlockState(at.set(X, base + q, Z)).is(Blocks.POWDER_SNOW)) chunk.setBlockState(at, Blocks.SNOW_BLOCK.defaultBlockState(), false);
