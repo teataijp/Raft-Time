@@ -36,7 +36,7 @@ public final class SpiralArms implements Blueprint {
         // harbour: a level shoulder on the inner side, not far behind the light
         double[] hc = R.at(hu, -9), hin = unit(R.at(hu, -10)[0] - R.at(hu, 0)[0], R.at(hu, -10)[1] - R.at(hu, 0)[1]); for (double o = -26; o <= 26; o += 13) { double[] q = R.at(hu + o, -9); Ground.set(h, I.pad(h, q[0], q[1], 13, 5.2, 8)); }
         double[] lp = R.at(9, 1); Ground.set(h, I.pad(h, lp[0], lp[1], 9, 15, 5)); double[] wp = R.at(N * .56, 9), sm = mid; Ground.set(h, I.pad(h, wp[0], wp[1], 7, T[(int) (N * .56)] + 1, 5)); Ground.set(h, I.pad(h, sm[0], sm[1], 6, peak - 4, 5));
-        double[] calm = I.maximum(I.minimum(h, 3), 3); I.edit(h, (q, x, z, c) -> q > 0 ? Math.min(q, calm[c] + .8) : q); I.build(h, p.rock, new LargeKit.Rock().amp(2.6).dip(.06).notch(3));
+        rim(I, h); double[] calm = I.maximum(I.minimum(h, 3), 3); I.edit(h, (q, x, z, c) -> q > 0 ? Math.min(q, calm[c] + .8) : q); I.build(h, p.rock, new LargeKit.Rock().amp(2.6).dip(.06).notch(3));
         // the cave under the coil
         final double cu = N * r.uniform(.40, .47); double[][] cv = {R.at(cu, 44), R.at(cu + 5, 22), R.at(cu, 2), R.at(cu - 7, -22), R.at(cu - 3, -50)}; double[] cc = cv[2]; I.tube(new double[][]{{cv[0][0], 0, cv[0][1]}, {cv[1][0], .5, cv[1][1]}, {cc[0], 1, cc[1]}, {cv[3][0], .5, cv[3][1]}, {cv[4][0], 0, cv[4][1]}}, v(6, 5, 6.5, 4.6, 6), null); I.ball(cc[0], 2, cc[1], 9.5, null, 7.5); double[] nook = R.at(cu + 13, 1); I.tube(new double[][]{{cc[0], 3, cc[1]}, {nook[0], 4.5, nook[1]}}, v(4, 4), null);
         I.rebed(); I.tidy(); I.dress(I.two(p.g, p.g2, 16, .1, 0), new LargeKit.Dress().ledge(p.g).scree(false).cliff(1.6).beach(p.beach).shingle(GRAVEL).beach(2.6, 11)); I.flood();

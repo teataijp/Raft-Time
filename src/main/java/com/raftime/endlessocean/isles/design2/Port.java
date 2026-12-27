@@ -10,13 +10,16 @@ final class Port {
     final double[] pad; final int d; final double qx, qz; double[] q0, pr; Settlement s;
     private Port(double[] pad, int d) { this.pad = pad; this.d = d; qx = Joinery.DX[d]; qz = Joinery.DZ[d]; }
     /** Levels the shelf in a height field, on the shore near a place, looking away from (cx, cz). wide = half its length. Call dredge() once the sea floor is in. */
-    static Port shelf(LargeKit I, double[] h, double[] near, double cx, double cz, double wide, double level) {
-        int d = Joinery.face(near[0] - cx, near[1] - cz); double[] from = near.clone(); double qx = Joinery.DX[d], qz = Joinery.DZ[d]; for (int i = 0; i < 90 && at(I, h, from) < .5; i++) { from[0] -= qx; from[1] -= qz; } double[] sh = outer(I, h, from, qx, qz); Port p = new Port(v(sh[0] - qx * 27, sh[1] - qz * 27), d); for (double o = -wide; o <= wide; o += 13) set(h, I.pad(h, p.pad[0] - qz * o, p.pad[1] + qx * o, 14, level, 10)); return p;
+    /** In a bay the shore is the first one with open water before it; on an open coast the last land within reach. */
+    private boolean bay; private static double[] edge(LargeKit I, double[] h, double[] p, double qx, double qz, boolean bay) { if (!bay) return outer(I, h, p, qx, qz); double x = p[0], z = p[1]; for (int g = 0, wet = 0; g < 95; g++) { x += qx; z += qz; wet = (h == null ? I.at(x, z) - 1 : at(I, h, new double[]{x, z})) > .4 ? 0 : wet + 1; if (wet == 14) return v(x - qx * 13, z - qz * 13); } return outer(I, h, p, qx, qz); }
+    static Port shelf(LargeKit I, double[] h, double[] near, double cx, double cz, double wide, double level) { return shelf(I, h, near, cx, cz, wide, level, false); }
+    static Port shelf(LargeKit I, double[] h, double[] near, double cx, double cz, double wide, double level, boolean bay) {
+        int d = Joinery.face(near[0] - cx, near[1] - cz); double[] from = near.clone(); double qx = Joinery.DX[d], qz = Joinery.DZ[d]; for (int i = 0; i < 90 && at(I, h, from) < .5; i++) { from[0] -= qx; from[1] -= qz; } double[] sh = edge(I, h, from, qx, qz, bay); Port p = new Port(v(sh[0] - qx * 27, sh[1] - qz * 27), d); p.bay = bay; for (double o = -wide; o <= wide; o += 13) set(h, I.pad(h, p.pad[0] - qz * o, p.pad[1] + qx * o, 14, level, 10)); return p;
     }
-    void dredge(LargeKit I, double[] h) { roadstead(I, h, pad, qx, qz, 17); }
+    void dredge(LargeKit I, double[] h) { rim(I, h); roadstead(I, h, pad, qx, qz, 17); }
     /** Quay, main lane from it over the shelf toward exit (where the island's own road takes over), a cross lane, and the houses. */
     Port build(LargeKit I, Setting k, long seed, Mat turf, double[] exit, double wide, int homes, int works, int stalls, int stores, int halls, String name) {
-        s = new Settlement(I, k, seed).turf(turf); q0 = outer(I, null, pad, qx, qz); q0[0] = Joinery.mid(q0[0] - qx * 2); q0[1] = Joinery.mid(q0[1] - qz * 2); s.quay(q0[0], q0[1], (int) qx, (int) qz, 9); s.lane(s.route(q0[0] - qx, q0[1] - qz, pad[0], pad[1]), 3.2); s.reserve(exit[0], exit[1], 4.5); s.lane(s.route(pad[0], pad[1], exit[0], exit[1]), 3.2);
+        s = new Settlement(I, k, seed).turf(turf); q0 = edge(I, null, pad, qx, qz, bay); q0[0] = Joinery.mid(q0[0] - qx * 2); q0[1] = Joinery.mid(q0[1] - qz * 2); s.quay(q0[0], q0[1], (int) qx, (int) qz, 9); s.lane(s.route(q0[0] - qx, q0[1] - qz, pad[0], pad[1]), 3.2); s.reserve(exit[0], exit[1], 4.5); s.lane(s.route(pad[0], pad[1], exit[0], exit[1]), 3.2);
         for (int g = -1; g < 2; g += 2) { double[] e = v(pad[0] - qz * wide * g, pad[1] + qx * wide * g); if (I.at(e[0], e[1]) > 1) s.lane(s.route(pad[0], pad[1], e[0], e[1]), 3.2); } s.settle(homes, works, stalls, stores, halls); s.finish(name); hold(I, s); pr = v(q0[0] + qx * 11, q0[1] + qz * 11); I.raft(pr[0] + qx * 8 - qz * 8, pr[1] + qz * 8 + qx * 8); return this;
     }
     /** Keeps woods off what a village uses. */

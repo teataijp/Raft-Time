@@ -27,9 +27,9 @@ final class Yards {
     /** Finds level free ground of U x D cells beside a house and makes it the current place. */
     private boolean near(House h, int U, int D, int tries) {
         for (int t = 0; t < tries; t++) {
-            int u = r.integers(h.U + 20) - 10, d = r.integers(h.D + 18) - 8, c = h.c(u, d); if (c < 0) continue; int a = r.integers(4), e = a + 1 & 3, lo = 99, hi = -99; boolean ok = true;
-            for (int i = -1; i <= U && ok; i++) for (int j = -1; j <= D && ok; j++) { int x = c % I.nx + Masonry.DX[a] * i + Masonry.DX[e] * j, z = c / I.nx + Masonry.DZ[a] * i + Masonry.DZ[e] * j; if (x < 3 || z < 3 || x >= I.nx - 3 || z >= I.nz - 3) { ok = false; break; } int f = z * I.nx + x; if (s.lane(f) || s.taken(f) && i >= 0 && j >= 0 && i < U && j < D) { ok = false; break; } if (i < 0 || j < 0 || i == U || j == D) continue; int g = w.ground(f); if (!s.free(f) || g < 1 || !w.own(f, g - 1)) ok = false; lo = Math.min(lo, g); hi = Math.max(hi, g); }
-            if (!ok || hi - lo > 1) continue; o = c; q = a; b = e; y = hi; for (int i = 0; i < U; i++) for (int j = 0; j < D; j++) { int f = c(i, j); String top = w.at(f, w.ground(f) - 1); for (int v = w.ground(f); v < y; v++) w.set(f, v, top); for (int v = y; v < y + 4; v++) if (w.wild(f, v)) w.set(f, v, "air"); s.take(f); } laid++; return true;
+            int u = r.integers(h.U + 20) - 10, d = r.integers(h.D + 18) - 8, c = h.c(u, d); if (c < 0) continue; int a = r.integers(4), e = a + 1 & 3, lo = 99, hi = -99, rim = -99; boolean ok = true;
+            for (int i = -1; i <= U && ok; i++) for (int j = -1; j <= D && ok; j++) { int x = c % I.nx + Masonry.DX[a] * i + Masonry.DX[e] * j, z = c / I.nx + Masonry.DZ[a] * i + Masonry.DZ[e] * j; if (x < 3 || z < 3 || x >= I.nx - 3 || z >= I.nz - 3) { ok = false; break; } int f = z * I.nx + x; if (s.lane(f) || s.taken(f) && i >= 0 && j >= 0 && i < U && j < D) { ok = false; break; } int g = w.ground(f); if (i < 0 || j < 0 || i == U || j == D) { if (!s.taken(f)) rim = Math.max(rim, g); continue; } if (!s.free(f) || g < 1 || !w.own(f, g - 1)) ok = false; lo = Math.min(lo, g); hi = Math.max(hi, g); }
+            if (!ok || hi - lo > 1 || rim > hi) continue; /* nobody is to step over the fence from higher ground */ o = c; q = a; b = e; y = hi; for (int i = 0; i < U; i++) for (int j = 0; j < D; j++) { int f = c(i, j); String top = w.at(f, w.ground(f) - 1); for (int v = w.ground(f); v < y; v++) w.set(f, v, top); for (int v = y; v < y + 4; v++) if (w.wild(f, v)) w.set(f, v, "air"); s.take(f); } laid++; return true;
         }
         return false;
     }
@@ -40,7 +40,7 @@ final class Yards {
     }
     private String log() { return k == Setting.DESERT ? "acacia_log" : k == Setting.VOLCANIC ? "dark_oak_log" : k == Setting.CRYSTAL ? "stripped_birch_log" : k.g("post").endsWith("_log") ? k.g("post") : "spruce_log"; }
     private String fence() { String f = k.g("wood") + "_fence"; return f; }
-    private void ring(int U, int D, int gate) { for (int u = 0; u < U; u++) for (int d = 0; d < D; d++) if (u == 0 || d == 0 || u == U - 1 || d == D - 1) { if (worn && r.random() < .3) continue; put(u, d, 0, d == 0 && u == gate ? k.g("wood") + "_fence_gate[facing=@d]" : fence()); } }
+    private void ring(int U, int D, int gate) { for (int u = 0; u < U; u++) for (int d = 0; d < D; d++) if (u == 0 || d == 0 || u == U - 1 || d == D - 1) { if (worn && !(d == 0 && Math.abs(u - gate) < 2) && r.random() < .3) continue; put(u, d, 0, d == 0 && u == gate ? k.g("wood") + "_fence_gate[facing=@d]" : fence()); } }
 
     private void make(String f, int U, int D) {
         String wd = k.g("wood"), rail = fence(); switch (f) {
@@ -52,7 +52,7 @@ final class Yards {
             case "berries" -> { ring(U, D, 1); for (int u = 1; u < U - 1; u++) { put(u, 1, -1, "podzol"); put(u, 1, 0, worn ? "fern" : "sweet_berry_bush[age=3]"); } }
             case "pen" -> { ring(U, D, U / 2); put(1, D - 2, 0, "hay_block[axis=@U]"); put(2, D - 2, 0, "hay_block[axis=@U]"); put(1, D - 2, 1, "hay_block[axis=@D]"); put(U - 2, D - 2, 0, worn ? "cauldron" : "water_cauldron[level=3]"); for (int i = 0; i < 6; i++) put(1 + r.integers(U - 2), 1 + r.integers(D - 3), -1, "coarse_dirt"); }
             case "line" -> { // cloth over a rail to dry
-                String[] col = k.list("beds"); for (int u = 0; u < U; u++) { put(u, 0, 0, rail); if (u == 0 || u == U - 1) put(u, 0, 1, rail); else if (!worn) put(u, 0, 1, col[(u + laid) % col.length] + "_carpet"); } }
+                String[] col = k.list("beds"); for (int u = 0; u < U; u++) { put(u, 0, 0, rail); put(u, 0, 1, rail); if (u > 0 && u < U - 1 && !worn) put(u, 0, 2, col[(u + laid) % col.length] + "_carpet"); } } // two rails high: over a single one the game sees a way
             case "nets", "rack" -> { for (int u = 0; u < U; u++) { boolean post = u % 2 == 0; put(u, 0, 0, rail); if (post) { put(u, 0, 1, rail); put(u, 0, 2, wd + "_slab[type=bottom]"); } else { put(u, 0, 2, wd + "_slab[type=bottom]"); put(u, 0, 1, f.equals("nets") || worn ? "cobweb" : "lightning_rod[facing=down]"); } } }
             case "cart" -> { for (int d = 1; d < 3; d++) { put(1, d, 0, wd + "_planks"); put(0, d, 0, wd + "_trapdoor[facing=@l,half=bottom,open=true]"); put(2, d, 0, wd + "_trapdoor[facing=@u,half=bottom,open=true]"); } put(1, 0, 0, rail); put(1, 3, 0, wd + "_stairs[facing=@f]"); String load = switch (k) { case VOLCANIC -> "coal_block"; case HIGHLAND -> "tuff"; case CRYSTAL -> "calcite"; default -> "hay_block[axis=@U]"; }; put(1, 2, 1, load); if (!worn) put(1, 1, 1, "barrel[facing=up]"); }
             case "wood" -> { for (int u = 0; u < U; u++) for (int d = 0; d < D; d++) { put(u, d, 0, log() + "[axis=@D]"); if (u > 0 && u < U - 1) put(u, d, 1, log() + "[axis=@D]"); } if (worn) put(1, 0, 1, "moss_carpet"); }
@@ -70,7 +70,7 @@ final class Yards {
     /** A well-head under a small roof, near the hall. */
     private void well() {
         String base = k.g("base"), st = k.g("step"); for (int u = 0; u < 5; u++) for (int d = 0; d < 5; d++) { boolean in = u > 0 && d > 0 && u < 4 && d < 4; if (!in) { if (u != 0 && u != 4 || d != 0 && d != 4) put(u, d, -1, k.g("path2")); continue; } for (int v = -3; v < 0; v++) put(u, d, v, u == 2 && d == 2 && v > -3 ? "water" : base); if (u == 2 && d == 2) put(u, d, 0, "water"); else put(u, d, 0, base); boolean corner = u != 2 && d != 2; if (corner) { put(u, d, 1, fence()); put(u, d, 2, fence()); } put(u, d, 3, u == 2 && d == 2 ? k.g("roofF") : k.g("roof") + "_slab[type=bottom]"); }
-        put(2, 2, 4, k.g("roof") + "_slab[type=bottom]"); put(2, 2, 2, "chain[axis=y]");
+        put(2, 2, 4, k.g("roof") + "_slab[type=bottom]"); put(2, 2, 2, "chain[axis=y]"); put(2, 2, 1, k.g("wood") + "_trapdoor[facing=@d,half=bottom,open=false]"); // the lid keeps people out of it
     }
     private void tree() {
         String kind = k.g("tree"); if (kind.equals("dead")) { int h = 3 + r.integers(3); for (int v = 0; v < h; v++) put(0, 0, v, "basalt[axis=y]"); int d = r.integers(4); w.fill(w.by(c(0, 0), d), y + h - 1, "basalt[axis=" + ((d & 1) == 0 ? "z" : "x") + "]"); return; }
