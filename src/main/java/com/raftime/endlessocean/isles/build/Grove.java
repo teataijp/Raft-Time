@@ -36,6 +36,10 @@ public final class Grove {
             int got = crown[t] == null ? 0 : crown[t].n; if (!ok || bad || got < all[t] * .7) { left++; continue; } planted++;
             for (int k = 0; k < w.n; k++) v.tag[w.a[k]] = Volume.GROWN; for (int k = 0; k < got; k++) { int i = crown[t].a[k]; v.tag[i] = Volume.GROWN; if (pale * 2 > w.n && v.v[i] == Mat.LEAVES.id) v.blocks.put(i, "minecraft:birch_leaves"); }
         }
+        // what hangs on the rest by an edge only would float: it stays a picture
+        BitSet held = new BitSet(N); Ints go = new Ints(); for (int i = 1; i < N; i++) if (v.tag[i] == Volume.GROWN && WOOD[v.v[i] & 255] && i % ny == low[i / ny] + 1) { held.set(i); go.add(i); }
+        for (int k = 0; k < go.n; k++) { int i = go.a[k], y = i % ny, c = i / ny, x = c % nx, z = c / nx; for (int d = 0; d < 6; d++) { if (d == 0 && y == ny - 1 || d == 1 && y == 0 || d == 2 && x == nx - 1 || d == 3 && x == 0 || d == 4 && z == nz - 1 || d == 5 && z == 0) continue; int e = i + step[d]; if (v.tag[e] == Volume.GROWN && !held.get(e)) { held.set(e); go.add(e); } } }
+        for (int i = 0; i < N; i++) if (v.tag[i] == Volume.GROWN && !held.get(i)) { v.tag[i] = Volume.WILD; v.blocks.remove(i); }
         v.grove = new boolean[v.n2]; for (int c = 0; c < v.n2; c++) v.grove[c] = near[c] <= REACH; return new int[]{planted, left};
     }
     private static final boolean[] DRY = Mat.set(Mat.GRASS_DRY, Mat.SAND, Mat.RED_SAND, Mat.TERRACOTTA, Mat.TERRACOTTA_ORANGE, Mat.TERRACOTTA_YELLOW, Mat.TERRACOTTA_WHITE, Mat.TERRACOTTA_BROWN), SOFT = Mat.set(Mat.GRASS, Mat.GRASS_DARK, Mat.GRASS_COLD, Mat.GRASS_LUSH, Mat.PODZOL, Mat.DIRT);
