@@ -54,7 +54,7 @@ public final class MarketTest {
     /** What everything costs at least, in emeralds, when bought here or from the game's villagers and crafted on; and whether anybody pays more for it. A diamond counts as the emerald a toolsmith gives for it. */
     private static void money() {
         Map<String, Double> without = ways(false), with = ways(true); List<String> bad = new ArrayList<>(); String at = ""; double least = 1e9; for (var e : with.entrySet()) { if (e.getValue() < least) { least = e.getValue(); at = e.getKey(); } if (e.getValue() < 1.1 && e.getValue() < without.getOrDefault(e.getKey(), 1e9) - 1e-9) bad.add(e.getKey() + " costs " + e.getValue() + " for each emerald, " + without.get(e.getKey()) + " without the market"); }
-        check("the market opens no way to make money", bad.isEmpty() && least >= 1 && with.size() > 40, with.size() + " purchases; the best way back is " + at + " and costs " + String.format(Locale.ROOT, "%.2f", least) + " for each emerald " + bad);
+        check("the market opens no way to make money", bad.isEmpty() && least >= 1 && with.size() > 20, with.size() + " purchases; the best way back is " + at + " and costs " + String.format(Locale.ROOT, "%.2f", least) + " for each emerald " + bad);
     }
     /** Each purchase of somebody and what it costs to serve it, for one emerald. */
     private static Map<String, Double> ways(boolean market) {

@@ -1,3 +1,9 @@
 # name  level-type  seconds  gradle properties (-Dt.NAME=v reaches the server as -Dendlessocean.NAME=v). A name with + in front keeps the world of the test before it.
 # The tests are dealt out over ten machines (ci/shard.py): "@n" in front of the name says which one.
+@1 deck minecraft:normal 1100 -Dt.decktest=true
+@4 wheel minecraft:normal 500 -Dt.wheeltest=true
+@2 port minecraft:normal 900 -Dt.porttest=true
+@2 +portagain minecraft:normal 300 -Dt.porttest=true
+@8 upgrades minecraft:normal 1500 -Dt.upgradetest=true
+@8 +upgradesagain minecraft:normal 240 -Dt.upgradetest=true
 @1 market minecraft:normal 300 -Dt.markettest=true
