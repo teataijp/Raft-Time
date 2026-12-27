@@ -90,7 +90,7 @@ public final class PeopleTest {
         for (String c : new String[]{"roman", "viking"}) for (double share : new double[]{1, 0}) {
             EOConfig.DIG_SHARE.set(share); var table = srv.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("echo_warrior", "archaeology/battlefield_common_" + c))); var ps = new LootParams.Builder(l).withParameter(LootContextParams.ORIGIN, AT).withParameter(LootContextParams.THIS_ENTITY, p).create(LootContextParamSets.ARCHAEOLOGY); int theirs = 0, ours = 0, more = 0; Set<String> who = new HashSet<>();
             for (int i = 0; i < 5000; i++) { var f = table.getRandomItems(ps); if (f.size() != 1) more++; for (ItemStack s : f) { ResourceLocation k = BuiltInRegistries.ITEM.getKey(s.getItem()); if (!k.getPath().endsWith("_relic")) continue; if (k.getNamespace().equals("endlessocean")) { ours++; who.add(k.getPath()); } else theirs++; } }
-            check(c + " dig sites, 5,000 blocks, share " + share, Math.abs(theirs - 370) < 75 && (share == 0 ? ours == 0 : Math.abs(ours - 370) < 75) && more == 0, theirs + " of the mod's own relics, " + ours + " of ours, " + who.size() + " different people"); } EOConfig.DIG_SHARE.set(1.0);
+            check(c + " dig sites, 5,000 blocks, share " + share, Math.abs(theirs - 370) < 75 && (share == 0 ? ours == 0 : Math.abs(ours - 370) < 75) && more == 0, theirs + " of the mod's own relics, " + ours + " of ours, " + who.size() + " different people, " + more + " finds of more or less than one thing"); } EOConfig.DIG_SHARE.set(1.0);
     }
     /** Whether the mod finds ground for its sites on our islands: its own search, asked for each island near the start. */
     private static void sites() {

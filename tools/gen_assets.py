@@ -611,7 +611,7 @@ shapeless('cannonball',[(IR,3)],4); shapeless('explosive_round',[(E+'cannonball'
 shapeless('bolt',[(K,3),(IR,1),('feather',1)],6); shapeless('piercing_bolt',[(E+'bolt',6),('diamond',1)],6); shapeless('explosive_bolt',[(E+'bolt',4),('gunpowder',2)],4)
 shaped('port_bench',['AIF','PCP','P P'],{'A':'paper','I':'ink_sac','F':'feather','P':P,'C':'compass'},1,'building')
 shaped('gold_coin',['III','IBI','III'],{'I':'gold_ingot','B':'gold_block'},cat='misc')
-w(R+'data/neoforge/loot_modifiers/global_loot_modifiers.json',{'replace':False,'entries':[E+'coins']}); w(D+'loot_modifiers/coins.json',{'type':E+'coins','conditions':[]})
+w(R+'data/neoforge/loot_modifiers/global_loot_modifiers.json',{'replace':False,'entries':[E+'dug_echo',E+'coins']}); w(D+'loot_modifiers/coins.json',{'type':E+'coins','conditions':[]})
 shaped('netherite_hull',['LDL','DND','LDL'],{'L':'#minecraft:logs','D':'diamond_block','N':'netherite_block'})
 shapeless('harpoon',[(IR,2),(K,3),(RP,1)],3); shapeless('reinforced_harpoon',[(E+'harpoon',3),(IR,1),('chain',1)],3)
 
