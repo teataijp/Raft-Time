@@ -28,7 +28,7 @@ final class Planner {
     /** known = keys this world may use; null = a world of 2.0, where every place carries the design it was made for. */
     Planner(Atlas a, Layouts all, Collection<String> known, Map<String, String> pins) {
         atlas = a; seed = mix(a.seed, 0x2101, 77); this.all = all; legacy = known == null; this.known = legacy ? Set.of() : Set.copyOf(known); this.pins = Map.copyOf(pins);
-        for (Layout l : all.all()) if (l.no() > 0 && (l.gen() == 1 || this.known.contains(l.key()))) newest.merge(l.no(), l, (x, y) -> x.gen() >= y.gen() ? x : y);
+        for (Layout l : all.all()) if (l.no() > 0 && (l.gen() == 1 && (legacy || !Layouts.RETIRED.contains(l.no())) || this.known.contains(l.key()))) newest.merge(l.no(), l, (x, y) -> x.gen() >= y.gen() ? x : y);
         for (Kind k : Kind.values()) pool.put(k, newest.values().stream().filter(l -> l.kind() == k).filter(l -> l.no() != Layouts.MARKET).sorted(Comparator.comparingInt(Layout::no)).toList());
         for (Layout l : all.all()) shares.put(l, share(l));
         String f = System.getProperty("endlessocean.layout", ""); if (!f.isBlank() && !legacy) for (String key : f.split(",")) force(key.trim());
@@ -45,7 +45,7 @@ final class Planner {
         if (pin != null) { l = all.get(pin); if (l != null) return l; Isles.LOG.warn("[Isles] {} was drawn as {}, which this version does not know", i.id(), pin); return own; }
         if (legacy || i.place == IsleType.PROVING_GROUND || i.place == IsleType.SETTLEMENT_GROUND) return own;
         if (i == atlas.temple()) return ranked(i, pool.get(Kind.PORTAL).stream().filter(q -> fits(i, q)).toList(), 4).stream().findFirst().orElse(own);
-        if (i == atlas.start() || i.place.group > 5) return newest.getOrDefault(own.no(), own);
+        if (i == atlas.start() || i.place.group > 5) { l = newest.get(own.no()); return l != null ? l : home(i, own); }
         if (trial(i)) return kindOfTrial(i, own);
         if (market(i)) return newest.get(Layouts.MARKET);
         Kind k = kind(i); List<Layout> ok = pool.get(k).stream().filter(q -> fits(i, q)).toList(); boolean haven = atlas.haven(i) && ok.stream().anyMatch(q -> q.peopled() && !q.rare()); if (haven) ok = ok.stream().filter(q -> q.peopled() && !q.rare()).toList(); boolean rare = roll(i, 5) < rare(k) && ok.stream().anyMatch(Layout::rare); List<Layout> set = ok.stream().filter(q -> q.rare() == rare).toList(); if (set.isEmpty()) set = ok; if (set.isEmpty()) return home(i, own);
@@ -56,7 +56,7 @@ final class Planner {
     /** The design a place was made for. */
     Layout own(Isle i) { return all.get("old/" + i.place.name().toLowerCase(Locale.ROOT)); }
     /** Something that surely fits: its own design, or for the place of an old temple the smallest island. */
-    private Layout home(Isle i, Layout own) { return own.kind() != Kind.TRIAL ? own : pool.get(Kind.SMALL).stream().min(Comparator.comparingInt(Layout::span)).orElse(own); }
+    private Layout home(Isle i, Layout own) { if (Layouts.RETIRED.contains(own.no())) return ranked(i, pool.get(own.kind() == Kind.NETHER ? Kind.NETHER : Kind.LARGE).stream().filter(q -> !q.rare() && fits(i, q)).toList(), 6).stream().findFirst().orElse(own); return own.kind() != Kind.TRIAL ? own : pool.get(Kind.SMALL).stream().min(Comparator.comparingInt(Layout::span)).orElse(own); }
     private boolean special(Isle i) { return i == atlas.start() || i == atlas.temple() || i.place.group > 5; }
     private static double rare(Kind k) { return k == Kind.LARGE ? RARE_LARGE : k == Kind.GRAND ? RARE_GRAND : RARE_ELSE; }
     /**
@@ -64,7 +64,7 @@ final class Planner {
      * within 2,500 blocks) that nobody has seen, or where an earlier session already put it; farther out it comes by lot.
      */
     private boolean market(Isle i) {
-        Layout m = newest.get(Layouts.MARKET); if (m == null || atlas.sea.start() == null || !stall(i, m)) return false; if (i.place.group == 1 && Math.hypot(i.x, i.z) > MARKET_NEAR && roll(i, 8) < MARKET) return true; return i == certain(m);
+        Layout m = newest.get(Layouts.MARKET); if (m == null || atlas.sea.allSurface() || atlas.start() == null || !stall(i, m)) return false; if (i.place.group == 1 && Math.hypot(i.x, i.z) > MARKET_NEAR && roll(i, 8) < MARKET) return true; return i == certain(m);
     }
     private boolean stall(Isle i, Layout m) { return (i.place.group == 1 || i.place.group == 2 && !atlas.haven(i)) && !special(i) && !trial(i) && (m.key().equals(pins.getOrDefault(i.id(), m.key())) && !forced.containsKey(i.id())) && fits(i, m); }
     private volatile Isle sure;

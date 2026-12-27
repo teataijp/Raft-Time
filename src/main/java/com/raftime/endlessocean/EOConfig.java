@@ -7,6 +7,7 @@ public final class EOConfig {
     public static final ModConfigSpec COMMON, CLIENT;
     // navigation
     public static final ModConfigSpec.DoubleValue RUDDER_MAX, TURN_RATE, PADDLE_POWER, PADDLE_MAX;
+    public static final ModConfigSpec.DoubleValue DIG_SHARE;
     public static final ModConfigSpec.IntValue ANCHOR_DROP, ANCHOR_RAISE;
     public static final ModConfigSpec.DoubleValue IMPACT_SPEED, RAM_DAMAGE, RECOIL, WIND_SHIFT, ANCHOR_HOLD, FLOOD_RATE, DRAIN_RATE; public static final ModConfigSpec.BooleanValue FLOODING;
     // weather
@@ -21,6 +22,8 @@ public final class EOConfig {
     public static final ModConfigSpec.BooleanValue CRATES; public static final ModConfigSpec.IntValue CRATE_MIN, CRATE_MAX; public static final ModConfigSpec.DoubleValue NET_MINUTES;
     // hooks
     public static final ModConfigSpec.BooleanValue HOOK_GRAPPLE, HOOK_HINT; public static final ModConfigSpec.DoubleValue HOOK_REACH, HOOK_REEL, HOOK_SWING;
+    // upgrades and coins
+    public static final ModConfigSpec.DoubleValue SPEED_PAPER, CANNON_PAPER, HULL_PAPER, CREW_PAPER, COIN_CHANCE, COIN_TRADER; public static final ModConfigSpec.IntValue SPEED_MOST, SPEED_CALM, COIN_MIN, COIN_MAX;
     // weapons
     public static final ModConfigSpec.DoubleValue CANNON_DMG, HARPOON_DMG, BALLISTA_DMG;
     public static final ModConfigSpec.IntValue CANNON_RELOAD, HARPOON_RELOAD, BALLISTA_RELOAD;
@@ -86,6 +89,17 @@ public final class EOConfig {
         HOOK_REACH = b.comment("Multiplies the longest rope one can swing from: 26 blocks for a wooden hook, 36 iron, 46 diamond, 62 for the Long Arm").defineInRange("hookReach", 1.0, 0.2, 2);
         HOOK_REEL = b.comment("Multiplies how fast a rope winds its thrower in, and with it the top speed").defineInRange("hookReelSpeed", 1.0, 0.2, 2);
         HOOK_SWING = b.comment("Multiplies how much leaning adds to a swing").defineInRange("hookSwing", 1.0, 0, 4);
+        b.pop().push("upgrades");
+        SPEED_PAPER = b.comment("What each speed paper adds to a ship's normal speed, as a share. 100 of them at 0.025 make her three and a half times as fast, and the world has to load ahead of the bow: more than that is not tested").defineInRange("speedPaper", 0.025, 0, 0.05);
+        SPEED_CALM = b.comment("How many of a ship's speed papers work at most, for now no more than 25; 0 lets none work. All others are kept aboard and shown in the menu, but add nothing").defineInRange("calmSpeedPapers", 25, 0, 25);
+        SPEED_MOST = b.comment("Most speed papers one ship takes. The other kinds have no limit").defineInRange("speedPapersMost", 100, 0, 100);
+        CANNON_PAPER = b.comment("What each paper adds to the damage of the ship's guns, without end").defineInRange("cannonPaper", 0.05, 0, 10);
+        HULL_PAPER = b.comment("What each paper adds to the damage every block of the ship bears, without end").defineInRange("hullPaper", 0.05, 0, 10);
+        CREW_PAPER = b.comment("What each paper adds to the health and the blows of the crew, without end").defineInRange("crewPaper", 0.05, 0, 10);
+        b.pop().push("coins");
+        COIN_CHANCE = b.comment("Share of all chests with gold coins in them, on islands, in wrecks and in structures. The chests of trials never have any").defineInRange("coinChance", 0.34, 0, 1);
+        COIN_TRADER = b.comment("How often a wandering trader is a travelling coin trader, who has two of the upgrade papers for gold coins").defineInRange("coinTraderChance", 0.2, 0, 1);
+        COIN_MIN = b.comment("Fewest and most coins in such a chest").defineInRange("coinMin", 1, 1, 64); COIN_MAX = b.defineInRange("coinMax", 3, 1, 64);
         b.pop().push("weapons");
         CANNON_DMG = b.defineInRange("cannonDamage", 35.0, 0, 1000); HARPOON_DMG = b.defineInRange("harpoonDamage", 15.0, 0, 1000); BALLISTA_DMG = b.defineInRange("ballistaDamage", 25.0, 0, 1000);
         CANNON_RELOAD = b.defineInRange("cannonReloadTicks", 100, 1, 1200); HARPOON_RELOAD = b.defineInRange("harpoonReloadTicks", 60, 1, 1200); BALLISTA_RELOAD = b.defineInRange("ballistaReloadTicks", 50, 1, 1200);
@@ -104,6 +118,7 @@ public final class EOConfig {
         b.pop().push("creatures");
         SERPENTS = b.comment("How many of the sea serpents of Ice and Fire Community Edition that nature would bring do appear. 0.5 is every second one, 1 leaves them as that mod has them. Counts for chunks made from now on; serpents that are there stay, and summoned, bred ones and those from eggs and spawners always come").defineInRange("seaSerpentShare", 0.5, 0, 1);
         b.pop();
+        b.push("echoes"); DIG_SHARE = b.comment("Relics of our sixty Echoes under the brush at the dig sites of the Echo Warrior mod: 1 as often as the mod's own relics lie in ordinary blocks there, 0 never. The mod's own stay as likely as they are").defineInRange("digShare", 1.0, 0, 5); b.pop();
         COMMON = b.build();
 
         ModConfigSpec.Builder c = new ModConfigSpec.Builder();

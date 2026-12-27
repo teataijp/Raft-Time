@@ -18,7 +18,7 @@ public final class Check {
         bad.addAll(Sight.hidden(v)); return bad;
     }
     /** Whether everything is held up, block by block (see Support). For designers: tools/isles/check.sh runs it over many seeds. */
-    public static List<Support.Finding> audit(Volume v) { return Lights.check(v, Support.findings(v)); }
+    public static List<Support.Finding> audit(Volume v) { return Escape.check(v, Access.check(v, Lights.check(v, Support.findings(v)))); }
     /** Columns of one shortest way for every walking route, a single file. Null when the design asks for none. */
     public static boolean[] ways(Volume v) {
         boolean[] out = null; Map<Long, int[][]> trees = new HashMap<>(); // per start: the cells in the order they are reached, and where each was reached from
@@ -74,6 +74,15 @@ public final class Check {
         if (dy == 1) { if (y + 2 < v.ny && hard(v, i + 2)) return false; if (v.v[i - 1] == v.fluid.id) { String s = v.blocks.get(e * v.ny + y); return s != null && (s.contains("_stairs") || s.contains("_slab") && !s.contains("type=double") && !s.contains("type=top")); } }
         for (int k = y + dy + 2; k < y + 2; k++) if (k > 0 && k < v.ny && hard(v, e * v.ny + k)) return false; return true;
     }
+    /** Of the places reached (strictly) from a point, those one can get back from. */
+    static BitSet back(Volume v, BitSet reached, double x, double z, double r) {
+        BitSet out = new BitSet(v.v.length); int[] q = new int[1 << 16]; int a = 0, b = 0, y0 = Math.max(v.at(x, z), 0) + v.sea; int[] D = {1, -1, v.nx, -v.nx};
+        for (int c = 0; c < v.n2; c++) if (hypot(v.X[c] - x, v.Z[c] - z) <= r) for (int y = Math.max(1, y0 - 3); y <= Math.min(v.ny - 2, y0 + 3); y++) if (reached.get(c * v.ny + y)) { out.set(c * v.ny + y); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = c * v.ny + y; }
+        while (a < b) { int i = q[a++], c = i / v.ny, y = i % v.ny, cx = c % v.nx, cz = c / v.nx; for (int d = 0; d < 4; d++) { if (d == 0 && cx == v.nx - 1 || d == 1 && cx == 0 || d == 2 && cz == v.nz - 1 || d == 3 && cz == 0) continue; int e = c + D[d];
+            for (int dy = 1; dy >= -3; dy--) { int from = y - dy, j = e * v.ny + from; if (from < 1 || from >= v.ny - 1 || out.get(j) || !reached.get(j) || !steps(v, j, c, from, dy)) continue; out.set(j); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = j; } } }
+        return out;
+    }
+    static BitSet strict(Volume v, double x, double z, double r) { return walk(v, x, z, r, null, true); }
     private static boolean hard(Volume v, int i) { return hard(Mat.KIND[v.v[i]]) && v.tag[i] != Volume.WILD; }
     /** Standing on top of the ground of any column within r of a point. */
     public static boolean reached(Volume v, BitSet w, double x, double z, double r) { for (int c = 0; c < v.n2; c++) if (hypot(v.X[c] - x, v.Z[c] - z) <= r && w.get(c * v.ny + v.floor(c) + 1)) return true; return false; }

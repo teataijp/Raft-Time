@@ -24,6 +24,9 @@ public abstract class IsleRegionMixin {
         if (!s.is(Blocks.KELP) && !s.is(Blocks.KELP_PLANT) || eo$chart() == null) return; int top = eo$atlas.weeds(p.getX(), p.getZ()); if (p.getY() > top) { ci.setReturnValue(false); return; }
         BlockState head = Blocks.KELP.defaultBlockState().setValue(KelpBlock.AGE, GrowingPlantHeadBlock.MAX_AGE); if (s != head && (p.getY() == top || s.is(Blocks.KELP))) ci.setReturnValue(((WorldGenRegion) (Object) this).setBlock(p, head, flags, depth));
     }
+    /** Lakes of water, lava or a mod's oil do not open the rock a design relies on. */
+    @Inject(method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z", at = @At("HEAD"), cancellable = true)
+    private void eo$lakes(BlockPos p, BlockState s, int flags, int depth, CallbackInfoReturnable<Boolean> ci) { if ((s.isAir() || s.getBlock() instanceof LiquidBlock) && eo$chart() != null && eo$atlas.guarded(p.getX(), p.getY(), p.getZ())) ci.setReturnValue(false); }
     @Inject(method = "ensureCanWrite", at = @At("HEAD"), cancellable = true)
     private void eo$keep(BlockPos p, CallbackInfoReturnable<Boolean> ci) { if (eo$chart() != null && eo$atlas.kept(p.getX(), p.getY(), p.getZ())) ci.setReturnValue(false); }
 }

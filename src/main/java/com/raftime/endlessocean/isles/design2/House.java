@@ -21,6 +21,11 @@ public final class House {
         boolean two = r.random() < .4; wall = p.get("wall", two ? k.g("wall2") : k.g("wall")); post = k.g("post"); beam = k.g("beam"); low = k.g("low"); floor = p.get("floor", k.g("floor")); boolean alt = r.random() < .35; roof = p.get("roofing", alt ? k.g("roof2") : k.g("roof")); roofF = p.get("roofing", "").isEmpty() ? alt ? k.g("roof2F") : k.g("roofF") : roof + "s"; wood = k.g("wood"); pane = k.g("pane"); bedColour = r.integers(3);
     }
 
+    /** The side each work block looks at, in the order of jobs. */
+    private final List<Character> side = new ArrayList<>();
+    /** Gives a work place to another trade: "librarian|grand_librarian". */
+    void trade(int i, String what) { Spot s = jobs.get(i); w.set(s.c(), s.y(), name(station(what.substring(0, what.indexOf('|')), side.get(i)))); jobs.set(i, new Spot(s.c(), s.y(), what)); }
+
     // ---------------------------------------------------------------- axes
     static final int[] DX = Masonry.DX, DZ = Masonry.DZ;
     int right() { return front + (mirror ? 1 : 3) & 3; } // the viewer looks from the lane toward the back
@@ -115,7 +120,8 @@ public final class House {
     /** The side of a wall that looks outside. */
     private char side(char[][] m, int u, int d) { for (int e = 0; e < 4; e++) if (at(m, u + LU[e], d + LD[e]) == ' ') return LN[e]; for (int e = 0; e < 4; e++) if (",_=o~".indexOf(at(m, u + LU[e], d + LD[e])) >= 0) return LN[e]; return 'F'; }
     private void door(char[][] m, int u, int y, int d, int h, String top) {
-        char in = 'B'; for (int e = 0; e < 4; e++) { char a = at(m, u + LU[e], d + LD[e]); if (!wallish(a) && ", _~!".indexOf(a) < 0) { in = LN[e]; } } // it opens inward
+        char in = 'x'; for (int e = 0; e < 4; e++) { char a = at(m, u + LU[e], d + LD[e]); if (!wallish(a) && ", _~!o=".indexOf(a) < 0 && (in == 'x' || !wallish(at(m, u - LU[e], d - LD[e])))) in = LN[e]; } // it opens inward, across the way through
+        for (int e = 0; e < 4 && in == 'x'; e++) { char a = at(m, u + LU[e], d + LD[e]), b = at(m, u - LU[e], d - LD[e]); if (",_".indexOf(a) >= 0 && !wallish(b) && b != 'o') in = LN[e]; } if (in == 'x') in = 'B'; // between a yard and the street, or two yards
         int e = in == 'F' ? 0 : in == 'R' ? 1 : in == 'B' ? 2 : 3; boolean pairL = at(m, u - 1, d) == 'D' || at(m, u, d - 1) == 'D', pairR = at(m, u + 1, d) == 'D' || at(m, u, d + 1) == 'D'; int lu = LU[e + 3 & 3], ld = LD[e + 3 & 3]; boolean other = at(m, u + lu, d + ld) == 'D'; boolean left = pairL || pairR ? !other : Grid.hash(u, d, r.integers(99)) < .5; if (mirror && (pairL || pairR)) left = !left;
         String t = wood + "_door[facing=@" + in + ",hinge=" + (left ? "left" : "right") + ",half="; if (wear == Wear.LIVED || Grid.hash(u, d, 5) < .4) { put(u, y, d, t + "lower]"); put(u, y + 1, d, t + "upper]"); } for (int i = 2; i < h - 1; i++) put(u, y + i, d, wall); put(u, y + h - 1, d, top); if (m == g) doors.add(new Spot(c(u, d), y, "D"));
     }
@@ -147,7 +153,7 @@ public final class House {
             char q = m[d][u], o = off(m, u, d); String to = "[facing=@" + o + "]";
             switch (q) {
                 case 'B' -> { for (int e = 0; e < 4; e++) if (at(m, u + LU[e], d + LD[e]) == 'b') { char f = LN[e + 2 & 3]; String b = k.list("beds")[(bedColour + beds.size()) % 3] + "_bed[facing=@" + f + ",part="; put(u, y, d, b + "head]"); put(u + LU[e], y, d + LD[e], b + "foot]"); beds.add(new Spot(c(u, d), y, "bed")); break; } }
-                case 'J', 'K', 'Q' -> { String[] j = p.jobs()[q == 'J' ? 0 : q == 'K' ? 1 : 2].split(":"); put(u, y, d, station(j[0], o)); jobs.add(new Spot(c(u, d), y, j[0] + "|" + j[1])); }
+                case 'J', 'K', 'Q' -> { String[] j = p.jobs()[q == 'J' ? 0 : q == 'K' ? 1 : 2].split(":"); put(u, y, d, station(j[0], o)); jobs.add(new Spot(c(u, d), y, j[0] + "|" + j[1])); side.add(o); }
                 case 'r' -> put(u, y, d, Grid.hash(u, d, 3 + ox) < .5 ? "barrel[facing=up]" : "barrel[facing=@" + o + "]");
                 case 'R' -> { put(u, y, d, "barrel[facing=@" + o + "]"); put(u, y + 1, d, Grid.hash(u, d, 9 + oz) < .6 ? "barrel[facing=@" + o + "]" : p.get("z", "barrel[facing=up]").split(";")[0].replace("@I", "@" + o)); }
                 case 'C' -> { put(u, y, d, "chest" + to); chests.add(new Spot(c(u, d), y, "side")); }

@@ -1,5 +1,6 @@
 package com.raftime.endlessocean.isles;
 
+import java.util.*;
 import com.raftime.endlessocean.isles.build.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.*;
@@ -31,10 +32,16 @@ public final class IsleEvents {
         if (!(e.getEntity() instanceof ServerPlayer p) || p.connection == null || Isles.of(p.serverLevel()) == null || p.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
         if (p.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.LEAVE_GAME)) == 0) p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.serverLevel().getSharedSpawnAngle(), 0);
     }
+    /** Where everybody was five seconds ago. */ private static final Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, Map<UUID, BlockPos>> WERE = new HashMap<>();
     @SubscribeEvent
     public static void ahead(LevelTickEvent.Post e) {
         if (!(e.getLevel() instanceof ServerLevel l) || l.getGameTime() % 100 != 0 || l.players().isEmpty()) return; Atlas a = Isles.of(l); if (a == null) return;
-        for (ServerPlayer p : l.players()) { BlockPos b = p.blockPosition(); for (Isle i : a.near(b.getX(), b.getZ(), 1500)) i.prepare(); }
+        Map<UUID, BlockPos> were = WERE.computeIfAbsent(l.dimension(), k -> new HashMap<>()), now = new HashMap<>();
+        for (ServerPlayer p : l.players()) { // whoever sails fast needs what lies ten seconds ahead of the bow first
+            BlockPos b = p.blockPosition(), o = were.get(p.getUUID()); now.put(p.getUUID(), b); double dx = 0, dz = 0; if (o != null) { dx = 2. * (b.getX() - o.getX()); dz = 2. * (b.getZ() - o.getZ()); double d = Math.hypot(dx, dz); if (d > 700) dx = dz = 0; }
+            double x = b.getX() + dx, z = b.getZ() + dz; for (Isle i : a.near((int) x, (int) z, 1500)) i.prepare(Math.max(1, Math.min(Math.hypot(i.x - x, i.z - z), Math.hypot(i.x - b.getX(), i.z - b.getZ())) - i.size() / 2.));
+        }
+        WERE.put(l.dimension(), now);
         a.book.survey(l, l.players().stream().map(ServerPlayer::blockPosition).toList());
     }
 }

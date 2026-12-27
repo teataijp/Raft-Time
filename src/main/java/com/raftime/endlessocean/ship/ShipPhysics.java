@@ -66,17 +66,90 @@ public final class ShipPhysics {
 
     /** Once a tick for ships under way. Keeps v.edge at how much of her speed the loaded world allows, 0 to 1. */
     static void lookout(ServerLevel l, Vessel v, ServerSubLevel s) {
-        double speed = Math.hypot(v.motion.vx, v.motion.vz); v.edge = 1;
+        double speed = Math.hypot(v.motion.vx, v.motion.vz); v.edge = 1; boolean fast = papers(v); double pace = fast ? Math.min(speed, v.own) : speed; v.soft = v.shore = 1e9; v.open = 1; if (fast) aground(l, v, s, speed);
         if (!waits || v.emptyTicks > 0 && v.riders == 0 || speed < 0.3 && v.power <= 0 && v.wasReady) return;
         // at rest under sail she is about to move the way her bow points
         double ux = speed < 0.3 ? Math.sin(v.yaw) : v.motion.vx / speed, uz = speed < 0.3 ? Math.cos(v.yaw) : v.motion.vz / speed; var b = s.boundingBox(); double hx = (b.maxX() - b.minX()) / 2, hz = (b.maxZ() - b.minZ()) / 2, cx = b.minX() + hx, cz = b.minZ() + hz, bow = Math.abs(ux) * hx + Math.abs(uz) * hz;
         // the way of the next eight seconds is asked for first, in a narrow lane: every ticket makes work around it
-        if ((l.getGameTime() + v.id.hashCode()) % 20 == 0) for (double d = 0; d <= bow + Math.max(4, speed) * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
+        if (pace == speed && (l.getGameTime() + v.id.hashCode()) % 20 == 0) for (double d = 0; d <= bow + Math.max(4, speed) * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
         // the ground under the hull itself, and as far ahead as she needs to lose her way
-        v.lenient = false; boolean here = true; for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, v, cx + hx * i, cz + hz * k);
-        double free = 0, most = speed + 2; if (here) while (free < most && alive(l, v, cx + ux * (bow + free + 2), cz + uz * (bow + free + 2))) free += 2;
+        v.lenient = false; boolean here = true; if (fast) here = afloat(l, v, s); else for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, v, cx + hx * i, cz + hz * k);
+        double free = 0, most = pace + 2; if (here) while (free < most && alive(l, v, cx + ux * (bow + free + 2), cz + uz * (bow + free + 2))) free += 2;
         v.wasReady = here; v.edge = here ? Math.min(1, free / most) : 0;
         v.waiting = v.edge <= 0 ? v.waiting + 1 : v.lenient ? 60 : 0; if (v.waiting % 60 == 40) for (var p : v.crew) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.ship.waiting"), true);
+        if (fast) haste(l, v, s, speed, here);
+    }
+    /** For the test: why a ship with papers found no living ground under her. */
+    public static String gap = "";
+    /** Whether the ground under the hull itself is alive. The box around a leaning ship also spans her mast heads, some blocks further out than the way ahead is looked at, and she could stop dead at speed for them. */
+    private static boolean afloat(ServerLevel l, Vessel v, ServerSubLevel s) {
+        var pose = s.logicalPose(); var b = s.getPlot().getBoundingBox(); double hx = (b.maxX() - b.minX() + 1) / 2.0, hz = (b.maxZ() - b.minZ() + 1) / 2.0, lie = heading(pose, Direction.SOUTH), fx = Math.sin(lie), fz = Math.cos(lie); Vec3 c = Ships.toWorld(pose, new Vec3(b.minX() + hx, b.minY(), b.minZ() + hz));
+        for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) {
+            double x = c.x + fz * hx * i + fx * hz * k, z = c.z - fx * hx * i + fz * hz * k; if (alive(l, v, x, z)) continue;
+            if (v.wasReady) gap = "beam " + i + " length " + k + " at " + (int) x + " " + (int) z + ", " + v.free + " blocks free the tick before";
+            return false;
+        }
+        return true;
+    }
+    /** How quickly she gives up what papers add, in blocks per second every second. */
+    private static final double EASE = 6;
+    /**
+     * Only for ships with speed papers: before the end of the loaded world, and before a shore she would touch, what the papers add comes off her in time. Never more than that: her own speed,
+     * the one she would have without papers (v.own), is the floor, and from there on she is an ordinary ship and the rules above hold. Only a shore right ahead may slow her further.
+     */
+    private static void haste(ServerLevel l, Vessel v, ServerSubLevel s, double speed, boolean here) {
+        if (v.power > 0 && v.hull != null) v.own = Math.max(1, Motion.cruise(v.hull.blocks(v.water), v.power)); double own = v.own;
+        // at rest under sail she is about to move the way her bow points
+        double way = speed < 0.3 ? v.yaw : Math.atan2(v.motion.vx, v.motion.vz); var pose = s.logicalPose(); var b = s.getPlot().getBoundingBox(); double hx = (b.maxX() - b.minX() + 1) / 2.0, hz = (b.maxZ() - b.minZ() + 1) / 2.0;
+        Vec3 c = Ships.toWorld(pose, new Vec3(b.minX() + hx, b.minY(), b.minZ() + hz)); double lie = heading(pose, Direction.SOUTH), fx = Math.sin(lie), fz = Math.cos(lie), off = way - lie, bow = Math.abs(Math.cos(off)) * hz + Math.abs(Math.sin(off)) * hx, side = Math.abs(Math.cos(off)) * hx + Math.abs(Math.sin(off)) * hz;
+        // she sails the bend she is in: this much of a turn with every block, half a circle at most
+        double bend = speed < 0.3 ? 0 : Math.max(-.1, Math.min(.1, v.motion.wy / Math.max(4, speed)));
+        // the way of the next eight seconds is asked for first, in a narrow lane: every ticket makes work around it. A fast ship swings far in a second, so she asks more often.
+        // In a bend she also asks for the way straight on, as far as she needs to stop: the helm may be let go at any time
+        side += 1 + Math.min(3, Math.abs(bend) * 60); // the stern swings out in a bend
+        double near = own + 4, need = near + 4 + Math.max(0, speed * speed - own * own) / (2 * EASE), soon = Math.max(4, speed + 8 * Math.max(0, Math.min(1, (speed - 12) / 6))) * 8; int often = speed > 14 ? 5 : 20; // asking for more than she needs only makes the nearest come later
+        if (speed > own && (l.getGameTime() + v.id.hashCode()) % often == 0) {
+            ask(l, c.x, c.z, way, bend, -bow, bow + soon, side + 3); if (speed > 14 && Math.abs(bend * need) > .2) ask(l, c.x, c.z, way, 0, bow, bow + need, side + 3);
+        }
+        // she takes her way off like a ship and not like a cart against a wall: 6 blocks a second every second, so a fast one looks 150 blocks ahead
+        v.shore = papers(v) && floor(l, c.x + Math.sin(way) * bow, c.z + Math.cos(way) * bow) > keel(s) ? 0 : 1e9; double free = 0, x = c.x + Math.sin(way) * bow, z = c.z + Math.cos(way) * bow; if (here) for (double pace = speed > 14 ? 4 : 2; free < need; ) {
+            double t = turn(way, bend, free + pace), nx = x + Math.sin(t) * pace, nz = z + Math.cos(t) * pace, dx = Math.cos(t) * side, dz = -Math.sin(t) * side;
+            // over her whole beam: a hull that straddles two rows of chunks needs both. At the end to half a block, or her pace would fall in steps
+            if (alive(l, v, nx, nz) && alive(l, v, nx + dx, nz + dz) && alive(l, v, nx - dx, nz - dz)) {
+                x = nx; z = nz; free += pace; if (v.shore > 1e8 && papers(v)) { double k = keel(s); for (double q = Math.max(0, pace - 1); q >= 0; q--) { double px = x - Math.sin(t) * q, pz = z - Math.cos(t) * q; if (floor(l, px, pz) > k || floor(l, px + dx, pz + dz) > k || floor(l, px - dx, pz - dz) > k) { v.shore = Math.max(0, free - q - 1); break; } } } // block by block, or a thin wall slips through
+            } else if (pace > .5) pace /= 2; else break;
+        }
+        double most = 1e9, slow = EASE, over = Math.max(0, speed * speed - own * own) / 2; v.free = free;
+        if (!here) most = own; else if (free < need) { most = Math.sqrt(own * own + 2 * EASE * Math.max(0, free - near)); slow = Math.max(EASE, Math.min(over / Math.max(1, free - near), Math.max(12, over / Math.max(1, free)))); }
+        // the one exception is land right ahead: the papers stop pulling, and she touches it at a crawl, slow enough to cost her next to nothing
+        if (v.shore < 1e8) { most = Math.min(most, Math.sqrt(LAND * LAND + 2 * EASE * Math.max(0, v.shore - 2))); slow = Math.max(slow, Math.max(0, speed * speed - LAND * LAND) / 2 / Math.max(2, v.shore - 2)); }
+        v.soft = most; v.slow = slow; v.open = Math.max(0, Math.min(1, (v.shore - 4) / 40));
+    }
+    private static final double LAND = 2.3;
+    private static boolean papers(Vessel v) { return v.kind == Vessel.Kind.CREWED && v.motion.quick > 1.02; }
+    private static double keel(ServerSubLevel s) { return s.boundingBox().minY() + 0.1; }
+    /** Top of the ground under the water, in a chunk that is known to be there. */
+    private static double floor(ServerLevel l, double x, double z) { int bx = (int) Math.floor(x), bz = (int) Math.floor(z); var c = l.getChunkSource().getChunkNow(bx >> 4, bz >> 4); return c == null ? -1e9 : c.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, bx & 15, bz & 15) + 1; }
+    /** A ship that ran aground slips back into deep water, the way she came, once somebody at the wheel has the sails taken in. */
+    private static void aground(ServerLevel l, Vessel v, ServerSubLevel s, double speed) {
+        if (v.kind != Vessel.Kind.CREWED || v.holding || l.getGameTime() % 5 != 0) return;
+        double k = keel(s), hx = (s.boundingBox().maxX() - s.boundingBox().minX()) / 2, hz = (s.boundingBox().maxZ() - s.boundingBox().minZ()) / 2; boolean touch = false; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) touch |= floor(l, v.at.x + hx * i, v.at.z + hz * j) > k;
+        if (!touch) { v.came = v.at; v.aground = false; v.slips = v.stuck = 0; return; }
+        v.stuck = v.power > 0 && speed < 1 ? v.stuck + 1 : 0; // five seconds under sail without getting anywhere
+        if (v.stuck > 20 && v.came != null && !v.aground) { v.aground = true; for (var p : v.crew) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.ship.aground"), true); }
+        if (!v.aground || v.power > 0 || !v.steered || v.came == null) return;
+        Vec3 d = v.came.subtract(v.at); double far = Math.hypot(d.x, d.z); if (far < 0.5) { v.aground = false; return; }
+        // a little lift takes her weight off the sand; she gathers no more way than a boat under oars
+        double go = (v.motion.vx * d.x + v.motion.vz * d.z) / far; if (go < 1.5 && v.slips++ < 1200) push(v, d.x / far * 1.2, v.motion.vy < 0.5 ? 1 : 0, d.z / far * 1.2, 0, 0, 0);
+    }
+    private static double turn(double way, double bend, double d) { return way + Math.max(-Math.PI, Math.min(Math.PI, bend * d)); }
+    /** Tickets for every chunk her beam will pass over, and no more: each brings only the ring around it that it needs to be alive. */
+    private static void ask(ServerLevel l, double x, double z, double way, double bend, double from, double to, double side) {
+        var seen = new it.unimi.dsi.fastutil.longs.LongOpenHashSet(); int n = (int) Math.ceil(side / 8); x += Math.sin(way) * from; z += Math.cos(way) * from;
+        for (double d = from; d <= to; d += 8) {
+            double t = turn(way, bend, Math.max(0, d)); for (int i = -n; i <= n; i++) { double o = side * i / n; var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(x + Math.cos(t) * o, 0, z - Math.sin(t) * o)); if (seen.add(c.toLong())) l.getChunkSource().addRegionTicket(WAY, c, 2, c); }
+            x += Math.sin(t) * 8; z += Math.cos(t) * 8;
+        }
     }
     private static boolean alive(ServerLevel l, Vessel v, double x, double z) {
         BlockPos p = BlockPos.containing(x, 0, z); if (l.isPositionEntityTicking(p)) return true;
@@ -105,14 +178,20 @@ public final class ShipPhysics {
         Ocean o = Ocean.of(level); boolean waves = o.appliesTo(level) && Math.abs(py - Ocean.rest(level)) < 40;
         if (v.steppedAt != level.getGameTime()) { v.steppedAt = level.getGameTime(); own(level, v, hull, r, px, py, pz, waves ? Ocean.seaLevel(level) : Math.ceil(o.surfaceNear(level, px, py, pz)), lin, ang); }
 
-        if (v.edge < 1) { double most = Motion.TOP * v.edge, now = Math.hypot(m.vx, m.vz); if (now > most) { double k = Math.max(most / now, 1 - 6 * dt); m.vx *= k; m.vz *= k; } }
+        // what papers add comes off gently, down to her own speed
+        boolean fast = papers(v); if (fast) { double now = Math.hypot(m.vx, m.vz); if (v.soft > 1e8) v.cap = now; else { v.cap = Math.max(v.soft, Math.min(v.cap, now) - v.slow * dt); if (now > v.cap) { m.vx *= v.cap / now; m.vz *= v.cap / now; } } }
+        // the edge of the loaded world itself, for every ship alike; one that is still faster than her own speed gets there only over ground that stands still
+        if (v.edge < 1 && (!fast || !v.wasReady || Math.hypot(m.vx, m.vz) < v.own + 0.5)) { double most = Motion.TOP * v.edge, now = Math.hypot(m.vx, m.vz); if (now > most) { double k = Math.max(most / now, 1 - 6 * dt); m.vx *= k; m.vz *= k; } }
+        double held = Math.hypot(m.vx, m.vz); if (held < 0.1) held = 0;
         for (Field f : FIELDS) { Vec3 a = f.at(level, px, pz); m.vx += a.x * dt; m.vy += a.y * dt; m.vz += a.z * dt; }
         m.water = v.water; m.lift = Ocean.density(level); m.sinking = v.sinking;
         double adrift = v.kind == Vessel.Kind.CREWED && v.crew.isEmpty() || v.holding ? 0 : 1; // a ship left alone stays where it was left
         m.currentX = waves ? o.state.currentX * adrift : 0; m.currentZ = waves ? o.state.currentZ * adrift : 0;
-        m.cable = v.holding && v.winch != null; m.ironX = v.ironX; m.ironZ = v.ironZ; m.length = v.cable; m.grip = EOConfig.ANCHOR_HOLD.get() * Math.max(1, Math.min(4, v.winches.size()));
+        m.cable = v.holding && v.winch != null; m.ironX = v.ironX; m.ironZ = v.ironZ; m.length = v.cable; m.grip = EOConfig.ANCHOR_HOLD.get() * Math.max(1, Math.min(4, v.winches.size())) * m.quick * m.quick;
         if (m.cable) { var c = md.getCenterOfMass(); m.winchX = v.winch.getX() + 0.5 - c.x(); m.winchY = v.winch.getY() + 0.5 - c.y(); m.winchZ = v.winch.getZ() + 0.5 - c.z(); }
         m.step(hull, px, py, pz, r, (x, z) -> o.surfaceNear(level, x, py, z), Math.tan(Math.toRadians(waves ? 2 + 15 * o.state.storm : 2)), dt);
+        // with papers: while she waits for the sea, neither her stronger sails nor the current push her on, out from under creatures that stand still
+        if (fast && v.edge <= 0) { double n = Math.hypot(m.vx, m.vz); if (n > held) { m.vx *= held / n; m.vz *= held / n; } }
         if (m.cable) { v.ironX = m.ironX; v.ironZ = m.ironZ; }
 
         // ask for the new motion, with gravity and Sable's own water already taken back

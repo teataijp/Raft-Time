@@ -8,6 +8,12 @@
 `test/SalvageTest`, also started twice: leftovers of older versions, a long run without anything loose, how often crates come, what is in them, a ship at 12 blocks a second meeting one, opening, emptying, sinking, breaking, hook, nets, and whether a first ship can be made on the start island without mobs or chests.
 Not covered there: FTB Teams, storm damage, rescue and coming back aboard after a ship has moved, the Leviathan.
 
+## Version 2.x, coins, papers and the tab "Ship upgrades"
+`tools/ships/SpeedSim.java` tries the speeds without the game. `test/UpgradeTest` (`-Dt.upgradetest=true`, started twice; `-Dt.upgradetest.only=sailing` for a part) covers coins in chests, the recipe, every way of putting papers in and taking them out with thousands of wild clicks, what each paper does, papers in the wreck, saving, and ships at 0, 25 and 100 speed papers, held at 25 as released (`-Dt.upgradetest.hold=100` lets all work): straight on, hard over, a jump, a storm, a cliff, a wall, a shoal, a beach, with cows, a signed-on hand and a stand-in player on deck.
+Pack parts `upgrades`, `papers`, `fast`, `aground`; `calm25` to `calm100` make the sea first and so measure the ship and not how fast the machine makes chunks. The pack's test machine has two cores: in new sea it stops ships with and without papers. Client scene `upgrades`: the tab with real clicks at interface sizes 1 to 4 in windows of 1280x720 and 854x480.
+Known: animals on deck sometimes wander a few blocks (up to 7.6 seen), most often with a signed-on hand about, at any speed and without papers too. In the pack it also happened twice without a hand. The cause is not found.
+Not covered: boarding at speed, two real clients on one fast ship, a real graphics card. On the slow test client an island came into sight only after the ship had run onto it at 30 blocks a second.
+
 ## Version 2.x, grappling hooks
 `tools/grapple/SwingSim.java` tries the rope maths without the game: swings keep their height, a moving hold changes nothing, 20,000 ticks of random keys. `test/GrappleTest` (-Dt.grappletest=true) moves a stand-in player with the code of the real client and reports every step with real movement packets: four hooks up a 20 block cliff, swing, letting out rope, leap, a hitch of 12 steps in one tick, the server's limits, a crate, a ship under sail, out of the water onto her deck, fall damage. The `temple` test throws a hook at the sealed End temple. Client scene: `grapple`.
 
@@ -31,6 +37,20 @@ Not covered there: FTB Teams, storm damage, rescue and coming back aboard after 
 * On a very slow computer a ship can stay unseen for some seconds after it comes into sight, because the game builds chunks in the order they came.
 
 The sections below describe the 1.x adventure and its old tests.
+
+## Version 2.x, Echoes of the sea
+| Test (`ci/tests.txt`) | What it checks |
+|---|---|
+| `crew60` | With Echo Warrior: each of the sixty is called, follows, fights, uses the active skill, learns, is saved, goes home and comes again; relics in chests, none in what trials pay; far players do not make the mod's archer load the world |
+| `crew60none` | Without it: relics and Echoes sleep and keep every line of their data |
+| `trip1`, `trip2`, `trip3` | One world with the mod, without it, with it again |
+| `crewsours` | The crew test with six of ours as hands |
+| `skills` | All 180 skills by themselves |
+| `people`, `peoplenone` | Who lives in which bed, all 60 quests played through (paid, once, closed while carried, open again after a loss), bite and cure, 5,000 brushed blocks, a dig site on the spawn island; the same without Echo Warrior |
+| `gaze` | Four kinds of Echo Warrior's own people aboard: tick time and chunks while the captain looks about |
+
+Client scenes `echoes` (all sixty; with `-Dt.echoes.skills=true` their active skills, with `-Dt.echoes.work=true` the five postures of ship's work) and `gaze`.
+Not covered: help from an ally when one of them goes down, sitting and swimming (never looked at in a picture), the cost for a real graphics card.
 
 ## Version 1.4.0
 Built from commit `7a01a88`, SHA-256 `c5e8cdca995de757c90f46d41ac8e2342a2b21305c3362d52b6b6ac7c4cf3dd9`.

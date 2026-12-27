@@ -27,7 +27,7 @@ public class ShipProjectile extends Entity {
     private static final EntityDataAccessor<Integer> TYPE = SynchedEntityData.defineId(ShipProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> HELD = SynchedEntityData.defineId(ShipProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<BlockPos> FROM = SynchedEntityData.defineId(ShipProjectile.class, EntityDataSerializers.BLOCK_POS);
-    private UUID ownerId; private double travelled; private int holdTicks; private final Set<Integer> pierced = new HashSet<>();
+    private UUID ownerId; /** What the cannon papers of her ship give, as they were when it was fired. */ private float force = 1; private double travelled; private int holdTicks; private final Set<Integer> pierced = new HashSet<>();
 
     public ShipProjectile(EntityType<?> t, Level l) { super(t, l); noPhysics = true; }
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) { b.define(TYPE, 0); b.define(HELD, -1); b.define(FROM, BlockPos.ZERO); }
@@ -38,7 +38,7 @@ public class ShipProjectile extends Entity {
 
     public void launch(LivingEntity who, AmmoType a, Vec3 pos, Vec3 v, BlockPos from) {
         ownerId = who == null ? null : who.getUUID(); entityData.set(TYPE, a.ordinal()); entityData.set(FROM, from.immutable());
-        setPos(pos); setDeltaMovement(v); aim(v);
+        setPos(pos); setDeltaMovement(v); aim(v); force = (float) Upgrades.factor(source(), Upgrades.Kind.CANNON);
         yRotO = getYRot(); xRotO = getXRot();
     }
 
@@ -103,8 +103,8 @@ public class ShipProjectile extends Entity {
         // Cataclysm voids damage by distance to the attacker; ship guns outrange that rule, so the boss sees the shot alone
         DamageSource src = sl.damageSources().source(Reg.SHIP_WEAPON, this, Encounter.isBoss(root) ? null : own);
         if (ammo() == AmmoType.SCATTER_SHOT) root.invulnerableTime = 0;
-        boolean hurt = e.hurt(src, ammo().weapon.damage() * ammo().scale);
-        if (hurt && Encounter.isBoss(root) && own instanceof ServerPlayer gunner) Encounter.noteDamage(gunner, ammo().weapon.damage() * ammo().scale);
+        boolean hurt = e.hurt(src, ammo().weapon.damage() * ammo().scale * force);
+        if (hurt && Encounter.isBoss(root) && own instanceof ServerPlayer gunner) Encounter.noteDamage(gunner, ammo().weapon.damage() * ammo().scale * force);
         if (ammo() == AmmoType.INCENDIARY_SHOT) root.igniteForSeconds(8);
         if (explosive()) { boom(sl, own, root); discard(); return true; }
         if (ammo().weapon == WeaponKind.HARPOON) {
@@ -133,7 +133,7 @@ public class ShipProjectile extends Entity {
 
     private void land(ServerLevel sl, BlockPos pos, LivingEntity own) {
         SubLevel sub = Ships.containing(sl, pos);
-        float dmg = ammo().weapon.damage() * ammo().scale * com.raftime.endlessocean.crew.Raiders.force(source());
+        float dmg = ammo().weapon.damage() * ammo().scale * force * com.raftime.endlessocean.crew.Raiders.force(source());
         if (explosive()) boom(sl, own, null);
         else if (sub != null && Rules.mayHit(sl, source(), Fleet.of(sub))) { Diplomacy.wrong(sl, Fleet.of(sub), source()); if (Fleet.of(sub) instanceof Vessel t && t.kind == Vessel.Kind.GHOST) ShipDurability.blast(sl, sub, position(), 1.7, dmg * 2, 6, cause()); else ShipDurability.damage(sl, pos, dmg * 2, cause()); }
         if (ammo() == AmmoType.INCENDIARY_SHOT && Rules.mayHit(sl, source(), Fleet.of(sub)) && ShipDurability.mayHarm(Fleet.of(sub), cause())) for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 1, 1)))
@@ -144,7 +144,7 @@ public class ShipProjectile extends Entity {
     }
 
     private void boom(ServerLevel sl, LivingEntity own, Entity direct) {
-        double r = 3.5; float dmg = ammo().weapon.damage() * 0.7f;
+        double r = 3.5; float dmg = ammo().weapon.damage() * 0.7f * force;
         DamageSource src = sl.damageSources().source(Reg.SHIP_WEAPON, this, own);
         for (Entity e : sl.getEntities(this, getBoundingBox().inflate(r), x -> x != direct && x.isAlive())) {
             double d = e.position().distanceTo(position());
