@@ -16,11 +16,14 @@ final class Port {
     static Port shelf(LargeKit I, double[] h, double[] near, double cx, double cz, double wide, double level, boolean bay) {
         int d = Joinery.face(near[0] - cx, near[1] - cz); double[] from = near.clone(); double qx = Joinery.DX[d], qz = Joinery.DZ[d]; for (int i = 0; i < 90 && at(I, h, from) < .5; i++) { from[0] -= qx; from[1] -= qz; } double[] sh = edge(I, h, from, qx, qz, bay); Port p = new Port(v(sh[0] - qx * 27, sh[1] - qz * 27), d); p.bay = bay; for (double o = -wide; o <= wide; o += 13) set(h, I.pad(h, p.pad[0] - qz * o, p.pad[1] + qx * o, 14, level, 10)); return p;
     }
-    void dredge(LargeKit I, double[] h) { roadstead(I, h, pad, qx, qz, 17); }
+    private final List<double[][]> past = new ArrayList<>();
+    /** The island's own roads near the port: no house stands on them. Call before build. */
+    Port past(List<LargeKit.Trail> roads) { for (LargeKit.Trail t : roads) past.add(t.line()); return this; }
+    void dredge(LargeKit I, double[] h) { rim(I, h); roadstead(I, h, pad, qx, qz, 17); }
     /** Quay, main lane from it over the shelf toward exit (where the island's own road takes over), a cross lane, and the houses. */
     Port build(LargeKit I, Setting k, long seed, Mat turf, double[] exit, double wide, int homes, int works, int stalls, int stores, int halls, String name) {
         s = new Settlement(I, k, seed).turf(turf); q0 = edge(I, null, pad, qx, qz, bay); q0[0] = Joinery.mid(q0[0] - qx * 2); q0[1] = Joinery.mid(q0[1] - qz * 2); s.quay(q0[0], q0[1], (int) qx, (int) qz, 9); s.lane(s.route(q0[0] - qx, q0[1] - qz, pad[0], pad[1]), 3.2); s.reserve(exit[0], exit[1], 4.5); s.lane(s.route(pad[0], pad[1], exit[0], exit[1]), 3.2);
-        for (int g = -1; g < 2; g += 2) { double[] e = v(pad[0] - qz * wide * g, pad[1] + qx * wide * g); if (I.at(e[0], e[1]) > 1) s.lane(s.route(pad[0], pad[1], e[0], e[1]), 3.2); } s.settle(homes, works, stalls, stores, halls); s.finish(name); hold(I, s); pr = v(q0[0] + qx * 11, q0[1] + qz * 11); I.raft(pr[0] + qx * 8 - qz * 8, pr[1] + qz * 8 + qx * 8); return this;
+        for (int g = -1; g < 2; g += 2) { double[] e = v(pad[0] - qz * wide * g, pad[1] + qx * wide * g); if (I.at(e[0], e[1]) > 1) s.lane(s.route(pad[0], pad[1], e[0], e[1]), 3.2); } for (double[][] l : past) for (int i = 0; i < l.length; i += 2) if (hypot(l[i][0] - pad[0], l[i][1] - pad[1]) < 150) s.reserve(l[i][0], l[i][1], 4); s.settle(homes, works, stalls, stores, halls); s.finish(name); hold(I, s); pr = v(q0[0] + qx * 11, q0[1] + qz * 11); I.raft(pr[0] + qx * 8 - qz * 8, pr[1] + qz * 8 + qx * 8); return this;
     }
     /** Keeps woods off what a village uses. */
     static void hold(LargeKit I, Settlement s) { if (I.keep == null) I.keep = new boolean[I.n2]; for (int c = 0; c < I.n2; c++) if (!s.free(c)) I.keep[c] = true; }

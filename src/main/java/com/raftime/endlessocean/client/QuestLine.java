@@ -24,7 +24,7 @@ final class QuestLine {
     /** Under the wares, over the button. */
     static void frame(ContainerScreenEvent.Render.Foreground e) {
         if (!(e.getContainerScreen() instanceof MerchantScreen s) || row(s) < 0) return; int r = row(s), y = 18 + r * 20; boolean done = offer(s).isOutOfStock();
-        e.getGuiGraphics().blit(done ? DONE : over(s, r, e.getMouseX(), e.getMouseY()) ? HOVER : FRAME, 5, y, 0, 0, 88, 20, 88, 20); if (!done) e.getGuiGraphics().blit(STAR, 40, y + 5, 0, 0, 9, 9, 9, 9);
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend(); e.getGuiGraphics().blit(done ? DONE : over(s, r, e.getMouseX(), e.getMouseY()) ? HOVER : FRAME, 5, y, 0, 0, 88, 20, 88, 20); if (!done) e.getGuiGraphics().blit(STAR, 40, y + 5, 0, 0, 9, 9, 9, 9); com.mojang.blaze3d.systems.RenderSystem.disableBlend();
     }
     static void words(ScreenEvent.Render.Post e) {
         if (!(e.getScreen() instanceof MerchantScreen s) || row(s) < 0 || !over(s, row(s), e.getMouseX(), e.getMouseY())) return; double x = e.getMouseX() - s.getGuiLeft() - 5; if (x < 22 || x > 64) return; // the wares have words of their own

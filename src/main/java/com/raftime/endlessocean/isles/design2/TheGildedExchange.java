@@ -13,7 +13,10 @@ import static com.raftime.endlessocean.isles.design2.MidKit.*;
 public final class TheGildedExchange implements Blueprint {
     private record P(String n, com.raftime.endlessocean.isles.design2.Setting k, Mat g, Mat shore, Mat rock, String[] t, String[] stalls, double temp, double humid) {}
     private static final P[] PAL = {new P("green harbour", com.raftime.endlessocean.isles.design2.Setting.TEMPERATE, GRASS, SAND, STONE, new String[]{"oak", "birch", "bush"}, new String[]{"fish", "provisions"}, .1, .1),
-        new P("sandstone harbour", com.raftime.endlessocean.isles.design2.Setting.DESERT, SAND, SAND, SANDSTONE, new String[]{"acacia", "bush", "bush"}, new String[]{"arcade", "glass"}, .78, -.5), new P("palm harbour", com.raftime.endlessocean.isles.design2.Setting.TROPICAL, GRASS_LUSH, SAND, STONE, new String[]{"jungle", "oak", "bush"}, new String[]{"fruit", "shells"}, .45, .2)};
+        new P("sandstone harbour", com.raftime.endlessocean.isles.design2.Setting.DESERT, SAND, SAND, SANDSTONE, new String[]{"acacia", "bush", "bush"}, new String[]{"arcade", "glass"}, .78, -.5), new P("blossom harbour", com.raftime.endlessocean.isles.design2.Setting.TEMPERATE, GRASS_CHERRY, SAND, STONE, new String[]{"cherry", "cherry", "birch"}, new String[]{"provisions", "fish"}, 0, -.1)};
+    /** Who lives here; the wares are in echo.trade, by title. The most important first, in case there is less room. */
+    private static final String[] MASTERS = {"librarian|grand_librarian", "weaponsmith|master_swordsmith", "armorer|master_armourer", "toolsmith|master_toolmaker", "cartographer|far_trader", "weaponsmith|powder_master", "armorer|netherite_factor", "cleric|apothecary", "shepherd|sail_loft", "fisherman|hook_maker", "fletcher|master_bowyer", "librarian|book_captain", "cartographer|sea_scribe", "butcher|victualler"},
+        COINS = {"librarian|coin_speed", "weaponsmith|coin_guns", "mason|coin_hull", "armorer|coin_crew"};
     private static final int PL = 7; // level of the town
 
     @Override public Volume build(long seed) {
@@ -32,14 +35,14 @@ public final class TheGildedExchange implements Blueprint {
         for (int s = -1; s <= 1; s += 2) { double hx = s * (mole + 3 + 3 * Math.sin(35 / 30.)); beacon(I, hx, hz + 34); }
         hall(I, hub); vault(I, hub, r); 
         // ---- the town
-        com.raftime.endlessocean.isles.design2.Settlement v = new com.raftime.endlessocean.isles.design2.Settlement(I, p.k, seed).turf(p.g).masters(r.integers(3, 6)); v.reserve(ox, oz, 17.4);
+        com.raftime.endlessocean.isles.design2.Settlement v = new com.raftime.endlessocean.isles.design2.Settlement(I, p.k, seed).turf(p.g).people(MASTERS, COINS); v.reserve(ox, oz, 17.4);
         int side = r.choice(-1, 1); double[] mint = {ox + side * 33.5, oz - 33.5}; v.reserve(mint[0], mint[1], 8.5); double[] zs = new double[3]; int[] qx = {-27, 27, 0}; for (int i = 0; i < 3; i++) { double z = oz + 24; while (z < hz && I.samp(out, qx[i], z) < -1) z++; zs[i] = z; }
         for (int i = 0; i < 3; i++) v.quay(qx[i], zs[i] - 4, 0, 1, i == 2 ? 24 : 30); // the middle pier last: it is the landing
         double[][] ring = new double[33][]; for (int i = 0; i <= 32; i++) ring[i] = off(O, Math.PI / 2 + TAU * i / 32, 20); v.lane(new double[][]{{0, zs[2] - 4}, {0, (zs[2] + oz + 20) / 2}, ring[0]}, 5); v.lane(ring, 4.6); double w1 = r.uniform(-5, 5), w2 = r.uniform(-5, 5);
         v.lane(new double[][]{{ox - 20, oz}, {ox - 38, oz + w1}, {ox - 62, oz + w1 * .5}}, 3.4); v.lane(new double[][]{{ox + 20, oz}, {ox + 38, oz + w2}, {ox + 62, oz + w2 * .5}}, 3.4); v.lane(new double[][]{{ox, oz - 20}, {ox + 3, oz - 36}, {ox, oz - 52}}, 3.4);
         double[][] arc = new double[17][]; for (int i = 0; i <= 16; i++) arc[i] = off(O, Math.PI + Math.PI * i / 16., 50 - 2 * Math.sin(Math.PI * i / 16.)); v.lane(arc, 3.2); for (int s = -1; s <= 1; s += 2) v.lane(new double[][]{{s * 27, zs[s < 0 ? 0 : 1] - 4}, {s * 27, oz + 26}, off(O, s < 0 ? Math.PI * .75 : Math.PI * .25, 20)}, 3.2);
         v.bell(ox + 12, oz + 12); double[][] at = {{-9, -23, 2}, {9, -23, 2}, {23, -9, 3}, {23, 9, 3}, {9, 23, 0}, {-9, 23, 0}, {-23, 9, 1}, {-23, -9, 1}}; for (int i = 0; i < 8; i++) v.place(p.stalls[(i + (i > 3 ? 1 : 0)) % 2], ox + at[i][0], oz + at[i][1], (int) at[i][2]);
-        mint(I, v, mint, side, O); v.settle(8, 6, 0, 2, 1); I.sweep(200); v.finish("");
+        mint(I, v, mint, side, O); v.settle(9, 8, 0, 1, 1); I.sweep(200); v.finish("");
         return rest(I, r, p, O, hub, ro, land, out, h, mint, hz, hr, mole, v, zs, th);
     }
 
@@ -92,7 +95,7 @@ public final class TheGildedExchange implements Blueprint {
     }
 
     private Volume rest(MidKit I, Rng r, P p, double[] O, int hub, double[] ro, double[] land, double[] out, double[] h, double[] mint, double hz, double hr, double mole, com.raftime.endlessocean.isles.design2.Settlement v, double[] zs, double[] th) {
-        final int S = I.sea; final long seed = I.seed; if (!v.faults.isEmpty()) System.out.println("Gilded Exchange " + seed + ": " + v.residents() + " people, " + v.faults);
+        final int S = I.sea; final long seed = I.seed;
         I.plant(p.t, .03, Trees.of((x, z, c) -> v.free(c) && ro[c] > 58 && out[c] < -5 && h[c] > PL - 2 ? sm(-.3, .3, fbm(x / 20, z / 20, seed + 32, 2)) : 0).gap(5, 3)); I.plant("bush", .015, Trees.of((x, z, c) -> v.free(c) && ro[c] > 56 ? 1 : 0).gap(3, 3)); I.coral(.03, (x, z, c) -> hypot(x, z - hz) > hr + 12 ? 1 : 0);
         double[] a = null; for (Anchor q : I.anchors) if (q.kind().equals(Anchor.LANDING)) a = new double[]{q.x(), q.z()}; if (a == null) a = new double[]{0, zs[2] + 22}; I.arrive(a, 4); I.cache("side", off(O, -Math.PI / 2 + .4, 84), 40, BRICK_MOSSY, GRAVEL);
         I.route("into the exchange", O[0], PL + 1, O[1] + 3, 2.5); I.route("down to the strong rooms", O[0] + 6, PL - 5, O[1] + 3, 2.5); I.route("to the mint", mint[0], PL, mint[1], 3); I.secret(O[0], PL - 5, O[1] - 12); I.route("room behind the shelf", O[0], PL - 5, O[1] - 12, 2); for (int s = -1; s <= 1; s += 2) I.mustSail("ship berth", s * 13.5, zs[2] + 16, 7);

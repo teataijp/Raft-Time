@@ -76,7 +76,10 @@ public final class Residents extends SavedData {
         v.refreshBrain(l); /* the brain was made for somebody without a trade and would forget the work place at once */ v.setVillagerXp(250); v.setOffers(Wares.of(w[1], w[2])); v.setCustomName(Component.translatable("resident.endlessocean." + w[1])); v.setPersistenceRequired(); v.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(64); /* how far they can see a way ahead: lanes wind more than village streets */ v.addTag(TAG); com.raftime.endlessocean.echo.People.settle(l, i.id(), all, q, v);
         PoiManager poi = l.getPoiManager(); GlobalPos home = claim(l, poi, bed), work = claim(l, poi, job), meet = bell != null && ready(l, bell) ? claim(l, poi, bell) : null;
         if (home != null) v.getBrain().setMemory(MemoryModuleType.HOME, home); if (work != null) v.getBrain().setMemory(MemoryModuleType.JOB_SITE, work); if (meet != null) v.getBrain().setMemory(MemoryModuleType.MEETING_POINT, meet);
-        if (l.addFreshEntity(v)) return true; for (GlobalPos g : new GlobalPos[]{home, work, meet}) if (g != null) poi.release(g.pos()); return l.getEntity(id) != null;
+        if (l.addFreshEntity(v) && !v.isRemoved()) return true;
+        // a mod of the pack now and then puts a creature of its own in the place of one that is about to come: that one goes, and ours tries again later
+        for (Villager o : l.getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(.5), x -> x != v && x.tickCount == 0 && x.getType() != EntityType.VILLAGER)) o.discard();
+        for (GlobalPos g : new GlobalPos[]{home, work, meet}) if (g != null) poi.release(g.pos()); return l.getEntity(id) != null;
     }
     /** Looks after somebody who lives here: gives back a bed or a work place the game let go of, and brings home whoever has been in the water or in a hole for half a minute. */
     private static void keep(ServerLevel l, Villager v, Isle.Place q) {

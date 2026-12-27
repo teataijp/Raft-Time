@@ -20,7 +20,15 @@ final class IsleStore {
     private static final ExecutorService AHEAD = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, NAME); t.setDaemon(true); t.setPriority(Thread.MIN_PRIORITY); return t; });
     volatile Path dir; private final LinkedHashMap<Isle, Integer> kept = new LinkedHashMap<>(16, .75f, true); private long weight;
 
-    void ahead(Isle i) { if (i.wanted.compareAndSet(false, true)) AHEAD.execute(() -> { try { i.baked(); } catch (Throwable t) { Isles.LOG.error("[Isles] could not prepare {}", i, t); } }); }
+    /** Islands to be drawn before somebody gets there, with the distance that decides who comes first. Each has one job on the thread below, and every job takes what is most urgent then. */
+    private static final Map<Isle, Double> WANT = new java.util.concurrent.ConcurrentHashMap<>();
+    void ahead(Isle i, double far) {
+        if (i.wanted.compareAndSet(false, true)) { WANT.put(i, far); AHEAD.execute(IsleStore::next); } else WANT.computeIfPresent(i, (k, v) -> far);
+    }
+    private static void next() {
+        Isle i = null; double least = Double.MAX_VALUE; for (Map.Entry<Isle, Double> e : WANT.entrySet()) if (e.getValue() < least) { least = e.getValue(); i = e.getKey(); } if (i == null) return; WANT.remove(i);
+        try { i.baked(); } catch (Throwable t) { Isles.LOG.error("[Isles] could not prepare {}", i, t); }
+    }
 
     Baked get(Isle i) {
         if (Thread.currentThread().getName().equals("Server thread")) { SERVER.incrementAndGet(); Isles.LOG.debug("[Isles] the server thread waits for {}", i, new Throwable()); }
