@@ -96,7 +96,7 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
     // the camera passes along the port side, so nearly everybody faces it or stands in profile
     private static final Station[] WATCH = {
         new Station("rusk_calder", p(3, 7, -5), p(4, 6, 1), "mend", 96),
-        new Station("mab_thistledown", p(4, 7, -3), p(8, 8, 1), "fire", 34, "", 16, "signal", 24, "", 14),
+        new Station("mab_thistledown", p(4, 7, -3), p(9, 8, -6), "fire", 34, "", 16, "signal", 24, "", 14),
         new Station("dorrit_vane", p(-3, 7, -3), p(-1, 7, -3), "mend", 96),
         new Station("nella_coil", p(1, 7, 1), p(1, 8, -6), "haul", 88),
         new Station("tobin_reyl", p(1, 7, 3), p(1, 8, -6), "haul", 88),
@@ -115,9 +115,10 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
         }
     }
     private static final class Work extends Along {
-        Work() { super("clip4", 8, new double[]{0, -8.4, 7.6, -6.2, -1.6, 4, -3.8, 50}, new double[]{2.4, -8.2, 7.5, -2, -1.6, 4, -.3, 50}, new double[]{4, -7.9, 7.4, 1, -2.2, 4.3, 2.2, 50}, new double[]{5, -7.6, 7.3, 2.5, -2.8, 4.5, 3.3, 50}, new double[]{6.2, -7.6, 7.3, 4, -2.8, 4.5, 4.4, 50}, new double[]{8, -7.9, 7.4, 7.6, -1.8, 4.4, 8, 50}); }
+        Work() { super("clip4", 8, new double[]{0, -8.4, 8.15, -6.2, -1.6, 3.75, -3.8, 50}, new double[]{2.4, -8.2, 8.05, -2, -1.6, 3.75, -.3, 50}, new double[]{4, -7.9, 7.95, 1, -2.2, 4.05, 2.2, 50}, new double[]{5, -7.6, 7.85, 2.5, -2.8, 4.25, 3.3, 50}, new double[]{6.2, -7.6, 7.85, 4, -2.8, 4.25, 4.4, 50}, new double[]{8, -7.9, 7.95, 7.6, -1.8, 4.15, 8, 50}); }
         // the low sun stands to the left of the camera, which looks to starboard, and a little behind it, so that it lights the faces; the cap of the port rail is taken off for this shot
         @Override double course() { return -95; } @Override void set() { for (int z = -8; z <= 9; z++) { BlockPos q = Stage.on(5, 8, z); if (Stage.l.getBlockState(q).getBlock() instanceof net.minecraft.world.level.block.SlabBlock) Stage.l.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16); } }
+        @Override void frame(Minecraft mc, Reel.Hull h, double t, float pt) { super.frame(mc, h, t, pt); mc.options.particles().set(net.minecraft.client.ParticleStatus.MINIMAL); }
         private int k; @Override String[] cast() { return names(); } @Override void places() { put(); } @Override double rides() { return .7; } @Override void tock(MinecraftServer s) { work(k++); }
     }
 
