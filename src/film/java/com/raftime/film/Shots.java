@@ -164,15 +164,21 @@ Ascent() { super("clip5", 15, new double[]{0, 14, 15, -27, 0, 6, 1, 60}, new dou
         Away() { super("clip7", 20); }
         private static double ease(double u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
         /** Her heading at a time: straight on, then a wide turn into the west. */
-        @Override double heading(double t) { return Math.toRadians(-75 * ease((t - 4) / 17)); }
+        @Override double heading(double t) { return Math.toRadians(-92 * ease((t - 3) / 13)); }
+        /** The breeze freshens, she runs on. */
+        @Override double speed(double t) { return 9 + 3.5 * ease((t - 7) / 6); } @Override double bump() { return .01; }
         private static final double STEP = 1 / 240.; private double[][] line;
         @Override Vec3 place(double t) {
-            if (line == null) { int n = (int) (22 / STEP); double[][] l = new double[n][2]; for (int i = 1; i < n; i++) { double a = heading((i - .5) * STEP); l[i][0] = l[i - 1][0] + 9 * Math.sin(a) * STEP; l[i][1] = l[i - 1][1] + 9 * Math.cos(a) * STEP; } line = l; }
+            if (line == null) { int n = (int) (22 / STEP); double[][] l = new double[n][2]; for (int i = 1; i < n; i++) { double u = (i - .5) * STEP, a = heading(u), v = speed(u) * STEP; l[i][0] = l[i - 1][0] + v * Math.sin(a); l[i][1] = l[i - 1][1] + v * Math.cos(a); } line = l; }
             Vec3 o = Stage.start.add(0, 0, 9 * runup); if (t <= 0) return o.add(0, 0, 9 * t); double k = Math.min(line.length - 2, t / STEP); int i = (int) k; double f = k - i; return o.add(line[i][0] + (line[i + 1][0] - line[i][0]) * f, 0, line[i][1] + (line[i + 1][1] - line[i][1]) * f);
         }
-        private final Path3 lead = new Path3(new double[]{0, 74, 52}, new double[]{1, 87.6, 52.2}, new double[]{2, 99, 52.8}, new double[]{4, 113, 55}, new double[]{7, 122, 58}, new double[]{12, 130, 61.5}, new double[]{20, 142, 66});
-        private final Path3 back = new Path3(new double[]{0, 0, 56.6, 73.6, -73.4, 0, 55}, new double[]{.5, 0, 56.6, 85, -73.2, 0, 55}, new double[]{1, 0, 56.5, 95.8, -72, 0, 55}, new double[]{1.5, 0, 56.4, 105.6, -66, 0, 55}, new double[]{2.2, 0, 55.6, 115.5, -53, 0, 55}, new double[]{3.2, 1, 53.4, 117.6, -32, 1, 56}, new double[]{4.5, 3, 50.6, 106.5, -12, 3, 58}, new double[]{6, 6, 49.6, 84, 2, 7, 61}, new double[]{8, 10, 50, 50, 16, 15, 65}, new double[]{10, 14.4, 52.4, 26, 19.8, 23.2, 66.5}, new double[]{12, 18, 55, 13, 18.5, 32, 66.5}, new double[]{15, 21.4, 57.6, 4.4, 14.5, 45, 65.5}, new double[]{18, 22.6, 58.5, 1.6, 12, 54, 64.5}, new double[]{20, 22.8, 58.7, 1.2, 11.5, 56, 64});
-        private Vec3 at(double t) { double[] d = lead.at(t < 0 ? 0 : t); double q = t < 0 ? d[0] + 13.7 * t : d[0], a = Math.toRadians(-60 * ease((t - 3.5) / 22)); return place(t).add(Math.sin(a) * q, 62.9 + d[1] - 63, Math.cos(a) * q); }
+        /** The dragon's own flight: his speed, his height, and a wide turn into the west. */
+        private final Path3 wing = new Path3(new double[]{0, 22.7, 52}, new double[]{1, 22.2, 52.2}, new double[]{2, 20.4, 52.8}, new double[]{3, 18.5, 53.8}, new double[]{6, 17.5, 57}, new double[]{10, 17, 60.3}, new double[]{14, 16.2, 62.8}, new double[]{20, 15.5, 66}); private double[][] air;
+        private final Path3 back = new Path3(new double[]{0, 0.00, 56.60, 73.60, -73.40, 0.00, 55.00}, new double[]{0.5, 0.02, 56.60, 85.00, -73.20, -0.13, 54.85}, new double[]{1, 0.00, 56.50, 95.80, -72.00, -0.22, 54.75}, new double[]{1.5, -0.08, 56.40, 105.60, -66.00, -0.22, 54.74}, new double[]{2.2, 0.00, 55.60, 115.50, -53.00, 0.00, 55.00}, new double[]{3.2, 1.00, 53.40, 117.60, -32.00, 1.00, 56.00}, new double[]{4.5, 3.00, 50.60, 106.50, -12.00, 4.00, 58.00}, new double[]{6, 7.00, 49.60, 84.00, 2.00, 10.00, 61.00}, new double[]{8, 14.00, 50.00, 50.00, 16.00, 20.00, 65.00}, new double[]{10, 23.00, 52.40, 24.00, 19.60, 30.00, 66.50}, new double[]{12, 33.00, 55.00, 6.00, 17.50, 39.50, 66.00}, new double[]{15, 48.00, 57.60, -10.00, 12.50, 51.00, 63.00}, new double[]{18, 57.00, 58.80, -18.00, 9.50, 58.50, 60.00}, new double[]{20, 59.00, 59.10, -19.60, 9.00, 60.50, 59.00});
+        private Vec3 at(double t) {
+            if (air == null) { int n = (int) (22 / STEP); double[][] l = new double[n][2]; l[0][1] = 74; for (int i = 1; i < n; i++) { double u = (i - .5) * STEP, a = Math.toRadians(-94 * ease((u - 3) / 13)), v = wing.at(u)[0] * STEP; l[i][0] = l[i - 1][0] + v * Math.sin(a); l[i][1] = l[i - 1][1] + v * Math.cos(a); } air = l; }
+            Vec3 o = place(0); double y = 62.9 + wing.at(Math.max(t, 0))[1]; if (t <= 0) return new Vec3(o.x, y, o.z + 74 + 22.7 * t); double k = Math.min(air.length - 2, t / STEP); int i = (int) k; double f = k - i; return new Vec3(o.x + air[i][0] + (air[i + 1][0] - air[i][0]) * f, y, o.z + air[i][1] + (air[i + 1][1] - air[i][1]) * f);
+        }
         private float facing(double t) { Vec3 v = at(t + .1).subtract(at(t - .1)); return (float) -Math.toDegrees(Math.atan2(v.x, v.z)); }
         private Mob beast; private int k; private double now;
         @Override String[] cast() { return names(); } @Override void places() { put(); }
@@ -182,7 +188,7 @@ Ascent() { super("clip5", 15, new double[]{0, 14, 15, -27, 0, 6, 1, 60}, new dou
             beast = m; call(m, "setGender", true); call(m, "setAgeInDays", 125); call(m, "setAgeInTicks", 125 * 24000); call(m, "setVariant", "red"); m.setNoAi(true); m.setNoGravity(true); m.setInvulnerable(true); m.setPersistenceRequired(); fly(-runup); Stage.say("dragon comes: " + Stage.l.addFreshEntity(m));
         }
         private void fly(double t) { Vec3 w = at(t); beast.setPos(w); float y = facing(t); beast.setYRot(y); beast.setYBodyRot(y); beast.setYHeadRot(y); beast.setXRot(0); call(beast, "setHovering", false); call(beast, "setFlying", true); }
-        @Override void tick(MinecraftServer s, double t) { Stage.course = heading(t); super.tick(s, t); now = t; } @Override void tock(MinecraftServer s) { work(k++); if (beast != null) fly(now); }
+        @Override void tick(MinecraftServer s, double t) { Stage.course = heading(t); super.tick(s, t); now = t; } @Override void tock(MinecraftServer s) { work(Reel.running() ? (int) Math.round((now + 100) * 20) : k++); if (beast != null) fly(now); }
         @Override void frame(Minecraft mc, Reel.Hull h, double t, float pt) {
             gaze(mc, t); if (beast == null || !(mc.level.getEntity(beast.getId()) instanceof Mob m)) return; Vec3 p = at(t); m.setPos(p); m.xo = m.xOld = p.x; m.yo = m.yOld = p.y; m.zo = m.zOld = p.z; float y = facing(t); m.setYRot(y); m.yRotO = m.yBodyRot = m.yBodyRotO = m.yHeadRot = m.yHeadRotO = y; Jaw.open = 0;
         }

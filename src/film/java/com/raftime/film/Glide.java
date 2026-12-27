@@ -26,7 +26,7 @@ final class Glide {
 
     static void put(Minecraft mc, Shot shot, double t, float pt) {
         back(mc); if (Shot.without("glide")) return; ClientState.Seen q = shot.ship == null ? null : ClientState.FLEET.get(shot.ship); ClientSubLevel s = q == null ? null : q.sub(); if (s == null || !(s.logicalPose() instanceof Pose3d a) || !((Object) s.lastPose() instanceof Pose3d b)) return;
-        Vec3 core = q.is.core().getCenter(); if (t < 0) { double y = Ships.toWorld(a, core).y - wave(mc, shot.place(t), pt, shot.heading(t))[0]; sum += y; seen++; height = sum / seen; } if (Double.isNaN(height)) return; // how high she really floats, learned in the run-up
+        Vec3 core = q.is.core().getCenter(); if (t < 0) { double y = Ships.toWorld(a, core).y - wave(mc, shot.place(t), pt, shot.heading(t))[0]; sum += y; seen++; height = sum / seen; String fix = System.getProperty("endlessocean.filmheight"); if (fix != null) height = Double.parseDouble(fix); if (seen == 60) System.out.println("[FILM] she floats at " + sum / seen); } if (Double.isNaN(height)) return; // how high she really floats, learned in the run-up
         ship = s; now = Pose.of(a); last = Pose.of(b);
         List<Vec3[]> local = new ArrayList<>(); for (Entity e : mc.level.entitiesForRendering()) if (Ships.under(e) == s) { HANDS.add(new Hand(e, e.position(), e.xo, e.yo, e.zo, e.xOld, e.yOld, e.zOld)); local.add(new Vec3[]{Ships.toLocal(b, new Vec3(e.xOld, e.yOld, e.zOld)), Ships.toLocal(a, e.position())}); }
         Vec3 p = shot.place(t); double[] w = wave(mc, p, pt, shot.heading(t)); Quaterniond turn = new Quaterniond().rotateY(shot.heading(t)).rotateX(w[1]).rotateZ(w[2]); Vector3d arm = turn.transform(new Vector3d(core.x, core.y, core.z).sub(a.rotationPoint()));

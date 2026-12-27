@@ -41,7 +41,7 @@ public final class Reel {
     public static boolean running() { return state != State.OFF; }
     /** While the stage is being set nothing is drawn: a client that draws slowly is also sent its chunks slowly. */
     static volatile boolean resting;
-    public static boolean blind() { return state == State.OFF && resting || state == State.RUNUP || state == State.ROLL && (!STILLS.isEmpty() && !STILLS.contains(frame) || frame < FROM); }
+    public static boolean blind() { return state == State.OFF && resting || state == State.RUNUP || state == State.ROLL && (!STILLS.isEmpty() && !STILLS.contains(frame)); }
     private static final int FROM = (int) (FPS * Double.parseDouble(System.getProperty("endlessocean.filmfrom", "0")));
     /** Only these pictures are drawn and kept, the world runs on unseen between them: a cheap look at a take. */
     /** Pictures drawn in moving time and thrown away before the first: some light in a shader pack only finds its place while time runs. */
@@ -62,6 +62,11 @@ public final class Reel {
     public static boolean own() { return shot != null && shot.own(); }
     private static int told; public static int wet(Object game) { double[] v = view; int w = !running() || v == null || shot == null ? -1 : shot.wet(v); if (w >= 0 && (w == 1) != game.toString().equals("WATER") && told++ < 12) say("note: the game says " + game + " at height " + v[1] + ", frame " + frame); return w; }
 
+    /** World time, shader time and the count its dither goes by hang on the frame alone, so that several machines can share one take. */
+    private static final long WORLD = 20000; private static boolean ran, told2;
+    public static float shaderTime(float v) { if (!running()) return v; if (!told2) { told2 = true; say("shader time is ours, it was " + v); } return (float) (200 + Math.max(frame, 1 - LEAD) / FPS); }
+    public static int shaderCount(int v) { return state == State.ROLL ? 5000 + frame : v; }
+
     /** Called at the head of every frame. */
     public static void advance() {
         Minecraft mc = Minecraft.getInstance(); var srv = mc.getSingleplayerServer(); if (shot == null || srv == null || mc.level == null) return;
@@ -71,7 +76,7 @@ public final class Reel {
             // a tick may be under way: let it end and see where the count stands
             nap(400); expected = serverTicks;
             // the server's ticks fall into the very frames in which the client ticks, one for one: ships are eased by the packets that came in between
-            now = base = nanos = ((ServerClockMixin) (Object) srv).film$next() - 49_000_000L; say("lockstep from server tick " + expected); moved = false; return;
+            now = base = nanos = ((ServerClockMixin) (Object) srv).film$next() - 49_000_000L; say("lockstep from server tick " + expected); moved = false; ran = FROM <= LEAD; long t = WORLD - Math.round((shot.runup - LEAD / FPS) * 20); srv.submit(() -> srv.getWorldData().overworldData().setGameTime(t)); mc.level.setGameTime(t); return;
         }
         beat = System.nanoTime(); moved = false; if (state == State.HOLD && !surveyed) { double[] v = shot.survey(hull(1)); if (v == null) surveyed = true; else view = v; } if (state == State.HOLD || warm > 0) return; // time stands still, the picture settles
         step(srv); if (state == State.RUNUP && --runup <= 0) { state = State.HOLD; held = same = 0; surveyed = false; }
@@ -115,10 +120,12 @@ public final class Reel {
         long n = System.nanoTime(); double real = (n - last) / 1e9; last = n;
         if (state == State.HOLD) {
             held++; String st = mc.levelRenderer.getSectionStatistics(); if (!Objects.equals(st, sections) || !mc.levelRenderer.hasRenderedAllSections()) { steady = n; same = 0; } else same++; sections = st; if (held % 10 == 1) say(String.format(Locale.ROOT, "settling, frame %d took %.2f s, %s", held, real, st));
-            if (held < shot.settle || (n - steady < 4_000_000_000L || same < 3) && held < 4000) return; if (!surveyed) { surveyed = true; view = first; held = same = 0; steady = n; return; } if (!full) { size(mc, wide, high); held = same = 0; steady = n; return; } if (mc.getMainRenderTarget().width != wide) { if (held > 300) { say("FAIL the window stays small"); wide = mc.getMainRenderTarget().width; } return; } state = State.ROLL; frame = 1 - LEAD; warm = 0; open(mc); began = System.nanoTime(); return;
+            if (held < shot.settle || (n - steady < 4_000_000_000L || same < 3) && held < 4000) return; if (!surveyed) { surveyed = true; view = first; held = same = 0; steady = n; return; } if (!ran && state == State.HOLD && frame <= 0) { ran = true; frame = 1 - LEAD; warm = 0; state = State.ROLL; say("runs on small up to frame " + (FROM - LEAD)); return; } // the frames of the other machines are drawn too, but tiny: wings and hands start their round with the first picture
+            if (!full) { size(mc, wide, high); held = same = 0; steady = n; return; } if (mc.getMainRenderTarget().width != wide) { if (held > 300) { say("FAIL the window stays small"); wide = mc.getMainRenderTarget().width; } return; } state = State.ROLL; if (FROM <= LEAD) frame = 1 - LEAD; else frame++; warm = 0; open(mc); began = System.nanoTime(); return;
         }
         if (state != State.ROLL) return;
-        if (frame < 0) { frame++; return; }
+        if (!full) { if (frame % 60 == 0) say("small, frame " + frame); if (frame >= FROM - LEAD) { state = State.HOLD; surveyed = true; held = same = 0; steady = n; return; } frame++; return; }
+        if (frame < Math.max(0, FROM)) { frame++; return; }
         // after a cut the picture settles first: shader packs mix each frame with the ones before
         if (moved && !blind() && (shot.cuts(frame) || !STILLS.isEmpty())) warm = shot.settle + (STILLS.isEmpty() ? 0 : 8); if (warm > 0 && --warm > 0) return;
         save(mc, real); if (++frame >= Math.round(shot.length * FPS) || stop) finish(mc);
@@ -126,7 +133,7 @@ public final class Reel {
     private static void open(Minecraft mc) {
         var t = mc.getMainRenderTarget(); pixels = MemoryUtil.memAlloc(t.width * t.height * 3); try {
             File f = new File("film/" + shot.name + ".mp4"); f.getParentFile().mkdirs();
-            ffmpeg = new ProcessBuilder("ffmpeg", "-nostdin", "-loglevel", "warning", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", t.width + "x" + t.height, "-r", "" + (int) FPS, "-i", "-", "-vf", "vflip,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "14", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv", "-movflags", "+faststart", f.getPath()).redirectErrorStream(true).redirectOutput(new File("film/" + shot.name + "_ffmpeg.log")).start(); // its input is a pipe, so -nostdin only stops it from reading keys
+            ffmpeg = new ProcessBuilder("ffmpeg", "-nostdin", "-loglevel", "warning", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", t.width + "x" + t.height, "-r", "" + (int) FPS, "-i", "-", "-vf", "vflip,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "8", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv", "-movflags", "+faststart", f.getPath()).redirectErrorStream(true).redirectOutput(new File("film/" + shot.name + "_ffmpeg.log")).start(); // its input is a pipe, so -nostdin only stops it from reading keys
             out = Channels.newChannel(ffmpeg.getOutputStream());
         } catch (IOException x) { throw new UncheckedIOException(x); }
         say("rolling " + shot.name + " at " + t.width + "x" + t.height + ", held " + held + " frames");
