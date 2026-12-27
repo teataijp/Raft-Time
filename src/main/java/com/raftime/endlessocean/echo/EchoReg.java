@@ -2,13 +2,19 @@ package com.raftime.endlessocean.echo;
 
 import com.raftime.endlessocean.EndlessOcean;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.Registries;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.*;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.registries.*;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.item.*;
-import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.*;
 import net.neoforged.neoforge.event.entity.*;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.*;
 import net.neoforged.neoforge.registries.*;
 
 import java.util.*;
@@ -30,7 +36,22 @@ public final class EchoReg {
     }
     @SuppressWarnings("unchecked") private static void attributes(EntityAttributeCreationEvent e) { if (Join.ready()) e.put((EntityType<? extends LivingEntity>) (EntityType<?>) ECHO.get(), Heroes.attributes()); }
     /** Operators are told once a session why nobody answers. */
-    public static void joined(PlayerEvent.PlayerLoggedInEvent e) { if (!Join.why().isEmpty() && e.getEntity().hasPermissions(2)) e.getEntity().sendSystemMessage(Component.translatable("endlessocean.echo.asleep", Join.why()).withStyle(ChatFormatting.YELLOW)); }
+    @SubscribeEvent public static void joined(PlayerEvent.PlayerLoggedInEvent e) { if (!Join.why().isEmpty() && e.getEntity().hasPermissions(2)) e.getEntity().sendSystemMessage(Component.translatable("endlessocean.echo.asleep", Join.why()).withStyle(ChatFormatting.YELLOW)); }
+
+    /** Whose relic it is and what lies in it, under the lines of the mod. */
+    @SubscribeEvent public static void words(ItemTooltipEvent e) {
+        if (!(BuiltInRegistries.ITEM.getKey(e.getItemStack().getItem()) instanceof ResourceLocation k) || !k.getNamespace().equals(EndlessOcean.ID) || !k.getPath().endsWith("_relic")) return; Cast.Hero h = Cast.of(k.getPath().substring(0, k.getPath().length() - 6)); if (h == null) return;
+        List<Component> out = e.getToolTip(); int at = Math.min(1, out.size()); out.add(at, Component.translatable("item.endlessocean." + h.id() + "_relic.keepsake").withStyle(ChatFormatting.DARK_AQUA)); out.add(at, Component.translatable("endlessocean.echo." + h.id() + ".title").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+    }
+    /** /echoes give all|name [player] */
+    @SubscribeEvent public static void commands(RegisterCommandsEvent e) {
+        e.getDispatcher().register(Commands.literal("echoes").requires(s -> s.hasPermission(2)).then(Commands.literal("give").then(Commands.argument("who", StringArgumentType.word()).suggests((c, b) -> { b.suggest("all"); RELICS.keySet().stream().filter(k -> k.startsWith(b.getRemainingLowerCase())).forEach(b::suggest); return b.buildFuture(); })
+            .executes(c -> give(c.getSource(), StringArgumentType.getString(c, "who"), c.getSource().getPlayerOrException())).then(Commands.argument("player", EntityArgument.player()).executes(c -> give(c.getSource(), StringArgumentType.getString(c, "who"), EntityArgument.getPlayer(c, "player")))))));
+    }
+    private static int give(CommandSourceStack s, String who, ServerPlayer p) {
+        List<Supplier<Item>> l = who.equals("all") ? List.copyOf(RELICS.values()) : RELICS.containsKey(who) ? List.of(RELICS.get(who)) : List.of(); if (l.isEmpty()) { s.sendFailure(Component.translatable("endlessocean.echo.unknown")); return 0; }
+        for (Supplier<Item> i : l) { ItemStack r = new ItemStack(i.get()); if (!p.getInventory().add(r)) p.drop(r, false); } s.sendSuccess(() -> Component.translatable("endlessocean.echo.given", l.size(), p.getDisplayName()), true); return l.size();
+    }
 
     /** A relic nobody can call from right now. It keeps all it carries. */
     private static final class Asleep extends Item {

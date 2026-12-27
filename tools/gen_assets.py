@@ -695,3 +695,9 @@ def weigh(n,ids,mass): w(f'{D}physics_block_properties/{n}.json',{'selector':ids
 for n,m in dict(port_bench=1,raft_core=1,foundation=.5,reinforced_foundation=.8,sail=.3,medium_sail=.6,large_sail=1,grand_sail=1.5,ship_wheel=.5,rudder=.5,anchor=2,collection_net=.1,rope_coil=.2,cannon=3,harpoon_launcher=1.5,ballista=1).items(): weigh(n,E+n,float(m))
 w(R+'pack.mcmeta',{'pack':{'description':'Endless Ocean','pack_format':34}})
 print(len(M),'models;',FIXED[0],'flickering face pairs found,',FIXED[1],'left')
+
+# ---- words of the Echoes, each file kept by whoever makes them
+import glob
+lang=json.load(open(A+'lang/en_us.json'))
+for f in sorted(glob.glob('tools/echoes/lang_*.json')): lang.update(json.load(open(f)))
+w(A+'lang/en_us.json',lang)
