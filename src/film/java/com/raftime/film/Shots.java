@@ -36,12 +36,12 @@ final class Shots {
      * her masts until she lies low in the picture and the evening is the subject. Her course is west, a little to the south of the sun.
      */
     private static final class Surface extends Shot {
-        Surface() { super("clip1", 15); }
-        @Override long daytime() { return Long.getLong("endlessocean.filmtime", 11300); } @Override double waves() { return .6; } @Override double course() { return -80; } @Override boolean reef() { return true; }
+        Surface() { super("clip1", 15); runup = 5; }
+        @Override long daytime() { return Long.getLong("endlessocean.filmtime", 11300); } @Override double waves() { return .6; } @Override double course() { return -108; } @Override boolean reef() { return true; }
         private static double ease(double u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
-        @Override double speed(double t) { return 17.5 - 8 * ease((t - 5.6) / 3.6); }
+        @Override double speed(double t) { return 19 - 9.5 * ease((t - 5.2) / 3.6); }
         // how far ahead of her middle the camera is, how far to port of her keel, its height over the resting sea; where it looks: turn to starboard, up; field of view
-        private final Path3 p = new Path3(new double[]{0, 54, 14, -9, -9, -13, 70}, new double[]{1.5, 32, 14, -8.9, 1, -5, 70}, new double[]{3, 10, 14, -8.7, 16, 8, 70}, new double[]{4.5, -12, 13.6, -8.2, 27, 9, 70}, new double[]{6, -34, 12.6, -6.6, 15, 9, 70}, new double[]{7.5, -47, 10, -3.8, 9, 10, 69}, new double[]{8.4, -51, 8.4, -1.7, 7, 8, 69}, new double[]{9, -52, 7.4, .4, 6, 5, 68}, new double[]{9.7, -52, 6.6, 3.2, 5, 1, 68}, new double[]{11, -50, 5.6, 9.5, 4, -5, 67}, new double[]{13, -45, 4.6, 21, 2, -8, 66}, new double[]{15, -41, 4, 31, 0, -7, 65});
+private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new double[]{1.5, 35, 14, -8.9, 6, -8, 70}, new double[]{3, 10, 14, -8.7, 16, 7, 70}, new double[]{4.5, -17, 13, -8, 24, 9, 70}, new double[]{6, -43, 10, -6.4, 9, 9, 70}, new double[]{7.5, -57, 7.6, -3.8, 5, 11, 69}, new double[]{8.4, -61, 6.4, -1.7, 4, 9, 69}, new double[]{9, -62.5, 5.7, .5, 3, 6, 68}, new double[]{9.7, -62.5, 5, 4, 3, 1, 68}, new double[]{11, -60, 4, 14.5, 3, -6, 67}, new double[]{13, -54, 3, 32, 3, -9, 66}, new double[]{15, -48, 2, 45, 3, -7, 65});
         @Override double[] survey(Reel.Hull h) { if (h == null) return null; Vec3 e = h.level(-20, 48, -90, line()); return look(e, h.level(0, -10, 60, line()), 110, 0, 0); }
         @Override double[] camera(Reel.Hull h, double t) {
             double[] k = p.at(t); Vec3 eye = place(t).add(Stage.ahead(k[0], -k[1])); eye = new Vec3(eye.x, 62.9 + k[2], eye.z);
@@ -54,7 +54,7 @@ final class Shots {
         }
         private final List<Mob> school = new ArrayList<>(); private final List<Vec3> spots = new ArrayList<>();
         /** Just ahead of the camera, slowly crossing to its left. */
-        private void swim(Mob f, int i, double t) { Vec3 q = spots.get(i), w = place(0).add(Stage.ahead(73 + 3.4 * t + q.z + Math.sin(t * 1.3 + i) * .3, -17 - 1.1 * t + q.x)); f.setPos(w.x, 55.5 + q.y + Math.sin(t * 1.7 + i * 2) * .25, w.z); float y = (float) -Math.toDegrees(line()) - 18 + (float) Math.sin(t * 2 + i) * 8; f.setYRot(y); f.setYBodyRot(y); f.setYHeadRot(y); f.setDeltaMovement(Vec3.ZERO); }
+        private void swim(Mob f, int i, double t) { Vec3 q = spots.get(i), w = place(0).add(Stage.ahead(79 + 3.4 * t + q.z + Math.sin(t * 1.3 + i) * .3, -17 - 1.1 * t + q.x)); f.setPos(w.x, 55.5 + q.y + Math.sin(t * 1.7 + i * 2) * .25, w.z); float y = (float) -Math.toDegrees(line()) - 18 + (float) Math.sin(t * 2 + i) * 8; f.setYRot(y); f.setYBodyRot(y); f.setYHeadRot(y); f.setDeltaMovement(Vec3.ZERO); }
         private double now; @Override void tick(MinecraftServer s, double t) { super.tick(s, t); now = t; }
         @Override void tock(MinecraftServer s) {
             var v = Stage.ship; for (int i = 0; i < school.size(); i++) swim(school.get(i), i, now);
