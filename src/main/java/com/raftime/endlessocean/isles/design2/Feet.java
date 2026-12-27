@@ -26,7 +26,7 @@ final class Feet {
     /** The way from a place to where this began, every sixth step of it, as {column, level}. */
     List<int[]> way(int c, int y) {
         List<int[]> o = new ArrayList<>(); int[] p = null; int n = 99999; for (int d = 0; d < 5; d++) { int e = d < 4 ? w.by(c, d) : c, v = d < 4 ? 0 : 1, k = e < 0 ? -1 : at(e, y + v); if (k >= 0 && far[k] >= 0 && far[k] < n) { n = far[k]; p = new int[]{e, y + v}; } }
-        for (int i = 0; p != null; i++) { if (i % 6 == 0 || n == 0) o.add(p); if (n == 0) break; int[] q = null; for (int d = 0; d < 4 && q == null; d++) { int e = w.by(p[0], d); for (int v = -1; v <= 1 && e >= 0; v++) { int k = at(e, p[1] + v); if (k >= 0 && far[k] == n - 1) { q = new int[]{e, p[1] + v}; break; } } } p = q; n--; } return o;
+        boolean due = false; for (int i = 0; p != null; i++) { due |= i % 6 == 0; if (n == 0 || due && !w.at(p[0], p[1]).contains("_door[")) { o.add(p); due = false; } /* never a doorway: the game takes a shut door for a wall and looks for a way onto its top */ if (n == 0) break; int[] q = null; for (int d = 0; d < 4 && q == null; d++) { int e = w.by(p[0], d); for (int v = -1; v <= 1 && e >= 0; v++) { int k = at(e, p[1] + v); if (k >= 0 && far[k] == n - 1) { q = new int[]{e, p[1] + v}; break; } } } p = q; n--; } return o;
     }
     int far(int c, int y) { int k = at(c, y); return k < 0 ? -1 : far[k]; }
     boolean reached(int c, int y) { int k = at(c, y); return k >= 0 && far[k] >= 0; }
