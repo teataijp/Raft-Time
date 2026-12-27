@@ -68,6 +68,7 @@ public final class LadderCity implements Blueprint {
     private static void stairDown(LargeKit I, double[] top, double[] v, double[] t, P p) {
         Joinery.Bench B = new Joinery.Bench(I, v[0], 0, v[1], (int) t[0]); // origin on the landing: the stair comes down along +b at a = 5
         for (int b = 1; b <= 6; b++) for (int a = 4; a <= 6; a++) { int y = Math.min(L0, 1 + b); if (a == 5) { B.put(a, y, b, "stone_brick_stairs[facing=north,half=bottom]"); if (y >= L0) B.put(a, L0 - 1, b, "polished_andesite"); if (y >= L0) B.air(a, L0, b); for (int q = y + (y >= L0 ? 0 : 1); q < Math.max(y + 4, L0 + 3); q++) B.air(a, q, b); for (int q = y - 1; q > y - 3; q--) B.put(a, Math.min(q, L0 - 2), b, "stone_bricks"); } else { for (int q = Math.max(2, y - 1); q < L0; q++) if (b > 1) B.put(a, q, b, "stone_bricks"); if (b < 5 && b > 0) { for (int q = L0; q < L0 + 3; q++) B.air(a, q, b); B.put(a, L0, b, p.cap + "_wall"); } } }
+        for (int q = 2; q < L0 + 3; q++) B.air(5, q, 0); B.put(5, L0, -1, p.cap + "_wall"); B.put(4, L0, 0, p.cap + "_wall"); B.put(6, L0, 0, p.cap + "_wall"); for (int a = 4; a <= 6; a += 2) B.put(a, L0 - 1, 0, "polished_andesite"); B.put(5, L0 - 1, -1, "polished_andesite"); // head room over the last step
         for (int a = 4; a <= 6; a++) for (int b = 5; b <= 8; b++) { for (int q = L0; q < L0 + 4; q++) B.air(a, q, b); B.put(a, L0 - 1, b, "polished_andesite"); }
     }
     /** A flight of stairs between two streets on its own solid mass, with a coping at the free height. */
