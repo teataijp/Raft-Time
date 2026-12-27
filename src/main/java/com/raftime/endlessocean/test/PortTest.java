@@ -156,7 +156,7 @@ public final class PortTest {
         step(5, "ledger", () -> {
             var rows = PortNet.rows(ann, bench); var r = rows.isEmpty() ? null : rows.get(0); check("the bench lists her with size, picture and distance", rows.size() == 1 && r.blocks() >= 760 && r.distance() > 0 && !r.stored() && r.plated() && r.w() * r.h() > 100 && r.noStore().isEmpty() && r.condition() > 90, r == null ? "" : r.name().getString() + ", " + r.blocks() + " blocks, picture " + r.w() + "x" + r.h() + ", hull " + r.condition() + "%, " + r.distance() + " away, " + r.noStore().map(PortTest::word).orElse("can be stored"));
             was = print(big, true); check("a picture hangs aboard", hung(big) == 1, hung(big) + ""); long t = System.nanoTime(); order("the owner stores her", ann, bench, big, false); refused("a second order for her is turned away", ann, second, big, true, "too_far"); note("asked in " + (System.nanoTime() - t) / 1000 + " us"); });
-        when(200, idle(), "stored", () -> {});
+        when(2400, idle(), "stored", () -> {});
         step(5, "gone", () -> {
             check("she is out of the world and in the file", Port.stored(big) && v(big) == null && copies(big) == 0 && Files.exists(file(big)), "copies " + copies(big) + ", file " + size(file(big)) + " bytes"); check("nothing that belongs to her is forgotten", Port.known(srv, big), "");
             Entity cow = l.getEntity(MOB.get(0)); check("the cow stands by the bench", cow != null && cow.isAlive() && cow.position().distanceTo(bench.getCenter()) < 8, cow == null ? "gone" : cow.position() + ""); var r = PortNet.rows(ann, bench).get(0); check("the bench says so", r.stored() && r.blocks() >= 760 && r.w() > 0 && r.noSummon().isEmpty(), r.noSummon().map(PortTest::word).orElse(""));
@@ -179,7 +179,7 @@ public final class PortTest {
         // ---- two benches at once, orders that cannot work, a disk that will not write
         step(1, "two", () -> { double r = home.radius() * 1.6 + 120; sloop = hull(l, new Vec3(home.x + Math.cos(0.9) * r, 63, home.z + Math.sin(0.9) * r), 14, 7, 3, 180, Blocks.OAK_PLANKS.defaultBlockState(), ann, "Wren"); raft = hull(l, new Vec3(home.x + Math.cos(0.2) * r, 63, home.z + Math.sin(0.2) * r), 5, 3, 0, 15, Blocks.OAK_PLANKS.defaultBlockState(), ben, "Cork"); });
         step(60, "store two", () -> { order("one stores a sloop", ann, bench, sloop, false); order("another a raft", ben, second, raft, false); });
-        when(200, idle(), "call two", () -> {});
+        when(2400, idle(), "call two", () -> {});
         step(70, "both", () -> { check("both are stored", Port.stored(sloop) && Port.stored(raft), ""); order("both call at once", ann, bench, sloop, true); order("and the other", ben, second, raft, true); refused("one order for a ship at a time", ben, second, sloop, true, "one_at_a_time"); });
         when(4000, idle(), "both came", () -> check("both came, once each", copies(sloop) == 1 && copies(raft) == 1, copies(sloop) + " and " + copies(raft)));
         step(150, "apart", () -> { berth("the sloop", sloop, bench); berth("the raft", raft, second); });

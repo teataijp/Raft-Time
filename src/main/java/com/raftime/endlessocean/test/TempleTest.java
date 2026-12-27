@@ -81,7 +81,7 @@ public final class TempleTest {
     }
     private static void spire(String n) {
         List<BlockPos> b = hooks("hoop"); check(n + " has bells", b.size() >= 3 && b.stream().allMatch(p -> l.getBlockEntity(p) instanceof BellBlockEntity), b.size()); use(b.get(1)); check(n + " upper hoop stays silent first", t.state().startsWith("bells 0"), t.state());
-        f.setPos(b.get(0).getX() + 1.5, b.get(0).getY(), b.get(0).getZ() + .5); Set<Integer> bolts = new HashSet<>(); int sky = 0; for (BlockPos q : b) if (l.canSeeSky(q.above())) { sky++; f.setPos(q.getX() + .5, q.getY(), q.getZ() + .5); } until(1200, () -> { for (LightningBolt x : l.getEntitiesOfClass(LightningBolt.class, new AABB(f.blockPosition()).inflate(4))) bolts.add(x.getId()); return bolts.size() > 1; }); check(n + " lightning finds who stands outside", bolts.size() > 1, bolts.size() + " strikes, " + sky + " balconies under the sky");
+        f.setPos(b.get(0).getX() + 1.5, b.get(0).getY(), b.get(0).getZ() + .5); Set<Integer> bolts = new HashSet<>(); int sky = 0; for (BlockPos bell : b) for (BlockPos q : BlockPos.betweenClosed(bell.offset(-2, -2, -2), bell.offset(2, -2, 2))) if (l.canSeeSky(q.above()) && l.getBlockState(q).isAir() && !l.getBlockState(q.below()).isAir()) { sky++; f.setPos(q.getX() + .5, q.getY(), q.getZ() + .5); } until(1200, () -> { for (LightningBolt x : l.getEntitiesOfClass(LightningBolt.class, new AABB(f.blockPosition()).inflate(4))) bolts.add(x.getId()); return bolts.size() > 1; }); check(n + " lightning finds who stands outside", bolts.size() > 1, bolts.size() + " strikes, " + sky + " balconies under the sky");
         for (BlockPos q : b) use(q);
     }
     private static void foundry(String n) {

@@ -17,9 +17,21 @@ public final class Check {
     }
     /** Whether everything is held up, block by block (see Support). For designers: tools/isles/check.sh runs it over many seeds. */
     public static List<Support.Finding> audit(Volume v) { return Support.findings(v); }
+    /** The water every sailing route runs through, as wide as a raft and some more: one shortest way from each goal to the open sea. Null when the design asks for none. */
+    public static boolean[] lanes(Volume v) {
+        boolean[] ok = null, out = null; for (Volume.Need n : v.needs) {
+            if (!n.sail()) continue; if (ok == null) { double[] f = v.minimum(clear(v, 9), 7); ok = new boolean[v.n2]; for (int c = 0; c < v.n2; c++) ok[c] = f[c] > 0; }
+            int[] from = new int[v.n2], q = new int[v.n2]; int a = 0, b = 0, end = -1; double best = 1e9; int first = -1; for (int c = 0; c < v.n2; c++) if (ok[c]) { double d = hypot(v.X[c] - n.bx(), v.Z[c] - n.bz()); if (d < best) { best = d; first = c; } } if (first < 0 || best > n.r() + 4) continue; from[first] = -1; q[b++] = first; boolean[] seen = new boolean[v.n2]; seen[first] = true;
+            while (a < b && end < 0) { int c = q[a++], x = c % v.nx, z = c / v.nx; if (x < 6 || z < 6 || x >= v.nx - 6 || z >= v.nz - 6) { end = c; break; } for (int k = 0; k < 4; k++) { int e = c + (k == 0 ? 1 : k == 1 ? -1 : k == 2 ? v.nx : -v.nx); if (ok[e] && !seen[e]) { seen[e] = true; from[e] = c; q[b++] = e; } } }
+            if (end < 0) continue; if (out == null) out = new boolean[v.n2]; for (int c = end; c >= 0; c = from[c]) out[c] = true;
+        }
+        return out == null ? null : Grid.dilate(out, v.nx, v.nz, 13);
+    }
+    /** 1 where a hull and a mast of that height find nothing in their way. */
+    private static double[] clear(Volume v, int mast) { double[] ok = new double[v.n2]; for (int c = 0; c < v.n2; c++) { boolean g = floats(v, v.get(c, v.sea - 1)) && floats(v, v.get(c, v.sea - 2)); for (int y = v.sea; g && y < Math.min(v.ny, v.sea + mast); y++) { int k = Mat.KIND[v.get(c, y)]; if (k == 1 || k == 3) { int t = v.tag[c * v.ny + y]; g = t == Volume.WILD; } } ok[c] = g ? 1 : 0; } return ok; }
     /** Columns a raft of the given width and mast height can reach from the open sea. */
     public static boolean[] sail(Volume v, int width, int mast) {
-        double[] ok = new double[v.n2]; for (int c = 0; c < v.n2; c++) { boolean g = floats(v, v.get(c, v.sea - 1)) && floats(v, v.get(c, v.sea - 2)); for (int y = v.sea; g && y < Math.min(v.ny, v.sea + mast); y++) { int k = Mat.KIND[v.get(c, y)]; if (k == 1 || k == 3) { int t = v.tag[c * v.ny + y]; g = t == Volume.WILD; } } ok[c] = g ? 1 : 0; }
+        double[] ok = clear(v, mast);
         ok = v.minimum(ok, width | 1); boolean[] m = new boolean[v.n2]; for (int c = 0; c < v.n2; c++) m[c] = ok[c] > 0; int[] l = Grid.label(m, v.nx, v.nz, false, null); boolean[] open = new boolean[v.n2 + 1];
         for (int c = 0; c < v.n2; c++) { int x = c % v.nx, z = c / v.nx; if (x < 2 || z < 2 || x >= v.nx - 2 || z >= v.nz - 2) open[l[c]] = true; } open[0] = false; for (int c = 0; c < v.n2; c++) m[c] = open[l[c]]; return Grid.dilate(m, v.nx, v.nz, width | 1);
     }

@@ -62,8 +62,13 @@ public final class Layouts {
             of(20, "the_blue_hour", 80, 136, Kind.SKERRY, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.TheBlueHour()),
 
             // ---- small 21-46
+            of(21, "tidelands", 180, 250, Kind.SMALL, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.Tidelands()),
+            of(22, "sea_stacks", 150, 218, Kind.SMALL, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.SeaStacks()),
+            of(23, "coral_atoll", 230, 304, Kind.SMALL, Setting.REEF, new com.raftime.endlessocean.isles.design2.CoralAtoll()),
+            of(24, "mangrove_maze", 220, 293, Kind.SMALL, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.MangroveMaze()),
             of(25, "glacier_shards", 210, 264, Kind.SMALL, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.GlacierShards()),
             of(26, "crescent_bay", 230, 286, Kind.SMALL, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CrescentBay()),
+            of(27, "inkcap_sound", 118, 184, Kind.SMALL, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.InkcapSound()),
 
             // ---- medium 47-70
             of(59, "the_observatory_of_rain", 302, 381, Kind.MEDIUM, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.TheObservatoryOfRain()),
@@ -75,6 +80,9 @@ public final class Layouts {
             of(72, "hanging_isles", 370, 446, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.HangingIsles()),
             of(73, "spiral_arms", 360, 408, Kind.LARGE, Setting.REEF, new com.raftime.endlessocean.isles.design2.SpiralArms()),
             of(74, "the_spine", 370, 418, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.TheSpine()),
+            of(75, "the_porcelain_fleet", 332, 380, Kind.LARGE, Setting.REEF, new com.raftime.endlessocean.isles.design2.ThePorcelainFleet()),
+            of(76, "nightbloom_basin", 396, 444, Kind.LARGE, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.NightbloomBasin()),
+            of(77, "the_sand_organ", 416, 464, Kind.LARGE, Setting.DESERT, new com.raftime.endlessocean.isles.design2.TheSandOrgan()),
             of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()),
 
             // ---- trials 101-112
