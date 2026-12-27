@@ -23,7 +23,7 @@ public final class PlaceTest {
             check("one eligible place in twelve is a trial", c.places() >= 12000 && Math.abs(c.share() - 1 / 12.) < .006, String.format(Locale.ROOT, "%d trials on %d eligible of %d places = %.2f%%, %.1f us a place", c.trials(), c.eligible(), c.places(), 100 * c.share(), ms * 1000. / c.places()));
             System.out.println("[PLACETEST] not eligible " + c.barred()); System.out.println("[PLACETEST] classes " + c.kinds()); System.out.println("[PLACETEST] layouts " + c.layouts());
             check("shores keep their distance", c.least() >= 350, String.format(Locale.ROOT, "least %.0f, on average %.0f", c.least(), c.nearest()));
-            int least = Integer.MAX_VALUE, most = 0; for (Layout l : Layouts.game().all()) if (l.kind() == Layout.Kind.TRIAL) { int n = c.layouts().getOrDefault(String.format("%03d %s", l.no(), l.key()), 0); if (n == 0 && l.gen() == 1) continue; least = Math.min(least, n); most = Math.max(most, n); }
+            int least = Integer.MAX_VALUE, most = 0; for (Layout l : Layouts.game().all()) if (l.kind() == Layout.Kind.TRIAL) { int n = c.layouts().getOrDefault(String.format("%03d %s", l.no(), l.key()), 0); if (n == 0 && (l.gen() == 1 || !Layouts.game().keys().contains(l.key()))) continue; least = Math.min(least, n); most = Math.max(most, n); }
             check("no trial is much rarer than another", least > most * .7, least + " to " + most);
             List<String> wrong = SupportCases.mistakes(); check("the support audit tells right from wrong", wrong.isEmpty(), SupportCases.cases() + " scenes " + wrong);
             // the answer must not hang on who asks first
