@@ -7,6 +7,7 @@ public final class EOConfig {
     public static final ModConfigSpec COMMON, CLIENT;
     // navigation
     public static final ModConfigSpec.DoubleValue RUDDER_MAX, TURN_RATE, PADDLE_POWER, PADDLE_MAX;
+    public static final ModConfigSpec.DoubleValue DIG_SHARE;
     public static final ModConfigSpec.IntValue ANCHOR_DROP, ANCHOR_RAISE;
     public static final ModConfigSpec.DoubleValue IMPACT_SPEED, RAM_DAMAGE, RECOIL, WIND_SHIFT, ANCHOR_HOLD, FLOOD_RATE, DRAIN_RATE; public static final ModConfigSpec.BooleanValue FLOODING;
     // weather
@@ -97,6 +98,7 @@ public final class EOConfig {
         b.pop().push("islands");
         ISLE_EFFECTS = b.comment("Smoke, steam, spray, fireflies and glints at special places on the islands. Particles only, sent to players near them").define("effects", true);
         b.pop();
+        b.push("echoes"); DIG_SHARE = b.comment("Relics of our sixty Echoes under the brush at the dig sites of the Echo Warrior mod: 1 as often as the mod's own relics lie in ordinary blocks there, 0 never. The mod's own stay as likely as they are").defineInRange("digShare", 1.0, 0, 5); b.pop();
         COMMON = b.build();
 
         ModConfigSpec.Builder c = new ModConfigSpec.Builder();
