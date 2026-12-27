@@ -34,7 +34,7 @@ jobs:
         run: |
           set -o pipefail; ./gradlew build --console=plain 2>&1 | tee $O/compile.log | tail -5
           # part "old": 2.0.0-beta.5 makes a world in the pack, which this version then opens
-          case " ${{ matrix.part }} " in *" old "*) V=f6f80fcf8ff3824b4fdb0f69b490341259d98e10; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta5 $V; (cd /tmp/beta5; ./gradlew build --console=plain 2>&1 | tail -3);; *" oldshells_"*) V=294d231297d74523977bd5c2cd8b6847bcb4ce92; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta11 $V; (cd /tmp/beta11; ./gradlew build --console=plain 2>&1 | tail -3);; esac; ./gradlew --stop >/dev/null
+          case " ${{ matrix.part }} " in *" old "*) V=f6f80fcf8ff3824b4fdb0f69b490341259d98e10; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta5 $V; (cd /tmp/beta5; ./gradlew build --console=plain 2>&1 | tail -3);; *" oldshells_"*) V=fd4a4882c5bbc401eb0a5c9436805ac48a5c8701; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta11 $V; (cd /tmp/beta11; ./gradlew build --console=plain 2>&1 | grep -aE "error:|BUILD");; esac; ./gradlew --stop >/dev/null
       - name: The pack's server side
         shell: bash
         run: |
