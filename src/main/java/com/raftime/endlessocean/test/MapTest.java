@@ -47,7 +47,7 @@ public final class MapTest {
         try (PrintWriter f = new PrintWriter(Files.newBufferedWriter(Files.createDirectories(Path.of("dump/packreport")).resolve("maps.tsv")))) {
             f.println("kind\tsource\tfromX\tfromZ\tmapX\tmapZ\tblocksAway\tms\tresult\twhat");
             List<Kind> kinds = List.of(new Kind("treasure", StructureTags.ON_TREASURE_MAPS, 50, n, List.of("chest"), 1), new Kind("monument", StructureTags.ON_OCEAN_EXPLORER_MAPS, 100, 7, List.of("prismarine"), 200), new Kind("trial chamber", StructureTags.ON_TRIAL_CHAMBERS_MAPS, 100, 7, List.of("tuff_brick", "copper", "trial_spawner"), 60), new Kind("mansion", StructureTags.ON_WOODLAND_EXPLORER_MAPS, 100, 6, List.of("dark_oak_planks", "birch_planks", "cobblestone"), 100));
-            wrecks(l, kinds.get(0), n, end, f); for (Kind k : kinds) { Random r = new Random(l.getSeed() ^ k.name.hashCode()); Map<String, Integer> sum = new TreeMap<>(); for (int i = 0; i < k.maps; i++) { if (now() > end) { sum.merge("no time left", 1, Integer::sum); continue; } BlockPos from = i == 0 ? new BlockPos(0, 63, 0) : new BlockPos(r.nextInt(12000) - 6000, 63, r.nextInt(12000) - 6000); if (k.name.equals("mansion")) ordered(l, from); long t = System.nanoTime(); BlockPos p = l.findNearestMapStructure(k.tag, from, k.radius, true); SLOW = Math.max(SLOW, (System.nanoTime() - t) / 1000000); sum.merge(follow(l, k, "search", from, p, (System.nanoTime() - t) / 1000000, f), 1, Integer::sum); }
+            wrecks(l, kinds.get(0), n, end, f); if (Isles.of(l) != null) burst(l, n); for (Kind k : kinds) { Random r = new Random(l.getSeed() ^ k.name.hashCode()); Map<String, Integer> sum = new TreeMap<>(); for (int i = 0; i < k.maps; i++) { if (now() > end) { sum.merge("no time left", 1, Integer::sum); continue; } BlockPos from = i == 0 ? new BlockPos(0, 63, 0) : new BlockPos(r.nextInt(12000) - 6000, 63, r.nextInt(12000) - 6000); if (k.name.equals("mansion")) ordered(l, from); rest(l); long t = System.nanoTime(); BlockPos p = l.findNearestMapStructure(k.tag, from, k.radius, true); SLOW = Math.max(SLOW, (System.nanoTime() - t) / 1000000); sum.merge(follow(l, k, "search", from, p, (System.nanoTime() - t) / 1000000, f), 1, Integer::sum); }
                 say(k.name + " maps by the search: " + sum); ALL.put(k.name, sum); }
         } catch (Throwable x) { x.printStackTrace(); say("FAIL finished: " + x); }
         if (Isles.of(l) != null) {
@@ -70,13 +70,29 @@ public final class MapTest {
         Random r = new Random(l.getSeed() ^ 99); Map<String, Integer> sum = new TreeMap<>(); int got = 0, wrecks = 0; long stop = Math.min(end, now() + 420000);
         for (int i = 0; got < n && i < 60 && now() < stop; i++) {
             BlockPos w = l.findNearestMapStructure(StructureTags.SHIPWRECK, new BlockPos(r.nextInt(12000) - 6000, 63, r.nextInt(12000) - 6000), 50, false); if (w == null) continue; wrecks++; List<ChunkPos> ps = around(new ChunkPos(w), 1); make(l, ps, ChunkStatus.FULL, 90); boolean any = false;
-            for (ChunkPos c : ps) for (BlockPos b : List.copyOf(l.getChunk(c.x, c.z).getBlockEntitiesPos())) { BlockEntity be = l.getChunk(c.x, c.z).getBlockEntity(b); ResourceKey<LootTable> t = table(be, l); if (t == null || !t.location().getPath().contains("shipwreck_map") || any) continue; any = true; long t0 = System.nanoTime();
+            for (ChunkPos c : ps) for (BlockPos b : List.copyOf(l.getChunk(c.x, c.z).getBlockEntitiesPos())) { BlockEntity be = l.getChunk(c.x, c.z).getBlockEntity(b); ResourceKey<LootTable> t = table(be, l); if (t == null || !t.location().getPath().contains("shipwreck_map") || any) continue; any = true; rest(l); long t0 = System.nanoTime();
                 LootParams p = new LootParams.Builder(l).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(b)).create(LootContextParamSets.CHEST); BlockPos to = null; boolean empty = false; for (var s : l.getServer().reloadableRegistries().getLootTable(t).getRandomItems(p, r.nextLong())) { var d = s.get(DataComponents.MAP_DECORATIONS); if (d != null) for (var q : d.decorations().values()) to = BlockPos.containing(q.x(), 0, q.z()); if (BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().equals("map")) empty = true; } if (to == null && !empty) { got++; sum.merge("another find", 1, Integer::sum); f.println("treasure\tshipwreck\t" + b.getX() + "\t" + b.getZ() + "\t\t\t\t\tanother find\t"); continue; }
                 got++; sum.merge(follow(l, k, "shipwreck", b, to, (System.nanoTime() - t0) / 1000000, f), 1, Integer::sum); }
             l.getChunkSource().tick(() -> true, false);
         }
         say("treasure maps out of " + got + " map chests in " + wrecks + " shipwrecks: " + sum + ""); ALL.put("treasure from wrecks", sum);
     }
+    /** Opens treasure map chests one right after the other, as within one tick, then with a tick's pause between them. */
+    private static void burst(ServerLevel l, int n) {
+        nap(3000); Atlas a = Isles.of(l); BlockPos at = new BlockPos(3000, 63, -3000); Set<String> before = begun(a, at); ResourceKey<LootTable> t = ResourceKey.create(Registries.LOOT_TABLE, net.minecraft.resources.ResourceLocation.parse("minecraft:chests/shipwreck_map"));
+        for (int way = 0; way < 3; way++) { long worst = 0, all = 0; int maps = 0, none = 0, other = 0; rest(l); Random r = new Random(5 + way);
+            for (int i = 0; i < n; i++) { if (way > 0) rest(l); long t0 = System.nanoTime(); boolean map = false, empty = false;
+                if (way < 2) map = l.findNearestMapStructure(StructureTags.ON_TREASURE_MAPS, at, 50, true) != null;
+                else for (var s : l.getServer().reloadableRegistries().getLootTable(t).getRandomItems(new LootParams.Builder(l).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(at)).create(LootContextParamSets.CHEST), r.nextLong())) { if (s.get(DataComponents.MAP_DECORATIONS) != null) map = true; if (BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().equals("map")) empty = true; }
+                long ms = (System.nanoTime() - t0) / 1000000; worst = Math.max(worst, ms); all += ms; if (map) maps++; else if (empty) none++; else other++; }
+            say((way == 0 ? "searches in one tick" : way == 1 ? "searches a tick apart" : "whole map chests a tick apart, drawn maps and all") + ": " + n + " took " + all + " ms, the longest " + worst + " ms; " + maps + " maps, " + none + " empty maps, " + other + " without");
+            if (way == 0) check("searches of one tick share one budget", all < 500, all + " ms"); if (way == 1) check("a tick apart most still find a chest", maps * 28 >= n * 24, maps + " of " + n); if (way == 2) check("no empty map among them", none == 0, none); }
+        Set<String> now = begun(a, at); now.removeAll(before); check("no search draws an island", now.isEmpty(), before.size() + " drawn before, new: " + now);
+    }
+    private static Set<String> begun(Atlas a, BlockPos p) { Set<String> s = new TreeSet<>(); for (Isle i : a.near(p.getX(), p.getZ(), 9000)) if (i.drawn() && i.begun()) s.add(i.id()); return s; }
+    private static void rest(ServerLevel l) { Atlas a = Isles.of(l); if (a != null) a.book.rested(); }
+    private static void nap(long ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
+
     /** The loot table a chest still holds; chests changed by other mods are asked for it by name. */
     @SuppressWarnings("unchecked") private static ResourceKey<LootTable> table(BlockEntity b, ServerLevel l) {
         if (b instanceof RandomizableContainerBlockEntity c && c.getLootTable() != null) return c.getLootTable(); if (b == null) return null; String s = b.saveWithoutMetadata(l.registryAccess()).toString(); int i = s.indexOf("chests/shipwreck_map"); return i < 0 ? null : BuiltInLootTables.SHIPWRECK_MAP;

@@ -148,9 +148,16 @@ public final class Gazetteer {
      * Where an island has been drawn the chunk may be laid out already, without one: there the chunk itself is asked before anybody is sent to it.
      */
     private Pair<BlockPos, Holder<Structure>> treasure(ServerLevel l, Holder<Structure> h, BlockPos from, boolean unseen) {
-        Set<Long> empty = new HashSet<>(); for (int k = 0; k < 12; k++) { Pair<BlockPos, Holder<Structure>> t = treasure(l, h, from, unseen, empty); if (t == null) return null; ChunkPos p = new ChunkPos(t.getFirst()); boolean fresh = chests.add(p.toLong()); Isle i = a.over(t.getFirst().getX(), t.getFirst().getZ());
-            if (i != null && !i.begun() || dug(l, p)) { if (fresh) SCRIBE.execute(this::save); return t; } if (fresh) chests.remove(p.toLong()); empty.add(p.toLong()); } return null;
+        int now = l.getServer().getTickCount(); if (now != tick) { tick = now; digs = 0; } if (digs >= DIGS) return null; long t0 = System.nanoTime(), end = t0 + DIGS - digs;
+        try {
+            Set<Long> empty = new HashSet<>(); for (int k = 0; k < 12 && (k == 0 || System.nanoTime() < end); k++) { Pair<BlockPos, Holder<Structure>> t = treasure(l, h, from, unseen, empty); if (t == null) return null; ChunkPos p = new ChunkPos(t.getFirst()); boolean fresh = chests.add(p.toLong());
+                if (unseen(p) || dug(l, p)) { if (fresh) SCRIBE.execute(this::save); return t; } if (fresh) chests.remove(p.toLong()); empty.add(p.toLong()); } return null;
+        } finally { digs += System.nanoTime() - t0; }
     }
+    /** Time for all treasure searches of one tick together, however many chests ask: after that there is no map. */
+    private static final long DIGS = 100_000_000L; private long digs; private int tick = -1; /** For tests, which run within a single tick: as if the next one had begun. */ public void rested() { digs = 0; }
+    /** Whether an island that nobody ever drew reaches into a chunk or its neighbours. Then the chunk was never made, and asking for it would draw the island. */
+    private boolean unseen(ChunkPos p) { int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ(); for (Isle i : a.near(x, z, 960)) if (i.drawn() && Math.max(Math.abs(i.x - x), Math.abs(i.z - z)) <= i.size() / 2 + 90 + a.around() && !i.begun()) return true; return false; }
     private Pair<BlockPos, Holder<Structure>> treasure(ServerLevel l, Holder<Structure> h, BlockPos from, boolean unseen, Set<Long> empty) {
         ChunkGeneratorStructureState st = l.getChunkSource().getGeneratorState(); StructurePlacement pl = null; for (Holder<StructureSet> s : st.possibleStructureSets()) for (var e : s.value().structures()) if (e.structure().value() == h.value()) pl = s.value().placement(); if (pl == null) return null; List<Isle> isles = new ArrayList<>(a.near(from.getX(), from.getZ(), REACH)); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius()));
         BlockPos best = null; for (Isle i : isles) { double way = Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius() - 90; if (best != null && way > Math.sqrt(far(best, from))) break; int n = (int) (i.radius() + 60) >> 4;
