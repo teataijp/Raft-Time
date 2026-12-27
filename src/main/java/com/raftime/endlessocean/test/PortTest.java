@@ -55,6 +55,7 @@ public final class PortTest {
     private static void when(int most, BooleanSupplier b, String n, Runnable r) { STEPS.add(new Object[]{most, n, r, b}); }
     private static String f(double v) { return String.format(Locale.ROOT, "%.1f", v); }
 
+    @SubscribeEvent public static void gone(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) { if (MOB.contains(e.getEntity().getUUID())) note("the animal leaves the world: " + e.getEntity().getRemovalReason() + " at " + e.getEntity().position()); }
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
         if (!built) { built = true; srv = e.getServer(); l = srv.overworld(); srv.tickRateManager().setTickRate(100); try { if (!Files.exists(memo())) script(); else again(); } catch (Throwable t) { t.printStackTrace(); check("script", false, t.toString()); } next(); return; }
@@ -148,7 +149,7 @@ public final class PortTest {
             double r = home.radius() * 1.6 + 60; big = hull(l, new Vec3(home.x + Math.cos(0.4) * r, 63, home.z + Math.sin(0.4) * r), 30, 11, 6, 760, Blocks.OAK_PLANKS.defaultBlockState(), ann, "Perseverance"); });
         step(20, "cargo", () -> { load(big); for (int z : new int[]{-7, 8}) { BlockState s = Reg.LARGE_SAIL.get().defaultBlockState().setValue(SailBlock.FACING, Direction.SOUTH); BlockPos p = on(big, 0, 1, z); if (l.setBlock(p, s, 3)) Reg.LARGE_SAIL.get().setPlacedBy(l, p, s, null, ItemStack.EMPTY); }
             Vessel v = v(big); ShipDurability.damage(l, on(big, 3, 0, 5), 20, ShipDurability.Cause.IMPACT); ShipDurability.damage(l, on(big, 3, 0, 6), 21, ShipDurability.Cause.PLAYER); Fittings.fit(l, v, new ItemStack(Reg.NETHERITE_HULL.get())); Upgrades.set(l, v, Upgrades.Kind.SPEED, 40); Upgrades.set(l, v, Upgrades.Kind.HULL, 700);
-            Mob cow = EntityType.COW.create(l); cow.moveTo(Crew.world(l, on(big, 0, 2, 0))); cow.setPersistenceRequired(); l.addFreshEntity(cow); MOB.add(cow.getUUID()); note(modded + " block entities of other mods aboard"); });
+            Mob cow = EntityType.COW.create(l); cow.moveTo(Crew.world(l, on(big, 0, 2, 0))); cow.setPersistenceRequired(); /* she waits on an island of her own for a while, where the pack has beasts of prey */ cow.setInvulnerable(true); l.addFreshEntity(cow); MOB.add(cow.getUUID()); note(modded + " block entities of other mods aboard"); });
         step(60, "refusals", () -> { Vessel v = v(big); check("a ship of this size is big", Ships.profile(sub(big)).blocks >= 760, Ships.profile(sub(big)).blocks + " blocks"); refused("a ship in a fight cannot be stored", ann, bench, big, false, "fighting"); });
         // ship time runs five times as fast here: thirty seconds are 600 ticks
         step(620, "aboard", () -> { refused("nor by somebody else", ben, second, big, false, "unknown"); ShipSpots.put(ben, sub(big), new Vec3(on(big, 0, 1, 1).getX() + .5, on(big, 0, 1, 1).getY(), on(big, 0, 1, 1).getZ() + .5)); });
