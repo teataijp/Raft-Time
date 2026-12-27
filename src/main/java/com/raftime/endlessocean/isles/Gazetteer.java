@@ -30,15 +30,29 @@ public final class Gazetteer {
     private static final int REACH = 5700; private static final long BUDGET = 30_000_000L;
     private static final ExecutorService SCRIBE = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "Endless Ocean gazetteer"); t.setDaemon(true); t.setPriority(Thread.MIN_PRIORITY); return t; });
 
-    private final Atlas a; private final Map<String, Page> pages = new ConcurrentHashMap<>(); private final Map<String, String> promised = new ConcurrentHashMap<>(); private final Set<Long> given = ConcurrentHashMap.newKeySet(); private final AtomicBoolean busy = new AtomicBoolean(); private volatile Path file;
+    private final Atlas a; private final Map<String, Page> pages = new ConcurrentHashMap<>(); private final Map<String, String> promised = new ConcurrentHashMap<>(); private final Map<String, String> dens = new ConcurrentHashMap<>(); private final Map<Long, Spot> marks = new ConcurrentHashMap<>(); private final Map<String, Spot> lairs = new ConcurrentHashMap<>(); private final Set<Long> given = ConcurrentHashMap.newKeySet(); private final AtomicBoolean busy = new AtomicBoolean(); private volatile Path file;
     Gazetteer(Atlas a) { this.a = a; }
     private static long key(int x, int z) { return ChunkPos.asLong(x, z); }
 
     // ------------------------------------------------------------ writing
+    /** Whether a building is promised to an island. */ boolean bound(Isle i) { return promised.containsKey(i.id()); }
+    /** The den promised to an island because somebody asked the way to one, or null. */
+    String den(Isle i) { return dens.get(i.id()); }
+    void lair(Isle i, Isle.Den s, int y) { if (lairs.put(i.id(), new Spot(s.x(), y, s.z(), s.id())) == null) SCRIBE.execute(this::save); }
+    /** Whether any place of an island was written down: for tests. */ public boolean touched(Isle i) { return pages.containsKey(i.id()); }
+    void mark(BlockPos p, String what) { marks.put(key(p.getX(), p.getZ()), new Spot(p.getX(), p.getY(), p.getZ(), what)); }
+    /** How many of each landmark stand within reach. */ Map<String, Integer> marks(int x, int z, int reach) { Map<String, Integer> n = new HashMap<>(); for (Spot s : marks.values()) if (Math.hypot(s.x - x, s.z - z) <= reach) n.merge(s.what, 1, Integer::sum); return n; }
+    public Collection<Spot> marks() { return List.copyOf(marks.values()); }
+    /** Dens laid out so far. */ public Collection<Spot> lairs() { return List.copyOf(lairs.values()); }
     /** Called whenever a site's chunk has been laid out, by the game or by a survey. */
     public void note(Isle i, Isle.Site s, int y, String what) { pages.computeIfAbsent(i.id(), k -> new Page()).spots.put(key(s.x(), s.z()), new Spot(s.x(), y, s.z(), what)); }
     /** The building promised for an island, unless it stands at another of its sites already; empty = none. The site that has it is told again, so a chunk always gets what its survey wrote down. */
     public String owed(Isle i, Isle.Site at) { String w = promised.get(i.id()); if (w == null) return ""; Page p = pages.get(i.id()); if (p != null) for (Spot s : p.spots.values()) if (s.what.equals(w) && (at == null || s.x != at.x() || s.z != at.z())) return ""; return w; }
+
+    /** What a survey wrote down for a place, or null: the choice among buildings looks at what stands around by then, so it is made once. */
+    public String told(Isle i, Isle.Site at) { Page p = pages.get(i.id()); Spot s = p == null ? null : p.spots.get(key(at.x(), at.z())); return s == null ? null : s.what; }
+    /** How many of each building stand on places within reach. */
+    Map<String, Integer> standing(int x, int z, int reach) { Map<String, Integer> n = new HashMap<>(); for (Page p : pages.values()) for (Spot s : p.spots.values()) if (!s.what.isEmpty() && Math.abs(s.x - x) <= reach && Math.abs(s.z - z) <= reach && Math.hypot(s.x - x, s.z - z) <= reach) n.merge(s.what, 1, Integer::sum); return n; }
 
     /** For the measurement of what this thread costs: works without a pause, as it used to. */ private static final boolean ALWAYS = Boolean.getBoolean("endlessocean.gazetteer.always");
     private List<BlockPos> before = List.of(); private volatile long rested = System.nanoTime();
@@ -63,11 +77,11 @@ public final class Gazetteer {
 
     void open(Path f) {
         file = f; if (!Files.exists(f)) return;
-        try { for (String s : Files.readAllLines(f)) { String[] w = s.split(" ", -1); switch (w[0]) { case "P" -> pages.computeIfAbsent(w[1], k -> new Page()).whole = true; case "S" -> { int x = Integer.parseInt(w[2]), z = Integer.parseInt(w[4]); pages.computeIfAbsent(w[1], k -> new Page()).spots.put(key(x, z), new Spot(x, Integer.parseInt(w[3]), z, w[5])); } case "W" -> promised.put(w[1], w[2]); case "G" -> given.add(Long.parseLong(w[1])); default -> {} } } }
+        try { for (String s : Files.readAllLines(f)) { String[] w = s.split(" ", -1); switch (w[0]) { case "P" -> pages.computeIfAbsent(w[1], k -> new Page()).whole = true; case "S" -> { int x = Integer.parseInt(w[2]), z = Integer.parseInt(w[4]); pages.computeIfAbsent(w[1], k -> new Page()).spots.put(key(x, z), new Spot(x, Integer.parseInt(w[3]), z, w[5])); } case "W" -> promised.put(w[1], w[2]); case "O" -> mark(new BlockPos(Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3])), w[4]); case "D" -> dens.put(w[1], w[2]); case "L" -> lairs.put(w[1], new Spot(Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4]), w[5])); case "G" -> given.add(Long.parseLong(w[1])); default -> {} } } }
         catch (IOException | RuntimeException e) { Isles.LOG.warn("[Isles] the book of buildings is unreadable and is written anew: {}", e.toString()); pages.clear(); }
     }
     private synchronized void save() {
-        Path f = file; if (f == null) return; StringBuilder b = new StringBuilder(); pages.forEach((i, p) -> { if (p.whole) b.append("P ").append(i).append('\n'); p.spots.values().forEach(s -> b.append("S ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); }); promised.forEach((i, w) -> b.append("W ").append(i).append(' ').append(w).append('\n')); given.forEach(g -> b.append("G ").append(g).append('\n'));
+        Path f = file; if (f == null) return; StringBuilder b = new StringBuilder(); pages.forEach((i, p) -> { if (p.whole) b.append("P ").append(i).append('\n'); p.spots.values().forEach(s -> b.append("S ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); }); promised.forEach((i, w) -> b.append("W ").append(i).append(' ').append(w).append('\n')); marks.values().forEach(s -> b.append("O ").append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); dens.forEach((i, w) -> b.append("D ").append(i).append(' ').append(w).append('\n')); lairs.forEach((i, s) -> b.append("L ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); given.forEach(g -> b.append("G ").append(g).append('\n'));
         try { Files.createDirectories(f.getParent()); Path t = f.resolveSibling(f.getFileName() + ".part"); Files.writeString(t, b); Files.move(t, f, StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { Isles.LOG.warn("[Isles] could not keep the book of buildings: {}", e.toString()); }
     }
 
@@ -79,7 +93,7 @@ public final class Gazetteer {
     /** Places a map was drawn for, x and z. */
     List<int[]> handed() { List<int[]> l = new ArrayList<>(); for (long k : given) l.add(new int[]{ChunkPos.getX(k), ChunkPos.getZ(k)}); return l; }
     /** Names of the islands a building was promised to. */
-    Set<String> promised() { return Set.copyOf(promised.keySet()); }
+    Set<String> promised() { Set<String> s = new HashSet<>(promised.keySet()); s.addAll(dens.keySet()); return s; }
     public boolean surveyed(Isle i) { Page p = pages.get(i.id()); return p != null && p.whole; }
 
     /** Nearest wanted structure, within BUDGET. unseen: leave out what a map was already drawn for. Runs on the server thread. */
@@ -87,9 +101,18 @@ public final class Gazetteer {
         long end = System.nanoTime() + BUDGET; Map<String, Holder<Structure>> land = new LinkedHashMap<>(); List<Holder<Structure>> wild = new ArrayList<>(); for (Holder<Structure> h : wanted) { if (Isles.land(a, h.value())) land.put(id(h), h); if (Isles.spread(a, h.value())) wild.add(h); }
         Pair<BlockPos, Holder<Structure>> best = null; List<Isle> isles = a.near(from.getX(), from.getZ(), REACH);
         if (!land.isEmpty()) for (Isle i : isles) { Page p = pages.get(i.id()); if (p != null) for (Spot s : p.spots.values()) { Holder<Structure> h = land.get(s.what); if (h == null || unseen && given.contains(key(s.x, s.z))) continue; BlockPos b = new BlockPos(s.x, s.y, s.z); if (best == null || far(b, from) < far(best.getFirst(), from)) best = Pair.of(b, h); } }
+        Pair<BlockPos, Holder<Structure>> d = den(wanted, from, unseen); if (d != null && (best == null || far(d.getFirst(), from) < far(best.getFirst(), from))) best = d;
         if (!wild.isEmpty()) { Pair<BlockPos, Holder<Structure>> w = grid(l, wild, from, radius, unseen, end); if (w != null && (best == null || far(w.getFirst(), from) < far(best.getFirst(), from))) best = w; }
         if (best == null && !land.isEmpty()) best = promise(l, land, from, isles);
         if (best != null && unseen) { given.add(key(best.getFirst().getX(), best.getFirst().getZ())); SCRIBE.execute(this::save); } return best;
+    }
+
+    /** The nearest den of a wanted kind that is written down, or else the nearest undrawn island the chart gives that sort of den: it is promised this very one. */
+    private Pair<BlockPos, Holder<Structure>> den(HolderSet<Structure> wanted, BlockPos from, boolean unseen) {
+        Pair<BlockPos, Holder<Structure>> best = null; for (Holder<Structure> h : wanted) { String w = id(h); if (!w.startsWith("iceandfire:")) continue;
+            for (Spot s : lairs.values()) if (s.what.equals(w) && !(unseen && given.contains(key(s.x, s.z)))) { BlockPos b = new BlockPos(s.x, s.y, s.z); if (best == null || far(b, from) < far(best.getFirst(), from)) best = Pair.of(b, h); } if (best != null) continue;
+            Isle to = null; double at = 1e18; for (int reach = 8000; to == null && reach <= 64000; reach *= 2) for (Isle i : a.near(from.getX(), from.getZ(), reach)) { double q = Math.hypot(i.x - from.getX(), i.z - from.getZ()); String had = dens.get(i.id()); if (q < at && !lairs.containsKey(i.id()) && (w.equals(had) || had == null && Lairs.sort(a, i) == Lairs.sortOf(w) && !i.begun())) { at = q; to = i; } }
+            if (to != null) { if (dens.put(to.id(), w) == null) { to.den = null; SCRIBE.execute(this::save); } best = Pair.of(new BlockPos(to.x, a.sea.level() + 6, to.z), h); } } return best;
     }
 
     /** Nothing written down: the nearest undrawn island whose climate suits the building will carry it. */
@@ -97,7 +120,7 @@ public final class Gazetteer {
         BiomeSource bs = l.getChunkSource().getGenerator().getBiomeSource(); Climate.Sampler sm = l.getChunkSource().randomState().sampler(); isles.sort(Comparator.comparingDouble(i -> Math.hypot(i.x - from.getX(), i.z - from.getZ())));
         for (Isle i : isles) { String w = promised.get(i.id()); if (w != null && land.containsKey(w) && !owed(i, null).isEmpty() && !surveyed(i)) return Pair.of(new BlockPos(i.x, a.sea.level() + 6, i.z), land.get(w)); }
         for (int pass = 0; pass < 2; pass++) for (Isle i : isles) { // villages and great dungeons are only promised to huge islands, which have room for them; dungeons take a huge island of any climate when none suits
-            if (i == a.start() || i == a.temple() || !i.drawn() || i.plan().sites() == 0 || promised.containsKey(i.id()) || pages.containsKey(i.id()) || i.begun()) continue; Holder<Biome> b = bs.getNoiseBiome(i.x >> 2, a.sea.level() + 6 >> 2, i.z >> 2, sm);
+            if (i == a.start() || i == a.temple() || !i.drawn() || i.plan().sites() == 0 || promised.containsKey(i.id()) || pages.containsKey(i.id()) || dens.containsKey(i.id()) || i.begun() || Lairs.sort(a, i) != null) continue; Holder<Biome> b = bs.getNoiseBiome(i.x >> 2, a.sea.level() + 6 >> 2, i.z >> 2, sm);
             for (var e : land.entrySet()) if (Isles.great(e.getValue()) ? i.group() == 3 && (Isles.suits(e.getValue(), b) || pass == 1 && Isles.dungeon(e.getValue())) : pass == 0 && Isles.suits(e.getValue(), b)) { promised.put(i.id(), e.getKey()); SCRIBE.execute(this::save); Isles.LOG.info("[Isles] {} is promised to {}", i, e.getKey()); return Pair.of(new BlockPos(i.x, a.sea.level() + 6, i.z), e.getValue()); }
         }
         return null;

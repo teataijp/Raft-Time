@@ -56,7 +56,7 @@ public final class Temple {
     private static int alone, opening = -1, rest; private static double[] shore;
 
     public static void init() { NeoForge.EVENT_BUS.register(Temple.class); TempleStorm.init(); }
-    public static boolean isStronghold(Holder<Structure> s) { return s.value().step() == net.minecraft.world.level.levelgen.GenerationStep.Decoration.STRONGHOLDS || s.unwrapKey().map(k -> k.location().getPath().contains("stronghold")).orElse(false); }
+    public static boolean isStronghold(Holder<Structure> s) { return s.value().step() == net.minecraft.world.level.levelgen.GenerationStep.Decoration.STRONGHOLDS && !s.unwrapKey().map(k -> k.location().getPath().contains("sign")).orElse(false) /* signposts are filed there too */ || s.unwrapKey().map(k -> k.location().getPath().contains("stronghold")).orElse(false); }
     /** Middle of the temple of an ocean world, or null. */
     public static BlockPos where(ServerLevel l) { Atlas a = l.dimension() == Level.OVERWORLD ? Isles.of(l) : null; Isle i = a == null ? null : a.temple(); return i == null ? null : new BlockPos(i.x, SEA + EndTemple.FLOOR, i.z); }
     public static boolean beaten(MinecraftServer s) { return Data.get(s).beaten; }
