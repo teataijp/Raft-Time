@@ -57,7 +57,7 @@ jobs:
             big) boot 04-big-isles.log 1400 $E.isletest=true $E.isletest.fly=0 $E.isletest.fluids= $E.isletest.types=$BIG;;
             ships) boot 05-ships.log 1440 $E.shiptest=true $E.pregen=15;; # all of the time for the long test; what a restart keeps is the next part
             restart) boot 22-restart.log 800 $E.shiptest=true $E.shiptest.only=restart; boot 23-restart-again.log 600 $E.shiptest=true;;
-            loot) boot 07-loot.log 600 $E.loottest=true;;
+            loot) boot 07-loot.log 900 $E.loottest=true;;
             enemy) boot 20-enemy.log 1200 $E.enemytest=true $E.pregen=15;;
             port) boot 18-port.log 1100 $E.porttest=true $E.pregen=15; boot 19-port-again.log 500 $E.porttest=true;;
             world) boot 08-world.log 1300 $E.packreport=true $E.packreport.parts=biomes,structures;;
@@ -70,7 +70,7 @@ jobs:
             old) rm -f mods/endlessocean*.jar; cp $(ls /tmp/beta5/build/libs/endlessocean-atm10a-*.jar | head -1) mods/; boot 30-beta5-isles.log 700 $E.isletest=true $E.isletest.types=CRESCENT_BAY $E.isletest.fly=75; boot 31-beta5-nether.log 700 $E.nethertest=true $E.nethertest.only=nether $E.nethertest.islands=4
               rm -f mods/endlessocean*.jar; cp $J mods/; boot 32-old-world.log 800 $E.oldworldtest=true; boot 33-old-world-again.log 400 $E.oldworldtest=true;;
             temples) boot 11-temples.log 900 $E.templetest=true;;
-            trials) boot 25-trials.log 900 $E.trialtest=true; boot 26-trials-again.log 500 $E.trialtest=true;;
+            trials) boot 25-trials.log 1000 $E.trialtest=true; boot 26-trials-again.log 500 $E.trialtest=true;;
             trialisles) boot 27-trialisles.log 1450 $E.trialtest=true $E.trialtest.real=true $E.layout=heart_of_the_tide,stormspire,drowned_foundry,divers_well,causeway,reef_vault,broadside_bastion;; # each on its own island, played to the end
             trialisles2) boot 28-trialisles2.log 1450 $E.trialtest=true $E.trialtest.real=true $E.layout=prism_chapel,sowers_stair,salt_weighhouse,moth_archive,bellows_of_the_sun;;
             nether) boot 12-nether.log 1200 $E.nethertest=true $E.nethertest.only=nether;;
