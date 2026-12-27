@@ -14,8 +14,8 @@ final class MidLand {
     }
     /** A berth as near to a place as the open sea allows: the shore cell from which a raft finds fifty blocks of clear deep water straight out. */
     static double[] harbour(ShoreKit I, double[] h, double[] at) {
-        double best = 1e9; int b = -1; for (int c = I.nx * 2; c < I.n2 - I.nx * 2; c++) { if (h[c] < .4 || h[c] > 6) continue; double q = hypot(I.X[c] - at[0], I.Z[c] - at[1]); if (q >= best || q > 90 || !(h[c + 1] < 0 || h[c - 1] < 0 || h[c + I.nx] < 0 || h[c - I.nx] < 0)) continue;
-            for (int k = 0; k < 24; k++) { double a = k * TAU / 24, dx = Math.cos(a), dz = Math.sin(a); boolean ok = true; for (int d = 5; d < 54 && ok; d += 3) for (int w = -5; w < 6 && ok; w += 5) { double x = I.X[c] + dx * d - dz * w, z = I.Z[c] + dz * d + dx * w; if (I.inside(x, z) && h[I.cell(x, z)] > (d < 9 ? .2 : -2)) ok = false; } if (ok) { best = q; b = c; break; } } }
+        double best = 1e9; int b = -1; for (int c = I.nx * 2; c < I.n2 - I.nx * 2; c++) { if (h[c] < .4 || h[c] > 6 || Math.max(Math.abs(I.X[c]), Math.abs(I.Z[c])) > I.nx / 2. - 20) continue; double q = hypot(I.X[c] - at[0], I.Z[c] - at[1]); if (q >= best || q > 90 || !(h[c + 1] < 0 || h[c - 1] < 0 || h[c + I.nx] < 0 || h[c - I.nx] < 0)) continue;
+            for (int k = 0; k < 24; k++) { double a = k * TAU / 24, dx = Math.cos(a), dz = Math.sin(a); boolean ok = h[I.cell(I.X[c] - dx * 9, I.Z[c] - dz * 9)] > .4 && h[I.cell(I.X[c] - dx * 17, I.Z[c] - dz * 17)] > .4; /* the island itself, no islet before it */ for (int d = 5; d < 54 && ok; d += 3) for (int w = -5; w < 6 && ok; w += 5) { double x = I.X[c] + dx * d - dz * w, z = I.Z[c] + dz * d + dx * w; if (I.inside(x, z) && h[I.cell(x, z)] > (d < 9 ? .2 : -2)) ok = false; } if (ok) { best = q; b = c; break; } } }
         double[] q = I.berth(h, b < 0 ? at : new double[]{I.X[b], I.Z[b]}); I.eye = new double[]{q[2] + q[4] * 18, q[3] + q[5] * 18}; return q;
     }
     /** A pier beside the berth, on the side to which the raft does not drift. Returns where it begins. */
