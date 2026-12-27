@@ -165,6 +165,12 @@ public class ShoreKit extends SmallKit {
         edit(h, (v, x, z, c) -> { double a = (x - sx) * dx + (z - sz) * dz, w = Math.abs(-(x - sx) * dz + (z - sz) * dx) + 1.2 * fbm(x / 5, z / 5, sd + 7, 2); if (a > 3 && w < 6.5 + .12 * a) v = Math.min(v, -4.2 + 3 * sm(4.5, 7, w)); double d = hypot(x - sx + dx * 2, z - sz + dz * 2); if (d < 7 && a < 3.4 && v > -3) { double k = 1 - sm(3, 7, d); v = v * (1 - k) + k * clip(1.2 - a * .28, a > 2 ? -.8 : .7, 2.4); } return v; });
         return new double[]{sx - dx * 1.5, sz - dz * 1.5, sx + dx * 9.5, sz + dz * 9.5, dx, dz};
     }
+    /** Like berth, but moves along the shore from at until a raft has a straight way out to the open sea: for islands with bays and off-lying rocks. */
+    public double[] moor(double[] h, double[] at) {
+        List<Integer> q = new ArrayList<>(); for (int c = 0; c < n2; c++) if (h[c] > .4 && h[c] < 9 && hypot(X[c] - at[0], Z[c] - at[1]) < 60 && open(h, c)) q.add(c); q.sort(Comparator.comparingDouble(c -> hypot(X[c] - at[0], Z[c] - at[1]))); double best = 1e9; double[] to = at;
+        for (int c : q) { double far = hypot(X[c] - at[0], Z[c] - at[1]); if (far >= best) break; double ox = 0, oz = 0; for (int i = 0; i < 48; i++) { double a = i * TAU / 48; int w = 0; for (int k = 2; k < 26; k++) if (h[cell(X[c] + Math.cos(a) * k, Z[c] + Math.sin(a) * k)] < 0) w++; double k = Math.pow(w / 24., 3); ox += k * Math.cos(a); oz += k * Math.sin(a); } double l = Math.max(hypot(ox, oz), 1e-6), dx = ox / l, dz = oz / l; int shut = 0; for (int k = 4; k < 110; k += 2) for (int w = -5; w <= 5; w += 5) if (h[cell(X[c] + dx * k - dz * w, Z[c] + dz * k + dx * w)] > -2.2) shut += k < 12 ? 0 : 2; if (far + shut < best) { best = far + shut; to = new double[]{X[c], Z[c]}; } }
+        return berth(h, to);
+    }
     private boolean open(double[] f, int c) { int i = c % nx, j = c / nx; if (i < 2 || j < 2 || i > nx - 3 || j > nz - 3) return false; return f[c + 1] < 0 || f[c - 1] < 0 || f[c + nx] < 0 || f[c - nx] < 0; }
     /** Column with the lowest cost among those ok accepts, or -1. */
     public int best(Test ok, Cell cost) { int b = -1; double m = 1e18; for (int c = 0; c < n2; c++) if (ok.at(X[c], Z[c], c)) { double q = cost.at(X[c], Z[c], c); if (q < m) { m = q; b = c; } } return b; }
@@ -333,7 +339,7 @@ public class ShoreKit extends SmallKit {
         return super.shelf(h, a, b);
     }
     /** A chest always stands on something: what is missing below it is filled. */
-    @Override public void chest(double x, int y, double z, String tier) { int c = cell(x, z); String on = blocks.get(c * ny + y - 1 + sea); if (on != null && (on.contains("_slab") || on.contains("_stairs") || on.contains(":snow["))) { blocks.remove(c * ny + y - 1 + sea); if (on.contains(":snow[")) set(c, y - 1 + sea, SNOW); } if (!solidAt(c, y - 1 + sea)) built(() -> { for (int j = y - 1 + sea, n = 0; j > 0 && !solidAt(c, j); j--, n++) set(c, j, n < 1 && y < 0 ? GRAVEL : STONE); }); super.chest(x, y, z, tier); }
+    @Override public void chest(double x, int y, double z, String tier) { int c = cell(x, z); blocks.remove(c * ny + y + sea); String on = blocks.get(c * ny + y - 1 + sea); if (on != null && (on.contains("_slab") || on.contains("_stairs") || on.contains(":snow["))) { blocks.remove(c * ny + y - 1 + sea); if (on.contains(":snow[")) set(c, y - 1 + sea, SNOW); } if (!solidAt(c, y - 1 + sea)) built(() -> { for (int j = y - 1 + sea, n = 0; j > 0 && !solidAt(c, j); j--, n++) set(c, j, n < 1 && y < 0 ? GRAVEL : STONE); }); super.chest(x, y, z, tier); }
     /** Takes away fungus caps whose stem is gone. Call after settle(). */
     public void caps() {
         int[] D = {1, -1, ny, -ny, nx * ny, -nx * ny}; boolean[] seen = new boolean[v.length]; for (int i = 0; i < v.length; i++) { if (seen[i] || !cap(i)) continue; List<Integer> w = new ArrayList<>(List.of(i)); seen[i] = true; boolean held = false; for (int a = 0; a < w.size(); a++) for (int d : D) { int j = w.get(a) + d; if (j < 0 || j >= v.length) continue; if (v[j] == WARPED_STEM.id || v[j] == CRIMSON_STEM.id) held = true; if (!seen[j] && cap(j)) { seen[j] = true; w.add(j); } } if (!held) for (int k : w) { v[k] = 0; blocks.remove(k); } }
@@ -354,7 +360,7 @@ public class ShoreKit extends SmallKit {
     private static boolean full(String s) { return s.endsWith("planks") || s.contains("_log") || s.contains("_wood") || s.endsWith("bricks") || s.endsWith("stone") || s.endsWith("_block") || s.endsWith("wool") || s.endsWith("terracotta") || s.endsWith("glass"); }
     /** Closes built rooms below the water line where the sea would come in, and drops crystals that lost their wall. */
     private void seal() {
-        int[] D = {ny, -ny, nx * ny, -nx * ny, 1}; for (int i = ny * (nx + 1); i < v.length - ny * (nx + 1); i++) if (v[i] == 0 && tag[i] == BUILT && i % ny < sea) for (int d : D) { int j = i + d; if (v[j] == fluid.id && (j % ny) < sea) { int m = v[j - 1]; v[j] = Mat.kind(m) == 1 && Mat.of(m).use != 'B' ? (byte) m : STONE.id; tag[j] = BUILT; blocks.remove(j); } }
+        int[] D = {ny, -ny, nx * ny, -nx * ny, 1}; for (int i = ny * (nx + 1); i < v.length - ny * (nx + 1); i++) if (v[i] == 0 && tag[i] == BUILT && i % ny < sea) for (int d : D) { int j = i + d; if ((v[j] == fluid.id || v[j] != 0 && tag[j] == WILD) && (j % ny) < sea) { int g = j - 1; while (g % ny > 0 && j - g < 6 && Mat.kind(v[g]) != 1) g--; int m = v[g]; for (int y = j; y > g; y--) { if (y < j && v[y] == 0) break; v[y] = Mat.kind(m) == 1 && Mat.of(m).use != 'B' ? (byte) m : STONE.id; tag[y] = BUILT; blocks.remove(y); } } }
         blocks.entrySet().removeIf(q -> { String t = q.getValue(); if (!t.startsWith("minecraft:amethyst_cluster[") && !t.startsWith("minecraft:large_amethyst_bud[")) return false; int i = q.getKey(), d = t.contains("east") ? -ny : t.contains("west") ? ny : t.contains("south") ? -nx * ny : t.contains("north") ? nx * ny : -1; if (solidAt((i + d) / ny, (i + d) % ny)) return false; v[i] = 0; return true; });
     }
     /** Takes away leaves that no wood holds within seven steps. */
@@ -364,7 +370,7 @@ public class ShoreKit extends SmallKit {
         while (a < b) { int i = q[a++]; if (far[i] >= 6) continue; for (int d : D) { int j = i + d; if (j < 0 || j >= v.length || tag[j] == WILD || !leaf[v[j] & 255] || far[j] != 0) continue; far[j] = (byte) (far[i] + 1); if (b == q.length) q = java.util.Arrays.copyOf(q, b * 2); q[b++] = j; } }
         for (int i = 0; i < v.length; i++) if (leaf[v[i] & 255] && far[i] == 0 && tag[i] != WILD && !blocks.containsKey(i)) v[i] = 0;
     }
-    public int settle() { prune(); int k = loose(kinds(1, 3), false, 0, true); prune(); blocks.keySet().removeIf(q -> { int m = v[q]; return m == 0 || m == fluid.id; }); seal(); blocks.entrySet().removeIf(q -> { int i = q.getKey(); if (!q.getValue().startsWith("minecraft:snow[") || solidAt(i / ny, i % ny - 1)) return false; v[i] = 0; return true; }); return k; }
+    public int settle() { prune(); int k = loose(kinds(1, 3), false, 0, true); prune(); blocks.keySet().removeIf(q -> { int m = v[q]; return m == 0 || m == fluid.id; }); seal(); blocks.entrySet().removeIf(q -> { int i = q.getKey(); String t = q.getValue(); if (!(t.startsWith("minecraft:snow[") || t.endsWith("ed_roots") && !t.contains("muddy") || t.endsWith("son_roots") || t.endsWith("_fungus") || t.endsWith("_mushroom") || t.endsWith("_carpet")) || solidAt(i / ny, i % ny - 1)) return false; v[i] = 0; return true; }); return k; }
     /** Camera places for tools/isles/view.py: feet height, only used by the previewer. */
     public void camera(String name, double[] eye, double ey, double[] aim, double ay) { label(eye[0], eye[eye.length - 1], "eye: " + name, (int) Math.round(ey)); label(aim[0], aim[aim.length - 1], "aim: " + name, (int) Math.round(ay)); }
 }
