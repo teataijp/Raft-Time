@@ -2,7 +2,7 @@ package com.raftime.endlessocean.isles;
 
 import com.google.gson.*;
 import com.mojang.logging.LogUtils;
-import com.raftime.endlessocean.isles.build.Anchor;
+import com.raftime.endlessocean.isles.build.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -113,7 +113,9 @@ public final class Isles {
     }
     /** Whether a building would stand on an island's landing, its moorings or something a trial needs. */
     private static boolean blocks(Atlas a, BoundingBox b, int cx, int cz) {
-        Isle i = a.isle(cx, cz); if (i == null || !i.drawn() || i.group() == 3 && Math.max(b.getXSpan(), b.getZSpan()) >= 64) return false; /* towns are promised to the huge islands */ List<Isle.Place> l = i.placesNow(); if (l == null && a.serving()) return false; /* only a guess for a map */ for (Isle.Place p : l != null ? l : i.places()) { boolean land = p.kind().equals(Anchor.LANDING) || p.kind().equals(Anchor.SPAWN); if (!land && !p.kind().equals(Anchor.MOORING) && !p.kind().equals(Anchor.HOOK)) continue; double r = land ? Math.max(3, p.r() * .6) : 1; if (p.pos().getX() + r >= b.minX() && p.pos().getX() - r <= b.maxX() && p.pos().getZ() + r >= b.minZ() && p.pos().getZ() - r <= b.maxZ() && (land || p.pos().getY() >= b.minY() - 1 && p.pos().getY() <= b.maxY() + 1)) return true; } return false;
+        Isle i = a.isle(cx, cz); if (i == null || !i.drawn() || i.group() == 3 && Math.max(b.getXSpan(), b.getZSpan()) >= 64) return false; /* towns are promised to the huge islands */ List<Isle.Place> l = i.placesNow(); if (l == null && a.serving()) return false; /* only a guess for a map */ for (Isle.Place p : l != null ? l : i.places()) { boolean land = p.kind().equals(Anchor.LANDING) || p.kind().equals(Anchor.SPAWN); if (!land && !p.kind().equals(Anchor.MOORING) && !p.kind().equals(Anchor.HOOK)) continue; double r = land ? Math.max(3, p.r() * .6) : 1; if (p.pos().getX() + r >= b.minX() && p.pos().getX() - r <= b.maxX() && p.pos().getZ() + r >= b.minZ() && p.pos().getZ() - r <= b.maxZ() && (land || p.pos().getY() >= b.minY() - 1 && p.pos().getY() <= b.maxY() + 1)) return true; }
+        // and not across the ways a design promises
+        Baked k = i.peek(); if (k == null && a.serving()) return false; if (k == null) k = i.baked(); if (i.plan().gen() == 1) return false; int over = 0; for (int x = b.minX(); x <= b.maxX(); x++) for (int z = b.minZ(); z <= b.maxZ(); z++) { int c = k.col(x - i.x, z - i.z); if (c >= 0 && k.routed(c) && ++over > 14) return true; } return false;
     }
 
     /** The flat place in this chunk that is kept for a building, if any. */

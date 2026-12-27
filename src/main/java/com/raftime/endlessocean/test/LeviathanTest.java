@@ -100,7 +100,7 @@ public final class LeviathanTest {
             if (k < 3) { step(1, side + " swims", () -> swims(side)); step(40, side + " away", () -> { Encounter.dismiss(l, data()); remove(v); v = null; }); step(200, side + " rest", () -> {}); }
         }
         // the last ship drops anchor close to the island and is left to fight for five minutes
-        await(1500, "close to the island", () -> { HELM.get(v).setInvulnerable(true); return Temple.ashore(HELM.get(v)) < 48; });
+        await(1500, "close to the island", () -> { HELM.get(v).setInvulnerable(true); return Temple.ashore(HELM.get(v)) < 60; /* some temples have rock in the water 50 blocks out */ });
         step(6000, "at anchor", () -> { GOAL.put(v, v.at); reset(); EOConfig.SHIP_HIT.set(0.0); say("at anchor " + f(Temple.ashore(HELM.get(v))) + " from the shore"); });
         step(1, "five minutes", () -> { swims("at anchor"); check("it attacks", moves.size() > 1, moves + ""); check("it stays near her", boss() != null && flat(boss().position(), v.at) < 90, boss() == null ? "none" : f(flat(boss().position(), v.at))); });
         // she sails off, it follows a little way; back within the minute the same one is there

@@ -38,7 +38,7 @@ public final class CrewTest {
     private static int checks, failed, wait = 40; private static boolean built, real, threw;
     private static final ArrayDeque<Object[]> STEPS = new ArrayDeque<>(); private static MinecraftServer srv; private static ServerLevel l;
     private static final Map<Vessel, ServerPlayer> HELM = new LinkedHashMap<>(); private static Vec3 sea, p1; private static Vessel a, b, g; private static ServerPlayer alice, bob, carol; private static Mob swimmer;
-    private static final List<Mob> crew = new ArrayList<>(), other = new ArrayList<>(); private static int n1, n2, shots, over; private static double d1, theirs; private static int early = -1; private static long first = -1; private static final Set<Integer> SEEN = new HashSet<>();
+    private static final List<Mob> crew = new ArrayList<>(), other = new ArrayList<>(); private static int n1, n2, shots, over; private static String whose = ""; private static double d1, theirs; private static int early = -1; private static long first = -1; private static final Set<Integer> SEEN = new HashSet<>();
 
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
     /** Every shot while the ghost fights: who fired, from how far, how near it came to the other hull and how long it flew. */
@@ -67,7 +67,7 @@ public final class CrewTest {
         }
         for (ServerPlayer p : srv.getPlayerList().getPlayers()) if (p.connection != null) p.connection.resetPosition();
         HELM.forEach((v, p) -> { ServerSubLevel s = v.sub(l); if (s != null) { ShipSpots.put(p, s, new Vec3(v.core.getX() + 0.5, v.core.getY() + 1, v.core.getZ() + 0.5)); l.getChunkSource().move(p); } });
-        if (a != null) for (Entity x : l.getEntitiesOfClass(ShipProjectile.class, new AABB(a.at, a.at).inflate(150))) { trace((ShipProjectile) x); if (SEEN.add(x.getId())) { shots++; if (g != null && Fleet.at(l, ((ShipProjectile) x).from()) == g && early < 0) early = Raiders.LAST_WARNING < 0 ? 0 : (int) (l.getGameTime() - first); } }
+        if (a != null) for (Entity x : l.getEntitiesOfClass(ShipProjectile.class, new AABB(a.at, a.at).inflate(150))) { trace((ShipProjectile) x); if (SEEN.add(x.getId())) { shots++; whose += g != null && Fleet.at(l, ((ShipProjectile) x).from()) == g ? "ghost " : "ours "; if (g != null && Fleet.at(l, ((ShipProjectile) x).from()) == g && early < 0) early = Raiders.LAST_WARNING < 0 ? 0 : (int) (l.getGameTime() - first); } }
         if (Raiders.LAST_WARNING >= 0 && first < 0) first = Raiders.LAST_WARNING;
         if (archer != null) measure(); if (wait-- > 0) return;
         if (STEPS.isEmpty()) { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); wait = Integer.MAX_VALUE; srv.halt(false); return; }
@@ -215,12 +215,14 @@ public final class CrewTest {
 
         // ---- nobody of the owner's team aboard
         step(1, "leave", () -> { away(alice, a.at.x - sea.x + 40); a.damage.clear(); chest(a).clearContent(); });
-        step(260, "alone", () -> { check("an enemy ship may not harm a ship whose people are away", !Rules.mayHit(l, g, a) && Rules.mayHit(l, a, g), ""); a.damage.clear(); n1 = Ships.profile(a.sub(l)).blocks; shots = 0; });
-        step(500, "spared", () -> check("and leaves it in peace", a.damage.isEmpty() && Ships.profile(a.sub(l)).blocks == n1 && shots == 0, a.damage.size() + " damaged, " + shots + " shots"));
+        step(260, "alone", () -> { check("an enemy ship may not harm a ship whose people are away", !Rules.mayHit(l, g, a) && Rules.mayHit(l, a, g), ""); a.damage.clear(); n1 = Ships.profile(a.sub(l)).blocks; shots = 0; whose = ""; });
+        step(500, "spared", () -> check("and leaves it in peace", a.damage.isEmpty() && Ships.profile(a.sub(l)).blocks == n1 && shots == 0, a.damage.size() + " damaged, " + shots + " shots " + whose));
 
         // ---- beaten
         // the old one has broken off, as it should with nobody to fight; the next steps need one that means it
         step(1, "back aboard", () -> { HELM.put(a, alice); if (Fleet.of(l).get(g.id) != null) { check("it has broken off", Raiders.leaving(g.id), ""); remove(g); } g = null; });
+        // the first fight may have sunk us; what follows is about people, so it begins on a sound ship
+        step(1, "a sound ship", () -> { if (!a.sinking && a.holes.isEmpty()) return; note("our ship was going down after the first fight, another one takes her place"); HELM.values().remove(alice); for (Mob m : crew) m.discard(); crew.clear(); remove(a); a = hull(sea.add(-40, 0, 60), alice); }); step(120, "she lies well", () -> {});
         step(20, "recruits", () -> { crew.removeIf(m -> !m.isAlive()); n1 = crew.size(); for (int i = n1; i < 3; i++) crew.add(echo(a, alice.getUUID(), i % 2 == 0 ? 1 : -1, -3 + i)); });
         step(30, "new one", () -> { if (n1 < 3) note((3 - n1) + " fell in the first fight; others take their places"); });
         during(80, () -> { for (Mob m : crew) if (m.isAlive() && Fleet.under(m) == a && !Crews.hands(a.id).contains(m)) Crews.sign(alice, m); });

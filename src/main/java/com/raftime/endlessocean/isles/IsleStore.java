@@ -56,7 +56,7 @@ final class IsleStore {
      * the next seed is drawn, as for a blocked route, and the best of a few is kept. The answer hangs on the seed alone, so a world always gets the same island.
      */
     private static int faults(Isle i, Volume v, long seed) {
-        long t = System.nanoTime(); List<Support.Finding> f; try { f = Support.mend(v); } catch (OutOfMemoryError e) { Isles.LOG.warn("[Isles] no memory to look over {}", i.name()); return 0; } LOOKING.addAndGet((int) ((System.nanoTime() - t) / 1000000)); if (!f.isEmpty()) { UNSOUND.incrementAndGet(); Isles.LOG.info("[Isles] {} seed {}: {} faults, first {}", i.name(), seed, f.size(), f.get(0)); } return f.size();
+        long t = System.nanoTime(); List<Support.Finding> f; try { Escape.free(v); f = Support.mend(v); } catch (OutOfMemoryError e) { Isles.LOG.warn("[Isles] no memory to look over {}", i.name()); return 0; } LOOKING.addAndGet((int) ((System.nanoTime() - t) / 1000000)); if (!f.isEmpty()) { UNSOUND.incrementAndGet(); Isles.LOG.info("[Isles] {} seed {}: {} faults, first {}", i.name(), seed, f.size(), f.get(0)); } return f.size();
     }
     /** What keeps a new End layout from being used: blocked routes, and anything the way to the End needs. */
     private static List<String> unfit(Volume v, List<String> bad) { List<String> o = new ArrayList<>(bad); o.addAll(com.raftime.endlessocean.isles.design2.EndCheck.problems(v)); if (Boolean.getBoolean("endlessocean.rejectend")) o.add("refused for a test"); return o; }
@@ -68,11 +68,11 @@ final class IsleStore {
         try {
             long t = System.nanoTime(); Volume v = null; List<String> bad = List.of(); int drawn = -1, best = -1, least = Integer.MAX_VALUE;
             for (int n = 0; n < (best < 0 ? TRIES : CARE) && least > 0; n++) {
-                long seed = i.drawing(n); v = null; v = i.plan().design().build(seed); if (i.plan().gen() == 1) Lamps.mend(v); drawn = n; bad = Check.problems(v); if (spare(i) != null) bad = unfit(v, bad);
+                long seed = i.drawing(n); v = null; v = i.plan().design().build(seed); if (i.plan().gen() == 1) Lamps.mend(v); else Rim.fade(v); drawn = n; bad = Check.problems(v); if (spare(i) != null) bad = unfit(v, bad);
                 if (!bad.isEmpty()) { Isles.LOG.info("[Isles] {} seed {} drawn again, blocked: {}", i.name(), seed, bad); continue; }
                 int f = i.plan().gen() == 1 ? 0 : faults(i, v, seed); if (f < least) { least = f; best = n; }
             }
-            if (best < 0 && spare(i) != null) return fallBack(i, bad.toString()); if (best >= 0) { bad = List.of(); if (best != drawn) { v = null; v = i.plan().design().build(i.drawing(best)); if (i.plan().gen() == 1) Lamps.mend(v); } }
+            if (best < 0 && spare(i) != null) return fallBack(i, bad.toString()); if (best >= 0) { bad = List.of(); if (best != drawn) { v = null; v = i.plan().design().build(i.drawing(best)); if (i.plan().gen() == 1) Lamps.mend(v); else { Rim.fade(v); Escape.free(v); Support.mend(v); } } }
             if (!bad.isEmpty()) Isles.LOG.warn("[Isles] {} keeps a blocked route after {} tries: {}", i, TRIES, bad);
             Baked b = Baked.of(v); if (b.leaks > 0) Isles.LOG.warn("[Isles] {}: {} blocks of built dry air touch still water and will flood", i, b.leaks); if (Thread.currentThread().getName().startsWith("Endless Ocean")) EARLY.incrementAndGet(); else LATE.incrementAndGet(); Isles.LOG.info("[Isles] drew {} ({}) in {} ms, {} KB", i, v.pal, (System.nanoTime() - t) / 1000000, b.weight() / 1024); return b;
         } catch (RuntimeException | OutOfMemoryError e) {
