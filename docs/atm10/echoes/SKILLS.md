@@ -47,9 +47,14 @@ Written by `tools/echoes/skills.py`; change the data there, not here. 180 skills
 | Castling | Selwyn Tarr | Castling changes places with an ally |
 | Fire on My Mark | Lucerne Hale | Fire on My Mark also fires the ship's own guns |
 
-Every active skill has a look of its own, put together in the data from about thirty shapes made of glowing cubes.
+Every active skill has a look of its own, put together in the data from 56 shapes and 29 small figures, all made of glowing cubes.
+
+## Rules for all
+The level counts up to 100. Bosses cannot be held, stunned, pushed or lifted, and are slowed by half as much. After a hold or stun an enemy is free for twice as long. Skills of allies together give at most 40% attack damage and attack speed, 30% speed and 50% protection; the same skill counts once.
 
 ## What cannot be built as written
+The texts in the game say what was built.
+
 | Skills | Trouble | Built instead |
 |---|---|---|
 | all stuns and holds | Twelve Echoes could hold one enemy for ever | After a hold an enemy cannot be held again for twice as long; bosses (over 150 health or tagged as such) are never held, lifted, pulled or pushed, only slowed by half |
@@ -95,14 +100,14 @@ Every active skill has a look of its own, put together in the data from about th
 | 6 | Nim Saltwhistle | **Ear Plugs** (passive) | gift |  | She and allies within 6 blocks take 40% less explosion damage. |
 | 7 | Ilse Marrow | **Hold Course** (active) | rally | wheel_turn | Allies within 8 blocks gain 20% attack damage and cannot be pushed for (6 + level × 0.04)s. Cooldown: 18s. |
 | 7 | Ilse Marrow | **Walking Stick** (passive) | nth |  | Every fourth attack is a shot from the cane up to 12 blocks, with 150% damage. |
-| 7 | Ilse Marrow | **Not One Sailor** (passive) | rescue |  | Once a minute an ally within 8 blocks who would fall is left with 1 health. |
+| 7 | Ilse Marrow | **Not One Sailor** (passive) | rescue |  | Once a minute an ally within 8 blocks who would fall is left with 1 health, before a totem is used. Does not help against the void. |
 | 8 | Tobin Reyl | **Second Helping** (active) | rally, ring | soup | Allies within 6 blocks regain (4 + level × 0.05) health, enemies there burn for 3s. Cooldown: 18s. |
-| 8 | Tobin Reyl | **Smells Good** (passive) | gift |  | Allies within 6 blocks lose hunger half as fast. |
+| 8 | Tobin Reyl | **Smells Good** (passive) | gift |  | Friendly players within 6 blocks lose hunger half as fast. |
 | 8 | Tobin Reyl | **Lid On** (passive) | guard |  | 25% chance to block an attack from the front completely. |
 | 9 | Ivo Galewright | **Falling Pressure** (active) | chain | crackle | Lightning strikes a target within 12 blocks and jumps to 3 more: (110% + level × 1%) of attack damage, each stunned for 1s. Starts no fires. Cooldown: 14s. |
 | 9 | Ivo Galewright | **Static** (passive) | answer |  | Enemies that hit him are slowed by 30% for 2s. |
 | 9 | Ivo Galewright | **Tailwind** (passive) | gift |  | In rain and storm he and allies within 8 blocks are 10% faster. |
-| 10 | Mirelle Tock | **Rewind** (active) | rewind, rally | clock | She and allies within 6 blocks get back 40% of the health lost in the last 4s; a ship she stands on regains (20 + level × 0.3) hull. Cooldown: 20s. |
+| 10 | Mirelle Tock | **Rewind** (active) | rewind, rally | clock | She and allies within 6 blocks get back 40% of the health lost in the last 4s; a ship she stands on regains (20 + level × 0.3) hull. Skills mend at most 200 hull in 20s for one ship; missing blocks stay missing. Cooldown: 20s. |
 | 10 | Mirelle Tock | **Long Hand** (passive) | trait, nth |  | Basic attacks reach 1 block further; every twelfth hits for 250% damage. |
 | 10 | Mirelle Tock | **Wound Up** (passive) | kill |  | Each kill makes her attack 5% faster for 10s, up to five times. |
 | 11 | Renna Kite | **Catch the Wind** (active) | leap | canvas | Leaps up to 12 blocks and lands with (120% + level × 1%) of attack damage within 3 blocks. No fall damage. Cooldown: 11s. |
@@ -110,7 +115,7 @@ Every active skill has a look of its own, put together in the data from about th
 | 11 | Renna Kite | **Slack Line** (passive) | trait, touch |  | Basic attacks reach 1.5 blocks further and slow the target by 20% for 2s. |
 | 12 | Harlan Deepwell | **Overdue** (active) | swarm | paper | Twelve paper fish circle for 8s: each bites an enemy within 6 blocks for (15% + level × 0.2%) of attack damage. Cooldown: 16s. |
 | 12 | Harlan Deepwell | **Footnote** (passive) | mark |  | Enemies he has hit take 10% more damage from allies for 5s. |
-| 12 | Harlan Deepwell | **Well Read** (passive) | gift |  | Allies within 8 blocks gain 15% more experience. |
+| 12 | Harlan Deepwell | **Well Read** (passive) | gift |  | Friendly players within 8 blocks gain 15% more experience. |
 | 13 | Tilda Fray | **Both Sides** (active) | ring | punch | A blow for (150% + level × 1%) of attack damage in 3 blocks. With Tam within 12 blocks both strike at once and it deals half as much again. Cooldown: 12s. |
 | 13 | Tilda Fray | **Count to Three** (passive) | nth |  | Every third hit cannot be dodged and pushes the target 3 blocks. |
 | 13 | Tilda Fray | **Other Half** (passive) | trait |  | With Tam near, both take 10% less damage. |
@@ -119,7 +124,7 @@ Every active skill has a look of its own, put together in the data from about th
 | 14 | Tam Fray | **Other Half** (passive) | trait |  | With Tilda near, both attack 10% faster. |
 | 15 | Quennel Ash | **Dead Reckoning** (active) | ring, dash | lamp | Reveals all enemies within 16 blocks for 8s; he glides 8 blocks through them for (100% + level × 1%) of attack damage. Cooldown: 14s. |
 | 15 | Quennel Ash | **Already Sunk** (passive) | guard |  | 25% chance that a hit passes through him. |
-| 15 | Quennel Ash | **Follow the Lamp** (passive) | care |  | Allies within 8 blocks see in the dark. |
+| 15 | Quennel Ash | **Follow the Lamp** (passive) | care |  | Players of her crew within 8 blocks see in the dark. |
 | 16 | Dorrit Vane | **Full Circle** (active) | ring | water | A ring of water 5 blocks wide holds all inside for 3s and deals (100% + level × 1%) of attack damage. Cooldown: 14s. |
 | 16 | Dorrit Vane | **Pancake** (passive) | legs |  | Glides over water as fast as over land. |
 | 16 | Dorrit Vane | **Undertow** (passive) | nth |  | Every fourth hit pulls the target 2 blocks closer. |
@@ -132,7 +137,7 @@ Every active skill has a look of its own, put together in the data from about th
 | 19 | Oriel Pike | **Opposites Attract** (active) | drag, ring | magnet | Pulls enemies within 8 blocks to her, those in metal armor twice as fast, then strikes for (130% + level × 1%) of attack damage. Cooldown: 14s. |
 | 19 | Oriel Pike | **Head of Steam** (passive) | build |  | Each hit adds 2% attack speed, up to 20%, until 5s without a hit. |
 | 19 | Oriel Pike | **Spare Parts** (passive) | care |  | Repairs worn armor of allies within 6 blocks by 1 point every 5s. |
-| 20 | Fennimore Reef | **High Reef** (active) | wall | coral | A half circle of coral 3 blocks high stops projectiles for 6s and deals (80% + level × 1%) of attack damage as it rises. It leaves no blocks behind. Cooldown: 16s. |
+| 20 | Fennimore Reef | **High Reef** (active) | wall | coral | A half circle of coral 3 blocks high stops arrows and shots of Echoes for 6s and deals (80% + level × 1%) of attack damage as it rises. It leaves no blocks behind. Cooldown: 16s. |
 | 20 | Fennimore Reef | **Growth** (passive) | build |  | Gains 1 armor each 10s in a fight, up to 5. |
 | 20 | Fennimore Reef | **Good Neighbour** (passive) | care |  | Allies within 4 blocks regain 0.5 health each 3s. |
 | 21 | Una Drift | **Pop the Cork** (active) | rain | broadside | A ship of light crosses 14 blocks and fires five shots, each (40% + level × 0.4%) of attack damage within 2 blocks, no damage to blocks. Cooldown: 16s. |
@@ -152,7 +157,7 @@ Every active skill has a look of its own, put together in the data from about th
 | 25 | Kit Larkspur | **Reel In** (passive) | nth |  | Every fifth hit pulls the target close. |
 | 26 | Thea Brine | **Safe to Taste** (active) | zone | crystal | A ring of 6 blocks for 6s: allies in it regain 1 health a second (+ level × 0.01), harmful effects end. Cooldown: 20s. |
 | 26 | Thea Brine | **Dry Out** (passive) | touch |  | Her hits make enemies take 15% more damage for 4s. |
-| 26 | Thea Brine | **Preserved** (passive) | gift |  | Effects of potions on allies within 6 blocks last 25% longer. |
+| 26 | Thea Brine | **Preserved** (passive) | gift |  | Good effects of potions on friendly players within 6 blocks last 25% longer. |
 | 27 | Garrick Bolt | **Third Deck Solo** (active) | ring, rally | drum | Four beats in 4s, each (35% + level × 0.4%) of attack damage within 6 blocks; allies gain 15% speed and attack speed for 8s. Cooldown: 18s. |
 | 27 | Garrick Bolt | **Keep Time** (passive) | mark |  | Allies who strike within 1s of him deal 10% more damage. |
 | 27 | Garrick Bolt | **Thick Skinned** (passive) | trait |  | Stuns on him last half as long. |
@@ -178,32 +183,32 @@ Every active skill has a look of its own, put together in the data from about th
 | 34 | Toller Grey | **Aftersound** (passive) | touch |  | Each hit echoes 1s later for 25% of its damage. |
 | 34 | Toller Grey | **Deaf in One Ear** (passive) | trait |  | Cannot be stunned by sound or explosions. |
 | 35 | Juniper Wells | **Contact!** (active) | dash | engine | Flies 10 blocks forward through all in the way: five hits of (35% + level × 0.4%) attack damage. Cooldown: 12s. |
-| 35 | Juniper Wells | **Prop Wash** (passive) | nth |  | Every third hit blows projectiles and light enemies away. |
+| 35 | Juniper Wells | **Prop Wash** (passive) | nth |  | Every third hit blows projectiles and enemies with up to 40 health away. |
 | 35 | Juniper Wells | **Altitude** (passive) | legs |  | Jumps twice as high and glides down. |
 | 36 | Finch Arbor | **Return to Sender** (active) | rain | gull | Twenty gulls dive on an area of 4 blocks for 4s, in all (180% + level × 1.4%) of attack damage. Cooldown: 17s. |
 | 36 | Finch Arbor | **Second Delivery** (passive) | trait |  | A bolt that misses turns round once. |
 | 36 | Finch Arbor | **Stamped** (passive) | build |  | Each hit marks the target; at five marks it takes 60% extra damage. |
 | 37 | Calla Reed | **Spring and Neap** (active) | ring | tide | Lifts all enemies within 6 blocks for 2s, then drops them: (120% + level × 1%) of attack damage. Cooldown: 16s. |
 | 37 | Calla Reed | **Ebb** (passive) | gift |  | Enemies within 5 blocks are 20% slower. |
-| 37 | Calla Reed | **By Decree** (passive) | gift |  | Fluids never slow her or allies within 8 blocks. |
+| 37 | Calla Reed | **By Decree** (passive) | gift |  | Water never slows her or allies within 8 blocks. |
 | 38 | Orson Keel | **Under Pressure** (active) | ring | pressure | Holds one enemy for 2s, then bursts: (150% + level × 1%) of attack damage within 3 blocks. Cooldown: 14s. |
 | 38 | Orson Keel | **Copper Shell** (passive) | ward |  | Takes 20% less damage; 40% less under water. |
 | 38 | Orson Keel | **Nine Years** (passive) | care |  | Breathes under water, and so do allies within 6 blocks. |
-| 39 | Ashby Crane | **Read It Aloud** (active) | rain, rally | firework | Three rockets up to 18 blocks, each (65% + level × 0.6%) of attack damage within 3 blocks, no fire and no damage to blocks. Allies who see it gain 10% attack damage for 8s. Cooldown: 16s. |
+| 39 | Ashby Crane | **Read It Aloud** (active) | rain, rally | firework | Three rockets up to 18 blocks, each (65% + level × 0.6%) of attack damage within 3 blocks, no fire and no damage to blocks. Allies within 18 blocks gain 10% attack damage for 8s. Cooldown: 16s. |
 | 39 | Ashby Crane | **Stage Fright** (passive) | answer |  | Turns invisible for 2s when an enemy comes within 3 blocks. Cooldown: 12s. |
 | 39 | Ashby Crane | **Rhyme** (passive) | nth |  | Every second hit on the same target deals 20% more. |
 | 40 | Merritt Vale | **Curtain Call** (active) | ring | curtain | A spotlight of 4 blocks holds enemies for 2s while the swords strike six times, each (25% + level × 0.3%) of attack damage. Cooldown: 14s. |
-| 40 | Merritt Vale | **Improvise** (passive) | copy |  | Copies one passive skill of the nearest allied Echo at half strength. |
+| 40 | Merritt Vale | **Improvise** (passive) | copy |  | Copies one passive skill of the nearest allied Echo at half strength, if it is about damage, speed or protection. |
 | 40 | Merritt Vale | **Three Hands** (passive) | nth |  | 15% chance that a second sword strikes too. |
 | 41 | Selwyn Tarr | **Check** (active) | zone | wood | A board of 7 × 7 blocks for 6s: enemies on it can only walk half as fast and take (30% + level × 0.4%) of attack damage for each square they cross. Cooldown: 16s. |
 | 41 | Selwyn Tarr | **Pawns** (passive) | orbit |  | Three pawns of light each take one hit for allies within 6 blocks; they return after 20s. |
-| 41 | Selwyn Tarr | **Castling** (passive) | swap |  | Swaps places with an ally below 20% health. Cooldown: 20s. |
+| 41 | Selwyn Tarr | **Castling** (passive) | swap |  | Swaps places with an ally below 20% health when an enemy is near and both stand on firm ground. Cooldown: 20s. |
 | 42 | Elia Harrow | **Honeyflow** (active) | rally, ring | bees | Allies within 7 blocks regain (5 + level × 0.05) health over 5s; enemies there are slowed by 40%. Cooldown: 20s. |
 | 42 | Elia Harrow | **Sixty Thousand** (passive) | answer |  | Bees sting whoever hits her or an ally within 5 blocks, for 20% of her attack damage each second, 3s long. |
 | 42 | Elia Harrow | **Smoke** (passive) | gift |  | Enemies within 4 blocks attack 10% slower. |
-| 43 | Rusk Calder | **Lay the Keel** (active) | wall, rally | planks | Raises a wall of planks 5 blocks wide for 8s that stops everything; aboard, it mends (40 + level × 0.5) hull instead. The planks vanish afterwards. Cooldown: 18s. |
+| 43 | Rusk Calder | **Lay the Keel** (active) | wall, rally | planks | Raises a wall of planks 5 blocks wide for 8s that stops arrows, shots of Echoes and enemies, but no cannonballs; aboard, it mends (40 + level × 0.5) hull instead. Skills mend at most 200 hull in 20s for one ship; missing blocks stay missing. The planks vanish afterwards. Cooldown: 18s. |
 | 43 | Rusk Calder | **Rip Cut** (passive) | edge |  | Basic attacks ignore 20% of armor. |
-| 43 | Rusk Calder | **Good Timber** (passive) | gift |  | Wooden tools and shields of allies within 8 blocks wear half as fast. |
+| 43 | Rusk Calder | **Good Timber** (passive) | gift |  | Wooden tools and shields of friendly players within 8 blocks wear half as fast. |
 | 44 | Ione Fable | **Wet Paint** (active) | wave | brush | A painted wave 9 blocks long and 5 wide: (130% + level × 1%) of attack damage, and enemies slip for 1.5s. Cooldown: 13s. |
 | 44 | Ione Fable | **Colour Wheel** (passive) | touch |  | Hits change colour in turn: burn for 2s, slow for 2s, heal her for 1. |
 | 44 | Ione Fable | **Broad Strokes** (passive) | trait |  | Basic attacks sweep 3.5 blocks. |
@@ -216,10 +221,10 @@ Every active skill has a look of its own, put together in the data from about th
 | 47 | Pim Nettle | **Sideways** (active) | dash | steam | Scuttles 10 blocks to the side: six hits of (25% + level × 0.3%) attack damage, and he cannot be hurt meanwhile. Cooldown: 13s. |
 | 47 | Pim Nettle | **Six Legs** (passive) | legs, trait |  | Cannot be pushed, slowed or tripped; walks over blocks 2 high. |
 | 47 | Pim Nettle | **Third Hand** (passive) | care |  | Repairs while he fights: 1 armor point of an ally each 4s. |
-| 48 | Sorrel Knox | **All Is Well** (active) | zone, rain | lamp | Lights up 16 blocks for 8s: enemies in it are visible to all and blinded for 2s; five arrows of (40% + level × 0.4%) attack damage fall on them. Cooldown: 16s. |
+| 48 | Sorrel Knox | **All Is Well** (active) | zone, rain | lamp | A sun hangs in the sky for 8s: enemies within 16 blocks glow for all to see and are blinded for 2s; five arrows of (40% + level × 0.4%) attack damage fall on them. The ground itself stays dark. Cooldown: 16s. |
 | 48 | Sorrel Knox | **Night Shift** (passive) | trait |  | At night and in caves shoots 20% faster. |
-| 48 | Sorrel Knox | **Lamp Post** (passive) | trait |  | Arrows that miss stay as a light for 20s. |
-| 49 | Hollis Grand | **Drop Everything** (active) | stance, rain | bags | Rises for 2s out of reach; six bags fall within 5 blocks, each (35% + level × 0.4%) of attack damage and a stun of 0.5s. Cooldown: 15s. |
+| 48 | Sorrel Knox | **Lamp Post** (passive) | trait |  | Arrows that miss leave a glow for 20s. It marks the place but does not light the ground. |
+| 49 | Hollis Grand | **Drop Everything** (active) | stance, rain | bags | Rises for 2s out of reach; six bags fall on enemies within 5 blocks, each (35% + level × 0.4%) of attack damage and a stun of 0.5s. Cooldown: 15s. |
 | 49 | Hollis Grand | **Light on His Feet** (passive) | legs |  | Floats: no fall damage, walks over water slowly. |
 | 49 | Hollis Grand | **Ballast** (passive) | nth |  | Every third throw is a big bag: 50% more damage and a push of 3 blocks. |
 | 50 | Wren Everly | **Daybreak** (active) | line | choir | A beam 16 blocks long: (180% + level × 1.4%) of attack damage; allies it touches regain 3 health. Cooldown: 18s. |
@@ -228,25 +233,25 @@ Every active skill has a look of its own, put together in the data from about th
 | 51 | Maris Lanternby | **Follow Me Down** (active) | drag, ring | deep | Her lure draws all enemies within 8 blocks to her for 2.5s, then a cut of (130% + level × 1%) attack damage. Cooldown: 15s. |
 | 51 | Maris Lanternby | **Pressure** (passive) | touch |  | Each hit slows the target by 8%, up to 40%, for 4s. |
 | 51 | Maris Lanternby | **Own Light** (passive) | gift, care |  | Sees in the dark; enemies in her light take 8% more damage. |
-| 52 | Lucerne Hale | **Fire on My Mark** (active) | stance, shot, guns | broadside | A shot up to 18 blocks: (170% + level × 1.3%) of attack damage within 3 blocks, no damage to blocks. A ship’s cannons fire along at the same target. Cooldown: 16s. |
+| 52 | Lucerne Hale | **Fire on My Mark** (active) | stance, shot, guns | broadside | A shot up to 18 blocks: (170% + level × 1.3%) of attack damage within 3 blocks, no damage to blocks. Aboard, up to four loaded guns that bear on the target fire along. Cooldown: 16s. |
 | 52 | Lucerne Hale | **Ranging Shot** (passive) | nth |  | A second shot at the same target deals 25% more damage. |
 | 52 | Lucerne Hale | **Clear Signals** (passive) | gift |  | Allies within 8 blocks attack 6% faster. |
 | 53 | Leander Glass | **Shatter and Mend** (active) | cone | glass | Splinters fly through all enemies in a cone of 8 blocks: (150% + level × 1.1%) of attack damage; each one hit gives him 1 absorption heart for 6s. Cooldown: 14s. |
 | 53 | Leander Glass | **Clear Edge** (passive) | edge |  | 15% chance to ignore armor completely. |
 | 53 | Leander Glass | **Refraction** (passive) | guard |  | Beams and magic shots that hit him are sent back at 40% strength. |
-| 54 | Tamsin Gale | **Full Organ** (active) | zone | organ | For 8s allies within 9 blocks move 20% faster and their projectiles fly 30% faster; enemies’ projectiles fall short. Cooldown: 19s. |
+| 54 | Tamsin Gale | **Full Organ** (active) | zone | organ | For 8s allies within 9 blocks move 20% faster and their projectiles fly 30% faster; enemies’ arrows fly half as fast. Ship weapons are not affected. Cooldown: 19s. |
 | 54 | Tamsin Gale | **Pedal Note** (passive) | nth |  | Every fourth attack is a gust that pushes 4 blocks. |
 | 54 | Tamsin Gale | **Barometer** (passive) | gift |  | Enemies that jump or fly near her are pressed to the ground. |
 | 55 | Corin Pell | **High Water Mark** (active) | leap | plunge | Leaps up to 10 blocks high and strikes a place within 12 blocks: (140% + level × 1%) of attack damage within 3 blocks. Cooldown: 11s. |
 | 55 | Corin Pell | **Comes Back** (passive) | trait |  | The thrown ring hits on its way out and on its way back, the second time for 60%. |
 | 55 | Corin Pell | **Hold On** (passive) | rescue |  | Pulls an ally out of deep water or a fall, once each 20s. |
 | 56 | Kestrel Dray | **Over and Out** (active) | stance, shot | radio | After 1.5s one shot up to 40 blocks through all in line: (200% + level × 1.4%) of attack damage. Cooldown: 16s. |
-| 56 | Kestrel Dray | **Triangulate** (passive) | mark |  | Enemies hit by any ally show through walls for 5s. |
+| 56 | Kestrel Dray | **Triangulate** (passive) | mark |  | Enemies hit by any ally glow through walls for 5s, for everybody to see. |
 | 56 | Kestrel Dray | **Open Channel** (passive) | gift |  | The cooldown of allies within 10 blocks runs 6% faster. |
 | 57 | Nerida Bloom | **Bloom** (active) | swarm | bloom | Twelve jellies drift within 8 blocks for 10s; each stings once for (20% + level × 0.3%) of attack damage and slows by 30% for 2s. Cooldown: 17s. |
 | 57 | Nerida Bloom | **Warning Sign** (passive) | answer |  | Whoever hits her in close combat is stung for 15% of her attack damage. |
-| 57 | Nerida Bloom | **Field Notes** (passive) | edge |  | Against a kind of enemy that she has fought before she deals 10% more. |
-| 58 | Tansy Rivet | **Seal the Hull** (active) | zone, rally | torch | A seam 8 blocks long burns for 5s: enemies on it take (30% + level × 0.4%) of attack damage a second; a ship it crosses regains (50 + level × 0.5) hull. Sets nothing on fire. Cooldown: 17s. |
+| 57 | Nerida Bloom | **Field Notes** (passive) | edge |  | Against a kind of enemy that she has beaten before she deals 10% more. She remembers 40 kinds. |
+| 58 | Tansy Rivet | **Seal the Hull** (active) | zone, rally | torch | A seam 8 blocks long burns for 5s: enemies on it take (30% + level × 0.4%) of attack damage a second; a ship it crosses regains (50 + level × 0.5) hull. Skills mend at most 200 hull in 20s for one ship; missing blocks stay missing. Sets nothing on fire. Cooldown: 17s. |
 | 58 | Tansy Rivet | **Hot Work** (passive) | touch |  | Her hits burn for 2s. |
 | 58 | Tansy Rivet | **Mask Down** (passive) | ward |  | Takes 50% less damage from fire and explosions. |
 | 59 | Everard Moth | **To the Other Side** (active) | zone, drag | fog | Fog of 7 blocks for 5s: he hooks up to four enemies to its far edge and deals (120% + level × 1%) of attack damage. Cooldown: 16s. |

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates every model, texture, Blockbench source, recipe, loot table and data file of Endless Ocean.
 Run from the project root: python3 tools/gen_assets.py   (needs numpy and Pillow)"""
-import base64, io, json, math, os, random, uuid
+import base64, io, json, math, os, random, sys, uuid
 import numpy as np
 from PIL import Image
 R='src/main/resources/'; A=R+'assets/endlessocean/'; D=R+'data/endlessocean/'
@@ -553,6 +553,7 @@ for k in __import__('re').findall(r'(?:defineInRange|push|define)\("(\w+)"',_cre
 SND=json.load(open('tools/sounds/manifest.json'))
 for k,v in SND.items():
     if 'subtitle' in v: L['subtitles.endlessocean.'+k]=v['subtitle']
+sys.path.insert(0,'tools/echoes'); import skills as echo_skills; echo_skills.check(); L.update(echo_skills.texts())
 w(A+'lang/en_us.json',L)
 MUSIC={'music.great_exit':'great_exit_loop','music.pirate_battle':'pirate_battle','music.leviathan_fight':'leviathan_fight'} # cut by tools/music.py, joined by client/music/Reel
 w(A+'sounds.json',{**{k:{'sounds':[{'name':'endlessocean:music/'+f,'stream':True}]} for k,f in MUSIC.items()},**{k:{'sounds':[{'name':f'endlessocean:{k}'+(f'_{n}' if v['takes']>1 else ''),**({} if v['loop'] else {'attenuation_distance':v.get('range',16)})} for n in range(1,v['takes']+1)],**({'subtitle':'subtitles.endlessocean.'+k} if 'subtitle' in v else {})} for k,v in SND.items()}})

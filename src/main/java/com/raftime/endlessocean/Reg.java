@@ -102,6 +102,9 @@ public final class Reg {
             SOUND_CRASH = sound("crash"), SOUND_HAMMER = sound("hammer"), SOUND_HOOK_THROW = sound("hook_throw"), SOUND_HOOK_HIT = sound("hook_hit"), SOUND_REEL = sound("reel"), SOUND_NET = sound("net"),
             SOUND_ROAR = sound("boss_roar"), SOUND_WARNING = sound("boss_warning"), SOUND_BIG_SPLASH = sound("boss_splash");
 
+    /** The sounds of the Echoes' skills, by the names their data uses. */
+    static { com.raftime.endlessocean.skill.Kit.all().stream().flatMap(k -> k.skills.stream()).map(com.raftime.endlessocean.skill.Kit.Skill::sound).filter(n -> !n.isEmpty()).distinct().sorted().forEach(n -> sound("skill_" + n)); }
+
     public static final Supplier<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.endlessocean")).icon(() -> new ItemStack(WHEEL.get()))
             .displayItems((p, o) -> ITEMS.getEntries().forEach(i -> o.accept(i.get()))).build());
 
