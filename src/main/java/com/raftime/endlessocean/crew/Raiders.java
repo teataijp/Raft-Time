@@ -325,6 +325,7 @@ public final class Raiders {
     /** 0 to 3: easy prey, an even match, dangerous, deadly for this ship as she is now. Null stands for somebody without a ship. */
     static int danger(ServerLevel l, Vessel mine, Raider r) {
         double own = 0.5; if (mine != null && mine.sub(l) != null) own = 1 + mine.weapons.size() * 1.3 + Crews.hands(mine.id).size() * 0.8 + Ships.profile(mine.sub(l)).blocks / 90.0 + (Fittings.armoured(mine) ? 1 : 0);
+        if (mine != null) own *= Math.sqrt(Upgrades.factor(mine, Upgrades.Kind.CANNON) * Upgrades.factor(mine, Upgrades.Kind.HULL));
         double theirs = (r.level + 1) * switch (r.type) { case FIGHTER -> 0.9; case CARRIER -> 0.75; case WARSHIP -> 1.35; }, k = theirs / own; return k < 0.55 ? 0 : k < 1.1 ? 1 : k < 1.9 ? 2 : 3;
     }
     static List<CrewNet.Enemy> seen(ServerLevel l, Fleet f, ServerPlayer p) {

@@ -37,7 +37,7 @@ final class Sailor {
         mob = m; m.goalSelector.removeAllGoals(g -> g instanceof SailorGoal || ghost && !(g instanceof net.minecraft.world.entity.ai.goal.FloatGoal)); if (ghost) m.targetSelector.removeAllGoals(g -> true);
         m.goalSelector.addGoal(0, new SailorGoal(this)); m.getPersistentData().putUUID(TAG, home); m.setPersistenceRequired();
     }
-    void release() { mob.goalSelector.removeAllGoals(g -> g instanceof SailorGoal); mob.getPersistentData().remove(TAG); mob.setNoGravity(false); }
+    void release() { mob.goalSelector.removeAllGoals(g -> g instanceof SailorGoal); mob.getPersistentData().remove(TAG); mob.setNoGravity(false); Drill.tune(mob, 1); }
     boolean dead() { return mob.isDeadOrDying() || mob.isRemoved() && mob.getRemovalReason() != null && mob.getRemovalReason().shouldDestroy(); }
     boolean here() { return !mob.isRemoved() && mob.isAlive(); }
     boolean leaping() { return to != null; }
