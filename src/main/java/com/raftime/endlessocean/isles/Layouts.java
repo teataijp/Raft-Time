@@ -19,6 +19,10 @@ public final class Layouts {
     /** What this version offers a world. Saves write it down, so a design that is let go later counts as new then. */
     public List<String> keys() { return byKey.values().stream().filter(l -> l.gen() == 1 || !HELD.contains(l.no())).map(Layout::key).toList(); }
     /** Registered, audited and to be had for tests (-Dt.layout), but not given to any world yet: too many seeds of them fail the audit, or their lead is still at them. */
+    /** Designs with a village of their own, those of the briefs for 125 to 150 included. */
+    static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 91, 97, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151);
+    /** The Gilded Exchange: one near the start of every world, then about one place in forty. */
+    static final int MARKET = 151;
     static final Set<Integer> HELD = Set.of(60, 67, 68, 73, 75, 76, 82, 83, 84, 85, 86);
 
     /** grid = span and at least 24 blocks of slope on each side. Rebuilt designs keep the type of their forerunner, so old rules still find them. */
