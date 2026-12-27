@@ -9,7 +9,7 @@
 | No | State |
 |---|---|
 | 133 The High Stilts | Village and hut finished: audit 64 of 64, server test passed. Since then new on the flats: channels, reeds, stranded boats, fish racks, weirs, lamp stakes. That part passes seeds 1-3 only; no picture looked at, no full audit, no server test. |
-| 134 Lavender Steps | Audit 64 of 64 before the dome was given more copper; server test passed. Wanted: fallow plots, a path up through the rows, walls and olive trees between them, beehives. The plant is allium. |
+| 134 Lavender Steps | Audit 32 of 32 on seeds 1-32; the run on 1001-1032 ended without a result. Server test passed. Wanted: fallow plots, a path up through the rows, walls and olive trees between them, beehives. The plant is allium. |
 | 135 The Broken Dam | Shore lines gathered into bands. Before that change 63 of 64 (seed 1019: overhang at -7 5 28), after it seeds 1-3 only. The viewpoint "from the crest" lies inside the rock. No server test. |
 | 136 The Salt Caravan | Planned, no code: flat white crust, a chequerboard of pans, cones, wagons with sails on the causeway, one great heap with a way round it and a hollow inside. |
 | 137 to 140 | Not begun. |
