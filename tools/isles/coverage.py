@@ -1,7 +1,7 @@
-"""Writes docs/atm10/isles2/COVERAGE.md: what exists of the 151 cards and what was proved about each. tools/isles/coverage.py [folder of pictures]
+"""Writes docs/atm10/isles2/COVERAGE.md: what exists of the 151 cards and what was proved about each. [BRANCH=atm10-echovillage] tools/isles/coverage.py [folder of pictures]
 Sources, none typed in by hand: register.json, Layouts.java, the audit's table (branch out-audit-BRANCH), the logs of the last CI run (out-BRANCH) and full pack run (out-pack-BRANCH-*), pictures by file name."""
 import json,os,re,subprocess,sys,tempfile,glob
-R=subprocess.check_output(['git','rev-parse','--show-toplevel'],text=True).strip();os.chdir(R);B=subprocess.check_output(['git','branch','--show-current'],text=True).strip();PIC=sys.argv[1] if len(sys.argv)>1 else '/home/claude/out/isles2'
+R=subprocess.check_output(['git','rev-parse','--show-toplevel'],text=True).strip();os.chdir(R);B=os.environ.get('BRANCH') or subprocess.check_output(['git','branch','--show-current'],text=True).strip();PIC=sys.argv[1] if len(sys.argv)>1 else '/home/claude/out/isles2'
 I='src/main/java/com/raftime/endlessocean/isles/'
 def fetch(b):
     d=tempfile.mkdtemp();ok=subprocess.run(['git','clone','-q','--depth','1','-b',b,subprocess.check_output(['git','remote','get-url','origin'],text=True).strip(),d+'/o'],capture_output=True).returncode==0
