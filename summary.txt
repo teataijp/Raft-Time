@@ -1,0 +1,58 @@
+26-serpent-rules.log exit 0 after 212 s, up after 170 s, at most 5974 MB of memory
+27-serpent-again.log exit 0 after 152 s, up after 135 s, at most 5919 MB of memory
+25-serpents-0.5-.log exit 0 after 926 s, up after 174 s, at most 6287 MB of memory
+
+mods set aside as client only: none
+
+===== 25-serpents-0.5-.log
+[PACKREPORT] share in our config 0.5
+[PACKREPORT] Ice and Fire's own chance for a chunk 0.004
+[XTEST] ok   a share of 0.5 keeps every second chunk's serpent, and a lower one only takes more away: 20035 of 40000, 0 only at 0.25
+[PACKREPORT] sea 1024 chunks, serpents 0, tried 1, let through 0, 106 s
+[PACKREPORT] sea 2048 chunks, serpents 3, tried 6, let through 3, 182 s
+[PACKREPORT] sea 3072 chunks, serpents 4, tried 13, let through 5, 242 s
+[PACKREPORT] sea 4096 chunks, serpents 7, tried 17, let through 7, 308 s
+[PACKREPORT] sea 5120 chunks, serpents 9, tried 21, let through 10, 378 s
+[PACKREPORT] sea 6144 chunks, serpents 9, tried 21, let through 10, 443 s
+[PACKREPORT] sea 7168 chunks, serpents 11, tried 23, let through 11, 515 s
+[PACKREPORT] sea 8192 chunks, serpents 11, tried 25, let through 12, 593 s
+[PACKREPORT] sea 9216 chunks, serpents 16, tried 30, let through 16, 673 s
+[PACKREPORT] serpents at 6435 34 7358; 6475 45 6683; 6548 34 7092; 6559 43 7345; 6764 49 7428; 6900 55 6852; 7264 49 7037; 7323 54 6689; 7331 49 7472; 7373 57 6923; 7475 29 7891; 7579 46 7820; 7599 34 7871; 7661 29 7745; 7661 52 7683; 7788 62 6514
+[PACKREPORT] RESULT share 0.50: 9216 chunks of fresh ocean, tried 30, let through 16, in the world 16, 1.74 for 1000 chunks
+[XTEST] ok   what was let through is what is in the world: 16 in the world, 16 let through
+[XTEST] ok   sea was made: 9216 chunks
+[XTEST] DONE 3 checks, 0 failed
+islands drawn: 1, 1871 ms each, slowest (1871, 'Needlewood', 1170), 1170 KB each
+   Needlewood 1 drawn, 1871 ms
+lines of trouble that name us: 0
+
+===== 26-serpent-rules.log
+[PACKREPORT] share in our config 0.5
+[PACKREPORT] Ice and Fire's own chance for a chunk 0.004
+[PACKREPORT] set to 1.0
+[XTEST] ok   a share of 0.5 keeps every second chunk's serpent, and a lower one only takes more away: 20035 of 40000, 0 only at 0.25
+[XTEST] ok   with a share of 0 no new chunk brings a serpent: 288 tried, 0 came
+[XTEST] ok   a summoned one comes: 1 came
+[XTEST] ok   one by SPAWN_EGG always comes: 10 of 10
+[XTEST] ok   one by SPAWNER always comes: 10 of 10
+[XTEST] ok   one by BREEDING always comes: 10 of 10
+[XTEST] ok   one by DISPENSER always comes: 10 of 10
+[XTEST] ok   one by COMMAND always comes: 10 of 10
+[XTEST] ok   natural spawns at a share of 0.0: 0 of 400
+[XTEST] ok   natural spawns at a share of 0.5: 205 of 400
+[XTEST] ok   natural spawns at a share of 1.0: 400 of 400
+[XTEST] ok   other creatures are not asked for: a cow comes
+[XTEST] DONE 12 checks, 0 failed
+lines of trouble that name us: 0
+
+===== 27-serpent-again.log
+[PACKREPORT] share in our config 0.5
+[PACKREPORT] Ice and Fire's own chance for a chunk 0.004
+[XTEST] ok   a share of 0.5 keeps every second chunk's serpent, and a lower one only takes more away: 20035 of 40000, 0 only at 0.25
+[XTEST] FAIL a saved one is still there after a restart, at a share of 0: 10 there, 1 loaded
+[XTEST] DONE 2 checks, 1 failed
+lines of trouble that name us: 0
+
+===== gaps (whole list in gaps.txt)
+
+
