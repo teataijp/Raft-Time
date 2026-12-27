@@ -22,14 +22,14 @@ public final class Layouts {
     /** Designs of 2.0 that no longer come up, though their successor is not there yet: islands somebody has seen keep them. 94 Dragon Mountains: loose ice, pits, chests out of reach. 24, 91, 119, 121: loose blocks, decks without a way ashore or chests out of reach. */
     static final Set<Integer> RETIRED = Set.of(24, 91, 94, 119, 121);
     /** Designs with a village of their own, those of the briefs for 125 to 150 included. */
-    static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 84, 85, 87, 88, 89, 90, 91, 97, 98, 99, 100, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151);
+    static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 84, 85, 87, 88, 89, 90, 91, 92, 97, 98, 99, 100, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151);
     /** The same two lists as 2.1.0-beta.1 had them. Never to be changed: they tell which design an island had that somebody saw then. When either list changes after a release, its state goes here the same way, with a new Ledger.RULE. */
     private static final Set<Integer> PEOPLED_2 = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 85, 87, 89, 90, 91, 97, 98, 99, 100, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151), RETIRED_2 = Set.of(24, 91, 94, 119, 121);
     static Set<Integer> peopled(int rule) { return rule <= 2 ? PEOPLED_2 : PEOPLED; }
     static Set<Integer> retired(int rule) { return rule <= 2 ? RETIRED_2 : RETIRED; }
     /** The Gilded Exchange: one near the start of every world, then about one place in forty. */
     static final int MARKET = 151;
-    static final Set<Integer> HELD = Set.of(24, 42, 44, 68, 76, 90, 91, 98, 99, 100, 115, 116, 119, 120, 121, 141, 142, 143);
+    static final Set<Integer> HELD = Set.of(24, 42, 44, 76, 90, 92, 94, 141, 142, 143);
     /** How many kinds of islands a new Nether has: a number counts while its new or its old design is given. For tests. */
     public static int netherKinds() { return (int) game().all().stream().filter(l -> l.kind() == Layout.Kind.NETHER && !(HELD.contains(l.no()) && RETIRED.contains(l.no()))).mapToInt(Layout::no).distinct().count(); }
 
@@ -151,7 +151,9 @@ public final class Layouts {
             of(88, "ricepaper_delta", 448, 496, Kind.LARGE, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.RicepaperDelta()),
             of(89, "the_star_calendar", 352, 400, Kind.LARGE, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.TheStarCalendar()),
             of(90, "the_flooded_theatre", 392, 440, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheFloodedTheatre()),
-            of(91, "continent", 836, 884, Kind.GRAND, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.Continent()),
+            of(91, "continent", 704, 752, Kind.GRAND, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.Continent()),
+            of(92, "fjordland", 600, 648, Kind.GRAND, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.Fjordland()),
+            of(94, "dragon_mountains", 510, 558, Kind.GRAND, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.DragonMountains()),
             of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()).withRare(),
             of(98, "the_red_meridian", 704, 752, Kind.GRAND, Setting.ASH, new com.raftime.endlessocean.isles.design2.TheRedMeridian()),
             of(99, "the_hollow_sky", 580, 656, Kind.GRAND, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.TheHollowSky()),
