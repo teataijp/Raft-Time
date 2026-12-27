@@ -31,7 +31,7 @@ public final class Settlement {
     public boolean free(int c) { return !used[c] && !open[c] && lane[c] == -999; }
     public boolean free(double x, double z) { return free(I.cell(x, z)); }
     /** Keeps houses off a piece of ground. */
-    public void reserve(double x, double z, double rad) { for (int c = 0; c < I.n2; c++) if (hypot(I.X[c] - x, I.Z[c] - z) <= rad) used[c] = true; }
+    public void reserve(double x, double z, double rad) { int i0 = (int) Math.floor(x - rad + I.nx / 2.) - 1, j0 = (int) Math.floor(z - rad + I.nz / 2.) - 1, n = (int) Math.ceil(2 * rad) + 3; for (int j = Math.max(0, j0); j < Math.min(I.nz, j0 + n); j++) for (int i = Math.max(0, i0); i < Math.min(I.nx, i0 + n); i++) { int c = j * I.nx + i; if (hypot(I.X[c] - x, I.Z[c] - z) <= rad) used[c] = true; } }
     void take(int c) { used[c] = true; reach(c); }
     private int x0 = 9999, x1 = -1, z0 = 9999, z1 = -1; private void reach(int c) { int x = c % I.nx, z = c / I.nx; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     boolean eave(int c) { return eave[c]; }
@@ -180,7 +180,7 @@ public final class Settlement {
     private void steps() {
         if (bell < 0) return; List<Integer> made = new ArrayList<>(); for (int turn = 0; turn < 14; turn++) {
             Feet f = new Feet(w, bell, bellY, true); int done = 0; List<int[]> cand = new ArrayList<>(); // {lower column, side it falls to, level above, level below, steps from the bell}
-            for (int e = I.nx * 4; e < I.n2 - I.nx * 4; e++) { int g = w.ground(e), k = g < 1 ? -1 : f.far(e, g); if (k < 0 || k > 110) continue; for (int d = 0; d < 4; d++) { int c = w.by(e, d), y = w.ground(c), up = g - y; if (up < 2 || up > 3 || y < 1) continue; int m = f.far(c, y); if (m >= 0 && m < k + 28) continue; cand.add(new int[]{c, d, g, y, k}); } }
+            for (int e = I.nx * 4; e < I.n2 - I.nx * 4; e++) { if (Math.abs(e % I.nx - bell % I.nx) > 100 || Math.abs(e / I.nx - bell / I.nx) > 100) continue; /* Feet looks no farther */ int g = w.ground(e), k = g < 1 ? -1 : f.far(e, g); if (k < 0 || k > 110) continue; for (int d = 0; d < 4; d++) { int c = w.by(e, d), y = w.ground(c), up = g - y; if (up < 2 || up > 3 || y < 1) continue; int m = f.far(c, y); if (m >= 0 && m < k + 28) continue; cand.add(new int[]{c, d, g, y, k}); } }
             cand.sort(Comparator.comparingInt(a -> a[4])); for (int[] a : cand) {
                 boolean near = false; for (int m : made) near |= Math.abs(m % I.nx - a[0] % I.nx) + Math.abs(m / I.nx - a[0] / I.nx) < 9; if (near) continue; int n = a[2] - a[3] - 1; boolean ok = true; int side = a[1] + 1 & 3; int[] cs = new int[2 * n]; for (int i = 0, c = a[0]; i < n && ok; i++, c = w.by(c, a[1])) for (int j = 0; j < 2; j++) { int q = j == 0 ? c : w.by(c, side); cs[2 * i + j] = q; ok &= q >= 0 && !plot[q] && lane[q] == -999 && !quay[q] && w.ground(q) >= 1 && w.ground(q) <= a[2] - 1 - i && a[2] - 1 - i - w.ground(q) < 4 && w.own(q, w.ground(q) - 1); }
                 if (!ok) continue; for (int i = 0; i < n; i++) for (int j = 0; j < 2; j++) { int q = cs[2 * i + j]; String t = w.at(q, w.ground(q) - 1); for (int y = w.ground(q); y < a[2] - 1 - i; y++) w.set(q, y, t); used[q] = true; } made.add(a[0]); done++; }
