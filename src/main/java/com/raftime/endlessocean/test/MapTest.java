@@ -43,7 +43,7 @@ public final class MapTest {
 
     @SubscribeEvent
     public static void started(ServerStartedEvent e) {
-        ServerLevel l = e.getServer().overworld(); long end = now() + Integer.getInteger("endlessocean.maptest.seconds", 1000) * 1000L; int n = Integer.getInteger("endlessocean.maptest.maps", 14);
+        ServerLevel l = e.getServer().overworld(); if (Boolean.getBoolean("endlessocean.maptest.make")) { try { oldChunks(l); } catch (Throwable x) { x.printStackTrace(); say("FAIL finished: " + x); } say("DONE " + checks + " checks, " + failed + " failed"); e.getServer().halt(false); return; } long end = now() + Integer.getInteger("endlessocean.maptest.seconds", 1000) * 1000L; int n = Integer.getInteger("endlessocean.maptest.maps", 14);
         try (PrintWriter f = new PrintWriter(Files.newBufferedWriter(Files.createDirectories(Path.of("dump/packreport")).resolve("maps.tsv")))) {
             f.println("kind\tsource\tfromX\tfromZ\tmapX\tmapZ\tblocksAway\tms\tresult\twhat");
             List<Kind> kinds = List.of(new Kind("treasure", StructureTags.ON_TREASURE_MAPS, 50, n, List.of("chest"), 1), new Kind("monument", StructureTags.ON_OCEAN_EXPLORER_MAPS, 100, 7, List.of("prismarine"), 200), new Kind("trial chamber", StructureTags.ON_TRIAL_CHAMBERS_MAPS, 100, 7, List.of("tuff_brick", "copper", "trial_spawner"), 60), new Kind("mansion", StructureTags.ON_WOODLAND_EXPLORER_MAPS, 100, 6, List.of("dark_oak_planks", "birch_planks", "cobblestone"), 100));
@@ -70,6 +70,14 @@ public final class MapTest {
         if (b instanceof RandomizableContainerBlockEntity c && c.getLootTable() != null) return c.getLootTable(); if (b == null) return null; String s = b.saveWithoutMetadata(l.registryAccess()).toString(); int i = s.indexOf("chests/shipwreck_map"); return i < 0 ? null : BuiltInLootTables.SHIPWRECK_MAP;
     }
 
+    /** Where the test for old worlds makes its chunks: around the island nearest to a far corner, alike in every version. */
+    private static BlockPos old(Atlas a) { return a.near(-14000, 14000, 3000).stream().filter(Isle::drawn).min(Comparator.comparingDouble(i -> Math.hypot(i.x + 14000, i.z - 14000))).map(i -> new BlockPos(i.x, 63, i.z)).orElseThrow(); }
+    /** For an older version of the mod: makes finished chunks around that island, ring by ring, and leaves them for a newer one. */
+    private static void oldChunks(ServerLevel l) {
+        BlockPos at = old(Isles.of(l)); ChunkPos c = new ChunkPos(at); long until = now() + Integer.getInteger("endlessocean.maptest.seconds", 300) * 1000L; int r = 0, n = 0, most = Integer.getInteger("endlessocean.maptest.rings", 24);
+        for (; r <= most && now() < until; r++) { int q = r; List<ChunkPos> ps = around(c, r).stream().filter(p -> Math.max(Math.abs(p.x - c.x), Math.abs(p.z - c.z)) == q).toList(); if (!make(l, ps, ChunkStatus.FULL, 120)) break; n += ps.size(); }
+        say("OLD " + n + " chunks finished around " + at.toShortString() + ", " + r + " rings"); check("old chunks are made", n > 300, n);
+    }
     private static String follow(ServerLevel l, Kind k, String how, BlockPos from, BlockPos p, long ms, PrintWriter f) {
         String result, what = ""; if (p == null) result = "no map"; else {
             ChunkPos c0 = new ChunkPos(p); Atlas a = Isles.of(l); Isle on = a == null ? null : a.isle(p.getX(), p.getZ()); what = "island " + (on == null ? "none" : on.layout() + (on.peek() != null ? " drawn" : " not drawn yet")) + "; "; boolean there = l.hasChunk(c0.x, c0.z);
