@@ -188,20 +188,27 @@ public class MidKit extends Volume {
     }
     double[] land; private BitSet walked;
     /** Declares the landing and works out everything a player can walk to from it. Call when the island is finished. */
-    void arrive(double[] p, double r) { pits(90, (x, z, c) -> hypot(x - p[0], z - p[1]) < r + 4); land = p; landing(p[0], p[1], r); mustSail("open sea to the landing", p[0], p[1], 13); walked = roam(); exits(); }
+    void arrive(double[] p, double r) { rim(); pits(90, (x, z, c) -> hypot(x - p[0], z - p[1]) < r + 4); land = p; landing(p[0], p[1], r); mustSail("open sea to the landing", p[0], p[1], 13); walked = roam(); for (int k = 0; k < 5 && exits(k * 4); k++); }
     /** Always clear of the edge of the grid. */
     @Override public void raft(double x, double z) { super.raft(clip(x, 9 - nx / 2., nx / 2. - 9), clip(z, 9 - nz / 2., nz / 2. - 9)); }
-    /** Digs a few steps out of every dry hollow one can drop into and not leave again: at most ten, the largest first. */
-    private void exits() {
+    /**
+     * Digs a few steps out of every hollow and pool one can drop into and not leave again: at most twelve a round, the largest first, and never through a building. Several rounds, for a hollow
+     * can have ledges of its own. False when there was none left.
+     */
+    private boolean exits(int least) {
         List<int[]> holes = new ArrayList<>(); BitSet trap = spread(Check.walk(this, land[0], land[1], 5), false); trap.andNot(walked); int[] D = {1, -1, nx, -nx};
-        for (int i = trap.nextSetBit(0); i >= 0; i = trap.nextSetBit(i + 1)) { List<Integer> q = new ArrayList<>(List.of(i)); trap.clear(i); boolean out = false; int wet = 0; for (int a = 0; a < q.size(); a++) { int k = q.get(a), y = k % ny; if (v[k - 1] == fluid.id || y <= sea) wet++;
+        for (int i = trap.nextSetBit(0); i >= 0; i = trap.nextSetBit(i + 1)) { List<Integer> q = new ArrayList<>(List.of(i)); trap.clear(i); boolean out = false; int wet = 0; for (int a = 0; a < q.size(); a++) { int k = q.get(a); if (v[k - 1] == fluid.id) wet++;
                 for (int t = 0; t < 2; t++) { String b = blocks.get(k + t); out |= v[k + t] == VINE.id || b != null && (b.contains("ladder") || b.contains("vine")); } for (int d : D) for (int t = -3; t <= 3; t++) { int e = k + d * ny + t; if (e >= 0 && e < v.length && trap.get(e)) { trap.clear(e); q.add(e); } } }
-            if (!out && q.size() >= 20 && wet * 4 < q.size()) holes.add(q.stream().mapToInt(Integer::intValue).toArray()); }
-        holes.sort((a, b) -> b.length - a.length); for (int[] h : holes.subList(0, Math.min(10, holes.size()))) {
-            // from the cell of the hollow that lies nearest to home ground, measured along a stair
-            double best = 1e9; int at = -1; for (int j = 0; j < h.length; j += Math.max(1, h.length / 60)) { int c = h[j] / ny, y = h[j] % ny; for (int r = 1; r < Math.min(best, 24); r++) for (int d = 0; d < 8; d++) { int x = c % nx + (int) Math.round(r * Math.cos(d * TAU / 8)), z = c / nx + (int) Math.round(r * Math.sin(d * TAU / 8)); if (x < 0 || z < 0 || x >= nx || z >= nz) continue; for (int t = (int) (-.7 * r); t <= .7 * r; t++) if (y + t > sea && y + t < ny && walked.get((z * nx + x) * ny + y + t) && r < best) { best = r; at = h[j]; } } }
-            if (at < 0 || walked.get(at)) continue; int c = at / ny, y = at % ny; Mat m = Mat.of(get(c, y - 1) & 255); link(X[c], y - sea, Z[c], 0, m == null || Mat.kind(m.id & 255) != 1 ? STONE : m); walked = roam(); }
+            if (!out && q.size() >= (wet * 2 > q.size() ? 40 : 20)) holes.add(q.stream().mapToInt(Integer::intValue).toArray()); }
+        holes.sort((a, b) -> b.length - a.length); boolean dug = false; for (int[] h : holes.subList(0, Math.min(12, holes.size()))) {
+            int best = 24, at = -1, to = -1; for (int j = 0; j < h.length; j += Math.max(1, h.length / 80)) { int c = h[j] / ny, y = h[j] % ny; if (y < sea) continue; for (int r = Math.max(2, least); r < best; r++) for (int d = 0; d < 8 && r < best; d++) { int x = c % nx + (int) Math.round(r * Math.cos(d * TAU / 8)), z = c / nx + (int) Math.round(r * Math.sin(d * TAU / 8)); if (x < 3 || z < 3 || x >= nx - 3 || z >= nz - 3) continue; for (int t = (int) (.7 * r); t >= -.7 * r; t--) { int e = (z * nx + x) * ny + y + t; if (y + t >= sea && y + t < ny - 4 && walked.get(e) && wild(h[j], e, r)) { best = r; at = h[j]; to = e; break; } } } }
+            if (at < 0) continue; int c = at / ny, y = at % ny, e = to / ny; Mat m = Mat.of(get(c, y - 1) & 255); tread(new double[][]{{X[e], Z[e], to % ny - sea}, {X[c], Z[c], y - sea}}, 2.4, m == null || Mat.kind(m.id & 255) != 1 ? STONE : m, 3); dug = true; }
+        if (dug) walked = roam(); return dug;
     }
+    /** No masonry and no way on the straight line between two places. */
+    private boolean wild(int a, int b, int r) { int ca = a / ny, cb = b / ny; for (int k = 1; k < r; k++) { double t = k / (double) r; int c = (int) Math.rint(ca / nx + t * (cb / nx - ca / nx)) * nx + (int) Math.rint(ca % nx + t * (cb % nx - ca % nx)), y = (int) Math.rint(a % ny + t * (b % ny - a % ny)); for (int s = -1; s <= 1; s++) for (int d : new int[]{0, 1, nx}) { int i = (c + s * d) * ny + y; for (int q = -2; q < 4; q++) if (i + q > 0 && i + q < v.length && (tag[i + q] == BUILT || blocks.containsKey(i + q))) return false; } } return true; }
+    /** What talus and tools left standing at the very edge of the grid goes. */
+    private void rim() { for (int c = 0; c < n2; c++) if (Math.min(Math.min(c % nx, nx - 1 - c % nx), Math.min(c / nx, nz - 1 - c / nx)) < 6) for (int y = sea - 2; y < ny; y++) if (v[c * ny + y] != 0 && v[c * ny + y] != fluid.id) { set(c, y, y < sea ? fluid : AIR); blocks.remove(c * ny + y); } }
     /** Where a player gets to from the landing and back again: no ledge one can only jump down to. */
     private BitSet roam() {
         BitSet w = Check.walk(this, land[0], land[1], 5), a = spread(w, false), b = spread(w, true); a.and(b); return a;
