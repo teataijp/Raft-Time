@@ -11,7 +11,7 @@ import static com.raftime.endlessocean.isles.build.Mat.*;
  */
 public final class TheObservatoryOfRain implements Blueprint {
     private static final String PLAN = "48.4353 35.2665 33.7774 22.32 21.37"; private static final String CU = "waxed_weathered_cut_copper", OX = "waxed_oxidized_cut_copper";
-    @Override public Volume build(long seed) { return ShoreKit.sound(seed, this::draw); }
+    @Override public Volume build(long seed) { return draw(seed); }
 
     private Volume draw(long seed) {
         ShoreKit I = ShoreKit.isle(PLAN, 302, seed, 100, 30, "53", "26"); Rng r = I.r; I.temp = -.25; I.humid = .25; I.relief = .6; final int S = I.sea; final long sd = I.sd; int kind = r.integers(0, 3); I.pal = new String[]{"spruce and granite", "birch and tuff", "high heath"}[kind]; I.light = kind == 1 ? "storm" : "day";

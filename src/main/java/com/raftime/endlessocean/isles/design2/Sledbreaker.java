@@ -10,7 +10,7 @@ import static com.raftime.endlessocean.isles.build.Mat.*;
  */
 public final class Sledbreaker implements Blueprint {
     private static final String PLAN = "48.235374 34.3656 24.7775 22.17 x1.355575"; private static final int LINE = 14, TOP = 30; // side and height of the railway at the glacier
-    @Override public Volume build(long seed) { return ShoreKit.sound(seed, this::draw); }
+    @Override public Volume build(long seed) { return draw(seed); }
     /** Height of the rails: up one block every nine from the west to the glacier. */
     private static int rail(int f) { return Math.min(TOP, TOP + Math.floorDiv(f + 18, 9)); }
 

@@ -10,7 +10,7 @@ import static com.raftime.endlessocean.isles.build.Mat.*;
  */
 public final class BrineCathedral implements Blueprint {
     private static final String PLAN = "46.263342 47.6275 33.3666 23.83 x2.4854"; private static final int LEN = 50, PITCH = 10, BED = -7, LOFT = 10, CELL = -17;
-    @Override public Volume build(long seed) { return ShoreKit.sound(seed, this::draw); }
+    @Override public Volume build(long seed) { return draw(seed); }
 
     /** Height of the vault over the water, a blocks from the middle of the nave. */
     private static double vault(double a) { double q = Math.abs(a) / 16.5; return q >= 1 ? 0 : 8 + 20 * Math.pow(1 - q * q, .62); }
