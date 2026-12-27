@@ -76,7 +76,7 @@ jobs:
             crews) boot 14-crews.log 1200 $E.crewtest=true $E.echo=true $E.pregen=15; boot 15-crews-again.log 500 $E.crewtest=true $E.echo=true;;
             wheel) boot 20-wheel.log 1000 $E.wheeltest=true $E.echo=true; boot 21-wheel-again.log 500 $E.wheeltest=true $E.echo=true;;
             pirates) boot 24-pirates.log 1400 $E.raidertest=true $E.echo=true $E.raidertest.short=true;;
-            duel) boot 54-duel.log 1450 $E.raidertest=true $E.echo=true $E.raidertest.duel=25;; # a lone captain on a raft against a fighter of level 1, 25 times
+            raftduel) boot 54-raftduel.log 1450 $E.raidertest=true $E.echo=true $E.raidertest.duel=25;; # a lone captain on a raft against a fighter of level 1, 25 times
             plain) rm -rf crash-reports; printf -- '-Xmx%s\n' "${HEAP:-5000m}" > user_jvm_args.txt; $R soak $S $O/16-plain.log 1000 360; $R soak $S $O/17-plain-again.log 480 60;;
             old) rm -f mods/endlessocean*.jar; cp $(ls /tmp/beta5/build/libs/endlessocean-atm10a-*.jar | head -1) mods/; boot 30-beta5-isles.log 700 $E.isletest=true $E.isletest.types=CRESCENT_BAY $E.isletest.fly=75; boot 30b-beta5-flight.log 350 $E.isletest=true $E.isletest.types= $E.isletest.fluids= $E.isletest.fly=45; boot 31-beta5-nether.log 700 $E.nethertest=true $E.nethertest.only=nether $E.nethertest.islands=4
               rm -f mods/endlessocean*.jar; cp $J mods/; boot 32-old-world.log 800 $E.oldworldtest=true; boot 33-old-world-again.log 400 $E.oldworldtest=true;;
