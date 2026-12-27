@@ -20,7 +20,7 @@ public final class Layouts {
     public List<String> keys() { return byKey.values().stream().filter(l -> l.gen() == 1 || !HELD.contains(l.no())).map(Layout::key).toList(); }
     /** Registered, audited and to be had for tests (-Dt.layout), but not given to any world yet: too many seeds of them fail the audit, or their lead is still at them. */
     /** Designs with a village of their own, those of the briefs for 125 to 150 included. */
-    static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 91, 97, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151);
+    static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 91, 97, 98, 99, 100, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151);
     /** The Gilded Exchange: one near the start of every world, then about one place in forty. */
     static final int MARKET = 151;
     static final Set<Integer> HELD = Set.of(47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 75, 76, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91);

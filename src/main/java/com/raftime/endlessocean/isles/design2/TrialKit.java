@@ -95,7 +95,7 @@ class TrialKit extends Volume {
         for (int i = 0; i < notches; i++) { int c = edge[r.integers(edge.length)]; double L = hypot(gx[c], gz[c]) + 1e-6, a = Math.atan2(gz[c] / L, gx[c] / L) + r.uniform(-.6, .6), len = r.uniform(7, 17), rad = r.uniform(1.6, 3.8), x0 = X[c] - 5 * Math.cos(a), z0 = Z[c] - 5 * Math.sin(a); double[][] cut = {{x0, z0}, {x0 + Math.cos(a) * (len + 5), z0 + Math.sin(a) * (len + 5)}};
             edit(p, (e, x, z, d) -> { if (hypot(x - x0, z - z0) > 40 || safe[d] < .3) return e; Grid.seg(x, z, cut, q); double wd = rad * (1.25 - .85 * q.t); return q.d < wd + 1.6 ? Math.min(e, -.55 + .7 * Math.max(0, q.d - wd) + (1 - safe[d]) * 2) : e; }); }
         int b = edge[r.integers(edge.length)]; double L = hypot(gx[b], gz[b]) + 1e-6, nx0 = gx[b] / L, nz0 = gz[b] / L, deep = r.uniform(6, 12), half = r.uniform(10, 18), skew = hash(seed, 4, 9) - .5;
-        edit(p, (e, x, z, c) -> { double in = (x - X[b]) * nx0 + (z - Z[b]) * nz0, al = -(x - X[b]) * nz0 + (z - Z[b]) * nx0; return Math.abs(al + 1.5 * fine[c]) < half && in + .35 * al * skew < deep && in > -30 && safe[c] > .5 ? Math.min(e, -.5 + .12 * Math.min(0, in - deep)) : e; });
+        edit(p, (e, x, z, c) -> { double in = (x - X[b]) * nx0 + (z - Z[b]) * nz0, al = -(x - X[b]) * nz0 + (z - Z[b]) * nx0; if (in < -34 || in > deep * 2 || Math.abs(al) > half * 1.8 || safe[c] < .3) return e; double d = hypot(al / half, Math.max(0, in + .35 * al * skew) / deep) + .22 * fine[c] + .3 * wide[c], k = sm(1.15, .7, d) * sm(-34, -20, in) * sm(.3, .7, safe[c]); return e + (Math.min(e, -.55 - 1.1 * sm(.9, .2, d)) - e) * k; });
         return new double[]{X[b], Z[b], nx0, nz0, half};
     }
     /** A six sided splinter of ice or crystal that leans. head: 0 a point, 1 broken off flat, 2 sheared at a slant, 3 a chisel. */
@@ -156,10 +156,20 @@ class TrialKit extends Volume {
     final List<String> unreached = new ArrayList<>(); String note = "";
     /** Last step of every temple: falls that hold still, coral that does not die in the air, nothing floating, every route walked. An unreachable goal makes the engine draw the island again. */
     void finish() {
-        stale(); drop(); join(); settle(); coral(); legible(); byte[] k = null; Map<Integer, BitSet> seen = new HashMap<>();
+        stale(); drop(); join(); settle(); coral(); pits(); legible(); byte[] k = null; Map<Integer, BitSet> seen = new HashMap<>();
         for (Goal g : goals) { if (k == null) k = TrialRoute.look(this); byte[] K = k; BitSet b = seen.computeIfAbsent(g.gap, n -> TrialRoute.from(this, K, from[0], (int) from[1], from[2], n, 3)); if (!TrialRoute.hits(this, b, g.x, g.y, g.z, g.r)) { unreached.add(g.name); needs.add(new Need(false, from[0], from[2], 1e6, Double.NaN, 1e6, 0, g.name)); } }
         // rock on too thin a foot is rare, and drawing the island once more is the surest cure
         if (unreached.isEmpty()) for (Support.Finding q : Check.audit(this)) if (q.must() && q.kind().startsWith("thin")) { needs.add(new Need(false, 0, 0, 1e6, Double.NaN, 1e6, 0, q.kind())); break; }
+    }
+    /** Slits and holes of a few blocks in open ground, two to four deep, are filled to the rim: they come from the noise of the terrain and lead nowhere. What has a way out sideways or something built in it is left alone. */
+    private void pits() {
+        int[] f = floor(); boolean[] seen = new boolean[n2]; int[] D = {1, -1, nx, -nx}, q = new int[16];
+        for (int s = nx + 1; s < n2 - nx - 1; s++) {
+            if (seen[s] || f[s] < sea) continue; int near = 0; for (int d : D) near = Math.max(near, f[s + d] - f[s]); if (near < 2) continue; int n = 1, rim = 999; q[0] = s; boolean ok = true; BitSet in = new BitSet(); in.set(s);
+            for (int i = 0; i < n && ok; i++) for (int d : D) { int e = q[i] + d, x = e % nx; if (x == 0 || x == nx - 1 || e < nx || e >= n2 - nx) { ok = false; break; } if (in.get(e)) continue; if (f[e] >= f[s] + 2) { rim = Math.min(rim, f[e]); continue; } if (n >= 12) { ok = false; break; } in.set(e); q[n++] = e; }
+            for (int i = 0; i < n; i++) seen[q[i]] = true; if (!ok || rim > f[s] + 5) continue; for (int i = 0; i < n && ok; i++) { ok = f[q[i]] >= sea && tag[q[i] * ny + f[q[i]]] == AUTO; for (int y = f[q[i]] + 1; y <= rim && ok; y++) { ok = !blocks.containsKey(q[i] * ny + y) && v[q[i] * ny + y] == 0 && tag[q[i] * ny + y] != BUILT; for (int d : D) ok &= in.get(q[i] + d) || Mat.kind(v[(q[i] + d) * ny + y] & 255) == 1; } } if (!ok) continue;
+            for (Anchor a : anchors) if (in.get(cell(a.x(), a.z()))) ok = false; if (!ok) continue; for (int i = 0; i < n; i++) { int c = q[i]; byte top = v[c * ny + f[c]], under = v[c * ny + f[c] - 1]; for (int y = f[c]; y <= rim; y++) { v[c * ny + y] = y == rim ? top : under; tag[c * ny + y] = AUTO; } }
+        }
     }
     /** An inscription: the cell it stands in, the way it looks (see Sight). */
     record Read(String key, int c, int y, int way, boolean wall) {}
@@ -175,7 +185,7 @@ class TrialKit extends Volume {
      */
     private void legible() {
         if (reads.isEmpty()) return; byte[] k = TrialRoute.look(this); int gap = 0; for (Goal g : goals) gap = Math.max(gap, g.gap); BitSet walk = from == null ? null : TrialRoute.from(this, k, from[0], (int) from[1], from[2], gap, 3); Set<Integer> used = new HashSet<>(); for (Anchor a : anchors) used.add(cell(a.x(), a.z())); for (Read r : reads) used.add(r.c);
-        for (Read r : reads) {
+        for (Read r0 : reads) { Read r = lift(r0);
             int bc = r.c, bw = r.way; double best = 99; boolean wet = v[r.c * ny + r.y] == WATER.id || blocks.getOrDefault(r.c * ny + r.y, "").contains("waterlogged=true"); int R = r.wall ? 0 : 6;
             for (int dx = -R; dx <= R; dx++) for (int dz = -R; dz <= R; dz++) { int x = r.c % nx + dx, z = r.c / nx + dz; if (x < 5 || z < 5 || x >= nx - 5 || z >= nz - 5) continue; int c = z * nx + x, i = c * ny + r.y; double far = Math.hypot(dx, dz); if (far * .8 >= best) continue;
                 if (c != r.c) { String under = blocks.get(i - 1); if (used.contains(c) || blocks.containsKey(i) || v[i] != (wet ? WATER.id : 0) || !emptyAt(i + 1) || Mat.kind(v[i - 1] & 255) != 1 || under != null && under.matches(".*(slab|stairs|wall|bulb|lever|target|door|chest|bell|copper|fence|lantern|carpet|glass|barrel|magma|sand|gravel).*") || walk != null && !walk.get(i)) continue; }
@@ -184,8 +194,14 @@ class TrialKit extends Volume {
             if (bc != r.c) { int o = r.c * ny + r.y; blocks.remove(o); drawnAs.remove(o); v[o] = wet ? WATER.id : 0; tag[o] = BUILT; }
             if (!r.wall) block(bc, r.y, "minecraft:dark_oak_sign[rotation=" + Sight.turn(bw) + ",waterlogged=" + wet + "]", LEAVES);
             if (best < 99) for (int[] e : Sight.SPACE) { int j = ((bc / nx + Sight.WAY[bw][1] * e[0]) * nx + bc % nx + Sight.WAY[bw][0] * e[0]) * ny + r.y + e[1]; for (int s = 0; s < 3 && (s == 0 || blocks.containsKey(j + s) && !emptyAt(j + s) && wildAt(j + s)); s++) { if (emptyAt(j + s) || !wildAt(j + s)) break; int was = v[j + s]; blocks.remove(j + s); drawnAs.remove(j + s); if (e[1] == 0 && s == 0 && Mat.kind(was) == 1 && Mat.kind(v[j - 1] & 255) == 1 && wildAt(j - 1) && !blocks.containsKey(j - 1)) v[j - 1] = (byte) was; v[j + s] = 0; tag[j + s] = BUILT; } }
+            if (best < 99) for (int e = 0; e <= 3; e++) for (int o = -1; o <= 1; o += 2) { int c = (bc / nx + Sight.WAY[bw][1] * e + Sight.WAY[bw][0] * o) * nx + bc % nx + Sight.WAY[bw][0] * e - Sight.WAY[bw][1] * o, i0 = c * ny + r.y; if (r.wall || used.contains(c) || !emptyAt(i0 + 2) && !(Mat.kind(v[i0 + 2] & 255) != 1)) continue; for (int s = 1; s >= 0; s--) { int j = i0 + s; if (emptyAt(j) || !wildAt(j) || blocks.containsKey(j)) continue; int was = v[j]; if (Mat.kind(was & 255) == 1 && s == 0 && Mat.kind(v[j - 1] & 255) == 1 && wildAt(j - 1) && !blocks.containsKey(j - 1)) v[j - 1] = (byte) was; v[j] = 0; tag[j] = BUILT; } }
             hook("sign:" + r.key, X[bc], r.y - sea, Z[bc], Sight.code(bw, r.wall));
         }
+    }
+    /** Ground right before a sign and beside it stands one higher than its foot: then the sign goes up on that ground too. */
+    private Read lift(Read r) {
+        if (r.wall) return r; int x = r.c % nx, z = r.c / nx, high = 0, all = 0; for (int e = 0; e <= 2; e++) for (int o = -1; o <= 1; o++) { if (e == 0 && o == 0) continue; int a = x + Sight.WAY[r.way][0] * e - Sight.WAY[r.way][1] * o, b = z + Sight.WAY[r.way][1] * e + Sight.WAY[r.way][0] * o; if (a < 1 || b < 1 || a >= nx - 1 || b >= nz - 1) return r; int i = (b * nx + a) * ny + r.y; all++; if (!emptyAt(i) && wildAt(i) && Mat.kind(v[i] & 255) == 1 && emptyAt(i + 1)) high++; }
+        int i = r.c * ny + r.y; if (high * 2 < all || !emptyAt(i + 1) || v[i - 1] == 0) return r; blocks.remove(i); drawnAs.remove(i); v[i] = v[i - 1]; tag[i] = BUILT; block(r.c, r.y + 1, "minecraft:dark_oak_sign[rotation=" + Sight.turn(r.way) + ",waterlogged=false]", LEAVES); return new Read(r.key, r.c, r.y + 1, r.way, false);
     }
     /** The widest jump each leg of a line needs when neither water nor ladders help: one number per leg, 9 where no jump of up to 4 blocks does it. Call after finish(). */
     int[] leaps(double[][] p) {
