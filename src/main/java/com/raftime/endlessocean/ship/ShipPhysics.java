@@ -73,11 +73,23 @@ public final class ShipPhysics {
         // the way of the next eight seconds is asked for first, in a narrow lane: every ticket makes work around it
         if (pace == speed && (l.getGameTime() + v.id.hashCode()) % 20 == 0) for (double d = 0; d <= bow + Math.max(4, speed) * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
         // the ground under the hull itself, and as far ahead as she needs to lose her way
-        v.lenient = false; boolean here = true; for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, v, cx + hx * i, cz + hz * k);
+        v.lenient = false; boolean here = true; if (fast) here = afloat(l, v, s); else for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, v, cx + hx * i, cz + hz * k);
         double free = 0, most = pace + 2; if (here) while (free < most && alive(l, v, cx + ux * (bow + free + 2), cz + uz * (bow + free + 2))) free += 2;
         v.wasReady = here; v.edge = here ? Math.min(1, free / most) : 0;
         v.waiting = v.edge <= 0 ? v.waiting + 1 : v.lenient ? 60 : 0; if (v.waiting % 60 == 40) for (var p : v.crew) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.ship.waiting"), true);
         if (fast) haste(l, v, s, speed, here);
+    }
+    /** For the test: why a ship with papers found no living ground under her. */
+    public static String gap = "";
+    /** Whether the ground under the hull itself is alive. The box around a leaning ship also spans her mast heads, some blocks further out than the way ahead is looked at, and she could stop dead at speed for them. */
+    private static boolean afloat(ServerLevel l, Vessel v, ServerSubLevel s) {
+        var pose = s.logicalPose(); var b = s.getPlot().getBoundingBox(); double hx = (b.maxX() - b.minX() + 1) / 2.0, hz = (b.maxZ() - b.minZ() + 1) / 2.0, lie = heading(pose, Direction.SOUTH), fx = Math.sin(lie), fz = Math.cos(lie); Vec3 c = Ships.toWorld(pose, new Vec3(b.minX() + hx, b.minY(), b.minZ() + hz));
+        for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) {
+            double x = c.x + fz * hx * i + fx * hz * k, z = c.z - fx * hx * i + fz * hz * k; if (alive(l, v, x, z)) continue;
+            if (v.wasReady) gap = "beam " + i + " length " + k + " at " + (int) x + " " + (int) z + ", " + v.free + " blocks free the tick before";
+            return false;
+        }
+        return true;
     }
     /** How quickly she gives up what papers add, in blocks per second every second. */
     private static final double EASE = 6;
@@ -94,6 +106,7 @@ public final class ShipPhysics {
         double bend = speed < 0.3 ? 0 : Math.max(-.1, Math.min(.1, v.motion.wy / Math.max(4, speed)));
         // the way of the next eight seconds is asked for first, in a narrow lane: every ticket makes work around it. A fast ship swings far in a second, so she asks more often.
         // In a bend she also asks for the way straight on, as far as she needs to stop: the helm may be let go at any time
+        side += 1 + Math.min(3, Math.abs(bend) * 60); // the stern swings out in a bend
         double near = own + 4, need = near + 4 + Math.max(0, speed * speed - own * own) / (2 * EASE), soon = Math.max(4, speed + 8 * Math.max(0, Math.min(1, (speed - 12) / 6))) * 8; int often = speed > 14 ? 5 : 20; // asking for more than she needs only makes the nearest come later
         if (speed > own && (l.getGameTime() + v.id.hashCode()) % often == 0) {
             ask(l, c.x, c.z, way, bend, -bow, bow + soon, side + 3); if (speed > 14 && Math.abs(bend * need) > .2) ask(l, c.x, c.z, way, 0, bow, bow + need, side + 3);

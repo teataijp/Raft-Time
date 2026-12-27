@@ -91,7 +91,7 @@ public final class EOConfig {
         HOOK_SWING = b.comment("Multiplies how much leaning adds to a swing").defineInRange("hookSwing", 1.0, 0, 4);
         b.pop().push("upgrades");
         SPEED_PAPER = b.comment("What each speed paper adds to a ship's normal speed, as a share. 100 of them at 0.025 make her three and a half times as fast, and the world has to load ahead of the bow: more than that is not tested").defineInRange("speedPaper", 0.025, 0, 0.05);
-        SPEED_CALM = b.comment("How many of a ship's speed papers work at most. Any beyond that are kept aboard and shown in the menu, but add nothing").defineInRange("calmSpeedPapers", 25, 1, 100);
+        SPEED_CALM = b.comment("How many of a ship's speed papers work at most, for now no more than 25; 0 lets none work. All others are kept aboard and shown in the menu, but add nothing").defineInRange("calmSpeedPapers", 25, 0, 25);
         SPEED_MOST = b.comment("Most speed papers one ship takes. The other kinds have no limit").defineInRange("speedPapersMost", 100, 0, 100);
         CANNON_PAPER = b.comment("What each paper adds to the damage of the ship's guns, without end").defineInRange("cannonPaper", 0.05, 0, 10);
         HULL_PAPER = b.comment("What each paper adds to the damage every block of the ship bears, without end").defineInRange("hullPaper", 0.05, 0, 10);

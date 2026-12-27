@@ -63,7 +63,7 @@ jobs:
             duel) boot 26-duel.log 1200 $E.echotest=true $E.echotest.who=${DUEL:-selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle};;
             enemy) boot 20-enemy.log 1200 $E.enemytest=true $E.pregen=15;;
             upgrades) boot 29-upgrades.log 1440 $E.upgradetest=true $E.upgradetest.only=${UPGRADES:-coins,strength,sailing,rocks};;
-            papers) boot 34-papers.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=0,25,100;;
+            papers) boot 34-papers.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=25,100 $E.upgradetest.look=900,787,1100,728;;
             fast) boot 35-fast.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=100,25,0;;
             calm25|calm50|calm75|calm100) boot 38-$r.log 1440 $E.upgradetest=true $E.upgradetest.only=calm $E.upgradetest.speeds=${r#calm} $E.upgradetest.hold=100;;
             papers2) boot 37-papers2.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=25,100;;
