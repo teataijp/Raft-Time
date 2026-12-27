@@ -69,6 +69,14 @@ public final class Layouts {
             of(25, "glacier_shards", 210, 264, Kind.SMALL, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.GlacierShards()),
             of(26, "crescent_bay", 230, 286, Kind.SMALL, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CrescentBay()),
             of(27, "inkcap_sound", 118, 184, Kind.SMALL, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.InkcapSound()),
+            of(28, "mooncalf_cove", 156, 224, Kind.SMALL, Setting.REEF, new com.raftime.endlessocean.isles.design2.MooncalfCove()),
+            of(29, "the_long_kiln", 132, 199, Kind.SMALL, Setting.DESERT, new com.raftime.endlessocean.isles.design2.TheLongKiln()),
+            of(30, "rootbound_ferry", 180, 250, Kind.SMALL, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.RootboundFerry()),
+            of(31, "crown_of_kites", 144, 212, Kind.SMALL, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.CrownOfKites()),
+            of(32, "the_green_cataract", 192, 263, Kind.SMALL, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.TheGreenCataract()),
+            of(33, "opal_quarry", 174, 244, Kind.SMALL, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.OpalQuarry()),
+            of(34, "the_sleeping_forge", 160, 229, Kind.SMALL, Setting.ASH, new com.raftime.endlessocean.isles.design2.TheSleepingForge()),
+            of(35, "puffin_steps", 116, 182, Kind.SMALL, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.PuffinSteps()),
 
             // ---- medium 47-70
             of(59, "the_observatory_of_rain", 302, 381, Kind.MEDIUM, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.TheObservatoryOfRain()),

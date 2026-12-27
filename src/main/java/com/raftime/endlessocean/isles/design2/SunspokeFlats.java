@@ -34,8 +34,9 @@ public final class SunspokeFlats implements Blueprint {
         int[] cy = new int[I.n2]; for (int c = 0; c < I.n2; c++) cy[c] = 2 + Math.min(4, 1 + (int) Math.ceil(clip((int) Math.floor((rad[c] - R0 - 2) / W), 0, 5) * .6));
         double[] was = h.clone(); I.edit(h, (v, x, z, c) -> { if (kind[c] == 0) { if (e[c] < 1) return v; double d = Math.max(0, -in[c]); return in[c] > -12 ? clip(v, hi[c] - .6 * d, Math.max(hi[c] + 1 + .7 * d, 3)) : v; } if (!fan[c]) return v; return kind[c] == 1 ? lev[c] : hi[c] + 1; });
         double[] tw = t0; double[] td = I.field((x, z, c) -> Math.max(Math.abs(x - tw[0]), Math.abs(z - tw[1]))); I.edit(h, (v, x, z, c) -> td[c] < 9.5 ? 3 : td[c] < 15 && !fan[c] ? clip(v, 3 - .6 * (td[c] - 9.5), 3 + 1.2 * (td[c] - 9.5)) : v);
-        double[] b = I.berth(h, l); I.shelf(h, .88, 1); I.ground(h, p.rock); double[] gm = I.noise(13, sd + 17, 3); int[] f0 = I.floor(); I.beds(p.rock, 3, .05, a0, p.rock, p.rock, p.rock2, p.rock, p.rock2, p.rock2);
-        I.skin(p.sand, Opt.o().on(p.rock, p.rock2).under(p.sand).beach(null).bed(p.sand).depth(2).slope(1.5).where((x, z, c) -> kind[c] == 0 && (gm[c] < .3 || f0[c] < S + 2) ? 1 : 0)); I.flood();
+        double[] b = I.moor(h, l); I.edit(h, (v, x, z, c) -> { double q = hypot(t0[0] - b[0], t0[1] - b[1]), ax = (t0[0] - b[0]) / q, az = (t0[1] - b[1]) / q, f = (x - b[0]) * ax + (z - b[1]) * az, wd = Math.abs(-(x - b[0]) * az + (z - b[1]) * ax); return kind[c] == 0 && in[c] < -3 && f > -2 && f < q - 16 && wd < 9 + .55 * Math.max(0, f) ? Math.min(v, 1.7) : v; }); // open ground before the pans, so that they are seen from the landing
+        I.shelf(h, .88, 1); I.ground(h, p.rock); double[] gm = I.noise(13, sd + 17, 3); int[] f0 = I.floor(); I.beds(p.rock, 3, .05, a0, p.rock, p.rock, p.rock2, p.rock, p.rock2, p.rock2);
+        I.skin(p.sand, Opt.o().on(p.rock, p.rock2).under(p.sand).beach(null).bed(p.sand).depth(2).slope(1.5).where((x, z, c) -> kind[c] == 0 && (gm[c] < .3 || f0[c] < S + 2) ? 1 : 0)); I.flood(); I.patch(CALCITE, (x, z, c) -> kind[c] == 0 && h[c] > 1 && (in[c] > -4 && hash(c, 9, sd) < .75 || in[c] > -9 && h[c] < 3 && gm[c] > .05)); // salt blown and washed out of the pans
         return pans(I, r, p, t0, a0, b, h, e, w, kind, lev, hi, cy, rad, th, can, ring, ray, fan, in, far2, md, u, td, W, R0, ang, gm);
     }
 
