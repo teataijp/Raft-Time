@@ -160,7 +160,8 @@ public final class SeaRenderer {
         SeaChunks.Patch p = q.p; int s = q.step, x0 = q.x, z0 = q.z; near(x0, z0, x0 + 16, z0 + 16); boolean ships = !NEAR.isEmpty();
         for (int x = 0; x <= 16; x += s) for (int z = 0; z <= 16; z += s) corner(x * 17 + z, x0 + x, z0 + z);
         // where the neighbour is coarser, follow its straight edges
-        edge(step(p.cx - 1, p.cz, SeaChunks.at(p.cx - 1, p.cz)), s, 0, 1); edge(step(p.cx + 1, p.cz, SeaChunks.at(p.cx + 1, p.cz)), s, 16 * 17, 1); edge(step(p.cx, p.cz - 1, SeaChunks.at(p.cx, p.cz - 1)), s, 0, 17); edge(step(p.cx, p.cz + 1, SeaChunks.at(p.cx, p.cz + 1)), s, 16, 17);
+        int w = step(p.cx - 1, p.cz, SeaChunks.at(p.cx - 1, p.cz)), e = step(p.cx + 1, p.cz, SeaChunks.at(p.cx + 1, p.cz)), n0 = step(p.cx, p.cz - 1, SeaChunks.at(p.cx, p.cz - 1)), s0 = step(p.cx, p.cz + 1, SeaChunks.at(p.cx, p.cz + 1));
+        edge(w, s, 0, 1); edge(e, s, 16 * 17, 1); edge(n0, s, 0, 17); edge(s0, s, 16, 17); lapW = w == s && SeaChunks.at(p.cx - 1, p.cz) != null ? 0 : LAP; lapE = e == s && SeaChunks.at(p.cx + 1, p.cz) != null ? 0 : LAP; lapN = n0 == s && SeaChunks.at(p.cx, p.cz - 1) != null ? 0 : LAP; lapS = s0 == s && SeaChunks.at(p.cx, p.cz + 1) != null ? 0 : LAP;
         double ex = Math.max(0, Math.max(x0 - cx, cx - x0 - 16)), ez = Math.max(0, Math.max(z0 - cz, cz - z0 - 16)); boolean beyond = ex * ex + ez * ez >= far * far;
         int[] tint = SeaChunks.tint(l, p); boolean wake = false; for (Hull h : HULLS) wake |= h.speed > 1 && Math.hypot(x0 + 8 - h.mx, z0 + 8 - h.mz) < 30 + h.half * 2 + h.speed * 4;
         for (int x = 0; x <= 16; x += s) for (int z = 0; z <= 16; z += s) {
@@ -183,10 +184,11 @@ public final class SeaRenderer {
     private static void edge(int other, int own, int start, int stride) {
         if (other <= own) return; for (int k = own; k < 16; k += own) { int m = k % other; if (m == 0) continue; int a = start + (k - m) * stride, b = a + other * stride, c = start + k * stride; float t = (float) m / other; H[c] = Mth.lerp(t, H[a], H[b]); SX[c] = Mth.lerp(t, SX[a], SX[b]); SZ[c] = Mth.lerp(t, SZ[a], SZ[b]); F[c] = Mth.lerp(t, F[a], F[b]); }
     }
-    private static final float LAP = 0.008f;
+    /** Only where faces of different size meet, or our sea and the game's: equal ones share their corners to the last bit, and a lap there is blended twice and seen from below as a fine line. */
+    private static final float LAP = 0.008f; private static float lapW, lapE, lapN, lapS;
     private static void put(BufferBuilder b, int x0, int z0, int c, float u, float v, int light) {
         float nx = -SX[c], nz = -SZ[c], n = 1 / Mth.sqrt(nx * nx + nz * nz + 1); int x = c / 17, z = c % 17; // a hair over the edge of the chunk, or single points of the bottom shine through where large faces meet small ones
-        b.addVertex(x0 + x + (x == 0 ? -LAP : x == 16 ? LAP : 0), H[c], z0 + z + (z == 0 ? -LAP : z == 16 ? LAP : 0), C[c], u, v, OverlayTexture.NO_OVERLAY, light, nx * n, n, nz * n);
+        b.addVertex(x0 + x + (x == 0 ? -lapW : x == 16 ? lapE : 0), H[c], z0 + z + (z == 0 ? -lapN : z == 16 ? lapS : 0), C[c], u, v, OverlayTexture.NO_OVERLAY, light, nx * n, n, nz * n);
     }
     private static int color(int[] t, int x, int z, float shade, float foam) {
         int i = Math.min(3, x >> 2), k = Math.min(3, z >> 2), c = i * 5 + k; int a = t[c], d = t[c + 6]; if (a != d || t[c + 1] != a || t[c + 5] != a) { float fx = x / 4f - i, fz = z / 4f - k; a = net.minecraft.util.FastColor.ARGB32.lerp(fx, net.minecraft.util.FastColor.ARGB32.lerp(fz, a | 0xff000000, t[c + 1] | 0xff000000), net.minecraft.util.FastColor.ARGB32.lerp(fz, t[c + 5] | 0xff000000, d | 0xff000000)); }
