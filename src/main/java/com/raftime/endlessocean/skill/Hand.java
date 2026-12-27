@@ -32,7 +32,7 @@ final class Hand {
     Hand(Caster c, Kit k) { caster = c; kit = k; for (int i = 0; i < 3; i++) if (!k.skills.get(i).active()) for (Step s : k.skills.get(i).steps()) own.add(new Passive(i, s, 1)); all = own; }
     LivingEntity body() { return caster.body(); }
     ServerLevel level() { return (ServerLevel) body().level(); }
-    int lvl() { return Math.clamp(caster.level(), 1, Skills.TOP); }
+    int lvl() { return Math.clamp(caster.rank(), 1, Skills.TOP); }
     float attack() { return body().getAttribute(Attributes.ATTACK_DAMAGE) == null ? 3 : (float) body().getAttributeValue(Attributes.ATTACK_DAMAGE); }
     long now() { return level().getGameTime(); }
     Harm harm() { return Harm.of(body()); }

@@ -8,6 +8,7 @@ public interface Caster {
     LivingEntity body();
     /** Its key in echo_skills.json, such as brin_tallow. */
     String kit();
+    /** Its level. Named so because an entity has another level(). */
     int rank();
     /** Whoever it belongs to, if they are there. */
     LivingEntity master();

@@ -1,6 +1,5 @@
 package com.raftime.endlessocean.skill;
 
-import com.raftime.endlessocean.entity.ShipProjectile;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.*;
@@ -56,7 +55,7 @@ public final class Events {
     public static void thrown(LivingKnockBackEvent e) { if (Hand.blow != null && Hand.blow.on() == e.getEntity() && !Hand.blow.basic()) e.setCanceled(true); Harm h = Harm.at(e.getEntity()); if (h != null && !e.getEntity().level().isClientSide && (h.stat("steady") > 0 || h.held())) e.setCanceled(true); }
     @SubscribeEvent
     public static void shot(EntityJoinLevelEvent e) {
-        if (e.loadedFromDisk() || !(e.getLevel() instanceof ServerLevel) || Harm.ALL.isEmpty() || !(e.getEntity() instanceof Projectile p) || p instanceof ShipProjectile || !(p.getOwner() instanceof LivingEntity o)) return; Harm h = Harm.at(o); if (h == null) return;
+        if (e.loadedFromDisk() || !(e.getLevel() instanceof ServerLevel) || Harm.ALL.isEmpty() || !(e.getEntity() instanceof Projectile p) || !(p.getOwner() instanceof LivingEntity o)) return; Harm h = Harm.at(o); if (h == null) return;
         float k = (1 + h.stat("missile_speed") / 100) * (h.stat("short") > 0 ? 0.5f : 1); if (k != 1) { p.setDeltaMovement(p.getDeltaMovement().scale(k)); p.hurtMarked = true; }
     }
     @SubscribeEvent
