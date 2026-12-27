@@ -6,16 +6,20 @@ def main():
     a=[x for x in sys.argv[1:] if '=' not in x];o=dict(x.split('=',1) for x in sys.argv[1:] if '=' in x);src=o.get('src','/home/claude/wt/isles');who=o.get('who','x');sev=int(o.get('sev',3));tmp=f'/tmp/isles/review-{who}/'+os.path.basename(src.rstrip('/'));os.makedirs(tmp+'/classes',exist_ok=True)
     J=src+'/src/main/java/'+P;srcs=[f for d in('build','design','design2') for f in glob.glob(J+d+'/*.java')]
     stamp=tmp+'/stamp';new=max(map(os.path.getmtime,srcs+[HERE+'/Many.java']))
-    if not os.path.exists(stamp) or os.path.getmtime(stamp)<new or o.get('build')=='1':
+    if o.get('reuse')=='1': pass
+    elif not os.path.exists(stamp) or os.path.getmtime(stamp)<new or o.get('build')=='1':
         subprocess.run(['nice','-n','15','javac','-nowarn','-d',tmp+'/classes',HERE+'/Many.java',*srcs],check=True);open(stamp,'w').close()
         with open(tmp+'/mats.txt','w') as f:
             for m in re.finditer(r'\b([A-Z_]+)\(0x([0-9A-Fa-f]{6}),\s*(\d),\s*\'(.)\',\s*"([a-z_]+)"\)',open(J+'build/Mat.java').read()): f.write(f'{m[1]} {m[3]} {m[2]} {m[5]}\n')
     exe=HERE+'/walk'
-    if not os.path.exists(exe) or os.path.getmtime(exe)<os.path.getmtime(HERE+'/walk.cpp'): t=exe+str(os.getpid());subprocess.run(['g++','-O2','-w','-std=c++17','-o',t,HERE+'/walk.cpp'],check=True);os.replace(t,exe)
+    if not os.path.exists(exe) or os.path.getmtime(exe)<os.path.getmtime(HERE+'/walk.cpp'): t=exe+str(os.getpid());subprocess.run(['g++','-O3','-march=native','-w','-std=c++17','-o',t,HERE+'/walk.cpp'],check=True);os.replace(t,exe)
     seeds=[int(s) for s in o.get('seeds','1,2,3').split(',')];rows=[]
     vol=lambda n,s: n if n.endswith('.vol') else f"{tmp}/{n.replace('.','_')}_{s}.vol"
     cls=lambda n: n if n.count('.')>2 else P.replace('/','.')+n if '.' in n else n
     jobs=[(n,s) for n in a if not n.endswith('.vol') for s in seeds]
+    if o.get('reuse')=='1': # the .vol files of an earlier call, nothing is built
+        for n,s in jobs: judge(n,s,vol(n,s),exe,tmp,sev,o,rows,src)
+        jobs=[]
     for i in range(0,len(jobs),12): # a dozen to a Java run
         g=jobs[i:i+12]
         for n,s in g:

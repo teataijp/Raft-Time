@@ -76,6 +76,14 @@ final class Cove {
     }
     /** Lamp post of the country: a stone foot, a post, a lamp on top. */
     static void lamp(ShoreKit I, double x, double z, String foot, Mat fm, String post, Mat pm) { int y = I.feet(x, z); if (y < 1) return; I.built(() -> { I.block(x, y, z, "minecraft:" + foot, fm); I.block(x, y + 1, z, "minecraft:" + post, pm); I.block(x, y + 2, z, "minecraft:" + post, pm); I.block(x, y + 3, z, "minecraft:lantern", LANTERN); }); }
+    /** A village on the shore of a finished island: its pier goes out from the berth. First lane point = b[0], b[1]; add lanes, settle, then moored(). */
+    static Settlement hamlet(ShoreKit I, Setting k, long seed, Mat turf, double[] b, int len, int deck) {
+        Settlement v = new Settlement(I, k, seed).turf(turf); if (deck > 0) v.deck(deck); int dx = Math.abs(b[4]) > Math.abs(b[5]) ? (int) Math.signum(b[4]) : 0, dz = dx != 0 ? 0 : (int) Math.signum(b[5]); double x = Math.floor(b[0]) + .5, z = Math.floor(b[1]) + .5; for (int i = 0; i < 12 && I.feet(x, z) > 1; i++) { x += dx; z += dz; } for (int i = 0; i < 6 && I.feet(x, z) < 2; i++) { x -= dx; z -= dz; } b[0] = x; b[1] = z; v.quay(x, z, dx, dz, len); b[2] = x + dx * (len + 10); b[3] = z + dz * (len + 10); b[4] = dx; b[5] = dz; return v;
+    }
+    /** Ends a village: name, raft beside the head of the pier, what the previews need. After it only plants may follow, where v.free(c). */
+    static void moored(ShoreKit I, Settlement v, String name, double[] b, double[] sight, double sy) {
+        v.finish(name); I.raft(b[2] - b[5] * 7, b[3] + b[4] * 7); I.camera("deck", I.eye != null ? I.eye : new double[]{b[2] + b[4] * 12 - b[5] * 12, b[3] + b[5] * 12 + b[4] * 12}, 3, sight, sy);
+    }
     /** Columns nearer than d to any of these lines or points. */
     static boolean[] near(ShoreKit I, double d, List<double[][]> ways) { double[] m = full(I.n2, 1e9); for (double[][] w : ways) { double[][] q = new double[w.length][]; for (int i = 0; i < w.length; i++) q[i] = new double[]{w[i][0], w[i][w[i].length - 1]}; if (q.length == 1) q = new double[][]{q[0], {q[0][0] + .01, q[0][1]}}; double[] t = I.seg(q).d(); for (int c = 0; c < I.n2; c++) m[c] = Math.min(m[c], t[c]); } return I.mask((x, z, c) -> m[c] < d); }
     /** The way a walker would take between two places: over land, along slopes rather than up them, around what stands there. Points about four blocks apart; empty when there is none. */
