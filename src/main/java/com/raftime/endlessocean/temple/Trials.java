@@ -137,7 +137,7 @@ final class Trials {
             if (won() || t % 4 != 0) return; int n = Integer.bitCount(lit()); BlockPos b = towers.get(n); if (t % 12 == 0) l.sendParticles(ParticleTypes.END_ROD, b.getX() + .5, b.getY() + 2.5, b.getZ() + .5, 5, .1, 1.4, .1, .01);
             for (ServerPlayer p : near) { if (!p.onGround()) continue; if (on(p, b)) { light(n, b); if (n + 1 == towers.size()) win(); else tell(p, "tower", n + 1, towers.size()); return; } if (t % 40 == 0) for (int i = n + 1; i < towers.size(); i++) if (on(p, towers.get(i))) tell(p, "in_order"); }
         }
-        @Override void open() { if (hooks.containsKey("bars.a")) for (BlockPos q : span("bars")) set(q, AIR); }
+        @Override void open() { if (hook("bars.a") != null) for (BlockPos q : span("bars")) set(q, AIR); }
         private static boolean on(ServerPlayer p, BlockPos b) { return flat(p, b) < 3.6 && p.getY() > b.getY() - .1 && p.getY() < b.getY() + 3; }
         @Override public boolean use(ServerPlayer p, BlockPos b, ItemStack held) { return towers.contains(b); }
         @Override public String state() { return "towers " + Integer.bitCount(lit()) + " of " + towers.size(); }
@@ -147,7 +147,7 @@ final class Trials {
     static final class Vault extends Trial {
         private static final BlockState LID = Blocks.WAXED_OXIDIZED_COPPER.defaultBlockState(); private final Tide tide; private final int lo; private long latch; private int[] cells;
         Vault(ServerLevel l, Site i, CompoundTag s, Runnable d) {
-            super(l, i, s, d); BlockPos c = at("well"); lo = c.getY() + 4; tide = new Tide(c, r("well"), 0, -999, lo, 20, new int[]{lo, 1100}, new int[]{c.getY() + 11, 2200}); cells = s.getIntArray("cells"); station("lock", at("lock"), () -> lamp(won())); station("latch", at("latch"), () -> lamp(false));
+            super(l, i, s, d); BlockPos c = at("well"); lo = c.getY() + 4; tide = new Tide(c, r("well"), 0, -999, lo, 20, new int[]{lo, 1100}, new int[]{c.getY() + 11, 2200}); cells = s.getIntArray("cells"); station("lock", at("lock"), () -> lamp(won())); station("latch", at("latch"), () -> lamp(false)); if (hook("rods") != null) station("rods", at("rods"), () -> Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, net.minecraft.core.Direction.UP)); if (hook("clue") != null) station("clue", at("clue"), Blocks.WAXED_CHISELED_COPPER::defaultBlockState);
         }
         @Override String name() { return "reef"; }
         /** The hatch is drawn open; its holes are remembered the first time anybody comes. */
@@ -157,15 +157,21 @@ final class Trials {
         @Override void restore() { bulb(at("lock"), won()); }
         boolean hatchOpen(long t) { return won() || tide.level <= lo || t < latch; }
         @Override void run(List<ServerPlayer> near, long t) {
-            clock = t; if (cells.length == 0) { learn(); return; } if (!won() || tide.level > lo) tide.run(t); if (t % 5 != 0) return; boolean open = hatchOpen(t); BlockPos h = at("hatch");
+            clock = t; if (t % 100 == 0) for (ServerPlayer p : l.getServer().getPlayerList().getPlayers()) if (won() || !near.contains(p)) Vanes.back(p); if (cells.length == 0) { learn(); return; } if (!won() || tide.level > lo) tide.run(t); if (t % 5 != 0) return; boolean open = hatchOpen(t); BlockPos h = at("hatch");
             if (l.isLoaded(h) && l.getBlockState(cell(0)).isAir() != open) { if (!open) for (ServerPlayer p : near) if (flat(p, h) < 4 && Math.abs(p.getY() - h.getY()) < 2.2) return; for (int i = 0; i < cells.length; i++) set(cell(i), open ? AIR : LID); l.playSound(null, h, open ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 3, .5f); for (ServerPlayer p : near) if (flat(p, h) < 60) tell(p, open ? "low" : "high"); }
             if (open && t % 20 == 0) glow(h, ParticleTypes.GLOW, 6, 1.2);
         }
         private BlockPos cell(int i) { return at("hatch").offset((cells[i] >> 4) - 8, 0, (cells[i] & 15) - 8); }
         @Override public boolean use(ServerPlayer p, BlockPos b, ItemStack held) {
-            if (b.equals(at("latch"))) { latch = clock + 200; return true; } if (!b.equals(at("lock"))) return false; if (won()) return true; if (!key(held)) { tell(p, "locked"); return true; } if (!p.isCreative()) held.shrink(1); light(0, b); win(); return true;
+            if (b.equals(at("latch"))) { latch = clock + 200; return true; }
+            if (hook("rods") != null && b.equals(at("rods"))) { if (!won()) lend(p); return true; }
+            // whoever goes down at low water finds a second key in the wall: the way without fishing
+            if (hook("clue") != null && b.equals(at("clue"))) { if (won()) return true; if (p.getInventory().hasAnyMatching(Vault::key)) { tell(p, "enough"); return true; } ItemStack k = key(); if (!p.getInventory().add(k)) { tell(p, "full"); return true; } l.playSound(null, b, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 1, .8f); tell(p, "clue"); return true; } if (!b.equals(at("lock"))) return false; if (won()) return true; if (!key(held)) { tell(p, "locked"); return true; } if (!p.isCreative()) held.shrink(1); light(0, b); win(); return true;
         }
         private long clock;
+        /** The rack lends one rod at a time; it goes back when its borrower leaves or the vault is open. */
+        private void lend(ServerPlayer p) { if (p.getInventory().hasAnyMatching(q -> q.is(Items.FISHING_ROD))) { tell(p, "rod_enough"); return; } if (!p.getInventory().add(Vanes.mark(new ItemStack(Items.FISHING_ROD)))) { tell(p, "full"); return; } l.playSound(null, at("rods"), SoundEvents.BARREL_OPEN, SoundSource.BLOCKS, 1, 1); tell(p, "rod"); }
+        @Override void sleep() { for (ServerPlayer p : l.getServer().getPlayerList().getPlayers()) Vanes.back(p); }
         static boolean key(ItemStack k) { return k.is(Items.TRIPWIRE_HOOK) && k.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains("eo_brine_key"); }
         static ItemStack key() { ItemStack k = new ItemStack(Items.TRIPWIRE_HOOK); CompoundTag t = new CompoundTag(); t.putBoolean("eo_brine_key", true); k.set(DataComponents.CUSTOM_DATA, CustomData.of(t)); k.set(DataComponents.ITEM_NAME, text("reef.key")); k.set(DataComponents.RARITY, Rarity.RARE); k.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true); k.set(DataComponents.MAX_STACK_SIZE, 1); return k; }
         /** One catch in six brings up the key, the eighth at the latest. */

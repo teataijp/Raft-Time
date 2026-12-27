@@ -112,6 +112,8 @@ public final class Causeway implements Blueprint {
         }
         void done() {
             F.reach("shrine", 0, 0, 2, 2, 3); F.protect(-18, -4, -18, 18, 26, 18); double ax = (land[0] + focus[0]) / 2, az = (land[1] + focus[1]) / 2; double an = Math.atan2(focus[1] - land[1], focus[0] - land[0]); look(an + PI / 2, 20, 12); pitch = 26; zoom = 1.25; finish();
+            // the way as it is meant: from the landing over all piers to the shrine, dry shod, without a ladder, no jump wider than three blocks
+            double[][] p = new double[N + 2][]; p[0] = new double[]{land[0], at(land[0], land[1]), land[1]}; for (int k = 0; k < N; k++) p[k + 1] = new double[]{pier[k][0], top[k], pier[k][1]}; p[N + 1] = new double[]{F.X(0, 0), HIGH, F.Z(0, 0)}; int[] w = leaps(p); note = "jumps " + Arrays.toString(w); for (int i = 0; i < w.length; i++) if (w[i] > 3) { unreached.add("leap " + i); needs.add(new Need(false, p[0][0], p[0][2], 1e6, Double.NaN, 1e6, 0, "leap " + i)); }
         }
     }
 }

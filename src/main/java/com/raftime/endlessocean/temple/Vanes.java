@@ -40,7 +40,7 @@ final class Vanes extends Trial {
         l.playSound(null, at("rack"), SoundEvents.VILLAGER_WORK_FLETCHER, SoundSource.BLOCKS, 1, 1); tell(p, more > 0 || !bow ? "lent" : arrows > 0 ? "enough" : "empty");
     }
     private static void give(ServerPlayer p, ItemStack q) { if (!p.getInventory().add(q)) q.setCount(0); }
-    private static ItemStack mark(ItemStack q) { CompoundTag t = new CompoundTag(); t.putBoolean(LOAN, true); q.set(DataComponents.CUSTOM_DATA, CustomData.of(t)); q.set(DataComponents.ITEM_NAME, Component.translatable("endlessocean.temple.vane.loan")); return q; }
+    static ItemStack mark(ItemStack q) { CompoundTag t = new CompoundTag(); t.putBoolean(LOAN, true); q.set(DataComponents.CUSTOM_DATA, CustomData.of(t)); q.set(DataComponents.ITEM_NAME, Component.translatable("endlessocean.temple.vane.loan")); return q; }
     static boolean loan(ItemStack q) { CustomData d = q.get(DataComponents.CUSTOM_DATA); return !q.isEmpty() && d != null && d.contains(LOAN); }
     /** Takes back what was lent. */
     static void back(ServerPlayer p) { for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (loan(p.getInventory().getItem(i))) p.getInventory().setItem(i, ItemStack.EMPTY); }
