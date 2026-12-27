@@ -102,9 +102,17 @@ public final class Isles {
     }
     private static final int METEOR = 18;
 
+    private static boolean meteor(Structure s) { var k = net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE.getKey(s.type()); return k != null && k.getNamespace().equals("ae2"); }
+    /** A meteorite may come down anywhere, on the open seabed as on and under an island, only not in what is drawn there: buildings, paths, caves, lanes, landings, trials and the End temple. */
+    private static boolean falls(Atlas a, int cx, int cz) {
+        int r = METEOR + 4; for (int x = -r; x <= r; x += 4) for (int z = -r; z <= r; z += 4) { if (x * x + z * z > r * r) continue; Isle i = a.isle(cx + x, cz + z); if (i == null) continue; if (i == a.temple() || i.drawn() && i.trial()) return false; if (!i.drawn()) continue; com.raftime.endlessocean.isles.build.Baked d = a.serving() ? i.peek() : i.baked(); if (d == null) continue; int c = d.col(cx + x - i.x, cz + z - i.z); if (c >= 0 && (d.busy(c) || d.lane(c) || d.routed(c) || d.low(c) < d.top(c))) return false; }
+        Isle i = a.isle(cx, cz); if (i == null || !i.drawn() || a.serving() && i.peek() == null) return true; for (Isle.Place p : i.places()) if ((p.kind().equals(Anchor.LANDING) || p.kind().equals(Anchor.SPAWN) || p.kind().equals(Anchor.MOORING) || p.kind().equals(Anchor.HOOK)) && Math.hypot(p.pos().getX() - cx, p.pos().getZ() - cz) < r + p.r()) return false; return true;
+    }
+
     /** Whether a structure the game just laid out has ground to stand on. Land buildings need four fifths of their footprint on an island. */
     public static boolean stands(Atlas a, Structure s, StructureStart start) {
         BoundingBox b = real(s, start.getBoundingBox()); WIDE.merge(s, Math.max(b.getXSpan(), b.getZSpan()), (x, y) -> (x + y) / 2); int cx = (b.minX() + b.maxX()) / 2, cz = (b.minZ() + b.maxZ()) / 2; if (!a.sea.allSurface() && s.terrainAdaptation() == net.minecraft.world.level.levelgen.structure.TerrainAdjustment.BURY && !buried(a, b)) return false;
+        if (!a.sea.allSurface() && meteor(s)) return falls(a, cx, cz);
         Kind kind = kind(a, s); if (kind != Kind.LAND && kind != Kind.SHORE) return true; if (!a.sea.allSurface() && blocks(a, b, cx, cz)) return false; double g = a.ground(cx, cz); Isle on = a.isle(cx, cz); if (a.temple() != null && on == a.temple()) return false;
         if (!a.sea.allSurface() && on != null && g > a.sea.level() && Math.max(b.getXSpan(), b.getZSpan()) >= BIG && b.minY() < g + 24 && b.maxY() > g - 4 && !anywhere() /* a promised village may take any place of its island, no other big one is offered there */ && !main(a, on, SITE.get())) return false;
         if (!a.sea.allSurface() && on != null && SITE.get() != null && !anywhere() && covers(a, on, start)) return false;
@@ -187,6 +195,7 @@ public final class Isles {
         Holder<Biome> b = HOME.get(); if (b == null || own.contains(b) || !suits(h, b) && !kin(h, b)) return own; List<Holder<Biome>> l = new ArrayList<>(own.stream().toList()); l.add(b); return HolderSet.direct(l);
     }
     /** For the pack report: how much of each refused building's footprint was dry at best, of 49, and its width. */
+    /** For the list of oddities: how often the game laid a kind out, and how often we said no, over sea and over islands. */ public static final Map<Structure, int[]> LAID = Boolean.getBoolean("endlessocean.oddities") ? new ConcurrentHashMap<>() : null;
     /** For the list of oddities: how often a kind was tried on a place. */ public static final Map<Structure, Integer> TRIED = Boolean.getBoolean("endlessocean.oddities") ? new ConcurrentHashMap<>() : null;
     public static final Map<Structure, int[]> REFUSED = Boolean.getBoolean("endlessocean.packreport") || Boolean.getBoolean("endlessocean.oddities") ? new ConcurrentHashMap<>() : null;
 

@@ -25,6 +25,7 @@ public final class Tally {
     public static final class Work { Object what; ServerLevel l; BlockPos at; Work outer; Trace t; BoundingBox box; long start; final Map<String, Integer> of = new HashMap<>(), beings = new TreeMap<>(); final Random r = new Random(5); }
 
     /** Features and structures by dimension. Structures of the truth part also by the chunk they start in. */
+    /** Square blocks of the last survey. */ public static volatile double area;
     public static final Map<ServerLevel, Map<Object, Row>> ROWS = new ConcurrentHashMap<>(); public static final Map<String, Trace> STARTS = new ConcurrentHashMap<>(); public static final Map<ServerLevel, long[]> CHUNKS = new ConcurrentHashMap<>(); public static final Map<ServerLevel, Map<String, Integer>> BIOMES = new ConcurrentHashMap<>();
     /** Only a sample taken without looking counts toward the rates; chunks made to look at a known building do not. */
     public static volatile boolean sampling, tracing; private static final ThreadLocal<Work> NOW = new ThreadLocal<>();
