@@ -39,7 +39,8 @@ public final class Reel {
     /** Asked from the director's thread; begins with the next frame. */
     static void roll(Shot s) { done = null; shot = s; }
     public static boolean running() { return state != State.OFF; }
-    public static boolean blind() { return state == State.RUNUP || state == State.ROLL && !STILLS.isEmpty() && !STILLS.contains(frame); }
+    public static boolean blind() { return state == State.RUNUP || state == State.ROLL && (!STILLS.isEmpty() && !STILLS.contains(frame) || frame < FROM); }
+    private static final int FROM = (int) (FPS * Double.parseDouble(System.getProperty("endlessocean.filmfrom", "0")));
     /** Only these pictures are drawn and kept, the world runs on unseen between them: a cheap look at a take. */
     private static final Set<Integer> STILLS = new TreeSet<>(); static { for (String q : System.getProperty("endlessocean.filmstills", "").split("_")) if (!q.isEmpty()) STILLS.add((int) Math.round(Double.parseDouble(q) * FPS)); }
     /** Ticks since the start, in thirds: every picture lasts two of them. */
@@ -74,7 +75,7 @@ public final class Reel {
     private static void step(net.minecraft.client.server.IntegratedServer srv) {
         moved = true; frames++; long to = base + Math.round(frames * 1e9 / FPS), next = ((ServerClockMixin) (Object) srv).film$next(); if (to >= next) expected += (to - next) / 50_000_000L + 1; nanos = now = to;
         java.util.concurrent.locks.LockSupport.unpark(srv.getRunningThread()); long t0 = System.nanoTime();
-        while (serverTicks < expected) { if (System.nanoTime() - t0 > 120e9) { say("FAIL the server stands at " + serverTicks + " of " + expected); expected = serverTicks; } Thread.onSpinWait(); nap(1); }
+        while (serverTicks < expected) { if (System.nanoTime() - t0 > 120e9) { say("FAIL the server stands at " + serverTicks + " of " + expected); say("THE END"); expected = serverTicks; } Thread.onSpinWait(); nap(1); }
         nap(6); // its packets are on their way to this thread's queue
         if (state == State.HOLD || state == State.RUNUP) time = -(runup - 1) / FPS; else time = frame / FPS;
     }
