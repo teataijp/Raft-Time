@@ -40,8 +40,9 @@ public final class LampTest {
     }
     private static void script() {
         int n = Integer.getInteger("endlessocean.lamptest.seeds", 0); if (n > 0) step(0, () -> drawings(kinds("endlessocean.lamptest.types"), n));
-        boolean old = Boolean.getBoolean("endlessocean.lamptest.old"); Atlas a = Isles.of(l); int k = 0;
-        for (IsleType t : kinds("endlessocean.lamptest.world")) { Isle i = a.near(0, 0, 30000).stream().filter(q -> q.type() == t).min(Comparator.comparingDouble(q -> Math.hypot(q.x, q.z))).orElse(null); if (i == null) { check(t + " exists", false, ""); continue; } if (old) old(i, k++ == 0); else fresh(i); }
+        boolean old = Boolean.getBoolean("endlessocean.lamptest.old"); Atlas a = Isles.of(l); int k = 0; Set<String> made = new HashSet<>(); // what the old world drew: a denser sea has new islands nearer by
+        if (old) try (var f = java.nio.file.Files.walk(l.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("endlessocean/isles"))) { f.map(p -> p.getFileName().toString()).filter(p -> p.endsWith(".isle")).forEach(p -> made.add(p.substring(0, p.length() - 5))); } catch (java.io.IOException x) { check("drawings of the old world", false, x + ""); }
+        for (IsleType t : kinds("endlessocean.lamptest.world")) { Isle i = a.near(0, 0, 30000).stream().filter(q -> q.type() == t && (!old || made.contains(q.id()))).min(Comparator.comparingDouble(q -> Math.hypot(q.x, q.z))).orElse(null); if (i == null) { check(t + " exists", false, ""); continue; } if (old) old(i, k++ == 0); else fresh(i); }
     }
 
     // ---------------------------------------------------------------- drawings
@@ -72,7 +73,13 @@ public final class LampTest {
     private static BlockState drawn(Isle i, BlockPos p) { Baked b = i.baked(); return IslePlacer.drawn(b, b.col(p.getX() - i.x, p.getZ() - i.z), p.getY() - i.level() + b.sea); }
     /** What is left of the small bodies of our drawing that hang free; the one a player built on may stay. */
     private static List<BlockPos> scraps(Isle i) {
-        List<BlockPos> o = new ArrayList<>(); Baked b = i.baked(); for (int[] q : b.loose()) if (q.length <= 12) for (int k : q) { int c = k / b.ny; BlockPos p = new BlockPos(i.x - b.nx / 2 + c % b.nx, i.level() - b.sea + k % b.ny, i.z - b.nz / 2 + c / b.nx); if (!l.getBlockState(p).isAir() && !(l.getBlockState(p).getBlock() instanceof LiquidBlock) && l.getBlockState(p) == drawn(i, p)) { o.add(p); break; } } return o;
+        List<BlockPos> o = new ArrayList<>(); Baked b = i.baked(); for (int[] q : b.loose()) if (q.length <= 12) for (int k : q) { int c = k / b.ny; BlockPos p = new BlockPos(i.x - b.nx / 2 + c % b.nx, i.level() - b.sea + k % b.ny, i.z - b.nz / 2 + c / b.nx); if (l.getBlockState(p).isAir() || l.getBlockState(p).getBlock() instanceof LiquidBlock || l.getBlockState(p) != drawn(i, p)) continue;
+            String by = held(i, b, q); if (by == null) o.add(p); else System.out.println("[XTEST] note " + l.getBlockState(p).getBlock() + " at " + p.toShortString() + " stays, held by " + by); break; } return o;
+    }
+    /** What the world has beside a body of our drawing, or null. */
+    private static String held(Isle i, Baked b, int[] q) {
+        Set<BlockPos> own = new HashSet<>(); for (int k : q) { int c = k / b.ny; own.add(new BlockPos(i.x - b.nx / 2 + c % b.nx, i.level() - b.sea + k % b.ny, i.z - b.nz / 2 + c / b.nx)); }
+        for (BlockPos p : own) for (Direction d : Direction.values()) { BlockState n = l.getBlockState(p.relative(d)); if (!own.contains(p.relative(d)) && !Lamplighter.loose(n) && !(n.getBlock() instanceof LeavesBlock)) return n + " " + p.relative(d).toShortString(); } return null;
     }
     private static String some(List<BlockPos> p) { return p.size() + p.stream().limit(3).map(q -> " " + l.getBlockState(q).getBlock() + " " + q.toShortString()).reduce("", String::concat); }
 

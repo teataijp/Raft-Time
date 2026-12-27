@@ -44,7 +44,7 @@ public final class Lamps {
     /** A thing of its own and no scrap that hangs in the air itself. */
     private static boolean firm(Volume v, int i, BitSet solid) {
         if (!solid.get(i)) return false; int row = v.nx * v.ny; Set<Integer> seen = new HashSet<>(Set.of(i)); ArrayDeque<Integer> q = new ArrayDeque<>(seen);
-        while (!q.isEmpty() && seen.size() < 40) { int p = q.poll(); if (p % v.ny == 0) return true; for (int n : new int[]{p + 1, p - 1, p + v.ny, p - v.ny, p + row, p - row}) if (n >= 0 && n < v.v.length && solid.get(n) && seen.add(n)) q.add(n); } return seen.size() >= 40;
+        while (!q.isEmpty() && seen.size() <= MOST) { int p = q.poll(); if (p % v.ny == 0) return true; for (int n : new int[]{p + 1, p - 1, p + v.ny, p - v.ny, p + row, p - row}) if (n >= 0 && n < v.v.length && solid.get(n) && seen.add(n)) q.add(n); } return seen.size() > MOST;
     }
     private static boolean room(Volume v, int i) { int k = Mat.KIND[v.v[i]]; return k == 0 || v.tag[i] == Volume.WILD || k == 4 && !v.blocks.containsKey(i); }
     private static void clear(Volume v, int i, BitSet solid) { int y = i % v.ny; boolean wet = y < v.sea && (v.v[i + 1] == v.fluid.id || v.v[i - 1] == v.fluid.id || v.v[i + v.ny] == v.fluid.id || v.v[i - v.ny] == v.fluid.id); v.v[i] = wet ? v.fluid.id : 0; v.tag[i] = Volume.AUTO; v.blocks.remove(i); solid.clear(i); }

@@ -72,7 +72,7 @@ public final class Lamplighter {
         Block k = s.getBlock(); return k == Blocks.GLOWSTONE || k == Blocks.SEA_LANTERN || k == Blocks.SHROOMLIGHT || k == Blocks.OCHRE_FROGLIGHT || k == Blocks.VERDANT_FROGLIGHT || k == Blocks.PEARLESCENT_FROGLIGHT || k == Blocks.AMETHYST_BLOCK || k instanceof LanternBlock || k instanceof BaseTorchBlock || k == Blocks.JACK_O_LANTERN || k instanceof CampfireBlock || k instanceof BaseFireBlock || k == Blocks.END_ROD || k instanceof CandleBlock || k == Blocks.REDSTONE_LAMP;
     }
     /** Whether a neighbour is something a lamp can hang on. Air, water, plants, the leaves of trees and snow are not; anything else is, and so is every leaf a player set. */
-    static boolean loose(BlockState n) { Block k = n.getBlock(); return n.isAir() || k instanceof LiquidBlock || k instanceof BubbleColumnBlock || k instanceof BushBlock || k instanceof GrowingPlantBlock || k instanceof VineBlock || k instanceof SnowLayerBlock || k instanceof MultifaceBlock || k instanceof LeavesBlock && !n.getValue(LeavesBlock.PERSISTENT); }
+    public static boolean loose(BlockState n) { Block k = n.getBlock(); return n.isAir() || k instanceof LiquidBlock || k instanceof BubbleColumnBlock || k instanceof BushBlock || k instanceof GrowingPlantBlock || k instanceof VineBlock || k instanceof SnowLayerBlock || k instanceof MultifaceBlock || k instanceof LeavesBlock && !n.getValue(LeavesBlock.PERSISTENT); }
     private static boolean holds(BlockState n, BlockPos p, Isle i, Baked b) { return !loose(n) && !(n.getBlock() instanceof LeavesBlock && n == drawn(i, b, p)); }
     /** For the tests: a lamp with nothing beside it but air, plants and more of its kind. */
     public static boolean hangs(ServerLevel l, BlockPos p) {
