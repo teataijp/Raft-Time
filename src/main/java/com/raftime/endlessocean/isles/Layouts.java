@@ -174,9 +174,10 @@ public final class Layouts {
             of(121, "the_rift", 250, 304, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.TheRift()),
             of(122, "soul_terraces", 250, 300, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.SoulTerraces()),
             of(123, "stilled_wave", 230, 280, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.StilledWave()),
-            of(124, "nether_mainland", 420, 440, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.NetherMainland()).withSites(3)
+            of(124, "nether_mainland", 420, 440, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.NetherMainland()).withSites(3),
 
             // ---- the owner's extra islands 125-150 and the market 151
+            of(141, "the_ladder_city", 400, 448, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.LadderCity())
         );
     }
     /** Built when first asked for, after IsleType. */
