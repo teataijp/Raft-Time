@@ -28,7 +28,7 @@ final class Planner {
     /** known = keys this world may use; null = a world of 2.0, where every place carries the design it was made for. */
     Planner(Atlas a, Layouts all, Collection<String> known, Map<String, String> pins) {
         atlas = a; seed = mix(a.seed, 0x2101, 77); this.all = all; legacy = known == null; this.known = legacy ? Set.of() : Set.copyOf(known); this.pins = Map.copyOf(pins);
-        for (Layout l : all.all()) if (l.no() > 0 && (l.gen() == 1 || this.known.contains(l.key()))) newest.merge(l.no(), l, (x, y) -> x.gen() >= y.gen() ? x : y);
+        for (Layout l : all.all()) if (l.no() > 0 && (l.gen() == 1 && (legacy || !Layouts.RETIRED.contains(l.no())) || this.known.contains(l.key()))) newest.merge(l.no(), l, (x, y) -> x.gen() >= y.gen() ? x : y);
         for (Kind k : Kind.values()) pool.put(k, newest.values().stream().filter(l -> l.kind() == k).filter(l -> l.no() != Layouts.MARKET).sorted(Comparator.comparingInt(Layout::no)).toList());
         for (Layout l : all.all()) shares.put(l, share(l));
         String f = System.getProperty("endlessocean.layout", ""); if (!f.isBlank() && !legacy) for (String key : f.split(",")) force(key.trim());
