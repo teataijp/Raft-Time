@@ -1,0 +1,523 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :downloadAssets UP-TO-DATE
+> Task :writeServerLegacyClasspath UP-TO-DATE
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[08:00:03] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --nogui]
+[08:00:03] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[08:00:03] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[08:00:03] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[08:00:03] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[08:00:04] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[08:00:04] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Endless Ocean 2.0.0-beta.5.3 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+[08:00:04] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[08:00:05] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[08:00:05] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[08:00:05] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[08:00:05] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[08:00:05] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[08:00:05] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[08:00:05] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[08:00:05] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[08:00:07] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[08:00:16] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[08:00:16] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[08:00:16] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[08:00:16] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[08:00:16] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[08:00:16] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[08:00:16] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[08:00:16] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[08:00:18] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[08:00:18] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[08:00:18] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[08:00:19] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[08:00:20] [main/INFO] [minecraft/RecipeManager]: Loaded 1575 recipes
+[08:00:20] [main/INFO] [minecraft/AdvancementTree]: Loaded 1458 advancements
+[08:00:20] [main/INFO] [Curios API/]: Loaded 14 curio slots
+[08:00:20] [main/WARN] [minecraft/MappedRegistry]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: cataclysm:needs_black_steel_tool, cataclysm:needs_monstrosity_tool
+[08:00:21] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[08:00:21] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[08:00:21] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[08:00:21] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[08:00:21] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[08:00:21] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[08:00:21] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[08:00:21] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[08:00:21] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[08:00:21] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[08:00:21] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[08:00:21] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[08:00:21] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[08:00:21] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[08:00:21] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[08:00:21] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Raft-Time/Raft-Time/run/.sable/natives
+[2026-12-27T08:00:22.041117995Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[08:00:22] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[08:00:22] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the overworld is an ocean of islands
+[08:00:25] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRESCENT_BAY at 0 0 (cherry blossom) in 3230 ms, 899 KB
+[08:00:25] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] spawn on the beach at BlockPos{x=-1, y=65, z=8}
+[08:00:25] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-27T08:00:25.574406929Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[08:00:25] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[08:00:25] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the Nether is a lava ocean
+[08:00:29] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew END_TEMPLE at 3002 208 (Black rock, green light) in 4370 ms, 1549 KB
+[08:00:31] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-27T08:00:31.947398694Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[08:00:31] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[08:00:32] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[08:00:32] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:32] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:32] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SOUL_TERRACES at 0 0 (Soul sand and basalt) in 2134 ms, 1169 KB
+[08:00:33] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:33] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:35] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:35] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:35] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:35] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:36] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:36] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:37] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:37] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:38] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:38] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:39] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:39] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:40] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:40] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:41] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:41] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:42] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:42] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[08:00:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 36%
+[08:00:43] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[08:00:44] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[08:00:44] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[08:00:45] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[08:00:45] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[08:00:46] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[08:00:46] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 100%
+[08:00:46] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 14734 ms
+[08:00:46] [Server thread/INFO] [minecraft/DedicatedServer]: Done (24.923s)! For help, type "help"
+[08:00:46] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[08:00:46] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[08:00:46] [Server thread/WARN] [ne.ne.ne.co.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[XTEST] note temple at BlockPos{x=3002, y=96, z=208}, difficulty EASY, view 8, simulation 8
+[XTEST] -- the temple
+[XTEST] ok   at least 25 deep from 110 to 330 blocks out: 1104 of 1104, least 27
+[XTEST] -- deep sea around it
+[08:00:56] [Server thread/INFO] [minecraft/PlayerList]: Sailor0[embedded] logged in with entity id 11 at (-2.5, 63.0, 6.5)
+[08:00:56] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Sailor0
+[08:00:56] [Server thread/INFO] [minecraft/MinecraftServer]: Sailor0 joined the game
+[XTEST] -- side 0 crew
+[08:00:56] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 8730ms or 523 ticks behind
+[XTEST] -- side 0
+[XTEST] note afloat true at 3384.3 64.2 326.2, aboard 1
+[XTEST] -- side 0 sails
+[08:01:03] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SHATTERED_CROWN at 2766 -742 (tropic) in 6281 ms, 2285 KB
+[XTEST] note after 200 ticks at 3360.0 64.2 305.7, speed 3.5, edge 1.0
+[XTEST] -- side 0 under way
+[08:01:05] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew VOLCANO at 3924 -492 (savanna) in 6374 ms, 1539 KB
+[08:01:18] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 4225ms or 253 ticks behind
+[XTEST] ok   side 0: it stirs 200 blocks from the shore: EMERGING with the ship 199.3 from the shore, 274.6 from the middle
+[XTEST] -- side 0 there
+[XTEST] -- side 0 landed
+[XTEST] ok   side 0: it leaps high: 83.0
+[XTEST] ok   side 0: beside the ship, not into it: nearest 11.2 to a hull
+[XTEST] ok   side 0: 15 to 60 blocks from her: up at 3292.8 64.0 224.1, down at 3248.7 63.6 291.6, ship at 3271.4 65.9 260.1
+[XTEST] ok   side 0: the fight is on: COMBAT
+[XTEST] ok   side 0: it did her no harm: 0 to 0 worn blocks
+[XTEST] -- side 0 open
+[XTEST] note side 0: 514 ticks, 208 of them steered by itself, moves {BREACH=1, NONE=2, OPENING=1}, at most 45.2 from the ship
+[XTEST] ok   side 0: always in the water: 0 of 208 ticks out of it, 0 in a row
+[XTEST] ok   side 0: never in rock: 0 ticks
+[XTEST] -- side 0 swims
+[XTEST] note the guardian leaves the world, DISCARDED at 3207.8 51.9 258.0: LeviathanTest.leaves:56 < ServerLevel$EntityCallbacks.onTrackingEnd:1796 < ServerLevel$EntityCallbacks.onTrackingEnd:1726 < PersistentEntitySectionManager.stopTracking:140 < PersistentEntitySectionManager$Callback.onRemove:464 < Entity.setRemoved:3483 < Entity.remove:359 < LivingEntity.remove:688 < Entity.discard:339 < Encounter.dismiss:446 < LeviathanTest.lambda$plan$14:99 < LeviathanTest.tick:51 < EventHooks.fireServerTickPost:1033 < MinecraftServer.tickServer:943 < MinecraftServer.runServer:707 < MinecraftServer.lambda$spin$2:267 < Thread.run:1583 < 
+[XTEST] -- side 0 away
+[XTEST] -- side 0 rest
+[08:01:41] [Server thread/INFO] [minecraft/PlayerList]: Sailor1[embedded] logged in with entity id 895 at (-1.5, 64.0, 6.5)
+[08:01:41] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Sailor1
+[08:01:41] [Server thread/INFO] [minecraft/MinecraftServer]: Sailor1 joined the game
+[XTEST] -- side 1 crew
+[08:01:41] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 6976ms or 418 ticks behind
+[XTEST] -- side 1
+[XTEST] note afloat true at 2884.0 64.2 590.1, aboard 1
+[XTEST] -- side 1 sails
+[08:01:45] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SEA_STACKS at 2905 1854 (red desert rock, sunset) in 1637 ms, 496 KB
+[08:01:46] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew SHATTERED_CROWN at 1557 572 (cherry) in 4898 ms, 2127 KB
+[XTEST] note after 200 ticks at 2895.4 64.2 542.4, speed 7.1, edge 1.0
+[XTEST] -- side 1 under way
+[XTEST] ok   side 1: it stirs 200 blocks from the shore: EMERGING with the ship 198.1 from the shore, 257.3 from the middle
+[XTEST] -- side 1 there
+[08:01:57] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 3128ms or 187 ticks behind
+[XTEST] -- side 1 landed
+[08:02:02] [Endless Ocean gazetteer/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1604 -697: 319 blocks of built dry air touch still water and will flood
+[08:02:02] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew DIVERS_WELL at 1604 -697 (forest) in 2453 ms, 664 KB
+[XTEST] ok   side 1: it leaps high: 83.0
+[XTEST] ok   side 1: beside the ship, not into it: nearest 13.6 to a hull
+[XTEST] ok   side 1: 15 to 60 blocks from her: up at 2941.2 64.0 414.3, down at 2914.7 63.6 446.1, ship at 2920.8 64.3 442.0
+[XTEST] ok   side 1: the fight is on: COMBAT
+[XTEST] ok   side 1: it did her no harm: 0 to 0 worn blocks
+[XTEST] -- side 1 open
+[XTEST] note side 1: 514 ticks, 201 of them steered by itself, moves {BREACH=2, NONE=2, OPENING=1}, at most 57.2 from the ship
+[XTEST] ok   side 1: always in the water: 0 of 201 ticks out of it, 0 in a row
+[XTEST] ok   side 1: never in rock: 0 ticks
+[XTEST] -- side 1 swims
+[XTEST] note the guardian leaves the world, DISCARDED at 2959.2 46.2 345.9: LeviathanTest.leaves:56 < ServerLevel$EntityCallbacks.onTrackingEnd:1796 < ServerLevel$EntityCallbacks.onTrackingEnd:1726 < PersistentEntitySectionManager.stopTracking:140 < PersistentEntitySectionManager$Callback.onRemove:464 < Entity.setRemoved:3483 < Entity.remove:359 < LivingEntity.remove:688 < Entity.discard:339 < Encounter.dismiss:446 < LeviathanTest.lambda$plan$14:99 < LeviathanTest.tick:51 < EventHooks.fireServerTickPost:1033 < MinecraftServer.tickServer:943 < MinecraftServer.runServer:707 < MinecraftServer.lambda$spin$2:267 < Thread.run:1583 < 
+[XTEST] -- side 1 away
+[XTEST] -- side 1 rest
+[08:02:11] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1997ms or 119 ticks behind
+[08:02:21] [Server thread/INFO] [minecraft/PlayerList]: Sailor2[embedded] logged in with entity id 1824 at (1.5, 64.0, 9.5)
+[08:02:21] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Sailor2
+[08:02:21] [Server thread/INFO] [minecraft/MinecraftServer]: Sailor2 joined the game
+[XTEST] -- side 2 crew
+[XTEST] -- side 2
+[XTEST] note afloat true at 2620.0 64.2 89.8, aboard 1
+[XTEST] -- side 2 sails
+[XTEST] note after 200 ticks at 2647.5 64.2 107.6, speed 2.1, edge 0.0
+[XTEST] -- side 2 under way
+[08:02:25] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew VOLCANO at 1868 -1560 (savanna) in 3978 ms, 1482 KB
+[08:02:29] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 6527ms or 391 ticks behind
+[XTEST] ok   side 2: it stirs 200 blocks from the shore: EMERGING with the ship 197.0 from the shore, 293.6 from the middle
+[XTEST] -- side 2 there
+[XTEST] -- side 2 landed
+[XTEST] ok   side 2: it leaps high: 83.0
+[XTEST] ok   side 2: beside the ship, not into it: nearest 20.5 to a hull
+[XTEST] ok   side 2: 15 to 60 blocks from her: up at 2751.5 64.0 134.2, down at 2693.6 63.6 117.3, ship at 2718.1 64.0 141.7
+[XTEST] ok   side 2: the fight is on: COMBAT
+[XTEST] ok   side 2: it did her no harm: 0 to 0 worn blocks
+[XTEST] -- side 2 open
+[XTEST] note side 2: 514 ticks, 201 of them steered by itself, moves {BREACH=1, NONE=2, OPENING=1, TAIL=1}, at most 61.6 from the ship
+[XTEST] ok   side 2: always in the water: 0 of 201 ticks out of it, 0 in a row
+[XTEST] ok   side 2: never in rock: 0 ticks
+[XTEST] -- side 2 swims
+[XTEST] note the guardian leaves the world, DISCARDED at 2758.8 48.0 169.4: LeviathanTest.leaves:56 < ServerLevel$EntityCallbacks.onTrackingEnd:1796 < ServerLevel$EntityCallbacks.onTrackingEnd:1726 < PersistentEntitySectionManager.stopTracking:140 < PersistentEntitySectionManager$Callback.onRemove:464 < Entity.setRemoved:3483 < Entity.remove:359 < LivingEntity.remove:688 < Entity.discard:339 < Encounter.dismiss:446 < LeviathanTest.lambda$plan$14:99 < LeviathanTest.tick:51 < EventHooks.fireServerTickPost:1033 < MinecraftServer.tickServer:943 < MinecraftServer.runServer:707 < MinecraftServer.lambda$spin$2:267 < Thread.run:1583 < 
+[XTEST] -- side 2 away
+[08:02:43] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew GLACIER_SHARDS at 3120 -1846 (ash-banded ice, sunset) in 1781 ms, 937 KB
+[08:02:44] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1355ms or 81 ticks behind
+[XTEST] -- side 2 rest
+[08:02:54] [Server thread/INFO] [minecraft/PlayerList]: Sailor3[embedded] logged in with entity id 2755 at (1.5, 64.0, 6.5)
+[08:02:54] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Sailor3
+[08:02:54] [Server thread/INFO] [minecraft/MinecraftServer]: Sailor3 joined the game
+[XTEST] -- side 3 crew
+[XTEST] -- side 3
+[XTEST] note afloat true at 3120.3 64.2 -174.1, aboard 1
+[XTEST] -- side 3 sails
+[XTEST] note after 200 ticks at 3112.3 64.1 -125.9, speed 7.1, edge 1.0
+[XTEST] -- side 3 under way
+[08:02:59] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] STORMSPIRE seed 84492 drawn again, blocked: [walk: tower floor, walk: hoop 1, walk: hoop 2, walk: hoop 3, walk: altar, walk: hermit cave]
+[08:02:59] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] STORMSPIRE seed 92411 drawn again, blocked: [walk: tower floor, walk: hoop 1, walk: hoop 2, walk: hoop 3, walk: altar, walk: hermit cave]
+[08:03:00] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 3526ms or 211 ticks behind
+[08:03:00] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] STORMSPIRE seed 100330 drawn again, blocked: [walk: tower floor, walk: hoop 1, walk: hoop 2, walk: hoop 3, walk: hoop 4, walk: altar, walk: hermit cave]
+[08:03:02] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew STORMSPIRE at 3953 1840 (storm heath) in 4049 ms, 578 KB
+[XTEST] ok   side 3: it stirs 200 blocks from the shore: EMERGING with the ship 199.6 from the shore, 258.9 from the middle
+[XTEST] -- side 3 there
+[08:03:06] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[08:03:06] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[08:03:06] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[XTEST] -- side 3 landed
+[XTEST] ok   side 3: it leaps high: 83.0
+[XTEST] ok   side 3: beside the ship, not into it: nearest 15.6 to a hull
+[XTEST] ok   side 3: 15 to 60 blocks from her: up at 3067.8 64.0 -16.0, down at 3104.7 63.6 -42.7, ship at 3095.2 63.3 -29.0
+[XTEST] ok   side 3: the fight is on: COMBAT
+[XTEST] ok   side 3: it did her no harm: 0 to 0 worn blocks
+[XTEST] -- side 3 open
+[08:03:16] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew GLACIER_SHARDS at 5355 442 (clean blue ice) in 935 ms, 930 KB
+[08:03:18] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 6932ms or 415 ticks behind
+[XTEST] note at anchor 48.0 from the shore
+[XTEST] -- at anchor
+[08:03:22] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SEA_STACKS at 927 -836 (white chalk) in 825 ms, 499 KB
+[08:03:28] [Endless Ocean gazetteer/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1685 2070: 485 blocks of built dry air touch still water and will flood
+[08:03:28] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew DIVERS_WELL at 1685 2070 (mangrove) in 999 ms, 689 KB
+[08:03:32] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1863ms or 111 ticks behind
+[08:03:34] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SPLIT_CANYON at 4396 -1913 (autumn) in 2025 ms, 1526 KB
+[08:03:42] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew TIDELANDS at 5521 -271 (red sand, sunset) in 746 ms, 564 KB
+[08:03:49] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1337ms or 80 ticks behind
+[08:03:49] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew THE_SPINE at 505 639 (green) in 3540 ms, 2464 KB
+[08:04:04] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1337ms or 80 ticks behind
+[08:04:09] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew DRAGON_MOUNTAINS at 2394 2806 (jade) in 7733 ms, 4550 KB
+[08:04:36] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew GLACIER_SHARDS at 2967 -2757 (ash-banded ice, sunset) in 1558 ms, 937 KB
+[08:04:48] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRESCENT_BAY at 5458 1926 (oak and birch meadow) in 1855 ms, 885 KB
+[08:04:55] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] HANGING_ISLES seed 169344 drawn again, blocked: [walk: landing to the great tree, walk: landing to the look-out]
+[08:04:57] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew HANGING_ISLES at 4331 2963 (savanna) in 2890 ms, 2440 KB
+[XTEST] note at anchor: 6001 ticks, 3746 of them steered by itself, moves {BREACH=7, NONE=19, SLAM=2, TAIL=5, WHIRLPOOL=4}, at most 57.4 from the ship
+[XTEST] ok   at anchor: always in the water: 0 of 3746 ticks out of it, 0 in a row
+[XTEST] ok   at anchor: never in rock: 0 ticks
+[XTEST] ok   it attacks: {BREACH=7, NONE=19, SLAM=2, TAIL=5, WHIRLPOOL=4}
+[XTEST] ok   it stays near her: 46.7
+[XTEST] -- five minutes
+[XTEST] -- retreat
+[08:05:09] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1366ms or 82 ticks behind
+[08:05:12] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRESCENT_BAY at 5455 -1888 (palm and jungle) in 1537 ms, 921 KB
+[XTEST] note in retreat: 601 ticks, 351 of them steered by itself, moves {BREACH=2, NONE=3}, at most 50.0 from the ship
+[XTEST] ok   in retreat: always in the water: 0 of 351 ticks out of it, 0 in a row
+[XTEST] ok   in retreat: never in rock: 0 ticks
+[XTEST] -- gone a way
+[08:05:18] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew TIDELANDS at 574 -1887 (grey mudflat, storm) in 385 ms, 564 KB
+[08:05:23] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SPLIT_CANYON at 4124 -3016 (jungle) in 2276 ms, 1533 KB
+[08:05:23] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2220ms or 133 ticks behind
+[XTEST] note dry at 3135.3 60.9 -25.0 on Block{minecraft:water}[level=0], ship over it false
+[08:05:32] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew TIDELANDS at 1988 -3041 (grey mudflat, storm) in 430 ms, 567 KB
+[08:05:36] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SPIRAL_ARMS at 6368 -379 (north) in 2324 ms, 2347 KB
+[08:05:39] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 3589ms or 215 ticks behind
+[XTEST] ok   she got away: sinking false
+[XTEST] note out at 270.1, boss 3122.1 55.7 -140.6
+[XTEST] -- back
+[XTEST] -- found again
+[XTEST] ok   back again, the same fight goes on: COMBAT, boss 3053.0 50.9 -38.3 health 394.00876 of 394.0087585449219
+[XTEST] -- the same one
+[08:05:47] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SEA_STACKS at 347 1854 (red desert rock, sunset) in 609 ms, 516 KB
+[XTEST] -- everybody leaves
+[08:05:47] [Server thread/INFO] [minecraft/PlayerList]: Watcher[embedded] logged in with entity id 4492 at (-2.5, 64.0, 8.5)
+[08:05:47] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Watcher
+[08:05:47] [Server thread/INFO] [minecraft/MinecraftServer]: Watcher joined the game
+[XTEST] -- a watcher
+[XTEST] -- alone for a minute
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[08:05:52] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1797ms or 107 ticks behind
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[08:05:53] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew CORAL_ATOLL at 6626 499 (jungle motus) in 1293 ms, 811 KB
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[08:05:59] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew TIDELANDS at 6368 1962 (red sand, sunset) in 765 ms, 566 KB
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[08:06:03] [Endless Ocean gazetteer/WARN] [co.ra.en.is.Isles/]: [Isles] HEART_OF_THE_TIDE at 5431 3245: 65 blocks of built dry air touch still water and will flood
+[08:06:03] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew HEART_OF_THE_TIDE at 5431 3245 (desert) in 1422 ms, 827 KB
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[08:06:06] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1686ms or 101 ticks behind
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note dry at 3072.9 76.1 -35.0 on Block{minecraft:air}, ship over it false
+[XTEST] note the guardian leaves the world, DISCARDED at 3072.9 76.1 -35.0: LeviathanTest.leaves:56 < ServerLevel$EntityCallbacks.onTrackingEnd:1796 < ServerLevel$EntityCallbacks.onTrackingEnd:1726 < PersistentEntitySectionManager.stopTracking:140 < PersistentEntitySectionManager$Callback.onRemove:464 < Entity.setRemoved:3483 < Entity.remove:359 < LivingEntity.remove:688 < Entity.discard:339 < Encounter.dismiss:446 < Temple.tick:116 < EventHooks.fireServerTickPost:1033 < MinecraftServer.tickServer:943 < MinecraftServer.runServer:707 < MinecraftServer.lambda$spin$2:267 < Thread.run:1583 < 
+[XTEST] ok   nobody is in the fight: 
+[XTEST] ok   it goes back to sleep when all have left: NONE
+[XTEST] -- asleep
+[XTEST] -- a swimmer
+[08:06:30] [Server thread/INFO] [co.ra.en.bo.Opening/]: The guardian of the End temple finds no deep water near BlockPos{x=2902, y=62, z=426} yet
+[08:06:31] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 13388ms or 803 ticks behind
+[XTEST] ok   a swimmer: it comes for them too: COMBAT highest 83.0
+[XTEST] ok   a swimmer: near, not onto them: up at 2864.5 64.0 417.2, down at 2906.9 63.6 451.8, they are at 2902.1 63.0 426.2
+[XTEST] -- a swimmer sees it
+[XTEST] -- a swimmer fights
+[08:06:33] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew CORAL_ATOLL at 2689 3914 (jungle motus) in 1406 ms, 811 KB
+[08:06:40] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SPLIT_CANYON at -600 544 (savanna) in 1916 ms, 1685 KB
+[08:06:50] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1349ms or 80 ticks behind
+[08:06:53] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] SPLIT_CANYON seed 978146 drawn again, blocked: [sail: boat grotto by raft]
+[08:06:55] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SPLIT_CANYON at -484 -566 (autumn) in 3028 ms, 1539 KB
+[XTEST] note a swimmer: 1201 ticks, 737 of them steered by itself, moves {BREACH=4, NONE=4}, at most 0.0 from the ship
+[XTEST] ok   a swimmer: always in the water: 0 of 737 ticks out of it, 0 in a row
+[XTEST] ok   a swimmer: never in rock: 0 ticks
+[XTEST] ok   a swimmer: it attacks: {BREACH=4, NONE=4}
+[XTEST] -- a swimmer a minute later
+[XTEST] note the guardian leaves the world, DISCARDED at 2894.2 58.8 420.0: LeviathanTest.leaves:56 < ServerLevel$EntityCallbacks.onTrackingEnd:1796 < ServerLevel$EntityCallbacks.onTrackingEnd:1726 < PersistentEntitySectionManager.stopTracking:140 < PersistentEntitySectionManager$Callback.onRemove:464 < Entity.setRemoved:3483 < Entity.remove:359 < LivingEntity.remove:688 < Entity.discard:339 < Encounter.dismiss:446 < LeviathanTest.lambda$plan$38:129 < LeviathanTest.tick:51 < EventHooks.fireServerTickPost:1033 < MinecraftServer.tickServer:943 < MinecraftServer.runServer:707 < MinecraftServer.lambda$spin$2:267 < Thread.run:1583 < 
+[XTEST] -- a swimmer leaves
+[XTEST] -- in creative mode
+[08:06:59] [Server thread/INFO] [co.ra.en.bo.Opening/]: The guardian of the End temple finds no deep water near BlockPos{x=2902, y=62, z=426} yet
+[XTEST] ok   in creative mode: it comes for them too: COMBAT highest 83.0
+[XTEST] ok   in creative mode: near, not onto them: up at 2943.4 64.0 416.3, down at 2906.9 63.6 451.8, they are at 2902.1 63.0 426.2
+[XTEST] -- in creative mode sees it
+[XTEST] -- in creative mode fights
+[08:07:08] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SPLIT_CANYON at 642 3215 (autumn) in 1850 ms, 1526 KB
+[08:07:17] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew SHATTERED_CROWN at -537 1700 (chalk) in 2168 ms, 2310 KB
+[XTEST] note in creative mode: 1201 ticks, 780 of them steered by itself, moves {BREACH=2, NONE=4, WHIRLPOOL=1}, at most 0.0 from the ship
+[XTEST] ok   in creative mode: always in the water: 0 of 780 ticks out of it, 0 in a row
+[XTEST] ok   in creative mode: never in rock: 0 ticks
+[XTEST] ok   in creative mode: it attacks: {BREACH=2, NONE=4, WHIRLPOOL=1}
+[XTEST] -- in creative mode a minute later
+[XTEST] -- a wild one
+[XTEST] ok   the guardian is marked and large: scale 2.0, 9.0 wide, health 400.0
+[XTEST] ok   a wild Leviathan is Cataclysm's own: scale 1.0, 4.5 wide, health 400.0
+[XTEST] ok   and so are its parts: 
+[XTEST] ok   the watcher is in the fight: 
+[XTEST] ok   it heals as ever: 320.0
+[XTEST] ok   the mark is saved: 
+[XTEST] -- side by side
+[XTEST] ok   it leaves its loot: 2 stacks
+[XTEST] ok   the guardian fights on: 
+[XTEST] -- wild loot
+[08:07:26] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew THE_MAW at 573 -2664 (jungle) in 1063 ms, 1088 KB
+[XTEST] note the guardian leaves the world, DISCARDED at 2910.3 49.9 443.7: LeviathanTest.leaves:56 < ServerLevel$EntityCallbacks.onTrackingEnd:1796 < ServerLevel$EntityCallbacks.onTrackingEnd:1726 < PersistentEntitySectionManager.stopTracking:140 < PersistentEntitySectionManager$Callback.onRemove:464 < Entity.setRemoved:3483 < Entity.remove:359 < LivingEntity.remove:688 < Entity.discard:339 < Encounter.dismiss:446 < LeviathanTest.lambda$plan$38:129 < LeviathanTest.tick:51 < EventHooks.fireServerTickPost:1033 < MinecraftServer.tickServer:943 < MinecraftServer.runServer:707 < MinecraftServer.lambda$spin$2:267 < Thread.run:1583 < 
+[XTEST] -- in creative mode leaves
+[08:07:33] [Server thread/INFO] [minecraft/PlayerList]: Sailor4[embedded] logged in with entity id 5501 at (-0.5, 65.0, 10.5)
+[08:07:33] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Sailor4
+[08:07:33] [Server thread/INFO] [minecraft/MinecraftServer]: Sailor4 joined the game
+[08:07:36] [Server thread/INFO] [minecraft/PlayerList]: Sailor5[embedded] logged in with entity id 5502 at (-0.5, 64.0, 7.5)
+[08:07:36] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Sailor5
+[08:07:36] [Server thread/INFO] [minecraft/MinecraftServer]: Sailor5 joined the game
+[XTEST] -- two crews
+[08:07:36] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 6679ms or 400 ticks behind
+[XTEST] -- two ships
+[XTEST] -- two landed
+[08:07:46] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew DRAGON_MOUNTAINS at 2691 -3541 (jade) in 7839 ms, 4525 KB
+[XTEST] ok   two ships: it leaps high: 83.0
+[XTEST] ok   two ships: beside the ship, not into it: nearest 11.6 to a hull
+[XTEST] ok   two ships: 15 to 60 blocks from her: up at 2870.7 63.6 51.0, down at 2853.2 63.6 82.3, ship at 2813.3 63.6 29.5
+[XTEST] ok   two ships: the fight is on: COMBAT
+[XTEST] -- two ships meet it
+[XTEST] -- two ships fight
+[08:07:52] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1347ms or 80 ticks behind
+[08:08:14] [Endless Ocean gazetteer/WARN] [co.ra.en.is.Isles/]: [Isles] HEART_OF_THE_TIDE at 5545 -3119: 92 blocks of built dry air touch still water and will flood
+[08:08:14] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew HEART_OF_THE_TIDE at 5545 -3119 (desert) in 883 ms, 833 KB
+[XTEST] note two ships: 1601 ticks, 960 of them steered by itself, moves {BREACH=1, NONE=4, TAIL=1, WHIRLPOOL=3}, at most 81.1 from the ship
+[XTEST] ok   two ships: always in the water: 0 of 960 ticks out of it, 0 in a row
+[XTEST] ok   two ships: never in rock: 0 ticks
+[XTEST] -- after that
+[XTEST] -- win
+[08:08:18] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew CRESCENT_BAY at 7810 330 (autumn wood, sunset) in 837 ms, 899 KB
+[XTEST] note the guardian leaves the world, KILLED at 2812.2 49.9 36.3: LeviathanTest.leaves:56 < ServerLevel$EntityCallbacks.onTrackingEnd:1796 < ServerLevel$EntityCallbacks.onTrackingEnd:1726 < PersistentEntitySectionManager.stopTracking:140 < PersistentEntitySectionManager$Callback.onRemove:464 < Entity.setRemoved:3483 < Entity.remove:359 < LivingEntity.remove:688 < Animation_Monsters.onDeathUpdate:129 < LLibrary_Monster.tickDeath:44 < LivingEntity.baseTick:472 < Mob.baseTick:278 < Entity.tick:425 < LivingEntity.tick:2393 < Mob.tick:351 < Animation_Monsters.tick:57 < LLibrary_Monster.tick:31 < LLibrary_Boss_Monster.tick:163 < The_Leviathan_Entity.tick:389 < ServerLevel.tickNonPassenger:774 < Level.guardEntityTick:576 < ServerLevel.lambda$tick$2:420 < EntityTickList.forEach:53 < ServerLevel.tick:400 < MinecraftServer.tickChildren:1037 < DedicatedServer.tickChildren:317 < MinecraftServer.tickServer:917 < MinecraftServer.runServer:707 < MinecraftServer.lambda$spin$2:267 < Thread.run:1583 < 
+[XTEST] ok   beaten, the temple is won: NONE
+[XTEST] -- won
+[XTEST] -- quiet
+[08:08:23] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew GLACIER_SHARDS at 3887 4187 (deep blue ice, night) in 796 ms, 900 KB
+[XTEST] ok   it never comes back: NONE
+[XTEST] -- for good
+[XTEST] DONE 67 checks, 0 failed
+[08:08:28] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[08:08:28] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[08:08:28] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Watcher lost connection: Server closed
+[08:08:28] [Server thread/INFO] [minecraft/MinecraftServer]: Watcher left the game
+[08:08:28] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Sailor5 lost connection: Server closed
+[08:08:28] [Server thread/INFO] [minecraft/MinecraftServer]: Sailor5 left the game
+[08:08:28] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[08:08:29] [Endless Ocean gazetteer/WARN] [co.ra.en.is.Isles/]: [Isles] HEART_OF_THE_TIDE at 7529 -1517: 83 blocks of built dry air touch still water and will flood
+[08:08:29] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew HEART_OF_THE_TIDE at 7529 -1517 (autumn wood) in 1110 ms, 796 KB
+[08:08:29] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[08:08:29] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[08:08:30] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[08:08:30] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[08:08:30] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[08:08:30] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[08:08:30] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[08:08:30] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[08:08:30] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[08:08:30] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798358401370.json
+
+BUILD SUCCESSFUL in 8m 30s
+7 actionable tasks: 2 executed, 5 up-to-date
