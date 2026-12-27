@@ -135,7 +135,7 @@ public final class Isles {
      * building stands, so while one is settled they are told that the site's own height goes on around it.
      */
     private static final ThreadLocal<Isle.Site> LEVEL = new ThreadLocal<>();
-    public static void settle(Structure s, Isle.Site site) { var k = s == null ? null : net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE.getKey(s.type()); if (k != null && k.getNamespace().equals("moogs_structures")) LEVEL.set(site); else LEVEL.remove(); }
+    public static void settle(Structure s, Isle.Site site) { if (TRIED != null && s != null) TRIED.merge(s, 1, Integer::sum); var k = s == null ? null : net.minecraft.core.registries.BuiltInRegistries.STRUCTURE_TYPE.getKey(s.type()); if (k != null && k.getNamespace().equals("moogs_structures")) LEVEL.set(site); else LEVEL.remove(); }
     public static Isle.Site level() { return LEVEL.get(); }
 
     /**
@@ -163,8 +163,10 @@ public final class Isles {
         if (b.is(BiomeTags.IS_SAVANNA) || b.is(BiomeTags.IS_BADLANDS) || n.matches(".*(desert|badlands|savanna|outback|bushland|steppe|mesa|dune).*")) c |= 16; if (n.matches(".*(swamp|marsh|fen|bayou|bog|mangrove|willow|rainforest|dark_forest).*")) c |= 32;
         if (n.matches(".*(plains|meadow|fields|grassland|prairie|shrubland|tundra).*") && !n.contains("mushroom")) c |= 64; if (b.is(BiomeTags.IS_MOUNTAIN) || b.is(BiomeTags.IS_HILL) || n.matches(".*(peak|slope|windswept|highland|height|mountain|hills|tundra).*")) c |= 128; if (n.matches(".*(mushroom|fungal|shroom|blackwood|dark_forest).*")) c |= 256; return c;
     }
-    private static boolean kin(Holder<Structure> h, Holder<Biome> b) {
-        HolderSet<Biome> own = h.value().biomes(); if (own.size() == 0 || own.size() > 16 || b.is(BiomeTags.IS_NETHER) || own.contains(b)) return false; int c = country(b), all = 0; boolean cold = false, warm = false; for (Holder<Biome> o : own) { int q = country(o); all |= q; if ((q & 1) != 0) cold = true; else warm = true; }
+    private static boolean kin(Holder<Structure> h, Holder<Biome> b) { HolderSet<Biome> own = h.value().biomes(); return own.size() <= 16 && !own.contains(b) && alike(own, b); }
+    /** Whether a country is one of some, or of their sort. */
+    static boolean alike(Iterable<Holder<Biome>> own, Holder<Biome> b) {
+        if (b.is(BiomeTags.IS_NETHER)) return false; int c = country(b), all = 0; boolean cold = false, warm = false; for (Holder<Biome> o : own) { int q = country(o); all |= q; if ((q & 1) != 0) cold = true; else warm = true; }
         return (c & all) != 0 && ((c & 1) != 0 ? cold : warm);
     }
     private static final ThreadLocal<Holder<Biome>> HOME = new ThreadLocal<>();
@@ -175,9 +177,10 @@ public final class Isles {
         Holder<Biome> b = HOME.get(); if (b == null || own.contains(b) || !suits(h, b) && !kin(h, b)) return own; List<Holder<Biome>> l = new ArrayList<>(own.stream().toList()); l.add(b); return HolderSet.direct(l);
     }
     /** For the pack report: how much of each refused building's footprint was dry at best, of 49, and its width. */
-    public static final Map<Structure, int[]> REFUSED = Boolean.getBoolean("endlessocean.packreport") ? new ConcurrentHashMap<>() : null;
+    /** For the list of oddities: how often a kind was tried on a place. */ public static final Map<Structure, Integer> TRIED = Boolean.getBoolean("endlessocean.oddities") ? new ConcurrentHashMap<>() : null;
+    public static final Map<Structure, int[]> REFUSED = Boolean.getBoolean("endlessocean.packreport") || Boolean.getBoolean("endlessocean.oddities") ? new ConcurrentHashMap<>() : null;
 
-    private record Pick(StructureSet.StructureSelectionEntry entry, double weight, int spacing, boolean kin) {}
+    private record Pick(StructureSet.StructureSelectionEntry entry, double weight, double share, int spacing, boolean kin) {}
     private static final Map<ResourceKey<Biome>, List<Pick>> PICKS = new ConcurrentHashMap<>();
 
     /** Buildings that suit a biome in a random order. Those made for few biomes, such as villages and temples, come before the many that stand anywhere. */
@@ -188,13 +191,13 @@ public final class Isles {
             for (Holder<StructureSet> h : sets) {
                 int spacing = h.value().placement() instanceof RandomSpreadStructurePlacement p ? p.spacing() : h.value().placement() instanceof ConcentricRingsStructurePlacement ? 0 : 32; if (spacing < 8) continue; // shafts and buried chests, which the game sets in every chunk by chance
                 List<StructureSet.StructureSelectionEntry> fit = h.value().structures().stream().filter(e -> (suits(e.structure(), biome) || kin(e.structure(), biome)) && land(a, e.structure().value()) && e.structure().value().step() != GenerationStep.Decoration.LOCAL_MODIFICATIONS).toList(); // springs and geysers have their own dense grid and need no building ground
-                double sum = fit.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum(); for (var e : fit) { boolean kin = !suits(e.structure(), biome); out.add(new Pick(e, e.weight() / Math.max(1, sum) * rare(e.structure()) * (kin ? .08 : 1), spacing, kin)); }
+                double sum = fit.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum(); for (var e : fit) { boolean kin = !suits(e.structure(), biome); out.add(new Pick(e, rare(e.structure()) * (kin ? .3 : 1), e.weight() / Math.max(1, sum), spacing, kin)); }
             }
             return out;
         });
         // what stands nowhere around yet goes first: the pack has more kinds of buildings than a voyage has places for them, and drawn blindly every third would never be seen
         Map<String, Integer> stand = a.book.standing(site.x(), site.z(), AROUND); boolean lair = Lairs.near(a, site.x(), site.z()), shore = shore(a, site); Isle on = a.isle(site.x(), site.z()); boolean main = a.sea.allSurface() || on != null && main(a, on, site);
-        all = all.stream().filter(p -> !(p.kin && need(p.entry.structure(), stand) < 1) && (main || !big(p.entry.structure().value()) && !great(p.entry.structure())) && !(lair && p.entry.structure().is(StructureTags.VILLAGE)) && (shore || kind(p.entry.structure().value()) != Kind.SHORE)).map(p -> new Pick(p.entry, p.weight * need(p.entry.structure(), stand) * (narrow(p.entry.structure().value(), site, main && on != null ? on.radius() * .8 : 0) ? .02 : 1) * (main && !a.sea.allSurface() && (great(p.entry.structure()) || big(p.entry.structure().value())) ? need(p.entry.structure(), stand) == 1 ? 12 : 3 : 1), p.spacing, p.kin)).toList();
+        all = all.stream().filter(p -> !(p.kin && need(p.entry.structure(), stand) < 1) && (main || !big(p.entry.structure().value()) && !great(p.entry.structure())) && !(lair && p.entry.structure().is(StructureTags.VILLAGE)) && (shore || kind(p.entry.structure().value()) != Kind.SHORE)).map(p -> new Pick(p.entry, p.weight * need(p.entry.structure(), stand) * (need(p.entry.structure(), stand) == 1 ? 1 : p.share) /* the lot of a set is shared only among repeats: twenty outposts that nobody has seen each count for themselves */ * (narrow(p.entry.structure().value(), site, main && on != null ? on.radius() * .8 : 0) ? .02 : 1) * (main && !a.sea.allSurface() && (great(p.entry.structure()) || big(p.entry.structure().value())) ? need(p.entry.structure(), stand) == 1 ? 12 : 3 : 1), 1, p.spacing, p.kin)).toList();
         if (a.sea.allSurface()) return com.raftime.endlessocean.nether.NetherIsles.rank(a, all.stream().map(Pick::entry).toList(), all.stream().map(Pick::weight).toList(), site, r);
         record Scored(StructureSet.StructureSelectionEntry e, double s) {}
         return all.stream().map(p -> new Scored(p.entry, Math.pow(r.nextDouble(), 1 / (p.weight * Math.pow(p.spacing / 40.0, site.room() >= 40 ? .5 : site.room() >= 24 ? 0 : -.4))))).sorted(Comparator.comparingDouble((Scored q) -> -q.s)).limit(40).map(Scored::e).toList();

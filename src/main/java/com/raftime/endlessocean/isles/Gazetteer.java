@@ -30,7 +30,7 @@ public final class Gazetteer {
     private static final int REACH = 5700; private static final long BUDGET = 30_000_000L;
     private static final ExecutorService SCRIBE = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "Endless Ocean gazetteer"); t.setDaemon(true); t.setPriority(Thread.MIN_PRIORITY); return t; });
 
-    private final Atlas a; private final Map<String, Page> pages = new ConcurrentHashMap<>(); private final Map<String, String> promised = new ConcurrentHashMap<>(); private final Map<String, String> dens = new ConcurrentHashMap<>(); private final Map<String, Spot> lairs = new ConcurrentHashMap<>(); private final Set<Long> given = ConcurrentHashMap.newKeySet(); private final AtomicBoolean busy = new AtomicBoolean(); private volatile Path file;
+    private final Atlas a; private final Map<String, Page> pages = new ConcurrentHashMap<>(); private final Map<String, String> promised = new ConcurrentHashMap<>(); private final Map<String, String> dens = new ConcurrentHashMap<>(); private final Map<Long, Spot> marks = new ConcurrentHashMap<>(); private final Map<String, Spot> lairs = new ConcurrentHashMap<>(); private final Set<Long> given = ConcurrentHashMap.newKeySet(); private final AtomicBoolean busy = new AtomicBoolean(); private volatile Path file;
     Gazetteer(Atlas a) { this.a = a; }
     private static long key(int x, int z) { return ChunkPos.asLong(x, z); }
 
@@ -39,6 +39,9 @@ public final class Gazetteer {
     String den(Isle i) { return dens.get(i.id()); }
     void lair(Isle i, Isle.Den s, int y) { if (lairs.put(i.id(), new Spot(s.x(), y, s.z(), s.id())) == null) SCRIBE.execute(this::save); }
     /** Whether any place of an island was written down: for tests. */ public boolean touched(Isle i) { return pages.containsKey(i.id()); }
+    void mark(BlockPos p, String what) { marks.put(key(p.getX(), p.getZ()), new Spot(p.getX(), p.getY(), p.getZ(), what)); }
+    /** How many of each landmark stand within reach. */ Map<String, Integer> marks(int x, int z, int reach) { Map<String, Integer> n = new HashMap<>(); for (Spot s : marks.values()) if (Math.hypot(s.x - x, s.z - z) <= reach) n.merge(s.what, 1, Integer::sum); return n; }
+    public Collection<Spot> marks() { return List.copyOf(marks.values()); }
     /** Dens laid out so far. */ public Collection<Spot> lairs() { return List.copyOf(lairs.values()); }
     /** Called whenever a site's chunk has been laid out, by the game or by a survey. */
     public void note(Isle i, Isle.Site s, int y, String what) { pages.computeIfAbsent(i.id(), k -> new Page()).spots.put(key(s.x(), s.z()), new Spot(s.x(), y, s.z(), what)); }
@@ -73,11 +76,11 @@ public final class Gazetteer {
 
     void open(Path f) {
         file = f; if (!Files.exists(f)) return;
-        try { for (String s : Files.readAllLines(f)) { String[] w = s.split(" ", -1); switch (w[0]) { case "P" -> pages.computeIfAbsent(w[1], k -> new Page()).whole = true; case "S" -> { int x = Integer.parseInt(w[2]), z = Integer.parseInt(w[4]); pages.computeIfAbsent(w[1], k -> new Page()).spots.put(key(x, z), new Spot(x, Integer.parseInt(w[3]), z, w[5])); } case "W" -> promised.put(w[1], w[2]); case "D" -> dens.put(w[1], w[2]); case "L" -> lairs.put(w[1], new Spot(Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4]), w[5])); case "G" -> given.add(Long.parseLong(w[1])); default -> {} } } }
+        try { for (String s : Files.readAllLines(f)) { String[] w = s.split(" ", -1); switch (w[0]) { case "P" -> pages.computeIfAbsent(w[1], k -> new Page()).whole = true; case "S" -> { int x = Integer.parseInt(w[2]), z = Integer.parseInt(w[4]); pages.computeIfAbsent(w[1], k -> new Page()).spots.put(key(x, z), new Spot(x, Integer.parseInt(w[3]), z, w[5])); } case "W" -> promised.put(w[1], w[2]); case "O" -> mark(new BlockPos(Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3])), w[4]); case "D" -> dens.put(w[1], w[2]); case "L" -> lairs.put(w[1], new Spot(Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4]), w[5])); case "G" -> given.add(Long.parseLong(w[1])); default -> {} } } }
         catch (IOException | RuntimeException e) { Isles.LOG.warn("[Isles] the book of buildings is unreadable and is written anew: {}", e.toString()); pages.clear(); }
     }
     private synchronized void save() {
-        Path f = file; if (f == null) return; StringBuilder b = new StringBuilder(); pages.forEach((i, p) -> { if (p.whole) b.append("P ").append(i).append('\n'); p.spots.values().forEach(s -> b.append("S ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); }); promised.forEach((i, w) -> b.append("W ").append(i).append(' ').append(w).append('\n')); dens.forEach((i, w) -> b.append("D ").append(i).append(' ').append(w).append('\n')); lairs.forEach((i, s) -> b.append("L ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); given.forEach(g -> b.append("G ").append(g).append('\n'));
+        Path f = file; if (f == null) return; StringBuilder b = new StringBuilder(); pages.forEach((i, p) -> { if (p.whole) b.append("P ").append(i).append('\n'); p.spots.values().forEach(s -> b.append("S ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); }); promised.forEach((i, w) -> b.append("W ").append(i).append(' ').append(w).append('\n')); marks.values().forEach(s -> b.append("O ").append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); dens.forEach((i, w) -> b.append("D ").append(i).append(' ').append(w).append('\n')); lairs.forEach((i, s) -> b.append("L ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); given.forEach(g -> b.append("G ").append(g).append('\n'));
         try { Files.createDirectories(f.getParent()); Path t = f.resolveSibling(f.getFileName() + ".part"); Files.writeString(t, b); Files.move(t, f, StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { Isles.LOG.warn("[Isles] could not keep the book of buildings: {}", e.toString()); }
     }
 

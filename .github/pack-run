@@ -1,11 +1,11 @@
 # Change this file to start a pack run, or use ci/pack.sh.
 # JOBS: machines separated by |, each does its parts one after the other (22 minutes of testing at most).
 # Parts: base existing (in this order on one machine) isles big ships restart (a ship saved by one start and looked at by the next) loot world again (after world) chunks temples nether temple crews wheel (orders, ship menu and berths) enemy plain (no test switch, left running) serpents_SHARE_CHANCE_CHUNKS serpentrules
-# run 205
-JOBS="odd1 | odd2 | odd3 | odd4 | endbase | endours"
+# run 206
+JOBS="odd1 | odd2 | odd3"
 ODD1="-Dendlessocean.oddities.parts=survey -Dendlessocean.oddities.dims=minecraft:overworld -Dendlessocean.oddities.seconds=1150 -Dendlessocean.oddities.reach=576 -Dendlessocean.oddities.only=sites"
 ODD2="-Dendlessocean.oddities.parts=survey -Dendlessocean.oddities.dims=minecraft:overworld -Dendlessocean.oddities.seconds=1150 -Dendlessocean.oddities.reach=576 -Dendlessocean.oddities.only=sites"
-ODD3="-Dendlessocean.oddities.parts=sample -Dendlessocean.oddities.dims=minecraft:overworld -Dendlessocean.oddities.seconds=1100"
+ODD3="-Dendlessocean.oddities.parts=marks -Dendlessocean.oddities.dims=minecraft:overworld -Dendlessocean.oddities.seconds=1000"
 ODD4="-Dendlessocean.oddities.parts=survey,truth,sample -Dendlessocean.oddities.dims=allthemodium:the_other,minecraft:the_end -Dendlessocean.oddities.seconds=250,250 -Dendlessocean.oddities.reach=128"
 ODD=""
 ODDSEED=tern
