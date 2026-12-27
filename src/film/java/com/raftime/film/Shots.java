@@ -78,32 +78,40 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
      * is laid down, view angle and tilt follow from it, so that she looms more and more and neither the tip nor the water is ever lost. The low sun stands behind the sails.
      */
     private static final class Bow extends Shot {
-        Bow() { super("clip6", 8); } @Override long daytime() { return Long.getLong("endlessocean.filmtime", 10800); } @Override double waves() { return .7; } @Override double course() { return Integer.getInteger("endlessocean.filmcourse", 55); } @Override double speed(double t) { return 6; }
-        // how far ahead of the tip the eye is; where the tip and, below the middle, the horizon lie: 0 the middle, 1 the edge
-        private final Path3 p = new Path3(new double[]{0, 17.5, .40, .56}, new double[]{2.5, 15, .42, .58}, new double[]{5.5, 10.4, .50, .64}, new double[]{8, 7, .56, .70});
+        Bow() { super("clip6", 8); } @Override long daytime() { return Long.getLong("endlessocean.filmtime", 10800); } @Override double waves() { return .7; } @Override double course() { return Integer.getInteger("endlessocean.filmcourse", 60); } @Override double speed(double t) { return 6; }
+        // how far ahead of the tip the eye is; where the tip and, below the middle, the horizon lie: 0 the middle, 1 the edge; by how many degrees it stands to starboard
+        private final Path3 p = new Path3(new double[]{0, 9.6, .46, .50, 18}, new double[]{2.5, 7.6, .52, .60, 20}, new double[]{5.5, 3.6, .70, .86, 28}, new double[]{8, 1.5, .80, .98, 40});
+        @Override double swell() { return 1.9; }
         private BlockPos tip; private BlockPos tip() { if (tip == null) { for (BlockPos q : Stage.plan.places()) if (tip == null || q.getZ() > tip.getZ() || q.getZ() == tip.getZ() && q.getY() > tip.getY()) tip = q; Stage.say("the tip of the bow is at " + tip); } return tip; }
         /** The sea at a place, softened over a good second, and never less than a hand above it. */
-        private static double ride(Vec3 e, float pt) { var o = com.raftime.endlessocean.ocean.Ocean.client(); var l = Minecraft.getInstance().level; double s = 0, now = o.surface(l, e.x, e.z, pt); int n = 0; for (int i = -12; i <= 12; i += 2) { s += o.surface(l, e.x, e.z, pt + i); n++; } return Math.max(s / n + .62, now + .4); }
+        private static double ride(Vec3 e, float pt) { var o = com.raftime.endlessocean.ocean.Ocean.client(); var l = Minecraft.getInstance().level; double s = 0, now = o.surface(l, e.x, e.z, pt); int n = 0; for (int i = -12; i <= 12; i += 2) { s += o.surface(l, e.x, e.z, pt + i); n++; } return Math.max(s / n + .5, now + .33); }
         private static double angle(double a, double b, double e) { double lo = .05, hi = 3; for (int i = 0; i < 40; i++) { double m = (lo + hi) / 2; if (Math.atan(a * m) + Math.atan(b * m) < e) lo = m; else hi = m; } return lo; }
         @Override double[] survey(Reel.Hull h) { return h == null ? null : look(place(0).add(Stage.ahead(70, 30)).add(0, 45, 0), place(0), 110, 0, 0); }
         @Override double[] camera(Reel.Hull h, double t) {
-            double[] k = p.at(Math.max(t, 0)); BlockPos b = tip(); Vec3 q = place(t).add(Stage.ahead(b.getZ() + .5, 0)); double side = Math.toRadians(13), high = 59.95 + b.getY() + .5;
+            double[] k = p.at(Math.max(t, 0)); BlockPos b = tip(); Vec3 q = place(t).add(Stage.ahead(b.getZ() + .5, 0)); double side = Math.toRadians(k[3]), high = 59.95 + b.getY() + .5;
             Vec3 eye = q.add(Stage.ahead(Math.cos(side) * k[0], Math.sin(side) * k[0])); eye = new Vec3(eye.x, ride(eye, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)), eye.z);
             // the angle of view at which tip and horizon fall on their lines, and the tilt that belongs to it
-            double up = Math.atan2(high - eye.y, k[0]), m = angle(k[1], k[2], up), tilt = Math.atan(k[2] * m); Vec3 to = q.add(Stage.ahead(-5, 0)).subtract(eye), d = new Vec3(to.x, 0, to.z).normalize();
+            double up = Math.atan2(high - eye.y, k[0]), m = angle(k[1], k[2], up), tilt = Math.atan(k[2] * m); Vec3 to = q.add(Stage.ahead(-7, 0)).subtract(eye), d = new Vec3(to.x, 0, to.z).normalize();
             return look(eye, eye.add(d.x * Math.cos(tilt) * 50, Math.sin(tilt) * 50, d.z * Math.cos(tilt) * 50), Math.toDegrees(2 * Math.atan(m)), t, .8);
         }
         /** The captain has left the wheel and looks out from the bow. */
         @Override void set() {
+            // a soft light at the bow, whose wood would be black against the sun
+            int lamp = Integer.getInteger("endlessocean.filmlamp", 0), lit = 0; if (lamp > 0) for (int z = 16; z <= 27; z += 3) for (int y = 3; y <= 9; y += 3) for (int x = -9; x <= 9; x += 3) { BlockPos q = Stage.on(x, y, z); if (Stage.l.getBlockState(q).isAir()) { Stage.l.setBlock(q, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, lamp), 2 | 16); lit++; } } if (lamp > 0) Stage.say("lights at the bow: " + lit);
             java.util.Map<BlockPos, Integer> top = new java.util.HashMap<>(); for (BlockPos q : Stage.plan.places()) if (q.getZ() > 6 && Math.abs(q.getX()) < 2) top.merge(new BlockPos(q.getX(), 0, q.getZ()), q.getY(), Math::max); var l = Stage.l;
-            for (int z = 24; z > 6; z--) for (int x : new int[]{0, 1, -1}) {
+            for (int z = 23; z > 6; z--) for (int x : new int[]{0, 1, -1}) {
                 Integer a = top.get(new BlockPos(x, 0, z)); if (a == null || a > 16) continue; BlockPos f = Stage.on(x, a, z); if (!l.getBlockState(f).isCollisionShapeFullBlock(l, f) || !l.getBlockState(f.above()).isAir() || !l.getBlockState(f.above(2)).isAir()) continue;
                 com.raftime.endlessocean.ship.ShipControl.leave(Stage.me); com.raftime.endlessocean.ship.ShipSpots.put(Stage.me, Stage.ship.sub(l), new Vec3(f.getX() + .5, f.getY() + 1, f.getZ() + .5)); Stage.say("the captain looks out at " + x + " " + z + ", height " + (a + 1) + " on " + l.getBlockState(f)); return;
             }
             Stage.say("no place at the bow");
         }
-        /** A little water thrown up on both sides of the stem. */
-        @Override void tock(MinecraftServer s) { if (without("spray") || Stage.ship == null) return; var r = Stage.l.random; for (int i = 0; i < 5; i++) { double w = r.nextBoolean() ? 1 : -1; Vec3 q = Stage.ship.at.add(Stage.ahead(19.5 - r.nextDouble() * 3, w * (.6 + r.nextDouble() * 1.6))); Stage.l.sendParticles(Stage.me, net.minecraft.core.particles.ParticleTypes.SPLASH, true, q.x, 63.1, q.z, 2, .2, .05, .2, .1); } }
+        /** White water that she pushes aside at the stem and that slides back along both bows. */
+        @Override void tock(MinecraftServer s) {
+            if (without("spray") || Stage.ship == null || !Reel.running()) return; var r = Stage.l.random; for (int i = 0; i < 16; i++) { double w = r.nextBoolean() ? 1 : -1, z = r.nextDouble() * r.nextDouble() * 9; Vec3 q = place(now).add(Stage.ahead(20.6 - z, w * (.5 + 5.2 * Math.sqrt(z / 9)))); double y = com.raftime.endlessocean.ocean.Ocean.of(Stage.l).surface(Stage.l, q.x, q.z, 0), v = .05 + r.nextDouble() * .05;
+                Vec3 out = Stage.ahead(.03, w * v); Stage.l.sendParticles(Stage.me, net.minecraft.core.particles.ParticleTypes.CLOUD, true, q.x, y + .02 + r.nextDouble() * .12, q.z, 0, out.x, .015, out.z, 1); }
+        }
+        private double now; @Override void tick(MinecraftServer s, double t) { super.tick(s, t); now = t; }
+        @Override void frame(Minecraft mc, Reel.Hull h, double t, float pt) { gaze(mc, t); mc.options.particles().set(net.minecraft.client.ParticleStatus.MINIMAL); }
     }
 
     private static final class Sails extends Along {
