@@ -35,7 +35,7 @@ public final class Encounter {
     public static final ResourceLocation LEVIATHAN = ResourceLocation.fromNamespaceAndPath("cataclysm", "the_leviathan");
     public static final String TAG = "eo_encounter";
     private enum Move { NONE, BREACH, SLAM, TAIL, WHIRLPOOL, REELING, SLIDE }
-    private static Move move = Move.NONE; private static int moveTime, nextMove = 300, retarget, missing, harpoons, harpoonWindow, stunLock, dry;
+    private static Vec3 lay; private static Move move = Move.NONE; private static int moveTime, nextMove = 300, retarget, missing, harpoons, harpoonWindow, stunLock, dry;
     private static Vec3 from = Vec3.ZERO, to = Vec3.ZERO, anchor = Vec3.ZERO; private static double swing; private static UUID moveTarget;
     private static final Map<UUID, Double> THREAT = new HashMap<>(); private static final Map<UUID, Integer> FRESH = new HashMap<>();
     private static final Map<UUID, Long> CUSTOM_HIT = new HashMap<>();
@@ -210,7 +210,7 @@ public final class Encounter {
         double bed = Waters.SEA - deep + .5, crown = Waters.SEA - high * .55; if (p.y < bed) { b.setPos(p = new Vec3(p.x, bed, p.z)); v = new Vec3(v.x, Math.max(v.y, 0), v.z); }
         if (p.y > crown) v = new Vec3(v.x, Math.min(v.y, p.y > Waters.SEA ? -.25 : -.08), v.z); // half of it may show, not more
         Vec3 out = p.subtract(c).multiply(1, 0, 1); double far = out.length(), soft = reach() * .8; if (far > soft && !c.equals(p)) v = v.subtract(out.scale(.05 / far * Math.min(3, far / soft))); b.setDeltaMovement(v); b.hasImpulse = true;
-        dry = b.isInWater() ? 0 : dry + 1; away = far > reach() * 1.15 ? away + 1 : 0; if (dry < 50 && away < 120) return; away = dry = 0; Vec3 w = nearby(l, c); if (w != null && (!b.isInWater() || w.subtract(c).horizontalDistance() < far - 12)) surface(l, b, w);
+        dry = b.isInWater() ? 0 : dry + (p.equals(lay) ? 5 : 1); /* one that lies still up there does not wait */ lay = p; away = far > reach() * 1.15 ? away + 1 : 0; if (dry < 50 && away < 120) return; away = dry = 0; Vec3 w = nearby(l, c); if (w != null && (!b.isInWater() || w.subtract(c).horizontalDistance() < far - 12)) surface(l, b, w);
     }
 
     /** Left lying on a hull after a leap: over the nearest side with open water behind it, then down. False when it lies on none. */
