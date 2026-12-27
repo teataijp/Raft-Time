@@ -175,6 +175,9 @@ public final class Atlas {
     public boolean way(int x, int y, int z) { Tile t = tile(x, z); int c = t.col(x, z), h = y - level + (t.b == null ? 0 : t.b.sea); return c >= 0 && h >= 0 && h < t.b.ny && t.b.way(c, h); }
     public boolean bare(int x, int z) { Tile t = tile(x, z); int c = t.b == null ? -1 : t.b.col(x - t.own.x, z - t.own.z); return c >= 0 && t.b.bare(c); }
 
+    /** Whether the trees here are ours, see build.Grove. */
+    public boolean grove(int x, int z) { Tile t = tile(x, z); int c = t.b == null ? -1 : t.b.col(x - t.own.x, z - t.own.z); return c >= 0 && t.b.grove(c); }
+
     /** The island a column belongs to, or null in open water. */
     public Isle isle(int x, int z) { Tile t = tile(x, z); if (t.own != null && t.own.covers(x, z)) return t.own; for (Isle s : t.isles) if (!s.drawn() && s.far(x, z) < 1.3) return s; return null; }
     /** Temperature of the sea: that of an island close by, blending into the open ocean's own, so no iceberg drifts up to a palm beach. */
