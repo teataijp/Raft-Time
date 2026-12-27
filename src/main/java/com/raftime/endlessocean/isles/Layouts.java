@@ -26,6 +26,8 @@ public final class Layouts {
     /** The Gilded Exchange: one near the start of every world, then about one place in forty. */
     static final int MARKET = 151;
     static final Set<Integer> HELD = Set.of(13, 24, 27, 30, 31, 34, 40, 42, 44, 68, 76, 84, 90, 91, 97, 98, 99, 100, 115, 116, 119, 120, 121, 141, 142, 143);
+    /** How many kinds of islands a new Nether has: a number counts while its new or its old design is given. For tests. */
+    public static int netherKinds() { return (int) game().all().stream().filter(l -> l.kind() == Layout.Kind.NETHER && !(HELD.contains(l.no()) && RETIRED.contains(l.no()))).mapToInt(Layout::no).distinct().count(); }
 
     /** grid = span and at least 24 blocks of slope on each side. Rebuilt designs keep the type of their forerunner, so old rules still find them. */
     public static Layout of(int no, String key, int span, int grid, Kind kind, Setting setting, Blueprint design) {
