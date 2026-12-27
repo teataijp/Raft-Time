@@ -63,8 +63,8 @@ public final class UpgradeTest {
     private static void script() {
         try {
             if (Fleet.of(l).all().stream().anyMatch(v -> v.name.equals("Ledger"))) { again(); return; }
-            check("as released, the first 25 speed papers work", EOConfig.SPEED_CALM.getDefault() == 25, EOConfig.SPEED_CALM.getDefault() + ""); EOConfig.SPEED_CALM.set(100); numbers(); EOConfig.SPEED_CALM.set(HOLD); part("coins", UpgradeTest::coins); on(() -> sea = ClientDemo.openSea(l)); a = get(() -> ShipTest.mock(srv, "Anna")); mate = get(() -> ShipTest.mock(srv, "Mate")); on(() -> { for (ServerPlayer p : List.of(a, mate)) { p.setGameMode(GameType.SURVIVAL); p.setInvulnerable(true); p.setNoGravity(true); } }); at(sea); settle();
-            part("menu", UpgradeTest::menu); part("strength", UpgradeTest::strength); part("lost", UpgradeTest::lost); part("sailing", UpgradeTest::sailing); if (ONLY.contains("calm")) part("calm", UpgradeTest::calm); part("rocks", UpgradeTest::rocks); part("saved", UpgradeTest::saved);
+            check("as released, the first 25 speed papers work", EOConfig.SPEED_CALM.getDefault() == 25, EOConfig.SPEED_CALM.getDefault() + ""); EOConfig.SPEED_CALM.set(100); numbers(); part("coins", UpgradeTest::coins); on(() -> sea = ClientDemo.openSea(l)); a = get(() -> ShipTest.mock(srv, "Anna")); mate = get(() -> ShipTest.mock(srv, "Mate")); on(() -> { for (ServerPlayer p : List.of(a, mate)) { p.setGameMode(GameType.SURVIVAL); p.setInvulnerable(true); p.setNoGravity(true); } }); at(sea); settle();
+            part("menu", UpgradeTest::menu); part("strength", UpgradeTest::strength); part("lost", UpgradeTest::lost); EOConfig.SPEED_CALM.set(HOLD); part("sailing", UpgradeTest::sailing); if (ONLY.contains("calm")) part("calm", UpgradeTest::calm); part("rocks", UpgradeTest::rocks); part("saved", UpgradeTest::saved);
         } catch (Throwable t) { t.printStackTrace(); check("script", false, t + ""); }
         finally { each = null; System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
