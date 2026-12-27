@@ -61,8 +61,8 @@ final class Stage {
         Atlas a = Isles.of(l); List<Isle> all = new ArrayList<>(a.near(0, 0, 6000)); all.removeIf(i -> !i.drawn() || Math.hypot(i.x, i.z) < 900); all.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))); String want = System.getProperty("endlessocean.filmisle", "");
         double[] fixed = SITE; if (fixed != null && tried == 0) { start = new Vec3(fixed[0], 63, fixed[1]); say("site " + start + ", bottom " + a.ground((int) start.x, (int) start.z)); return; }
         int skip = Integer.getInteger("endlessocean.filmskip", 0) + tried; for (Isle i : all) {
-            if (!want.isEmpty() && !i.type.name().equals(want)) continue; Vec3 o = new Vec3(i.x, 63, i.z).subtract(ahead(ahead, side * (off + i.radius * .6))); boolean deep = true;
-            for (int q = -110; q <= 320 && deep; q += 12) for (int w = -36; w <= 36 && deep; w += 12) { Vec3 p = o.add(ahead(q, w)); double g = a.ground((int) p.x, (int) p.z); deep = g < shot.shallow() && g > shot.deepest(); } if (!deep) continue; say("place " + i + " size " + (int) i.radius + ", bottom " + a.ground((int) o.x, (int) o.z));
+            if (!want.isEmpty() && !i.type().name().equals(want)) continue; Vec3 o = new Vec3(i.x, 63, i.z).subtract(ahead(ahead, side * (off + i.radius() * .6))); boolean deep = true;
+            for (int q = -110; q <= 320 && deep; q += 12) for (int w = -36; w <= 36 && deep; w += 12) { Vec3 p = o.add(ahead(q, w)); double g = a.ground((int) p.x, (int) p.z); deep = g < shot.shallow() && g > shot.deepest(); } if (!deep) continue; say("place " + i + " size " + (int) i.radius() + ", bottom " + a.ground((int) o.x, (int) o.z));
             if (skip-- > 0) continue; isle = i; start = o; say("start " + start); return;
         }
         throw new IllegalStateException("no such place");
@@ -89,12 +89,12 @@ final class Stage {
     }
     /** Lists places with deep open water from which a drawn island stands ahead and a little to one side, for the two courses of the film. */
     private static void scout() {
-        Atlas a = Isles.of(l); List<Isle> all = new ArrayList<>(a.near(0, 0, 9000)); all.removeIf(i -> !i.drawn() || i.radius < 40 || Math.hypot(i.x, i.z) < 900); all.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z)));
+        Atlas a = Isles.of(l); List<Isle> all = new ArrayList<>(a.near(0, 0, 9000)); all.removeIf(i -> !i.drawn() || i.radius() < 40 || Math.hypot(i.x, i.z) < 900); all.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z)));
         for (int deg : new int[]{-108, 0}) { double c = Math.toRadians(deg), ux = Math.sin(c), uz = Math.cos(c); int n = 0;
             for (Isle i : all) { int here = 0; for (int d = 360; d <= 480; d += 20) for (int e = -28; e <= 28; e += 4) {
-                if (here > 1 || Math.abs(e) < 8 || d * Math.sin(Math.toRadians(Math.abs(e))) < i.radius * .9 + 25) continue; double b = c + Math.toRadians(e), x = i.x - Math.sin(b) * (d + i.radius * .4), z = i.z - Math.cos(b) * (d + i.radius * .4); boolean ok = true; double lo = 99, hi = 0;
+                if (here > 1 || Math.abs(e) < 8 || d * Math.sin(Math.toRadians(Math.abs(e))) < i.radius() * .9 + 25) continue; double b = c + Math.toRadians(e), x = i.x - Math.sin(b) * (d + i.radius() * .4), z = i.z - Math.cos(b) * (d + i.radius() * .4); boolean ok = true; double lo = 99, hi = 0;
                 for (int q = -60; q <= 300 && ok; q += 10) for (int r = -36; r <= 36 && ok; r += 9) { double g = a.ground((int) (x + ux * q - uz * r), (int) (z + uz * q + ux * r)); lo = Math.min(lo, g); hi = Math.max(hi, g); ok = g > 30 && g < 46; }
-                if (ok && n++ < 50) { here++; say("course " + deg + " site " + (int) x + "_" + (int) z + " bottom " + (int) lo + "-" + (int) hi + " " + i.type + " radius " + (int) i.radius + ", " + d + " off, " + Math.abs(e) + (e > 0 ? " to port" : " to starboard")); }
+                if (ok && n++ < 50) { here++; say("course " + deg + " site " + (int) x + "_" + (int) z + " bottom " + (int) lo + "-" + (int) hi + " " + i.type() + " radius " + (int) i.radius() + ", " + d + " off, " + Math.abs(e) + (e > 0 ? " to port" : " to starboard")); }
             } } say(n + " sites on course " + deg); }
     }
     private static boolean ruin() { for (int q = -70; q <= 260; q += 2) for (int w = -24; w <= 24; w += 2) for (int y = 47; y < 63; y += 3) { BlockPos p = BlockPos.containing(start.add(ahead(q, w)).with(Direction.Axis.Y, y)); if (l.hasChunkAt(p) && !l.getBlockState(p).getFluidState().is(net.minecraft.tags.FluidTags.WATER)) { say("in the way at " + p + ": " + l.getBlockState(p)); return true; } } return false; }
