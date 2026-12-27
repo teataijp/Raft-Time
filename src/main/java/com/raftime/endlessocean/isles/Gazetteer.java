@@ -169,7 +169,7 @@ public final class Gazetteer {
             for (StructureSet s : sets) { RandomSpreadStructurePlacement pl = (RandomSpreadStructurePlacement) s.placement(); int gap = pl.spacing();
                 for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z += Math.abs(x) == r ? 1 : Math.max(1, 2 * r)) {
                     if (System.nanoTime() > end) return best; ChunkPos p = pl.getPotentialStructureChunk(st.getLevelSeed(), cx + gap * x, cz + gap * z); BlockPos b = pl.getLocatePos(p); if (best != null && far(b, from) >= far(best.getFirst(), from) || unseen && given.contains(key(b.getX(), b.getZ())) || !pl.isStructureChunk(st, p.x, p.z)) continue;
-                    StructureSet.StructureSelectionEntry e = chosen(s, st.getLevelSeed(), p, gen.getBiomeSource(), sm); if (e == null || !want.contains(e.structure().value())) continue; Structure q = e.structure().value(); if (!below(q) && blank(p)) continue; // the ground there is a guess, and with it the answer
+                    StructureSet.StructureSelectionEntry e = chosen(s, st.getLevelSeed(), p, gen.getBiomeSource(), sm); if (e == null || !want.contains(e.structure().value())) continue; Structure q = e.structure().value(); if (blank(p)) continue; // the ground there is a guess, and with it the answer
                     if (System.nanoTime() < end - BUDGET / 4) try { StructureStart t = q.generate(l.registryAccess(), gen, gen.getBiomeSource(), cs.randomState(), l.getStructureManager(), st.getLevelSeed(), p, 0, l, q.biomes()::contains); if (!t.isValid() || !Isles.stands(a, q, t)) continue; } catch (RuntimeException x2) { continue; }
                     best = Pair.of(b, e.structure());
                 } }
