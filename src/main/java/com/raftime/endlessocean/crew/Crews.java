@@ -117,7 +117,7 @@ public final class Crews {
             if (!v.loaded(l)) continue;
             if (c != null) {
                 for (Sailor s : c.hands.values()) if (s.leaping() && s.here()) s.fly(l);
-                if (at % 10 == 5) for (Sailor s : c.hands.values()) s.footing(l);
+                if (at % 10 == 5) Drill.tick(c, v); if (at % 10 == 5) for (Sailor s : c.hands.values()) s.footing(l);
                 if (at == 10) for (Sailor s : List.copyOf(c.hands.values())) if (s.dead()) { c.hands.remove(s.id); HANDS.remove(s.id); }
             }
             if (at != 0) continue;

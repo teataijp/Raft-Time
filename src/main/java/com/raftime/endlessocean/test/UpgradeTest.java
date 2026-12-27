@@ -1,0 +1,215 @@
+package com.raftime.endlessocean.test;
+
+import com.raftime.endlessocean.*;
+import com.raftime.endlessocean.block.*;
+import com.raftime.endlessocean.combat.AmmoType;
+import com.raftime.endlessocean.crew.*;
+import com.raftime.endlessocean.entity.ShipProjectile;
+import com.raftime.endlessocean.loot.CoinLoot;
+import com.raftime.endlessocean.ocean.*;
+import com.raftime.endlessocean.session.*;
+import com.raftime.endlessocean.ship.*;
+import com.raftime.endlessocean.ship.Upgrades.Kind;
+import dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.*;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.*;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.storage.loot.*;
+import net.minecraft.world.level.storage.loot.parameters.*;
+import net.minecraft.world.phys.*;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+import java.util.*;
+import java.util.function.Supplier;
+
+/**
+ * Gold coins, upgrade papers and what they do to a ship (-Dendlessocean.upgradetest=true): the numbers, every way to click papers in and out,
+ * guns, hull, crew, real sailing at 0 to 100 speed papers with people and animals on deck, and what is left when she is lost.
+ * A second start on the same world checks that the papers were saved. -Dendlessocean.upgradetest.only=sailing does one part.
+ */
+public final class UpgradeTest {
+    private UpgradeTest() {}
+    private static MinecraftServer srv; private static ServerLevel l; private static volatile long ticks; private static int checks, failed; private static ServerPlayer a, mate; private static Vec3 sea; private static volatile Runnable each;
+    private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
+    private static void note(String s) { System.out.println("[XTEST] note " + s); }
+    private static String f(double v) { return String.format(Locale.ROOT, "%.2f", v); }
+    private static <T> T get(Supplier<T> s) { return srv.submit(s).join(); }
+    private static void on(Runnable q) { srv.submit(q).join(); }
+    private static void ticks(int n) throws InterruptedException { long until = ticks + n; while (ticks < until) Thread.sleep(1); }
+    private interface Part { void run() throws Exception; }
+    private static final String ONLY = System.getProperty("endlessocean.upgradetest.only", "");
+    private static void part(String n, Part q) { if (!ONLY.isEmpty() && !List.of(ONLY.split(",")).contains(n)) return; try { q.run(); } catch (Throwable t) { t.printStackTrace(); check(n, false, "threw " + t); } each = null; }
+
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post e) {
+        if (srv == null) { srv = e.getServer(); l = srv.overworld(); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); CrewConfig.ENEMIES.set(false); srv.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, srv); Thread t = new Thread(UpgradeTest::script, "upgrade test"); t.setDaemon(true); t.start(); }
+        for (ServerPlayer p : srv.getPlayerList().getPlayers()) if (p.connection != null) p.connection.resetPosition(); Runnable r = each; if (r != null) try { r.run(); } catch (Throwable x) { x.printStackTrace(); check("every tick", false, x + ""); each = null; } ticks++;
+    }
+    private static void script() {
+        try {
+            if (Fleet.of(l).all().stream().anyMatch(v -> v.name.equals("Ledger"))) { again(); return; }
+            numbers(); part("coins", UpgradeTest::coins); on(() -> sea = ClientDemo.openSea(l)); a = get(() -> ShipTest.mock(srv, "Anna")); mate = get(() -> ShipTest.mock(srv, "Mate")); on(() -> { for (ServerPlayer p : List.of(a, mate)) { p.setGameMode(GameType.SURVIVAL); p.setInvulnerable(true); p.setNoGravity(true); } }); at(sea); settle();
+            part("menu", UpgradeTest::menu); part("strength", UpgradeTest::strength); part("lost", UpgradeTest::lost); part("sailing", UpgradeTest::sailing); part("rocks", UpgradeTest::rocks); part("saved", UpgradeTest::saved);
+        } catch (Throwable t) { t.printStackTrace(); check("script", false, t + ""); }
+        finally { each = null; System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
+    }
+    private static Vec3 here; private static void at(Vec3 p) { here = p; on(() -> { for (ServerPlayer q : List.of(a, mate)) { q.teleportTo(l, p.x, 85, p.z, 0, 0); l.getChunkSource().move(q); } }); }
+    /** Waits until the sea around is there and alive. */
+    private static void settle() throws Exception { for (int i = 0; i < 300; i++) { ticks(10); if (get(() -> { for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) if (!l.isPositionEntityTicking(BlockPos.containing(here.x + x * 16, 63, here.z + z * 16))) return false; return true; })) return; } note("the sea at " + here + " was slow to come"); }
+
+    // ---------------------------------------------------------------- numbers
+
+    private static void numbers() {
+        for (Kind k : Kind.values()) { StringBuilder b = new StringBuilder(); for (int n : new int[]{0, 1, 10, 100, 1000}) b.append(n).append(": +").append(f(100 * Upgrades.bonus(k, n))).append("%  "); note(k + " " + b); }
+        boolean flat = true; for (Kind k : List.of(Kind.CANNON, Kind.HULL, Kind.CREW)) for (int n : new int[]{0, 1, 10, 100, 1000, 1000000}) flat &= Math.abs(Upgrades.bonus(k, n) - n * .05) < 1e-6; check("guns, hull and crew gain five percent a paper, without end", flat, "");
+        for (int n = 0; n <= 100; n++) flat &= Math.abs(Upgrades.bonus(Kind.SPEED, n) - n * .025) < 1e-9; check("speed gains 2.5 percent a paper up to 100", flat && Upgrades.bonus(Kind.SPEED, 101) == Upgrades.bonus(Kind.SPEED, 100), "100 papers " + f(100 * Upgrades.bonus(Kind.SPEED, 100)) + "%");
+    }
+
+    // ---------------------------------------------------------------- coins
+
+    private static int[] roll(String table, int n) {
+        LootTable t = srv.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse(table))); int with = 0, all = 0, most = 0;
+        for (int i = 0; i < n; i++) { int c = 0; for (ItemStack s : t.getRandomItems(new LootParams.Builder(l).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST))) if (s.is(Reg.GOLD_COIN.get())) c += s.getCount(); if (c > 0) with++; all += c; most = Math.max(most, c); } return new int[]{with, all, most};
+    }
+    private static void coins() {
+        for (String t : List.of("endlessocean:chests/main", "endlessocean:chests/side", "endlessocean:chests/secret", "endlessocean:chests/wreck", "endlessocean:chests/wreck_main", "endlessocean:chests/enemy_captain_1", "minecraft:chests/simple_dungeon", "minecraft:chests/village/village_weaponsmith", "minecraft:chests/shipwreck_treasure", "minecraft:chests/end_city_treasure", "minecraft:chests/nether_bridge")) { int[] r = get(() -> roll(t, 1500)); check("coins in " + t, r[0] > 1500 * .29 && r[0] < 1500 * .39 && r[2] <= 3, r[0] + " of 1500 chests, " + r[1] + " coins, at most " + r[2]); }
+        List<String> trials = new ArrayList<>(), chests = new ArrayList<>(); on(() -> srv.reloadableRegistries().get().registryOrThrow(Registries.LOOT_TABLE).keySet().forEach(k -> { if (k.toString().startsWith("endlessocean:chests/temple/")) trials.add(k.toString()); if (CoinLoot.holds(k)) chests.add(k.toString()); }));
+        int bad = 0; for (String t : trials) bad += get(() -> roll(t, 60))[0]; check("no trial ever pays coins", trials.size() >= 7 && bad == 0, trials.size() + " trials, " + bad + " with coins"); note(chests.size() + " chest tables can hold coins");
+        List<ItemStack> in = new ArrayList<>(Collections.nCopies(9, new ItemStack(Items.GOLD_INGOT))); in.set(4, new ItemStack(Items.GOLD_BLOCK)); CraftingInput g = CraftingInput.of(3, 3, in); ItemStack made = get(() -> srv.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, g, l).map(r -> r.value().assemble(g, l.registryAccess())).orElse(ItemStack.EMPTY)); check("a gold block among eight ingots makes a coin", made.is(Reg.GOLD_COIN.get()) && made.getCount() == 1, made + ""); check("coins and papers stack to 64", made.getMaxStackSize() == 64 && Arrays.stream(Kind.values()).allMatch(k -> k.item().getDefaultMaxStackSize() == 64), "");
+    }
+
+    // ---------------------------------------------------------------- the tab
+
+    private static Vessel boat(ServerPlayer p, Vec3 at) { return ClientDemo.boat(l, p, at, 15, 7, 3, true); }
+    private static void wheel(Vessel v) { l.setBlock(v.core.offset(0, 3, -4), ClientDemo.wheel(), 3); }
+    private static ShipMenu menu(ServerPlayer p, Vessel v) { Vec3 w = Ships.toWorld(v.sub(l).logicalPose(), Vec3.atBottomCenterOf(v.core.offset(0, 3, -5))); p.closeContainer(); p.setPos(w); ShipControl.operate(p, v.core.offset(0, 3, -4)); CrewNet.act(p, CrewNet.Act.MENU); return p.containerMenu instanceof ShipMenu m ? m : null; }
+    private static void click(ServerPlayer p, int slot, int button, ClickType t) { p.containerMenu.clicked(slot, button, t, p); p.containerMenu.broadcastChanges(); }
+    private static ItemStack paper(Kind k, int n) { return new ItemStack(k.item(), n); }
+    private static long papers(ServerPlayer p, Vessel v, Kind k) { long n = Upgrades.count(v, k); for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(k.item())) n += p.getInventory().getItem(i).getCount(); if (p.containerMenu.getCarried().is(k.item())) n += p.containerMenu.getCarried().getCount(); for (Entity e : l.getAllEntities()) if (e instanceof ItemEntity i && i.isAlive() && i.getItem().is(k.item())) n += i.getItem().getCount(); return n; }
+    private static void menu() throws Exception {
+        Vessel v = get(() -> boat(a, sea)); ticks(5); on(() -> wheel(v)); ticks(40);
+        on(() -> {
+            ShipMenu m = menu(a, v); check("the menu opens", m != null, ""); int first = m.slots.size() - 4, bar = first - 9; m.clickMenuButton(a, 301); var inv = a.getInventory(); inv.clearContent();
+            inv.setItem(0, paper(Kind.SPEED, 64)); click(a, bar, 0, ClickType.PICKUP); click(a, first, 1, ClickType.PICKUP); check("a right click puts one in", Upgrades.count(v, Kind.SPEED) == 1 && m.getCarried().getCount() == 63, Upgrades.count(v, Kind.SPEED) + ""); click(a, first, 0, ClickType.PICKUP); check("a left click the rest", Upgrades.count(v, Kind.SPEED) == 64 && m.getCarried().isEmpty(), "");
+            inv.setItem(0, paper(Kind.SPEED, 64)); click(a, bar, 0, ClickType.PICKUP); click(a, first, 0, ClickType.PICKUP); check("the 101st speed paper stays in the hand", Upgrades.count(v, Kind.SPEED) == 100 && m.getCarried().getCount() == 28, Upgrades.count(v, Kind.SPEED) + " aboard, " + m.getCarried().getCount() + " in hand"); click(a, bar, 0, ClickType.PICKUP); click(a, bar, 0, ClickType.QUICK_MOVE); check("and in the bag on a shift-click", Upgrades.count(v, Kind.SPEED) == 100 && inv.countItem(Kind.SPEED.item()) == 28, inv.countItem(Kind.SPEED.item()) + ""); check("the tab promises nothing more", m.book().papers().next().get(0) == 0, "");
+            inv.setItem(1, paper(Kind.HULL, 5)); click(a, bar + 1, 0, ClickType.PICKUP); click(a, first, 0, ClickType.PICKUP); check("a slot takes only its own kind", m.getCarried().getCount() == 5 && Upgrades.count(v, Kind.HULL) == 0, ""); click(a, first + 2, 0, ClickType.PICKUP); check("and the hull paper goes to the hull", Upgrades.count(v, Kind.HULL) == 5, "");
+            for (int r = 0; r < 16; r++) { inv.setItem(2, paper(Kind.CANNON, 64)); click(a, bar + 2, 0, ClickType.QUICK_MOVE); } check("a thousand and more go in by shift-click", Upgrades.count(v, Kind.CANNON) == 1024 && inv.getItem(2).isEmpty(), Upgrades.count(v, Kind.CANNON) + ""); check("the slot shows a stack, the book the number", m.getSlot(first + 1).getItem().getCount() == 64 && m.book().papers().count().get(1) == 1024, "");
+            var b = m.book().papers(); check("the tab tells what there is and what the next one brings", Math.abs(b.now().get(1) - 51.2) < 1e-6 && Math.abs(b.next().get(1) - .05) < 1e-9 && Math.abs(b.now().get(0) - 2.5) < 1e-9, b + "");
+            inv.setItem(3, paper(Kind.CREW, 7)); click(a, first + 3, 3, ClickType.SWAP); check("a number key puts a stack in", Upgrades.count(v, Kind.CREW) == 7 && inv.getItem(3).isEmpty(), ""); click(a, first + 3, 3, ClickType.SWAP); check("and takes it out", Upgrades.count(v, Kind.CREW) == 0 && inv.getItem(3).getCount() == 7, "");
+            click(a, first + 1, 0, ClickType.PICKUP); check("out come at most 64", m.getCarried().getCount() == 64 && Upgrades.count(v, Kind.CANNON) == 960, ""); click(a, first + 1, 0, ClickType.PICKUP); click(a, first + 1, 0, ClickType.QUICK_MOVE); check("also into the bag", Upgrades.count(v, Kind.CANNON) == 960 && inv.countItem(Kind.CANNON.item()) == 64, "");
+            inv.setItem(4, new ItemStack(Reg.NETHERITE_HULL.get())); click(a, bar + 4, 0, ClickType.QUICK_MOVE); check("on this tab nothing slips into the slots of the other", Fittings.fitted(v).isEmpty(), ""); m.clickMenuButton(a, 300); for (int i = 0; i < 36; i++) if (inv.getItem(i).is(Reg.NETHERITE_HULL.get())) { click(a, i < 9 ? bar + i : bar - 36 + i, 0, ClickType.QUICK_MOVE); break; } check("on the first tab it does", Fittings.armoured(v), ""); m.clickMenuButton(a, 301);
+            // thousands of wild clicks: nothing may be lost or doubled
+            click(a, first, 0, ClickType.QUICK_MOVE); long[] had = new long[4]; for (Kind k : Kind.values()) had[k.ordinal()] = papers(a, v, k); Random r = new Random(7); ClickType[] t = {ClickType.PICKUP, ClickType.QUICK_MOVE, ClickType.SWAP, ClickType.THROW, ClickType.PICKUP_ALL, ClickType.QUICK_CRAFT}; int wild = 0; boolean over = false;
+            for (int i = 0; i < 6000; i++) { int s = r.nextInt(3) == 0 ? first + r.nextInt(4) : r.nextInt(8) == 0 ? -999 : bar - 27 + r.nextInt(36); ClickType c = t[r.nextInt(t.length)]; if (s < 0 && c != ClickType.PICKUP && c != ClickType.QUICK_CRAFT) continue; click(a, s, c == ClickType.SWAP ? r.nextInt(9) : c == ClickType.QUICK_CRAFT ? r.nextInt(3) + 4 * r.nextInt(2) : r.nextInt(2), c); wild++; for (int q = 0; q < inv.getContainerSize(); q++) over |= inv.getItem(q).getCount() > 64; over |= Upgrades.count(v, Kind.SPEED) > 100; }
+            boolean same = true; StringBuilder d = new StringBuilder(); for (Kind k : Kind.values()) { long now = papers(a, v, k); same &= now == had[k.ordinal()]; d.append(k).append(' ').append(had[k.ordinal()]).append(" to ").append(now).append("  "); } check("wild clicking loses and doubles nothing", same && !over, wild + " clicks, " + d); m.setCarried(ItemStack.EMPTY); a.closeContainer(); ShipControl.leave(a);
+            // somebody of the same team
+            if (ModList.get().isLoaded("ftbteams")) note("teams are FTB's here; the mate is checked without them"); else {
+                Upgrades.set(l, v, Kind.HULL, 10); var team = l.getScoreboard().addPlayerTeam("crew1"); l.getScoreboard().addPlayerToTeam("Anna", team); l.getScoreboard().addPlayerToTeam("Mate", team); ShipMenu q = menu(mate, v); check("a mate can open it", q != null, "allied " + Teams.allied(a.getUUID(), mate.getUUID())); if (q == null) return;
+                mate.getInventory().clearContent(); mate.getInventory().setItem(0, paper(Kind.HULL, 3)); click(mate, bar, 0, ClickType.QUICK_MOVE); check("a mate may add papers", Upgrades.count(v, Kind.HULL) == 13, ""); click(mate, first + 2, 0, ClickType.PICKUP); click(mate, first + 2, 0, ClickType.QUICK_MOVE); click(mate, first + 2, 1, ClickType.SWAP); click(mate, first + 2, 1, ClickType.THROW); check("but not take any", Upgrades.count(v, Kind.HULL) == 13 && q.getCarried().isEmpty() && mate.getInventory().countItem(Kind.HULL.item()) == 0, Upgrades.count(v, Kind.HULL) + "");
+            }
+            mate.closeContainer(); ShipControl.leave(mate); a.getInventory().clearContent(); mate.getInventory().clearContent();
+        });
+        on(() -> { List<Entity> lying = new ArrayList<>(); for (Entity e : l.getAllEntities()) if (e instanceof ItemEntity) lying.add(e); lying.forEach(Entity::discard); Shipyard.dissolve(l, v); });
+    }
+
+    // ---------------------------------------------------------------- guns, hull and crew
+
+    private static float shot(Vessel v, LivingEntity x) { x.setHealth(x.getMaxHealth()); x.invulnerableTime = 0; ShipProjectile s = new ShipProjectile(Reg.PROJECTILE.get(), l); s.launch(a, AmmoType.IRON_SHOT, x.position().add(-2, 1, 0), new Vec3(3, 0, 0), v.core); l.addFreshEntity(s); for (int i = 0; i < 4 && !s.isRemoved(); i++) s.tick(); return x.getMaxHealth() - x.getHealth(); }
+    private static void strength() throws Exception {
+        Vessel v = get(() -> boat(a, sea)); ticks(40); Mob x = get(() -> { Mob q = EntityType.IRON_GOLEM.create(l); q.setNoAi(true); q.setNoGravity(true); q.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024); q.moveTo(sea.x + 14, 80, sea.z); l.addFreshEntity(q); return q; }); ticks(5); double[] base = new double[2];
+        for (int n : new int[]{0, 1, 10, 100, 500}) on(() -> { Upgrades.set(l, v, Kind.CANNON, n); double d = shot(v, x); if (n == 0) base[0] = d; check("a ball with " + n + " cannon papers", base[0] > 20 && Math.abs(d - Math.min(1024, base[0] * (1 + .05 * n))) < base[0] * .05 + .5, f(d) + " damage, x" + f(d / base[0])); });
+        for (int n : new int[]{0, 1, 10, 100, 1000}) on(() -> { Upgrades.set(l, v, Kind.HULL, n); BlockPos p = v.core.offset(1, 0, 2); float full = ShipDurability.hp(l, p); if (n == 0) base[1] = full; boolean held = !ShipDurability.damage(l, p, full * .98f, ShipDurability.Cause.PLAYER) && !l.getBlockState(p).isAir(); ShipDurability.repair(l, p, 1e9f); check("a plank with " + n + " hull papers", held && Math.abs(full / base[1] - 1 - .05 * n) < .001, "bears " + f(full)); });
+        on(() -> { BlockPos p = v.core.offset(1, 0, 2); check("and breaks beyond that", ShipDurability.damage(l, p, ShipDurability.hp(l, p) * 1.01f, ShipDurability.Cause.PLAYER), ""); });
+        if (Echoes.present()) { on(() -> { x.discard(); Shipyard.dissolve(l, v); }); return; }
+        Echoes.standIn = EntityType.WOLF; Wolf w = get(() -> { Wolf q = EntityType.WOLF.create(l); q.setTame(true, true); q.setOwnerUUID(a.getUUID()); Vec3 s = Crew.world(l, v.core.offset(1, 3, 1)); q.moveTo(s.x, s.y - .4, s.z); l.addFreshEntity(q); return q; }); ticks(20); check("signed on", get(() -> { a.setPos(Ships.toWorld(v.sub(l).logicalPose(), Vec3.atBottomCenterOf(v.core.offset(-1, 3, 1)))); return Crews.sign(a, w); }) && get(() -> Crews.hands(v.id).size()) == 1, ""); float hp = w.getMaxHealth(); on(() -> w.setHealth(hp / 2)); double[] hit = new double[1];
+        for (int n : new int[]{0, 1, 10, 100, 1000}) { on(() -> Upgrades.set(l, v, Kind.CREW, n)); ticks(25); on(() -> { double k = 1 + .05 * n, want = Math.min(1024, hp * k); x.setHealth(1024); x.invulnerableTime = 0; x.hurt(l.damageSources().mobAttack(w), 4); double blow = 1024 - x.getHealth(); if (n == 0) hit[0] = blow; float before = w.getHealth(); w.invulnerableTime = 0; w.hurt(l.damageSources().generic(), 1); double lost = before - w.getHealth(), whole = want / Math.max(1e-6, lost); w.setHealth(before);
+            check("a hand with " + n + " crew papers", Math.abs(w.getMaxHealth() - want) < .1 && Math.abs(before / want - .5) < .03 && Math.abs(blow / hit[0] - k) < .02 * k && Math.abs(whole / (hp * k) - 1) < .05, f(w.getMaxHealth()) + " health, still half of it, blow " + f(blow) + ", falls after " + f(whole) + " wounds of 1"); }); }
+        on(() -> Crews.sign(a, w)); ticks(12); check("who signs off is as before", Math.abs(w.getMaxHealth() - hp) < .01 && Math.abs(w.getHealth() - hp / 2) < 1, f(w.getHealth()) + " of " + f(w.getMaxHealth())); on(() -> { w.discard(); x.discard(); Echoes.standIn = null; Shipyard.dissolve(l, v); });
+    }
+
+    // ---------------------------------------------------------------- the end of a ship
+
+    private static int[] lying(BlockPos p) {
+        int[] n = new int[5]; for (BlockPos q : BlockPos.betweenClosed(p.offset(-14, -10, -14), p.offset(14, 16, 14))) if (l.getBlockEntity(q) instanceof ChestBlockEntity c) { n[4]++; for (int i = 0; i < 27; i++) if (Upgrades.kind(c.getItem(i)) instanceof Kind k) n[k.ordinal()] += c.getItem(i).getCount(); }
+        for (ItemEntity e : l.getEntitiesOfClass(ItemEntity.class, new AABB(p).inflate(20))) if (Upgrades.kind(e.getItem()) instanceof Kind k) n[k.ordinal()] += e.getItem().getCount(); return n;
+    }
+    private static void lost() throws Exception {
+        for (int round = 0; round < 2; round++) {
+            boolean chest = round == 0; Vec3 at = sea.add(0, 0, 30 + round * 40); Vessel v = get(() -> boat(a, at)); ticks(30); int[] had = chest ? new int[]{3, 70, 0, 12} : new int[]{100, 5000, 1, 64}; on(() -> { if (chest) l.setBlock(v.core.offset(1, 1, -3), Blocks.CHEST.defaultBlockState(), 3); for (Kind k : Kind.values()) Upgrades.set(l, v, k, had[k.ordinal()]); Flooding.founder(l, v, v.sub(l)); });
+            for (int i = 0; i < 300 && get(() -> Fleet.of(l).get(v.id)) != null; i++) ticks(20); BlockPos w = Shipyard.WRECKS.get(v.id); check("she lies on the seabed", w != null, w + ""); if (w == null) continue; ticks(5); int[] n = get(() -> lying(w)); check("her papers lie in " + (chest ? "her chest" : "chests on the wreck"), Arrays.equals(Arrays.copyOf(n, 4), had) && (chest ? n[4] == 1 : n[4] >= 3), Arrays.toString(n) + " (kinds, then chests)");
+        }
+        Vessel r = get(() -> Shipyard.launch(l, Shipyard.berth(l, sea), Direction.SOUTH, a)); ticks(20); on(() -> { Upgrades.set(l, r, Kind.HULL, 130); a.getInventory().clearContent(); check("a raft taken out of the water hands her papers back", Shipyard.packUp(l, r, a) && a.getInventory().countItem(Kind.HULL.item()) == 130, a.getInventory().countItem(Kind.HULL.item()) + ""); a.getInventory().clearContent(); });
+    }
+
+    // ---------------------------------------------------------------- under way
+
+    /** A player as their own game has them: Sable leaves the hulls of a ServerPlayer to that side. In no level. */
+    private static class Body extends Player {
+        Body(ServerPlayer p, Vec3 at) { super(p.level(), p.blockPosition(), 0, p.getGameProfile()); setPos(at); setInvulnerable(true); }
+        @Override public boolean isSpectator() { return false; } @Override public boolean isCreative() { return false; }
+    }
+    private static Body body; private static Vessel v; private static final List<Mob> COWS = new ArrayList<>(); private static int held, airborne, looks, dead; private static double top, tilt, brake, was; private static String why = ""; private static long clock;
+    private static Vec3 local(Entity e) { return Ships.toLocal(v.sub(l).logicalPose(), e.position()).subtract(Vec3.atLowerCornerOf(v.core)); }
+    private static Vec3 deck(double x, double z) { return Ships.toWorld(v.sub(l).logicalPose(), Vec3.atLowerCornerOf(v.core).add(x, 3.05, z)); }
+    /** A light hull under two grand sails: about ten blocks a second without papers, close to the most a ship can do. */
+    private static void sail(Vec3 at, int papers) throws Exception {
+        at(at); settle(); v = get(() -> boat(a, at)); ticks(5);
+        on(() -> { mast(Reg.GRAND_SAIL.get(), 3); mast(Reg.GRAND_SAIL.get(), -2); int z = -7; while (l.getBlockState(v.core.offset(0, 0, z)).isAir()) z++; l.setBlock(v.core.offset(0, 0, z - 1), Reg.RUDDER.get().defaultBlockState().setValue(RudderBlock.FACING, Direction.SOUTH), 3); Upgrades.set(l, v, Kind.SPEED, papers); for (int i = 0; i < 4; i++) { Mob c = EntityType.COW.create(l); c.goalSelector.removeAllGoals(q -> true); Vec3 w = deck(i % 2 == 0 ? -1.5 : 2.5, i < 2 ? -3 : 2.5); c.moveTo(w.x, w.y, w.z); c.setPersistenceRequired(); l.addFreshEntity(c); COWS.add(c); } body = new Body(a, deck(2.3, -.5)); });
+        each = () -> {
+            if (v.sub(l) == null) return; ShipSpots.put(a, v.sub(l), Vec3.atLowerCornerOf(v.core).add(.5, 3, -4.5)); l.getChunkSource().move(a); body.baseTick(); body.travel(Vec3.ZERO); looks++; if (v.edge < 1) held++; if (((EntityMovementExtension) body).sable$getTrackingSubLevel() != v.sub(l)) airborne++;
+            for (Mob c : COWS) if (!l.isPositionEntityTicking(c.blockPosition())) { dead++; break; } double s = Math.hypot(v.motion.vx, v.motion.vz); top = Math.max(top, v.speed()); if ((was - s) * 20 > brake) { brake = (was - s) * 20; why = f(was) + " to " + f(s) + " in a tick with " + f(v.free) + " blocks free, allowed " + f(v.edge) + ", sea allows " + f(v.motion.ceiling); } was = s; tilt = Math.max(tilt, Math.toDegrees(v.motion.tilt));
+        };
+        ticks(60); if (moved(places()) > 9) note("somebody is not aboard");
+    }
+    private static void mast(SailBlock b, int z) { for (int i = 0; i < b.size.height; i++) l.setBlock(v.core.offset(0, 3 + i, z), b.defaultBlockState().setValue(SailBlock.FACING, Direction.SOUTH).setValue(SailBlock.PART, i), 3); }
+    private static List<Vec3> places() { return get(() -> { List<Vec3> o = new ArrayList<>(); for (Mob c : COWS) o.add(local(c)); o.add(local(body)); return o; }); }
+    private static double moved(List<Vec3> from) { double m = 0; List<Vec3> now = places(); for (int i = 0; i < from.size(); i++) m = Math.max(m, now.get(i).distanceTo(from.get(i))); return m; }
+    private static void fresh() { on(() -> { held = airborne = looks = dead = 0; top = tilt = brake = 0; why = ""; was = Math.hypot(v.motion.vx, v.motion.vz); clock = System.nanoTime(); }); }
+    private static String state() { return "top " + f(top) + " blocks a second, lean " + f(tilt) + ", eased off in " + held + " of " + looks + " ticks (hardest " + f(brake) + " a second" + (brake > 8 ? ": " + why : "") + "), over ground that stands still in " + dead + ", player off the deck in " + airborne + ", " + f(looks * 1e9 / (System.nanoTime() - clock)) + " ticks a second"; }
+    private static void away() { each = null; on(() -> { for (Mob c : COWS) c.discard(); COWS.clear(); if (v.sub(l) != null) Shipyard.dissolve(l, v); }); }
+    private static void storm(boolean on) { on(() -> { SeaData d = SeaData.get(srv); if (on) { EOConfig.STORM_DAMAGE.set(0.0); Weather.begin(d, l.random); d.stormHeight = 8; d.rogueAt = -1; d.activeTicks += EOConfig.STORM_RAMP.get() * 20L; d.stormPeak = 40000; } else { Weather.end(d, l.random); d.nextStorm = Long.MAX_VALUE / 2; EOConfig.STORM_DAMAGE.set(1.0); } WaveState w = Ocean.of(l).state.copy(); w.storm = on ? .9 : 0; w.waveHeight = on ? 8 : .4; w.rogueActive = false; Ocean.of(l).state = w; }); }
+
+    private static void sailing() throws Exception {
+        double base = 0; int row = 0; for (int n : new int[]{0, 25, 50, 100}) {
+            // each her own strip of new sea, so that none of it is there yet
+            sail(sea.add((row++ - 1.5) * 260, 0, 0), n); on(() -> ClientDemo.sails(l, v, true)); ticks(60 + n * 4); fresh(); List<Vec3> p = places(); Vec3 from = v.at; ticks(400); double way = v.at.subtract(from).horizontalDistance() / 20, speed = top, k = 1 + .025 * n; if (n == 0) base = speed; double off = moved(p);
+            check("people and cows stay aboard with " + n + " speed papers", off < 1.2 && airborne < 40, "moved " + f(off) + ", " + state()); check("she reaches her speed with " + n, speed > base * k * .93 && speed < base * k * 1.05, f(speed) + ", x" + f(speed / base) + " of x" + f(k) + "; over 20 seconds " + f(way) + " on average, " + f(100 * way / (base * k)) + "% of it"); check("and never brakes hard before the edge with " + n, brake < 14, f(brake) + " blocks a second lost every second at worst");
+            p = places(); fresh(); double yaw = v.yaw, turned = 0; for (int i = 0; i < 100; i++) { on(() -> v.rudder = 1); ticks(2); turned += Math.abs(ShipPhysics.wrap(v.yaw - yaw)); yaw = v.yaw; } on(() -> v.rudder = 0); double q = moved(p); check("hard over with " + n, Math.toDegrees(turned) > 90 && q < 1.5 && tilt < 25, f(Math.toDegrees(turned)) + " degrees in ten seconds, blade " + (get(() -> v.rudders.stream().anyMatch(q2 -> ShipControl.rudderWet(l, q2))) ? "wet" : "dry") + ", people and cows moved " + f(q) + ", " + state());
+            if (n == 100) {
+                ticks(100); p = places(); on(() -> body.setDeltaMovement(body.getDeltaMovement().add(0, .42, 0))); ticks(25); double j = moved(p); check("a jump at that speed ends where it began", j < 1, f(j));
+                storm(true); ticks(160); p = places(); fresh(); ticks(400); q = moved(p); check("through a storm of eight blocks with 100", q < 4 && v.sub(l) != null && !v.sinking && tilt < 35 && top < 14, "people and cows moved " + f(q) + ", " + state()); storm(false); ticks(300);
+                p = places(); double at = v.speed(); on(() -> Upgrades.set(l, v, Kind.SPEED, 0)); fresh(); ticks(10); double soon = v.speed(); ticks(300); q = moved(p); check("papers taken out slow her gently", soon > at * .8 && v.speed() < base * 1.1 && brake < 14 && q < 1.5, f(at) + ", " + f(soon) + " after half a second, " + f(v.speed()) + " after fifteen, " + state());
+            }
+            away();
+        }
+    }
+    /** Into a cliff, through a wall one block thick, and onto a shoal, all at full speed. */
+    private static void rocks() throws Exception {
+        String[] what = {"a cliff stops her", "a wall one block thick is not flown through", "she comes to rest on a shoal"}; for (int i = 0; i < 3; i++) {
+            int k = i; Vec3 at = sea.add(700 + i * 200, 0, 0); at(at.add(0, 0, 110)); settle(); int x = (int) at.x, z = (int) at.z + 230; at(new Vec3(x, 63, z)); settle(); on(() -> { for (BlockPos p : BlockPos.betweenClosed(x - 30, k == 2 ? 57 : 50, z, x + 30, k == 2 ? 61 : 90, z + (k == 0 ? 6 : k == 1 ? 0 : 60))) l.setBlock(p, Blocks.OBSIDIAN.defaultBlockState(), 2); });
+            sail(at, 100); int blocks = get(() -> Ships.profile(v.sub(l)).blocks); on(() -> ClientDemo.sails(l, v, true)); fresh(); double far = -1e9, high = 0, late = 0; for (int q = 0; q < 300; q++) { ticks(2); far = Math.max(far, v.at.z); high = Math.max(high, Math.abs(v.at.y - 63)); if (far > z - 12) late = Math.max(late, high); }
+            int left = get(() -> v.sub(l) == null ? 0 : Ships.profile(v.sub(l)).blocks), over = get(() -> (int) COWS.stream().filter(c -> c.getZ() > z + 3).count()); String d = "came at " + f(top) + ", her middle got to " + f(far - z) + " of it, now " + f(v.speed()) + ", at most " + f(high) + " up or down, " + blocks + " blocks before and " + left + " after, " + over + " cows beyond, player " + f(body.position().distanceTo(v.at)) + " from her";
+            check(what[k] + " at full speed", top > 20 && high < 10 && (k == 2 || far < z + 1 && over == 0), d); away();
+        }
+    }
+
+    // ---------------------------------------------------------------- saved
+
+    private static void saved() throws Exception { at(sea); settle(); Vessel q = get(() -> boat(a, sea)); ticks(10); on(() -> { int i = 0; for (Kind k : Kind.values()) Upgrades.set(l, q, k, new int[]{12, 345, 6789, 1}[i++]); Fleet.rename(l, q, "Ledger"); }); ticks(40); check("ready for the second start", q.name.equals("Ledger"), ""); }
+    private static void again() { Vessel q = Fleet.of(l).all().stream().filter(x -> x.name.equals("Ledger")).findFirst().orElseThrow(); check("papers are saved with the ship", Upgrades.count(q, Kind.SPEED) == 12 && Upgrades.count(q, Kind.CANNON) == 345 && Upgrades.count(q, Kind.HULL) == 6789 && Upgrades.count(q, Kind.CREW) == 1, Arrays.toString(Arrays.stream(Kind.values()).mapToInt(k -> Upgrades.count(q, k)).toArray())); check("and work from the first tick", Math.abs(q.motion.quick - 1.3) < .02, f(q.motion.quick)); }
+}

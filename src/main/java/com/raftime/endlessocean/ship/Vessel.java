@@ -35,6 +35,8 @@ public final class Vessel {
     public final LongOpenHashSet holes = new LongOpenHashSet();
     /** What the whole ship is fitted with; see Fittings. */
     net.minecraft.world.item.ItemStack fitting = net.minecraft.world.item.ItemStack.EMPTY;
+    /** Upgrade papers aboard, by Upgrades.Kind. */
+    final int[] papers = new int[Upgrades.Kind.values().length];
     /** How much more every block of her bears than on any other ship. */
     public float toughness = 1; EnemyYard.Plan plan; /** Still growing in the yard: nothing sails, floods or looks at her. */ public boolean building; EnemyYard.Posts posts; BlockPos postsAt;
     public double water, lost; public boolean sinking; public int sinkTicks;
@@ -51,7 +53,7 @@ public final class Vessel {
     // ---- only while loaded
     public final Motion motion = new Motion(); Motion.Hull hull; HullProfile hullOf; final org.joml.Vector3d hullAt = new org.joml.Vector3d(); double hullMass;
     /** Share of the top speed the loaded world allows right now, whether the ground under the hull was alive at the last look, and creatures aboard. */
-    public double edge = 1; boolean wasReady = true, lenient; int riders, waiting;
+    public double edge = 1, free, slow; boolean wasReady = true, lenient; int riders, waiting;
     boolean stirred; long steppedAt = -1, struckAt = -100; public int struckTimes;
     /** Sable's own flat-water push of this tick, straight and turning, and how the body moved right after the last step. */
     double bx, by, bz, bwx, bwy, bwz; final org.joml.Vector3d after = new org.joml.Vector3d(), afterSpin = new org.joml.Vector3d();
@@ -108,6 +110,7 @@ public final class Vessel {
         t.putLongArray("damagePos", k); t.putIntArray("damageVal", v); t.putLongArray("holes", holes.toLongArray()); t.putDouble("water", water); t.putDouble("lost", lost); t.putBoolean("sinking", sinking); t.putInt("sinkTicks", sinkTicks); t.putInt("sailed", sailed); t.putInt("crateAt", crateAt);
         if (toughness != 1) t.putFloat("toughness", toughness);
         if (!fitting.isEmpty()) t.put("fitting", fitting.save(r));
+        if (java.util.Arrays.stream(papers).anyMatch(n -> n > 0)) t.putIntArray("papers", papers.clone());
         if (look != Look.NONE) t.put("look", look.save());
         ListTag people = new ListTag(); lastLocal.forEach((u, p) -> { CompoundTag c = new CompoundTag(); c.putUUID("id", u); vec(c, "p", p); people.add(c); }); t.put("aboard", people);
         ListTag foes = new ListTag(); grudges.forEach((u, until) -> { CompoundTag c = new CompoundTag(); c.putUUID("id", u); c.putLong("until", until); foes.add(c); }); t.put("grudges", foes);
@@ -125,6 +128,7 @@ public final class Vessel {
         for (long h : t.getLongArray("holes")) s.holes.add(h); s.water = t.getDouble("water"); s.lost = t.getDouble("lost"); s.sinking = t.getBoolean("sinking"); s.sinkTicks = t.getInt("sinkTicks"); s.sailed = t.getInt("sailed"); s.crateAt = t.contains("crateAt") ? t.getInt("crateAt") : -1;
         if (t.contains("toughness")) s.toughness = t.getFloat("toughness");
         if (t.contains("fitting")) s.fitting = net.minecraft.world.item.ItemStack.parseOptional(r, t.getCompound("fitting"));
+        int[] w = t.getIntArray("papers"); for (int i = 0; i < Math.min(w.length, s.papers.length); i++) s.papers[i] = Math.max(0, w[i]); s.motion.quick = Upgrades.factor(s, Upgrades.Kind.SPEED);
         s.look = Look.load(t.getCompound("look"));
         for (Tag x : t.getList("aboard", Tag.TAG_COMPOUND)) { CompoundTag c = (CompoundTag) x; s.lastLocal.put(c.getUUID("id"), vec(c, "p")); }
         for (Tag x : t.getList("grudges", Tag.TAG_COMPOUND)) { CompoundTag c = (CompoundTag) x; s.grudges.put(c.getUUID("id"), c.getLong("until")); }
