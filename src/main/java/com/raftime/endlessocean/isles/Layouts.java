@@ -144,6 +144,8 @@ public final class Layouts {
             of(89, "the_star_calendar", 352, 400, Kind.LARGE, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.TheStarCalendar()),
             of(91, "continent", 836, 884, Kind.GRAND, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.Continent()),
             of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()).withRare(),
+            of(98, "the_red_meridian", 704, 752, Kind.GRAND, Setting.ASH, new com.raftime.endlessocean.isles.design2.TheRedMeridian()),
+            of(99, "the_hollow_sky", 580, 628, Kind.GRAND, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.TheHollowSky()),
 
             // ---- trials 101-112
             of(101, "heart_of_the_tide", 216, 266, Kind.TRIAL, Setting.TEMPERATE, new HeartOfTheTide()),

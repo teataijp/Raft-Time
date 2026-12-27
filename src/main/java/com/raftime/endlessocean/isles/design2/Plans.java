@@ -452,7 +452,7 @@ O##DO##DO
 #g__D,,,o
 #___#mr.#
 O#D#O#W#O
-* volcanic work forge h=5 roof=vault stone tall feat=buttress job=armorer:armorer fire=blast_furnace[facing=@F,lit=true] y=anvil[facing=@U] z=iron_bars
+* volcanic work forge h=5 roof=vault stone tall feat=buttress job=armorer:armorer fire=blast_furnace[facing=@F,lit=true] y=anvil[facing=@F] z=iron_bars
 O#H#O#H#O
 #........
 #..y...x#
