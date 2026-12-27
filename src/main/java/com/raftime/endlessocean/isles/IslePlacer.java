@@ -74,8 +74,6 @@ public final class IslePlacer {
     private static boolean gap(Baked b, int c, int y) { int k = b.code(c, y); return k == Baked.AIR || k == Baked.DRY || k == Baked.ROOM; }
     private static boolean wet(Baked b, int c, int y) { int k = b.code(c, y); return k == Baked.FLUID || k == Baked.BUILT + Mat.WATER.ordinal() || Baked.running(k) > 0; }
 
-    /** The block our drawing gives for one place, or null where it leaves the place to the game. */
-    public static BlockState drawn(Baked b, int c, int y) { int k = c < 0 || y < 0 || y >= b.ny ? 0 : b.code(c, y); if (k < Baked.PLACE || Baked.running(k) > 0 || Baked.lava(k) > 0) return null; Mat m = Mat.of(k >= Baked.BUILT ? k - Baked.BUILT : k - Baked.PLACE); String t = b.blocks.get(c * b.ny + y); return t != null ? exact(t, m) : fit(b, c, y, m); }
     /** Turns a material into the block that holds in its place; null leaves the spot alone. */
     private static BlockState fit(Baked b, int c, int y, Mat m) {
         String look = b.look(m); BlockState own = look == null ? state(m) : exact(look, m);
