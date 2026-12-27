@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved"
+[[mods]]
+modId = "eofilm"
+version = "1"
+displayName = "Endless Ocean film recorder"
+description = '''Test code. Never part of a release.'''
+[[mixins]]
+config = "eofilm.mixins.json"
+[[dependencies.eofilm]]
+modId = "endlessocean"
+type = "required"
+versionRange = "[1,)"
+ordering = "AFTER"

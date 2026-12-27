@@ -1,0 +1,33 @@
+package com.raftime.film;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.UUID;
+
+/** One take: how long, what the stage does each tick, and where the camera is. Times count from the first saved picture; before that it is negative. */
+abstract class Shot {
+    final String name; final double length; /** Seconds the world runs unseen before the first picture, and frames a still picture gets to settle. */ double runup = 5; int settle = 14; UUID ship;
+    private double yaw = Double.NaN;
+    Shot(String name, double length) { this.name = name; this.length = length; }
+    void tick(MinecraftServer s, double t) { Stage.steer(speed(t), Stage.start); }
+    double speed(double t) { return 9; }
+    void tock(MinecraftServer s) {}
+    void frame(Minecraft mc, Reel.Hull h, double t, float pt) {}
+    /** Time of day, wave height, and how many Echoes are signed on. */
+    long daytime() { return 700; } double waves() { return .5; } int hands() { return 0; }
+    /** Once, when all else stands. */
+    void set() {}
+    boolean cuts(int frame) { return false; }
+    /** x, y, z, yaw, pitch, field of view, roll. */
+    abstract double[] camera(Reel.Hull h, double t);
+    /** Her heading without the small swings of the helm, so that the camera seems to have some weight. */
+    double heading(Reel.Hull h) { if (Double.isNaN(yaw)) yaw = h.yaw(); double d = h.yaw() - yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return yaw += d / 24; }
+    /** From an eye and a place to look at, with the least drift of a hand. */
+    static double[] look(Vec3 eye, Vec3 to, double fov, double t, double hand) {
+        Vec3 d = to.subtract(eye); double y = Math.toDegrees(Math.atan2(-d.x, d.z)), p = -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
+        double a = Math.sin(t * .83 + 1) + .5 * Math.sin(t * 1.71 + 4), b = Math.sin(t * .97 + 2) + .5 * Math.sin(t * 1.47), c = Math.sin(t * .61 + 5);
+        return new double[]{eye.x + a * .02 * hand, eye.y + b * .02 * hand, eye.z, y + b * .09 * hand, p + a * .07 * hand, fov, c * .12 * hand};
+    }
+}

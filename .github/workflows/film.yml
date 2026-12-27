@@ -1,0 +1,56 @@
+# Films the running game picture by picture (src/film): each entry of .github/film-run is one take on a machine of its own. The game's clock waits for
+# every picture, so it does not matter how long one takes. Mods and shader packs are fetched for the run only. Output: branches out-film-NAME.
+name: film
+on: { push: { branches: ['atm10-film'], paths: ['.github/film-run'] } }
+concurrency: { group: film, cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { runs: "${{ steps.p.outputs.runs }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "runs=$(jq -c . .github/film-run)" >> "$GITHUB_OUTPUT"
+  take:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy: { fail-fast: false, matrix: { run: "${{ fromJSON(needs.plan.outputs.runs) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 ffmpeg >/dev/null
+      - name: What the other mods look like from outside
+        if: matrix.run.probe
+        shell: bash
+        run: |
+          set +e; mkdir -p run/client/mods /tmp/out; python3 ci/fetch_client.py run/client/mods sodium iris; python3 ci/fetch_film.py mods run/client/mods iceandfire-ce | tee /tmp/out/mods.txt
+          for j in run/client/mods/*.jar; do for c in $(unzip -Z1 $j | grep -E '${{ matrix.run.probe }}'); do javap -protected -cp $j "$(echo ${c%.class} | tr / .)" ; done; done > /tmp/out/api.txt 2>&1; wc /tmp/out/api.txt
+      - run: ./gradlew classes filmClasses -Dfilm=1 --console=plain 2>&1 | tee /tmp/compile.log | tail -40; exit ${PIPESTATUS[0]}
+        shell: bash
+      - name: The take
+        if: matrix.run.clip
+        shell: bash
+        run: |
+          set +e; mkdir -p run/client/mods run/mods run/client/shaderpacks run/client/config; echo eula=true > run/eula.txt; V="-Dfilm=1 -Dt.film=${{ matrix.run.clip }} -Dt.filmfar=${{ matrix.run.far || 16 }} ${{ matrix.run.with }}"
+          python3 ci/fetch_echo.py echo-warrior.jar; V="$V -Dt.echo=true"
+          [ -n "${{ matrix.run.mods }}" ] && python3 ci/fetch_film.py mods run/mods ${{ matrix.run.mods }} && cp run/mods/*.jar run/client/mods/
+          python3 ci/fetch_client.py run/client/mods sodium iris
+          if [ -n "${{ matrix.run.shader }}" ]; then P=run/client/shaderpacks/${{ matrix.run.shader }}.zip; python3 ci/fetch_client.py run/client/shaderpacks ${{ matrix.run.shader }}; python3 ci/fetch_film.py profile $P ${{ matrix.run.profile || 'HIGH' }} ${{ matrix.run.options }}; printf 'shaderPack=%s.zip\nenableShaders=true\n' "${{ matrix.run.shader }}" > run/client/config/iris.properties; else printf 'enableShaders=false\n' > run/client/config/iris.properties; fi
+          printf 'online-mode=false\nlevel-type=minecraft\\:normal\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=4\nsimulation-distance=4\nspawn-protection=0\n' > run/server.properties
+          printf 'renderDistance:${{ matrix.run.far || 16 }}\nsimulationDistance:12\nmaxFps:260\ngraphicsMode:1\nao:true\nparticles:0\nenableVsync:false\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nguiScale:1\nmipmapLevels:4\nbiomeBlendRadius:5\nentityDistanceScaling:3.0\nhideGui:true\npauseOnLostFocus:false\n' > run/client/options.txt
+          ./gradlew runServer $V --console=plain > server.log 2>&1 & for i in $(seq 1 160); do grep -q 'Done (' server.log && break; sleep 3; done; sleep 10; pkill -TERM -f DevLaunch; sleep 25; mkdir -p run/client/saves; cp -r run/world run/client/saves/world; rm -f run/client/saves/world/session.lock
+          export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 MESA_GLSL_VERSION_OVERRIDE=460 LP_NUM_THREADS=4 ALSOFT_DRIVERS=null; W=${{ matrix.run.wide || 1920 }}; H=${{ matrix.run.high || 1080 }}
+          xvfb-run -a -s "-screen 0 ${W}x${H}x24" ./gradlew runClient $V -Dclienttest=single -Dwide=$W -Dhigh=$H --console=plain > client.log 2>&1 &
+          for i in $(seq 1 4000); do sleep 5; grep -qE 'FILM\] THE END|BUILD FAILED|Game crashed' client.log && break; done; sleep 5; pkill -9 -f DevLaunch; grep -ah 'FILM\]' client.log | tail -60; exit 0
+      - name: Publish the film, some stills and the logs
+        if: always()
+        shell: bash
+        run: |
+          set +e; mkdir -p /tmp/out; cp /tmp/compile.log run/client/film/* server.log client.log run/client/crash-reports/* /tmp/out/ 2>/dev/null; cd /tmp/out
+          for f in *.mp4; do [ -f "$f" ] || continue; n=${f%.mp4}; D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $f); for i in 0 1 2 3 4 5 6 7; do ffmpeg -nostdin -loglevel error -y -ss $(python3 -c "print(min($D*($i+.5)/8,$D-.04))") -i $f -frames:v 1 -q:v 2 ${n}_$i.jpg; done
+            ffmpeg -nostdin -loglevel error -y -i $f -vf "fps=2,scale=480:-2,tile=5x7:padding=4" -frames:v 1 -q:v 3 ${n}_sheet.jpg; done
+          cd /tmp/out; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-film-${{ matrix.run.name }}"; git init -q -b "$B"; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Take of $GITHUB_SHA"; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} "$B"

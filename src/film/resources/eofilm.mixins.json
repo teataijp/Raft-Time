@@ -1,0 +1,6 @@
+{
+  "required": true, "minVersion": "0.8", "package": "com.raftime.film.mixin", "compatibilityLevel": "JAVA_21",
+  "mixins": ["ServerClockMixin"],
+  "client": ["FrameMixin", "TimerMixin", "FilmCameraMixin", "SkipMixin", "IrisClockMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
