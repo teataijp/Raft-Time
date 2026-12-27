@@ -53,7 +53,7 @@ final class Works {
      */
     static double[] tower(LargeKit I, double x0, double z0, double R, int h, Mat m, Top top, double ruin, Mat roof, double dx, double dz) {
         final double x = Math.floor(x0) + .5, z = Math.floor(z0) + .5; final int d = face(dx, dz), bx = DX[d], bz = DZ[d], y = body(I, x, z, R, h, m, ruin, roof); // y = floor block inside
-        final int in = (int) Math.floor(R - 1.2 + .3), door = clip(I.at(x + bx * (R + 3), z + bz * (R + 3)), y + 1, y + h - 4); final String away = FACE[d], w = "minecraft:ladder[facing=" + away + "]";
+        final int in = (int) Math.ceil(R - 1.2) - 1 /* the last free block before the wall, as body leaves it */, door = clip(I.at(x + bx * (R + 3), z + bz * (R + 3)), y + 1, y + h - 4); final String away = FACE[d], w = "minecraft:ladder[facing=" + away + "]";
         I.built(() -> {
             for (int q = y + 1; q <= y + h; q++) { double px = x - bx * in, pz = z - bz * in; I.put(px - bx, q, pz - bz, m); if (in == 1) for (int s = -1; s < 2; s += 2) I.put(px - bz * s, q, pz + bx * s, m); I.block(px, q, pz, w, WHEAT); }
             for (double a = in + 1; a <= R + 3; a++) for (int q = 0; q < 2; q++) I.put(x + bx * a, door + q, z + bz * a, AIR); for (double a = in + 1; a <= R + 3; a++) { double px = x + bx * a, pz = z + bz * a; for (int q = 1; q < 5 && (q == 1 || I.at(px, pz) < door - q + 1); q++) I.put(px, door - q, pz, m); }

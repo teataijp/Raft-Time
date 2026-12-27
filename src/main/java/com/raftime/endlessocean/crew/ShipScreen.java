@@ -45,20 +45,22 @@ final class ShipScreen extends AbstractContainerScreen<ShipMenu> {
     /** A share in percent with as many places as it takes to tell it from nothing. */
     static String percent(double v) { v *= 100; if (v <= 0) return "0"; java.math.BigDecimal b = v >= 100 ? java.math.BigDecimal.valueOf(Math.round(v)) : java.math.BigDecimal.valueOf(v).setScale(v >= 10 ? 1 : 2, java.math.RoundingMode.HALF_UP); if (v < 0.1) b = new java.math.BigDecimal(v).round(new java.math.MathContext(2)); return b.signum() == 0 ? "0" : b.stripTrailingZeros().toPlainString(); }
     static String number(int n) { return String.format(Locale.ROOT, "%,d", n); }
+    /** What the tab says while the config holds papers back: below zero the server sends how much of them works. */
+    private static net.minecraft.network.chat.MutableComponent held(double next) { return next > -1e-6 ? Component.translatable("endlessocean.upgrade.paused") : Component.translatable("endlessocean.upgrade.held", percent(-next)); }
     private void upgrades(GuiGraphics g) {
         CrewNet.Papers p = menu.book == null ? null : menu.book.papers();
         for (Slot s : menu.slots) if (s instanceof ShipMenu.Papers q) {
             int i = q.kind.ordinal(), x = leftPos + s.x, y = topPos + s.y, right = leftPos + imageWidth - 14, ink = 0xFF000000 | INKS[i]; well(g, x, y, s.hasItem() ? INKS[i] : 0x6B5C3C); if (!s.hasItem()) { com.mojang.blaze3d.systems.RenderSystem.enableBlend(); g.blit(gui("slot_upgrade_" + q.kind.id), x, y, 0, 0, 16, 16, 16, 16); }
             if (i > 0) g.fill(x + 23, y - 6, right, y - 5, 0x18D8B36A); Component name = Component.translatable("endlessocean.upgrade." + q.kind.id); g.drawString(font, name, x + 23, y - 1, 0xFF000000 | PALE, false); if (p == null) continue;
             int n = p.count().get(i); g.drawString(font, "× " + number(n), x + 23 + font.width(name) + 6, y - 1, 0xFF000000 | (n > 0 ? GOLD : DIM), false); String now = "+" + percent(p.now().get(i)) + "%"; g.drawString(font, now, right - font.width(now), y - 1, n > 0 ? ink : 0xFF000000 | DIM, false);
-            g.drawString(font, p.next().get(i) < 0 ? Component.translatable("endlessocean.upgrade.held", percent(-p.next().get(i))) : p.next().get(i) > 0 ? Component.translatable("endlessocean.upgrade.next", percent(p.next().get(i))) : Component.translatable("endlessocean.upgrade.full"), x + 23, y + 9, 0xFF000000 | DIM, false);
+            g.drawString(font, p.next().get(i) < 0 ? held(p.next().get(i)) : p.next().get(i) > 0 ? Component.translatable("endlessocean.upgrade.next", percent(p.next().get(i))) : Component.translatable("endlessocean.upgrade.full"), x + 23, y + 9, 0xFF000000 | DIM, false);
         }
     }
     // the true number stands beside the slot
     @Override protected void renderSlotContents(GuiGraphics g, ItemStack s, Slot at, @org.jetbrains.annotations.Nullable String n) { super.renderSlotContents(g, s, at, at instanceof ShipMenu.Papers ? "" : n); }
     private List<Component> about(ShipMenu.Papers s) {
         List<Component> t = new ArrayList<>(); CrewNet.Papers p = menu.book == null ? null : menu.book.papers(); if (p == null) return t; int n = p.count().get(s.kind.ordinal());
-        t.add(line("endlessocean.upgrade." + s.kind.id + ".desc", ChatFormatting.GRAY)); if (n > 0) t.add(line("endlessocean.upgrade.aboard", ChatFormatting.GOLD, number(n), percent(p.now().get(s.kind.ordinal())))); if (p.next().get(s.kind.ordinal()) < 0) t.add(line("endlessocean.upgrade.held", ChatFormatting.GOLD, percent(-p.next().get(s.kind.ordinal())))); t.add(line(n == 0 ? "endlessocean.upgrade.put" : p.owner() ? "endlessocean.upgrade.take" : "endlessocean.upgrade.not_yours", ChatFormatting.DARK_GRAY)); return t;
+        t.add(line("endlessocean.upgrade." + s.kind.id + ".desc", ChatFormatting.GRAY)); if (n > 0) t.add(line("endlessocean.upgrade.aboard", ChatFormatting.GOLD, number(n), percent(p.now().get(s.kind.ordinal())))); if (p.next().get(s.kind.ordinal()) < 0) t.add(held(p.next().get(s.kind.ordinal())).withStyle(ChatFormatting.GOLD)); t.add(line(n == 0 ? "endlessocean.upgrade.put" : p.owner() ? "endlessocean.upgrade.take" : "endlessocean.upgrade.not_yours", ChatFormatting.DARK_GRAY)); return t;
     }
 
     /** A dark plate with a gold line along the top, as the helm's display has it. */

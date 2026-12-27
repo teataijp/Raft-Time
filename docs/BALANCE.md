@@ -16,7 +16,7 @@ The forces are in `ship/Motion.java`, which needs no Minecraft and can be run al
 ## Upgrade papers and gold coins
 | Paper | Each | At most | Counts for |
 |---|---|---|---|
-| Speed | +2.5% (`speedPaper`) | 100, so 3.5 times (`speedPapersMost`); for now 25 of them work (`calmSpeedPapers`), 1.63 times | pace; the rate of turn grows with its root |
+| Speed | +2.5% (`speedPaper`) | 100, so 3.5 times (`speedPapersMost`); for now at most 25 of them work (`calmSpeedPapers`, 0 to 25), 1.63 times | pace; the rate of turn grows with its root |
 | Cannon damage | +5% (`cannonPaper`) | no limit | every gun mounted on the ship |
 | Hull | +5% (`hullPaper`) | no limit | what each block bears |
 | Crew | +5% (`crewPaper`) | no limit | health and blows of signed-on Echoes, not of players |

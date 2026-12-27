@@ -18,7 +18,7 @@ jobs:
     strategy: { fail-fast: false, matrix: { part: "${{ fromJSON(needs.plan.outputs.parts) }}" } }
     name: ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 38
+    timeout-minutes: 52
     env: { S: /tmp/srv, O: /tmp/o }
     steps:
       - uses: actions/checkout@v4
@@ -46,9 +46,9 @@ jobs:
           df -h / | tail -1 | tee -a $O/machine.txt
       - name: Runs
         shell: bash
-        timeout-minutes: 27
+        timeout-minutes: 41
         run: |
-          set +e; . .github/pack-run; export DEADLINE=$(( $(date +%s) + 1480 )); R="python3 $PWD/ci/pack_run.py"; J=$(ls $PWD/build/libs/endlessocean-atm10a-*.jar | head -1); cd $S; mkdir -p dump/packreport; E=-Dendlessocean
+          set +e; . .github/pack-run; case " ${{ matrix.part }} " in *" old "*) T=2300;; *) T=1480;; esac; export DEADLINE=$(( $(date +%s) + T )); R="python3 $PWD/ci/pack_run.py"; J=$(ls $PWD/build/libs/endlessocean-atm10a-*.jar | head -1); cd $S; mkdir -p dump/packreport; E=-Dendlessocean
           boot() { log=$1; secs=$2; shift 2; printf -- '-Xms1500m -Xmx%s -XX:+UseG1GC -XX:MaxMetaspaceSize=1500m -Djava.awt.headless=true %s\n' "${HEAP:-5000m}" "$*" > user_jvm_args.txt; $R boot $S $O/$log $secs $STOP; STOP=; }
           for r in ${{ matrix.part }}; do [ $r = base ] && rm -f mods/endlessocean*.jar || cp $J mods/; case $r in again|existing) ;; *) rm -rf world;; esac; case $r in
             base) STOP=stop; boot 01-pack-alone.log 900;; # the pack alone makes a world ...
@@ -59,10 +59,11 @@ jobs:
             restart) boot 22-restart.log 800 $E.shiptest=true $E.shiptest.only=restart; boot 23-restart-again.log 600 $E.shiptest=true;;
             loot) boot 07-loot.log 900 $E.loottest=true;;
             echoes) boot 25-echoes.log 1200 $E.echotest=true $E.echotest.who=all;;
+            people) boot 27-people.log 1100 $E.peopletest=true;;
             duel) boot 26-duel.log 1200 $E.echotest=true $E.echotest.who=${DUEL:-selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle};;
             enemy) boot 20-enemy.log 1200 $E.enemytest=true $E.pregen=15;;
             upgrades) boot 29-upgrades.log 1440 $E.upgradetest=true $E.upgradetest.only=${UPGRADES:-coins,strength,sailing,rocks};;
-            papers) boot 34-papers.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=0,25,100;;
+            papers) boot 34-papers.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=25,100 $E.upgradetest.look=900,787,1100,728;;
             fast) boot 35-fast.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=100,25,0;;
             calm25|calm50|calm75|calm100) boot 38-$r.log 1440 $E.upgradetest=true $E.upgradetest.only=calm $E.upgradetest.speeds=${r#calm} $E.upgradetest.hold=100;;
             papers2) boot 37-papers2.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=25,100;;
@@ -75,15 +76,27 @@ jobs:
             wheel) boot 20-wheel.log 1000 $E.wheeltest=true $E.echo=true; boot 21-wheel-again.log 500 $E.wheeltest=true $E.echo=true;;
             pirates) boot 24-pirates.log 1400 $E.raidertest=true $E.echo=true $E.raidertest.short=true;;
             plain) rm -rf crash-reports; printf -- '-Xmx%s\n' "${HEAP:-5000m}" > user_jvm_args.txt; $R soak $S $O/16-plain.log 1000 360; $R soak $S $O/17-plain-again.log 480 60;;
-            old) rm -f mods/endlessocean*.jar; cp $(ls /tmp/beta5/build/libs/endlessocean-atm10a-*.jar | head -1) mods/; boot 30-beta5-isles.log 700 $E.isletest=true $E.isletest.types=CRESCENT_BAY $E.isletest.fly=75; boot 31-beta5-nether.log 700 $E.nethertest=true $E.nethertest.only=nether $E.nethertest.islands=4
+            old) rm -f mods/endlessocean*.jar; cp $(ls /tmp/beta5/build/libs/endlessocean-atm10a-*.jar | head -1) mods/; boot 30-beta5-isles.log 700 $E.isletest=true $E.isletest.types=CRESCENT_BAY $E.isletest.fly=75; boot 30b-beta5-flight.log 350 $E.isletest=true $E.isletest.types= $E.isletest.fluids= $E.isletest.fly=45; boot 31-beta5-nether.log 700 $E.nethertest=true $E.nethertest.only=nether $E.nethertest.islands=4
               rm -f mods/endlessocean*.jar; cp $J mods/; boot 32-old-world.log 800 $E.oldworldtest=true; boot 33-old-world-again.log 400 $E.oldworldtest=true;;
+            lamps) boot 28-lamps.log 1200 $E.lamptest=true $E.lamptest.world=MANGROVE_MAZE,THE_MAW,GLACIER_SHARDS,CRESCENT_BAY,HANGING_ISLES,STEPPING_STONES,SEA_STACKS,VOLCANO;;
             temples) boot 11-temples.log 900 $E.templetest=true;;
-            trials) boot 25-trials.log 1000 $E.trialtest=true; boot 26-trials-again.log 500 $E.trialtest=true;;
+            trials) boot 25-trials.log 1350 $E.trialtest=true; boot 26-trials-again.log 500 $E.trialtest=true;;
             trialisles) boot 27-trialisles.log 1450 $E.trialtest=true $E.trialtest.real=true $E.layout=heart_of_the_tide,stormspire,drowned_foundry,divers_well,causeway,reef_vault,broadside_bastion;; # each on its own island, played to the end
             trialisles2) boot 28-trialisles2.log 1450 $E.trialtest=true $E.trialtest.real=true $E.layout=prism_chapel,sowers_stair,salt_weighhouse,moth_archive,bellows_of_the_sun;;
             nether) boot 12-nether.log 1200 $E.nethertest=true $E.nethertest.only=nether;;
             sail) sed -i "s/^view-distance=.*/view-distance=16/" server.properties; for n in 1; do rm -rf world; boot 18-sail-new-$n.log 700 $E.sailtest=true -XX:FlightRecorderOptions=stackdepth=200; rm -rf world; boot 19-sail-old-$n.log 700 $E.sailtest=true $E.gazetteer.always=true -XX:FlightRecorderOptions=stackdepth=200; done;;
             temple) boot 13-end-temple.log 800 $E.nethertest=true $E.nethertest.only=temple;;
+            oddities) boot 45-oddities.log 1450 $E.oddities=true $E.oddities.parts=survey $E.oddities.dims=minecraft:overworld $E.oddities.seconds=1150 $E.oddities.reach=576 $E.oddities.only=sites $E.oddities.missing=45;; # do the pack's kinds of buildings come up on islands within 9,000 blocks
+            dens) boot 46-dens.log 1450 $E.oddities=true $E.oddities.parts=lairs,survey,truth $E.oddities.dims=minecraft:overworld,allthemodium:the_other $E.oddities.seconds=400,250 $E.oddities.reach=128 $E.oddities.only=sites;; # Ice and Fire on far islands and in The Other
+            landmarks) boot 47-landmarks.log 1450 $E.oddities=true $E.oddities.parts=marks $E.oddities.dims=minecraft:overworld $E.oddities.seconds=1000;; # wells, obelisks and arches on desert and swamp islands
+            odd1) boot 40-odd1.log 1450 $E.oddities=true $ODD $ODD1;; # the pack's structures and oddities, see OddityTest
+            odd2) sed -i "s/^level-seed=.*/level-seed=${ODDSEED:-raft}/" server.properties; boot 41-odd2.log 1450 $E.oddities=true $ODD $ODD2;;
+            odd3) boot 42-odd3.log 1450 $E.oddities=true $ODD $ODD3;;
+            odd4) boot 44-odd4.log 1450 $E.oddities=true $ODD $ODD4;;
+            endbase|endours) [ $r = endbase ] && rm -f mods/endlessocean*.jar; printf -- '-Xmx%s\n' "${HEAP:-5000m}" > user_jvm_args.txt; SAY=$(for q in $ENDS; do printf 'execute in minecraft:the_end run locate structure %s;' $q; done)list $R soak $S $O/43-$r.log 1450 60;; # the same questions about the End to the pack alone and to the pack with us
+            serpents*) IFS=_ read -r _ share chance n <<< "$r"; boot 25-serpents-$share-$chance.log 1400 $E.serpenttest=true $E.serpenttest.share=$share ${chance:+$E.serpenttest.chance=$chance} $E.serpenttest.chunks=${n:-10000};; # serpents_SHARE[_CHANCE[_CHUNKS]]: sea serpents in fresh ocean
+            serpentrules) boot 26-serpent-rules.log 800 $E.serpenttest=true $E.serpenttest.rules=true $E.serpenttest.share=0 $E.serpenttest.chance=1; boot 27-serpent-again.log 500 $E.serpenttest=true $E.serpenttest.again=true $E.serpenttest.share=0
+              grep -rIl -i 'sea_\?serpent' config defaultconfigs kubejs world/datapacks 2>/dev/null > $O/serpent-files.txt; for j in mods/*.jar; do n=$(unzip -Z1 $j 2>/dev/null | grep -iE '^data/.*serpent' | grep -vE 'recipe|loot_table|advancement|tags/item|tags/block|banner' ); [ -n "$n" ] && printf '%s\n%s\n' "$j" "$n"; done >> $O/serpent-files.txt; grep -rIh -i -A3 'seaserpent\|dangerousDistance' config 2>/dev/null | head -30 >> $O/serpent-files.txt;;
             leviathan) boot 14-leviathan.log 1250 $E.leviathantest=true;;
           esac; done
           $R mixins $S $O/mixins.tsv; ls mods | sort > $O/mods-used.txt; ls aside > $O/mods-set-aside.txt 2>/dev/null; cp dump/packreport/* $O/; cp dump/*.vol $O/; cp crash-reports/*.txt $O/; free -m >> $O/machine.txt

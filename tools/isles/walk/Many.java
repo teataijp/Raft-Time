@@ -1,0 +1,2 @@
+/** Several designs and seeds in one Java run: Many Design seed out.vol Design seed out.vol ... */
+public class Many { public static void main(String[] a) { for (int i = 0; i + 2 < a.length; i += 3) try { com.raftime.endlessocean.isles.build.Preview.main(new String[]{a[i], a[i + 1], a[i + 2]}); } catch (Throwable t) { new java.io.File(a[i + 2]).delete(); System.out.println(a[i] + " seed " + a[i + 1] + " FAILS " + t); } } }

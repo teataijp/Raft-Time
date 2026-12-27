@@ -40,6 +40,7 @@ public final class IslePlacer {
             Atlas.Drawn w = a.drawn(x, z); if (w == null) continue; isle = w.isle(); Baked k = b = w.b(); int c = w.col(), base = a.sea.level() - k.sea, X = x, Z = z;
             if (k.top(c) <= k.sea) for (int q = k.sea; q < k.sea + 4; q++) if (k.code(c, q) == Baked.AIR) { at.set(x, base + q, z); if (!chunk.getBlockState(at).isAir()) chunk.setBlockState(at, AIR, false); } // the game sometimes walls off its aquifers right at the waterline; open water stays open
             if (k.routed(c)) for (int q = 1; q < k.ny; q++) if (k.code(c, q) == Baked.AIR && k.way(c, q) && base + q >= lo && base + q <= hi && !chunk.getBlockState(at.set(x, base + q, z)).isAir()) chunk.setBlockState(at, AIR, false); // a building the pack sets beside a route heaps earth around itself; the route stays open
+            if (k.boxes() && !a.sea.allSurface()) for (int q = Math.max(1, k.top(c)); q < k.ny; q++) if (k.code(c, q) == Baked.AIR && k.boxed(c, q) && base + q >= lo && base + q <= hi && !chunk.getBlockState(at.set(x, base + q, z)).isAir()) chunk.setBlockState(at, AIR, false); // and so does what the design protects
             k.runs(c, (from, to, code) -> {
                 if (code == Baked.ROCK || code == Baked.GUARDED) { // cold biomes lay pits of powder snow into the top of the ground, where a design has a path or a meadow
                     if (to + base >= a.sea.level() && !a.sea.allSurface()) for (int q = to; q >= from && q > to - 6; q--) if (base + q >= lo && base + q <= hi && chunk.getBlockState(at.set(X, base + q, Z)).is(Blocks.POWDER_SNOW)) chunk.setBlockState(at, Blocks.SNOW_BLOCK.defaultBlockState(), false);
@@ -59,6 +60,8 @@ public final class IslePlacer {
         }
         if (b != null) chests(a, isle, b, chunk);
     }
+    /** The block our drawing gives for one place, or null where it leaves the place to the game. */
+    public static BlockState drawn(Baked b, int c, int y) { int k = c < 0 || y < 0 || y >= b.ny ? 0 : b.code(c, y); if (k < Baked.PLACE || Baked.running(k) > 0 || Baked.lava(k) > 0) return null; Mat m = Mat.of(k >= Baked.BUILT ? k - Baked.BUILT : k - Baked.PLACE); String t = b.blocks.get(c * b.ny + y); return t != null ? exact(t, m) : fit(b, c, y, m); }
     private static void chests(Atlas a, Isle isle, Baked b, ChunkAccess chunk) {
         for (Isle.Place q : isle.places(Anchor.CHEST)) {
             BlockPos p = q.pos(); if (p.getX() >> 4 != chunk.getPos().x || p.getZ() >> 4 != chunk.getPos().z) continue; BlockState s = chunk.getBlockState(p); if (q.arg().startsWith("temple:")) { chunk.setBlockState(p, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 0), false); continue; } // the trial sets this chest after the win; the unseen block tells it that none was drawn
