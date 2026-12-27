@@ -67,7 +67,8 @@ public final class SkillRenderer {
         Vec3 z = c.dir(), x = new Vec3(z.z, 0, -z.x), y = new Vec3(0, 1, 0); if (p != null) { x = Ships.dirToWorld(p, x); y = Ships.dirToWorld(p, y); z = Ships.dirToWorld(p, z); } OUT.frame(o.subtract(cam), x, y, z); Shapes.Scene s = q.s;
         Entity me = mc.level.getEntity(c.body()), foe = mc.level.getEntity(c.foe()); s.rider = me == null ? s.rider : local(of(me, pt).subtract(o), x, y, z); s.foe = foe == null || !foe.isAlive() ? s.foe : local(of(foe, pt).subtract(o), x, y, z);
         List<double[]> l = new ArrayList<>(); for (int i = 0; i < q.links.length; i++) { Entity e = mc.level.getEntity(c.ids()[i]); if (e != null) q.links[i] = of(e, pt); if (q.links[i] != null) l.add(local(q.links[i].subtract(o), x, y, z)); } s.links = l.toArray(double[][]::new);
-        double left = 1 - OUT.n / (double) MOST; if (left <= 0) return; Shapes h = new Shapes(OUT, s, left > 0.6 ? 1 : 0.45); for (Step k : q.kit.skills.get(0).look()) h.draw(k, t);
+        double left = 1 - OUT.n / (double) MOST; if (left <= 0) return; Shapes h = new Shapes(OUT, s, left > 0.6 ? 1 : 0.45); // some look different on a ship, because they do something else there
+        for (Step k : q.kit.skills.get(0).look()) if (!k.has("ground") || k.is("ground", "ship") == (p != null)) h.draw(k, t);
     }
     private static double[] local(Vec3 d, Vec3 x, Vec3 y, Vec3 z) { return new double[]{d.dot(x), d.dot(y), d.dot(z)}; }
     private static final Vec3 X = new Vec3(1, 0, 0), Y = new Vec3(0, 1, 0), Z = new Vec3(0, 0, 1);
