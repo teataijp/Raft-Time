@@ -29,9 +29,7 @@ public abstract class IsleStructureMixin {
     }
 
     @ModifyExpressionValue(method = "tryGenerateStructure", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/structure/Structure;biomes()Lnet/minecraft/core/HolderSet;"))
-    private HolderSet<Biome> eo$kin(HolderSet<Biome> own, @Local(argsOnly = true) StructureSet.StructureSelectionEntry e, @Local(argsOnly = true) RandomState r, @Local(argsOnly = true) ChunkPos p) {
-        if (e.structure().value() instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure && Isles.treasure(Isles.of(r), p)) return Isles.all(biomeSource); return Isles.biomes(e.structure(), own);
-    }
+    private HolderSet<Biome> eo$kin(HolderSet<Biome> own, @Local(argsOnly = true) StructureSet.StructureSelectionEntry e) { return Isles.biomes(e.structure(), own); }
 
     @Inject(method = "createStructures", at = @At("HEAD"))
     private void eo$draw(RegistryAccess reg, ChunkGeneratorStructureState state, StructureManager m, ChunkAccess c, StructureTemplateManager t, CallbackInfo ci) {
