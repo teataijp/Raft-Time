@@ -30,6 +30,7 @@ public final class Lamplighter {
     /** Which chunks are done, by island. Only islands that have such lamps are in it. */
     public static final class Book extends SavedData {
         private final Map<String, LongOpenHashSet> done = new HashMap<>();
+        boolean has(String isle, long chunk) { LongOpenHashSet d = done.get(isle); return d != null && d.contains(chunk); }
         static Book of(ServerLevel l) { return l.getDataStorage().computeIfAbsent(new Factory<>(Book::new, Book::load, null), "endlessocean_lamps"); }
         static Book load(CompoundTag t, HolderLookup.Provider r) { Book b = new Book(); for (String k : t.getAllKeys()) b.done.put(k, new LongOpenHashSet(t.getLongArray(k))); return b; }
         @Override public CompoundTag save(CompoundTag t, HolderLookup.Provider r) { done.forEach((k, v) -> t.put(k, new LongArrayTag(v.toLongArray()))); return t; }
@@ -48,16 +49,21 @@ public final class Lamplighter {
     /** False when it has to wait: for the drawing, which is read on another thread, or for the chunks beside this one. */
     private static boolean run(Job j) {
         ServerLevel l = j.level; if (!l.hasChunk(j.at.x, j.at.z)) return true; // it comes again with the next load
-        Baked b = j.isle.peek(); if (b == null) { j.isle.prepare(); return false; } int[][] all = b.loose(); if (all.length == 0) return true; Book book = Book.of(l); LongOpenHashSet done = book.done.get(j.isle.id()); if (done != null && done.contains(j.at.toLong())) return true;
+        Baked b = j.isle.peek(); if (b == null) { j.isle.prepare(); return false; } int[][] all = b.loose(); if (all.length == 0) return true; Book book = Book.of(l); long here = j.at.toLong(); if (book.has(j.isle.id() + MIXED, here)) return true; boolean again = book.has(j.isle.id(), here); // beta 5.3 has been here and took the lamps that hang alone
         List<BlockPos[]> mine = new ArrayList<>(); for (int[] q : all) { BlockPos f = at(j.isle, b, q[0]); if (f.getX() >> 4 != j.at.x || f.getZ() >> 4 != j.at.z) continue; BlockPos[] p = new BlockPos[q.length]; for (int i = 0; i < p.length; i++) p[i] = at(j.isle, b, q[i]); mine.add(p); }
         for (BlockPos[] p : mine) for (BlockPos q : p) for (Direction d : Direction.Plane.HORIZONTAL) if (!l.hasChunk(q.getX() + d.getStepX() >> 4, q.getZ() + d.getStepZ() >> 4)) return l.getChunkSource().getChunkNow(j.at.x, j.at.z) == null;
-        for (BlockPos[] p : mine) clear(l, j.isle, b, p); if (!mine.isEmpty()) { book.done.computeIfAbsent(j.isle.id(), k -> new LongOpenHashSet()).add(j.at.toLong()); book.setDirty(); } return true;
+        for (BlockPos[] p : mine) if (!again || mixed(j.isle, b, p)) clear(l, j.isle, b, p); if (!mine.isEmpty()) { book.done.computeIfAbsent(j.isle.id() + MIXED, k -> new LongOpenHashSet()).add(here); book.setDirty(); } return true;
     }
+    private static final String MIXED = "+";
+    /** A lamp together with something that is none: beta 5.3 left these. */
+    private static boolean mixed(Isle i, Baked b, BlockPos[] p) { for (BlockPos q : p) { BlockState s = drawn(i, b, q); if (s != null && !lamp(s)) return true; } return false; }
     private static BlockPos at(Isle i, Baked b, int q) { int c = q / b.ny; return new BlockPos(i.x - b.nx / 2 + c % b.nx, i.level() - b.sea + q % b.ny, i.z - b.nz / 2 + c / b.nx); }
     private static BlockState drawn(Isle i, Baked b, BlockPos p) { return IslePlacer.drawn(b, b.col(p.getX() - i.x, p.getZ() - i.z), p.getY() - i.level() + b.sea); }
 
+    /** Up to this many blocks a body is a lamp with its holder, or a lamp with the bit of a fungus it grew on, and goes as a whole. */
+    private static final int SMALL = 12;
     private static void clear(ServerLevel l, Isle isle, Baked b, BlockPos[] body) {
-        Set<BlockPos> ours = new HashSet<>(); for (BlockPos p : body) { BlockState s = l.getBlockState(p); if (lamp(s) && s == drawn(isle, b, p)) ours.add(p); }
+        boolean all = body.length <= SMALL; Set<BlockPos> ours = new HashSet<>(); for (BlockPos p : body) { BlockState s = l.getBlockState(p); if (s.hasBlockEntity() && !(s.getBlock() instanceof CampfireBlock)) return; if ((all || lamp(s)) && s == drawn(isle, b, p)) ours.add(p); }
         for (BlockPos p : ours) for (Direction d : Direction.values()) { BlockPos n = p.relative(d); if (!ours.contains(n) && holds(l.getBlockState(n), n, isle, b)) return; }
         for (BlockPos p : ours) { boolean wet = false; for (Direction d : Direction.values()) wet |= d != Direction.DOWN && l.getFluidState(p.relative(d)).isSource() && p.getY() < isle.level(); l.setBlock(p, wet ? isle.sea.fluid() == Mat.LAVA ? Blocks.LAVA.defaultBlockState() : Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE); taken++; }
     }

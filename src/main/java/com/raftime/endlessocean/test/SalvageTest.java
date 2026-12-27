@@ -69,7 +69,7 @@ public final class SalvageTest {
     private static FloatingCrate put(Vec3 at) { FloatingCrate x = Salvage.crate(l, at); if (x == null) throw new IllegalStateException("no room for a crate at " + at); x.driftX = x.driftZ = 0; return x; }
     private static final List<Entity> SHED = new ArrayList<>(); private static String STRAY = "";
     /** Everything loose that is not of the seabed, wherever it went. */
-    private static int shed() { int n = 0; StringBuilder b = new StringBuilder(); for (Entity e : l.getAllEntities()) if (e instanceof ItemEntity x && x.getY() > 40 /* what caves under the sea shed is not ours */ && !WILD.contains(x.getItem().getItem())) { n += x.getItem().getCount(); b.append(x.getItem()).append('@').append(x.blockPosition().toShortString()).append(' '); } STRAY = b.toString(); return n; }
+    private static int shed() { int n = 0; StringBuilder b = new StringBuilder(); for (Entity e : l.getAllEntities()) if (e instanceof ItemEntity x && x.getY() > 40 /* what caves under the sea shed is not ours */ && (c == null || x.position().distanceTo(c.position()) < 100) /* nor what falls far away */ && !WILD.contains(x.getItem().getItem())) { n += x.getItem().getCount(); b.append(x.getItem()).append('@').append(x.blockPosition().toShortString()).append(' '); } STRAY = b.toString(); return n; }
     private static CollectionNetBlockEntity mesh() { return (CollectionNetBlockEntity) l.getBlockEntity(mesh); }
     /** An old derelict: a hull without a core, with one chest in it. */
     private static Vessel hulk(Vec3 at, boolean stock) {
