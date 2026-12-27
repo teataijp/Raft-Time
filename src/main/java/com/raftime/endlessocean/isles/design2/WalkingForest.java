@@ -39,7 +39,7 @@ public final class WalkingForest implements Blueprint {
         // the islet with the landing for ships
         double[] low = K.spot("18"), inn = unit(-low[0], -low[1]); double[] pd = I.pad(h, low[0], low[1], 40, 4, 14); I.edit(h, (q, x, z, c) -> pd[c]); int fd = 0; double[] ss = null; double best = 1e9; for (int d = 0; d < 4; d++) { double x = low[0], z = low[1]; int g = 0; while (I.inside(x, z) && g++ < 110 && (g < 25 || h[I.lcell(x, z)] > .4)) { x += Joinery.DX[d]; z += Joinery.DZ[d]; } double q = g + 70 * (Joinery.DX[d] * inn[0] + Joinery.DZ[d] * inn[1]); if (I.inside(x + Joinery.DX[d] * 24, z + Joinery.DZ[d] * 24) && q < best) { best = q; fd = d; ss = v(Joinery.mid(x), Joinery.mid(z)); } }
         final int dq = fd; final double[] hs = ss; if (hs != null) I.edit(h, (q, x, z, c) -> { double o = (x - hs[0]) * Joinery.DX[dq] + (z - hs[1]) * Joinery.DZ[dq], w = Math.abs((x - hs[0]) * Joinery.DZ[dq] - (z - hs[1]) * Joinery.DX[dq]); return o > 2 ? Math.min(q, Math.max(-7, -1 - (o - 2) * .7) + Math.max(0, w - 22 + 5 * fbm(x / 11, z / 11, seed + 31, 2)) * .8) : q; });
-        I.build(h, p.rock, new LargeKit.Rock().amp(1.4).dip(.03).notch(1.5));
+        Ground.rim(I, h); I.build(h, p.rock, new LargeKit.Rock().amp(1.4).dip(.03).notch(1.5));
         // the first village: a street under the mound, with rooms on both sides, open to the moat by a cleft
         cave(I, mx, mz, vx, vz); I.rebed(); I.tidy(); I.dress(I.two(p.g, p.g2, 15, .08, 0), new LargeKit.Dress().ledge(MOSS).scree(false).cliff(1.7).beach(MUD).shingle(MUD).bed(MUD).deep(CLAY).beach(1.9, 14)); I.flood();
 
