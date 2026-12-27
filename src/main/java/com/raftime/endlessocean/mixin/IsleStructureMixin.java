@@ -23,7 +23,9 @@ public abstract class IsleStructureMixin {
 
     @ModifyExpressionValue(method = "tryGenerateStructure", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/structure/Structure;generate(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/level/biome/BiomeSource;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateManager;JLnet/minecraft/world/level/ChunkPos;ILnet/minecraft/world/level/LevelHeightAccessor;Ljava/util/function/Predicate;)Lnet/minecraft/world/level/levelgen/structure/StructureStart;"))
     private StructureStart eo$needsGround(StructureStart s, @Local(argsOnly = true) RandomState r, @Local(argsOnly = true) StructureSet.StructureSelectionEntry e) {
-        Atlas a = Isles.of(r); return a == null || !s.isValid() || !(a.temple() != null && com.raftime.endlessocean.boss.Temple.isStronghold(e.structure())) && Isles.stands(a, e.structure().value(), s) ? s : StructureStart.INVALID_START;
+        Atlas a = Isles.of(r); if (a == null || !s.isValid()) return s; boolean ok = !(a.temple() != null && com.raftime.endlessocean.boss.Temple.isStronghold(e.structure())) && Isles.stands(a, e.structure().value(), s);
+        if (Isles.LAID != null) { var b = s.getBoundingBox(); int k = a.isle((b.minX() + b.maxX()) / 2, (b.minZ() + b.maxZ()) / 2) == null ? 0 : 2; Isles.LAID.merge(e.structure().value(), new int[]{k == 0 ? 1 : 0, k == 0 && !ok ? 1 : 0, k == 2 ? 1 : 0, k == 2 && !ok ? 1 : 0}, (x, y) -> new int[]{x[0] + y[0], x[1] + y[1], x[2] + y[2], x[3] + y[3]}); }
+        return ok ? s : StructureStart.INVALID_START;
     }
 
     @ModifyExpressionValue(method = "tryGenerateStructure", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/structure/Structure;biomes()Lnet/minecraft/core/HolderSet;"))

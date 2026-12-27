@@ -187,6 +187,7 @@ public final class Isles {
         Holder<Biome> b = HOME.get(); if (b == null || own.contains(b) || !suits(h, b) && !kin(h, b)) return own; List<Holder<Biome>> l = new ArrayList<>(own.stream().toList()); l.add(b); return HolderSet.direct(l);
     }
     /** For the pack report: how much of each refused building's footprint was dry at best, of 49, and its width. */
+    /** For the list of oddities: how often the game laid a kind out, and how often we said no, over sea and over islands. */ public static final Map<Structure, int[]> LAID = Boolean.getBoolean("endlessocean.oddities") ? new ConcurrentHashMap<>() : null;
     /** For the list of oddities: how often a kind was tried on a place. */ public static final Map<Structure, Integer> TRIED = Boolean.getBoolean("endlessocean.oddities") ? new ConcurrentHashMap<>() : null;
     public static final Map<Structure, int[]> REFUSED = Boolean.getBoolean("endlessocean.packreport") || Boolean.getBoolean("endlessocean.oddities") ? new ConcurrentHashMap<>() : null;
 
