@@ -13,7 +13,7 @@ if sys.argv[1] == 'mods':
 else:
     z = zipfile.ZipFile(sys.argv[2]); s = z.read(next(n for n in z.namelist() if n.endswith('shaders/shaders.properties'))).decode('utf8', 'replace').replace('\\\r\n', ' ').replace('\\\n', ' ')
     for n in z.namelist():
-        if n.endswith('lib/common.glsl'): print('settings', re.findall(r'#define ((?:WATER|UNDERWATER|CLOUD|BORDER|ATM)\w*) +(\S+)', z.read(n).decode('utf8', 'replace')))
+        if n.endswith('lib/common.glsl'): print('settings', re.findall(r'#define ((?:LIGHTSHAFT|UNDERWATER|WATER)\w*) +([-\d.]+)[ \t]*(?://\[?([-\d. ]+))?', z.read(n).decode('utf8', 'replace')))
     prof = {m[1]: m[2].split() for m in re.finditer(r'^\s*profile\.(\w+)\s*=\s*(.*)$', s, re.M)}; print('profiles', list(prof)); out = {}
     def put(n):
         for o in prof[n]:
