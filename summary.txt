@@ -1,0 +1,36 @@
+37-papers2.log exit 0 after 880 s, up after 187 s, at most 6414 MB of memory
+
+mods set aside as client only: none
+
+===== 37-papers2.log
+[XTEST] note SPEED 0: +0.00%  1: +2.50%  10: +25.00%  100: +250.00%  1000: +250.00%  
+[XTEST] note CANNON 0: +0.00%  1: +5.00%  10: +50.00%  100: +500.00%  1000: +5000.00%  
+[XTEST] note HULL 0: +0.00%  1: +5.00%  10: +50.00%  100: +500.00%  1000: +5000.00%  
+[XTEST] note CREW 0: +0.00%  1: +5.00%  10: +50.00%  100: +500.00%  1000: +5000.00%  
+[XTEST] ok   guns, hull and crew gain five percent a paper, without end: 
+[XTEST] ok   speed gains 2.5 percent a paper up to 100: 100 papers 250.00%
+[XTEST] ok   held back in the config, papers beyond the number are taken but add nothing: 62.50%
+[XTEST] note no sea at (606.0, 63.0, -349.0) after 50 s: Anna is at (606.0, 85.0, -349.0), counted in chunk section SectionPos{x=37, y=5, z=-22}, alive where she is false; put there again
+[XTEST] note no sea at (606.0, 63.0, -349.0) after 125 s: Anna is at (606.0, 85.0, -349.0), counted in chunk section SectionPos{x=37, y=5, z=-22}, alive where she is false; put there again
+[XTEST] note the sea at (606.0, 63.0, -349.0) was slow to come: 24 of 49 chunks there, 0 alive, 1 tasks waiting; [34, -25] 33 St: minecraft:initialize_light Ch: minecraft:initialize_light FULL; [35, -23] 32 St: 1minecraft:full Ch: 1minecraft:full BLOCK_TICKING; [36, -21] 31 St: 1minecraft:full Ch: 1minecraft:full ENTITY_TICKING; [37, -19] 33 St: minecraft:initialize_light Ch: minecraft:initialize_light FULL; [39, -24] 33 St: 1minecraft:full Ch: 1minecraft:full FULL; [40, -22] 34 St: minecraft:initialize_light Ch: minecraft:initialize_light INACCESSIBLE
+[XTEST] note no sea at (476.0, 63.0, -349.0) after 50 s: Anna is at (476.0, 85.0, -349.0), counted in chunk section SectionPos{x=29, y=5, z=-22}, alive where she is false; put there again
+[XTEST] note no sea at (476.0, 63.0, -349.0) after 125 s: Anna is at (476.0, 85.0, -349.0), counted in chunk section SectionPos{x=29, y=5, z=-22}, alive where she is false; put there again
+[XTEST] note the sea at (476.0, 63.0, -349.0) was slow to come: 16 of 49 chunks there, 0 alive, 1 tasks waiting; [26, -25] 34 St: minecraft:carvers Ch: minecraft:carvers INACCESSIBLE; [27, -23] 33 St: minecraft:initialize_light Ch: minecraft:initialize_light FULL; [28, -21] 32 St: 1minecraft:full Ch: 1minecraft:full BLOCK_TICKING; [29, -19] 33 St: minecraft:initialize_light Ch: minecraft:initialize_light FULL; [31, -24] 33 St: minecraft:initialize_light Ch: minecraft:initialize_light FULL; [32, -22] 33 St: minecraft:light Ch: minecraft:light FULL
+[XTEST] note a cow is left behind: she does 9.74, free 18.00, allowed 1.00, cow ticks false age 0 on her false at (473.9995296025158, 64.76454485403161, -352.1024679257341), ship (476.5237731933594, 66.4000015258789, -337.9140625)
+[XTEST] FAIL people and cows stay aboard with 25 speed papers: moved 314.01, top 15.19 blocks a second, lean 4.50, eased off in 32 of 401 ticks (hardest 6.00 a second), over ground that stands still in 0, player off the deck in 0, 15.33 ticks a second
+[XTEST] ok   she reaches her speed with 25: 15.19, x1.62 of x1.63; over 20 seconds 15.66 on average, 103.04% of it; loaded ahead 0 blocks on average, 0 at least; crew aboard true
+[XTEST] ok   and never brakes hard before the edge with 25: 6.00 blocks a second lost every second at worst: 13.55 to 13.25 in a tick with 24.00 blocks free, allowed 1.00, sea allows 48.41
+[XTEST] FAIL hard over with 25: 148.95 degrees in ten seconds, rudder at 1.00, blade wet, people and cows moved 766.29, top 15.11 blocks a second, lean 4.72, eased off in 14 of 200 ticks (hardest 5.89 a second), over ground that stands still in 0, player off the deck in 0, 12.82 ticks a second
+[XTEST] ok   people and cows stay aboard with 100 speed papers: moved 0.29, top 16.39 blocks a second, lean 3.27, eased off in 362 of 402 ticks (hardest 9.95 a second: 3.16 to 2.66 in a tick with 3.50 blocks free, allowed 0.00, sea allows 49.73), over ground that stands still in 0, player off the deck in 0, 20.01 ticks a second
+[XTEST] FAIL she reaches her speed with 100: 16.39, x1.75 of x3.50; over 20 seconds 5.94 on average, 18.16% of it; loaded ahead 15 blocks on average, 8 at least; crew aboard true
+[XTEST] ok   and never brakes hard before the edge with 100: 9.95 blocks a second lost every second at worst: 3.16 to 2.66 in a tick with 3.50 blocks free, allowed 0.00, sea allows 49.73
+[XTEST] ok   hard over with 100: 67.22 degrees in ten seconds, rudder at 1.00, blade wet, people and cows moved 0.03, top 14.16 blocks a second, lean 4.46, eased off in 187 of 201 ticks (hardest 11.97 a second: 3.59 to 2.99 in a tick with 3.50 blocks free, allowed 0.00, sea allows 49.85), over ground that stands still in 0, player off the deck in 0, 20.01 ticks a second
+[XTEST] ok   a jump at that speed ends where it began: 0.01
+[XTEST] ok   through a storm of eight blocks with 100: people and cows moved 1.12, top 1.90 blocks a second, lean 7.27, eased off in 401 of 401 ticks (hardest 0.00 a second), over ground that stands still in 0, player off the deck in 0, 20.04 ticks a second
+[XTEST] ok   papers taken out slow her gently: 2.11, 2.10 after half a second, 7.60 after fifteen, top 7.58 blocks a second, lean 6.45, eased off in 249 of 311 ticks (hardest 0.13 a second), over ground that stands still in 0, player off the deck in 0, 19.85 ticks a second
+[XTEST] DONE 14 checks, 3 failed
+lines of trouble that name us: 0
+
+===== gaps (whole list in gaps.txt)
+
+
