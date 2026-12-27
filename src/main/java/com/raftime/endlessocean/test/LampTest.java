@@ -45,20 +45,19 @@ public final class LampTest {
 
     // ---------------------------------------------------------------- drawings
 
-    private static final List<Runnable> RESULT = new ArrayList<>();
     private static void drawings(List<IsleType> types, int seeds) {
-        long t0 = System.nanoTime(); ExecutorService pool = Executors.newFixedThreadPool(3); Semaphore room = new Semaphore(6); List<Future<?>> all = new ArrayList<>();
-        for (IsleType t : types) {
+        long t0 = System.nanoTime(); ExecutorService pool = Executors.newFixedThreadPool(3); Semaphore room = new Semaphore(6);
+        for (IsleType t : types) { List<Future<?>> all = new ArrayList<>(); long t1 = System.nanoTime();
             AtomicInteger before = new AtomicInteger(), hung = new AtomicInteger(), after = new AtomicInteger(), hidden = new AtomicInteger(), shut = new AtomicInteger(), signs = new AtomicInteger(), done = new AtomicInteger(); Map<String, String> first = new ConcurrentHashMap<>(); int cost = Math.min(6, Math.max(1, t.size * t.size / 90000));
             for (int s = 0; s < seeds; s++) { long seed = s; all.add(pool.submit(() -> { room.acquire(cost); try {
                 Volume v = t.design.build(seed); List<String> bad = Check.problems(v); int n = Lamps.mend(v); before.addAndGet(n); if (n > 0) hung.incrementAndGet(); if (bad.isEmpty() && !Check.problems(v).isEmpty()) { shut.incrementAndGet(); first.putIfAbsent("route", "seed " + seed + " " + Check.problems(v)); }
                 Baked b = Baked.of(v); int left = b.loose().length; after.addAndGet(left); if (left > 0) { int q = b.loose()[0][0]; first.putIfAbsent("lamp", "seed " + seed + " at " + (q / b.ny % b.nx - b.nx / 2) + " " + (q % b.ny - b.sea) + " " + (q / b.ny / b.nx - b.nz / 2)); }
                 for (Anchor k : v.anchors) if (k.arg().startsWith("sign:")) signs.incrementAndGet(); List<String> h = Sight.hidden(v); if (!h.isEmpty()) { hidden.addAndGet(h.size()); first.putIfAbsent("sign", "seed " + seed + " " + h); } done.incrementAndGet();
             } finally { room.release(cost); } return null; })); }
-            RESULT.add(() -> { check(t + " has no lamp in the air", done.get() == seeds && after.get() == 0, done + " drawings, " + before + " loose lamps on " + hung + " of them before, " + after + " after " + first.getOrDefault("lamp", "")); if (signs.get() > 0) check(t + " inscriptions can be read", hidden.get() == 0, signs + " signs, " + hidden + " hidden " + first.getOrDefault("sign", "")); check(t + " posts block no route", shut.get() <= seeds / 50, shut + " drawings blocked by them, which are drawn again " + first.getOrDefault("route", "")); });
+            for (Future<?> f : all) try { f.get(); } catch (InterruptedException | ExecutionException x) { x.printStackTrace(); check("drawing", false, x + ""); }
+            check(t + " has no lamp in the air", done.get() == seeds && after.get() == 0, done + " drawings, " + before + " loose lamps on " + hung + " of them before, " + after + " after " + first.getOrDefault("lamp", "")); if (signs.get() > 0) check(t + " inscriptions can be read", hidden.get() == 0, signs + " signs, " + hidden + " hidden " + first.getOrDefault("sign", "")); check(t + " posts block no route", shut.get() <= seeds / 50, shut + " drawings blocked by them, which are drawn again " + first.getOrDefault("route", "") + ", " + (System.nanoTime() - t1) / 1000000000 + " s");
         }
-        for (Future<?> f : all) try { f.get(); } catch (InterruptedException | ExecutionException x) { x.printStackTrace(); check("drawing", false, x + ""); }
-        pool.shutdown(); RESULT.forEach(Runnable::run); System.out.println("[XTEST] note drawings took " + (System.nanoTime() - t0) / 1000000000 + " s");
+        pool.shutdown(); System.out.println("[XTEST] note drawings took " + (System.nanoTime() - t0) / 1000000000 + " s");
     }
 
     // ---------------------------------------------------------------- islands in the world
