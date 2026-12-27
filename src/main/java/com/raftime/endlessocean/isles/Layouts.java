@@ -83,6 +83,17 @@ public final class Layouts {
 
             // ---- medium 47-70
             of(59, "the_observatory_of_rain", 302, 381, Kind.MEDIUM, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.TheObservatoryOfRain()),
+            of(60, "brine_cathedral", 278, 355, Kind.MEDIUM, Setting.REEF, new com.raftime.endlessocean.isles.design2.BrineCathedral()),
+            of(61, "sledbreaker", 248, 323, Kind.MEDIUM, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.Sledbreaker()),
+            of(62, "the_glass_forest", 264, 340, Kind.MEDIUM, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.TheGlassForest()),
+            of(63, "oyster_parliament", 276, 353, Kind.MEDIUM, Setting.REEF, new com.raftime.endlessocean.isles.design2.OysterParliament()),
+            of(64, "pilgrims_burden", 288, 366, Kind.MEDIUM, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.PilgrimsBurden()),
+            of(65, "the_winter_longhouse", 254, 329, Kind.MEDIUM, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.TheWinterLonghouse()),
+            of(66, "dragonfly_fen", 246, 321, Kind.MEDIUM, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.DragonflyFen()),
+            of(67, "the_ship_grave", 310, 389, Kind.MEDIUM, Setting.ASH, new com.raftime.endlessocean.isles.design2.TheShipGrave()),
+            of(68, "the_orchard_of_doors", 272, 349, Kind.MEDIUM, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheOrchardOfDoors()),
+            of(69, "scorpion_tail", 286, 364, Kind.MEDIUM, Setting.DESERT, new com.raftime.endlessocean.isles.design2.ScorpionTail()),
+            of(70, "the_hollow_compass", 300, 379, Kind.MEDIUM, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.TheHollowCompass()),
 
             // ---- large and grand 71-100
             of(71, "shattered_crown", 350, 398, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.ShatteredCrown()),
