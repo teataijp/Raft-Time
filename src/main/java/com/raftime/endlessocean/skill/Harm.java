@@ -22,7 +22,7 @@ final class Harm {
     static final Map<UUID, Harm> ALL = new HashMap<>();
     /** Null when nothing is known of it. */
     static Harm at(Entity e) { return ALL.isEmpty() ? null : ALL.get(e.getUUID()); }
-    static Harm of(LivingEntity e) { Harm h = ALL.get(e.getUUID()); if (h == null || h.who != e) { if (h != null) h.who = e; else ALL.put(e.getUUID(), h = new Harm(e)); h.dirty = true; } return h; }
+    static Harm of(LivingEntity e) { Harm h = ALL.get(e.getUUID()); if (h == null || h.who != e) { if (h != null) h.who = e; else ALL.put(e.getUUID(), h = new Harm(e)); h.dirty = true; } h.seen = e.level().getGameTime(); return h; }
 
     LivingEntity who; private boolean dirty; private long seen;
     private Harm(LivingEntity e) { who = e; }
