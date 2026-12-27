@@ -1,22 +1,55 @@
 [
  {
-  "name": "flow1",
-  "clip": "clip1",
-  "shader": "complementary-unbound",
-  "options": "WATER_ALPHA_MULT=200 ATM_FOG_MULT=0.65",
-  "wide": 640,
-  "high": 360,
-  "far": 20,
-  "with": "-Dt.filmsite=-3505_-2846 -Dt.filmoff=fog_light_force",
-  "round": 18
+  "name": "dv_unb_noon",
+  "clip": "dive",
+  "wide": 1280,
+  "high": 720,
+  "far": 10,
+  "with": "-Dt.filmsite=-3505_-2846 -Dt.filmlength=2 -Dt.filmtime=6000",
+  "shader": "complementary-unbound"
  },
  {
-  "name": "clip1",
-  "clip": "clip1",
-  "shader": "complementary-unbound",
-  "options": "WATER_ALPHA_MULT=200 ATM_FOG_MULT=0.65",
-  "far": 20,
-  "with": "-Dt.filmsite=-3505_-2846 -Dt.filmoff=fog_light_force",
-  "round": 18
+  "name": "dv_unb_eve",
+  "clip": "dive",
+  "wide": 1280,
+  "high": 720,
+  "far": 10,
+  "with": "-Dt.filmsite=-3505_-2846 -Dt.filmlength=2 -Dt.filmtime=11300",
+  "shader": "complementary-unbound"
+ },
+ {
+  "name": "dv_unb_night",
+  "clip": "dive",
+  "wide": 1280,
+  "high": 720,
+  "far": 10,
+  "with": "-Dt.filmsite=-3505_-2846 -Dt.filmlength=2 -Dt.filmtime=18000",
+  "shader": "complementary-unbound"
+ },
+ {
+  "name": "dv_rei_noon",
+  "clip": "dive",
+  "wide": 1280,
+  "high": 720,
+  "far": 10,
+  "with": "-Dt.filmsite=-3505_-2846 -Dt.filmlength=2 -Dt.filmtime=6000",
+  "shader": "complementary-reimagined"
+ },
+ {
+  "name": "dv_rei_night",
+  "clip": "dive",
+  "wide": 1280,
+  "high": 720,
+  "far": 10,
+  "with": "-Dt.filmsite=-3505_-2846 -Dt.filmlength=2 -Dt.filmtime=18000",
+  "shader": "complementary-reimagined"
+ },
+ {
+  "name": "dv_plain_noon",
+  "clip": "dive",
+  "wide": 1280,
+  "high": 720,
+  "far": 10,
+  "with": "-Dt.filmsite=-3505_-2846 -Dt.filmlength=2 -Dt.filmtime=6000"
  }
 ]

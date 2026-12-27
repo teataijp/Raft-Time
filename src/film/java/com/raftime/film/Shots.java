@@ -68,7 +68,7 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
 
     /** No film but a question: does a player who dives beside the ship see the right water with a shader pack? Nothing of the recorder's camera, light or water is used. */
     private static final class Dive extends Shot {
-        Dive() { super("dive", 10); } @Override long daytime() { return 11300; } @Override double speed(double t) { return 0; } @Override boolean own() { return true; } @Override double shallow() { return 45; }
+        Dive() { super("dive", 10); } @Override long daytime() { return Long.getLong("endlessocean.filmtime", 11300); } @Override double speed(double t) { return 0; } @Override boolean own() { return true; } @Override double shallow() { return 45; }
         @Override void set() { com.raftime.endlessocean.ship.ShipControl.leave(Stage.me); Stage.me.setGameMode(net.minecraft.world.level.GameType.CREATIVE); Stage.me.getAbilities().flying = true; Stage.me.onUpdateAbilities(); Vec3 p = Stage.start.add(Stage.ahead(26, -14)); Stage.me.teleportTo(Stage.l, p.x, 52.5, p.z, 160, -8); }
         @Override double[] camera(Reel.Hull h, double t) { var c = Minecraft.getInstance().player; return new double[]{c.getX(), c.getEyeY(), c.getZ(), c.getYRot(), c.getXRot(), 70, 0}; }
         @Override void frame(Minecraft mc, Reel.Hull h, double t, float pt) {}
