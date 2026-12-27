@@ -63,6 +63,7 @@ public final class Layouts {
             of(87, "the_violet_fault", 404, 452, Kind.LARGE, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.TheVioletFault()),
             of(88, "ricepaper_delta", 448, 496, Kind.LARGE, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.RicepaperDelta()),
             of(89, "the_star_calendar", 352, 400, Kind.LARGE, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.TheStarCalendar()),
+            of(90, "the_flooded_theatre", 392, 440, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheFloodedTheatre()),
             of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()).withRare()
 
             // ---- trials 101-112
