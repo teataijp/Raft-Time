@@ -64,7 +64,7 @@ public final class UpgradeTest {
         try {
             if (Fleet.of(l).all().stream().anyMatch(v -> v.name.equals("Ledger"))) { again(); return; }
             EOConfig.SPEED_CALM.set(100); numbers(); part("coins", UpgradeTest::coins); on(() -> sea = ClientDemo.openSea(l)); a = get(() -> ShipTest.mock(srv, "Anna")); mate = get(() -> ShipTest.mock(srv, "Mate")); on(() -> { for (ServerPlayer p : List.of(a, mate)) { p.setGameMode(GameType.SURVIVAL); p.setInvulnerable(true); p.setNoGravity(true); } }); at(sea); settle();
-            part("menu", UpgradeTest::menu); part("strength", UpgradeTest::strength); part("lost", UpgradeTest::lost); part("sailing", UpgradeTest::sailing); part("rocks", UpgradeTest::rocks); part("saved", UpgradeTest::saved);
+            part("menu", UpgradeTest::menu); part("strength", UpgradeTest::strength); part("lost", UpgradeTest::lost); part("sailing", UpgradeTest::sailing); if (ONLY.contains("calm")) part("calm", UpgradeTest::calm); part("rocks", UpgradeTest::rocks); part("saved", UpgradeTest::saved);
         } catch (Throwable t) { t.printStackTrace(); check("script", false, t + ""); }
         finally { each = null; System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
@@ -203,6 +203,23 @@ public final class UpgradeTest {
                 p = places(); double at = v.speed(); on(() -> Upgrades.set(l, v, Kind.SPEED, 0)); fresh(); ticks(10); double soon = v.speed(); ticks(300); q = moved(p); check("papers taken out slow her gently", soon > at * .8 - (held > 0 ? 4 : 0) && v.speed() < base * 1.1 && brake < 14 && q < 1.5, f(at) + ", " + f(soon) + " after half a second, " + f(v.speed()) + " after fifteen, " + state());
             }
             away();
+        }
+    }
+    private static final TicketType<ChunkPos> READY = TicketType.create("upgrade_test_sea", Comparator.comparingLong(ChunkPos::toLong));
+    /**
+     * Speed alone, apart from how fast the machine makes new sea: a lane of sea is made first, she sails it from end to end, runs on into sea that is not there, waits there with everybody aboard,
+     * and says how many chunks a second this machine makes. Asked for by name only.
+     */
+    private static void calm() throws Exception {
+        for (int n : SPEEDS) {
+            Vec3 at = sea.add((List.of(0, 25, 50, 75, 100).indexOf(n) - 1.5) * 260, 0, 0); at(at); settle(); double k = 1 + .025 * n, pace = 9.35 * k; int rows = (int) (pace * 32 + 250) / 16, cx = (int) at.x >> 4, cz = (int) at.z >> 4; long t0 = System.nanoTime(); int made = 0;
+            for (int z = -3; z < rows; z += 4) { int q = z; on(() -> { for (int x = -4; x <= 4; x++) for (int i = 0; i < 4; i++) { ChunkPos c = new ChunkPos(cx + x, cz + q + i); l.getChunkSource().addRegionTicket(READY, c, 0, c); } });
+                while (!get(() -> { for (int x = -4; x <= 4; x++) for (int i = 0; i < 4; i++) if (l.getChunkSource().getChunkNow(cx + x, cz + q + i) == null) return false; return true; })) { Thread.sleep(200); if (System.nanoTime() - t0 > 780e9) break; } made += 36; if (System.nanoTime() - t0 > 780e9) break; }
+            double took = (System.nanoTime() - t0) / 1e9; note(made + " chunks of sea in " + f(took) + " s: " + f(made / took) + " a second");
+            sail(at, n); on(() -> ClientDemo.sails(l, v, true)); ticks(240); fresh(); List<Vec3> p = places(); Vec3 from = v.at; ticks(300); double way = v.at.subtract(from).horizontalDistance() / 15, off = moved(p); int free = held;
+            check("calm at " + n + " where the sea is there", off < .5 && airborne < 5 && brake < 8 && free < 15 && way > pace * .97 && tilt < 15, "moved " + f(off) + ", " + f(way) + " blocks a second on average of " + f(pace) + ", loaded ahead " + ahead[1] / Math.max(1, ahead[2]) + " on average, " + ahead[0] + " at least; crew aboard " + (hand != null && hand.isAlive() && hand.position().distanceTo(v.at) < 14) + ", " + state());
+            fresh(); Vec3 end = v.at; ticks(700); off = moved(p); check("at " + n + " she stops softly where the sea ends and waits with everybody aboard", off < 1 && brake < 20 && airborne < 5, "went on " + f(v.at.subtract(end).horizontalDistance()) + ", now " + f(v.speed()) + ", moved " + f(off) + ", crew aboard " + (hand != null && hand.isAlive() && hand.position().distanceTo(v.at) < 14) + ", " + state()); away();
+            on(() -> { for (int z = -3; z < rows + 4; z++) for (int x = -4; x <= 4; x++) { ChunkPos c = new ChunkPos(cx + x, cz + z); l.getChunkSource().removeRegionTicket(READY, c, 0, c); } });
         }
     }
     /** Into a cliff, a wall one block thick, a shoal and a beach that climbs out of the sea, all at full speed; and the beach without papers, to compare. */

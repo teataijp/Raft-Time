@@ -163,6 +163,8 @@ public final class ShipPhysics {
         m.cable = v.holding && v.winch != null; m.ironX = v.ironX; m.ironZ = v.ironZ; m.length = v.cable; m.grip = EOConfig.ANCHOR_HOLD.get() * Math.max(1, Math.min(4, v.winches.size())) * m.quick * m.quick;
         if (m.cable) { var c = md.getCenterOfMass(); m.winchX = v.winch.getX() + 0.5 - c.x(); m.winchY = v.winch.getY() + 0.5 - c.y(); m.winchZ = v.winch.getZ() + 0.5 - c.z(); }
         m.step(hull, px, py, pz, r, (x, z) -> o.surfaceNear(level, x, py, z), Math.tan(Math.toRadians(waves ? 2 + 15 * o.state.storm : 2)), dt);
+        // a ship that waits really waits: wind and current would carry her out from under creatures that stand still
+        if (v.edge < 1) { double n = Math.hypot(m.vx, m.vz); if (n > v.cap) { m.vx *= v.cap / n; m.vz *= v.cap / n; } if (v.edge <= 0 && n < 1) m.wy *= 1 - 3 * dt; }
         if (m.cable) { v.ironX = m.ironX; v.ironZ = m.ironZ; }
 
         // ask for the new motion, with gravity and Sable's own water already taken back
