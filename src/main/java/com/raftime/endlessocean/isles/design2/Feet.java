@@ -28,6 +28,7 @@ final class Feet {
         List<int[]> o = new ArrayList<>(); int[] p = null; int n = 99999; for (int d = 0; d < 5; d++) { int e = d < 4 ? w.by(c, d) : c, v = d < 4 ? 0 : 1, k = e < 0 ? -1 : at(e, y + v); if (k >= 0 && far[k] >= 0 && far[k] < n) { n = far[k]; p = new int[]{e, y + v}; } }
         for (int i = 0; p != null; i++) { if (i % 6 == 0 || n == 0) o.add(p); if (n == 0) break; int[] q = null; for (int d = 0; d < 4 && q == null; d++) { int e = w.by(p[0], d); for (int v = -1; v <= 1 && e >= 0; v++) { int k = at(e, p[1] + v); if (k >= 0 && far[k] == n - 1) { q = new int[]{e, p[1] + v}; break; } } } p = q; n--; } return o;
     }
+    int far(int c, int y) { int k = at(c, y); return k < 0 ? -1 : far[k]; }
     boolean reached(int c, int y) { int k = at(c, y); return k >= 0 && far[k] >= 0; }
     /** Steps to a place beside a block, or onto it; -1 = cannot be reached. */
     int to(int c, int y) { int n = -1; for (int d = 0; d < 5; d++) for (int v = d < 4 ? 0 : 1; v <= 1; v++) { int e = d < 4 ? w.by(c, d) : c; if (e < 0 || d < 4 && v == 1 || at(e, y + v) < 0) continue; int f = far[at(e, y + v)]; if (f >= 0 && (n < 0 || f < n)) n = f; } return n; }
