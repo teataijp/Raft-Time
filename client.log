@@ -1,0 +1,982 @@
+Starting a Gradle Daemon, 1 busy Daemon could not be reused, use --status for details
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :downloadAssets UP-TO-DATE
+> Task :writeClientLegacyClasspath
+> Task :prepareClientRun
+
+> Task :runClient
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[20:14:36] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientdev, --version, 21.1.267, --assetIndex, 17, --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --username, Crew1, --quickPlayMultiplayer, localhost:25565, --width, 1280, --height, 720]
+[20:14:36] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[20:14:36] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[20:14:36] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[20:14:37] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6
+[20:14:42] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.6 got version 4.6
+[20:14:43] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%23126!/ Service=ModLauncher Env=CLIENT
+[20:14:43] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: llvmpipe (LLVM 22.1.2, 256 bits) GL version 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1, Mesa
+[20:14:47] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[20:14:47] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Echo Warrior 0.6.1 (echo_warrior)
+		Endless Ocean 2.1.0-beta.1 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+[20:14:51] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[20:14:51] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientdev' with arguments [--version, 21.1.267, --gameDir, ., --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --assetIndex, 17, --username, Crew1, --quickPlayMultiplayer, localhost:25565, --width, 1280, --height, 720]
+[20:14:52] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:14:52] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[20:14:52] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[20:14:52] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:14:52] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:14:52] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:14:52] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[20:14:56] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[20:14:56] [main/WARN] [mixin/]: @Mixin target net.irisshaders.iris.pipeline.PipelineManager was not found veil.neoforge.mixins.json:client.perspective.iris.PipelineManagerMixin from mod veil
+[20:15:01] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[20:15:01] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[20:15:02] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[20:15:25] [Datafixer Bootstrap/INFO] [mojang/DataFixerBuilder]: 229 Datafixer optimizations took 4305 milliseconds
+[20:16:02] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[20:16:02] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[20:16:02] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[20:16:02] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[20:16:02] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[20:16:04] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23177!/assets/.mcassetsroot' uses unexpected schema
+[20:16:04] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23177!/data/.mcassetsroot' uses unexpected schema
+[20:16:04] [Render thread/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[20:16:04] [Render thread/INFO] [minecraft/Minecraft]: Setting user: Crew1
+[20:16:05] [Render thread/INFO] [minecraft/Minecraft]: Backend library: LWJGL version 3.3.3+5
+[20:16:08] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[20:16:09] [modloading-worker-0/INFO] [echo_warrior/]: Initializing Echo Warrior five-hero compatibility line for Minecraft 1.21.1
+[20:16:11] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[20:16:14] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[20:16:22] [modloading-sync-worker/INFO] [EndlessOcean/Echoes/]: 60 Echoes of the sea have joined Echo Warrior 0.6.1
+[20:16:25] [Render thread/INFO] [Veil/]: GL Debug supported
+[20:16:28] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[20:16:32] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/veil, mod/echo_warrior, mod/geckolib, mod/sable, mod/lionfishapi, mod/curios, mod/cataclysm, mod/sablecompanion, mod/neoforge, mod/benssharks, mod/endlessocean
+[20:16:32] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: idle_land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+Geckolib.CompoundException: Unable to parse animation: idle_land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+Geckolib.CompoundException: Unable to parse animation: idle_land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+[20:16:34] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: idle_land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+[20:16:34] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: hideshell
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+Geckolib.CompoundException: Unable to parse animation: hideshell
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+[20:16:34] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: sprint
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+Geckolib.CompoundException: Unable to parse animation: sprint
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+Geckolib.CompoundException: Unable to parse animation: land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+[20:16:34] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+[20:16:34] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: sprint
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+Geckolib.CompoundException: Unable to parse animation: sprint
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+[20:16:35] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: sprint
+Geckolib.CompoundException: Unable to parse animation: sprint
+	-> Failed to parse expression 'linear'
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+[20:16:35] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: walk
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+Geckolib.CompoundException: Unable to parse animation: walk
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:78)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+[20:16:35] [Worker-Main-1/ERROR] [GeckoLib/]: Unable to parse animation: land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+Geckolib.CompoundException: Unable to parse animation: land
+	-> Failed to parse expression 'linear'
+		-> Unable to parse compiled symbols from expression: [Left[linear]]
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseSymbols(MathParser.java:427)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileExpression(MathParser.java:234)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.compileMolang(MathParser.java:226)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.math.MathParser.parseJson(MathParser.java:171)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.buildKeyframeStack(BakedAnimationsAdapter.java:202)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeBoneAnimations(BakedAnimationsAdapter.java:77)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.bakeAnimation(BakedAnimationsAdapter.java:61)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:41)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.json.typeadapter.BakedAnimationsAdapter.deserialize(BakedAnimationsAdapter.java:31)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1227)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1329)
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.Gson.fromJson(Gson.java:1271)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.loading.FileLoader.loadAnimationsFile(FileLoader.java:36)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadAnimations$2(GeckoLibCache.java:79)
+	at TRANSFORMER/geckolib@4.9.6/software.bernie.geckolib.cache.GeckoLibCache.lambda$loadResources$8(GeckoLibCache.java:122)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+[20:16:37] [Worker-Main-1/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-15.1.05.hex, loading
+[20:16:39] [Worker-Main-1/INFO] [minecraft/UnihexProvider]: Found unifont_jp_patch-15.1.05.hex, loading
+[20:16:42] [Worker-Main-1/ERROR] [minecraft/ModelManager]: Failed to load model benssharks:models/displaysettings/maelstrom.json
+com.google.gson.JsonParseException: benssharks:item/MaelstromModel is not valid resource location
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.renderer.block.model.BlockModel$Deserializer.parseTextureLocationOrReference(BlockModel.java:389) ~[neoforge-21.1.267.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.renderer.block.model.BlockModel$Deserializer.getTextureMap(BlockModel.java:376) ~[neoforge-21.1.267.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.renderer.block.model.BlockModel$Deserializer.deserialize(BlockModel.java:340) ~[neoforge-21.1.267.jar%23177!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/neoforge@21.1.267/net.neoforged.neoforge.client.model.ExtendedBlockModelDeserializer.deserialize(ExtendedBlockModelDeserializer.java:51) ~[neoforge-21.1.267.jar%23178!/:?] {re:classloading}
+	at TRANSFORMER/neoforge@21.1.267/net.neoforged.neoforge.client.model.ExtendedBlockModelDeserializer.deserialize(ExtendedBlockModelDeserializer.java:37) ~[neoforge-21.1.267.jar%23178!/:?] {re:classloading}
+	at MC-BOOTSTRAP/com.google.gson@2.10.1/com.google.gson.internal.bind.TreeTypeAdapter.read(TreeTypeAdapter.java:76) ~[gson-2.10.1.jar%2396!/:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.GsonHelper.fromNullableJson(GsonHelper.java:432) ~[neoforge-21.1.267.jar%23177!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.GsonHelper.fromJson(GsonHelper.java:439) ~[neoforge-21.1.267.jar%23177!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.GsonHelper.fromJson(GsonHelper.java:491) ~[neoforge-21.1.267.jar%23177!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.renderer.block.model.BlockModel.fromStream(BlockModel.java:83) ~[neoforge-21.1.267.jar%23177!/:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.resources.model.ModelManager.lambda$loadBlockModels$8(ModelManager.java:144) ~[neoforge-21.1.267.jar%23177!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:veil.resource.mixins.json:accessor.ResourceModelManagerAccessor from mod veil,pl:mixin:A,pl:runtimedistcleaner:A}
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768) [?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1760) [?:?] {}
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387) [?:?] {}
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312) [?:?] {}
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843) [?:?] {}
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808) [?:?] {}
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188) [?:?] {}
+[20:16:59] [Render thread/INFO] [Veil/]: Loaded 0 shader redirects, 0 replacements
+[20:17:00] [Render thread/INFO] [Veil/]: Loaded 21 shaders from: pinwheel/shaders/program
+[20:17:02] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='ministrosity_hurt.sub', args=[]} for sound event: cataclysm:ministrosity_hurt
+[20:17:02] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='ignis_armor_break.sub', args=[]} for sound event: cataclysm:ignis_armor_break
+[20:17:02] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='explosion.sub', args=[]} for sound event: cataclysm:explosion
+[20:17:02] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='ministrosity_fill_bucket.sub', args=[]} for sound event: cataclysm:ministrosity_fill_bucket
+[20:17:02] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='clawdian_hurt.sub', args=[]} for sound event: cataclysm:clawdian_hurt
+[20:17:02] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='ignis_earthquake.sub', args=[]} for sound event: cataclysm:ignis_earthquake
+[20:17:02] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='maledictus_death.sub', args=[]} for sound event: cataclysm:maledictus_death
+[20:17:02] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='ignisimpact.sub', args=[]} for sound event: cataclysm:ignis_impact
+[20:17:02] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='axeswingattack.sub', args=[]} for sound event: cataclysm:axe_swing
+[20:17:02] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='clawdian_idle.sub', args=[]} for sound event: cataclysm:clawdian_idle
+[20:17:02] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='clawdian_death.sub', args=[]} for sound event: cataclysm:clawdian_death
+[20:17:02] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='maledictus_jump.sub', args=[]} for sound event: cataclysm:maledictus_jump
+[20:17:02] [Render thread/ERROR] [minecraft/SoundManager]: Missing subtitle translation{key='abyss_blast_charge.sub', args=[]} for sound event: cataclysm:abyss_blast_only_charge
+[20:17:02] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:item.goat_horn.play
+[20:17:02] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[20:17:02] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: cataclysm:ignisshieldbreak
+[20:17:02] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: cataclysm:lacerton_ambient
+[20:17:02] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: cataclysm:lacerton_hurt
+[20:17:02] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: cataclysm:lacerton_death
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[20:17:02] [Render thread/INFO] [mojang/Library]: OpenAL initialized on device No Output
+[20:17:02] [Render thread/INFO] [minecraft/SoundEngine]: Sound engine started
+[20:17:03] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 2048x1024x4 minecraft:textures/atlas/blocks.png-atlas
+[20:17:03] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[20:17:03] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[20:17:03] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[20:17:03] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 2048x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[20:17:04] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[20:17:04] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[20:17:04] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[20:17:04] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[20:17:04] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 2048x1024x0 minecraft:textures/atlas/particles.png-atlas
+[20:17:04] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[20:17:04] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[20:17:04] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[20:17:04] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[20:17:05] [Render thread/WARN] [minecraft/ShaderInstance]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[20:17:05] [Render thread/INFO] [Veil/]: Loaded 3 framebuffers
+[20:17:06] [Render thread/INFO] [Veil/]: Loaded 3 post pipelines
+[20:17:06] [Render thread/INFO] [Veil/]: Loaded 8 render types
+[20:17:06] [Render thread/INFO] [Veil/]: Enabled bloom pipeline
+[20:17:06] [Render thread/INFO] [Veil/]: Loaded 0 quasar particles
+[20:17:06] [Render thread/INFO] [Veil/]: Loaded 0 templates
+[20:17:06] [Render thread/INFO] [Veil/]: Loaded 0 modules
+[20:17:06] [Render thread/INFO] [ne.ne.ne.cl.en.an.js.AnimationLoader/]: Loaded 0 entity animations
+[20:17:07] [Render thread/INFO] [minecraft/ConnectScreen]: Connecting to localhost, 25565
+[20:17:07] [Render thread/INFO] [Veil/]: Compiled 57 vanilla shaders in 1.784 s
+[20:17:09] [Server Connector #1/INFO] [de.ry.sa.Sable/]: Starting remote client UDP channel future
+[20:17:09] [Netty Epoll Client IO #1/INFO] [de.ry.sa.Sable/]: Client UDP channel active
+[20:17:33] [Render thread/INFO] [de.ry.sa.Sable/]: Received UDP authentication request, sending response over UDP to localhost/[0:0:0:0:0:0:0:1]:25565
+[20:17:33] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/wrath_of_the_desert
+[20:17:33] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/void_forge
+[20:17:33] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/brontes
+[20:17:33] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/gauntlet_of_bulwark
+[20:17:33] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/the_immolator
+[20:17:33] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/gauntlet_of_maelstrom
+[20:17:33] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/ignitium_elytra_chestplate
+[20:17:33] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:weapon_fusion/cataclysm:weapon_infusion/void_assault_shoulder_weapon
+[20:17:33] [Render thread/WARN] [minecraft/ClientRecipeBook]: Unknown recipe category: cataclysm:amethyst_bless/cataclysm:amethyst_bless/blessed_amethyst_crab_meat
+[20:17:34] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 2 advancements
+[20:17:34] [Render thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[20:17:46] [Render thread/INFO] [Veil/]: Multi-Bind supported, using core
+[CLIENTTEST] fps 0 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.34/1.00 shore_surf*=0.54/0.94 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.34/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.34/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.34/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[20:18:31] [Render thread/INFO] [Veil/]: Finished uploading vanilla shaders
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.10/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 3 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 4 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 3 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 3 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 4 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 3 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 3 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 3 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[20:20:03] [Render thread/WARN] [minecraft/SoundEngine]: Unable to play empty soundEvent: minecraft:entity.tropical_fish.ambient
+[CLIENTTEST] fps 0 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.10/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 0 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.10/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.35/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.59/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.59/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[20:21:53] [Render thread/WARN] [minecraft/SoundEngine]: Unable to play empty soundEvent: minecraft:entity.cod.ambient
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.60/1.00 wind_low*=0.10/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.36/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.4 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.10/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.37/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.38/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 3 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 3 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 3 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.5 gust=0.00 duck=0.00 | sea_calm*=0.39/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 3 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 3 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 0 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 3 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 3 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.40/1.00 shore_surf*=0.60/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 2 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.41/1.00 shore_surf*=0.60/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.41/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 3 aboard false local - world 31.5 65.00 7.5 ground true ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=4 shore=4 high=4 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.41/1.00 shore_surf*=0.60/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=120 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.10/0.44 shore_surf*=0.19/0.44 wind_low*=0.08/1.00
+[CLIENTTEST] fps 8 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=120 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | wind_low*=0.06/1.00
+[CLIENTTEST] fps 8 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=19 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.65/1.00 shore_surf*=0.34/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=34 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.73/1.00 shore_surf*=0.12/0.97 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=48 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.58/1.00 shore_surf*=0.07/0.85 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=48 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.73/1.00 shore_surf*=0.07/0.85 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=64 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.67/1.00 shore_surf*=0.05/0.73 wind_low*=0.12/1.00
+[CLIENTTEST] fps 1 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=81 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.65/1.00 shore_surf*=0.03/0.63 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=81 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.70/1.00 shore_surf*=0.02/0.63 wind_low*=0.14/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=81 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.69/1.00 shore_surf*=0.02/0.63 wind_low*=0.15/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=104 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.65/1.00 wind_low*=0.15/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.74/1.00 wind_low*=0.15/1.00
+[CLIENTTEST] fps 3 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.64/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.68/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.70/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.63/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.63/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 3 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.76/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 3 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.66/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 4 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.67/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 4 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.62/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 4 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.69/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 4 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.75/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.67/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 3 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.60/1.00 wind_low*=0.15/1.00
+[CLIENTTEST] fps 3 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.75/1.00 wind_low*=0.15/1.00
+[CLIENTTEST] fps 4 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.66/1.00 wind_low*=0.15/1.00
+[CLIENTTEST] fps 3 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.67/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.72/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.65/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 3 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.65/1.00 wind_low*=0.15/1.00
+[CLIENTTEST] fps 3 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.70/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 3 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.65/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.72/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.62/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.71/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 3 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.69/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.63/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] chunks drawn after 74.5 s, C: 213/5400 (s) D: 7, pC: 000, pU: 00, aB: 02
+[CLIENTTEST] fps 3 aboard false local - world 0.0 81.38 569.0 ground false ships 0
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.64/1.00 wind_low*=0.15/1.00
+[CLIENTTEST] fps 0 aboard false local - world 0.0 81.38 569.0 ground false ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.73/1.00 wind_low*=0.15/1.00
+[CLIENTTEST] fps 1 aboard false local - world 0.0 81.38 569.0 ground false ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.66/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] chunks drawn after 2.2 s, C: 213/5400 (s) D: 7, pC: 000, pU: 00, aB: 02
+[CLIENTTEST] fps 2 aboard true local 0.50 3.01 -5.50 world -0.0 64.46 593.4 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=20 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.64/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 2 aboard true local 0.50 3.01 -5.50 world 0.2 64.37 593.5 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=3 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.77/1.00 hull_wash*=0.10/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 0.5 64.71 593.8 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=3 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.90/1.00 hull_wash*=0.10/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 0.8 64.46 594.4 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=3 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.76/1.00 hull_wash*=0.01/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard true local 0.50 3.00 -5.50 world 1.2 64.33 595.1 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=3 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.77/1.00 wind_low*=0.12/1.00
+[XTEST] ok   the window ShipScreen is open: com.raftime.endlessocean.crew.ShipScreen@46b5b238
+[CLIENTTEST] shot upgrades_ship_tab after 2.6 s, 1 frames a second, C: 178/5400 (s) D: 7, pC: 613, pU: 02, aB: 00, at 1.6 71.8 589.1, wet NONE, hold NaN
+[XTEST] ok   a click opens tab 1: 
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 1.7 64.62 596.5 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=8 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.81/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] shot upgrades_empty after 2.9 s, 1 frames a second, C: 169/5400 (s) D: 7, pC: 695, pU: 02, aB: 00, at 1.9 77.2 579.1, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 2.0 64.33 597.6 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.81/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] shot upgrades_empty_hint after 2.2 s, 1 frames a second, C: 163/5400 (s) D: 7, pC: 686, pU: 03, aB: 00, at 2.2 77.6 578.0, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 2.3 64.50 598.6 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.76/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 2.6 64.57 599.9 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.85/1.00 wind_low*=0.10/1.00
+[CLIENTTEST] shot upgrades_some after 1.6 s, 2 frames a second, C: 163/5400 (s) D: 7, pC: 641, pU: 04, aB: 00, at 2.6 77.5 579.7, wet NONE, hold NaN
+[20:28:19] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] A ship takes no more than 100 speed papers
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 2.7 64.31 600.6 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.70/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard true local 0.50 3.00 -5.50 world 2.9 64.41 601.7 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.86/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] shot upgrades_many after 1.4 s, 2 frames a second, C: 163/5400 (s) D: 7, pC: 614, pU: 06, aB: 00, at 2.9 77.3 581.3, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 3.2 64.68 603.0 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.80/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] shot upgrades_held after 2.4 s, 1 frames a second, C: 163/5400 (s) D: 7, pC: 591, pU: 06, aB: 00, at 3.2 77.7 583.1, wet NONE, hold NaN
+[CLIENTTEST] fps 2 aboard true local 0.50 3.00 -5.50 world 3.5 64.39 604.6 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.82/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] shot upgrades_gui1 after 2.4 s, 0 frames a second, C: 142/5400 (s) D: 7, pC: 578, pU: 04, aB: 00, at 3.6 77.3 584.9, wet NONE, hold NaN
+[XTEST] ok   a click opens tab 0: 
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 3.7 64.28 605.9 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.73/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] shot upgrades_ship_gui1 after 1.2 s, 1 frames a second, C: 142/5400 (s) D: 7, pC: 543, pU: 04, aB: 00, at 3.7 77.4 585.8, wet NONE, hold NaN
+[XTEST] ok   a click opens tab 1: 
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 3.9 64.65 607.4 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.87/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] shot upgrades_gui2 after 2.2 s, 1 frames a second, C: 142/5400 (s) D: 7, pC: 522, pU: 02, aB: 00, at 4.1 77.6 588.4, wet NONE, hold NaN
+[XTEST] ok   a click opens tab 0: 
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 4.2 64.47 609.5 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.85/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] shot upgrades_ship_gui2 after 1.2 s, 2 frames a second, C: 142/5400 (s) D: 7, pC: 586, pU: 02, aB: 00, at 4.2 77.3 589.5, wet NONE, hold NaN
+[XTEST] ok   a click opens tab 1: 
+[CLIENTTEST] fps 2 aboard true local 0.50 3.00 -5.50 world 4.4 64.40 610.7 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.81/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] shot upgrades_gui3 after 2.2 s, 1 frames a second, C: 145/5400 (s) D: 7, pC: 572, pU: 02, aB: 00, at 4.5 77.5 591.4, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 4.6 64.61 612.3 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.81/1.00 wind_low*=0.13/1.00
+[XTEST] ok   a click opens tab 0: 
+[CLIENTTEST] shot upgrades_ship_gui3 after 1.5 s, 2 frames a second, C: 117/5400 (s) D: 7, pC: 597, pU: 02, aB: 00, at 4.6 77.5 593.0, wet NONE, hold NaN
+[XTEST] ok   a click opens tab 1: 
+[CLIENTTEST] fps 2 aboard true local 0.50 3.00 -5.50 world 4.8 64.41 613.9 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.77/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] shot upgrades_gui4 after 1.4 s, 2 frames a second, C: 119/5400 (s) D: 7, pC: 589, pU: 02, aB: 00, at 4.8 77.5 594.6, wet NONE, hold NaN
+[XTEST] ok   a click opens tab 0: 
+[CLIENTTEST] fps 2 aboard true local 0.50 3.00 -5.50 world 4.9 64.61 615.3 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.91/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] shot upgrades_ship_gui4 after 1.5 s, 2 frames a second, C: 120/5400 (s) D: 7, pC: 579, pU: 05, aB: 00, at 4.9 77.5 596.0, wet NONE, hold NaN
+[XTEST] ok   a click opens tab 1: 
+[CLIENTTEST] fps 2 aboard true local 0.50 3.00 -5.50 world 5.0 64.55 616.5 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.76/1.00 wind_low*=0.11/1.00
+[XTEST] ok   a click opens tab 0: 
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 5.1 63.99 617.6 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.78/1.00 wind_low*=0.10/1.00
+[CLIENTTEST] fps 2 aboard true local 0.50 3.00 -5.50 world 5.3 63.93 621.8 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.83/1.00 hull_wash*=0.18/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 3 aboard true local 0.50 3.00 -5.50 world 5.6 64.15 682.0 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 hull_wash*=0.82/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 3 aboard true local 0.50 3.00 -5.50 world 6.0 64.46 734.5 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 hull_wash*=0.85/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard true local 0.50 3.00 -5.50 world 6.4 64.33 796.3 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=120 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.75/1.00 hull_wash*=0.85/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 3 aboard true local 0.50 3.00 -5.50 world 6.9 64.45 849.3 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=73 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.75/1.00 shore_surf*=0.02/0.68 hull_wash*=0.85/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 3 aboard true local 0.50 3.00 -5.50 world 7.4 64.42 909.1 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=30 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 shore_surf*=0.10/1.00 hull_wash*=0.85/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 3 aboard true local 0.50 3.00 -5.50 world 8.1 64.46 978.3 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=24 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.77/1.00 shore_surf*=0.16/1.00 hull_wash*=0.85/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 4 aboard true local 0.50 3.00 -5.50 world 8.7 64.42 1032.9 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=24 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 shore_surf*=0.18/1.00 hull_wash*=0.85/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard true local 0.50 3.00 -5.50 world 9.2 64.13 1080.1 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=26 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 shore_surf*=0.17/1.00 hull_wash*=0.85/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] shot upgrades_fast after 1.3 s, 2 frames a second, C: 3/5400 (s) D: 7, pC: 005, pU: 03, aB: 00, at 8.8 82.6 1052.9, wet NONE, hold NaN
+[CLIENTTEST] fps 2 aboard true local 0.50 3.00 -5.50 world 9.7 64.33 1123.9 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=26 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.76/1.00 shore_surf*=0.16/1.00 hull_wash*=0.85/1.00 wind_low*=0.14/1.00
+[CLIENTTEST] fps 2 aboard true local 0.50 3.00 -5.50 world 10.1 64.05 1153.1 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=26 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.82/1.00 shore_surf*=0.16/1.00 hull_wash*=0.85/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 10.7 64.32 1204.9 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=27 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.78/1.00 shore_surf*=0.16/1.00 hull_wash*=0.85/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard true local 0.50 3.00 -5.50 world 11.0 64.12 1231.7 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=27 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.80/1.00 shore_surf*=0.15/1.00 hull_wash*=0.85/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 11.4 64.22 1267.1 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=28 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.81/1.00 shore_surf*=0.15/1.00 hull_wash*=0.85/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard true local 0.50 3.00 -5.50 world 11.7 64.22 1291.8 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=28 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 shore_surf*=0.15/1.00 hull_wash*=0.85/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard true local 0.50 3.00 -5.50 world 11.8 63.96 1298.7 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=28 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.82/1.00 shore_surf*=0.15/1.00 hull_wash*=0.14/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] shot upgrades_fast_later after 1.4 s, 2 frames a second, C: 7/5400 (s) D: 7, pC: 028, pU: 02, aB: 00, at 11.3 82.2 1272.0, wet NONE, hold NaN
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 12.1 64.16 1322.1 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=28 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 shore_surf*=0.14/1.00 hull_wash*=0.82/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 3 aboard true local 0.50 3.00 -5.50 world 12.2 64.12 1339.1 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=29 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.80/1.00 shore_surf*=0.14/0.94 hull_wash*=0.53/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 1 aboard true local 0.50 3.00 -5.50 world 12.5 64.03 1361.0 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=29 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.71/1.00 shore_surf*=0.14/1.00 hull_wash*=0.79/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] traced papers, 17 frames
+[CLIENTTEST] fps 3 aboard true local 1.50 3.03 -1.50 world 13.6 64.01 1365.3 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=29 high=7 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.75/1.00 shore_surf*=0.14/1.00 hull_wash*=0.13/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 3 aboard true local 1.50 3.03 -1.50 world 13.8 64.18 1380.8 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=30 high=8 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.77/1.00 shore_surf*=0.14/1.00 hull_wash*=0.62/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 3 aboard true local 1.50 3.02 -1.50 world 13.9 64.16 1396.5 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.01 depth=0.00 sea=0 shore=29 high=3 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.80/1.00 shore_surf*=0.13/0.55 hull_wash*=0.80/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 3 aboard true local 1.50 3.03 -1.50 world 13.9 64.01 1397.4 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.03 depth=0.00 sea=0 shore=30 high=3 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.74/1.00 shore_surf*=0.11/0.47 hull_wash*=0.13/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 3 aboard true local 1.50 3.03 -1.50 world 14.0 64.17 1406.9 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.07 depth=0.00 sea=0 shore=30 high=3 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.77/1.00 shore_surf*=0.12/0.89 hull_wash*=0.58/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 3 aboard true local 1.50 3.03 -1.50 world 14.1 64.19 1416.2 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.05 depth=0.00 sea=0 shore=34 high=3 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.80/1.00 shore_surf*=0.11/0.95 hull_wash*=0.32/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 3 aboard true local 1.50 3.03 -1.50 world 14.3 64.06 1435.6 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=34 high=3 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.75/1.00 shore_surf*=0.11/0.96 hull_wash*=0.76/1.00 wind_low*=0.13/1.00
+[CLIENTTEST] fps 2 aboard true local 1.50 3.03 -1.50 world 14.4 64.00 1445.1 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.00 depth=0.00 sea=0 shore=32 high=3 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.76/1.00 shore_surf*=0.11/0.54 hull_wash*=0.38/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] fps 2 aboard true local 1.50 3.03 -1.50 world 14.5 64.24 1448.1 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.04 depth=0.00 sea=0 shore=34 high=3 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.83/1.00 shore_surf*=0.11/0.90 hull_wash*=0.05/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 2 aboard true local 1.50 3.03 -1.50 world 14.6 64.29 1464.9 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.04 depth=0.00 sea=0 shore=34 high=3 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.80/1.00 shore_surf*=0.11/0.96 hull_wash*=0.75/1.00 wind_low*=0.10/1.00
+[CLIENTTEST] fps 3 aboard true local 1.50 3.03 -1.50 world 14.7 64.21 1477.1 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.05 depth=0.00 sea=0 shore=28 high=3 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.83/1.00 shore_surf*=0.13/0.45 hull_wash*=0.50/1.00 wind_low*=0.11/1.00
+[CLIENTTEST] fps 3 aboard true local 1.50 3.03 -1.50 world 14.8 64.22 1480.0 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.06 depth=0.00 sea=0 shore=33 high=3 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.81/1.00 shore_surf*=0.12/0.53 hull_wash*=0.21/1.00 wind_low*=0.12/1.00
+[CLIENTTEST] shot upgrades_deck after 0.8 s, 3 frames a second, C: 3/5400 (s) D: 7, pC: 014, pU: 02, aB: 00, at 14.9 65.9 1493.0, wet NONE, hold NaN
+[CLIENTTEST] fps 3 aboard true local 1.50 3.03 -1.50 world 14.9 64.27 1493.9 ground true ships 1
+[CLIENTTEST] sound enc=0.00 roof=0.04 depth=0.00 sea=0 shore=32 high=3 aboard storm=0.00 waves=0.6 gust=0.00 duck=0.00 | sea_calm*=0.79/1.00 shore_surf*=0.10/0.74 hull_wash*=0.80/1.00 wind_low*=0.12/1.00
+[20:30:02] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 11 advancements
+[20:30:02] [Netty Epoll Client IO #1/INFO] [de.ry.sa.Sable/]: Client UDP channel inactive
+[20:30:02] [Netty Epoll Client IO #1/INFO] [de.ry.sa.Sable/]: Closed UDP channel!
+[20:30:04] [Render thread/WARN] [minecraft/ClientCommonPacketListenerImpl]: Client disconnected with reason: Server closed
