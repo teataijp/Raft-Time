@@ -18,7 +18,7 @@ public final class Continent implements Blueprint {
         new P("temperate", "grey", new String[]{"oak", "birch"}, GRASS, GRASS_LUSH, new String[]{"oak", "gold"}, GRASS_DRY, GRASS, new String[]{"pine"}, GRASS_COLD, PODZOL, 84, "day", new double[][]{{.05, .35}, {.4, -.3}, {-.35, .2}, {-.05, -.25}, {.05, 0}, {.3, .6}}),
         new P("autumn", "slate", new String[]{"autumn", "birch", "gold"}, GRASS, PODZOL, new String[]{"gold", "birch"}, GRASS_DRY, GRASS, new String[]{"pine"}, GRASS_COLD, PODZOL, 64, "morning", new double[][]{{-.2, .4}, {-.05, -.2}, {-.55, .3}, {-.25, .1}, {-.1, 0}, {.1, .6}}),
         new P("sunland", "umber", new String[]{"jungle", "oak"}, GRASS_LUSH, MOSS, new String[]{"acacia"}, GRASS_DRY, SAND, new String[]{"oak", "pine"}, GRASS_DRY, GRASS, Double.NaN, "day", new double[][]{{.45, .6}, {.85, -.5}, {.2, -.1}, {.4, -.35}, {.3, .1}, {.5, .8}})};
-    private static final Paving CART = new Paving(new String[]{"cobblestone", "packed_mud", "gravel", "packed_mud", "cobblestone"}, new String[]{"cobblestone_slab", "cobblestone_slab", "stone_slab"}, STONE), RED = new Paving(new String[]{"cut_red_sandstone", "smooth_red_sandstone"}, new String[]{"red_sandstone_slab"}, TERRACOTTA);
+    private static final Paving CART = new Paving(new String[]{"cobblestone", "packed_mud", "gravel", "packed_mud", "cobblestone"}, new String[]{"cobblestone_slab", "cobblestone_slab", "stone_slab", "cobblestone_slab", "cobblestone_slab"}, STONE), RED = new Paving(new String[]{"cut_red_sandstone", "smooth_red_sandstone"}, new String[]{"red_sandstone_slab", "red_sandstone_slab"}, TERRACOTTA);
     private static final double MESA = 31;
 
     @Override public Volume build(long seed) {
