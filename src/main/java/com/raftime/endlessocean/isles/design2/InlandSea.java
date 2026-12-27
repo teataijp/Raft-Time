@@ -22,7 +22,7 @@ public final class InlandSea implements Blueprint {
     private static final String[] BLUE = {"blue_terracotta", "light_blue_terracotta", "cyan_terracotta", "smooth_sandstone", "light_blue_glazed_terracotta"};
 
     @Override public Volume build(long seed) {
-        final int n = 648; final LargeKit I = new LargeKit(n, 24 + 98, seed, 24); final Rng r = I.r; final P p = PAL[mod((int) seed, 3)]; I.pal = p.n;
+        final int n = 648; final LargeKit I = new LargeKit(n, 24 + 106, seed, 24); final Rng r = I.r; final P p = PAL[mod((int) seed, 3)]; I.pal = p.n;
         final Sketch K = new Sketch(PLAN, 576, seed, .03, r.random() < .5, r.integers(4) * Math.PI / 2); final Vast.Base B = Vast.base(I, K, 24, 20);
         // ---- the ring, closed all round; then the strait, at another place of the low rim with every seed
         final double p0 = 4.35 + r.uniform(-.95, .95), wide = r.uniform(23, 27); final double[] rimD = I.seg(new double[][]{K.point(2.4, 7.0), K.point(6.3, 7.0)}).d(); final double[] islet = K.point(4.7 + r.uniform(-.35, .35), 3.95 + r.uniform(-.3, .3));
