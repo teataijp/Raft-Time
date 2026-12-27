@@ -66,7 +66,7 @@ public final class ShipPhysics {
 
     /** Once a tick for ships under way. Keeps v.edge at how much of her speed the loaded world allows, 0 to 1. */
     static void lookout(ServerLevel l, Vessel v, ServerSubLevel s) {
-        double speed = Math.hypot(v.motion.vx, v.motion.vz); v.edge = 1; boolean fast = papers(v); double pace = fast ? Math.min(speed, v.own) : speed; v.soft = v.shore = 1e9; v.open = 1; if (fast) aground(l, v, s, speed);
+        double speed = Math.hypot(v.motion.vx, v.motion.vz); v.edge = 1; boolean fast = papers(v); double pace = fast ? Math.min(speed, v.own) : speed; v.soft = v.shore = 1e9; v.open = 1; aground(l, v, s, speed);
         if (!waits || v.emptyTicks > 0 && v.riders == 0 || speed < 0.3 && v.power <= 0 && v.wasReady) return;
         // at rest under sail she is about to move the way her bow points
         double ux = speed < 0.3 ? Math.sin(v.yaw) : v.motion.vx / speed, uz = speed < 0.3 ? Math.cos(v.yaw) : v.motion.vz / speed; var b = s.boundingBox(); double hx = (b.maxX() - b.minX()) / 2, hz = (b.maxZ() - b.minZ()) / 2, cx = b.minX() + hx, cz = b.minZ() + hz, bow = Math.abs(ux) * hx + Math.abs(uz) * hz;
@@ -133,7 +133,7 @@ public final class ShipPhysics {
     /** A ship that ran aground slips back into deep water, the way she came, once somebody at the wheel has the sails taken in. */
     private static void aground(ServerLevel l, Vessel v, ServerSubLevel s, double speed) {
         if (v.kind != Vessel.Kind.CREWED || v.holding || l.getGameTime() % 5 != 0) return;
-        double k = keel(s), hx = (s.boundingBox().maxX() - s.boundingBox().minX()) / 2, hz = (s.boundingBox().maxZ() - s.boundingBox().minZ()) / 2; boolean touch = false; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) touch |= floor(l, v.at.x + hx * i, v.at.z + hz * j) > k;
+        double k = keel(s), hx = (s.boundingBox().maxX() - s.boundingBox().minX()) / 2, hz = (s.boundingBox().maxZ() - s.boundingBox().minZ()) / 2; int nx = (int) Math.ceil(hx / 3), nz = (int) Math.ceil(hz / 3); boolean touch = false; for (int i = -nx; i <= nx && !touch; i++) for (int j = -nz; j <= nz && !touch; j++) touch = floor(l, v.at.x + hx * i / Math.max(1, nx), v.at.z + hz * j / Math.max(1, nz)) > k; // close enough together for a pillar
         if (!touch) { v.came = v.at; v.aground = false; v.slips = v.stuck = 0; return; }
         v.stuck = v.power > 0 && speed < 1 ? v.stuck + 1 : 0; // five seconds under sail without getting anywhere
         if (v.stuck > 20 && v.came != null && !v.aground) { v.aground = true; for (var p : v.crew) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.ship.aground"), true); }
@@ -168,8 +168,9 @@ public final class ShipPhysics {
             double dx = v.after.x - m.vx + v.pushed.x, dy = v.after.y - m.vy + v.pushed.y, dz = v.after.z - m.vz + v.pushed.z, lost = Math.hypot(dx, dz);
             boolean hit = lost > 0.2 + 0.25 * dt * Math.hypot(v.bx, v.bz);
             if (hit || Math.abs(dy) > 0.45) {
+                double came = Math.max(lost, -((v.after.x + v.pushed.x) * dx + (v.after.z + v.pushed.z) * dz) / lost); // how fast she ran at it: a hard blow may be spread over several steps
                 m.vx = v.after.x + v.pushed.x; m.vy = v.after.y + v.pushed.y; m.vz = v.after.z + v.pushed.z; m.wx = v.afterSpin.x + v.spun.x; m.wy = v.afterSpin.y + v.spun.y; m.wz = v.afterSpin.z + v.spun.z;
-                if (hit) struck(level, v, s, new Vec3(-dx / lost, 0, -dz / lost), lost);
+                if (hit) struck(level, v, s, new Vec3(-dx / lost, 0, -dz / lost), lost, came);
             }
             // engines, propellers and other machines push between two steps
             m.vx += lin.x - v.after.x; m.vy += lin.y - v.after.y; m.vz += lin.z - v.after.z; m.wx += ang.x - v.afterSpin.x; m.wy += ang.y - v.afterSpin.y; m.wz += ang.z - v.afterSpin.z;
@@ -245,10 +246,10 @@ public final class ShipPhysics {
         v.bwx = r[0] * lx + r[1] * ly + r[2] * lz - spin * ang.x; v.bwy = -spin * ang.y; v.bwz = r[6] * lx + r[7] * ly + r[8] * lz - spin * ang.z;
     }
 
-    private static void struck(ServerLevel level, Vessel v, ServerSubLevel s, Vec3 dir, double lost) {
+    private static void struck(ServerLevel level, Vessel v, ServerSubLevel s, Vec3 dir, double lost, double came) {
         double blow = lost * (v.mass() + v.water);
         if (lost <= EOConfig.IMPACT_SPEED.get() && (lost < 0.7 || blow < 250) || level.getGameTime() - v.struckAt < 20 || v.sinking) return;
-        v.struckAt = level.getGameTime(); v.struckTimes++; ShipDurability.collision(level, v, s, dir, lost, blow);
+        v.struckAt = level.getGameTime(); v.struckTimes++; ShipDurability.collision(level, v, s, dir, came, blow);
     }
 
     /** Compass heading as atan2(x, z). Increasing values turn the bow to port (left). */

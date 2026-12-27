@@ -9,7 +9,7 @@ public final class EOConfig {
     public static final ModConfigSpec.DoubleValue RUDDER_MAX, TURN_RATE, PADDLE_POWER, PADDLE_MAX;
     public static final ModConfigSpec.DoubleValue DIG_SHARE;
     public static final ModConfigSpec.IntValue ANCHOR_DROP, ANCHOR_RAISE;
-    public static final ModConfigSpec.DoubleValue IMPACT_SPEED, RAM_DAMAGE, RECOIL, WIND_SHIFT, ANCHOR_HOLD, FLOOD_RATE, DRAIN_RATE; public static final ModConfigSpec.BooleanValue FLOODING;
+    public static final ModConfigSpec.DoubleValue IMPACT_SPEED, SOFT_TOUCH, RAM_DAMAGE, RECOIL, WIND_SHIFT, ANCHOR_HOLD, FLOOD_RATE, DRAIN_RATE; public static final ModConfigSpec.BooleanValue FLOODING;
     // weather
     public static final ModConfigSpec.IntValue STORM_MIN, STORM_MAX, PEAK_MIN, PEAK_MAX, STORM_RAMP;
     public static final ModConfigSpec.DoubleValue CALM_MIN, CALM_MAX, STORM_SEA_MIN, STORM_SEA_MAX, BOSS_SEA, ROGUE_CHANCE, ROGUE_MIN, ROGUE_MAX;
@@ -51,6 +51,7 @@ public final class EOConfig {
         ANCHOR_HOLD = b.comment("Pull one anchor withstands before it drags. A raft of 15 planks weighs 7.5 and sails with a pull of about 12 per small sail").defineInRange("anchorHold", 250.0, 1, 100000);
         WIND_SHIFT = b.comment("How much the shifting wind helps or hinders the sails, as a share of their pull. 0 keeps speeds steady").defineInRange("windShift", 0.15, 0, 0.9);
         IMPACT_SPEED = b.comment("Collisions that cost less speed than this do no damage, unless the ship is very heavy").defineInRange("impactDamageSpeed", 2.4, 0, 40);
+        SOFT_TOUCH = b.comment("A player's ship that touches ground, a wreck or a pillar no faster than this, in blocks per second, is only scratched and never holed. 0: every blow counts in full").defineInRange("softTouchSpeed", 3.0, 0, 20);
         RAM_DAMAGE = b.comment("Multiplies damage from ramming and running aground").defineInRange("ramDamage", 1.0, 0, 10);
         RECOIL = b.comment("How hard a ship feels its own weapons").defineInRange("recoil", 1.0, 0, 10);
         b.pop().push("flooding");
