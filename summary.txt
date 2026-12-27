@@ -1,0 +1,35 @@
+26-serpent-rules.log exit 0 after 250 s, up after 196 s, at most 5982 MB of memory
+27-serpent-again.log exit 0 after 168 s, up after 151 s, at most 5635 MB of memory
+
+mods set aside as client only: none
+
+===== 26-serpent-rules.log
+[PACKREPORT] share in our config 0.5
+[PACKREPORT] Ice and Fire's own chance for a chunk 0.004
+[PACKREPORT] set to 1.0
+[XTEST] ok   a share of 0.5 keeps every second chunk's serpent, and a lower one only takes more away: 20035 of 40000, 0 only at 0.25
+[XTEST] ok   with a share of 0 no new chunk brings a serpent: 255 tried, 0 came
+[XTEST] ok   a summoned one comes: 1 came
+[XTEST] ok   one by SPAWN_EGG always comes: 10 of 10
+[XTEST] ok   one by SPAWNER always comes: 10 of 10
+[XTEST] ok   one by BREEDING always comes: 10 of 10
+[XTEST] ok   one by DISPENSER always comes: 10 of 10
+[XTEST] ok   one by COMMAND always comes: 10 of 10
+[XTEST] ok   natural spawns at a share of 0.0: 0 of 400
+[XTEST] ok   natural spawns at a share of 0.5: 207 of 400
+[XTEST] ok   natural spawns at a share of 1.0: 400 of 400
+[XTEST] ok   other creatures are not asked for: a cow comes
+[XTEST] DONE 12 checks, 0 failed
+lines of trouble that name us: 0
+
+===== 27-serpent-again.log
+[PACKREPORT] share in our config 0.5
+[PACKREPORT] Ice and Fire's own chance for a chunk 0.004
+[XTEST] ok   a share of 0.5 keeps every second chunk's serpent, and a lower one only takes more away: 20035 of 40000, 0 only at 0.25
+[XTEST] ok   a saved one is still there after a restart, at a share of 0: 10 there, 1 loaded
+[XTEST] DONE 2 checks, 0 failed
+lines of trouble that name us: 0
+
+===== gaps (whole list in gaps.txt)
+
+
