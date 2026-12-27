@@ -189,6 +189,8 @@ public class MidKit extends Volume {
     double[] land; private BitSet walked;
     /** Declares the landing and works out everything a player can walk to from it. Call when the island is finished. */
     void arrive(double[] p, double r) { pits(90, (x, z, c) -> hypot(x - p[0], z - p[1]) < r + 4); land = p; landing(p[0], p[1], r); mustSail("open sea to the landing", p[0], p[1], 13); walked = roam(); }
+    /** Always clear of the edge of the grid. */
+    @Override public void raft(double x, double z) { super.raft(clip(x, 9 - nx / 2., nx / 2. - 9), clip(z, 9 - nz / 2., nz / 2. - 9)); }
     /** Where a player gets to from the landing and back again: no ledge one can only jump down to. */
     private BitSet roam() {
         BitSet w = Check.walk(this, land[0], land[1], 5), a = spread(w, false), b = spread(w, true); a.and(b); return a;
@@ -290,7 +292,7 @@ public class MidKit extends Volume {
             if (seen[c] || f[c] < sea || !bare(c, f[c] + 1) || keep.at(X[c], Z[c], c)) continue; boolean low = false; for (int d : D) low |= f[c + d] >= f[c] + 2; if (!low) continue;
             // raise the water step by step: the last level at which it still stays among a few columns is the rim
             int rim = 0; Set<Integer> pit = new HashSet<>(List.of(c)); ArrayDeque<Integer> g; int up = f[c]; for (int step = 1; step < 60; step++) { Set<Integer> a = new HashSet<>(List.of(c)); g = new ArrayDeque<>(List.of(c)); boolean out = false; while (!g.isEmpty() && !out) { int k = g.poll(); for (int d : D) { int e = k + d; if (e < 0 || e >= n2 || f[e] > f[c] + step - 1 || !a.add(e)) continue; g.add(e); if (a.size() > most || f[e] < f[c]) { out = true; break; } } } if (out) break; pit = a; up = f[c] + step; rim = step; }
-            if (rim < 2) continue; boolean dry = true; for (int k : pit) { seen[k] = true; dry &= bare(k, f[k] + 1) && !keep.at(X[k], Z[k], k) && tag[k * ny + f[k]] != BUILT && !blocks.containsKey(k * ny + f[k]); for (int d : D) if (!pit.contains(k + d)) { dry &= tag[(k + d) * ny + f[k + d]] != BUILT; for (int y = f[k] + 1; y < up; y++) dry &= hard(k + d, y); } } // a hole in the side is a way out: caves, grottoes if (!dry) continue;
+            if (rim < 2) continue; boolean dry = true; for (int k : pit) { seen[k] = true; dry &= bare(k, f[k] + 1) && !keep.at(X[k], Z[k], k) && tag[k * ny + f[k]] != BUILT && !blocks.containsKey(k * ny + f[k]); for (int d : D) if (!pit.contains(k + d)) { dry &= tag[(k + d) * ny + f[k + d]] != BUILT; for (int y = f[k] + 1; y < up; y++) dry &= hard(k + d, y); } } if (!dry) continue; // a hole in the side is a way out: caves, grottoes
             for (int k : pit) { Mat m = Mat.of(get(k, f[k]) & 255); for (int y = f[k]; y < up - 1; y++) set(k, y, y > up - 4 ? DIRT : m == null ? STONE : m); boolean turf = SOIL[m.ordinal()]; if (!turf) for (int y = f[k]; y < up - 1; y++) set(k, y, m); set(k, up - 1, m); f[k] = up - 1; } }
     }
     /** A block with less than a whole face: nothing to hang a vine on. */
