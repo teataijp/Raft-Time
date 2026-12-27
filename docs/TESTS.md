@@ -9,7 +9,7 @@
 Not covered there: FTB Teams, storm damage, rescue and coming back aboard after a ship has moved, the Leviathan.
 
 ## Version 2.x, a raft against the smallest pirate
-`test/RaiderTest` with `-Dt.raidertest.duel=N` fights N times a lone captain on a raft against a FIGHTER of level 1 and tells what happened to a raft that is lost. Up to 2.1.0-beta.1.1 the fighter ran into the raft in 38 of 100 fights and pressed 3 of 140 rafts under, whole as they were; since then in none of 100.
+`test/RaiderTest` with `-Dt.raidertest.duel=N` fights N times a lone captain on a raft against a FIGHTER of level 1 and tells what happened to a raft that is lost. Up to 2.1.0-beta.1.1 the fighter ran into the raft in 38 of 100 fights and pressed 3 of 140 rafts under, whole as they were; since then in none of 100. `-Dt.raidertest.foe=WARSHIP` or `CARRIER` for the other two. `-Dt.raidertest.beside=true` lays all three against a raft, along and bow on, and sees them get off; and breaks a raft and a small boat, alone, with a pirate held against them and just touched by one, and sees them go down.
 
 ## Version 2.x, coins, papers and the tab "Ship upgrades"
 `tools/ships/SpeedSim.java` tries the speeds without the game. `test/UpgradeTest` (`-Dt.upgradetest=true`, started twice; `-Dt.upgradetest.only=sailing` for a part) covers coins in chests, the recipe, every way of putting papers in and taking them out with thousands of wild clicks, what each paper does, papers in the wreck, saving, and ships at 0, 25 and 100 speed papers, held at 25 as released (`-Dt.upgradetest.hold=100` lets all work): straight on, hard over, a jump, a storm, a cliff, a wall, a shoal, a beach, with cows, a signed-on hand and a stand-in player on deck.
