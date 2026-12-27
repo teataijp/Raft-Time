@@ -78,7 +78,7 @@ abstract class HellKit extends EndKit {
     /** Drops what hangs in the air, turns the island by k quarter turns, then sets the zones and the real fire. */
     void close(int k) {
         for (int c = nx + 1; c < n2 - nx - 1; c++) for (int y = sea; y < ny - 1; y++) if (v[c * ny + y] == LAVA.id) for (int d : new int[]{ny, -ny, nx * ny, -nx * ny, -1}) if (v[c * ny + y + d] == 0 && tag[c * ny + y + d] == BUILT) { set(c, y, BLACKSTONE); break; } // no lava over the wall of a room
-        shed(); clean(); boolean[] on = kinds(1, 3, 4); on[LAVA.id] = on[VINE.id] = on[FLOWERS.id] = on[LANTERN.id] = false; loose(on, false, 0, true); for (int c = 0; c < n2; c++) for (int y = ny - 2; y > 0; y--) if (is(c, y, VINE) && !is(c, y + 1, VINE) && Mat.kind(get(c, y + 1)) != 1 && Mat.kind(get(c, y + 1)) != 4) set(c, y, AIR); /* vines hang from something, or go */ else if (is(c, y, LANTERN) && !solid(c, y - 1) && !solid(c, y + 1)) set(c, y, AIR); else if (is(c, y, FLOWERS) && Mat.kind(get(c, y - 1)) != 1) set(c, y, AIR);
+        shed(); crowns(34); clean(); boolean[] on = kinds(1, 3, 4); on[LAVA.id] = on[VINE.id] = on[FLOWERS.id] = on[LANTERN.id] = false; loose(on, false, 0, true); for (int c = 0; c < n2; c++) for (int y = ny - 2; y > 0; y--) if (is(c, y, VINE) && !is(c, y + 1, VINE) && Mat.kind(get(c, y + 1)) != 1 && Mat.kind(get(c, y + 1)) != 4) set(c, y, AIR); /* vines hang from something, or go */ else if (is(c, y, LANTERN) && !solid(c, y - 1) && !solid(c, y + 1)) set(c, y, AIR); else if (is(c, y, FLOWERS) && Mat.kind(get(c, y - 1)) != 1) set(c, y, AIR);
         sweep(); land = null; turn(k); for (double[] m : moods) { double x = m[0], z = m[1]; for (int q = 0; q < k; q++) { double t = x; x = z; z = -t; } climate(x, z, m[2], m[3]); } finish();
     }
 }
