@@ -191,9 +191,20 @@ public class MidKit extends Volume {
     void arrive(double[] p, double r) { pits(90, (x, z, c) -> hypot(x - p[0], z - p[1]) < r + 4); land = p; landing(p[0], p[1], r); mustSail("open sea to the landing", p[0], p[1], 13); walked = roam(); }
     /** Where a player gets to from the landing and back again: no ledge one can only jump down to. */
     private BitSet roam() {
-        BitSet w = Check.walk(this, land[0], land[1], 5), o = new BitSet(w.size()); ArrayDeque<Integer> q = new ArrayDeque<>(); int y0 = at(land[0], land[1]) + sea; for (int c = 0; c < n2; c++) if (hypot(X[c] - land[0], Z[c] - land[1]) <= 5) for (int y = Math.max(1, y0 - 3); y <= y0 + 3; y++) if (w.get(c * ny + y) && !o.get(c * ny + y)) { o.set(c * ny + y); q.add(c * ny + y); }
-        while (!q.isEmpty()) { int i = q.poll(), c = i / ny, y = i % ny, x = c % nx; for (int d = 0; d < 4; d++) { int e = c + DX[d] + DZ[d] * nx; if (x + DX[d] < 0 || x + DX[d] >= nx || e < 0 || e >= n2) continue; for (int v = Math.max(1, y - 1); v <= Math.min(ny - 2, y + 3); v++) { int j = e * ny + v; if (w.get(j) && !o.get(j)) { o.set(j); q.add(j); } } } } return o;
+        BitSet w = Check.walk(this, land[0], land[1], 5), a = spread(w, false), b = spread(w, true); a.and(b); return a;
     }
+    /** Cells one gets to from the landing, or, turned round, from which one gets to it: with the rules of the strict audit. */
+    private BitSet spread(BitSet w, boolean back) {
+        BitSet o = new BitSet(w.size()); ArrayDeque<Integer> q = new ArrayDeque<>(); int y0 = at(land[0], land[1]) + sea; for (int c = 0; c < n2; c++) if (hypot(X[c] - land[0], Z[c] - land[1]) <= 5) for (int y = Math.max(1, y0 - 3); y <= y0 + 3; y++) if (w.get(c * ny + y) && !o.get(c * ny + y)) { o.set(c * ny + y); q.add(c * ny + y); }
+        while (!q.isEmpty()) { int i = q.poll(), c = i / ny, y = i % ny, x = c % nx; for (int d = 0; d < 4; d++) { int e = c + DX[d] + DZ[d] * nx; if (x + DX[d] < 0 || x + DX[d] >= nx || e < 0 || e >= n2) continue; for (int t = -3; t <= 3; t++) { int v = y + t, j = e * ny + v; if (v < 1 || v > ny - 2 || (back ? t < -1 : t > 1) || !w.get(j) || o.get(j) || !(back ? steps(e, v, c, y) : steps(c, y, e, v))) continue; o.set(j); q.add(j); } } } return o;
+    }
+    /** From feet at y in column c to feet at v in column e: head room over the higher side, and out of the water only over a stair, a slab or a shore level with it. */
+    private boolean steps(int c, int y, int e, int v) {
+        if (v == y + 1) { if (firmAt(c, y + 2)) return false; if (v(c, y - 1) == fluid.id) { String s = blocks.get(e * ny + y); return s != null && (s.contains("_stairs") || s.contains("_slab") && !s.contains("type=double") && !s.contains("type=top")); } }
+        for (int k = v + 2; k < y + 2; k++) if (firmAt(e, k)) return false; return true;
+    }
+    private int v(int c, int y) { return v[c * ny + y]; }
+    private boolean firmAt(int c, int y) { return y > 0 && y < ny && hard(c, y) && tag[c * ny + y] != WILD; }
     /** Digs or lays a short way from the nearest reachable ground to a place that must not be cut off. */
     void link(double x, double y, double z, double min, Mat m) {
         double best = 1e9; double[] o = null; for (int c = 0; c < n2; c++) { double d = hypot(X[c] - x, Z[c] - z); if (d < min || d >= best) continue; int t = (int) (.72 * d); for (int k = Math.max(sea, (int) y + sea - t); k <= Math.min(ny - 5, (int) y + sea + t); k++) if (walked.get(c * ny + k)) { best = d; o = new double[]{X[c], Z[c], k - sea}; break; } }
@@ -279,11 +290,17 @@ public class MidKit extends Volume {
             if (seen[c] || f[c] < sea || !bare(c, f[c] + 1) || keep.at(X[c], Z[c], c)) continue; boolean low = false; for (int d : D) low |= f[c + d] >= f[c] + 2; if (!low) continue;
             // raise the water step by step: the last level at which it still stays among a few columns is the rim
             int rim = 0; Set<Integer> pit = new HashSet<>(List.of(c)); ArrayDeque<Integer> g; int up = f[c]; for (int step = 1; step < 60; step++) { Set<Integer> a = new HashSet<>(List.of(c)); g = new ArrayDeque<>(List.of(c)); boolean out = false; while (!g.isEmpty() && !out) { int k = g.poll(); for (int d : D) { int e = k + d; if (e < 0 || e >= n2 || f[e] > f[c] + step - 1 || !a.add(e)) continue; g.add(e); if (a.size() > most || f[e] < f[c]) { out = true; break; } } } if (out) break; pit = a; up = f[c] + step; rim = step; }
-            if (rim < 2) continue; boolean dry = true; for (int k : pit) { seen[k] = true; dry &= bare(k, f[k] + 1) && !keep.at(X[k], Z[k], k) && tag[k * ny + f[k]] != BUILT && !blocks.containsKey(k * ny + f[k]); for (int d : D) dry &= pit.contains(k + d) || tag[(k + d) * ny + f[k + d]] != BUILT; } if (!dry) continue;
+            if (rim < 2) continue; boolean dry = true; for (int k : pit) { seen[k] = true; dry &= bare(k, f[k] + 1) && !keep.at(X[k], Z[k], k) && tag[k * ny + f[k]] != BUILT && !blocks.containsKey(k * ny + f[k]); for (int d : D) if (!pit.contains(k + d)) { dry &= tag[(k + d) * ny + f[k + d]] != BUILT; for (int y = f[k] + 1; y < up; y++) dry &= hard(k + d, y); } } // a hole in the side is a way out: caves, grottoes if (!dry) continue;
             for (int k : pit) { Mat m = Mat.of(get(k, f[k]) & 255); for (int y = f[k]; y < up - 1; y++) set(k, y, y > up - 4 ? DIRT : m == null ? STONE : m); boolean turf = SOIL[m.ordinal()]; if (!turf) for (int y = f[k]; y < up - 1; y++) set(k, y, m); set(k, up - 1, m); f[k] = up - 1; } }
     }
     /** A block with less than a whole face: nothing to hang a vine on. */
     private static boolean part(String s) { return s.indexOf('[') >= 0 && !s.contains("axis=") || s.contains("_fence") || s.contains("_slab") || s.contains("_wall") || s.contains("_stairs"); }
+    /** Cuts necks: slices of rock of at most least blocks that carry something three times as wide. A sweep then takes what stood on them. */
+    void necks(int least, int from, Test where) {
+        for (int y = ny - 6; y >= sea + from; y--) { BitSet seen = new BitSet(n2); for (int c = nx + 1; c < n2 - nx - 1; c++) {
+            if (seen.get(c) || !hard(c, y) || tag[c * ny + y] == BUILT || !where.at(X[c], Z[c], c)) continue; List<Integer> a = slice(c, y, least * 3, seen); if (a.size() > least) continue; boolean wide = false; for (int k : a) for (int t = 1; t < 4 && !wide && hard(k, y + t); t++) wide = slice(k, y + t, least * 3, null).size() >= least * 3; if (wide) for (int k : a) set(k, y, AIR); } }
+    }
+    private List<Integer> slice(int c, int y, int most, BitSet seen) { List<Integer> q = new ArrayList<>(List.of(c)); Set<Integer> in = new HashSet<>(q); for (int i = 0; i < q.size(); i++) for (int d = 0; d < 4; d++) { int e = q.get(i) + DX[d] + DZ[d] * nx; if (e >= 0 && e < n2 && hard(e, y) && in.add(e)) q.add(e); if (q.size() >= most && seen == null) return q; } if (seen != null) for (int e : q) seen.set(e); return q; }
     /** Takes away thin lips of rock over a hollow: runs of fewer than least blocks with air under and over them. */
     void lips(int least, Test where) { for (int c = 0; c < n2; c++) if (where.at(X[c], Z[c], c)) for (int y = sea - 2; y < ny - 1; y++) if (hard(c, y) && !hard(c, y - 1)) { int e = y; while (e < ny && hard(c, e)) e++; if (e - y < least) for (int k = y; k < e; k++) set(c, k, k < sea ? fluid : AIR); y = e; } }
     /** Rock, wood and masonry, not lamps or leaves. */
