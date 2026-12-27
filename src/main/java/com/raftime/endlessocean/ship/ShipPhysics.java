@@ -83,7 +83,7 @@ public final class ShipPhysics {
     private static final double EASE = 6;
     /**
      * Only for ships with speed papers: before the end of the loaded world, and before a shore she would touch, what the papers add comes off her in time. Never more than that: her own speed,
-     * the one she would have without papers (v.own), is the floor, and from there on she is an ordinary ship and the rules above hold.
+     * the one she would have without papers (v.own), is the floor, and from there on she is an ordinary ship and the rules above hold. Only a shore right ahead may slow her further.
      */
     private static void haste(ServerLevel l, Vessel v, ServerSubLevel s, double speed, boolean here) {
         if (v.power > 0 && v.hull != null) v.own = Math.max(1, Motion.cruise(v.hull.blocks(v.water), v.power)); double own = v.own;
@@ -108,10 +108,11 @@ public final class ShipPhysics {
         }
         double most = 1e9, slow = EASE, over = Math.max(0, speed * speed - own * own) / 2; v.free = free;
         if (!here) most = own; else if (free < need) { most = Math.sqrt(own * own + 2 * EASE * Math.max(0, free - near)); slow = Math.max(EASE, Math.min(over / Math.max(1, free - near), Math.max(12, over / Math.max(1, free)))); }
-        // land ahead: the papers stop pulling, and she takes the ground like any other ship
-        if (v.shore < 1e8) { most = Math.min(most, Math.sqrt(own * own + 2 * EASE * Math.max(0, v.shore - 2))); slow = Math.max(slow, over / Math.max(2, v.shore - 2)); }
+        // the one exception is land right ahead: the papers stop pulling, and she touches it at a crawl, slow enough to cost her next to nothing
+        if (v.shore < 1e8) { most = Math.min(most, Math.sqrt(LAND * LAND + 2 * EASE * Math.max(0, v.shore - 2))); slow = Math.max(slow, Math.max(0, speed * speed - LAND * LAND) / 2 / Math.max(2, v.shore - 2)); }
         v.soft = most; v.slow = slow; v.open = Math.max(0, Math.min(1, (v.shore - 4) / 40));
     }
+    private static final double LAND = 2.3;
     private static boolean papers(Vessel v) { return v.kind == Vessel.Kind.CREWED && v.motion.quick > 1.02; }
     private static double keel(ServerSubLevel s) { return s.boundingBox().minY() + 0.1; }
     /** Top of the ground under the water, in a chunk that is known to be there. */
@@ -175,6 +176,8 @@ public final class ShipPhysics {
         m.cable = v.holding && v.winch != null; m.ironX = v.ironX; m.ironZ = v.ironZ; m.length = v.cable; m.grip = EOConfig.ANCHOR_HOLD.get() * Math.max(1, Math.min(4, v.winches.size())) * m.quick * m.quick;
         if (m.cable) { var c = md.getCenterOfMass(); m.winchX = v.winch.getX() + 0.5 - c.x(); m.winchY = v.winch.getY() + 0.5 - c.y(); m.winchZ = v.winch.getZ() + 0.5 - c.z(); }
         m.step(hull, px, py, pz, r, (x, z) -> o.surfaceNear(level, x, py, z), Math.tan(Math.toRadians(waves ? 2 + 15 * o.state.storm : 2)), dt);
+        // with papers: while she waits for the sea, wind and current do not carry her out from under creatures that stand still
+        if (fast && v.edge <= 0 && Math.hypot(m.vx, m.vz) < 1) m.vx = m.vz = 0;
         if (m.cable) { v.ironX = m.ironX; v.ironZ = m.ironZ; }
 
         // ask for the new motion, with gravity and Sable's own water already taken back

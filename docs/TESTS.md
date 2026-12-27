@@ -9,8 +9,8 @@
 Not covered there: FTB Teams, storm damage, rescue and coming back aboard after a ship has moved, the Leviathan.
 
 ## Version 2.x, coins, papers and the tab "Ship upgrades"
-`tools/ships/SpeedSim.java` tries the speeds without the game. `test/UpgradeTest` (`-Dt.upgradetest=true`, started twice; `-Dt.upgradetest.only=sailing` for a part) covers coins in chests, the recipe, every way of putting papers in and taking them out with thousands of wild clicks, what each paper does, papers in the wreck, saving, and ships at 0, 25, 50 and 100 speed papers: straight on, hard over, a jump, a storm, a cliff, a wall, a shoal, with cows and a stand-in player on deck.
-Pack part `upgrades`. Client scene `upgrades`: the tab with real clicks at interface sizes 1 to 4 in windows of 1280x720 and 854x480.
+`tools/ships/SpeedSim.java` tries the speeds without the game. `test/UpgradeTest` (`-Dt.upgradetest=true`, started twice; `-Dt.upgradetest.only=sailing` for a part) covers coins in chests, the recipe, every way of putting papers in and taking them out with thousands of wild clicks, what each paper does, papers in the wreck, saving, and ships at 0, 25 and 100 speed papers, held at 25 as released (`-Dt.upgradetest.hold=100` lets all work): straight on, hard over, a jump, a storm, a cliff, a wall, a shoal, a beach, with cows, a signed-on hand and a stand-in player on deck.
+Pack parts `upgrades`, `papers`, `fast`, `aground`; `calm25` to `calm100` make the sea first and so measure the ship and not how fast the machine makes chunks. The pack's test machine has two cores: in new sea it stops ships with and without papers. Client scene `upgrades`: the tab with real clicks at interface sizes 1 to 4 in windows of 1280x720 and 854x480.
 Not covered: boarding at speed, two real clients on one fast ship, a real graphics card. On the slow test client an island came into sight only after the ship had run onto it at 30 blocks a second.
 
 ## Version 2.x, grappling hooks

@@ -16,13 +16,13 @@ The forces are in `ship/Motion.java`, which needs no Minecraft and can be run al
 ## Upgrade papers and gold coins
 | Paper | Each | At most | Counts for |
 |---|---|---|---|
-| Speed | +2.5% (`speedPaper`) | 100, so 3.5 times (`speedPapersMost`) | pace; the rate of turn grows with its root |
+| Speed | +2.5% (`speedPaper`) | 100, so 3.5 times (`speedPapersMost`); for now 25 of them work (`calmSpeedPapers`), 1.63 times | pace; the rate of turn grows with its root |
 | Cannon damage | +5% (`cannonPaper`) | no limit | every gun mounted on the ship |
 | Hull | +5% (`hullPaper`) | no limit | what each block bears |
 | Crew | +5% (`crewPaper`) | no limit | health and blows of signed-on Echoes, not of players |
 
 All linear, for players' ships only. In high waves no ship does more than about 12 blocks a second, papers or not: faster, her hull leaves the water.
-A ship slows down by 6 blocks a second every second before sea that is not loaded. @@WORLD@@
+What the papers add comes off by about 6 blocks a second every second before sea that is not loaded, never below the speed she has without them. Before a shore she would touch she slows to about 2 blocks a second; aground, she slips back into deep water with the sails in and somebody at the wheel. At the very edge of the loaded sea every ship waits, with papers or without.
 Coins: about one chest in three (`coinChance`), 1 to 3 (`coinMin`, `coinMax`), never in what trials pay. One gold block and eight ingots make one.
 
 ## Enemy ships
