@@ -61,6 +61,7 @@ jobs:
             echoes) boot 25-echoes.log 1200 $E.echotest=true $E.echotest.who=all;;
             duel) boot 26-duel.log 1200 $E.echotest=true $E.echotest.who=${DUEL:-selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle,selwyn_tarr,pim_nettle};;
             enemy) boot 20-enemy.log 1200 $E.enemytest=true $E.pregen=15;;
+            upgrades) boot 29-upgrades.log 1440 $E.upgradetest=true $E.upgradetest.only=${UPGRADES:-coins,strength,sailing,rocks};;
             port) boot 18-port.log 1100 $E.porttest=true $E.pregen=15; boot 19-port-again.log 500 $E.porttest=true;;
             world) boot 08-world.log 1300 $E.packreport=true $E.packreport.parts=biomes,structures;;
             again) boot 09-ocean-again.log 500 $E.packreport=true $E.packreport.again=true;;

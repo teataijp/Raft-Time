@@ -362,6 +362,13 @@ def heart(i,r):
     for (x,y) in ((8,7),(9,8)): i[y,x]=(214,70,92,255)
 tex('tidal_heart',(0,0,0),heart,16,'item'); w(A+'models/item/tidal_heart.json',{'parent':'minecraft:item/generated','textures':{'layer0':'endlessocean:item/tidal_heart'}})
 
+# ---------------------------------------------------------------- coins and papers, drawn by hand: art/upgrades
+import shutil
+PAPER=['upgrade_speed','upgrade_cannon_damage','upgrade_hull','upgrade_crew']
+os.makedirs(A+'textures/gui',exist_ok=True)
+for _n in ['gold_coin']+PAPER: shutil.copyfile(f'art/upgrades/item/{_n}.png',f'{A}textures/item/{_n}.png'); w(f'{A}models/item/{_n}.json',{'parent':'minecraft:item/generated','textures':{'layer0':'endlessocean:item/'+_n}})
+for _n in ['slot_'+k for k in PAPER]+['tab_ship_upgrades']: shutil.copyfile(f'art/upgrades/gui/{_n}.png',f'{A}textures/gui/{_n}.png')
+
 # ---------------------------------------------------------------- pictures of the action wheel, one letter a pixel; a dark rim is added around them
 PIC={'menu':"""
 .......g........
@@ -523,6 +530,7 @@ CONF=dict(port='Port Bench',berthReach='Search for a berth (blocks)',calmSeconds
  stormMinMinutes='Shortest time between storms (minutes)',stormMaxMinutes='Longest time between storms (minutes)',peakMinSeconds='Shortest storm peak (seconds)',peakMaxSeconds='Longest storm peak (seconds)',rampSeconds='Storm build-up time (seconds)',calmWaveMin='Smallest calm waves',calmWaveMax='Largest calm waves',stormSeaMin='Smallest storm waves',stormSeaMax='Largest storm waves',bossSea='Waves during the Leviathan fight',rogueChance='Rogue wave chance',rogueSeaMin='Smallest rogue wave',rogueSeaMax='Largest rogue wave',
  stormDanger='Storm danger',stormDamage='Storm damage (0 = off)',waveSlamDamage='Wave slam damage',waveSlamMinSeconds='Shortest time between wave slams (seconds)',waveSlamMaxSeconds='Longest time between wave slams (seconds)',gustMinSeconds='Shortest time between gusts (seconds)',gustMaxSeconds='Longest time between gusts (seconds)',sailTearChance='Chance a gust tears an open sail',lightningMinSeconds='Shortest time between strikes on the ship (seconds)',lightningMaxSeconds='Longest time between strikes on the ship (seconds)',lightningHearts='Hearts lost to a direct strike',lightningHullDamage='Lightning damage to the ship',lightningRodRadius='Lightning rod reach (blocks)',
  strandedSeconds='Time before rescue (seconds)',strandedDistance='Distance before rescue (blocks)',gathering='Crates and nets',floatingCrates='Floating crates',crateMinMinutes='Shortest time under sail between crates (minutes)',crateMaxMinutes='Longest time under sail between crates (minutes)',netMinutes='Time between two catches of one net (minutes)',
+ upgrades='Ship upgrades',speedPaper='Each speed paper adds (share)',speedPapersMost='Most speed papers on a ship',cannonPaper='Each cannon paper adds (share)',hullPaper='Each hull paper adds (share)',crewPaper='Each crew paper adds (share)',coins='Gold coins',coinChance='Share of chests with coins',coinMin='Fewest coins in a chest',coinMax='Most coins in a chest',
  grapple='Grappling hooks',hookGrapple='Hooks bite into blocks and ships',hookReach='Rope length (times normal)',hookReelSpeed='Reeling speed (times normal)',hookSwing='Swing strength (times normal)',hints='Hints',hookHint='Show the grapple keys once',
  cannonDamage='Cannon damage',cannonReloadTicks='Cannon reload time (ticks)',harpoonReloadTicks='Harpoon reload time (ticks)',ballistaReloadTicks='Ballista reload time (ticks)',
  boss='Leviathan',breachMinSeconds='Shortest time between surface attacks (seconds)',breachMaxSeconds='Longest time between surface attacks (seconds)',shipHit='Damage to the ship per hit',leviathanSize='Leviathan size (times normal)',leashBlocks='Farthest distance from the ship (blocks)',maxExtraHearts='Most extra hearts per player')
@@ -547,6 +555,11 @@ L.update({'endlessocean.crew.hint':'Right-click %s with an empty hand to sign it
  'endlessocean.enemy.attacks':'%s %s (level %s) sounds the attack!','endlessocean.enemy.wary':'%s %s (level %s) has seen you and runs out her guns','endlessocean.enemy.boarders':'Pirates are coming over the rail!','endlessocean.enemy.beaten':'The %s has lost her crew. She will go down in %s seconds',
  'endlessocean.enemy.carrier':'Pirate Carrier','endlessocean.enemy.warship':'Pirate Battleship','endlessocean.enemy.fighter':'Pirate Fighter','endlessocean.enemy.sailor':'Pirate','endlessocean.enemy.captain':'Pirate Captain',
  'death.attack.endlessocean.ghost_blade':'%1$s was cut down by pirates','death.attack.endlessocean.ghost_blade.player':'%1$s was cut down by pirates'})
+# coins, papers and the tab they go into
+L.update({'item.endlessocean.gold_coin':'Gold Coin','item.endlessocean.upgrade_speed':'Upgrade Paper: Speed','item.endlessocean.upgrade_cannon_damage':'Upgrade Paper: Cannon Damage','item.endlessocean.upgrade_hull':'Upgrade Paper: Hull','item.endlessocean.upgrade_crew':'Upgrade Paper: Crew',
+ 'endlessocean.menu.tab.ship':'Ship','endlessocean.menu.tab.upgrades':'Ship upgrades','endlessocean.upgrade.speed':'Speed','endlessocean.upgrade.cannon_damage':'Cannon damage','endlessocean.upgrade.hull':'Hull','endlessocean.upgrade.crew':'Crew',
+ 'endlessocean.upgrade.speed.desc':'She sails faster in fair weather. A ship takes 100 at most','endlessocean.upgrade.cannon_damage.desc':'All her guns hit harder','endlessocean.upgrade.hull.desc':'Every block of her bears more','endlessocean.upgrade.crew.desc':'The Echoes signed on her have more health and hit harder',
+ 'endlessocean.upgrade.how':'Goes into the ship menu, under "Ship upgrades"','endlessocean.upgrade.next':'Next paper: +%s%%','endlessocean.upgrade.full':'She takes no more of these','endlessocean.upgrade.enough':'A ship takes no more than %s speed papers','endlessocean.upgrade.aboard':'%s aboard: +%s%%','endlessocean.upgrade.put':'Put in as many papers as you like','endlessocean.upgrade.take':'Click to take a stack out again','endlessocean.upgrade.not_yours':'Only the owner of the ship can take papers out','endlessocean.upgrade.owner':'Only %s, who owns the ship, can take papers out'})
 # the helmsman's orders and the ship's menu
 L.update({'key.endlessocean.orders':"Orders at the Ship's Wheel (hold)",'endlessocean.orders.menu':'Ship menu','endlessocean.orders.drop':'Drop anchor','endlessocean.orders.raise':'Raise anchor','endlessocean.orders.no_winch':'No anchor','endlessocean.orders.name':'Name ship','endlessocean.orders.rename':'Rename ship',
  'endlessocean.orders.repairs':'Focus repairs','endlessocean.orders.free':'Free duties','endlessocean.orders.ship':'Your ship','endlessocean.orders.let_go':'Choose','endlessocean.orders.cancel':'Cancel','endlessocean.orders.hint':'Hold %s for orders',
@@ -597,6 +610,8 @@ shaped('cannon',['III','IGI','PIP'],{'I':IR,'G':'gunpowder','P':P}); shaped('har
 shapeless('cannonball',[(IR,3)],4); shapeless('explosive_round',[(E+'cannonball',4),('tnt',1)],4); shapeless('incendiary_round',[(E+'cannonball',4),('coal',2),('gunpowder',1)],4); shapeless('scatter_round',[('iron_nugget',6),('gunpowder',1),('paper',1)],4)
 shapeless('bolt',[(K,3),(IR,1),('feather',1)],6); shapeless('piercing_bolt',[(E+'bolt',6),('diamond',1)],6); shapeless('explosive_bolt',[(E+'bolt',4),('gunpowder',2)],4)
 shaped('port_bench',['AIF','PCP','P P'],{'A':'paper','I':'ink_sac','F':'feather','P':P,'C':'compass'},1,'building')
+shaped('gold_coin',['III','IBI','III'],{'I':'gold_ingot','B':'gold_block'},cat='misc')
+w(R+'data/neoforge/loot_modifiers/global_loot_modifiers.json',{'replace':False,'entries':[E+'coins']}); w(D+'loot_modifiers/coins.json',{'type':E+'coins','conditions':[]})
 shaped('netherite_hull',['LDL','DND','LDL'],{'L':'#minecraft:logs','D':'diamond_block','N':'netherite_block'})
 shapeless('harpoon',[(IR,2),(K,3),(RP,1)],3); shapeless('reinforced_harpoon',[(E+'harpoon',3),(IR,1),('chain',1)],3)
 

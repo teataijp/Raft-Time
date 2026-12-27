@@ -64,6 +64,8 @@ public final class ShipPhysics {
     /** Switched off only by the test that shows what happens without it. */
     public static boolean waits = true;
 
+    /** How quickly she slows down before the edge of the loaded world, in blocks per second every second. */
+    private static final double EASE = 6;
     /** Once a tick for ships under way. Keeps v.edge at how much of her speed the loaded world allows, 0 to 1. */
     static void lookout(ServerLevel l, Vessel v, ServerSubLevel s) {
         double speed = Math.hypot(v.motion.vx, v.motion.vz); v.edge = 1;
@@ -74,8 +76,9 @@ public final class ShipPhysics {
         if ((l.getGameTime() + v.id.hashCode()) % 20 == 0) for (double d = 0; d <= bow + Math.max(4, speed) * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
         // the ground under the hull itself, and as far ahead as she needs to lose her way
         v.lenient = false; boolean here = true; for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, v, cx + hx * i, cz + hz * k);
-        double free = 0, most = speed + 2; if (here) while (free < most && alive(l, v, cx + ux * (bow + free + 2), cz + uz * (bow + free + 2))) free += 2;
-        v.wasReady = here; v.edge = here ? Math.min(1, free / most) : 0;
+        // she takes her way off like a ship and not like a cart against a wall: 6 blocks a second every second, so a fast one looks 150 blocks ahead
+        double free = 0, need = 4 + (speed + 2) * (speed + 2) / (2 * EASE), pace = speed > 14 ? 4 : 2; if (here) while (free < need && alive(l, v, cx + ux * (bow + free + pace), cz + uz * (bow + free + pace))) free += pace;
+        v.wasReady = here; v.edge = !here ? 0 : free >= need ? 1 : Math.min(1, Math.sqrt(2 * EASE * Math.max(0, free - 2)) / v.motion.top());
         v.waiting = v.edge <= 0 ? v.waiting + 1 : v.lenient ? 60 : 0; if (v.waiting % 60 == 40) for (var p : v.crew) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.ship.waiting"), true);
     }
     private static boolean alive(ServerLevel l, Vessel v, double x, double z) {
@@ -105,12 +108,12 @@ public final class ShipPhysics {
         Ocean o = Ocean.of(level); boolean waves = o.appliesTo(level) && Math.abs(py - Ocean.rest(level)) < 40;
         if (v.steppedAt != level.getGameTime()) { v.steppedAt = level.getGameTime(); own(level, v, hull, r, px, py, pz, waves ? Ocean.seaLevel(level) : Math.ceil(o.surfaceNear(level, px, py, pz)), lin, ang); }
 
-        if (v.edge < 1) { double most = Motion.TOP * v.edge, now = Math.hypot(m.vx, m.vz); if (now > most) { double k = Math.max(most / now, 1 - 6 * dt); m.vx *= k; m.vz *= k; } }
+        if (v.edge < 1) { double most = m.top() * v.edge, now = Math.hypot(m.vx, m.vz); if (now > most) { double k = Math.max(most / now, 1 - 6 * dt); m.vx *= k; m.vz *= k; } }
         for (Field f : FIELDS) { Vec3 a = f.at(level, px, pz); m.vx += a.x * dt; m.vy += a.y * dt; m.vz += a.z * dt; }
         m.water = v.water; m.lift = Ocean.density(level); m.sinking = v.sinking;
         double adrift = v.kind == Vessel.Kind.CREWED && v.crew.isEmpty() || v.holding ? 0 : 1; // a ship left alone stays where it was left
         m.currentX = waves ? o.state.currentX * adrift : 0; m.currentZ = waves ? o.state.currentZ * adrift : 0;
-        m.cable = v.holding && v.winch != null; m.ironX = v.ironX; m.ironZ = v.ironZ; m.length = v.cable; m.grip = EOConfig.ANCHOR_HOLD.get() * Math.max(1, Math.min(4, v.winches.size()));
+        m.cable = v.holding && v.winch != null; m.ironX = v.ironX; m.ironZ = v.ironZ; m.length = v.cable; m.grip = EOConfig.ANCHOR_HOLD.get() * Math.max(1, Math.min(4, v.winches.size())) * m.quick * m.quick;
         if (m.cable) { var c = md.getCenterOfMass(); m.winchX = v.winch.getX() + 0.5 - c.x(); m.winchY = v.winch.getY() + 0.5 - c.y(); m.winchZ = v.winch.getZ() + 0.5 - c.z(); }
         m.step(hull, px, py, pz, r, (x, z) -> o.surfaceNear(level, x, py, z), Math.tan(Math.toRadians(waves ? 2 + 15 * o.state.storm : 2)), dt);
         if (m.cable) { v.ironX = m.ironX; v.ironZ = m.ironZ; }
