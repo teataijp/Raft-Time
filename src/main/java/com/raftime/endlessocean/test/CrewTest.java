@@ -153,7 +153,7 @@ public final class CrewTest {
         step(1, "use", () -> { fresh(); BlockPos c = on(a, 0, 0, 2); alice.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK)); alice.gameMode.useItemOn(alice, l, alice.getMainHandItem(), InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(c), Direction.UP, c, false)); }); step(40, "used", () -> calm("the captain uses a deck block"));
         step(1, "night", () -> { l.setDayTime(18000); HELM.clear(); Vec3 w = Crew.world(l, on(a, 0, 1, -3)); alice.teleportTo(l, w.x, w.y, w.z, 0, 0); }); step(10, "bed", () -> { fresh(); var r = alice.startSleepInBed(on(a, 1, 1, -3)); note("to bed: " + r + ", sleeping " + alice.isSleeping()); }); step(60, "slept", () -> { calm("the captain sleeps aboard"); if (alice.isSleeping()) alice.stopSleepInBed(true, true); HELM.put(a, alice); l.setDayTime(6000); });
         step(40, "friend", () -> { bob = ShipTest.mock(srv, "Bob"); bob.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); bob.setNoGravity(true); bob.teleportTo(l, sea.x + 1500, 120, sea.z, 0, 0); l.getChunkSource().move(bob); note("a friend 1500 blocks away"); });
-        step(400, "friend there", CrewTest::fresh); step(100, "friend stays", () -> calm("a friend sails 1500 blocks away"));
+        step(400, "friend there", CrewTest::fresh); for (int i = 0; i < 60; i++) step(60, "friend settles", () -> { int more = l.getChunkSource().getLoadedChunksCount() - chunks; fresh(); if (more == 0) while (!STEPS.isEmpty() && STEPS.peek()[1].equals("friend settles")) STEPS.poll(); }); step(100, "friend stays", () -> calm("a friend sails 1500 blocks away"));
     }
 
     private static void script() {

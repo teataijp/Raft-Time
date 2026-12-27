@@ -37,7 +37,7 @@ public final class ShipDurability {
     }
 
     /** The same on a certain ship, which may be tougher than others. Null for no ship. */
-    public static float maxHp(Vessel v, BlockState s) { return v == null ? maxHp(s) : maxHp(s) * v.toughness; }
+    public static float maxHp(Vessel v, BlockState s) { return v == null ? maxHp(s) : (float) (maxHp(s) * v.toughness * Upgrades.factor(v, Upgrades.Kind.HULL)); }
 
     /** Where a blow comes from. Unless one of its own people is aboard, only other players may harm a ship: a stranger on deck does not lay it open to storms and ghosts. */
     public enum Cause { PLAYER, CREATURE, WEATHER, IMPACT }

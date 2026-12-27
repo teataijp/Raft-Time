@@ -34,8 +34,11 @@ public final class EchoReg {
     private static final DeferredRegister<LootItemFunctionType<?>> FUNCTIONS = DeferredRegister.create(Registries.LOOT_FUNCTION_TYPE, EndlessOcean.ID);
     static final Supplier<LootItemFunctionType<AnyEcho>> ANY = FUNCTIONS.register("any_echo", () -> new LootItemFunctionType<>(AnyEcho.CODEC));
 
+    private static final DeferredRegister<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier>> MODIFIERS = DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, EndlessOcean.ID);
+    static { MODIFIERS.register("dug_echo", () -> DugEcho.CODEC); }
+
     public static void init(IEventBus bus) {
-        FUNCTIONS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); bus.addListener(EchoReg::attributes);
+        MODIFIERS.register(bus); bus.addListener(People::register); net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(People.class); FUNCTIONS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); bus.addListener(EchoReg::attributes);
         TABS.register("echoes", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.endlessocean.echoes")).icon(() -> new ItemStack(RELICS.values().iterator().next().get())).displayItems((p, o) -> { if (Join.ready()) RELICS.values().forEach(r -> o.accept(r.get())); }).build());
     }
     @SuppressWarnings("unchecked") private static void attributes(EntityAttributeCreationEvent e) { if (Join.ready()) e.put((EntityType<? extends LivingEntity>) (EntityType<?>) ECHO.get(), Heroes.attributes()); }

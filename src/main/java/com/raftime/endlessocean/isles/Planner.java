@@ -14,6 +14,10 @@ final class Planner {
     static final double TRIAL = 1 / 12.;
     /** Part of the smallest places that become skerries once all twenty exist, and how often a place of a class shows an extreme skyline: together about one island in a hundred. */
     private static final double SKERRY = .22, RARE_LARGE = .03, RARE_GRAND = .08, RARE_ELSE = .003;
+    /** Islands with a village come up this many times as often as by mere number of designs, whichever and however many a class has. */
+    private static final double PEOPLE = 4 / 3.;
+    /** Part of the medium places far out that carry the market: with 29 places of a hundred of that kind about one in forty of all. */
+    private static final double MARKET = 1 / 11.7; private static final int MARKET_NEAR = 2500;
     /** Open sea kept between two shores, and how far a shore may lie outside the place's old bounds where there is more sea than that. */
     static final int SEA_BETWEEN = 354, SLACK = 45, SLOPE = 48; private static final int NEIGHBOURS = 2600, DECK = 14000, FAR_TRIALS = 5000, SAFE = 1000;
 
@@ -25,7 +29,7 @@ final class Planner {
     Planner(Atlas a, Layouts all, Collection<String> known, Map<String, String> pins) {
         atlas = a; seed = mix(a.seed, 0x2101, 77); this.all = all; legacy = known == null; this.known = legacy ? Set.of() : Set.copyOf(known); this.pins = Map.copyOf(pins);
         for (Layout l : all.all()) if (l.no() > 0 && (l.gen() == 1 || this.known.contains(l.key()))) newest.merge(l.no(), l, (x, y) -> x.gen() >= y.gen() ? x : y);
-        for (Kind k : Kind.values()) pool.put(k, newest.values().stream().filter(l -> l.kind() == k).sorted(Comparator.comparingInt(Layout::no)).toList());
+        for (Kind k : Kind.values()) pool.put(k, newest.values().stream().filter(l -> l.kind() == k).filter(l -> l.no() != Layouts.MARKET).sorted(Comparator.comparingInt(Layout::no)).toList());
         for (Layout l : all.all()) shares.put(l, share(l));
         String f = System.getProperty("endlessocean.layout", ""); if (!f.isBlank() && !legacy) for (String key : f.split(",")) force(key.trim());
     }
@@ -43,8 +47,9 @@ final class Planner {
         if (i == atlas.temple()) return ranked(i, pool.get(Kind.PORTAL).stream().filter(q -> fits(i, q)).toList(), 4).stream().findFirst().orElse(own);
         if (i == atlas.start() || i.place.group > 5) return newest.getOrDefault(own.no(), own);
         if (trial(i)) return kindOfTrial(i, own);
-        Kind k = kind(i); List<Layout> ok = pool.get(k).stream().filter(q -> fits(i, q)).toList(); boolean rare = roll(i, 5) < rare(k) && ok.stream().anyMatch(Layout::rare);
-        List<Layout> set = ok.stream().filter(q -> q.rare() == rare).toList(); if (set.isEmpty()) set = ok; if (set.isEmpty()) return home(i, own);
+        if (market(i)) return newest.get(Layouts.MARKET);
+        Kind k = kind(i); List<Layout> ok = pool.get(k).stream().filter(q -> fits(i, q)).toList(); boolean haven = atlas.haven(i) && ok.stream().anyMatch(q -> q.peopled() && !q.rare()); if (haven) ok = ok.stream().filter(q -> q.peopled() && !q.rare()).toList(); boolean rare = roll(i, 5) < rare(k) && ok.stream().anyMatch(Layout::rare); List<Layout> set = ok.stream().filter(q -> q.rare() == rare).toList(); if (set.isEmpty()) set = ok; if (set.isEmpty()) return home(i, own);
+        double f = set.stream().filter(Layout::peopled).count() / (double) set.size(), more = Math.min(Math.max(f, .9), f * PEOPLE); if (f > 0 && f < 1 && roll(i, 7) < (more - f) / (1 - f)) set = set.stream().filter(Layout::peopled).toList();
         Set<Integer> taken = new HashSet<>(); for (Isle n : elders(i, NEIGHBOURS)) if (!trial(n) && kind(n) == k) taken.add(n.plan().no()); List<Layout> r = ranked(i, set, 6);
         for (Layout q : r) if (!taken.contains(q.no())) return q; return r.get(0);
     }
@@ -54,6 +59,18 @@ final class Planner {
     private Layout home(Isle i, Layout own) { return own.kind() != Kind.TRIAL ? own : pool.get(Kind.SMALL).stream().min(Comparator.comparingInt(Layout::span)).orElse(own); }
     private boolean special(Isle i) { return i == atlas.start() || i == atlas.temple() || i.place.group > 5; }
     private static double rare(Kind k) { return k == Kind.LARGE ? RARE_LARGE : k == Kind.GRAND ? RARE_GRAND : RARE_ELSE; }
+    /**
+     * The market never takes the place of the start, a trial or the first village. The one everybody can count on stands on the nearest medium place (a large one, if there is no other
+     * within 2,500 blocks) that nobody has seen, or where an earlier session already put it; farther out it comes by lot.
+     */
+    private boolean market(Isle i) {
+        Layout m = newest.get(Layouts.MARKET); if (m == null || atlas.sea.start() == null || !stall(i, m)) return false; if (i.place.group == 1 && Math.hypot(i.x, i.z) > MARKET_NEAR && roll(i, 8) < MARKET) return true; return i == certain(m);
+    }
+    private boolean stall(Isle i, Layout m) { return (i.place.group == 1 || i.place.group == 2 && !atlas.haven(i)) && !special(i) && !trial(i) && (m.key().equals(pins.getOrDefault(i.id(), m.key())) && !forced.containsKey(i.id())) && fits(i, m); }
+    private volatile Isle sure;
+    private Isle certain(Layout m) {
+        Isle s = sure; if (s != null) return s; for (int far = MARKET_NEAR, g = 1; far < 41000; far = g == 2 ? far * 2 : far, g = 3 - g) { int group = g; s = atlas.near(0, 0, far).stream().filter(i -> i.place.group == group && stall(i, m)).min(Comparator.comparingDouble((Isle i) -> Math.hypot(i.x, i.z)).thenComparing(Isle::id)).orElse(null); if (s != null) return sure = s; } return null;
+    }
     /** Class of an ordinary place. The places of the old temples are of the small class now. */
     Kind kind(Isle i) { return switch (i.place.group) { case 1 -> Kind.MEDIUM; case 2 -> Kind.LARGE; case 3 -> Kind.GRAND; default -> roll(i, 3) < SKERRY * Math.min(1, pool.get(Kind.SKERRY).size() / 12.) ? Kind.SKERRY : Kind.SMALL; }; }
 
@@ -83,7 +100,7 @@ final class Planner {
 
     // ------------------------------------------------------------ room and lots
     /** How far a shore may reach beyond the old bounds of the place on every side: never so far that two shores come closer than SEA_BETWEEN, whatever the neighbour carries. */
-    int slack(Isle i) { int s = i.slack; if (s >= 0) return s; double gap = 1e9; for (Isle n : atlas.near(i.x, i.z, 1700)) if (n != i) gap = Math.min(gap, Math.hypot(n.x - i.x, n.z - i.z) - i.place.size / 2. - n.place.size / 2.); return i.slack = Math.max(0, Math.min(SLACK, (int) ((gap - SEA_BETWEEN) / 2))); }
+    int slack(Isle i) { int s = i.slack; if (s >= 0) return s; double gap = 1e9; for (Isle n : atlas.near(i.x, i.z, 1700)) if (n != i) gap = Math.min(gap, Math.hypot(n.x - i.x, n.z - i.z) - i.place.size / 2. - n.place.size / 2.); return i.slack = Math.max(0, Math.min(SLACK, (int) ((gap - SEA_BETWEEN * atlas.grid().k()) / 2))); }
     boolean fits(Isle i, Layout l) { int room = i.place.size + 2 * slack(i); return l.span() <= i.place.size || l.span() <= room && l.size() <= room + SLOPE; }
     private double roll(Isle i, int stream) { return (mix(seed + stream, i.x, i.z) >>> 11) * 0x1.0p-53; }
     /** A lot for every layout. Those that fit on few places of their class get a better one, so that each has its chance somewhere. */

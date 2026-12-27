@@ -85,6 +85,8 @@ public final class Rules {
         // nobody's also shrugs off every blow that has no author, so what our Echoes do to it is done in the name of somebody aboard
         boolean nameless = ghostly && Echoes.real(me) && people; Sailor h = Crews.sailor(me); LivingEntity by = !nameless || Crews.ghostly(me) || h == null ? null : captain(l, Fleet.of(l).get(h.home)); if (nameless && Crews.ghostly(e) && by == null) return false;
         DamageSource s = nameless ? new DamageSource(l.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BLADE), null, by) : l.damageSources().mobAttack(me);
+        // a blow in the captain's name does not say whose arm it was
+        if (nameless) n *= (float) Drill.factor(me);
         boolean hit = e.hurt(s, n); if (hit && nameless) e.knockback(0.35, me.getX() - e.getX(), me.getZ() - e.getZ()); return hit;
     }
 }

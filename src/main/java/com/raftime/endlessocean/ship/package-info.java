@@ -31,6 +31,10 @@
  * {@code fit}, {@code strip}, {@code fitted}, {@code armoured}. Ask {@code mayFit(vessel, player)} first. Clients see
  * {@code Net.Ship.plated}.
  *
+ * <h2>Upgrades</h2>
+ * {@link com.raftime.endlessocean.ship.Upgrades}: papers of four kinds, any number of each, held by the ship. {@code factor(vessel, kind)}
+ * is how many times as good as without; {@code add} and {@code take} move papers, {@code bonus(kind, n)} gives the numbers for a display.
+ *
  * <h2>Friend and foe</h2>
  * {@link com.raftime.endlessocean.ship.Diplomacy}: {@code owns} (the owner and their FTB team, or vanilla team without that mod), {@code friendly},
  * {@code hostile} (ghosts against all; players' ships that fired on or rammed each other within ten minutes),

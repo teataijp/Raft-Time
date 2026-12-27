@@ -12,6 +12,8 @@ public interface Performer {
     /** The ship's work in hand, or the last one, and how far they are in its posture, 0 to 1. */
     String work();
     float working(float partial);
+    /** Somebody at home, who carries the weapon on the back and lets the arms hang. */
+    default boolean civil() { return false; }
     /** What they are best at aboard: gunner, repairer, boarder, lookout or sailor. */
     String duty();
     /** Where the mast is whose rope is being hauled on, on the server; null when no rope is. */

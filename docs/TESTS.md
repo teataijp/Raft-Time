@@ -40,6 +40,7 @@ The sections below describe the 1.x adventure and its old tests.
 | `trip1`, `trip2`, `trip3` | One world with the mod, without it, with it again |
 | `crewsours` | The crew test with six of ours as hands |
 | `skills` | All 180 skills by themselves |
+| `people`, `peoplenone` | Who lives in which bed, all 60 quests played through (paid, once, closed while carried, open again after a loss), bite and cure, 5,000 brushed blocks, a dig site on the spawn island; the same without Echo Warrior |
 | `gaze` | Four kinds of Echo Warrior's own people aboard: tick time and chunks while the captain looks about |
 
 Client scenes `echoes` (all sixty; with `-Dt.echoes.skills=true` their active skills, with `-Dt.echoes.work=true` the five postures of ship's work) and `gaze`.

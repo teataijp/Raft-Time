@@ -61,19 +61,19 @@ public final class Residents extends SavedData {
         Residents r = null; for (Isle i : Isles.near(l, at, 600)) { // most islands have no people and are passed over at once
             if (!i.drawn() || Math.max(Math.abs(i.x - at.getX()), Math.abs(i.z - at.getZ())) > i.size() / 2 + NEAR) continue; List<Isle.Place> all = i.placesNow(); if (all == null) continue;
             for (Isle.Place q : all) if (q.kind().equals(Settlement.RESIDENT) && Math.hypot(q.pos().getX() - at.getX(), q.pos().getZ() - at.getZ()) < NEAR) {
-                if (r == null) r = of(l); String k = key(i, q.pos()); if (r.in.contains(k)) { if (l.getEntity(id(i, q.pos())) instanceof Villager v && v.isAlive()) keep(l, v, q); continue; } BlockPos bell = null; /* the nearest one: an island may have several villages */ for (Isle.Place b : all) if (b.kind().equals(Settlement.BELL) && (bell == null || b.pos().distSqr(q.pos()) < bell.distSqr(q.pos()))) bell = b.pos();
-                if (moveIn(l, i, q, bell)) { r.in.add(k); r.setDirty(); } }
+                if (r == null) r = of(l); String k = key(i, q.pos()); if (r.in.contains(k)) { if (l.getEntity(id(i, q.pos())) instanceof Villager v && v.isAlive()) { com.raftime.endlessocean.echo.People.settle(l, i.id(), all, q, v); com.raftime.endlessocean.echo.People.live(l, v); keep(l, v, q); } continue; } BlockPos bell = null; /* the nearest one: an island may have several villages */ for (Isle.Place b : all) if (b.kind().equals(Settlement.BELL) && (bell == null || b.pos().distSqr(q.pos()) < bell.distSqr(q.pos()))) bell = b.pos();
+                if (moveIn(l, i, all, q, bell)) { r.in.add(k); r.setDirty(); } }
         }
     }
     private static boolean ready(ServerLevel l, BlockPos p) { return l.isPositionEntityTicking(p) && l.areEntitiesLoaded(ChunkPos.asLong(p)); }
     /** True when this place needs no more looking after. */
-    private static boolean moveIn(ServerLevel l, Isle i, Isle.Place q, BlockPos bell) {
+    private static boolean moveIn(ServerLevel l, Isle i, List<Isle.Place> all, Isle.Place q, BlockPos bell) {
         String[] w = q.arg().split("\\|"); BlockPos bed = q.pos(), job = job(q); if (!ready(l, bed) || !ready(l, job)) return false;
         UUID id = id(i, bed); if (l.getEntity(id) != null) return true; BlockState b = l.getBlockState(bed); if (!(b.getBlock() instanceof BedBlock)) return true; // somebody took the house apart before anyone came
         ResourceLocation name = w[0].equals("shipwright") ? SHIPWRIGHT.getId() : ResourceLocation.withDefaultNamespace(w[0]); VillagerProfession prof = BuiltInRegistries.VILLAGER_PROFESSION.get(name);
         Vec3 at = BedBlock.findStandUpPosition(EntityType.VILLAGER, l, bed, b.getValue(BedBlock.FACING), 0).orElse(Vec3.atBottomCenterOf(bed.above())); Villager v = EntityType.VILLAGER.create(l); if (v == null) return false;
         v.setUUID(id); v.moveTo(at.x, at.y, at.z, l.random.nextFloat() * 360, 0); v.setVillagerData(new VillagerData(VillagerType.byBiome(l.getBiome(bed)), prof, 5).setType(BuiltInRegistries.VILLAGER_TYPE.get(ResourceLocation.withDefaultNamespace(look(w[2]))))); // masters of a small trade: the game adds no wares of its own to them
-        v.refreshBrain(l); /* the brain was made for somebody without a trade and would forget the work place at once */ v.setVillagerXp(250); v.setOffers(Wares.of(w[1], w[2])); v.setCustomName(Component.translatable("resident.endlessocean." + w[1])); v.setPersistenceRequired(); v.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(64); /* how far they can see a way ahead: lanes wind more than village streets */ v.addTag(TAG);
+        v.refreshBrain(l); /* the brain was made for somebody without a trade and would forget the work place at once */ v.setVillagerXp(250); v.setOffers(Wares.of(w[1], w[2])); v.setCustomName(Component.translatable("resident.endlessocean." + w[1])); v.setPersistenceRequired(); v.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(64); /* how far they can see a way ahead: lanes wind more than village streets */ v.addTag(TAG); com.raftime.endlessocean.echo.People.settle(l, i.id(), all, q, v);
         PoiManager poi = l.getPoiManager(); GlobalPos home = claim(l, poi, bed), work = claim(l, poi, job), meet = bell != null && ready(l, bell) ? claim(l, poi, bell) : null;
         if (home != null) v.getBrain().setMemory(MemoryModuleType.HOME, home); if (work != null) v.getBrain().setMemory(MemoryModuleType.JOB_SITE, work); if (meet != null) v.getBrain().setMemory(MemoryModuleType.MEETING_POINT, meet);
         if (l.addFreshEntity(v)) return true; for (GlobalPos g : new GlobalPos[]{home, work, meet}) if (g != null) poi.release(g.pos()); return l.getEntity(id) != null;
@@ -88,6 +88,7 @@ public final class Residents extends SavedData {
         boolean lost = v.isInWater() || still && !v.isSleeping() && (night && !at.closerThan(bed, 3) || work && !at.closerThan(job, 12)) || !at.closerThan(bed, 150); int n = lost ? t.getInt("eoLost") + 1 : 0;
         if (!still) t.putLong("eoAt", at.asLong()); if ((night || work) && !v.isSleeping()) lead(v, q, at, night);
         if (n > 0 && n % 4 == 0 && l.getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.DoorBlock d && d.type().canOpenByHand()) { BlockState s = l.getBlockState(at); d.setOpen(v, l, s, at, !d.isOpen(s)); } // caught between a door and its frame
+        if (n > 0 && n % 3 == 0) hop(v, q, at, night); // over a kerb, off a railing, out of a doorway
         if (n >= (v.isInWater() ? 10 : 20) && !watched(l, at) && !watched(l, bed)) { n = 0; home(l, v, q, at, v.isInWater() ? "in the water" : !at.closerThan(bed, 150) ? "far away" : night ? "not in bed" : "not at work"); }
         t.putInt("eoLost", n);
     }
@@ -95,7 +96,10 @@ public final class Residents extends SavedData {
         BlockPos bed = q.pos(); BlockState s = l.getBlockState(bed); if (!(s.getBlock() instanceof BedBlock)) return; String[] a = q.arg().split("\\|");
         BedBlock.findStandUpPosition(EntityType.VILLAGER, l, bed, s.getValue(BedBlock.FACING), 0).ifPresent(p -> { v.stopRiding(); v.getNavigation().stop(); if (BROUGHT.size() < 500) BROUGHT.add(a[2] + " " + a[1] + " " + why + " at " + at.toShortString() + " standing in " + name(l, at) + " on " + name(l, at.below()) + " bed " + bed.toShortString() + " work " + job(q).toShortString() + " time " + l.getDayTime() % 24000 + ahead(v, q, at, why)); v.teleportTo(p.x, p.y, p.z); });
     }
-    private static String ahead(Villager v, Isle.Place q, BlockPos at, String why) { BlockPos to = next(q, at, why.equals("not in bed")); if (to == null) return " at the end of the way"; var p = v.getNavigation().createPath(to, 1); return " next bend " + to.toShortString() + (p == null ? " no path" : p.canReach() ? " path" : " path only to " + p.getEndNode().asBlockPos().toShortString()); }
+    /** One small jump toward the next bend: whoever is caught on an edge comes free of it, and to people looking on it is only a hop. */
+    private static void hop(Villager v, Isle.Place q, BlockPos at, boolean night) { if (!v.onGround() && !v.isInWater()) return; BlockPos to = next(q, at, night); if (to == null) to = night ? q.pos() : job(q); Vec3 d = Vec3.atBottomCenterOf(to).subtract(v.position()).multiply(1, 0, 1); if (d.lengthSqr() < 1) return; d = d.normalize().yRot((v.getRandom().nextFloat() - .5f) * 1.6f).scale(.24); v.setDeltaMovement(d.x, .42, d.z); v.hasImpulse = true; }
+    private static String l(Villager v, BlockPos p) { return name((ServerLevel) v.level(), p); }
+    private static String ahead(Villager v, Isle.Place q, BlockPos at, String why) { BlockPos to = next(q, at, why.equals("not in bed")); if (to == null) return " at the end of the way"; var p = v.getNavigation().createPath(to, 1); return " next bend " + to.toShortString() + (p == null ? " no path" : p.canReach() ? " path" : " path only to " + p.getEndNode().asBlockPos().toShortString()) + " at " + v.position() + " beside " + l(v, at.north()) + " " + l(v, at.east()) + " " + l(v, at.south()) + " " + l(v, at.west()) + " " + v.getBlockStateOn(); }
     /** Nobody is to see it happen. */
     private static boolean watched(ServerLevel l, BlockPos p) { for (ServerPlayer q : l.players()) if (!q.isSpectator() && q.blockPosition().closerThan(p, 64)) return true; return false; }
     private static String name(ServerLevel l, BlockPos p) { return BuiltInRegistries.BLOCK.getKey(l.getBlockState(p).getBlock()).getPath(); }

@@ -52,12 +52,23 @@ public final class Isles {
     /** Chunks a dimension has on disk in any state, by region (x << 32 | z): for tests. */
     public static Map<Long, BitSet> onDisk(ServerLevel l) throws java.io.IOException { return Ledger.started(regions(l)); }
     private static java.nio.file.Path regions(ServerLevel l) { return net.minecraft.world.level.dimension.DimensionType.getStorageFolder(l.dimension(), l.getServer().getWorldPath(LevelResource.ROOT)).resolve("region"); }
+    /** What our own files in a save say about islands: names of trials and villages, and where the ships lie, the pirates' too. Asked for once, when a world of 2.0 is opened. */
+    private static void mentioned(Path data, Set<String> named, List<int[]> spots) {
+        if (!Files.isDirectory(data)) return; try (var l = Files.list(data)) { for (Path p : l.filter(q -> q.getFileName().toString().matches("endlessocean_.*\\.dat")).toList()) try { walk(net.minecraft.nbt.NbtIo.readCompressed(p, net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompound("data"), named, spots); } catch (java.io.IOException | RuntimeException e) { LOG.warn("[Isles] could not look into {}: {}", p, e.toString()); } } catch (java.io.IOException e) { LOG.warn("[Isles] could not look into {}: {}", data, e.toString()); }
+    }
+    private static final java.util.regex.Pattern NAME = java.util.regex.Pattern.compile("[a-z_]+_-?\\d+_-?\\d+");
+    private static void walk(net.minecraft.nbt.Tag t, Set<String> named, List<int[]> spots) {
+        if (t instanceof net.minecraft.nbt.CompoundTag q && q.contains("atX") && q.contains("atZ")) spots.add(new int[]{(int) Math.floor(q.getDouble("atX")), (int) Math.floor(q.getDouble("atZ"))}); // a ship
+        if (t instanceof net.minecraft.nbt.CompoundTag c) for (String k : c.getAllKeys()) {
+            if (NAME.matcher(k).matches()) named.add(k); net.minecraft.nbt.Tag v = c.get(k); walk(v, named, spots);
+        } else if (t instanceof net.minecraft.nbt.ListTag l) l.forEach(v -> walk(v, named, spots)); else if (t instanceof net.minecraft.nbt.StringTag s && NAME.matcher(s.getAsString()).matches()) named.add(s.getAsString());
+    }
     public static void register(RandomState s, Atlas a, ServerLevel level) {
-        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); a.serve(level.getServer().getRunningThread()); a.book.open(a.store.dir.resolve("buildings.txt")); Ledger.open(a, a.store.dir, regions(level), a.book.promised()); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
+        a.store.dir = level.getServer().getWorldPath(LevelResource.ROOT).resolve("endlessocean/isles/" + a.sea.name()); a.serve(level.getServer().getRunningThread()); a.book.open(a.store.dir.resolve("buildings.txt")); Set<String> named = new HashSet<>(a.book.promised()); List<int[]> spots = new ArrayList<>(a.book.handed()); if (!Ledger.sorted(a.store.dir)) mentioned(regions(level).resolveSibling("data"), named, spots); Ledger.open(a, a.store.dir, regions(level), named, spots); BY_STATE.put(s, a); KINDS.clear(); PICKS.clear(); if (a.start() != null) a.start().prepare(); if (a.temple() != null) a.temple().prepare();
     }
     /** Called while the overworld is being set up; null leaves the world as it is. */
     public static RandomState create(ServerLevel level, NoiseGeneratorSettings settings, net.minecraft.core.HolderGetter<net.minecraft.world.level.levelgen.synth.NormalNoise.NoiseParameters> noises, long seed) {
-        if (!ocean(level)) return null; Atlas a = new Atlas(seed); if (Boolean.getBoolean("endlessocean.isletest") || Boolean.getBoolean("endlessocean.oldworldtest")) a.promise(IsleType.PROVING_GROUND); if (Boolean.getBoolean("endlessocean.settletest")) a.promise(IsleType.SETTLEMENT_GROUND); RandomState s = RandomState.create(IsleRouter.reshape(settings, a, level.registryAccess().lookupOrThrow(Registries.DENSITY_FUNCTION), noises), noises, seed);
+        if (!ocean(level)) return null; Atlas a = new Atlas(seed, Sea.OVERWORLD); if (Boolean.getBoolean("endlessocean.isletest") || Boolean.getBoolean("endlessocean.lamptest") || Boolean.getBoolean("endlessocean.oldworldtest")) a.promise(IsleType.PROVING_GROUND); if (Boolean.getBoolean("endlessocean.settletest")) a.promise(IsleType.SETTLEMENT_GROUND); RandomState s = RandomState.create(IsleRouter.reshape(settings, a, level.registryAccess().lookupOrThrow(Registries.DENSITY_FUNCTION), noises), noises, seed);
         register(s, a, level); LOG.info("[Isles] the overworld is an ocean of islands"); return s;
     }
 
