@@ -83,16 +83,33 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
         @Override void frame(Minecraft mc, Reel.Hull h, double t, float pt) { mc.options.keyLeft.setDown(t > .4 && t < 1.5 || t > 4.3 && t < 5); mc.options.keyRight.setDown(t > 2.3 && t < 3.6); mc.player.setYRot((float) (-Math.toDegrees(h.yaw()) + 14 * Math.sin(t * .7 + .4))); mc.player.setXRot((float) (3 + 3 * Math.sin(t * .9))); }
     }
 
-    /** Stations for the crew. The orders are the ones the game gives; which hand goes where is the film's choice. */
+    /** One hand's place in the film: where it stands and what it looks at, in the ship's own plan (x to port, y up from the keel, z ahead), and its movements in turn, each with its length in ticks. */
+    private record Station(String who, BlockPos stand, BlockPos at, Object... moves) {}
+    private static BlockPos p(int x, int y, int z) { return new BlockPos(x, y, z); }
+    // the camera passes along the port side, so nearly everybody faces it or stands in profile
+    private static final Station[] WATCH = {
+        new Station("rusk_calder", p(3, 7, -5), p(5, 7, -5), "mend", 24),
+        new Station("mab_thistledown", p(4, 7, -3), p(8, 7, -4), "fire", 16, "", 30, "signal", 24, "", 20),
+        new Station("dorrit_vane", p(-3, 7, -3), p(-1, 7, -3), "mend", 24, "", 6),
+        new Station("nella_coil", p(1, 7, 1), p(1, 8, -6), "haul", 60),
+        new Station("tobin_reyl", p(1, 7, 3), p(1, 8, -6), "haul", 60),
+        new Station("lucerne_hale", p(4, 7, 3), p(9, 9, 2), "signal", 24, "", 26),
+        new Station("brin_tallow", p(-4, 7, 1), p(0, 7, 2), "mend", 24, "", 10),
+        new Station("finch_arbor", p(4, 7, 7), p(9, 9, 8), "signal", 24, "", 34),
+        new Station("sorrel_knox", p(3, 8, 15), p(9, 9, 19), "lookout", 70)};
+    private static String[] names() { return Arrays.stream(WATCH).map(Station::who).toArray(String[]::new); }
+    private static Station of(Mob m) { if (m instanceof com.raftime.endlessocean.echo.Performer q) for (Station s : WATCH) if (s.who.equals(q.who())) return s; return null; }
+    private static void put() { for (Mob m : Crews.hands(Stage.ship.id)) { Station s = of(m); if (s != null) com.raftime.endlessocean.ship.Crew.transfer(Stage.l, m, Stage.ship, Stage.on(s.stand)); } }
+    /** Every tick: the orders are the crew's own, the movements the Echoes' own; which hand does what, and for how long, is the film's choice. */
     private static void work(int tick) {
-        List<Mob> m = Crews.hands(Stage.ship.id); var guns = Stage.plan.posts().guns(); int n = 0;
-        for (var g : guns) { if (n >= 3 || n >= m.size()) break; if (g.side() == com.raftime.endlessocean.ship.EnemyYard.Side.STARBOARD && n > 1) continue; Stage.order(m.get(n), "GUN", Stage.on(g.gun()), Stage.on(g.stand())); n++; }
-        BlockPos[][] jobs = {{new BlockPos(1, 8, 0), new BlockPos(1, 7, 1)}, {new BlockPos(1, 8, 10), new BlockPos(1, 7, 9)}, {new BlockPos(-4, 8, 1), new BlockPos(-3, 7, 1)}, {new BlockPos(3, 7, -5), new BlockPos(3, 7, -4)}};
-        for (int i = 0; i < jobs.length && n < m.size(); i++, n++) { Stage.order(m.get(n), "REST", jobs[i][0], jobs[i][1]); if ((tick + i * 7) % 24 == 0) Stage.swing(m.get(n)); }
+        for (Mob m : Crews.hands(Stage.ship.id)) {
+            Station s = of(m); if (s == null) continue; Stage.order(m, "GUN", Stage.on(s.at), Stage.on(s.stand)); int all = 0; for (int i = 1; i < s.moves.length; i += 2) all += (int) s.moves[i]; int t = (tick + Math.abs(s.who.hashCode() % 23)) % all;
+            for (int i = 0; i < s.moves.length; i += 2) { if (t == 0 && !s.moves[i].equals("")) ((com.raftime.endlessocean.skill.Caster) m).act((String) s.moves[i], (int) s.moves[i + 1]); t -= (int) s.moves[i + 1]; if (t < 0) break; }
+        }
     }
     private static final class Work extends Along {
-        Work() { super("clip4", 8, new double[]{0, -9, 7.6, -7, 1, 4.4, -3, 50}, new double[]{4, -8.6, 7.2, 1, 1, 4.4, 3.4, 50}, new double[]{8, -8.4, 7, 9, 1, 4.6, 10, 50}); }
-        private int k; @Override int hands() { return 10; } @Override double rides() { return .7; } @Override void tock(MinecraftServer s) { work(k++); }
+        Work() { super("clip4", 8, new double[]{0, -8.4, 6.7, -6.4, -1, 4.6, -3.6, 50}, new double[]{4, -8.2, 6.6, .8, -1, 4.6, 2.6, 50}, new double[]{8, -8.2, 6.8, 7.8, -1, 4.9, 9.4, 50}); }
+        private int k; @Override String[] cast() { return names(); } @Override void places() { put(); } @Override double rides() { return .7; } @Override void tock(MinecraftServer s) { work(k++); }
     }
 
     /** Out and up behind the working ship; a dragon overtakes above her; then its head from the front, and its body over the camera. */
@@ -102,7 +119,7 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
         /** The dragon's way in the ship's frame: starboard, up, ahead. */
         private final Path3 way = new Path3(new double[]{0, -30, 96, -190}, new double[]{5, -26, 84, -120}, new double[]{7, -14, 66, -72}, new double[]{9, -5, 54, -34}, new double[]{11, 0, 50, -4}, new double[]{13, 0, 50, 22}, new double[]{15, 0, 50, 48});
         private net.minecraft.world.entity.Mob beast; private int k; private boolean roared; private double yaw = Double.NaN;
-        @Override int hands() { return 10; } @Override boolean cuts(int f) { return f == Math.round(CUT * Reel.FPS); }
+        @Override String[] cast() { return names(); } @Override void places() { put(); } @Override boolean cuts(int f) { return f == Math.round(CUT * Reel.FPS); }
         private static Object call(Object o, String n, Object... a) { try { for (var m : o.getClass().getMethods()) if (m.getName().equals(n) && m.getParameterCount() == a.length) return m.invoke(o, a); } catch (ReflectiveOperationException e) { Stage.say("FAIL dragon " + n + ": " + e.getCause()); } Stage.say("FAIL no " + n); return null; }
         @Override void set() {
             var e = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.ResourceLocation.parse("iceandfire:fire_dragon")).map(t -> t.create(Stage.l)).orElse(null); if (!(e instanceof Mob m)) { Stage.say("FAIL no dragon here"); return; }
