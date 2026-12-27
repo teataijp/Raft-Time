@@ -34,7 +34,7 @@ public final class TheSpine implements Blueprint {
         double[] sh = K.spot("46"), away = unit(sh[0] - R.at(R.near(sh[0], sh[1]), 0)[0], sh[1] - R.at(R.near(sh[0], sh[1]), 0)[1]); final double lee = away(R, sh); double[] b2 = R.at((s1 + s2) / 2 + 12, -away(R, sh) * 44); set(h, I.pad(h, sh[0], sh[1], 24, 6, 14)); if (at(I, h, b2) > 2) set(h, I.pad(h, b2[0], b2[1], 15, Math.max(6, at(I, h, b2) - 3), 9));
         double[] sea = I.edt((x, z, c) -> h[c] <= 0), sb = I.seabed(I.field((x, z, c) -> -sea[c]), 24, 9); I.edit(h, (q, x, z, c) -> q > 0 ? q : sb[c]); { int qf = Joinery.face(away[0], away[1]); roadstead(I, h, sh, Joinery.DX[qf], Joinery.DZ[qf], 17); }
         for (int g = -1; g < 2; g += 2) { double[] a = R.at(s1 + 8 * g, 78 * g), b = R.at(s1 + 8 * g, 150 * g); double[] d = I.seg(new double[][]{a, b}).d(); I.edit(h, (q, x, z, c) -> d[c] < 22 ? Math.min(q, -6 + Math.max(0, d[c] - 10) * 1.3) : q); }
-        I.build(h, p.rock, new LargeKit.Rock().amp(2).dip(.55).notch(3));
+        rim(I, h); I.build(h, p.rock, new LargeKit.Rock().amp(2).dip(.55).notch(3));
         // fins are of harder rock, with a pale band along the bedding
         for (int c = 0; c < I.n2; c++) if (fins[c] > 1.5) { int f = I.floor(c); for (int y = f; y > f - (int) fins[c] - 4 && y > I.sea; y--) if (Mat.kind(I.get(c, y)) == 1) I.set(c, y, Math.floorMod((int) Math.floor((y + .8 * R.s[c] + .3 * R.u[c]) / 2.2), 6) == 0 ? p.band : p.fin); }
         // the passage under the first saddle

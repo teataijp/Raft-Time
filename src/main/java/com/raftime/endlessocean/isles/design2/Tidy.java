@@ -20,6 +20,7 @@ final class Tidy {
     private static boolean fixture(String s) { String n = Joinery.id(s); return n.equals("chain") || n.endsWith("lantern") || n.startsWith("cave_vines") || n.startsWith("potted_") || n.equals("flower_pot") || n.endsWith("candle") || n.endsWith("carpet") || n.endsWith("_trapdoor") || n.endsWith("_button") || n.equals("ladder") || n.equals("sea_pickle") || n.endsWith("_coral") || n.endsWith("_bed") || n.endsWith("_door") || GREEN.contains(n); }
     /** Takes away solid blocks no chain of faces joins to the ground, then leaves no branch holds. Call after Joinery.finish. Returns how many went. */
     static int loose(LargeKit I) {
+        banks(I);
         for (Anchor a : I.anchors) if (a.kind().equals(Anchor.CHEST)) { int i = Joinery.index(I, a.x(), a.y(), a.z()); if (I.v[i] == Mat.CHEST.id && I.blocks.get(i) != null && !I.blocks.get(i).contains("chest")) I.blocks.remove(i); } // a chest wins over the paving it was set into
         final int ny = I.ny, nx = I.nx, N = I.v.length; final byte[] v = I.v, tag = I.tag; final int[] hi = new int[I.n2]; for (int c = 0; c < I.n2; c++) { int y = ny - 1; while (y >= 0 && v[c * ny + y] == 0) y--; hi[c] = Math.min(ny - 1, y + 1); } /* above that is only air */ boolean[] solid = new boolean[256], leaf = new boolean[256]; for (Mat m : Mat.values()) { solid[m.id] = (m.kind == 1 || m.kind == 3) && m != Mat.LAVA && m != Mat.LANTERN && m != Mat.TORCH && m != Mat.SOUL_FIRE; leaf[m.id] = m.block.endsWith("_leaves"); }
         Map<Integer, Integer> odd = new HashMap<>(); Map<String, Integer> seen = new HashMap<>(); BitSet barkAt = new BitSet(N); for (Map.Entry<Integer, String> e : I.blocks.entrySet()) { String t = e.getValue(); Integer f = seen.get(t); if (f == null) seen.put(t, f = faces(t) | (bark(t) ? 64 : 0) | (fixture(t) ? 128 : 0)); if ((f & 63) != ALL) odd.put(e.getKey(), f & 63); if ((f & 64) != 0) barkAt.set(e.getKey()); } BitSet exact = new BitSet(N); for (int k : odd.keySet()) exact.set(k); int[] step = {ny, ny * nx, -ny, -ny * nx, 1, -1}, back = {2, 3, 0, 1, 5, 4}; BitSet held = new BitSet(N); int[] q = new int[1 << 16]; int b = 0, gone = 0;
@@ -60,6 +61,10 @@ final class Tidy {
         if (n.endsWith("_door")) { String t = I.blocks.get(s.contains("half=lower") ? i + 1 : i - 1); return t == null || !Joinery.id(t).equals(n); } return false;
     }
     private static int collar(String s, int i, int[] step) { String f = Joinery.get(s, "facing", "north"); int d = 0; while (!Joinery.FACE[d].equals(f)) d++; return i - step[d]; }
+    /** Upright faces of bare earth three and more high show the rock instead. */
+    private static void banks(LargeKit I) {
+        int ny = I.ny, nx = I.nx; int[] step = {ny, -ny, ny * nx, -ny * nx}; for (int c = nx; c < I.n2 - nx; c++) for (int d : step) { int run = 0; for (int y = Math.max(1, I.sea - 3); y < ny - 1; y++) { int i = c * ny + y, k = Mat.kind(I.v[i + d]); boolean bare = I.v[i] == Mat.DIRT.id && I.tag[i] != Volume.WILD && !I.blocks.containsKey(i) && k != 1 && k != 3; if (bare) { run++; continue; } if (run >= 3) for (int q = 1; q <= run; q++) I.v[i - q] = Mat.STONE.id; run = 0; if (I.v[i] == 0) break; } }
+    }
     /** Pillars of a few blocks' width that erosion has left under more rock are thickened to a natural waist. Call after the rock is built, before anything is cut into it. */
     static void stout(LargeKit I) {
         int ny = I.ny, nx = I.nx; int[] near = {ny, -ny, ny * nx, -ny * nx}, all = {ny, -ny, ny * nx, -ny * nx, ny * nx + ny, ny * nx - ny, -ny * nx + ny, -ny * nx - ny}; int[] q = new int[10]; List<Integer> fill = new ArrayList<>();

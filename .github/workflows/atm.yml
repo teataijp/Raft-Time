@@ -5,8 +5,8 @@ permissions: { contents: write }
 jobs:
   atm:
     runs-on: ubuntu-latest
-    timeout-minutes: 100
-    strategy: { fail-fast: false, matrix: { shard: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'] } }
+    timeout-minutes: 115
+    strategy: { fail-fast: false, matrix: { shard: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18'] } }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -15,7 +15,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile
         shell: bash
-        run: mkdir -p /tmp/o; set -o pipefail; ./gradlew build --console=plain 2>&1 | tee /tmp/o/compile.log | tail -5; ./gradlew musicTest --console=plain > /tmp/o/music.log 2>&1 || true
+        run: mkdir -p /tmp/o; set -o pipefail; ./gradlew build --console=plain 2>&1 | tee /tmp/o/compile.log | grep -aE "error:|went wrong|BUILD|^>" | head -40; ./gradlew musicTest --console=plain > /tmp/o/music.log 2>&1 || true
       - name: Tests named in ci/tests.txt, one server each
         shell: bash
         run: |
@@ -25,6 +25,7 @@ jobs:
             old=; case "$name" in \~*) name=${name#\~}; old=1; if [ ! -d /tmp/beta5 ]; then git fetch -q --depth 1 origin f6f80fcf8ff3824b4fdb0f69b490341259d98e10 2>/dev/null || git fetch -q --unshallow origin; git worktree add -f /tmp/beta5 f6f80fcf8ff3824b4fdb0f69b490341259d98e10; fi;; esac
             case "$name" in +*) name=${name#+};; *) rm -rf run/world;; esac; echo eula=true > run/eula.txt
             printf 'online-mode=false\nlevel-type=%s\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nspawn-protection=0\n' "$(echo $level | sed 's/:/\\:/')" > run/server.properties
+            case "$args" in *t.view=6*) sed -i "s/-distance=8/-distance=6/" run/server.properties;; esac # a player who sees little
             (sleep $((secs-25)); for p in $(pgrep -f "DevLaunch|nogui"); do jstack $p 2>/dev/null; done > /tmp/o/$name.jstack.log) & J=$!
             # -Dt.from=COMMIT: this start uses that older version of the mod, so that the next one opens a really old world
             from=$(echo "$args" | sed -n 's/.*-Dt\.from=\([0-9a-f]*\).*/\1/p')
