@@ -7,7 +7,8 @@ public final class Score {
     public enum Part { GREAT_EXIT, PIRATE_BATTLE, LEVIATHAN_FIGHT }
     /** What is known this moment. off: blocks beyond the shore of the spawn island, below 0 on it. leap: the guardian bursts out of the sea right now. */
     public record Scene(boolean aboard, double off, boolean pirates, boolean leviathan, boolean leap) {}
-    public static final double COAST = 100, GRACE = 3;
+    /** So far off the shore boarding still counts as leaving the island; so far out the second part of the Great Exit is queued. */
+    public static final double COAST = 100, OPEN = 30, GRACE = 3;
     private static final double[] IN = {3, 1, 1}, OUT = {4, 5, 5};
 
     public static final class Voice {
@@ -41,7 +42,7 @@ public final class Score {
         Voice exit = voice(Part.GREAT_EXIT), b = voice(Part.LEVIATHAN_FIGHT);
         // it begins only for somebody who steps aboard at the island; whoever comes home by ship does not leave again by that
         if (!exit.on && boards && s.off <= COAST && !battle && exits) exit.on = true;
-        ease(Part.GREAT_EXIT, dt, aboard && !battle && exits); onward = exit.on && exit.wanted && !exit.climax && s.off > COAST;
+        ease(Part.GREAT_EXIT, dt, aboard && !battle && exits); onward = exit.on && exit.wanted && !exit.climax && s.off > OPEN;
         if (beast && !b.on) { b.on = true; if (s.leap) b.level = 1; } // the first blow of the music falls together with the burst
         if (pirates) voice(Part.PIRATE_BATTLE).on = true;
         ease(Part.LEVIATHAN_FIGHT, dt, beast); ease(Part.PIRATE_BATTLE, dt, pirates);

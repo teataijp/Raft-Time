@@ -41,15 +41,30 @@ final class IsleStore {
         if (f != null) try { Files.createDirectories(dir); Path t = Files.createTempFile(dir, i.id(), ".part"); try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(t))))) { b.write(o); } Files.move(t, f, StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { Isles.LOG.warn("[Isles] could not keep {}: {}", f, e.toString()); }
         return b;
     }
+    /** How often an island of 2.1 is drawn again for something that is not held up. */
+    private static final int CARE = 4; /** Islands drawn again for that, and time spent looking, in ms. */ static final AtomicInteger UNSOUND = new AtomicInteger(), LOOKING = new AtomicInteger();
+    /**
+     * What on an island of 2.1 nothing holds up (see build.Support). Designs are audited over many seeds before they are released, so this finds little. Small things are taken away; for the rest
+     * the next seed is drawn, as for a blocked route, and the best of a few is kept. The answer hangs on the seed alone, so a world always gets the same island.
+     */
+    private static int faults(Isle i, Volume v, long seed) {
+        long t = System.nanoTime(); List<Support.Finding> f; try { f = Support.mend(v); } catch (OutOfMemoryError e) { Isles.LOG.warn("[Isles] no memory to look over {}", i.name()); return 0; } LOOKING.addAndGet((int) ((System.nanoTime() - t) / 1000000)); if (!f.isEmpty()) { UNSOUND.incrementAndGet(); Isles.LOG.info("[Isles] {} seed {}: {} faults, first {}", i.name(), seed, f.size(), f.get(0)); } return f.size();
+    }
+    /** What keeps a new End layout from being used: blocked routes, and anything the way to the End needs. */
+    private static List<String> unfit(Volume v, List<String> bad) { List<String> o = new ArrayList<>(bad); o.addAll(com.raftime.endlessocean.isles.design2.EndCheck.problems(v)); if (Boolean.getBoolean("endlessocean.rejectend")) o.add("refused for a test"); return o; }
     /** The way to the End must always be there: when a new design of the temple cannot be drawn, the one of 2.0 stands in its place, for good. */
     private static Layout spare(Isle i) { return i.plan().kind() == Layout.Kind.PORTAL && i.plan().gen() > 1 ? Layouts.game().get("old/" + i.place.name().toLowerCase(Locale.ROOT)) : null; }
     private Baked fallBack(Isle i, String why) { Layout old = spare(i); Isles.LOG.error("[Isles] {} cannot be drawn as {} ({}); it gets the design of 2.0", i, i.plan().key(), why); i.settle(old); Ledger.keep(dir, i.id(), old.key()); return build(i); }
     private Baked build(Isle i) {
         boolean big = i.size() > 420; Semaphore s = big ? BIG : ANY; s.acquireUninterruptibly();
         try {
-            long t = System.nanoTime(); Volume v = null; List<String> bad = List.of(); int n = 0;
-            for (; n < TRIES; n++) { long seed = i.drawing(n); v = null; v = i.plan().design().build(seed); bad = Check.problems(v); if (bad.isEmpty()) break; Isles.LOG.info("[Isles] {} seed {} drawn again, blocked: {}", i.name(), seed, bad); }
-            if ((!bad.isEmpty() || v == null) && spare(i) != null) return fallBack(i, bad.toString());
+            long t = System.nanoTime(); Volume v = null; List<String> bad = List.of(); int drawn = -1, best = -1, least = Integer.MAX_VALUE;
+            for (int n = 0; n < (best < 0 ? TRIES : CARE) && least > 0; n++) {
+                long seed = i.drawing(n); v = null; v = i.plan().design().build(seed); drawn = n; bad = Check.problems(v); if (spare(i) != null) bad = unfit(v, bad);
+                if (!bad.isEmpty()) { Isles.LOG.info("[Isles] {} seed {} drawn again, blocked: {}", i.name(), seed, bad); continue; }
+                int f = i.plan().gen() == 1 ? 0 : faults(i, v, seed); if (f < least) { least = f; best = n; }
+            }
+            if (best < 0 && spare(i) != null) return fallBack(i, bad.toString()); if (best >= 0) { bad = List.of(); if (best != drawn) { v = null; v = i.plan().design().build(i.drawing(best)); } }
             if (!bad.isEmpty()) Isles.LOG.warn("[Isles] {} keeps a blocked route after {} tries: {}", i, TRIES, bad);
             Baked b = Baked.of(v); if (b.leaks > 0) Isles.LOG.warn("[Isles] {}: {} blocks of built dry air touch still water and will flood", i, b.leaks); if (Thread.currentThread().getName().startsWith("Endless Ocean")) EARLY.incrementAndGet(); else LATE.incrementAndGet(); Isles.LOG.info("[Isles] drew {} ({}) in {} ms, {} KB", i, v.pal, (System.nanoTime() - t) / 1000000, b.weight() / 1024); return b;
         } catch (RuntimeException | OutOfMemoryError e) {

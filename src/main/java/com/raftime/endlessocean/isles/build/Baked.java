@@ -15,7 +15,7 @@ public final class Baked {
 
     public final int nx, nz, ny, sea; public final String pal; public final double temp, humid, relief; public final int variant; /** Zones of a huge island, or null. */ public final Climate climate; public final List<Anchor> anchors; public final Map<Integer, String> blocks; /** By material: what it looks like here, null = as usual. */ private final String[] looks;
     private final int[] at, segAt; private final char[] runs, segs; private final double[][] boxes;
-    /** Per column: 1 sandy ground, 2 something built here, 4 outer ring of plain seabed, 8 no water weeds. */
+    /** Per column: 1 sandy ground, 2 something built here, 4 outer ring of plain seabed, 8 no water weeds, 16 sailing lane, 32 on a walking route. */
     /** Blocks of built dry air that touch still water at a side or from above; known only right after building. */
     public int leaks;
     private final byte[] flags; private final double[][] clearings;
@@ -33,13 +33,14 @@ public final class Baked {
         // a few quiet patches of thick ground where the pack's caves may open to the sky
         double[] near = v.edt((x, z, c) -> !busy[c]); boolean[] open = v.mask((x, z, c) -> near[c] > 9 && fbm(x / 26, z / 26, v.seed + 771, 3) > .22); for (Anchor k : v.anchors) for (int c = 0; c < n2; c++) if (open[c] && hypot(v.X[c] - k.x(), v.Z[c] - k.z()) < 10 + k.r()) open[c] = false;
         boolean[] shore = new boolean[n2]; for (Anchor k : v.anchors) if (k.kind().equals(Anchor.LANDING) || k.kind().equals(Anchor.SPAWN)) for (int c = 0; c < n2; c++) if (hypot(v.X[c] - k.x(), v.Z[c] - k.z()) < k.r()) shore[c] = true; // landing sand is ours: a biome border may cross it
+        boolean[] way = Check.ways(v), lane = Check.lanes(v); // coral, wrecks and trees of the pack stay out of the way in
         Mat[] bank = new Mat[n2];
         // plain deep seabed that reaches the edge of the grid: there the ocean's own floor may take over
         boolean[] outer = new boolean[n2]; int[] tops = new int[n2]; a = b = 0; for (int c = 0; c < n2; c++) { for (int y = ny - 1; y > 0; y--) if (terrain(m[c * ny + y], tag[c * ny + y])) { tops[c] = y; break; } int x = c % v.nx, z = c / v.nx; if (x == 0 || z == 0 || x == v.nx - 1 || z == v.nz - 1) { outer[c] = true; if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = c; } }
         while (a < b) { int c = q[a++], x = c % v.nx, z = c / v.nx; for (int k = 0; k < 4; k++) { int i = x + (k == 0 ? 1 : k == 1 ? -1 : 0), j = z + (k == 2 ? 1 : k == 3 ? -1 : 0), e = j * v.nx + i; if (i < 0 || j < 0 || i >= v.nx || j >= v.nz || outer[e] || tops[e] >= sea - 10) continue; outer[e] = true; if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = e; } }
         for (int c = 0; c < n2; c++) {
             int top = 0, k = c * ny; for (int y = ny - 1; y > 0; y--) if (terrain(m[k + y], tag[k + y])) { top = y; break; } int mat = m[k + top];
-            boolean ring = (outer[c] && top < sea - 10 || edge(c, v.nx, v.nz) > 0) && top < sea - 3 && !busy[c] && !boxed(v.boxes, v.X[c], v.Z[c]); flags[c] = (byte) ((sandy[mat] ? 1 : 0) | (busy[c] ? 2 : 0) | (ring ? 4 : 0) | (v.bare != null && v.bare[c] ? 8 : 0));
+            boolean ring = (outer[c] && top < sea - 10 || edge(c, v.nx, v.nz) > 0) && top < sea - 3 && !busy[c] && !boxed(v.boxes, v.X[c], v.Z[c]); flags[c] = (byte) ((sandy[mat] ? 1 : 0) | (busy[c] ? 2 : 0) | (ring ? 4 : 0) | (v.bare != null && v.bare[c] ? 8 : 0) | (lane != null && lane[c] ? 16 : 0) | (way != null && way[c] ? 32 : 0));
             boolean sky = true, gap = false; for (int y = 1; y < top; y++) if (!terrain(m[k + y], tag[k + y])) { gap = true; break; } boolean cave = top < sea - 4 || open[c] && !gap;
             Mat g = Mat.of(mat); bank[c] = g.name().startsWith("GRASS") ? Mat.GRASS : g.kind == 1 && mat != Mat.SAND.id && mat != Mat.GRAVEL.id && mat != Mat.RED_SAND.id ? g : Mat.STONE;
             for (int y = ny - 1; y >= 0; y--) {
@@ -95,6 +96,10 @@ public final class Baked {
     public int depth(int c, int y) { int out = -99; for (int i = segAt[c]; i < segAt[c + 1]; i++) { int lo = segs[i] >> 8, hi = segs[i] & 255; if (y > hi) out = hi + 1 - y; else if (y >= lo) return Math.min(hi + 1 - y, lo == 0 ? 99 : y - lo + 1); else return Math.max(out, y - lo); } return out; }
     public boolean sandy(int c) { return (flags[c] & 1) != 0; }
     public boolean bare(int c) { return (flags[c] & 8) != 0; }
+    /** Where somebody on one of the design's routes needs room for feet and head: no trunk and no bamboo there. */
+    public boolean way(int c, int y) { if ((flags[c] & 32) == 0) return false; int g = local(c, y); return y >= g && y < g + 3; }
+    /** On the way a raft takes in. */
+    public boolean lane(int c) { return (flags[c] & 16) != 0; }
     public boolean busy(int c) { return (flags[c] & 2) != 0; }
     /** Plain seabed toward the edge of the grid: the ocean floor takes over where it is higher, and altogether where edge() is above 0. */
     public boolean ring(int c) { return (flags[c] & 4) != 0; }
@@ -102,6 +107,7 @@ public final class Baked {
     public double edge(int c) { return edge(c, nx, nz); }
     /** Whether the pack's features and buildings must leave this block alone. */
     public boolean kept(int c, int y) {
+        if (y >= sea - 4 && y < sea + 10 && lane(c)) return true;
         int k = code(c, y); if (k >= BUILT || k == ROOM || (k == FLUID || k > Flow.STREAM && k < PLACE) && y >= sea) return true;
         if (k == AIR || k == DRY || k == FLUID) for (int d = 1; d < 3 && y - d >= 0; d++) { int u = code(c, y - d); if (u >= BUILT && (Mat.kind(u - BUILT) & 1) == 1) return true; }
         if (clearings.length + boxes.length == 0) return false; double x = c % nx - nx / 2. + .5, z = c / nx - nz / 2. + .5;
