@@ -78,6 +78,7 @@ public final class UpgradeTest {
         for (Kind k : Kind.values()) { StringBuilder b = new StringBuilder(); for (int n : new int[]{0, 1, 10, 100, 1000}) b.append(n).append(": +").append(f(100 * Upgrades.bonus(k, n))).append("%  "); note(k + " " + b); }
         boolean flat = true; for (Kind k : List.of(Kind.CANNON, Kind.HULL, Kind.CREW)) for (int n : new int[]{0, 1, 10, 100, 1000, 1000000}) flat &= Math.abs(Upgrades.bonus(k, n) - n * .05) < 1e-6; check("guns, hull and crew gain five percent a paper, without end", flat, "");
         for (int n = 0; n <= 100; n++) flat &= Math.abs(Upgrades.bonus(Kind.SPEED, n) - n * .025) < 1e-9; check("speed gains 2.5 percent a paper up to 100", flat && Upgrades.bonus(Kind.SPEED, 101) == Upgrades.bonus(Kind.SPEED, 100), "100 papers " + f(100 * Upgrades.bonus(Kind.SPEED, 100)) + "%");
+        EOConfig.SPEED_USE.set(25); check("held back in the config, papers beyond the number are taken but add nothing", Math.abs(Upgrades.bonus(Kind.SPEED, 100) - .625) < 1e-9 && Math.abs(Upgrades.bonus(Kind.SPEED, 10) - .25) < 1e-9 && Upgrades.most(Kind.SPEED) == 100, f(100 * Upgrades.bonus(Kind.SPEED, 100)) + "%"); EOConfig.SPEED_USE.set(100);
     }
 
     // ---------------------------------------------------------------- coins

@@ -22,7 +22,7 @@ public final class EOConfig {
     // hooks
     public static final ModConfigSpec.BooleanValue HOOK_GRAPPLE, HOOK_HINT; public static final ModConfigSpec.DoubleValue HOOK_REACH, HOOK_REEL, HOOK_SWING;
     // upgrades and coins
-    public static final ModConfigSpec.DoubleValue SPEED_PAPER, CANNON_PAPER, HULL_PAPER, CREW_PAPER, COIN_CHANCE; public static final ModConfigSpec.IntValue SPEED_MOST, COIN_MIN, COIN_MAX;
+    public static final ModConfigSpec.DoubleValue SPEED_PAPER, CANNON_PAPER, HULL_PAPER, CREW_PAPER, COIN_CHANCE; public static final ModConfigSpec.IntValue SPEED_MOST, SPEED_USE, COIN_MIN, COIN_MAX;
     // weapons
     public static final ModConfigSpec.DoubleValue CANNON_DMG, HARPOON_DMG, BALLISTA_DMG;
     public static final ModConfigSpec.IntValue CANNON_RELOAD, HARPOON_RELOAD, BALLISTA_RELOAD;
@@ -88,6 +88,7 @@ public final class EOConfig {
         HOOK_SWING = b.comment("Multiplies how much leaning adds to a swing").defineInRange("hookSwing", 1.0, 0, 4);
         b.pop().push("upgrades");
         SPEED_PAPER = b.comment("What each speed paper adds to a ship's normal speed, as a share. 100 of them at 0.025 make her three and a half times as fast, and the world has to load ahead of the bow: more than that is not tested").defineInRange("speedPaper", 0.025, 0, 0.05);
+        SPEED_USE = b.comment("How many of a ship's speed papers work at most. Any beyond that are kept aboard and shown in the menu, but add nothing").defineInRange("speedPapersInUse", 100, 1, 100);
         SPEED_MOST = b.comment("Most speed papers one ship takes. The other kinds have no limit").defineInRange("speedPapersMost", 100, 0, 100);
         CANNON_PAPER = b.comment("What each paper adds to the damage of the ship's guns, without end").defineInRange("cannonPaper", 0.05, 0, 10);
         HULL_PAPER = b.comment("What each paper adds to the damage every block of the ship bears, without end").defineInRange("hullPaper", 0.05, 0, 10);
