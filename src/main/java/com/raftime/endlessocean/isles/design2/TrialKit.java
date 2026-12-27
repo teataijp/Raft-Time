@@ -118,7 +118,9 @@ class TrialKit extends Volume {
     double[][] cleft(double x, double z, double dx, double dz, int y, double rad, Mat floor) {
         int n = 0; while (n < 90 && inside(x + dx * (n + 4), z + dz * (n + 4)) && at(x + dx * (n + 2), z + dz * (n + 2)) > y) n++; int len = n + 4; double ph = r.uniform(0, 6); double[][] t = new double[9][];
         for (int i = 0; i < 9; i++) { double e = len * i / 8., w = 2.4 * Math.sin(ph + i * .9) * Math.min(1, i / 2.); t[i] = new double[]{x + dx * e - dz * w, y + 1.3, z + dz * e + dx * w}; } tube(t, rad, null);
-        for (int i = 0; i + 1 < 9; i++) for (double e = 0; e < 1; e += .05) { double X = t[i][0] + (t[i + 1][0] - t[i][0]) * e, Z = t[i][2] + (t[i + 1][2] - t[i][2]) * e; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { int c = cell(X + a, Z + b), h = y - 1 + sea; if (kindOf(c, h) == 1 || kindOf(c, h - 1) == 1) set(c, h, floor); } } return t;
+        for (int i = 0; i + 1 < 9; i++) for (double e = 0; e < 1; e += .05) { double X = t[i][0] + (t[i + 1][0] - t[i][0]) * e, Z = t[i][2] + (t[i + 1][2] - t[i][2]) * e; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { int c = cell(X + a, Z + b), h = y - 1 + sea; if (kindOf(c, h) == 1 || kindOf(c, h - 1) == 1) set(c, h, floor); } }
+        // two small lamps at the side, where the passage bends
+        for (int i : new int[]{2, 6}) { int c = cell(t[i][0] - dz, t[i][2] + dx), h = y + sea; boolean roof = false; for (int e = h + 2; e < h + 8; e++) roof |= kindOf(c, e) == 1; if (roof && v[c * ny + h] == 0 && v[c * ny + h + 1] == 0 && kindOf(c, h - 1) == 1 && !blocks.containsKey(c * ny + h) && !blocks.containsKey(c * ny + h - 1)) block(c, h, "minecraft:lantern[hanging=false]", LANTERN); } return t;
     }
     int kindOf(int c, int y) { return Mat.kind(v[c * ny + y] & 255); }
     /** Deep water all round a moored raft. */
