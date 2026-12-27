@@ -38,7 +38,7 @@ public final class CrewTest {
     private static int checks, failed, wait = 40; private static boolean built, real, threw;
     private static final ArrayDeque<Object[]> STEPS = new ArrayDeque<>(); private static MinecraftServer srv; private static ServerLevel l;
     private static final Map<Vessel, ServerPlayer> HELM = new LinkedHashMap<>(); private static Vec3 sea, p1; private static Vessel a, b, g; private static ServerPlayer alice, bob, carol; private static Mob swimmer;
-    private static final List<Mob> crew = new ArrayList<>(), other = new ArrayList<>(); private static int n1, n2, shots, over; private static String whose = ""; private static int mine, loaded; private static double d1, theirs; private static int early = -1; private static long first = -1; private static final Set<Integer> SEEN = new HashSet<>();
+    private static final List<Mob> crew = new ArrayList<>(), other = new ArrayList<>(); private static int n1, n2, shots, over; private static String whose = ""; private static int mine, loaded, before; private static String hull() { return "sinking " + a.sinking + ", there " + (a.sub(l) != null) + ", holes " + a.holes.size() + ", water " + f(a.water) + ", at " + a.at; } private static double d1, theirs; private static int early = -1; private static long first = -1; private static final Set<Integer> SEEN = new HashSet<>();
 
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
     /** Every shot while the ghost fights: who fired, from how far, how near it came to the other hull and how long it flew. */
@@ -215,9 +215,12 @@ public final class CrewTest {
 
         // ---- nobody of the owner's team aboard
         step(1, "leave", () -> { away(alice, a.at.x - sea.x + 40); a.damage.clear(); chest(a).clearContent(); });
-        step(260, "alone", () -> { check("an enemy ship may not harm a ship whose people are away", !Rules.mayHit(l, g, a) && Rules.mayHit(l, a, g), ""); a.damage.clear(); n1 = Ships.profile(a.sub(l)).blocks; shots = mine = 0; whose = ""; loaded = (int) Crew.weapons(l, a).stream().filter(w -> w.loaded()).count(); });
+        step(260, "alone", () -> { check("an enemy ship may not harm a ship whose people are away", !Rules.mayHit(l, g, a) && Rules.mayHit(l, a, g), ""); a.damage.clear(); n1 = Ships.profile(a.sub(l)).blocks; shots = mine = 0; whose = ""; loaded = (int) Crew.weapons(l, a).stream().filter(w -> w.loaded()).count(); before = a.holes.size(); note("left alone " + hull()); });
         // our own crew may still fire at an enemy in reach what was in the barrels when the chest was emptied; nobody else may fire at all
-        step(500, "spared", () -> check("and leaves it in peace", a.damage.isEmpty() && Ships.profile(a.sub(l)).blocks == n1 && shots == mine && mine <= loaded, a.damage.size() + " damaged, " + shots + " shots " + whose + "with " + loaded + " of our guns loaded before"));
+        step(500, "spared", () -> {
+            // she may still go down of a hole from the fight; of a new one she may not
+            if (a.sinking || a.sub(l) == null) { note("our ship went down by herself: " + hull()); check("and leaves it in peace", before > 0 && shots == mine && mine <= loaded, before + " holes from the fight, " + shots + " shots " + whose + "with " + loaded + " of our guns loaded before, " + hull()); return; }
+            check("and leaves it in peace", a.damage.isEmpty() && Ships.profile(a.sub(l)).blocks == n1 && shots == mine && mine <= loaded, a.damage.size() + " damaged, " + shots + " shots " + whose + "with " + loaded + " of our guns loaded before"); });
 
         // ---- beaten
         // the old one has broken off, as it should with nobody to fight; the next steps need one that means it
