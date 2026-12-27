@@ -11,6 +11,20 @@ HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(os.path.dir
 from kit import *;from kit import _L
 # materials only the Java kit has
 for n,c in dict(honeycomb=(229,148,29),glass_blue=(156,200,236)).items(): NAMES.append(n);PAL=np.vstack([PAL,np.array([c],np.float32)/255]).astype(np.float32);KIND=np.append(KIND,np.uint8(1))
+PAL=PAL.copy();KIND=KIND.copy();KIND[NAMES.index('amethyst')]=1   # it gives no light in the game
+# What the game tints by the place it grows in. All six grasses of a design are one block and look alike on an island; of the leaves only these are tinted, the rest have their colour in the texture.
+GRASSY=('grass','grass_lush','grass_dry','grass_cold','grass_cherry','grass_dark');LEAFY=('leaves','leaves_jungle','leaves_acacia','vine')
+def tint(temp,humid):
+    "grass and foliage colour of a usual biome of the game for the climate an island asks for; the pack's own biomes may differ"
+    t,r=(0.,.5) if temp<-.45 else (.25,.8) if temp<-.15 else (.75,.6 if humid<.1 else .8) if temp<.2 else ((2.,0.) if humid<.1 else (.95,.9)) if temp<.55 else (2.,0.)
+    t=min(1.,t);r=min(1.,r)*t;mix=lambda dry,cold,wet:np.array(dry)*(t-r)+np.array(cold)*(1-t)+np.array(wet)*r   # corners of the two colour triangles
+    return mix((191,183,85),(128,180,151),(71,205,51))/255,mix((174,164,42),(96,161,123),(26,191,0))/255
+def climate(L):
+    q=next((l for l in L if l.startswith('climate=')),'climate=0 0.2')[8:].split();g,f=tint(float(q[0]),float(q[1]))
+    for n in GRASSY: PAL[NAMES.index(n)]=g*.58          # the textures under the tint are grey, a little over half as bright as white
+    for n in LEAFY: PAL[NAMES.index(n)]=f*.56
+    PAL[NAMES.index('leaves_pine')]=np.array([97,153,97])/255*.5;PAL[NAMES.index('leaves_pale')]=np.array([90,115,44])/255   # spruce has one tint everywhere, azalea none
+    return g*.58,f*.56
 LT=dict(day=((.62,.66,.30),)+Isle.LIGHT['day'][1:],sunset=((.80,.38,.24),)+Isle.LIGHT['sunset'][1:],storm=((.55,.75,.30),)+Isle.LIGHT['storm'][1:],night=((.50,.72,.32),)+Isle.LIGHT['night'][1:],nether=Isle.LIGHT['nether'],cold=((.66,.50,.50),(1.10,1.02,.98),(.50,.60,.78),(.04,.15,.27),(.16,.46,.54),4.2));LT['morning']=LT['day']
 def shot(v,sea,W=1000,H=660,yaw=0,pitch=28,light='day',zoom=1.,at=(0,None,0),ss=2,**_):
     "camera that is not mirrored: yaw 0 looks north from the south with east on the right, light from the upper left behind the viewer"
@@ -19,7 +33,8 @@ def shot(v,sea,W=1000,H=660,yaw=0,pitch=28,light='day',zoom=1.,at=(0,None,0),ss=
     _L.render(nx,ny,nz,sea,P(v),P(PAL),P(KIND),P(out),W*ss,H*ss,fl(y),fl(p),fl(at[0]+nx/2),fl(cy),fl(at[2]+nz/2),fl(f),P(sw),P(k[0]),P(k[1]),P(k[2]),P(k[3]),fl(cl),1 if light in('night','storm','nether') else 0)
     return Image.fromarray(out[:,::-1]).resize((W,H),Image.BOX)
 def load(fn):
-    b=open(fn,'rb').read();b=gzip.decompress(b) if b[:2]==b'\x1f\x8b' else b;n=struct.unpack('>i',b[:4])[0];L=b[4:4+n].decode().split('\n');h=L[0].split();nx,nz,ny,sea=map(int,h[:4]);s=nx*nz*ny;v=np.frombuffer(b,np.uint8,s,4+n).reshape(nz,nx,ny);t=np.frombuffer(b,np.uint8,s,4+n+s).reshape(nz,nx,ny) if len(b)>=4+n+2*s else None
+    "reads a volume; from here on the pictures have the colours of its climate"
+    b=open(fn,'rb').read();b=gzip.decompress(b) if b[:2]==b'\x1f\x8b' else b;n=struct.unpack('>i',b[:4])[0];L=b[4:4+n].decode().split('\n');climate(L);h=L[0].split();nx,nz,ny,sea=map(int,h[:4]);s=nx*nz*ny;v=np.frombuffer(b,np.uint8,s,4+n).reshape(nz,nx,ny);t=np.frombuffer(b,np.uint8,s,4+n+s).reshape(nz,nx,ny) if len(b)>=4+n+2*s else None
     y=float(h[8]);return v,t,sea,dict(yaw=float(h[4]),pitch=float(h[5]),zoom=float(h[6]),at=(float(h[7]),None if y!=y else y,float(h[9])),light=h[10]),L
 def opts(a,view):
     for o in a:
