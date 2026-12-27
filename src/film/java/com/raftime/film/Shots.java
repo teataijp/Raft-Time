@@ -37,11 +37,11 @@ final class Shots {
      */
     private static final class Surface extends Shot {
         Surface() { super("clip1", 15); }
-        @Override long daytime() { return Long.getLong("endlessocean.filmtime", 11500); } @Override double waves() { return .6; } @Override double course() { return -80; } @Override double shallow() { return 45; } @Override double deepest() { return 33; }
+        @Override long daytime() { return Long.getLong("endlessocean.filmtime", 11300); } @Override double waves() { return .6; } @Override double course() { return -80; } @Override boolean reef() { return true; }
         private static double ease(double u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
         @Override double speed(double t) { return 17.5 - 8 * ease((t - 5.6) / 3.6); }
         // how far ahead of her middle the camera is, how far to port of her keel, its height over the resting sea; where it looks: turn to starboard, up; field of view
-        private final Path3 p = new Path3(new double[]{0, 54, 14, -9, 3, 1, 70}, new double[]{1.5, 32, 14, -8.9, 7, 3, 70}, new double[]{3, 10, 14, -8.7, 16, 8, 70}, new double[]{4.5, -12, 13.6, -8.2, 27, 9, 70}, new double[]{6, -34, 12.6, -6.6, 15, 9, 70}, new double[]{7.5, -47, 10, -3.8, 9, 10, 69}, new double[]{8.4, -51, 8.4, -1.7, 7, 8, 69}, new double[]{9, -52, 7.4, .4, 6, 5, 68}, new double[]{9.7, -52, 6.6, 3.2, 5, 1, 68}, new double[]{11, -50, 5.6, 9.5, 4, -5, 67}, new double[]{13, -45, 4.6, 21, 2, -8, 66}, new double[]{15, -41, 4, 31, 0, -7, 65});
+        private final Path3 p = new Path3(new double[]{0, 54, 14, -9, -9, -13, 70}, new double[]{1.5, 32, 14, -8.9, 1, -5, 70}, new double[]{3, 10, 14, -8.7, 16, 8, 70}, new double[]{4.5, -12, 13.6, -8.2, 27, 9, 70}, new double[]{6, -34, 12.6, -6.6, 15, 9, 70}, new double[]{7.5, -47, 10, -3.8, 9, 10, 69}, new double[]{8.4, -51, 8.4, -1.7, 7, 8, 69}, new double[]{9, -52, 7.4, .4, 6, 5, 68}, new double[]{9.7, -52, 6.6, 3.2, 5, 1, 68}, new double[]{11, -50, 5.6, 9.5, 4, -5, 67}, new double[]{13, -45, 4.6, 21, 2, -8, 66}, new double[]{15, -41, 4, 31, 0, -7, 65});
         @Override double[] survey(Reel.Hull h) { if (h == null) return null; Vec3 e = h.level(-20, 48, -90, line()); return look(e, h.level(0, -10, 60, line()), 110, 0, 0); }
         @Override double[] camera(Reel.Hull h, double t) {
             double[] k = p.at(t); Vec3 eye = place(t).add(Stage.ahead(k[0], -k[1])); eye = new Vec3(eye.x, 62.9 + k[2], eye.z);
@@ -50,7 +50,7 @@ final class Shots {
         @Override void set() {
             Stage.me.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, -1, 0, false, false)); var r = Stage.l.random;
             // a school of fish on the camera's way, to its left
-            var kind = net.minecraft.world.entity.EntityType.TROPICAL_FISH; for (int i = 0; i < 46; i++) { boolean cod = i % 3 == 0; Mob f = cod ? net.minecraft.world.entity.EntityType.COD.create(Stage.l) : kind.create(Stage.l); if (f instanceof net.minecraft.world.entity.animal.TropicalFish q) q.setVariant(net.minecraft.world.entity.animal.TropicalFish.COMMON_VARIANTS.get(i % 3)); f.setPersistenceRequired(); school.add(f); spots.add(new Vec3(r.nextGaussian() * 2.6, r.nextGaussian() * 1.5, r.nextGaussian() * 4.5)); swim(f, i, -runup); Stage.l.addFreshEntity(f); }
+            var kind = net.minecraft.world.entity.EntityType.TROPICAL_FISH; for (int i = 0; i < 46; i++) { boolean cod = i % 3 == 0; Mob f = cod ? net.minecraft.world.entity.EntityType.COD.create(Stage.l) : kind.create(Stage.l); if (f instanceof net.minecraft.world.entity.animal.TropicalFish q) { var tag = new net.minecraft.nbt.CompoundTag(); tag.putInt("Variant", net.minecraft.world.entity.animal.TropicalFish.COMMON_VARIANTS.get(i % 5).getPackedId()); q.readAdditionalSaveData(tag); } f.setPersistenceRequired(); school.add(f); spots.add(new Vec3(r.nextGaussian() * 2.6, r.nextGaussian() * 1.5, r.nextGaussian() * 4.5)); swim(f, i, -runup); Stage.l.addFreshEntity(f); }
         }
         private final List<Mob> school = new ArrayList<>(); private final List<Vec3> spots = new ArrayList<>();
         /** Just ahead of the camera, slowly crossing to its left. */

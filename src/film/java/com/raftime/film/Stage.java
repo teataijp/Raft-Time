@@ -72,9 +72,19 @@ final class Stage {
 
     /** Weed that grows right up to the surface sticks out of the troughs of the waves and stands on the horizon like grass. For the film it is cut short. Also says whether a ruin stands in the way. */
     private static final Set<Long> CUT = new HashSet<>(); private static int top = Integer.getInteger("endlessocean.filmweed", 52), cut;
+    /** For the film: the tones of a warm ocean, whatever sea this is. */
+    private static void tint(net.minecraft.world.level.chunk.LevelChunk k) {
+        var warm = l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getHolderOrThrow(net.minecraft.world.level.biome.Biomes.WARM_OCEAN); k.fillBiomesFromNoise((x, y, z, s) -> warm, l.getChunkSource().randomState().sampler()); k.setUnsaved(true); l.getChunkSource().chunkMap.resendBiomesForChunks(List.of(k));
+    }
+    /** Sand and the game's own coral along the way of the camera. */
+    private static void reef() {
+        var r = net.minecraft.util.RandomSource.create(4); int n = 0; for (int q = -40; q <= 230; q++) for (int w = -48; w <= 48; w++) { BlockPos p = floor(start.add(ahead(q, w))); if (p != null && !l.getBlockState(p).is(net.minecraft.world.level.block.Blocks.SAND) && l.getBlockState(p).isSolid()) { l.setBlock(p, net.minecraft.world.level.block.Blocks.SAND.defaultBlockState(), 2 | 16); } }
+        var f = l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE).get(ResourceLocation.withDefaultNamespace("warm_ocean_vegetation")); if (f != null) for (int i = 0; i < 520; i++) { BlockPos p = floor(start.add(ahead(-30 + r.nextInt(250), -46 + r.nextInt(92)))); if (p != null && f.place(l, l.getChunkSource().getGenerator(), r, p.above())) n++; } say("reef of " + n + " corals");
+    }
+    private static BlockPos floor(Vec3 v) { BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos((int) Math.floor(v.x), 58, (int) Math.floor(v.z)); if (!l.hasChunkAt(p)) return null; while (p.getY() > 20 && !l.getBlockState(p).isSolid()) p.move(0, -1, 0); return p.immutable(); }
     static void trim() {
         ChunkPos c = me.chunkPosition(); int r = srv.getPlayerList().getViewDistance() + 2; var water = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(); BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int x = c.x - r; x <= c.x + r; x++) for (int z = c.z - r; z <= c.z + r; z++) { if (CUT.contains(ChunkPos.asLong(x, z))) continue; var k = l.getChunkSource().getChunkNow(x, z); if (k == null) continue; CUT.add(ChunkPos.asLong(x, z));
+        for (int x = c.x - r; x <= c.x + r; x++) for (int z = c.z - r; z <= c.z + r; z++) { if (CUT.contains(ChunkPos.asLong(x, z))) continue; var k = l.getChunkSource().getChunkNow(x, z); if (k == null) continue; CUT.add(ChunkPos.asLong(x, z)); tint(k);
             for (int i = 0; i < 16; i++) for (int j = 0; j < 16; j++) for (int y = 62; y > top; y--) { BlockState s = k.getBlockState(p.set(x * 16 + i, y, z * 16 + j)); if (s.is(net.minecraft.world.level.block.Blocks.KELP) || s.is(net.minecraft.world.level.block.Blocks.KELP_PLANT)) { l.setBlock(p.immutable(), water, 2 | 16 | 32); cut++; } } }
     }
     /** Lists the places where both courses, south and west, have deep open water and a drawn island ahead to one side. */
@@ -82,7 +92,7 @@ final class Stage {
         Atlas a = Isles.of(l); List<Isle> all = new ArrayList<>(a.near(0, 0, 7000)); all.removeIf(i -> !i.drawn() || i.radius < 40 || Math.hypot(i.x, i.z) < 900); all.sort(Comparator.comparingDouble(i -> Math.hypot(i.x, i.z))); int n = 0; double[] w = {Math.toRadians(-80), 0};
         for (Isle i : all) for (int d = 170; d <= 260; d += 30) for (int k = 0; k < 24; k++) {
             double x = i.x + Math.cos(k * .2618) * (d + i.radius * .5), z = i.z + Math.sin(k * .2618) * (d + i.radius * .5); boolean ok = true; double lo = 99, hi = 0; String way = "";
-            for (double c : w) { double ux = Math.sin(c), uz = Math.cos(c); for (int q = -80; q <= 250 && ok; q += 10) for (int r = -30; r <= 30 && ok; r += 10) { double g = a.ground((int) (x + ux * q - uz * r), (int) (z + uz * q + ux * r)); lo = Math.min(lo, g); hi = Math.max(hi, g); ok = g > 24 && g < 41; } if (!ok) break; way += " " + Math.round(Math.toDegrees(ShipPhysics.wrap(Math.atan2(i.x - x, i.z - z) - c))); }
+            for (double c : w) { double ux = Math.sin(c), uz = Math.cos(c); for (int q = -80; q <= 250 && ok; q += 10) for (int r = -30; r <= 30 && ok; r += 10) { double g = a.ground((int) (x + ux * q - uz * r), (int) (z + uz * q + ux * r)); lo = Math.min(lo, g); hi = Math.max(hi, g); ok = g > 30 && g < 45; } if (!ok) break; way += " " + Math.round(Math.toDegrees(ShipPhysics.wrap(Math.atan2(i.x - x, i.z - z) - c))); }
             if (ok && n++ < 60) say("site " + (int) x + " " + (int) z + " bottom " + (int) lo + "-" + (int) hi + " " + i.type + " size " + (int) i.radius + ", " + d + " off, bears west/south" + way);
         }
         say(n + " sites");
@@ -127,7 +137,7 @@ final class Stage {
             on(() -> { lane(Integer.getInteger("endlessocean.filmside", 1), 70, 230); me.teleportTo(l, start.x, 90, start.z, (float) -Math.toDegrees(course), 20); });
             long t0 = System.currentTimeMillis(); int r = far + 1, there = 0, all = (2 * r - 3) * (2 * r - 3); while (System.currentTimeMillis() - t0 < 1500_000) { ticks(20); there = get(() -> { int n = 0; ChunkPos c = me.chunkPosition(); for (int x = 2 - r; x < r - 1; x++) for (int z = 2 - r; z < r - 1; z++) if (l.getChunkSource().getChunkNow(c.x + x, c.z + z) != null) n++; return n; }); if (there >= all) break; } say("chunks " + there + " of " + all + " after " + (System.currentTimeMillis() - t0) / 1000 + " s"); if (!get(Stage::ruin)) break;
         }
-        on(Stage::launch); ticks(40); moored = true; on(Stage::trim); on(() -> { List<Entity> loose = new ArrayList<>(); l.getAllEntities().forEach(loose::add); for (Entity e : loose) if (e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard(); });
+        on(Stage::launch); ticks(40); moored = true; on(Stage::trim); if (shot.reef()) on(Stage::reef); on(() -> { List<Entity> loose = new ArrayList<>(); l.getAllEntities().forEach(loose::add); for (Entity e : loose) if (e instanceof net.minecraft.world.entity.item.ItemEntity) e.discard(); });
         BlockPos w = on(plan.posts().helm()), at = on(plan.posts().helmStand()); on(() -> { me.setGameMode(GameType.ADVENTURE); me.getAbilities().flying = false; me.onUpdateAbilities(); ShipSpots.put(me, ship.sub(l), at.getBottomCenter()); }); ticks(40);
         for (int i = 0; i < 20 && !get(() -> ShipControl.operate(me, w)); i++) ticks(10); ticks(20); say("captain at the wheel: " + get(() -> ShipControl.operator(l, w) == me)); on(() -> sails(true));
         if (shot.hands() > 0) { String[] k = {"japanese_samurai", "viking_berserker", "roman_legionary", "guandao_warrior", "egyptian_archer", "aztec_warrior"}; String[] c = new String[Math.min(shot.hands(), 12)]; for (int i = 0; i < c.length; i++) c[i] = k[i % k.length]; on(() -> crew(c)); ticks(120); say("hands on deck: " + get(() -> Crews.hands(ship.id).size()) + " of " + c.length + ", berths " + get(() -> Crews.berths(l, ship))); }

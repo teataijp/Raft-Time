@@ -12,6 +12,8 @@ abstract class Shot {
     private double yaw = Double.NaN;
     Shot(String name, double length) { this.name = name; this.length = length; }
     void tick(MinecraftServer s, double t) { Stage.trim(); Stage.steer(speed(t), place(t)); }
+    /** Whether the ground is dressed as a warm reef. */
+    boolean reef() { return false; }
     double speed(double t) { return 9; }
     /** Way she has made since the first picture; before it, less than nothing. */
     double way(double t) { if (t <= 0) return speed(0) * t; double s = 0; int n = 300; for (int i = 0; i < n; i++) s += speed((i + .5) * t / n) * t / n; return s; }
