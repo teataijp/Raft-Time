@@ -201,7 +201,7 @@ public final class IsleTest {
     /** Whether two islands are the same drawing. */
     private static boolean like(Baked a, Baked b) { if (a.nx != b.nx || a.nz != b.nz || a.ny != b.ny) return false; for (int c = 0; c < a.nx * a.nz; c += 5) for (int y = 0; y < a.ny; y++) if (a.code(c, y) != b.code(c, y)) return false; return true; }
     private static String name(BlockState s) { return BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath(); }
-    private static final Map<Block, Mat> SEEN = new IdentityHashMap<>(); private static final Map<String, Mat> NAMES = new HashMap<>(); static { for (Mat m : Mat.values()) NAMES.putIfAbsent(m.block, m); }
+    private static final Map<Block, Mat> SEEN = new IdentityHashMap<>(); private static final Map<String, Mat> NAMES = new HashMap<>(); static { for (Mat m : Mat.values()) NAMES.putIfAbsent(m.block.substring(m.block.indexOf(':') + 1), m); }
     /** The design material that looks most like a block. */
     private static Mat look(BlockState s) {
         return SEEN.computeIfAbsent(s.getBlock(), k -> { String n = name(s); Mat m = NAMES.get(n); if (s.isAir()) return Mat.AIR; if (s.is(BlockTags.CLIMBABLE)) return Mat.VINE; if (s.is(BlockTags.WOODEN_DOORS)) return Mat.FLOWERS; /* one opens it */ if (m != null) return m; if (n.contains("ice")) return Mat.ICE; if (s.is(BlockTags.LEAVES)) return Mat.LEAVES; if (s.is(BlockTags.LOGS)) return Mat.LOG; if (s.is(BlockTags.PLANKS)) return Mat.PLANKS; if (n.contains("seagrass") || n.contains("kelp")) return Mat.KELP; if (n.contains("bubble")) return Mat.WATER; if (n.contains("coral") && !n.contains("block")) return Mat.CORAL_PINK;

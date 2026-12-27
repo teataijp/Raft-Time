@@ -23,9 +23,9 @@ B={'spruce_planks':('735431',1),'oak_planks':('a88754',1),'dark_oak_planks':('43
 DYE=dict(white='cfd5d6',orange='e06101',magenta='a9309f',light_blue='2489c7',yellow='f1af15',lime='5ea919',pink='d6658f',gray='373a3e',light_gray='7d7d73',cyan='157788',purple='651f9c',blue='2d2f8f',brown='603c20',green='495b24',red='8e2121',black='080a0f')
 WOOL=dict(white='eaeded',orange='f17614',light_blue='3aafd9',yellow='f9c628',lime='70b91a',gray='3f4448',light_gray='8e8e87',cyan='158a91',blue='35399d',brown='724829',green='556e1c',red='a12723',black='15151a',pink='ee8dac',purple='7a2aad',magenta='be45b4')
 WOOD=dict(oak=('6d5533','b8945f'),spruce=('3b2611','735431'),birch=('d8d7d2','c5b77b'),jungle=('554420','a17350'),acacia=('676157','a95b33'),dark_oak=('3c2f1a','4a3218'),mangrove=('544329','763731'),cherry=('37212c','d9918d'))
-LEAF=dict(oak='3f7a26',spruce='2f5a38',birch='6a8a3e',jungle='2f8a1e',acacia='7f8f36',dark_oak='356b1f',mangrove='c86a26',cherry='efb0cc',azalea='5a7030',flowering_azalea='8a7050')
+LEAF=dict(oak='3f7a26',spruce='2f5a38',birch='6a8a3e',jungle='2f8a1e',acacia='7f8f36',dark_oak='356b1f',mangrove='5f8a34',autumn='ce6c26',golden='deac34',cherry='efb0cc',azalea='5a7030',flowering_azalea='8a7050')
 TEX=dict(stone=0,andesite=0,sand=7,red_sand=7,snow=7,gravel=9,dirt=0,planks=1,planks_dark=1,planks_red=1,brick=2,brick_mossy=2,brick_deep=2,brick_black=2,brick_nether=2,brick_red=2,brick_end=2,prismarine_brick=2,prismarine_dark=2,prismarine=9,sandstone=11,ice=4,packed_ice=4,blue_ice=4,deepslate=11,log=3,log_dark=3,log_pale=3,log_cherry=3,crimson_stem=3,warped_stem=3,bone=3,mud=7,clay=7,moss=7,wool_white=7,wool_red=7,wool_blue=7,chest=1,basalt=3,glass_blue=8,bamboo=3)
-GLOW=dict(magma=6,lava=15,sea_lantern=15,amethyst=2,glowstone=15,lantern=15,soul_fire=10,portal=11,torch=14,shroomlight=15)
+GLOW=dict(magma=6,lava=15,sea_lantern=15,glowstone=15,lantern=15,soul_fire=10,portal=11,torch=14,shroomlight=15)
 hexc=lambda h:[int(h[i:i+2],16)/255 for i in(0,2,4)]
 FULL=[(0,0,0,16,16,16)];C4={'north':0,'east':1,'south':2,'west':3}
 def turn(b,k):
@@ -77,12 +77,13 @@ def shape(n,p):
     if n=='grindstone': return [(4,4,2,12,16,14)]
     if n=='tripwire_hook': return turn([(6,2,10,10,10,16)],f)
     return FULL
-PLANTS=('short_grass','grass','fern','poppy','dandelion','cornflower','oxeye_daisy','azure_bluet','allium','tulip','sugar_cane','sweet_berry_bush','kelp','seagrass','sapling','large_fern','tall_grass','dead_bush','cobweb','brown_mushroom','red_mushroom','lilac','peony','rose_bush','amethyst_cluster','bamboo_sapling','_coral','_coral_fan','wheat','nether_sprouts','roots','fungus','glow_lichen','sea_pickle','torchflower','cave_vines','cave_vines_plant')
-FLOWER=dict(poppy='e0402a',dandelion='f4d840',cornflower='466aeb',oxeye_daisy='e6e6da',azure_bluet='e2eadf',allium='b878ec',tulip='e07030',lilac='c69ac8',peony='e6b8e2',rose_bush='a82a1e',red_mushroom='c02020',brown_mushroom='99745a',cave_vines='c8862a')
+PLANTS=('short_grass','dry_grass','grass','fern','poppy','dandelion','cornflower','oxeye_daisy','azure_bluet','allium','tulip','sugar_cane','sweet_berry_bush','kelp','seagrass','sapling','large_fern','tall_grass','dead_bush','cobweb','brown_mushroom','red_mushroom','lilac','peony','rose_bush','amethyst_cluster','bamboo_sapling','_coral','_coral_fan','wheat','nether_sprouts','roots','fungus','glow_lichen','sea_pickle','torchflower','cave_vines','cave_vines_plant')
+FLOWER=dict(dry_grass='d6ba54',poppy='e0402a',dandelion='f4d840',cornflower='466aeb',oxeye_daisy='e6e6da',azure_bluet='e2eadf',allium='b878ec',tulip='e07030',lilac='c69ac8',peony='e6b8e2',rose_bush='a82a1e',red_mushroom='c02020',brown_mushroom='99745a',cave_vines='c8862a')
 def look(state,stand):
     "T for an exact state; stand = the T of the material that stands in for it"
+    LEAF.update({k:''.join('%02x'%int(255*c) for c in pv.PAL[pv.NAMES.index('leaves')]) for k in('oak','jungle','acacia','dark_oak','mangrove')})   # tinted by the climate
     s=state.split(':')[-1].replace('potted_','') if 'potted_' in state else state.split(':')[-1];pot='potted_' in state;n,_,q=s.partition('[');p=dict(k.split('=') for k in q.rstrip(']').split(',') if '=' in k);t=T();t.kind=1;t.glow=0;b=n;col=None;tex=0;ns=state.split(':')[0]
-    if ns!='minecraft' and ':' in state: b='?'
+    if ns!='minecraft' and ':' in state and not b.endswith('_leaves'): b='?'
     for suf in('_slab','_stairs','_wall','_fence_gate','_fence','_trapdoor','_door','_button','_pressure_plate','_wall_sign','_wall_hanging_sign','_hanging_sign','_sign'):
         if b.endswith(suf): b=b[:-len(suf)];break
     if b.startswith('waxed_'): b=b[6:]
@@ -94,7 +95,7 @@ def look(state,stand):
         for k in WOOD:
             if w in(k+'_log',k+'_wood'): col=WOOD[k][1 if b.startswith('stripped') else 0];tex=3 if w.endswith('_log') else 11
             if w==k+'_leaves': col=LEAF[k];tex=6;t.kind=5
-        if b in('azalea_leaves','flowering_azalea_leaves'): col=LEAF[b[:-7]];tex=6;t.kind=5
+        if b in('autumn_leaves','golden_leaves','azalea_leaves','flowering_azalea_leaves'): col=LEAF[b[:-7]];tex=6;t.kind=5
         for k in DYE:
             r=b[len(k)+1:] if b.startswith(k+'_') else ''
             if r in('concrete','concrete_powder'): col=DYE[k]
@@ -103,7 +104,7 @@ def look(state,stand):
             elif r in('stained_glass','stained_glass_pane'): col=WOOL.get(k,DYE[k]);tex=8;t.kind=3
         if b in('glass','glass_pane','tinted_glass'): col='dcecf0' if b!='tinted_glass' else '2c2630';tex=8;t.kind=3
     if any(n==k or n.endswith(k) and k[0]=='_' or n.endswith('_'+k) for k in PLANTS) and not n.endswith('_block') and n!='wheat_block':
-        t.kind=4;f=next((c for k,c in FLOWER.items() if k in n),None);col=f or col or '5f8f3e';tex=0
+        t.kind=4;f=next((c for k,c in FLOWER.items() if k in n),None);f=f or (''.join('%02x'%min(255,int(300*c)) for c in pv.PAL[pv.NAMES.index('grass')]) if n in('short_grass','tall_grass','fern','large_fern','sugar_cane') else None);col=f or col or '5f8f3e';tex=0
     if col is None:
         ctypes.memmove(ctypes.byref(t),ctypes.byref(stand),ctypes.sizeof(T));
         if n not in LOOK.miss: LOOK.miss.add(n)
@@ -126,8 +127,9 @@ class LOOK: miss=set()
 def base():
     o=[]
     for i,n in enumerate(pv.NAMES):
-        t=T();k=int(pv.KIND[i]);t.rgb=F3(*[float(c) for c in pv.PAL[i]]);t.n=1;t.b[0][:]=FULL[0];t.tex=TEX.get(n,5 if n.startswith('grass') or n in('podzol','mycelium') else 6 if n.startswith('leaves') or n in('crimson_cap','warped_cap') else 0)
+        t=T();k=int(pv.KIND[i]);t.rgb=F3(*[float(c) for c in pv.PAL[i]]);t.n=1;t.b[0][:]=FULL[0];t.tex=TEX.get(n,5 if n.startswith('grass') or n in('podzol','mycelium','crimson','warped') else 6 if n.startswith('leaves') or n in('crimson_cap','warped_cap') else 0)
         t.kind=0 if i==0 else 2 if k==2 else 4 if n in('flowers','wheat','kelp','vine') else 3 if n=='glass_blue' else 5 if k==4 else 1;t.glow=GLOW.get(n,0)
+        if n in('crimson','warped'): t.b[7][:3]=(97,38,38)   # netherrack shows at the sides
         if n in('lantern','torch','soul_fire','chest','path'):
             for j,q in enumerate(shape({'path':'dirt_path','soul_fire':'soul_lantern'}.get(n,n),{})): t.b[j][:]=q;t.n=j+1
         o.append(t)
@@ -144,6 +146,18 @@ class View:
                 i,l=struct.unpack('>iH',b[at:at+6]);t=b[at+6:at+6+l].decode();at+=6+l;k=(t,int(f[i]) if i not in s.exact else 0)
                 if k not in s.states: s.states[k]=len(s.types);s.types.append(look(t,s.types[k[1]]))
                 f[i]=s.states[k];s.exact[i]=t
+        # living coral that touches no water is grey before anybody comes
+        names=[pv.NAMES[i] if i<len(pv.NAMES) else None for i in range(len(s.types))];
+        for (t,_),i in s.states.items(): names[i]=t
+        for i,n in enumerate(names):
+            if n is None or 'coral' not in n or 'dead_' in n or 'waterlogged=true' in n: continue
+            q=np.argwhere(a==i)
+            if not len(q): continue
+            wet=np.zeros(len(q),bool);w=pv.NAMES.index('water')
+            for d in((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)):
+                e=np.clip(q+d,0,np.array(a.shape)-1);v=a[tuple(e.T)];wet|=(v==w)|(v==0)&(s.tag[tuple(e.T)]==2)&(e[:,2]<s.sea)|np.isin(v,[k for k,m in enumerate(names) if m and('waterlogged=true' in m or m.endswith(':water') or 'kelp' in m or 'seagrass' in m)])
+            if not wet.all():
+                t=T();ctypes.memmove(ctypes.byref(t),ctypes.byref(s.types[i]),ctypes.sizeof(T));t.rgb=F3(.52,.49,.47);s.types.append(t);dry=q[~wet];a[tuple(dry.T)]=len(s.types)-1
         s.a=np.ascontiguousarray(a);s.T=(T*len(s.types))(*s.types);s.lib=lib();s.lib.prepare(s.nx,s.ny,s.nz,s.a.ctypes.data_as(ctypes.c_void_p),s.T);s.labels={}
         for l in s.L[1:]:
             f=l.split('|')

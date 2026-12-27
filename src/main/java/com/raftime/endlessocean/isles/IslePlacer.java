@@ -26,7 +26,7 @@ public final class IslePlacer {
 
     private static BlockState state(Mat m) {
         BlockState s = STATES[m.ordinal()]; if (s != null) return s;
-        s = BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(m.block)).defaultBlockState(); if (s.hasProperty(BlockStateProperties.PERSISTENT)) s = s.setValue(BlockStateProperties.PERSISTENT, true); return STATES[m.ordinal()] = s;
+        s = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(m.block)).defaultBlockState(); if (s.hasProperty(BlockStateProperties.PERSISTENT)) s = s.setValue(BlockStateProperties.PERSISTENT, true); return STATES[m.ordinal()] = s;
     }
     /** A state written out in full; leaves stay green without a trunk unless the text says otherwise. */
     private static BlockState exact(String t, Mat m) { return EXACT.computeIfAbsent(t, k -> { try { BlockState s = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), k, false).blockState(); return s.hasProperty(BlockStateProperties.PERSISTENT) && !k.contains("persistent") ? s.setValue(BlockStateProperties.PERSISTENT, true) : s; } catch (CommandSyntaxException e) { Isles.LOG.error("[Isles] no such block: {}", k); return state(m); } }); }

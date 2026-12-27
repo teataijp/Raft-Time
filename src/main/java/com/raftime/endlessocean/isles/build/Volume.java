@@ -49,8 +49,10 @@ public class Volume {
     /** Camera of the approved picture, for the previewer. */
     public double yaw, pitch = 28, zoom = 1, atX, atY = Double.NaN, atZ; public String light = "day";
 
-    /** Who owns a block: 0 decide by material, 1 built (always placed), 2 wild (ordinary plants and props: seen in previews, left out of the game). */
-    public static final int AUTO = 0, BUILT = 1, WILD = 2;
+    /** Who owns a block: 0 decide by material, 1 built (always placed), 2 wild (ordinary plants and props: seen in previews, left out of the game), 3 grown (trees and tufts of ours: placed, but buildings of the pack may take their place). */
+    public static final int AUTO = 0, BUILT = 1, WILD = 2, GROWN = 3;
+    /** Columns whose trees are ours alone, set by Grove; null = none. */
+    boolean[] grove;
     public final byte[] tag; private int mode = AUTO;
 
     public Volume(int n, int ny, long seed, int sea) { this(n, n, ny, seed, sea, WATER, SAND); }
@@ -135,6 +137,8 @@ public class Volume {
     /** Raw level of the highest solid block of every column (fluid and leaves do not count). */
     public int[] floor() { int[] f = new int[n2]; for (int c = 0; c < n2; c++) f[c] = floor(c); return f; }
     public int floor(int c) { int y = ny - 1; while (y > 0) { int k = KIND[v[c * ny + y]]; if (k == 1 || k == 3) break; y--; } return y; }
+    /** The same without woods and other things that are only drawn. */
+    int[] floorOfOurs() { int[] f = new int[n2]; for (int c = 0; c < n2; c++) { int y = ny - 1; while (y > 0) { int i = c * ny + y, k = KIND[v[i]]; if ((k == 1 || k == 3) && tag[i] != WILD) break; y--; } f[c] = y; } return f; }
     /** Material on top of the ground of every column. */
     public int[] surf(int[] f) { int[] t = new int[n2]; for (int c = 0; c < n2; c++) t[c] = v[c * ny + f[c]]; return t; }
     /** Covers exposed ground: top on gentle slopes, beach near the sea, bed under water. top holds one material id per column. */

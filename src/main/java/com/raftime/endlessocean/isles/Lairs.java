@@ -61,6 +61,8 @@ public final class Lairs {
 
     /** Whether an island could be a lair at all: what the chart alone can tell, the same for ever. */
     public static boolean fit(Atlas a, Isle i) { return !a.sea.allSurface() && a.seen != null && i != a.start() && i != a.temple() && (i.group() == 2 || i.group() == 3) && i.drawn() && !i.trial() && !i.plan().peopled() && i.plan().no() != Layouts.MARKET && !a.haven(i) && !a.book.bound(i) && !a.seen.contains(i.id()); }
+    /** What lives on an island that has been made, or "". */
+    public static String lives(Atlas a, Isle i) { Isle.Den d = i.den; String b = a.book.den(i); return d != null && !d.id().isEmpty() ? d.id() : b == null ? "" : b; }
     /** The sort of den the chart gives an island, or null. */
     static Sort sort(Atlas a, Isle i) {
         if (i.place.group != 2 && i.place.group != 3) return null; Gazetteer.Spot laid = a.book.lairOf(i); if (laid != null) return sortOf(laid.what()); /* what stands stays, whatever the lots of a later version say */ double p = roll(i, 61);
