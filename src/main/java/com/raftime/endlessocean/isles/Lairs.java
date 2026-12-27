@@ -6,7 +6,7 @@ import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.*;
 import net.minecraft.world.level.biome.*;
 import net.minecraft.world.level.chunk.*;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -37,14 +37,14 @@ public final class Lairs {
         ICE_ROOST("ice_dragon_roost", Sort.DRAGON, Ground.LAND, 24, Lairs::cold), ICE_CAVE("ice_dragon_cave", Sort.DRAGON, Ground.BELOW, 48, Lairs::cold),
         STORM_ROOST("lightning_dragon_roost", Sort.DRAGON, Ground.LAND, 24, b -> damp(b) || b.is(BiomeTags.IS_SAVANNA) || b.is(BiomeTags.IS_BADLANDS)), STORM_CAVE("lightning_dragon_cave", Sort.DRAGON, Ground.BELOW, 48, b -> damp(b) || b.is(BiomeTags.IS_SAVANNA) || b.is(BiomeTags.IS_BADLANDS)),
         HYDRA("hydra_cave", Sort.HYDRA, Ground.LAND, 18, Lairs::damp), CYCLOPS("cyclops_cave", Sort.CYCLOPS, Ground.COAST, 24, b -> !cold(b)), GORGON("gorgon_temple", Sort.GORGON, Ground.COAST, 30, b -> !cold(b)), SIREN("siren_island", Sort.SIREN, Ground.SHOAL, 14, b -> !cold(b)),
-        MAUSOLEUM("mausoleum", Sort.MAUSOLEUM, Ground.LAND, 30, Lairs::cold), PIXIE("pixie_village", Sort.PIXIE, Ground.LAND, 16, b -> !cold(b) && (b.is(BiomeTags.IS_FOREST) || b.is(BiomeTags.IS_JUNGLE) || b.is(BiomeTags.IS_TAIGA) || b.is(Biomes.MUSHROOM_FIELDS) || b.is(Biomes.MEADOW) || b.is(Biomes.CHERRY_GROVE) || name(b).contains("forest") || name(b).contains("grove") || name(b).contains("wood"))),
+        MAUSOLEUM("mausoleum", Sort.MAUSOLEUM, Ground.LAND, 30, Lairs::cold), PIXIE("pixie_village", Sort.PIXIE, Ground.LAND, 16, b -> !cold(b) && (b.is(BiomeTags.IS_FOREST) || b.is(BiomeTags.IS_JUNGLE) || b.is(BiomeTags.IS_TAIGA) || b.is(Biomes.MUSHROOM_FIELDS) || b.is(Biomes.MEADOW) || b.is(Biomes.CHERRY_GROVE) || path(b).contains("forest") || path(b).contains("grove") || path(b).contains("wood"))),
         GRAVEYARD("graveyard", Sort.GRAVEYARD, Ground.LAND, 24, b -> !b.is(Biomes.MUSHROOM_FIELDS));
         final String id; final Sort sort; final Ground ground; final int r; final Predicate<Holder<Biome>> likes;
         Den(String i, Sort s, Ground g, int r, Predicate<Holder<Biome>> l) { id = MOD + i; sort = s; ground = g; this.r = r; likes = l; }
     }
-    private static String name(Holder<Biome> b) { return b.unwrapKey().map(k -> k.location().getPath()).orElse(""); }
+    private static String path(Holder<Biome> b) { return b.unwrapKey().map(k -> k.location().getPath()).orElse(""); }
     private static boolean cold(Holder<Biome> b) { return b.value().getBaseTemperature() < .15f; }
-    private static boolean damp(Holder<Biome> b) { return !cold(b) && (b.is(BiomeTags.IS_JUNGLE) || b.is(Biomes.SWAMP) || b.is(Biomes.MANGROVE_SWAMP) || name(b).matches(".*(swamp|marsh|bayou|bog|fen|mangrove|jungle|rainforest|wetland).*")); }
+    private static boolean damp(Holder<Biome> b) { return !cold(b) && (b.is(BiomeTags.IS_JUNGLE) || b.is(Biomes.SWAMP) || b.is(Biomes.MANGROVE_SWAMP) || path(b).matches(".*(swamp|marsh|bayou|bog|fen|mangrove|jungle|rainforest|wetland).*")); }
 
     private static final Isle.Den NONE = new Isle.Den("", 0, 0, 0, false);
     /** Kept from the villages of other islands, shore to den. */ private static final int PEOPLE = 600;
@@ -101,15 +101,15 @@ public final class Lairs {
     }
 
     /** The den whose ground a place lies in, so that no other building goes there; null when there is none. */
-    public static boolean taken(Isle.Den s, int x, int z, int room) { return !s.id.isEmpty() && !s.below && Math.hypot(s.x - x, s.z - z) < s.r + room + 12; }
+    public static boolean taken(Isle.Den s, int x, int z, int room) { return !s.id().isEmpty() && !s.below() && Math.hypot(s.x() - x, s.z() - z) < s.r() + room + 12; }
 
     /** Called when the structures of a chunk have been laid out: adds the den whose middle lies in it. The mod's own chances (one in two or five for a place) are drawn again until it says yes. */
     public static Isle.Den settle(RegistryAccess reg, ChunkGeneratorStructureState state, StructureManager m, ChunkAccess c, StructureTemplateManager t, ChunkGenerator gen, BiomeSource biomes, Atlas a) {
         ChunkPos p = c.getPos(); int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ(); Isle i = null; if (a.sea.allSurface() || a.seen == null) return NONE; for (Isle q : a.near(x, z, 900)) if ((sort(a, q) != null || a.book.den(q) != null) && Math.max(Math.abs(q.x - x), Math.abs(q.z - z)) < q.radius() + 110) i = q; if (i == null || a.serving() && i.peek() == null) return NONE;
-        RandomState r = state.randomState(); Isle.Den s = seat(a, i, (bx, by, bz) -> biomes.getNoiseBiome(QuartPos.fromBlock(bx), QuartPos.fromBlock(by), QuartPos.fromBlock(bz), r.sampler())); if (s.id.isEmpty() || s.x >> 4 != p.x || s.z >> 4 != p.z) return s;
-        Holder<Structure> h = reg.registryOrThrow(Registries.STRUCTURE).getHolder(ResourceLocation.parse(s.id)).orElse(null); if (h == null || h.value().biomes().size() == 0) return NONE;
+        RandomState r = state.randomState(); Isle.Den s = seat(a, i, (bx, by, bz) -> biomes.getNoiseBiome(QuartPos.fromBlock(bx), QuartPos.fromBlock(by), QuartPos.fromBlock(bz), r.sampler())); if (s.id().isEmpty() || s.x() >> 4 != p.x || s.z() >> 4 != p.z) return s;
+        Holder<Structure> h = reg.registryOrThrow(Registries.STRUCTURE).getHolder(ResourceLocation.parse(s.id())).orElse(null); if (h == null || h.value().biomes().size() == 0) return NONE;
         BiomeSource own = new FixedBiomeSource(h.value().biomes().get(0)); // the graveyard looks for the biomes of its home before it is laid out
         for (int k = 0; k < 24; k++) { StructureStart st = h.value().generate(reg, gen, own, r, t, state.getLevelSeed() + k * 7919L, p, 0, c, b -> true); if (!st.isValid()) continue; int y = st.getBoundingBox().minY(); m.setStartForStructure(SectionPos.bottomOf(c), h.value(), st, c); a.book.lair(i, s, y); return s; }
-        Isles.LOG.warn("[Isles] {} could not be laid out at {} {}", s.id, s.x, s.z); return s;
+        Isles.LOG.warn("[Isles] {} could not be laid out at {} {}", s.id(), s.x(), s.z()); return s;
     }
 }
