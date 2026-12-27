@@ -175,8 +175,9 @@ public final class SeaRenderer {
             int x = fx ? 16 - s - i : i, z = fz ? 16 - s - k : k; if (s == 1 && !p.has(x, z, beyond)) continue; int c = x * 17 + z, light = 15 << 20 | (p.light == null ? 0 : p.light[x << 4 | z] << 4);
             if (pack) IrisBridge.begin(b, id, 0, x0 + x, 0, z0 + z);
             if (ships) { int n = (IN[c] ? 1 : 0) + (IN[c + 1] ? 1 : 0) + (IN[c + 17] ? 1 : 0) + (IN[c + 18] ? 1 : 0); if (n == 4) continue; if (n > 0) { split(b, x0 + x, z0 + z, c, light, below); continue; } }
+            // seen from below, the upper side is still there for the sun: a shader pack finds the light under water through it
             quads++; if (below) { put(b, x0, z0, c + 17 * s, u1, v0, light); put(b, x0, z0, c + 18 * s, u1, v1, light); put(b, x0, z0, c + s, u0, v1, light); put(b, x0, z0, c, u0, v0, light); }
-            else { put(b, x0, z0, c, u0, v0, light); put(b, x0, z0, c + s, u0, v1, light); put(b, x0, z0, c + 18 * s, u1, v1, light); put(b, x0, z0, c + 17 * s, u1, v0, light); }
+            if (!below || pack) { put(b, x0, z0, c, u0, v0, light); put(b, x0, z0, c + s, u0, v1, light); put(b, x0, z0, c + 18 * s, u1, v1, light); put(b, x0, z0, c + 17 * s, u1, v0, light); }
         }
     }
     private static void edge(int other, int own, int start, int stride) {
@@ -198,7 +199,7 @@ public final class SeaRenderer {
     /** A block of surface at a hull's edge: cut into sixteen, leaving out what lies inside. What remains ends within the planks. */
     private static void split(BufferBuilder b, int x, int z, int c, int light, boolean below) {
         for (int i = 0; i <= FINE; i++) for (int k = 0; k <= FINE; k++) SUB[i * (FINE + 1) + k] = held(x + (float) i / FINE, blend(H, c, i, k), z + (float) k / FINE);
-        for (int i = 0; i < FINE; i++) for (int k = 0; k < FINE; k++) { int s = i * (FINE + 1) + k; if (SUB[s] && SUB[s + 1] && SUB[s + FINE + 1] && SUB[s + FINE + 2]) continue; quads++; for (int n = 0; n < 4; n++) { int m = below ? 3 - n : n; part(b, x, z, c, i + (m >> 1), k + (m == 1 || m == 2 ? 1 : 0), light); } }
+        for (int i = 0; i < FINE; i++) for (int k = 0; k < FINE; k++) { int s = i * (FINE + 1) + k; if (SUB[s] && SUB[s + 1] && SUB[s + FINE + 1] && SUB[s + FINE + 2]) continue; quads++; for (int n = 0; n < (below && pack ? 8 : 4); n++) { int m = below && n < 4 ? 3 - n : n & 3; part(b, x, z, c, i + (m >> 1), k + (m == 1 || m == 2 ? 1 : 0), light); } }
     }
     private static float blend(float[] v, int c, int i, int k) { float p = (float) i / FINE, q = (float) k / FINE; return Mth.lerp(p, Mth.lerp(q, v[c], v[c + 1]), Mth.lerp(q, v[c + 17], v[c + 18])); }
     private static void part(BufferBuilder b, int x, int z, int c, int i, int k, int light) {
