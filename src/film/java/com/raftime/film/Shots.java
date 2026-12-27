@@ -144,7 +144,8 @@ Ascent() { super("clip5", 15, new double[]{0, 14, 15, -27, 0, 6, 1, 60}, new dou
         @Override void frame(Minecraft mc, Reel.Hull h, double t, float pt) {
             gaze(mc, t); if (beast == null || h == null || !(mc.level.getEntity(beast.getId()) instanceof Mob m)) return; Vec3 p = at(h, t), q = at(h, t + .05).subtract(p); m.setPos(p); m.xo = m.xOld = p.x; m.yo = m.yOld = p.y; m.zo = m.zOld = p.z; float y = (float) -Math.toDegrees(h.yaw()); m.setYRot(y); m.yRotO = m.yBodyRot = m.yBodyRotO = m.yHeadRot = m.yHeadRotO = y;
             if (t > CUT + .15 && !roared) { roared = true; try { call(m, "setAnimation", m.getClass().getField("ANIMATION_ROAR").get(null)); call(m, "setAnimationTick", 0); } catch (ReflectiveOperationException e) { Stage.say("FAIL roar: " + e); } Stage.say("roar"); }
-            if (t >= CUT) try { float o = 5 * (float) Math.max(0, Math.min(1, Math.min((t - CUT - .3) / .5, (CUT + 2.1 - t) / .5))); m.getClass().getField("fireBreathProgress").setFloat(m, o); m.getClass().getField("prevFireBreathProgress").setFloat(m, o); } catch (ReflectiveOperationException e) { Stage.say("FAIL jaw: " + e); } // the jaw as it opens for fire, without the fire
+            // the jaw opens for the roar and shuts again as he passes over
+            float o = t < CUT ? 0 : (float) Math.max(0, Math.min(1, Math.min((t - CUT - .3) / .45, (CUT + 2.2 - t) / .5))); o = o * o * (3 - 2 * o); Jaw.open = o * Float.parseFloat(System.getProperty("endlessocean.filmjaw", "0.75")) * (!System.getProperty("endlessocean.filmstills", "").isEmpty() && t > 12.2 ? -1 : 1); if (o > 0) Jaw.tell();
         }
         private Vec3 at(Reel.Hull h, double t) { double[] d = flight(t); return h.level(d[0], d[1], d[2], h.yaw()); }
         @Override double[] camera(Reel.Hull h, double t) {
