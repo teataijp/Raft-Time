@@ -1,0 +1,269 @@
+30-beta5-isles.log exit 0 after 591 s, up after 221 s, at most 6308 MB of memory
+30b-beta5-flight.log exit 0 after 259 s, up after 175 s, at most 5886 MB of memory
+31-beta5-nether.log exit 0 after 347 s, up after 176 s, at most 6311 MB of memory
+32-old-world.log exit 0 after 506 s, up after 179 s, at most 6548 MB of memory
+33-old-world-again.log exit 0 after 196 s, up after 183 s, at most 5962 MB of memory
+
+mods set aside as client only: none
+
+===== 30-beta5-isles.log
+[ISLETEST] ok   the overworld is an ocean
+[ISLETEST] biomes {below minecraft:badlands=1254, below minecraft:bamboo_jungle=275, below minecraft:beach=1089, below minecraft:birch_forest=1186, below minecraft:cherry_grove=109, below minecraft:cold_ocean=5465, below minecraft:dark_forest=982, below minecraft:deep_cold_ocean=12125, below minecraft:deep_dark=5264, below minecraft:deep_frozen_ocean=3129, below minecraft:deep_lukewarm_ocean=11244, below minecraft:deep_ocean=15839, below minecraft:desert=2019, below minecraft:dripstone_caves=4105, below minecraft:eroded_badlands=730, below minecraft:flower_forest=379, below minecraft:forest=6329, below minecraft:frozen_ocean=3004, below minecraft:frozen_peaks=113, below minecraft:frozen_river=700, below minecraft:grove=760, below minecraft:ice_spikes=68, below minecraft:jagged_peaks=157, below minecraft:jungle=1572, below minecraft:lukewarm_ocean=5835, below minecraft:lush_caves=5492, below minecraft:mangrove_swamp=499, below minecraft:meadow=543, below minecraft:mushroom_fields=240, below minecraft:ocean=8831, below minecraft:old_growth_birch_forest=1212, below minecraft:old_growth_pine_taiga=266, below minecraft:old_growth_spruce_taiga=299, below minecraft:plains=4420, below minecraft:river=3729, below minecraft:savanna=913, below minecraft:savanna_plateau=76, below minecraft:snowy_beach=408, below minecraft:snowy_plains=1291, below minecraft:snowy_slopes=349, below minecraft:snowy_taiga=850, below minecraft:sparse_jungle=1085, below minecraft:stony_peaks=80, below minecraft:stony_shore=603, below minecraft:sunflower_plains=378, below minecraft:swamp=263, below minecraft:taiga=1146, below minecraft:warm_ocean=5634, below minecraft:windswept_forest=69, below minecraft:windswept_gravelly_hills=29, below minecraft:windswept_hills=197, below minecraft:windswept_savanna=20
+[ISLETEST] ok   deep dark lies under the sea
+[ISLETEST] ok   asking for far biomes builds no islands: 0 built, survey took 6228 ms []
+[ISLETEST] ok   a hopeless biome search costs little more than in an ordinary world: 15199 ms, ordinary world 30558 ms, islands built for it 0
+[ISLETEST] ok   locate village answers at once: 1014 ms, found BlockPos{x=19600, y=0, z=-20336}, 522 blocks away, server thread waited for 0
+[ISLETEST] ok   locate on_woodland_explorer_maps answers at once: 2 ms, found BlockPos{x=21737, y=69, z=-18013}, 2639 blocks away, server thread waited for 0
+[ISLETEST] FAIL locate on_ocean_explorer_maps answers at once: 83 ms, found BlockPos{x=20272, y=0, z=-20112}, 294 blocks away, server thread waited for 0
+[ISLETEST] ok   locate shipwreck answers at once: 6 ms, found BlockPos{x=20112, y=0, z=-20256}, 279 blocks away, server thread waited for 0
+[ISLETEST] ok   locate mineshaft answers at once: 2 ms, found BlockPos{x=20048, y=0, z=-20032}, 57 blocks away, server thread waited for 0
+[ISLETEST] ok   there are islands to find: 77
+[ISLETEST] ok   no two islands overlap: 0 pairs
+[ISLETEST] ok   open sea between any two islands: least 411 blocks edge to edge (VOLCANO at -563 -4366), 998 on average to the four nearest
+[ISLETEST] ok   spawn is on the start island's beach: BlockPos{x=-1, y=65, z=8} standing on Block{minecraft:sand}
+[ISLETEST] CRESCENT_BAY cherry blossom at 0 0: drawn in 0 ms, 256 chunks in 30197 ms, sites 1, structures {ae2:meteorite=1, apotheosis:tower_main=1, illagerwarship:warship=1, minecraft:mineshaft=2, minecraft:ocean_ruin_cold=1, xycraft_world:underground_geyser=1}
+[ISLETEST] CRESCENT_BAY ground {aluminum_ore=14, andesite=1107, bombegranate_pod=2, bumble_bee_nest=1, calcite=781, cherry_log=391, chest=1, coal_ore=21, coarse_dirt=4, copper_ore=5, dark_oak_log=13, diorite=13, dirt=16, dirt_path=224, flashpine_pod=1, fluorite_ore=4, grass_block=14762, gravel=1588, oak_log=17, peridot_ore=2, red_archwood_log=12, rice=9, sal_ammoniac_ore=7, salt_ore=3, sand=261, smooth_basalt=3, spruce_planks=38, spruce_slab=31, stone=79, tin_ore=2, tuff=8, veridium=6, yellow_archwood_log=22} biomes {cherry_grove=16711, gravel_beach=1608, ocean=1011, plains=118}
+[ISLETEST] ok   CRESCENT_BAY rock is where it was drawn: 49 holes in 146912 guarded blocks cave_air at -58, 90, 0
+[ISLETEST] ok   CRESCENT_BAY nothing fills its open space: 0 of 2134345 
+[ISLETEST] ok   CRESCENT_BAY built blocks stand: 0 of 1054 missing {}
+[ISLETEST] ok   CRESCENT_BAY chests hold loot: 3 chests, 0 bad
+[ISLETEST] ok   CRESCENT_BAY is kept with the save
+[ISLETEST] ok   CRESCENT_BAY exact blocks are exact: 100 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   CRESCENT_BAY clear water stays clear: 0 of 11448 columns with weeds
+[ISLETEST] ok   CRESCENT_BAY routes work in the world: 5 routes, blocked []
+[ISLETEST] ok   CRESCENT_BAY water and lava lie still when chunks tick: 788 blocks, 0 changed, 0 of 292 places beside them wet, 0 otherwise filled 
+[ISLETEST] ok   CRESCENT_BAY water and lava lie still after stones were set beside them and broken again: 788 blocks, 0 changed, 0 of 292 places beside them wet, 0 otherwise filled 
+[ISLETEST] CRESCENT_BAY at 0 0 chunks still loaded before the reload: 49
+[ISLETEST] ok   CRESCENT_BAY water and lava lie still after a reload: 788 blocks, 0 changed, 0 of 292 places beside them wet, 0 otherwise filled 
+[ISLETEST] ok   CRESCENT_BAY water and lava lie still after a reload and more updates: 788 blocks, 0 changed, 0 of 292 places beside them wet, 0 otherwise filled 
+[ISLETEST] ok   PROVING_GROUND water and lava lie still when chunks tick: 675 blocks, 0 changed, 0 of 505 places beside them wet, 0 otherwise filled 
+[ISLETEST] ok   PROVING_GROUND water and lava lie still after stones were set beside them and broken again: 675 blocks, 0 changed, 0 of 505 places beside them wet, 0 otherwise filled 
+[ISLETEST] PROVING_GROUND at 3978 3954 chunks still loaded before the reload: 0
+[ISLETEST] ok   PROVING_GROUND chunks were unloaded: 0 still loaded
+[ISLETEST] ok   PROVING_GROUND water and lava lie still after a reload: 675 blocks, 0 changed, 0 of 505 places beside them wet, 0 otherwise filled 
+[ISLETEST] ok   PROVING_GROUND water and lava lie still after a reload and more updates: 675 blocks, 0 changed, 0 of 505 places beside them wet, 0 otherwise filled 
+[ISLETEST] ok   what locate named is there: on_ocean_explorer_maps: 20272, 0, -20112
+[ISLETEST] ok   what locate named is there: shipwreck: 20112, 0, -20256
+[ISLETEST] ok   what locate named is there: mineshaft: 20048, 0, -20032
+[ISLETEST] ok   a promised village stands on the island that was named: SPLIT_CANYON at 19674 -20609, surveyed in 10419 ms, found BlockPos{x=20096, y=0, z=-20720} in 14860 us, book [Spot[x=19601, y=78, z=-20580, what=mvs:paths], Spot[x=19658, y=96, z=-20576, what=towns_and_towers:pillager_outpost_sparse_jungle]]
+[ISLETEST] flying 3000 blocks at 40 blocks/s over [THE_MAW at 573 -2664, TIDELANDS at 574 -1887]
+[ISLETEST] flight: work per tick median 6, 99% 68, most 130 ms, 26 over 60; time from tick to tick median 49, 99% 107, most 191 ms, 185 over 60; 846 ticks held at the edge of made chunks, 1308 blocks flown; ground missing below for 0 of 1500 ticks, longest 0 ticks in a row, islands drawn ahead 4, waited for 0
+[ISLETEST]   server thread 69% waits: MinecraftServer.wrapOperation$zcf000$modernfix$waitLongerForTasks < MinecraftServer.waitForTasks < MinecraftServer.managedBlock < MinecraftServer.mixinextras$bridge$managedBlock$295 < MinecraftServer.wrapOperation$zcf000$modernfix$managedBlock
+[ISLETEST]   server thread 12% Rapier3D.step < RapierPhysicsPipeline.physicsTick < SubLevelPhysicsSystem.tickPipelinePhysics < SubLevelPhysicsSystem.tick < SubLevelContainer.lambda$tick$0
+[ISLETEST]   server thread 1% FlowingFluid.getNewLiquid < FlowingFluid.getSpread < FlowingFluid.spreadToSides < FlowingFluid.spread < FlowingFluid.tick
+[ISLETEST]   server thread 0% RegularImmutableMap.get < RegularImmutableMap.get < GameRules.getRule < GameRules.getBoolean < WaterFluid.canConvertToSource
+[ISLETEST]   server thread 0% PalettedContainer.get < PalettedContainer.get < LevelChunkSection.getBlockState < LevelChunk.getBlockState < Level.getBlockState
+[ISLETEST]   server thread 0% Level.getBlockState < FlowingFluid.getNewLiquid < FlowingFluid.getSpread < FlowingFluid.spreadToSides < FlowingFluid.spread
+[ISLETEST]   server thread 0% PalettedContainer.lambda$pack$11 < PalettedContainer.swapPalette < PalettedContainer.pack < PalettedContainer.lambda$codec$5 < Encoder$1.encode
+[ISLETEST]   server thread 0% Iterators$5.computeNext < AbstractIterator.tryToComputeNext < AbstractIterator.hasNext < HashMapPalette.getEntries < PalettedContainer.pack
+[ISLETEST]   server thread 0% Level.getBlockState < FlowingFluid.handler$bic000$xycraft_core$canSpreadTo < FlowingFluid.canSpreadTo$mixinextras$wrapped$54 < FlowingFluid.mixinextras$bridge$canSpreadTo$mixinextras$wrapped$54$55 < FlowingFluid.wrapMethod$dah000$createaddition$protectFire
+[ISLETEST]   server thread, ours: 1 of 7059 looks OURS Voyage.rescue <- Voyage.rescue
+[ISLETEST]   server thread, ours: 1 of 7059 looks OURS Weather.sweep <- Weather.sweep
+[ISLETEST]   server thread, ours: 1 of 7059 looks OURS Raiders.tick <- Raiders.tick
+[ISLETEST]   server thread, ours: 1 of 7059 looks OURS Fleet.of <- Fleet.of
+[ISLETEST]   server thread, ours: 1 of 7059 looks OURS Fleet.of <- HashMap.computeIfAbsent
+[ISLETEST]   server thread, ours: 1 of 7059 looks OURS Voyage.tick <- AbstractCollection.isEmpty
+[ISLETEST] ok   the server thread does not wait for this mod while flying: 6 of 7059 looks found it in our code
+[ISLETEST] the book holds 2 sites, 2 with a building
+[ISLETEST] ok   the book tells what the world holds: 2 of 2
+[ISLETEST] ok   islands are drawn before the flyer gets there: 0 late, 2 of 2 islands on the way drawn, 0 reached, server thread waited 0 times
+[ISLETEST] DONE 37 checks, 1 failed
+islands drawn: 12, 3266 ms each, slowest (9621, 'END_TEMPLE', 1554), 1177 KB each
+   CRESCENT_BAY 1 drawn, 3807 ms
+   DIVERS_WELL 1 drawn, 2244 ms
+   END_TEMPLE 1 drawn, 9621 ms
+   PROVING_GROUND 1 drawn, 466 ms
+   SEA_STACKS 1 drawn, 1455 ms
+   SOUL_TERRACES 1 drawn, 5987 ms
+   SPLIT_CANYON 3 drawn, 3118 ms
+   THE_MAW 1 drawn, 2307 ms
+   THE_SPINE 1 drawn, 3247 ms
+   TIDELANDS 1 drawn, 708 ms
+lines of trouble that name us: 1
+   [11:42:29] [Endless Ocean islands/WARN] [co.ra.en.is.Isles/]: [Isles] DIVERS_WELL at 1604 -697: 319 blocks of built dry air touch still water and will flood
+
+===== 30b-beta5-flight.log
+[ISLETEST] ok   the overworld is an ocean
+[ISLETEST] biomes {below minecraft:badlands=1254, below minecraft:bamboo_jungle=275, below minecraft:beach=1089, below minecraft:birch_forest=1186, below minecraft:cherry_grove=109, below minecraft:cold_ocean=5465, below minecraft:dark_forest=982, below minecraft:deep_cold_ocean=12125, below minecraft:deep_dark=5264, below minecraft:deep_frozen_ocean=3129, below minecraft:deep_lukewarm_ocean=11246, below minecraft:deep_ocean=15837, below minecraft:desert=2019, below minecraft:dripstone_caves=4105, below minecraft:eroded_badlands=730, below minecraft:flower_forest=379, below minecraft:forest=6329, below minecraft:frozen_ocean=3004, below minecraft:frozen_peaks=113, below minecraft:frozen_river=700, below minecraft:grove=760, below minecraft:ice_spikes=68, below minecraft:jagged_peaks=157, below minecraft:jungle=1572, below minecraft:lukewarm_ocean=5858, below minecraft:lush_caves=5492, below minecraft:mangrove_swamp=499, below minecraft:meadow=543, below minecraft:mushroom_fields=240, below minecraft:ocean=8808, below minecraft:old_growth_birch_forest=1212, below minecraft:old_growth_pine_taiga=266, below minecraft:old_growth_spruce_taiga=299, below minecraft:plains=4420, below minecraft:river=3729, below minecraft:savanna=913, below minecraft:savanna_plateau=76, below minecraft:snowy_beach=408, below minecraft:snowy_plains=1291, below minecraft:snowy_slopes=349, below minecraft:snowy_taiga=850, below minecraft:sparse_jungle=1085, below minecraft:stony_peaks=80, below minecraft:stony_shore=603, below minecraft:sunflower_plains=378, below minecraft:swamp=263, below minecraft:taiga=1146, below minecraft:warm_ocean=5634, below minecraft:windswept_forest=69, below minecraft:windswept_gravelly_hills=29, below minecraft:windswept_hills=197, below minecraft:windswept_savanna=20
+[ISLETEST] ok   deep dark lies under the sea
+[ISLETEST] ok   asking for far biomes builds no islands: 0 built, survey took 4956 ms []
+[ISLETEST] ok   a hopeless biome search costs little more than in an ordinary world: 12010 ms, ordinary world 24195 ms, islands built for it 0
+[ISLETEST] ok   locate village answers at once: 725 ms, found BlockPos{x=19600, y=0, z=-20336}, 522 blocks away, server thread waited for 0
+[ISLETEST] ok   locate on_woodland_explorer_maps answers at once: 0 ms, found BlockPos{x=21737, y=69, z=-18013}, 2639 blocks away, server thread waited for 0
+[ISLETEST] FAIL locate on_ocean_explorer_maps answers at once: 110 ms, found BlockPos{x=20272, y=0, z=-20112}, 294 blocks away, server thread waited for 0
+[ISLETEST] ok   locate shipwreck answers at once: 15 ms, found BlockPos{x=20112, y=0, z=-20256}, 279 blocks away, server thread waited for 0
+[ISLETEST] ok   locate mineshaft answers at once: 5 ms, found BlockPos{x=20048, y=0, z=-20032}, 57 blocks away, server thread waited for 0
+[ISLETEST] ok   there are islands to find: 77
+[ISLETEST] ok   no two islands overlap: 0 pairs
+[ISLETEST] ok   open sea between any two islands: least 411 blocks edge to edge (VOLCANO at -563 -4366), 998 on average to the four nearest
+[ISLETEST] ok   spawn is on the start island's beach: BlockPos{x=-1, y=65, z=8} standing on Block{minecraft:sand}
+[ISLETEST] ok   what locate named is there: on_ocean_explorer_maps: 20272, 0, -20112
+[ISLETEST] ok   what locate named is there: shipwreck: 20112, 0, -20256
+[ISLETEST] ok   what locate named is there: mineshaft: 20048, 0, -20032
+[ISLETEST] ok   a promised village stands on the island that was named: SPLIT_CANYON at 19674 -20609, surveyed in 4900 ms, found BlockPos{x=20096, y=0, z=-20720} in 20726 us, book [Spot[x=19601, y=78, z=-20580, what=mvs:paths], Spot[x=19658, y=96, z=-20576, what=towns_and_towers:pillager_outpost_sparse_jungle]]
+[ISLETEST] flying 1800 blocks at 40 blocks/s over [SHATTERED_CROWN at 1557 572]
+lines of trouble that name us: 0
+NO RESULT; last error lines:
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_carnelian specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_citrine specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_garnet specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_heliodor specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_iolite specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_kyanite specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_moldavite specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_opal specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_pearl specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_peridot specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_rose_quartz specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_ruby specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_sapphire specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_tanzanite specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_topaz specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_turquoise specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:13] [main/ERROR] [ne.ne.ne.re.DataMapLoader/]: Object with ID sgearmetalworks:molten_white_diamond specified in data map for registry minecraft:fluid doesn't exist
+   [11:46:15] [main/WARN] [Supplementaries/]: Error white registering dispenser behavior for item justdirethings:fuel_canister: java.lang.IllegalStateException: Cannot get config value before config is loaded.
+   [11:46:26] [Server thread/ERROR] [FTB Library/]: Failed to read /tmp/srv/config/ftbquests/quests/lang/pt_br/image.snbt: java.lang.ClassCastException: class net.minecraft.nbt.StringTag cannot be cast to class dev.ftb.mods.ftblibrary.snbt.SNBTCompoundTag (net.mi
+   [11:46:26] [Server thread/INFO] [STDERR/]: [java.lang.Throwable:printStackTrace:651]: java.lang.ClassCastException: class net.minecraft.nbt.StringTag cannot be cast to class dev.ftb.mods.ftblibrary.snbt.SNBTCompoundTag (net.minecraft.nbt.StringTag is in module
+   [11:46:26] [Server thread/ERROR] [de.un.ft.FTBQuestsLangSplitter/]: can't read lang file /tmp/srv/config/ftbquests/quests/lang/pt_br/image.snbt
+   [11:46:26] [Server thread/ERROR] [FTB Library/]: Failed to read /tmp/srv/config/ftbquests/quests/lang/pt_br/chapters/image.snbt: java.lang.ClassCastException: class net.minecraft.nbt.StringTag cannot be cast to class dev.ftb.mods.ftblibrary.snbt.SNBTCompoundTa
+   [11:46:26] [Server thread/INFO] [STDERR/]: [java.lang.Throwable:printStackTrace:651]: java.lang.ClassCastException: class net.minecraft.nbt.StringTag cannot be cast to class dev.ftb.mods.ftblibrary.snbt.SNBTCompoundTag (net.minecraft.nbt.StringTag is in module
+   [11:46:26] [Server thread/ERROR] [de.un.ft.FTBQuestsLangSplitter/]: can't read lang file /tmp/srv/config/ftbquests/quests/lang/pt_br/chapters/image.snbt
+   [11:47:36] [Server thread/ERROR] [io.wi.lm.LMFTCommon/]: [Load My F***ing Tags]: It seems that some tags are a bit cooked. Look at the Logs for more details on broken functions. 
+
+===== 31-beta5-nether.log
+[XTEST] ok   the Nether is an ocean: 
+[XTEST] ok   open lava at y 31 with clear air above: 12 of 12 chunks
+[XTEST] ok   bedrock below and at 127: 3072 3072
+[XTEST] ok   the ceiling leaves room for masts: lowest rock overhead 115 Block{minecraft:glowstone} at -1997, 115, 2560
+[XTEST] ok   ores in the seabed: {ancient_debris=4, benitoite_ore=117, blackstone_crimson_iron_ore=8, crimson_iron_ore=46, firestone_ore=1, iesnium_ore_natural=1, nether_aluminum_ore=62, nether_cinnabar_ore=5, nether_fluorite_ore=217, nether_gold_ore=22, nether_inferium_ore=135, nether_iridium_ore=14, nether_lead_ore=64, nether_nickel_ore=18, nether_osmium_ore=97, nether_peridot_ore=7, nether_platinum_ore=9, nether_prosperity_ore=73, nether_quartz_ore=147, nether_ruby_ore=4, nether_sapphire_ore=25, nether_silver_ore=110, nether_sulfur_ore=33, nether_tin_ore=93, nether_uranium_ore=44, nether_zinc_ore=49, soulium_ore=152}
+[XTEST] -- lava sea took 16427 ms
+[XTEST] ok   all eight kinds within 4200 blocks: {SOUL_TERRACES=SOUL_TERRACES at 0 0, CRIMSON_BAY=CRIMSON_BAY at 319 920, WARPED_CROWN=WARPED_CROWN at 1035 -241, THE_RIFT=THE_RIFT at -1161 -268, STILLED_WAVE=STILLED_WAVE at 444 -1165, BASALT_SPIRES=BASALT_SPIRES at -252 1762, NETHER_MAINLAND=NETHER_MAINLAND at -1749 1041, MAGMA_PEAK=MAGMA_PEAK at 2468 -368}
+[XTEST] ok   land at the middle: SOUL_TERRACES at 0 0
+[XTEST] ok   SOUL_TERRACES fits under the ceiling: top 100, drawn in 0 ms
+[XTEST] ok   SOUL_TERRACES stands as drawn: 7 of 2601 columns off, made in 10950 ms for 289 chunks
+[XTEST] ok   SOUL_TERRACES chests have loot: 2 of 2
+[XTEST] ok   CRIMSON_BAY fits under the ceiling: top 81, drawn in 1014 ms
+[XTEST] ok   CRIMSON_BAY stands as drawn: 70 of 2025 columns off, made in 7886 ms for 225 chunks
+[XTEST] ok   CRIMSON_BAY chests have loot: 2 of 2
+[XTEST] ok   WARPED_CROWN fits under the ceiling: top 105, drawn in 1488 ms
+[XTEST] ok   WARPED_CROWN stands as drawn: 32 of 2601 columns off, made in 7211 ms for 289 chunks
+[XTEST] ok   WARPED_CROWN chests have loot: 2 of 2
+[XTEST] ok   THE_RIFT fits under the ceiling: top 83, drawn in 2174 ms
+[XTEST] ok   THE_RIFT stands as drawn: 46 of 2601 columns off, made in 10041 ms for 289 chunks
+[XTEST] ok   THE_RIFT chests have loot: 3 of 3
+[XTEST] ok   STILLED_WAVE fits under the ceiling: top 112, drawn in 3382 ms
+[XTEST] ok   BASALT_SPIRES fits under the ceiling: top 100, drawn in 721 ms
+[XTEST] ok   NETHER_MAINLAND fits under the ceiling: top 106, drawn in 3915 ms
+[XTEST] ok   MAGMA_PEAK fits under the ceiling: top 108, drawn in 930 ms
+[XTEST] biomes on islands {CRIMSON_BAY/nether_wastes=1, CRIMSON_BAY/warped_forest=656, SOUL_TERRACES/glistering_meadow=40, SOUL_TERRACES/soul_sand_valley=1014, THE_RIFT/crimson_forest=376, THE_RIFT/nether_wastes=5, THE_RIFT/warped_forest=314, WARPED_CROWN/warped_forest=765}
+[XTEST] ok   ores inside the islands: {ancient_debris=34, benitoite_ore=244, blackstone_crimson_iron_ore=27, crimson_iron_ore=295, deepslate_aluminum_ore=3, deepslate_fluorite_ore=6, deepslate_nickel_ore=1, deepslate_tin_ore=1, deepslate_zinc_ore=3, iesnium_ore_natural=7, nether_aluminum_ore=221, nether_cinnabar_ore=10, nether_draconium_ore=54, nether_fluorite_ore=353, nether_gold_ore=324, nether_inferium_ore=439, nether_iridium_ore=14, nether_lead_ore=130, nether_nickel_ore=46, nether_osmium_ore=236, nether_peridot_ore=24, nether_platinum_ore=8, nether_prosperity_ore=336, nether_quartz_ore=824, nether_ruby_ore=18, nether_sapphire_ore=28, nether_silver_ore=260, nether_sulfur_ore=33, nether_tin_ore=264, nether_uranium_ore=28, nether_zinc_ore=208, soulium_ore=487}
+[XTEST] ok   several biomes: 
+[XTEST] -- islands took 49935 ms
+[XTEST] ok   flat places are built on: 36 of 36 {betterfortresses:fortress=1, cataclysm:burning_arena=1, cataclysm:soul_black_smith=6, hellish_trials:nether_trial=5, minecraft:bastion_remnant=10, minecraft:nether_fossil=1, mvs:crimson_enchanting_table=1, mvs:nether_devil=2, mvs:nether_well=5, structory_towers:nether/fortress_tower=2, structory_towers:nether/warped_outpost=2}
+[XTEST] ok   a fortress within 2600: 
+[XTEST] ok   a bastion within 2600: 
+[XTEST] -- buildings took 26142 ms
+[XTEST] minecraft:bastion_remnant box BoundingBox{minX=-1222, minY=29, minZ=-261, maxX=-1147, maxY=102, maxZ=-222} on THE_RIFT at -1161 -268, ground 39
+[XTEST] cataclysm:soul_black_smith box BoundingBox{minX=-1208, minY=21, minZ=-976, maxX=-1123, maxY=103, maxZ=-922} on THE_RIFT at -1101 -955, ground 38
+[XTEST] betterfortresses:fortress box BoundingBox{minX=-1776, minY=-4, minZ=853, maxX=-1567, maxY=119, maxZ=1081} on NETHER_MAINLAND at -1749 1041, ground 40
+[XTEST] cataclysm:burning_arena box BoundingBox{minX=2284, minY=22, minZ=-1028, maxX=2368, maxY=103, maxZ=-944} on STILLED_WAVE at 2320 -966, ground 40
+[XTEST] ok   pictures of islands with buildings: missing [fortress]
+[XTEST] -- pictures took 52723 ms
+[XTEST] ok   a portal over open lava: BlockPos{x=596, y=70, z=900}
+[XTEST] ok   stands on its own quay: 42 of 42 at BlockPos{x=596, y=33, z=900}
+[XTEST] ok   it is found again: 
+[XTEST] ok   the first portal comes out on land: 20 of 20 at BlockPos{x=-2, y=54, z=0}
+[XTEST] -- portals took 1825 ms
+[XTEST] ok   falls push away from their foot: (2.3581663859460487, 0.0, 1.684404561390035)
+[XTEST] ok   and nowhere else: (0.0, 0.0, 0.0) (0.0, 0.0, 0.0)
+[XTEST] ok   a boat at their foot is moved: (0.02947707982432561, 0.0, 0.021055057017375436)
+[XTEST] -- falls took 382 ms
+[XTEST] DONE 36 checks, 0 failed
+islands drawn: 37, 1032 ms each, slowest (3861, 'NETHER_MAINLAND', 3066), 1214 KB each
+   BASALT_SPIRES 6 drawn, 488 ms
+   CRIMSON_BAY 9 drawn, 501 ms
+   MAGMA_PEAK 1 drawn, 910 ms
+   NETHER_MAINLAND 3 drawn, 2974 ms
+   SOUL_TERRACES 2 drawn, 1369 ms
+   STILLED_WAVE 9 drawn, 1168 ms
+   THE_RIFT 4 drawn, 1232 ms
+   WARPED_CROWN 3 drawn, 910 ms
+lines of trouble that name us: 0
+
+===== 32-old-world.log
+[OLDTEST] ok   the world has its list of layouts - 12 islands kept
+[OLDTEST] not the same drawing: The Spine at 505 639
+[OLDTEST] ok   islands beta 5 drew are where they were - 0 of 11 have no place
+[OLDTEST] ok   and keep their design - 0 have another
+[OLDTEST] old designs that draw another island today than their file holds: 1 of 10
+[OLDTEST] ok   around every made chunk lie the islands of beta 5 - 5688 chunks in 16 regions, []
+[OLDTEST] ok   away from them the chart is the denser one - 1273 places in beta 5, 1738 now, 10 of them old
+[OLDTEST] ok   the old list lies beside the new one - 
+[OLDTEST] ok   no island with a chunk in its bounds has changed - 0 changed, 5688 chunks on disk, 0 islands begun and not finished
+[OLDTEST] no island was left half made
+[ISLETEST] scorpion_tail ochre at 20698 -20708: drawn in 5083 ms, 552 chunks in 87497 ms, sites 1, structures {apotheosis:tower_sand=1, cataclysm:cursed_pyramid=1, minecraft:mineshaft=2, minecraft:mineshaft_mesa=1, minecraft:ocean_ruin_warm=2, minecraft:ruined_portal_mountain=1, minecraft:shipwreck=1, mss:small_deepslate_house=1, mvs:pile=1, mvs:wheat_grain_bin=1, structory_towers:nomad_outpost=1, xycraft_world:surface_geyser=1, xycraft_world:underground_geyser=1}
+[ISLETEST] scorpion_tail ground {acacia_log=78, acacia_slab=16, acacia_stairs=16, bamboo_mosaic_stairs=168, bamboo_slab=1, barrel=6, blackstone=448, bone_block=35, brown_terracotta=95, cactus=30, campfire=4, cobblestone=1, cobblestone_slab=6, cobblestone_stairs=1, cut_sandstone_slab=1, dark_oak_planks=11, dark_oak_stairs=14, dirt=1, dripstone_block=8, geyser=1, gold_block=1, grass_block=3962, gravel=11, green_concrete=5, green_terracotta=1, green_wool=1, jungle_log=17, jungle_planks=6, jungle_stairs=2, light_gray_terracotta=91, lime_terracotta=4, mossy_cobblestone=4, netherrack=184, oak_log=1, oak_planks=14, oak_slab=16, obsidian=2, orange_terracotta=2471, palm_beard=12, palm_log=9, polished_granite=1, pumpkin=1, red_sand=13293, red_sandstone=15223, red_sandstone_wall=3, red_terracotta=392, red_wool=20, salt_ore=76, sand=1574, sand_nest=1, sandstone_wall=36, sea_pickle=1, smooth_sandstone=243, smooth_sandstone_slab=106, smooth_sandstone_stairs=8175, spruce_fence=2, spruce_slab=2, spruce_stairs=2, spruce_trapdoor=4, stone=23, stone_brick_slab=3, stone_bricks=1, stone_grass_block=96, stone_slab=1, stripped_oak_log=19, stripped_oak_wood=2, suspicious_sand=1, terracotta=4653, white_terracotta=1043, white_wool=30, yellow_terracotta=920} biomes {badlands=1, eroded_badlands=37849, outback=13545, rocky_reef=411, warm_ocean=1896}
+[ISLETEST] ok   scorpion_tail kelp stays under the troughs of the sea: 0 of 2225 blocks too high
+[ISLETEST] ok   scorpion_tail rock is where it was drawn: 0 holes in 199312 guarded blocks 
+[ISLETEST] ok   scorpion_tail nothing fills its open space: 3309 of 5206605 grass_block at 20641, 70, -20836
+[ISLETEST] ok   scorpion_tail built blocks stand: 0 of 328 missing {}
+[ISLETEST] ok   scorpion_tail every light is fastened: 0 of 142 []
+[ISLETEST] ok   scorpion_tail every sign can be read: 0 of 0 []
+[ISLETEST] ok   scorpion_tail chests hold loot: 2 chests, 0 bad
+[ISLETEST] ok   scorpion_tail is kept with the save
+[ISLETEST] ok   scorpion_tail exact blocks are exact: 383 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   scorpion_tail is one of the drawings its place can have
+[ISLETEST] ok   scorpion_tail routes work in the world: 4 routes, blocked []
+[ISLETEST] SPLIT_CANYON jungle at 19674 -20609: drawn in 0 ms, 361 chunks in 42502 ms, sites 2, structures {minecraft:buried_treasure=1, minecraft:trial_chambers=1, mvs:paths=1, towns_and_towers:pillager_outpost_sparse_jungle=1, xycraft_world:surface_geyser=1}
+[ISLETEST] SPLIT_CANYON ground {acacia_trapdoor=4, andesite=1371, black_candle=3, campfire=9, chest=4, cinnabar_ore=2, cinnamon_sapling=375, clay=132, coal_ore=15, coarse_dirt=9, cobblestone=3, cobblestone_stairs=3, cobblestone_wall=4, cocoa=27, copper_ore=10, deepslate=263, deepslate_aluminum_ore=26, deepslate_coal_ore=19, deepslate_copper_ore=2, deepslate_fluorite_ore=13, deepslate_sal_ammoniac_ore=3, deepslate_tin_ore=14, deepslate_zinc_ore=2, diorite=12, dirt=101, dirt_path=126, dripstone_block=5, fluorite_ore=1, geyser=1, grass_block=31191, gravel=2253, gray_wool=25, green_archwood_log=18, hay_block=4, iron_bars=1, jungle_log=183, jungle_slab=1, light_gray_wool=24, medium_amethyst_bud=4, melon=11, mendosteen_pod=1, moss_block=3315, mossy_stone_bricks=3, oak_fence=18, oak_log=321, podzol=6, potted_azure_bluet=1, potted_poppy=1, sal_ammoniac_ore=5, sand=72, sea_pickle=4, spruce_fence=2, spruce_slab=30, spruce_stairs=44, spruce_trapdoor=96, stone=97, stripped_jungle_log=5, stripped_spruce_log=8, tin_ore=12, tuff=1668} biomes {deep_lukewarm_ocean=32, gravel_beach=1901, lukewarm_ocean=1707, river=25, sparse_jungle=38294, stony_shore=24}
+[ISLETEST] ok   SPLIT_CANYON kelp stays under the troughs of the sea: 0 of 4114 blocks too high
+[ISLETEST] ok   SPLIT_CANYON rock is where it was drawn: 165 holes in 367738 guarded blocks cave_air at 19742, 91, -20645
+[ISLETEST] ok   SPLIT_CANYON nothing fills its open space: 42 of 4455484 dirt at 19631, 93, -20574
+[ISLETEST] ok   SPLIT_CANYON built blocks stand: 0 of 2028 missing {}
+[ISLETEST] ok   SPLIT_CANYON every light is fastened: 0 of 7 []
+[ISLETEST] ok   SPLIT_CANYON every sign can be read: 0 of 0 []
+[ISLETEST] ok   SPLIT_CANYON chests hold loot: 4 chests, 0 bad
+[ISLETEST] ok   SPLIT_CANYON is kept with the save
+[ISLETEST] ok   SPLIT_CANYON exact blocks are exact: 363 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   SPLIT_CANYON is one of the drawings its place can have
+[ISLETEST] ok   SPLIT_CANYON routes work in the world: 10 routes, blocked []
+[ISLETEST] sunspoke_flats white pans, blue tiles at -706 -1519: drawn in 1895 ms, 324 chunks in 40171 ms, sites 0, structures {apotheosis:tower_sand=1, illagerwarship:warship=1, minecraft:mineshaft=3, minecraft:ocean_ruin_warm=1, minecraft:shipwreck=3, mvs:barn=1, towns_and_towers:mimic_desert=1, xycraft_world:underground_geyser=1}
+[ISLETEST] sunspoke_flats ground {acacia_log=18, acacia_planks=32, barrel=1, blue_wool=10, brown_terracotta=417, cactus=1, calcite=6021, candle=1, cobblestone_slab=3, cut_sandstone=3670, dark_oak_fence=1, dark_oak_stairs=1, diorite=1412, diorite_slab=322, grass_block=704, gravel=45, gray_wool=15, jungle_log=25, light_gray_terracotta=293, lightning_rod=1, mossy_cobblestone=4, mud_brick_stairs=3, nether_brick_slab=1, nether_bricks=2, oak_planks=14, oak_slab=16, orange_wool=28, packed_mud=6, red_candle=1, red_sand=1146, salt_ore=15, sand=3110, sand_nest=1, sandstone=1214, smooth_sandstone=899, smooth_sandstone_slab=195, smooth_sandstone_stairs=812, spruce_planks=2, spruce_slab=44, spruce_stairs=85, spruce_trapdoor=28, stripped_acacia_log=8, stripped_oak_log=1, stripped_oak_wood=2, terracotta=192, white_terracotta=5908, white_wool=30} biomes {desert=7901, outback=17071, warm_ocean=1788}
+[ISLETEST] ok   sunspoke_flats kelp stays under the troughs of the sea: 0 of 431 blocks too high
+[ISLETEST] ok   sunspoke_flats rock is where it was drawn: 68 holes in 134776 guarded blocks cave_air at -730, 61, -1574
+[ISLETEST] ok   sunspoke_flats nothing fills its open space: 0 of 2090444 
+[ISLETEST] ok   sunspoke_flats built blocks stand: 0 of 7713 missing {}
+[ISLETEST] ok   sunspoke_flats every light is fastened: 0 of 48 []
+[ISLETEST] ok   sunspoke_flats every sign can be read: 0 of 0 []
+[ISLETEST] ok   sunspoke_flats chests hold loot: 3 chests, 0 bad
+[ISLETEST] ok   sunspoke_flats is kept with the save
+[ISLETEST] ok   sunspoke_flats exact blocks are exact: 22605 blocks, 0 differ, 0 without block entity 
+[ISLETEST] ok   sunspoke_flats clear water stays clear: 0 of 2 columns with weeds
+[ISLETEST] ok   sunspoke_flats is one of the drawings its place can have
+[ISLETEST] ok   sunspoke_flats routes work in the world: 5 routes, blocked []
+[OLDTEST] ok   new islands next to old water stand whole - [Scorpion Tail at 20698 -20708, Split Canyon at 19674 -20609, Sunspoke Flats at -706 -1519], 0 of its checks failed
+[OLDTEST] ok   the End temple is the old one - End Temple at 3002 208 old/end_temple
+[OLDTEST] no trial was played in this world
+[OLDTEST] ok   the rest of the ocean is charted anew - 1602 of 1728 untouched places carry another island than in beta 5
+[OLDTEST] trials on untouched places 152 of 1728
+[OLDTEST] ok   around every made chunk of the Nether lie the islands of beta 5 - 14966 chunks, []
+[OLDTEST] ok   Nether islands beta 5 drew keep place and design - 38 drawn, 0 without a place, 0 with another design, 38 kept
+[OLDTEST] ok   no Nether island with a chunk in its bounds has changed - 0 of 30
+[OLDTEST] ok   old and new chunks meet on magma_peak - 82% made by beta 5, 0 holes in 78371 blocks of rock, 0 of them in new chunks, for example 
+[OLDTEST] ok   old and new chunks meet on soul_terraces - 76% made by beta 5, 0 holes in 97780 blocks of rock, 0 of them in new chunks, for example 
+[OLDTEST] ok   old and new chunks meet on stilled_wave - 56% made by beta 5, 0 holes in 91188 blocks of rock, 0 of them in new chunks, for example 
+[OLDTEST] untouched Nether islands with a new design: 323 of 397
+[OLDTEST] DONE 16 checks, 0 failed
+lines of trouble that name us: 1
+   [11:55:25] [modloading-sync-worker/WARN] [ne.ne.fm.co.ConfigTracker/CONFIG]: Configuration file /tmp/srv/config/endlessocean-common.toml is not correct. Correcting
+
+===== 33-old-world-again.log
+[OLDTEST] ok   the world has its list of layouts - 12 islands kept
+[OLDTEST] ok   a restart changes no choice - 1738 places
+[OLDTEST] ok   the Nether keeps its list too - 38
+[OLDTEST] DONE 3 checks, 0 failed
+lines of trouble that name us: 0
+
+===== gaps (whole list in gaps.txt)
+
+
