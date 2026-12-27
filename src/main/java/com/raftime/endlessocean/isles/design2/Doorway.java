@@ -26,7 +26,7 @@ final class Doorway {
     }
     /** The door of an upper floor waits for the one below: whoever gets in there finds the stairs. */
     private static boolean upstairs(LargeKit I, int i, Set<Integer> shut, Set<Integer> given) { int c = i / I.ny; for (int a = -7; a <= 7; a++) for (int b = -7; b <= 7; b++) for (int y = 3; y < 7; y++) { int j = (c + a * I.nx + b) * I.ny + i % I.ny - y; if (shut.contains(j) && !given.contains(j)) return true; } return false; }
-    private static boolean beside(BitSet w, int i) { return w.get(i) || w.get(i - 1) || w.get(i + 1); }
+    private static boolean beside(BitSet w, int i) { return w.get(i) || w.get(i - 1); }
     /** What Check.walk finds, less the steps at which the head would hit the ceiling. */
     private static BitSet walk(LargeKit I, double x, double z) {
         BitSet any = Check.walk(I, x, z, 6), w = new BitSet(); int ny = I.ny, n = 0, m = 0; int[] q = new int[1 << 16], D = {ny, -ny, ny * I.nx, -ny * I.nx}; for (int i = any.nextSetBit(0); i >= 0; i = any.nextSetBit(i + 1)) if (Math.hypot(I.X[i / ny] - x, I.Z[i / ny] - z) <= 6) { w.set(i); if (n == q.length) q = Arrays.copyOf(q, n * 2); q[n++] = i; }
@@ -55,7 +55,7 @@ final class Doorway {
         return null;
     }
     private static void carve(LargeKit I, int[] way, String floor) {
-        byte id = (byte) Joinery.look("minecraft:" + floor).id; for (int n = 2; n < way.length; n++) { int i = way[n]; boolean door = I.blocks.getOrDefault(i, "").contains("_door["); if (!door) { int top = Math.max(i % I.ny, Math.max(way[n - 1] % I.ny, n + 1 < way.length ? way[n + 1] % I.ny : 0)) - i % I.ny + 2; for (int y = 0; y < top; y++) if (hard(I, i + y)) { I.v[i + y] = 0; I.tag[i + y] = Volume.BUILT; I.blocks.remove(i + y); } }
+        byte id = (byte) Joinery.look("minecraft:" + floor).id; for (int n = 2; n < way.length; n++) { int i = way[n]; boolean door = I.blocks.getOrDefault(i, "").contains("_door["); if (!door) { int top = Math.max(i % I.ny, Math.max(way[n - 1] % I.ny, n + 1 < way.length ? way[n + 1] % I.ny : 0)) - i % I.ny + 2; for (int y = 0; y < top; y++) if (hard(I, i + y) || I.blocks.getOrDefault(i + y, "").contains("cobweb")) { I.v[i + y] = 0; I.tag[i + y] = Volume.BUILT; I.blocks.remove(i + y); } }
             for (int y = 1; y < 9 && !hard(I, i - y); y++) { I.v[i - y] = id; I.tag[i - y] = Volume.BUILT; I.blocks.put(i - y, "minecraft:" + floor); } }
         if (Boolean.getBoolean("faults")) System.out.println("way made to a door, cost " + way[0] + ", " + (way.length - 2) + " steps " + Arrays.stream(way).skip(1).mapToObj(i -> (int) Math.floor(I.X[i / I.ny]) + "," + (i % I.ny - I.sea) + "," + (int) Math.floor(I.Z[i / I.ny])).toList() + ", at " + (int) Math.floor(I.X[way[1] / I.ny]) + " " + (way[1] % I.ny - I.sea) + " " + (int) Math.floor(I.Z[way[1] / I.ny]));
     }
