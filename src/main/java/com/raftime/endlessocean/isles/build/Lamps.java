@@ -39,7 +39,12 @@ public final class Lamps {
         for (var e : v.blocks.entrySet()) if (v.v[e.getKey()] != 0 && lit(Mat.of(v.v[e.getKey()]), e.getValue())) lit.set(e.getKey());
         // lamps that a trial lights are its own business
         Set<Integer> spare = new HashSet<>(); for (Anchor a : v.anchors) if (a.kind().equals(Anchor.HOOK) && a.y() + v.sea >= 0 && a.y() + v.sea < v.ny) spare.add(v.cell(a.x(), a.z()) * v.ny + a.y() + v.sea);
-        List<int[]> bad = loose(v.nx, v.nz, v.ny, solid, lit, spare); for (int[] b : bad) mend(v, b, solid); return bad.size();
+        List<int[]> bad = loose(v.nx, v.nz, v.ny, solid, lit, spare); for (int[] b : bad) for (int i : b) solid.clear(i); /* nothing hangs on what hangs itself */ for (int[] b : bad) mend(v, b, solid); return bad.size();
+    }
+    /** A thing of its own and no scrap that hangs in the air itself. */
+    private static boolean firm(Volume v, int i, BitSet solid) {
+        if (!solid.get(i)) return false; int row = v.nx * v.ny; Set<Integer> seen = new HashSet<>(Set.of(i)); ArrayDeque<Integer> q = new ArrayDeque<>(seen);
+        while (!q.isEmpty() && seen.size() <= MOST) { int p = q.poll(); if (p % v.ny == 0) return true; for (int n : new int[]{p + 1, p - 1, p + v.ny, p - v.ny, p + row, p - row}) if (n >= 0 && n < v.v.length && solid.get(n) && seen.add(n)) q.add(n); } return seen.size() > MOST;
     }
     private static boolean room(Volume v, int i) { int k = Mat.KIND[v.v[i]]; return k == 0 || v.tag[i] == Volume.WILD || k == 4 && !v.blocks.containsKey(i); }
     private static void clear(Volume v, int i, BitSet solid) { int y = i % v.ny; boolean wet = y < v.sea && (v.v[i + 1] == v.fluid.id || v.v[i - 1] == v.fluid.id || v.v[i + v.ny] == v.fluid.id || v.v[i - v.ny] == v.fluid.id); v.v[i] = wet ? v.fluid.id : 0; v.tag[i] = Volume.AUTO; v.blocks.remove(i); solid.clear(i); }
@@ -49,17 +54,17 @@ public final class Lamps {
         int low = Integer.MAX_VALUE, first = body[0]; boolean plain = true, whole = true; for (int i : body) { Mat m = Mat.of(v.v[i]); if (!lit(m, v.blocks.get(i))) plain = false; if (m == Mat.CHEST) whole = false; if (i % v.ny < low) { low = i % v.ny; first = i; } }
         if (!plain) { // a frame, a post, a brazier: its feet go down to the ground
             Set<Integer> own = new HashSet<>(); for (int i : body) own.add(i); boolean stands = false;
-            for (int i : body) { int y = i % v.ny; if (y > low + 1 || own.contains(i - 1)) continue; int d = 1; while (d <= 8 && y - d > 0 && !solid.get(i - d)) d++; if (d > 8 || y - d <= 0) continue; Mat m = Mat.of(v.v[i]); boolean own2 = m.kind != 1 || v.blocks.containsKey(i); for (int k = 1; k < d; k++) set(v, i - k, own2 ? Mat.LOG_DARK : m, null, solid); stands = true; }
+            for (int i : body) { int y = i % v.ny; if (y > low + 1 || own.contains(i - 1)) continue; int d = 1, far = whole && y >= v.sea ? 8 : 40; while (d <= far && y - d > 0 && !solid.get(i - d)) d++; if (d > far || y - d <= 0 || !firm(v, i - d, solid)) continue; /* an islet with a chest that floats on the water gets a foot */ Mat m = Mat.of(v.v[i]); boolean own2 = m.kind != 1 || v.blocks.containsKey(i); for (int k = 1; k < d; k++) set(v, i - k, own2 ? Mat.LOG_DARK : m, null, solid); stands = true; }
             if (!stands && whole) for (int i : body) clear(v, i, solid); return;
         }
         Mat m = Mat.of(v.v[first]); String was = v.blocks.get(first); for (int i : body) clear(v, i, solid); if (m == Mat.AMETHYST) return; // a crystal without a wall is no lamp
-        int down = 1; while (down <= CHAIN && low - down > 0 && !solid.get(first - down) && (room(v, first - down) || v.v[first - down] == v.fluid.id)) down++; boolean ground = down <= CHAIN && low - down > 0 && solid.get(first - down);
+        int down = 1; while (down <= CHAIN && low - down > 0 && !solid.get(first - down) && (room(v, first - down) || v.v[first - down] == v.fluid.id)) down++; boolean ground = down <= CHAIN && low - down > 0 && firm(v, first - down, solid);
         if (v.v[first] == v.fluid.id) { if (ground && v.v[first - down] != Mat.SAND.id) set(v, first - down, m, was, solid); else if (ground) set(v, first - down + 1, m, was, solid); return; } // under water it lies in the ground
         if (ground && down <= POST + 1) for (int k = 1; k < down; k++) if (v.v[first - k] == v.fluid.id) ground = false;
         if (m == Mat.TORCH && ground) { set(v, first - down + 1, m, null, solid); return; }
         if (ground && down <= POST + 1) { for (int k = 1; k < down; k++) set(v, first - k, Mat.LOG_DARK, "minecraft:dark_oak_fence", solid); set(v, first, m == Mat.SOUL_FIRE ? m : Mat.LANTERN, null, solid); return; }
         int up = 1; while (up <= CHAIN && low + up < v.ny - 1 && !solid.get(first + up) && room(v, first + up)) up++;
-        if (up <= CHAIN && low + up < v.ny - 1 && solid.get(first + up)) { for (int k = 1; k < up; k++) set(v, first + k, Mat.IRON, "minecraft:chain", solid); set(v, first, m == Mat.SOUL_FIRE ? m : Mat.LANTERN, null, solid); }
+        if (up <= CHAIN && low + up < v.ny - 1 && firm(v, first + up, solid)) { for (int k = 1; k < up; k++) set(v, first + k, Mat.IRON, "minecraft:chain", solid); set(v, first, m == Mat.SOUL_FIRE ? m : Mat.LANTERN, null, solid); }
     }
 
     /** The same question for a finished island, also one drawn by an earlier version: the loose lamps, each body a list of column * ny + level. */
