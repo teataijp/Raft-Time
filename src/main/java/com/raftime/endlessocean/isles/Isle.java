@@ -76,6 +76,8 @@ public final class Isle {
     /** All of them, or null while the island is not built. Never waits: made for the server thread. */
     public List<Place> placesNow() { Baked b = baked; return b == null ? null : places(b); }
 
+    /** World height of level 0 of the drawing's sea: the first open layer. */
+    public int level() { return sea.level(); }
     double reach() { return type.design != null ? radius * 1.42 : radius * 1.35; }
     public double far(double wx, double wz) { double dx = wx - x, dz = wz - z; return Math.sqrt(dx * dx + dz * dz) / radius; }
 

@@ -61,6 +61,8 @@ public final class Temples {
         if (!(e.getEntity() instanceof ServerPlayer p) || e.getHand() != InteractionHand.MAIN_HAND) return; BlockPos b = e.getPos();
         for (Trial t : AWAKE.values()) if (near(t, p, WAKE) && t.use(p, b, e.getItemStack())) { e.setCanceled(true); e.setCancellationResult(InteractionResult.SUCCESS); p.swing(InteractionHand.MAIN_HAND, true); return; }
     }
+    /** An inscription comes back by itself, so breaking it gives nothing. */
+    @SubscribeEvent public static void drops(net.neoforged.neoforge.event.level.BlockDropsEvent e) { for (Trial t : AWAKE.values()) if (t.l == e.getLevel() && t.texts.owns(e.getPos(), e.getState())) { e.setCanceled(true); return; } }
     @SubscribeEvent public static void death(LivingDeathEvent e) { if (AWAKE.isEmpty() || !(e.getEntity().level() instanceof ServerLevel)) return; for (Trial t : List.copyOf(AWAKE.values())) if (e.getEntity().getTags().contains(t.mark())) t.slain(e.getEntity()); }
     @SubscribeEvent
     public static void fish(ItemFishedEvent e) {

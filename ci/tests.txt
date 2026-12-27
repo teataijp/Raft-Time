@@ -1,29 +1,7 @@
-# name  level-type  seconds  gradle properties (-Dt.NAME=v reaches the server as -Dendlessocean.NAME=v). A name with + in front keeps the world of the test before it.
-# The tests are dealt out over four machines (ci/shard.py): "@n" in front of the name says which one.
-@1 isles minecraft:normal 1500 -Dt.isletest=true -Dt.isletest.types=CRESCENT_BAY,CORAL_ATOLL,MANGROVE_MAZE,HANGING_ISLES,PROVING_GROUND
-@2 medium1 minecraft:normal 1100 -Dt.isletest=true -Dt.isletest.types=VOLCANO,THE_MAW,TERRACES
-@3 medium2 minecraft:normal 1100 -Dt.isletest=true -Dt.isletest.types=SPLIT_CANYON,STEPPING_STONES,SUNDERED_GEODE
-@4 ships minecraft:normal 900 -Dt.shiptest=true
-@4 +restart minecraft:normal 240 -Dt.shiptest=true
-@3 temples minecraft:normal 900 -Dt.templetest=true
-@2 nether minecraft:normal 900 -Dt.nethertest=true -Dt.nethertest.only=nether
-@1 temple minecraft:normal 600 -Dt.nethertest=true -Dt.nethertest.only=temple
-@4 leviathan minecraft:normal 1400 -Dt.leviathantest=true
-@4 crews minecraft:normal 900 -Dt.crewtest=true
-@4 +crewsagain minecraft:normal 240 -Dt.crewtest=true
-@3 echoes minecraft:normal 900 -Dt.crewtest=true -Dt.echo=true
-@3 +echoesagain minecraft:normal 240 -Dt.crewtest=true -Dt.echo=true
-@1 deck minecraft:normal 1100 -Dt.decktest=true
-@4 cost minecraft:normal 900 -Dt.costtest=true
-@4 loot minecraft:normal 400 -Dt.loottest=true
-@2 effects minecraft:normal 1100 -Dt.effecttest=true
-@4 wheel minecraft:normal 500 -Dt.wheeltest=true
-@3 echowheel minecraft:normal 900 -Dt.wheeltest=true -Dt.echo=true
-@3 +echowheelagain minecraft:normal 240 -Dt.wheeltest=true -Dt.echo=true
-@2 port minecraft:normal 900 -Dt.porttest=true
-@2 +portagain minecraft:normal 300 -Dt.porttest=true
-@1 salvage minecraft:normal 1100 -Dt.salvagetest=true
-@1 +salvageagain minecraft:normal 240 -Dt.salvagetest=true
-@2 grapple minecraft:normal 600 -Dt.grappletest=true
-@1 enemy minecraft:normal 1300 -Dt.enemytest=true
-@2 raiders minecraft:normal 2400 -Dt.raidertest=true
+@1 oldmade minecraft:normal 1300 -Dt.from=5f2e4c9 -Dt.isletest=true -Dt.isletest.fly=0 -Dt.isletest.fluids= -Dt.isletest.types=MANGROVE_MAZE,THE_MAW,GLACIER_SHARDS,CRESCENT_BAY,HEART_OF_THE_TIDE,DROWNED_FOUNDRY,DIVERS_WELL,REEF_VAULT,CAUSEWAY,BROADSIDE_BASTION,STORMSPIRE
+@1 +oldtidied minecraft:normal 900 -Dt.lamptest=true -Dt.lamptest.old=true -Dt.lamptest.world=MANGROVE_MAZE,THE_MAW,GLACIER_SHARDS,CRESCENT_BAY,HEART_OF_THE_TIDE,DROWNED_FOUNDRY,DIVERS_WELL,REEF_VAULT,CAUSEWAY,BROADSIDE_BASTION,STORMSPIRE
+@2 lampsnew minecraft:normal 900 -Dt.lamptest=true -Dt.lamptest.world=MANGROVE_MAZE,THE_MAW,GLACIER_SHARDS,CRESCENT_BAY,HANGING_ISLES,STEPPING_STONES,SEA_STACKS,VOLCANO
+@2 temples minecraft:normal 900 -Dt.templetest=true
+@3 lampseeds1 minecraft:normal 2400 -Dt.lamptest=true -Dt.lamptest.seeds=200 -Dt.lamptest.types=TIDELANDS,SEA_STACKS,CORAL_ATOLL,MANGROVE_MAZE,GLACIER_SHARDS,CRESCENT_BAY,VOLCANO,THE_MAW,TERRACES,SPLIT_CANYON,STEPPING_STONES,SUNDERED_GEODE,HEART_OF_THE_TIDE,STORMSPIRE,DROWNED_FOUNDRY,DIVERS_WELL,CAUSEWAY,REEF_VAULT,BROADSIDE_BASTION
+@4 lampseeds2 minecraft:normal 3000 -Dt.lamptest=true -Dt.lamptest.seeds=200 -Dt.lamptest.types=BASALT_SPIRES,CRIMSON_BAY,WARPED_CROWN,MAGMA_PEAK,THE_RIFT,SOUL_TERRACES,STILLED_WAVE,END_TEMPLE,SHATTERED_CROWN,HANGING_ISLES,SPIRAL_ARMS,THE_SPINE
+@4 lampseeds3 minecraft:normal 1200 -Dt.lamptest=true -Dt.lamptest.seeds=20 -Dt.lamptest.types=CONTINENT,FJORDLAND,INLAND_SEA,DRAGON_MOUNTAINS,NETHER_MAINLAND
