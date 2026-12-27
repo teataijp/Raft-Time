@@ -182,6 +182,7 @@ public final class Layouts {
             // ---- the owner's extra islands 125-150 and the market 151
             of(141, "the_ladder_city", 400, 448, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.LadderCity()),
             of(142, "canal_row", 372, 420, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CanalRow()),
+            of(143, "the_marble_stairs", 384, 432, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.MarbleStairs()),
             of(151, "the_gilded_exchange", 256, 304, Kind.MEDIUM, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheGildedExchange())
         );
     }
