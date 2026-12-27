@@ -185,7 +185,6 @@ public final class Layouts {
             of(141, "the_ladder_city", 400, 448, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.LadderCity()),
             of(142, "canal_row", 372, 420, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CanalRow()),
             of(143, "the_marble_stairs", 384, 432, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.MarbleStairs()),
-            of(144, "the_polder", 384, 432, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.ThePolder()),
             of(151, "the_gilded_exchange", 256, 304, Kind.MEDIUM, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheGildedExchange())
         );
     }

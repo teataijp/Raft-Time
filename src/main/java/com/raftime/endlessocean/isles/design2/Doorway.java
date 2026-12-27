@@ -1,0 +1,60 @@
+package com.raftime.endlessocean.isles.design2;
+
+import com.raftime.endlessocean.isles.build.*;
+import java.util.*;
+
+/**
+ * Last look at the houses of a large island: a door nobody can walk to, because a road was banked up against it, a tree of the street below grew before it or the ground falls away there, gets the
+ * shortest way that costs least: soil, leaves, kerbs and fences give way, a missing floor is filled up from the ground. Walls, windows, beds and roofs are never touched. Call after Tidy.loose.
+ */
+final class Doorway {
+    private Doorway() {}
+    private static final int R = 13, UP = 8;
+    private static final String[] SOFT = {"_leaves", "gravel", "dirt", "grass", "cobblestone", "andesite", "_slab", "_fence", "tuff", "farmland", "moss", "hay_block", "barrel", "composter", "podzol", "mud", "carpet", "blackstone", "deepslate"};
+
+    /** Opens what it can; returns how many doors it saw to. from = a place on the way from the landing. */
+    static int open(LargeKit I, String floor) {
+        Anchor land = null; for (Anchor a : I.anchors) if (a.kind().equals(Anchor.LANDING)) { land = a; break; } if (land == null) return 0; int done = 0; Set<Integer> given = new HashSet<>();
+        for (int pass = 0; pass < 8; pass++) {
+            BitSet w = walk(I, land.x(), land.z()); int[] best = null; int cost = 90, at = -1;
+            for (Map.Entry<Integer, String> e : I.blocks.entrySet()) { String t = e.getValue(); if (!t.contains("_door[") || !t.contains("half=lower") || given.contains(e.getKey())) continue; int i = e.getKey(), a = t.contains("facing=north") || t.contains("facing=south") ? I.ny * I.nx : I.ny; boolean fore = beside(w, i + a), aft = beside(w, i - a); if (fore && aft) continue; if (upstairs(I, i)) continue; int[] way = plan(I, w, i, fore ? -a : aft ? a : 0, cost); if (way != null) { best = way; cost = way[0]; at = i; } }
+            if (best == null) return done; given.add(at); carve(I, best, floor); done++;
+        }
+        return done;
+    }
+    /** The door of an upper floor waits for the one below: whoever gets in there finds the stairs. */
+    private static boolean upstairs(LargeKit I, int i) { int c = i / I.ny; for (int a = -7; a <= 7; a++) for (int b = -7; b <= 7; b++) for (int y = 3; y < 7; y++) { int j = (c + a * I.nx + b) * I.ny + i % I.ny - y; if (j > 0 && j < I.v.length && I.blocks.getOrDefault(j, "").contains("_door[")) return true; } return false; }
+    private static boolean beside(BitSet w, int i) { return w.get(i) || w.get(i - 1) || w.get(i + 1); }
+    /** What Check.walk finds, less the steps at which the head would hit the ceiling. */
+    private static BitSet walk(LargeKit I, double x, double z) {
+        BitSet any = Check.walk(I, x, z, 6), w = new BitSet(); int ny = I.ny, n = 0, m = 0; int[] q = new int[1 << 16], D = {ny, -ny, ny * I.nx, -ny * I.nx}; for (int i = any.nextSetBit(0); i >= 0; i = any.nextSetBit(i + 1)) if (Math.hypot(I.X[i / ny] - x, I.Z[i / ny] - z) <= 6) { w.set(i); if (n == q.length) q = Arrays.copyOf(q, n * 2); q[n++] = i; }
+        while (m < n) { int i = q[m++], y = i % ny; for (int d : D) { int c = i - y + d; if (c < 0 || c >= I.v.length) continue; for (int k = 1; k >= -3; k--) { int g = y + k, j = c + g, hi = Math.max(y, g); if (g < 1 || g >= ny - 3 || w.get(j) || !any.get(j) || block(I, i - y + hi) || block(I, i - y + hi + 1) || block(I, c + hi) || block(I, c + hi + 1)) continue; w.set(j); if (n == q.length) q = Arrays.copyOf(q, n * 2); q[n++] = j; } } }
+        return w;
+    }
+    private static boolean block(LargeKit I, int i) { return hard(I, i) && I.tag[i] != Volume.WILD; }
+    private static boolean hard(LargeKit I, int i) { int k = Mat.kind(I.v[i] & 255); return (k == 1 || k == 3) && !I.blocks.getOrDefault(i, "").contains("_door["); }
+    /** What it costs to have a block out of the way: nothing for air, -1 for what has to stay. */
+    private static int free(LargeKit I, int i) {
+        if (I.v[i] == I.fluid.id) return -1; if (!hard(I, i)) return 0; if (I.tag[i] == Volume.WILD || I.v[i] == Mat.CHEST.id) return -1; String s = I.blocks.get(i); if (s == null) return I.tag[i] == Volume.AUTO ? 3 : -1; s = Joinery.id(s); for (String o : SOFT) if (s.contains(o)) return s.endsWith("_leaves") ? 1 : 4; return -1;
+    }
+    /** Cost first, then the feet of every step from the door outward. */
+    private static int[] plan(LargeKit I, BitSet w, int door, int side, int most) {
+        int ny = I.ny, nx = I.nx, y0 = door % ny, c0 = door / ny, S = 2 * R + 1, H = 2 * UP + 1; if (c0 % nx < R + 1 || c0 % nx > nx - R - 2 || c0 / nx < R + 1 || c0 / nx > I.nz - R - 2 || y0 < UP + 2 || y0 > ny - UP - 5) return null;
+        int[] dist = new int[S * S * H], prev = new int[S * S * H]; Arrays.fill(dist, Integer.MAX_VALUE); PriorityQueue<long[]> q = new PriorityQueue<>(Comparator.comparingLong(a -> a[0])); final String t = I.blocks.get(door); final boolean ns = t.contains("facing=north") || t.contains("facing=south"); int start = (R * S + R) * H + UP; dist[start] = 0; prev[start] = -1; q.add(new long[]{0, start});
+        while (!q.isEmpty()) {
+            long[] o = q.poll(); int k = (int) o[1], ky = k % H, kx = k / H % S, kz = k / H / S; if (o[0] > dist[k]) continue; if (o[0] >= most) return null; int c = (c0 / nx + kz - R) * nx + c0 % nx + kx - R, i = c * ny + y0 + ky - UP;
+            if (k != start && w.get(i)) { int n = 0; for (int j = k; j >= 0; j = prev[j]) n++; int[] way = new int[n + 1]; way[0] = (int) o[0]; for (int j = k; j >= 0; j = prev[j]) way[n--] = ((c0 / nx + j / H / S - R) * nx + c0 % nx + j / H % S - R) * ny + y0 + j % H - UP; return way; }
+            if (kx == 0 || kz == 0 || kx == S - 1 || kz == S - 1) continue; boolean here = I.blocks.getOrDefault(i, "").contains("_door[");
+            for (int d = 0; d < 4; d++) { int e = c + (d == 0 ? 1 : d == 1 ? -1 : d == 2 ? nx : -nx), m = k + (d == 0 ? H : d == 1 ? -H : d == 2 ? H * S : -H * S); if (k == start && (ns != (d > 1) || side != 0 && (e - c) * ny != side)) continue;
+                for (int up = here ? 0 : 1; up >= (here ? 0 : -1); up--) { if (ky + up < 1 || ky + up >= H - 1) continue; int j = e * ny + y0 + ky + up - UP, g = 1; if (up != 0 && I.blocks.getOrDefault(j, "").contains("_door[")) continue; int[] room = up > 0 ? new int[]{j, j + 1, i + 2} : up < 0 ? new int[]{j, j + 1, j + 2} : new int[]{j, j + 1}; for (int f : room) { int b = free(I, f); if (b < 0) { g = -1; break; } g += b; } if (g < 0) continue;
+                    if (!hard(I, j - 1)) { int deep = 1; while (deep < 9 && !hard(I, j - 1 - deep) && I.v[j - 1 - deep] != I.fluid.id) deep++; if (deep > 7 || I.v[j - 1] == I.fluid.id || I.tag[j - 1] == Volume.WILD || I.blocks.getOrDefault(j - 1, "").contains("door")) continue; g += 1 + deep; }
+                    if (dist[k] + g < dist[m + up]) { dist[m + up] = dist[k] + g; prev[m + up] = k; q.add(new long[]{dist[k] + g, m + up}); } } }
+        }
+        return null;
+    }
+    private static void carve(LargeKit I, int[] way, String floor) {
+        byte id = (byte) Joinery.look("minecraft:" + floor).id; for (int n = 2; n < way.length; n++) { int i = way[n]; boolean door = I.blocks.getOrDefault(i, "").contains("_door["); if (!door) { int top = Math.max(i % I.ny, Math.max(way[n - 1] % I.ny, n + 1 < way.length ? way[n + 1] % I.ny : 0)) - i % I.ny + 2; for (int y = 0; y < top; y++) if (hard(I, i + y)) { I.v[i + y] = 0; I.tag[i + y] = Volume.BUILT; I.blocks.remove(i + y); } }
+            for (int y = 1; y < 9 && !hard(I, i - y); y++) { I.v[i - y] = id; I.tag[i - y] = Volume.BUILT; I.blocks.put(i - y, "minecraft:" + floor); } }
+        if (Boolean.getBoolean("faults")) System.out.println("way made to a door, cost " + way[0] + ", " + (way.length - 2) + " steps " + Arrays.stream(way).skip(1).mapToObj(i -> (int) Math.floor(I.X[i / I.ny]) + "," + (i % I.ny - I.sea) + "," + (int) Math.floor(I.Z[i / I.ny])).toList() + ", at " + (int) Math.floor(I.X[way[1] / I.ny]) + " " + (way[1] % I.ny - I.sea) + " " + (int) Math.floor(I.Z[way[1] / I.ny]));
+    }
+}
