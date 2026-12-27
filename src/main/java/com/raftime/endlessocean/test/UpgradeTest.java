@@ -70,7 +70,7 @@ public final class UpgradeTest {
     }
     private static Vec3 here; private static void at(Vec3 p) { here = p; on(() -> { for (ServerPlayer q : List.of(a, mate)) { q.teleportTo(l, p.x, 85, p.z, 0, 0); l.getChunkSource().move(q); } }); }
     /** Waits until the sea around is there and alive. */
-    private static void settle() throws Exception { for (int i = 0; i < 300; i++) { ticks(10); if (get(() -> { for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) if (!l.isPositionEntityTicking(BlockPos.containing(here.x + x * 16, 63, here.z + z * 16))) return false; return true; })) return; } note("the sea at " + here + " was slow to come"); }
+    private static void settle() throws Exception { for (int i = 0; i < 500; i++) { ticks(10); if (get(() -> { for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) if (!l.isPositionEntityTicking(BlockPos.containing(here.x + x * 16, 63, here.z + z * 16))) return false; return true; })) return; } note("the sea at " + here + " was slow to come"); }
 
     // ---------------------------------------------------------------- numbers
 
