@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.neoforged.bus.api.*;
 import net.neoforged.neoforge.event.entity.*;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -30,8 +31,11 @@ public final class EchoReg {
     static { for (Cast.Hero h : Cast.ALL) RELICS.put(h.id(), ITEMS.register(h.id() + "_relic", () -> Join.ready() ? Heroes.relic(new Item.Properties().stacksTo(1), h) : new Asleep(new Item.Properties().stacksTo(1)))); }
     public static final Supplier<EntityType<Entity>> ECHO = ENTITIES.register("pirate_echo", () -> EntityType.Builder.<Entity>of((t, l) -> Join.ready() ? Heroes.make(t, l) : new SleepingEcho(t, l), Join.ready() ? MobCategory.CREATURE : MobCategory.MISC).sized(0.75f, 1.95f).eyeHeight(1.7f).clientTrackingRange(10).build("endlessocean:pirate_echo"));
 
+    private static final DeferredRegister<LootItemFunctionType<?>> FUNCTIONS = DeferredRegister.create(Registries.LOOT_FUNCTION_TYPE, EndlessOcean.ID);
+    static final Supplier<LootItemFunctionType<AnyEcho>> ANY = FUNCTIONS.register("any_echo", () -> new LootItemFunctionType<>(AnyEcho.CODEC));
+
     public static void init(IEventBus bus) {
-        ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); bus.addListener(EchoReg::attributes);
+        FUNCTIONS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); bus.addListener(EchoReg::attributes);
         TABS.register("echoes", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.endlessocean.echoes")).icon(() -> new ItemStack(RELICS.values().iterator().next().get())).displayItems((p, o) -> { if (Join.ready()) RELICS.values().forEach(r -> o.accept(r.get())); }).build());
     }
     @SuppressWarnings("unchecked") private static void attributes(EntityAttributeCreationEvent e) { if (Join.ready()) e.put((EntityType<? extends LivingEntity>) (EntityType<?>) ECHO.get(), Heroes.attributes()); }

@@ -41,6 +41,7 @@ public final class PirateEcho extends EquippedEchoMob1211 implements EchoWarrior
 
     PirateEcho(EntityType<? extends PathfinderMob> t, Level l) { super(t, l); setPersistenceRequired(); }
     PirateEcho become(String who) { entityData.set(WHO, who); Cast.Hero h = hero(); setCustomName(null); getAttribute(Attributes.MAX_HEALTH).setBaseValue(h.health()); getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(h.attack()); getAttribute(Attributes.ARMOR).setBaseValue(h.armor()); getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(h.speed()); getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(h.steady()); setHealth(getMaxHealth()); return this; }
+    void belong(UUID who) { owner = who; }
     static AttributeSupplier.Builder attributes() { return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 30).add(Attributes.ATTACK_DAMAGE, 6).add(Attributes.ARMOR, 4).add(Attributes.MOVEMENT_SPEED, 0.29).add(Attributes.FOLLOW_RANGE, 32).add(Attributes.KNOCKBACK_RESISTANCE, 0.2); }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(WHO, Cast.ALL.get(0).id()); b.define(MOVE, ""); b.define(BEAT, 0); }
@@ -79,8 +80,11 @@ public final class PirateEcho extends EquippedEchoMob1211 implements EchoWarrior
     @Override public int rank() { return level; }
     @Override public LivingEntity master() { return getOwner(); }
     @Override public boolean enabled(int skill) { return (skills & 1 << skill) != 0; }
-    @Override public boolean hit(LivingEntity t, DamageSource s, float amount) { return level() instanceof ServerLevel l && strike(l, t, s, amount); } // the mod adds talents and accessories to every blow by itself
+    @Override public boolean hit(LivingEntity t, DamageSource s, float amount) { if (com.raftime.endlessocean.crew.Crews.ghostly(t) && level() instanceof ServerLevel g) return com.raftime.endlessocean.crew.Rules.blow(g, this, t, amount); return level() instanceof ServerLevel l && strike(l, t, s, amount); } // the mod adds talents and accessories to every blow by itself
     @Override public void act(String move, int ticks) { entityData.set(MOVE, move); entityData.set(BEAT, (entityData.get(BEAT) >>> 10) + 1 << 10 | Math.min(1023, Math.max(1, ticks))); }
+
+    @Override public String duty() { return hero().duty(); }
+    @Override public void pastime(net.minecraft.util.RandomSource r) { if (moveTime(0) < moveTicks() || r.nextInt(3) != 0) return; switch (duty()) { case "lookout" -> act("lookout", 70); case "sailor" -> act("haul", 60); case "repairer" -> act("mend", 24); case "gunner" -> act("signal", 24); default -> act("guard", 40); } }
 
     // ---- what the renderer asks
     @Override public String who() { return hero().id(); }
@@ -108,7 +112,7 @@ public final class PirateEcho extends EquippedEchoMob1211 implements EchoWarrior
     private boolean working() { return com.raftime.endlessocean.crew.Crews.onDuty(this); }
     public boolean within(LivingEntity t, double reach) { return getBoundingBox().inflate(reach, Math.max(1, reach * 0.6), reach).intersects(t.getBoundingBox()) && distanceTo(t) <= reach + (getBbWidth() + t.getBbWidth()) / 2 + 0.3; }
     private void fight(ServerLevel l, LivingEntity t) {
-        if (t == null || busy() || l.getGameTime() < nextBlow || !canAttack(t) || !within(t, Skills.reach(this)) || !getSensing().hasLineOfSight(t)) return;
+        if (t == null || busy() || working() || l.getGameTime() < nextBlow || !canAttack(t) || !within(t, Skills.reach(this)) || !getSensing().hasLineOfSight(t)) return;
         ItemStack r = activeRelic(); int pace = r.isEmpty() ? hero().interval() : EchoTalentSystem1211.attackIntervalTicks(this, r); beginStrike(); Skills.strike(this, t); nextBlow = l.getGameTime() + Skills.pace(this, pace);
     }
     @Override public boolean doHurtTarget(Entity e) { return e instanceof LivingEntity t && canAttack(t) && Skills.strike(this, t); }

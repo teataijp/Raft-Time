@@ -47,11 +47,11 @@ public final class EchoTest {
 
     private static void script() {
         step(0, "world", () -> {
-            SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); l.setDayTime(18000); System.out.println("[XTEST] note Echo Warrior present " + Echoes.present() + ", joined " + Join.ready() + " " + Join.why());
+            srv.tickRateManager().setTickRate(80); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, srv); l.setDayTime(18000); System.out.println("[XTEST] note Echo Warrior present " + Echoes.present() + ", joined " + Join.ready() + " " + Join.why());
             check("there are sixty people, and a relic for each", Cast.ALL.size() == 60 && EchoReg.RELICS.values().stream().allMatch(r -> BuiltInRegistries.ITEM.getKey(r.get()).getPath().endsWith("_relic")), Cast.ALL.size() + ""); check("they join exactly where the mod is", Join.ready() == Echoes.present(), Join.why());
             p = ShipTest.mock(srv, "Finder"); p.setGameMode(GameType.SURVIVAL); at = new Vec3(8.5, 150, 8.5); for (int x = -24; x <= 24; x++) for (int z = -24; z <= 24; z++) l.setBlock(BlockPos.containing(at).offset(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState(), 2 | 16); p.teleportTo(l, at.x, at.y, at.z, 0, 0); l.getChunkSource().move(p);
         });
-        if (Join.ready()) joined(); else asleep();
+        if (TRIP) { trip(); return; } if (Join.ready()) joined(); else asleep();
     }
 
     // ---------------------------------------------------------------- without the mod
@@ -82,8 +82,38 @@ public final class EchoTest {
     private static Mob foe(EntityType<? extends Mob> t, double x, double z) { Mob m = t.create(l); m.moveTo(at.x + x, at.y, at.z + z, 0, 0); m.setPersistenceRequired(); m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200); m.setHealth(200); l.addFreshEntity(m); return m; }
 
     private static void joined() {
-        for (String who : ONLY.equals("all") ? EchoReg.RELICS.keySet() : List.of(ONLY.split(","))) one(who);
+        finds(); for (String who : ONLY.equals("all") ? EchoReg.RELICS.keySet() : List.of(ONLY.split(","))) one(who);
     }
+    // ---------------------------------------------------------------- one world: with the mod, without it, with it again
+
+    private static final boolean TRIP = Boolean.getBoolean("endlessocean.echotest.trip");
+    private static java.nio.file.Path memo() { return srv.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("echo_trip.nbt"); }
+    private static void trip() {
+        BlockPos c = new BlockPos(11, 150, 8);
+        step(60, "trip", () -> { try {
+            if (!java.nio.file.Files.exists(memo())) {
+                check("trip 1: the mod is here", Join.ready(), Join.why()); box = box("lucerne_hale"); p.getInventory().clearContent(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, box); Echoes.plain(p, box); echo = find(); check("trip 1: she has come", echo != null, echo + "");
+                l.setBlock(c, Blocks.CHEST.defaultBlockState(), 3); ItemStack r = new ItemStack(EchoReg.RELICS.get("brin_tallow").get()); ask("item.EchoRelicState1211", "ensureInitialized", r, l.random); ask("item.EchoRelicProgress1211", "addExperience", r, 3000); ((ChestBlockEntity) l.getBlockEntity(c)).setItem(4, r);
+                CompoundTag t = new CompoundTag(); t.put("relic", r.save(l.registryAccess())); t.putUUID("echo", echo.getUUID()); t.putUUID("box", Echoes.id(box)); t.putInt("start", 1); net.minecraft.nbt.NbtIo.write(t, memo()); return;
+            }
+            CompoundTag t = net.minecraft.nbt.NbtIo.read(memo()); int n = t.getInt("start") + 1; t.putInt("start", n); net.minecraft.nbt.NbtIo.write(t, memo()); check("trip " + n + ": the mod is " + (n == 2 ? "gone" : "back"), Join.ready() == (n != 2), Join.why());
+            ItemStack r = l.getBlockEntity(c) instanceof ChestBlockEntity b ? b.getItem(4) : ItemStack.EMPTY; check("trip " + n + ": the relic lies in its chest with all it has learnt", !r.isEmpty() && r.save(l.registryAccess()).equals(t.getCompound("relic")), r.isEmpty() ? "empty" : r.save(l.registryAccess()) + " was " + t.getCompound("relic"));
+            Entity e = l.getEntity(t.getUUID("echo")); check("trip " + n + ": she is still where she stood, " + (n == 2 ? "asleep" : "awake"), n == 2 ? e instanceof SleepingEcho : e instanceof Performer q && q.who().equals("lucerne_hale"), e + ""); if (n == 2 || e == null) return;
+            check("trip 3: she still belongs to her summoner and her owner", p.getUUID().equals(Echoes.owner(e)) && e.isAlive() && ask("binding.EchoBindingSystem1211", "isActive", l, t.getUUID("box")) == Boolean.TRUE, Echoes.owner(e) + ""); echo = (Mob) e;
+        } catch (java.io.IOException x) { throw new java.io.UncheckedIOException(x); } });
+        step(200, "on", () -> { if (echo != null) check("and lives on", echo.isAlive() && !echo.isRemoved(), echo + ""); });
+    }
+
+    // ---------------------------------------------------------------- finds
+
+    private static void finds() {
+        step(5, "finds", () -> {
+            var table = srv.reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("endlessocean", "chests/main"))); var ps = new net.minecraft.world.level.storage.loot.LootParams.Builder(l).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, at).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, p).create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+            p.getInventory().clearContent(); List<String> found = new ArrayList<>(); int n = 0; for (; n < 6000 && found.size() < 61; n++) for (ItemStack i : table.getRandomItems(ps)) { String k = BuiltInRegistries.ITEM.getKey(i.getItem()).toString(); if (k.startsWith("endlessocean:") && k.endsWith("_relic")) found.add(k); }
+            check("chests hold relics at a small chance", found.size() == 61 && n > 450 && n < 1700, found.size() + " in " + n + " chests"); check("nobody comes twice before all sixty have been found", new HashSet<>(found.subList(0, Math.min(60, found.size()))).size() == 60, "");
+        });
+    }
+
     private static void one(String who) {
         Cast.Hero h = Cast.of(who); String n = h.name();
         step(5, who, () -> {
@@ -91,7 +121,7 @@ public final class EchoTest {
             box = box(who); p.getInventory().clearContent(); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, box); String said = Echoes.plain(p, box); echo = find();
             check(n + " answers the summoner", echo instanceof Performer q && q.who().equals(who), said + " " + echo); if (echo == null) return; check(n + " has the numbers of the design at level 1", Math.abs(echo.getMaxHealth() - h.health()) < h.health() * .25 + .1 && echo.getName().getString().equals(n), echo.getMaxHealth() + " health of " + h.health() + ", attack " + echo.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) + " of " + h.attack() + ", armor " + echo.getArmorValue() + ", " + echo.getName().getString());
         });
-        step(20, "follow", () -> p.teleportTo(l, at.x + 16, at.y, at.z + 10, 0, 0)); when(300, "followed", () -> echo != null && echo.distanceTo(p) < 7, () -> check(n + " follows", echo != null && echo.distanceTo(p) < 7, echo == null ? "gone" : echo.distanceTo(p) + " blocks"));
+        step(20, "follow", () -> { if (echo != null) Skills.reach((com.raftime.endlessocean.skill.Caster) echo); p.teleportTo(l, at.x + 16, at.y, at.z + 10, 0, 0); }); when(300, "followed", () -> echo != null && echo.distanceTo(p) < 7, () -> check(n + " follows", echo != null && echo.distanceTo(p) < 7, echo == null ? "gone" : echo.distanceTo(p) + " blocks"));
         step(5, "enemy", () -> { p.teleportTo(l, at.x, at.y, at.z, 0, 0); foe = foe(EntityType.HUSK, 9, 0); p.attack(foe); n1 = foe.getHealth(); });
         when(500, "fight", () -> n1 - foe.getHealth() > h.attack() * 3, () -> { check(n + " fights whom its owner fights", foe.getHealth() < n1 - 1, n1 + " to " + foe.getHealth() + " health in " + waitedText()); check("the skill engine moves " + n, echo instanceof Performer q && !q.move().isEmpty(), echo instanceof Performer q ? q.move() : "-"); });
         when(700, "skill", () -> echo instanceof com.raftime.endlessocean.skill.Caster c && Skills.cooldown(c, 0) < 1, () -> check(n + " uses the active skill", echo instanceof com.raftime.endlessocean.skill.Caster c && Skills.cooldown(c, 0) < 1, "gauge " + ask("item.EchoRelicState1211", "activeSkillChargeProgress", relic(), l.getGameTime())));

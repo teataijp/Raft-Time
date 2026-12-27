@@ -74,7 +74,13 @@ public final class Rules {
     static boolean strike(ServerLevel l, Mob me, LivingEntity e) {
         boolean ghostly = Crews.ghostly(me) || Crews.ghostly(e), people = e instanceof Player || Echoes.real(e);
         if (!ghostly && Echoes.real(me) && people && !me.canAttack(e) && !Echoes.quarrel(l, me, e)) return false;
-        Echoes.swing(me); float n = me.getAttribute(Attributes.ATTACK_DAMAGE) != null ? (float) me.getAttributeValue(Attributes.ATTACK_DAMAGE) : 3; if (Crews.ghostly(me)) n *= Raiders.blow(Crews.sailor(me));
+        // our own people fight with all they know
+        if (me instanceof com.raftime.endlessocean.skill.Caster c) return com.raftime.endlessocean.skill.Skills.strike(c, e);
+        Echoes.swing(me); float n = me.getAttribute(Attributes.ATTACK_DAMAGE) != null ? (float) me.getAttributeValue(Attributes.ATTACK_DAMAGE) : 3; if (Crews.ghostly(me)) n *= Raiders.blow(Crews.sailor(me)); return blow(l, me, e, n);
+    }
+    /** A blow that lands whatever Echo Warrior thinks of hostile Echoes. */
+    public static boolean blow(ServerLevel l, Mob me, LivingEntity e, float n) {
+        boolean ghostly = Crews.ghostly(me) || Crews.ghostly(e), people = e instanceof Player || Echoes.real(e);
         // the mod knows no hostile Echoes: a fight with a ghost is no quarrel between players, so it is not put to its PvP rules. Such an Echo of
         // nobody's also shrugs off every blow that has no author, so what our Echoes do to it is done in the name of somebody aboard
         boolean nameless = ghostly && Echoes.real(me) && people; Sailor h = Crews.sailor(me); LivingEntity by = !nameless || Crews.ghostly(me) || h == null ? null : captain(l, Fleet.of(l).get(h.home)); if (nameless && Crews.ghostly(e) && by == null) return false;

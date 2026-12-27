@@ -7,4 +7,8 @@ public interface Performer {
     String move();
     int moveTicks();
     float moveTime(float partial);
+    /** What they are best at aboard: gunner, repairer, boarder, lookout or sailor. */
+    String duty();
+    /** Something to do for a hand that has nothing to do. */
+    void pastime(net.minecraft.util.RandomSource r);
 }

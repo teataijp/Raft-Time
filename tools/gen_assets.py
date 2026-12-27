@@ -701,3 +701,9 @@ import glob
 lang=json.load(open(A+'lang/en_us.json'))
 for f in sorted(glob.glob('tools/echoes/lang_*.json')): lang.update(json.load(open(f)))
 w(A+'lang/en_us.json',lang)
+
+# ---- their relics lie in island chests, trial rewards, wrecks and captains' chests; the function picks somebody the finder lacks
+CHANCE={'main':.07,'secret':.12,'side':.02,'wreck':.03,'wreck_main':.06,'wreck_war':.06,**{f'enemy_captain_{t}':c for t,c in ((1,.04),(2,.07),(3,.1),(4,.14))},**{'temple/'+f[:-5]:.15 for f in os.listdir(D+'loot_table/chests/temple')}}
+for n,c in CHANCE.items():
+    p=f'{D}loot_table/chests/{n}.json'; t=json.load(open(p)); t['pools']=[q for q in t['pools'] if 'any_echo' not in json.dumps(q)]
+    t['pools'].append({'rolls':1,'entries':[{'type':'minecraft:item','name':E+'lucerne_hale_relic','functions':[{'function':E+'any_echo'}]}],'conditions':[{'condition':'minecraft:random_chance','chance':c}]}); w(p,t)

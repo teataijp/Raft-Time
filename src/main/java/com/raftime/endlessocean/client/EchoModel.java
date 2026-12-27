@@ -14,7 +14,7 @@ final class EchoModel {
     enum Kind { BODY, SWING, HELD, RIGID, FLOATING }
     /** v: four corners of x y z u v for each quad; n: its normal; glows: whether anything of it shines. */
     record Bone(String name, int parent, float px, float py, float pz, Kind kind, float[] pose, float[] v, float[] n, boolean[] glows, boolean shines) {}
-    final Bone[] bones; final ResourceLocation skin, glow; final Map<String, Integer> index = new HashMap<>(); /** The hand that holds the weapon: -1 right, 1 left. */ final int hand;
+    final Bone[] bones; final ResourceLocation skin, glow; final Map<String, Integer> index = new HashMap<>(); /** The hand that holds the weapon: -1 right, 1 left. */ final int hand; /** Where the weapon points in the frame of the body as drawn, from the grip to its far end; null without one. */ final org.joml.Vector3f tip;
     private static final Map<String, EchoModel> ALL = new HashMap<>(); private static final Set<String> BAD = new HashSet<>();
 
     static void forget() { ALL.clear(); BAD.clear(); }
@@ -38,6 +38,11 @@ final class EchoModel {
             }
             String name = b.get("name").getAsString(); bones[i] = new Bone(name, b.get("parent").getAsInt(), p.get(0).getAsFloat() / 16, p.get(1).getAsFloat() / 16, p.get(2).getAsFloat() / 16, Kind.valueOf(b.get("kind").getAsString().toUpperCase(Locale.ROOT)), pose, v, n, g, any); index.put(name, i);
         }
-        hand = !index.containsKey("weapon") && index.containsKey("offhand") ? 1 : -1;
+        hand = !index.containsKey("weapon") && index.containsKey("offhand") ? 1 : -1; tip = point(index.get(hand < 0 ? "weapon" : "offhand"));
+    }
+    private org.joml.Vector3f point(Integer held) {
+        if (held == null) return null; org.joml.Matrix4f m = new org.joml.Matrix4f(); Bone w = bones[held]; List<Bone> up = new ArrayList<>(); for (int i = held; i >= 0 && !bones[i].name.equals("body"); i = bones[i].parent) up.add(0, bones[i]);
+        for (Bone b : up) { float r = (float) Math.PI / 180; m.translate(b.px + b.pose[3] / 16, b.py + b.pose[4] / 16, b.pz + b.pose[5] / 16).rotateZ(b.pose[2] * r).rotateY(b.pose[1] * r).rotateX(b.pose[0] * r).translate(-b.px, -b.py, -b.pz); }
+        org.joml.Vector3f grip = m.transformPosition(new org.joml.Vector3f(w.px, w.py, w.pz)), best = null, q = new org.joml.Vector3f(); for (int i = 0; i < w.v.length; i += 5) { m.transformPosition(q.set(w.v[i], w.v[i + 1], w.v[i + 2])).sub(grip); if (best == null || q.lengthSquared() > best.lengthSquared()) best = new org.joml.Vector3f(q); } return best == null || best.lengthSquared() < 0.02f ? null : best.normalize();
     }
 }

@@ -19,6 +19,8 @@ public final class Heroes {
 
     public static Cast.Hero of(EchoHeroType1211 t) { return t == null ? null : OURS.get(t); }
     public static Cast.Hero of(ItemStack s) { return s.getItem() instanceof EchoRelicItem1211 r ? of(r.heroType()) : null; }
+    /** Whose relic a summoner holds, if it is one of ours. */
+    static Cast.Hero inside(ItemStack s) { return s.getItem() instanceof EchoSummonerItem1211 ? of(EchoSummonerItem1211.relicStack(s)) : null; }
     static EchoHeroType1211 type(Cast.Hero h) { return EchoHeroType1211.valueOf(h.id()); }
     // ---- how far the active skill of an Echo that is about has recovered, by the name of its relic. The mod asks for it with the relic in hand.
     private static final Map<String, Float> GAUGE = new HashMap<>();
@@ -32,6 +34,8 @@ public final class Heroes {
     /** The creature for a relic of ours, or null when it is one of the mod's own. */
     public static EchoWarriorEntity1211 create(Level l, Cast.Hero h) { return h != null && EchoReg.ECHO.get().create(l) instanceof PirateEcho e ? e.become(h.id()) : null; }
 
+    /** One without a summoner, for the tests. */
+    public static Mob stray(Level l, String who, UUID owner) { PirateEcho e = (PirateEcho) create(l, Cast.of(who)); e.belong(owner); return e; }
     @SuppressWarnings("unchecked") static Entity make(EntityType<Entity> t, Level l) { return new PirateEcho((EntityType<? extends PathfinderMob>) (EntityType<?>) t, l); }
     static net.minecraft.world.entity.ai.attributes.AttributeSupplier attributes() { return PirateEcho.attributes().build(); }
 }

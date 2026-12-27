@@ -68,7 +68,7 @@ public final class Echoes {
     private static final Map<String, String> BLOW = Map.of("roman_legionary_echo", "attack_first", "japanese_samurai_echo", "attack_first", "aztec_warrior_echo", "attack", "guandao_warrior_echo", "attack", "egyptian_archer_echo", "melee");
     /** Plays the creature's own attack movement. */
     static void swing(Mob m) {
-        if (m instanceof com.raftime.endlessocean.skill.Caster c) { c.act("signal", 14); return; }
+        if (m instanceof com.raftime.endlessocean.skill.Caster c) { Sailor s = Crews.sailor(m); boolean gun = s == null || s.job == Sailor.Job.GUN; c.act(gun ? "fire" : "mend", gun ? 16 : 20); return; }
         m.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); String a = real(m) ? BLOW.get(EntityType.getKey(m.getType()).getPath()) : null; if (a == null) return;
         try { Method f = method(TRIGGER, m, "triggerAnim", String.class, String.class); if (f != null) f.invoke(m, "action", a); } catch (ReflectiveOperationException | RuntimeException e) { warn(e); }
     }

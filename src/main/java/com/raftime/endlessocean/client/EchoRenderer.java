@@ -19,7 +19,7 @@ final class EchoRenderer extends EntityRenderer<Entity> {
     /** Nanoseconds spent here since the last look, and figures drawn, for the tests. */
     static long spent; static int drawn;
     private static final int MOST = 64; private final Matrix4f[] at = new Matrix4f[MOST]; private final float[] add = new float[EchoPoses.N]; { for (int i = 0; i < MOST; i++) at[i] = new Matrix4f(); }
-    private final Matrix4f whole = new Matrix4f(); private final Matrix3f turn = new Matrix3f(); private final Vector3f n = new Vector3f();
+    private final Matrix4f whole = new Matrix4f(); private final Matrix3f turn = new Matrix3f(); private final Vector3f n = new Vector3f(), ahead = new Vector3f(); private final Quaternionf aim = new Quaternionf(), still = new Quaternionf();
 
     private static EchoModel model(Performer p) { var r = net.minecraft.client.Minecraft.getInstance().getResourceManager(); EchoModel m = EchoModel.of(r, p.who()); return m != null ? m : EchoModel.of(r, "lucerne_hale"); }
     @Override public ResourceLocation getTextureLocation(Entity e) { EchoModel m = e instanceof Performer p ? model(p) : null; return m == null ? net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation() : m.skin; }
@@ -47,7 +47,8 @@ final class EchoRenderer extends EntityRenderer<Entity> {
 
     // ---------------------------------------------------------------- the pose
 
-    private float get(int part, int axis) { return add[part * 5 + axis]; }
+    private static boolean mineArm(String s, int hand) { return s.equals(hand < 0 ? "arm_right" : "arm_left"); }
+    private float get(int part, int axis) { return add[part * 6 + axis]; }
     private void pose(EchoModel m, LivingEntity e, Performer p, float part) {
         java.util.Arrays.fill(add, 0); float t = p.moveTime(part); int len = p.moveTicks(); if (len > 0 && t < len) EchoPoses.add(p.move(), t / len, add);
         float age = e.tickCount + part + e.getId() * 7, go = e.isPassenger() ? 0 : Math.min(1, e.walkAnimation.speed(part)), step = e.walkAnimation.position(part) * 0.6662f; boolean swim = e.isInWater() && !e.onGround(), sit = e.isPassenger();
@@ -73,6 +74,10 @@ final class EchoRenderer extends EntityRenderer<Entity> {
             if (sit && b.parent() < 0) w.translate(0, -0.55f, 0);
             w.translate(b.px() + q[3] / 16, b.py() + (q[4] + ou) / 16, b.pz() + (q[5] + of) / 16);
             if (x != 0 || y != 0 || z != 0) w.rotateZ(z * Mth.DEG_TO_RAD).rotateY(y * Mth.DEG_TO_RAD).rotateX(x * Mth.DEG_TO_RAD);
+            if (get(0, 5) > 0 && m.tip != null && mineArm(s, m.hand)) {
+                // where straight ahead lies, seen from the body as it is turned right now, and a little down when the head looks down
+                Matrix4f body = at[b.parent()]; ahead.set(body.m02(), body.m12() - Mth.sin(nod * Mth.DEG_TO_RAD), body.m22()).normalize(); aim.rotationTo(m.tip, ahead); w.rotate(still.identity().slerp(aim, get(0, 5)));
+            }
             w.rotateZ(q[2] * keep * Mth.DEG_TO_RAD).rotateY(q[1] * keep * Mth.DEG_TO_RAD).rotateX(q[0] * keep * Mth.DEG_TO_RAD).translate(-b.px(), -b.py(), -b.pz());
         }
     }

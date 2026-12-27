@@ -11,7 +11,7 @@ FAMILY = dict(duelist='sword', reach='spear', gun='gun', tank='hammer', scout='s
 for p in people:
     k = p['key']; d = f'{SRC}/{k}'; have = os.path.exists(d + '/model.json'); a = p['attributes']; family = (json.load(open(d + '/data.json')).get('weapon_family') if have else None) or FAMILY[p['role']]
     cast.append(dict(id=k, number=p['number'], name=p['name'], health=a['health'], attack=a['attack'], armor=a['armor'], speed=a['speed'], steady=a['knockback_resistance'], interval=a['attack_interval_ticks'], family=family, duty=p['ship']['best']))
-    lang[f'endlessocean.echo.{k}.name'] = p['name']; lang[f'endlessocean.echo.{k}.title'] = p['title']; lang[f'endlessocean.echo.{k}.about'] = p['personality']; lang[f'item.endlessocean.{k}_relic'] = p['relic']['item']; lang[f'item.endlessocean.{k}_relic.keepsake'] = p['relic']['keepsake']
+    lang[f'endlessocean.echo.{k}.name'] = p['name']; lang[f'hero.echo_warrior.{k}'] = p['name']; lang[f'endlessocean.echo.{k}.title'] = p['title']; lang[f'endlessocean.echo.{k}.about'] = p['personality']; lang[f'item.endlessocean.{k}_relic'] = p['relic']['item']; lang[f'item.endlessocean.{k}_relic.keepsake'] = p['relic']['keepsake']
     json.dump(dict(parent='minecraft:item/generated', textures=dict(layer0=f'endlessocean:item/echo/{k}')), open(folder(A + '/models/item') + f'/{k}_relic.json', 'w'))
     relic = d + '/relic.png' if have else f"/home/claude/out/echoes2/{p['relic']['picture']}"; im = Image.open(relic).convert('RGBA'); im = im if im.size == (16, 16) else im.resize((16, 16), Image.NEAREST); im.save(folder(A + '/textures/item/echo') + f'/{k}.png')
     if not have: continue

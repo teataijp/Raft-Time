@@ -95,7 +95,10 @@ public final class CrewTest {
     private static ChestBlockEntity chest(Vessel v) { if (!(l.getBlockEntity(on(v, 0, 1, -5)) instanceof ChestBlockEntity)) set(v, 0, 1, -5, Blocks.CHEST.defaultBlockState()); return (ChestBlockEntity) l.getBlockEntity(on(v, 0, 1, -5)); }
     private static int has(Vessel v, Item i) { return Crew.count(l, v, s -> s.is(i)); }
     private static Item ball() { return Reg.AMMO.get(AmmoType.IRON_SHOT).get(); }
+    /** Our own people instead of the mod's, by name. */
+    private static final String[] OURS = System.getProperty("endlessocean.crewtest.ours") == null ? null : System.getProperty("endlessocean.crewtest.ours").split(","); private static int ours;
     private static Mob echo(Vessel v, UUID owner, int x, int z) {
+        if (OURS != null) { Mob m = com.raftime.endlessocean.echo.Heroes.stray(l, OURS[ours++ % OURS.length], owner); Vec3 w = Crew.world(l, on(v, x, 1, z)); m.moveTo(w.x, w.y - 0.4, w.z); l.addFreshEntity(m); return m; }
         String[] kinds = {"roman_legionary_echo"}; Entity e = (real ? BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath("echo_warrior", kinds[0])) : EntityType.WOLF).create(l); TamableAnimal t = (TamableAnimal) e; if (!real) t.setTame(true, true); t.setOwnerUUID(owner);
         Vec3 w = Crew.world(l, on(v, x, 1, z)); t.moveTo(w.x, w.y - 0.4, w.z); l.addFreshEntity(t); return t;
     }
