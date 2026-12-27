@@ -64,8 +64,6 @@ private final Path3 p = new Path3(new double[]{0, 60, 14, -9, 4, -19, 70}, new d
             var r = Stage.l.random; for (int i = 0; i < 26; i++) { double z = -19 + r.nextDouble() * 38, w = 5.4 * Math.sqrt(Math.max(.05, 1 - Math.pow(Math.max(0, z) / 20, 2))); int side = r.nextBoolean() ? 1 : -1; Vec3 p = v.at.add(Stage.ahead(z, side * w)); Stage.l.sendParticles(Stage.me, net.minecraft.core.particles.ParticleTypes.BUBBLE, true, p.x, 60.2 + r.nextDouble() * 2, p.z, 2, .3, .4, .3, .02); }
             for (int i = 0; i < 10; i++) { Vec3 p = v.at.add(Stage.ahead(-20 - r.nextDouble() * 6, r.nextGaussian() * 1.6)); Stage.l.sendParticles(Stage.me, net.minecraft.core.particles.ParticleTypes.BUBBLE, true, p.x, 59.5 + r.nextDouble() * 3, p.z, 3, .4, .5, .4, .03); }
         }
-        /** Drops thrown up where the camera comes out. */
-        @Override void frame(Minecraft mc, Reel.Hull h, double t, float pt) { if (t < 8.9 || t > 9.15 || h == null) return; double[] c = camera(h, t + .1); var r = mc.level.random; for (int i = 0; i < 14; i++) mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.SPLASH, true, c[0] + r.nextGaussian() * .9 + Math.sin(line()) * 1.3, 63.1, c[2] + r.nextGaussian() * .9 + Math.cos(line()) * 1.3, 0, .3, 0); }
     }
 
     private static final class Sails extends Along {
