@@ -205,6 +205,10 @@ public final class ClientDemo {
             }
             on(() -> EchoTest.dismiss(l, box)); ticks(5);
         }
+        // twelve at once, walking about, and the same place without them
+        List<net.minecraft.world.entity.Mob> many = new ArrayList<>(); stand(l, c.add(0, 3.2, 9), c.add(0, 0.8, 0)); ticks(40); order("echoes before"); ticks(100); order("echoes without");
+        on(() -> { var all = com.raftime.endlessocean.echo.Cast.ALL; for (int i = 0; i < 12; i++) { var m = com.raftime.endlessocean.echo.Heroes.stray(l, all.get(i * 5 + 1).id(), me.getUUID()); m.setNoAi(true); m.moveTo(c.x - 5 + i % 6 * 2, c.y, c.z - 1 + i / 6 * 2.4, 0, 0); m.setYBodyRot(0); m.setYHeadRot(0); l.addFreshEntity(m); many.add(m); } }); ticks(60); order("echoes warm"); ticks(100); order("echoes twelve"); shot("echo_twelve", 0);
+        on(() -> { l.setDayTime(18000); }); ticks(40); shot("echo_twelve_night", 0); on(() -> { many.forEach(net.minecraft.world.entity.Entity::discard); l.setDayTime(5000); });
     }
 
     /** The Port Bench, its ledger, a ship that is called with the light over her, and the plates of a netherite hull. */

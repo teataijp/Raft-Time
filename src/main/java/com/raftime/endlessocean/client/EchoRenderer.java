@@ -14,10 +14,11 @@ import org.joml.*;
 import java.lang.Math;
 
 /** Draws our Echoes: one figure for each, bent by {@link EchoPoses}, with hair and cloth that follow and pieces that shine. */
-final class EchoRenderer extends EntityRenderer<Entity> {
+public final class EchoRenderer extends EntityRenderer<Entity> {
     EchoRenderer(EntityRendererProvider.Context c) { super(c); shadowRadius = 0.45f; }
     /** Nanoseconds spent here since the last look, and figures drawn, for the tests. */
     static long spent; static int drawn;
+    public static String cost() { String s = String.format(java.util.Locale.ROOT, "%d figures drawn, %.3f ms each", drawn, drawn == 0 ? 0 : spent / 1e6 / drawn); spent = 0; drawn = 0; return s; }
     private static final int MOST = 64; private final Matrix4f[] at = new Matrix4f[MOST]; private final float[] add = new float[EchoPoses.N]; { for (int i = 0; i < MOST; i++) at[i] = new Matrix4f(); }
     private final Matrix4f whole = new Matrix4f(); private final Matrix3f turn = new Matrix3f(); private final Vector3f n = new Vector3f(), ahead = new Vector3f(); private final Quaternionf aim = new Quaternionf(), still = new Quaternionf();
 

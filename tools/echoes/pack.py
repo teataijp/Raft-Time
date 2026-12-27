@@ -17,6 +17,8 @@ for p in people:
     if not have: continue
     done.append(k); m = json.load(open(d + '/model.json')); w, h = m['texture_size']; assert max(w, h) <= 128, k
     T = folder(A + '/textures/entity/echo'); shutil.copy(d + '/texture.png', f'{T}/{k}.png'); shutil.copy(d + '/glow.png', f'{T}/{k}_glow.png'); shutil.copy(d + '/portrait.png', folder(A + '/textures/gui/echo') + f'/{k}.png')
+    for i in range(3):
+        if os.path.exists(f'{d}/skill_{i}.png'): shutil.copy(f'{d}/skill_{i}.png', folder(A + '/textures/gui/echo_skills') + f'/{k}_{i}.png')
     glow = np.asarray(Image.open(d + '/glow.png').convert('RGBA'))[..., 3] > 0; names = [b['name'] for b in m['bones']]; assert len(set(names)) == len(names), k
     pose = {n: [*map(float, v['rotation']), *map(float, v['offset'])] for n, v in m['poses']['picture'].items()}; body = bytearray()
     for b in m['bones']:
