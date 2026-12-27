@@ -507,9 +507,25 @@ def ledger():
     p=f'{A}textures/gui/port_bench.png'; os.makedirs(os.path.dirname(p),exist_ok=True); Image.fromarray(np.clip(g,0,255).astype('uint8'),'RGBA').save(p)
 ledger()
 
+# ---------------------------------------------------------------- autumn leaves
+import leaf_textures   # drawn by the crews' painter, see there
+for _n in leaf_textures.KINDS:
+    _f=[f'{A}textures/block/{_n}_{_k}.png' for _k in (0,1)]
+    if not all(map(os.path.exists,_f)):   # the painter tries many layouts, which takes most of a minute; delete the pictures to have them drawn again
+        for _p,_i in zip(_f,leaf_textures.make(_n)): _i.save(_p)
+    for _k in (0,1):
+        w(f'{A}models/block/{_n}_{_k}.json',{'parent':'minecraft:block/cube_all','render_type':'minecraft:cutout_mipped','textures':{'all':f'endlessocean:block/{_n}_{_k}'}})
+    w(f'{A}blockstates/{_n}.json',{'variants':{'':[{'model':f'endlessocean:block/{_n}_{k}'} for k in (0,1)]}})   # both fit each other at every edge as long as nothing is turned
+    w(f'{A}models/item/{_n}.json',{'parent':f'endlessocean:block/{_n}_0'})
+
+import dry_grass
+_f=[f'{A}textures/block/dry_grass_{k}.png' for k in (0,1)]
+for _k,_i in enumerate(dry_grass.make()): _i.save(_f[_k]); w(f'{A}models/block/dry_grass_{_k}.json',{'parent':'minecraft:block/cross','render_type':'minecraft:cutout','textures':{'cross':f'endlessocean:block/dry_grass_{_k}'}})
+w(A+'blockstates/dry_grass.json',{'variants':{'':[{'model':f'endlessocean:block/dry_grass_{k}'} for k in (0,1)]}}); w(A+'models/item/dry_grass.json',{'parent':'minecraft:item/generated','textures':{'layer0':'endlessocean:block/dry_grass_0'}})
+
 # ---------------------------------------------------------------- language
 L={'itemGroup.endlessocean':'Endless Ocean','key.categories.endlessocean':'Endless Ocean','key.endlessocean.return':'Return to Ship',
-'block.endlessocean.raft_core':'Raft Core','block.endlessocean.mirror':'Turning Mirror','block.endlessocean.foundation':'Foundation','block.endlessocean.reinforced_foundation':'Reinforced Foundation','block.endlessocean.sail':'Small Sail','block.endlessocean.medium_sail':'Medium Sail','block.endlessocean.large_sail':'Large Sail','block.endlessocean.grand_sail':'Grand Sail','block.endlessocean.ship_wheel':'Ship Wheel','block.endlessocean.rudder':'Rudder','block.endlessocean.anchor':'Anchor','block.endlessocean.collection_net':'Collection Net','block.endlessocean.rope_coil':'Coil of Rope','block.endlessocean.port_bench':'Port Bench','block.endlessocean.cannon':'Cannon','block.endlessocean.harpoon_launcher':'Harpoon Launcher','block.endlessocean.ballista':'Ballista',
+'block.endlessocean.raft_core':'Raft Core','block.endlessocean.mirror':'Turning Mirror','block.endlessocean.foundation':'Foundation','block.endlessocean.reinforced_foundation':'Reinforced Foundation','block.endlessocean.sail':'Small Sail','block.endlessocean.medium_sail':'Medium Sail','block.endlessocean.large_sail':'Large Sail','block.endlessocean.grand_sail':'Grand Sail','block.endlessocean.ship_wheel':'Ship Wheel','block.endlessocean.rudder':'Rudder','block.endlessocean.anchor':'Anchor','block.endlessocean.collection_net':'Collection Net','block.endlessocean.autumn_leaves':'Autumn Leaves','block.endlessocean.golden_leaves':'Golden Leaves','block.endlessocean.dry_grass':'Dry Grass','block.endlessocean.rope_coil':'Coil of Rope','block.endlessocean.port_bench':'Port Bench','block.endlessocean.cannon':'Cannon','block.endlessocean.harpoon_launcher':'Harpoon Launcher','block.endlessocean.ballista':'Ballista',
 'item.endlessocean.wooden_hook':'Wooden Hook','item.endlessocean.iron_hook':'Iron Hook','item.endlessocean.diamond_hook':'Diamond Hook','item.endlessocean.paddle':'Paddle','item.endlessocean.repair_hammer':'Repair Hammer','item.endlessocean.rope':'Rope','item.endlessocean.netherite_hull':'Netherite Reinforced Hull','item.endlessocean.netherite_hull.desc':'Fits a whole ship. Running aground, ramming, waves and storms no longer damage her','item.endlessocean.tidal_heart':'Tidal Heart','item.endlessocean.tidal_heart.desc':'+%s hearts, forever','item.endlessocean.cannonball':'Cannonball','item.endlessocean.explosive_round':'Explosive Round','item.endlessocean.incendiary_round':'Incendiary Round','item.endlessocean.scatter_round':'Scatter Round','item.endlessocean.harpoon':'Harpoon','item.endlessocean.reinforced_harpoon':'Reinforced Harpoon','item.endlessocean.bolt':'Ballista Bolt','item.endlessocean.piercing_bolt':'Piercing Bolt','item.endlessocean.explosive_bolt':'Explosive Bolt',
 'endlessocean.storm.coming':'A storm is coming: furl the sails and turn into the waves','endlessocean.storm.passed':'The storm has passed','endlessocean.place.no_edge':'This has to go at the edge of the ship','endlessocean.heart.gained':'The sea has made you stronger: +%s hearts','endlessocean.heart.full':'Your heart can hold no more of the sea',
 'entity.endlessocean.floating_container':'Old Flotsam','entity.endlessocean.debris':'Old Flotsam','entity.endlessocean.hook':'Hook','entity.endlessocean.ship_projectile':'Shot','entity.endlessocean.rift':'Rift','entity.endlessocean.floating_crate':'Floating Crate',
@@ -621,6 +637,15 @@ def selfdrop(n,cond=None):
     if cond: p['conditions'].append(cond)
     w(f'{D}loot_table/blocks/{n}.json',{'type':'minecraft:block','pools':[p]})
 for n in ('port_bench','foundation','reinforced_foundation','ship_wheel','rudder','anchor','collection_net','rope_coil','cannon','harpoon_launcher','ballista'): selfdrop(n)
+# like the leaves of the game: whole with shears or silk touch, otherwise now and then a sapling of a tree that has such leaves in autumn, and sticks
+_cut={'condition':'minecraft:any_of','terms':[{'condition':'minecraft:match_tool','predicate':{'items':'#c:tools/shear'}},{'condition':'minecraft:match_tool','predicate':{'predicates':{'minecraft:enchantments':[{'enchantments':'minecraft:silk_touch','levels':{'min':1}}]}}}]}
+w(D+'loot_table/blocks/dry_grass.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:alternatives','children':[   # as short grass
+    {'type':'minecraft:item','name':E+'dry_grass','conditions':[_cut['terms'][0]]},
+    {'type':'minecraft:item','name':'minecraft:wheat_seeds','conditions':[{'condition':'minecraft:random_chance','chance':.125}],'functions':[{'function':'minecraft:apply_bonus','enchantment':'minecraft:fortune','formula':'minecraft:uniform_bonus_count','parameters':{'bonusMultiplier':2}},{'function':'minecraft:explosion_decay'}]}]}]}]})
+def _luck(*c): return {'condition':'minecraft:table_bonus','enchantment':'minecraft:fortune','chances':list(c)}
+for _n,_s in (('autumn_leaves','oak_sapling'),('golden_leaves','birch_sapling')): w(f'{D}loot_table/blocks/{_n}.json',{'type':'minecraft:block','pools':[
+    {'rolls':1,'entries':[{'type':'minecraft:alternatives','children':[{'type':'minecraft:item','name':E+_n,'conditions':[_cut]},{'type':'minecraft:item','name':'minecraft:'+_s,'conditions':[{'condition':'minecraft:survives_explosion'},_luck(.05,.0625,.083333336,.1)]}]}]},
+    {'rolls':1,'conditions':[{'condition':'minecraft:inverted','term':_cut}],'entries':[{'type':'minecraft:item','name':'minecraft:stick','conditions':[_luck(.02,.022222223,.025,.033333335,.1)],'functions':[{'function':'minecraft:set_count','count':{'type':'minecraft:uniform','min':1,'max':2}},{'function':'minecraft:explosion_decay'}]}]}]})
 for _n in ('sail','medium_sail','large_sail','grand_sail'): w(f'{D}loot_table/blocks/{_n}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':E+_n}]}]})
 def it(n,wt,a=1,c=None,ench=False):
     f=[]; 
@@ -734,6 +759,9 @@ for t in range(4):
 
 # ---------------------------------------------------------------- tags, damage, world
 w(R+'data/minecraft/tags/block/mineable/axe.json',{'values':[E+x for x in('port_bench','foundation','reinforced_foundation','sail','medium_sail','large_sail','grand_sail','ship_wheel','rudder','ballista')]}); w(R+'data/minecraft/tags/block/mineable/pickaxe.json',{'values':[E+x for x in('anchor','cannon','harpoon_launcher','mirror')]})
+for t in ('block/leaves','item/leaves','block/mineable/hoe'): w(f'{R}data/minecraft/tags/{t}.json',{'values':[E+'autumn_leaves',E+'golden_leaves']})
+w(R+'data/neoforge/data_maps/item/compostables.json',{'values':{E+x:{'chance':.3} for x in('autumn_leaves','golden_leaves','dry_grass')}})
+for t in ('replaceable','replaceable_by_trees','sword_efficient'): w(f'{R}data/minecraft/tags/block/{t}.json',{'values':[E+'dry_grass']})
 for t in ('wither_immune','dragon_immune','features_cannot_replace'): w(f'{R}data/minecraft/tags/block/{t}.json',{'values':[E+'raft_core']})
 w(R+'data/minecraft/tags/item/durability_enchantable.json' if False else R+'data/minecraft/tags/item/enchantable/durability.json',{'values':[E+x for x in('wooden_hook','iron_hook','diamond_hook','repair_hammer')]})
 w(D+'damage_type/ship_weapon.json',{'message_id':'endlessocean.ship_weapon','exhaustion':0.1,'scaling':'never'})

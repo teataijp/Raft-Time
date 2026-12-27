@@ -3,6 +3,7 @@ package com.raftime.endlessocean.isles.build;
 /**
  * Every material a design may use, in the order of the design kit's MATS table (the ids are the same).
  * kind: 0 air, 1 solid, 2 fluid, 3 glowing, 4 leafy (does not count as ground).
+ * block: the game's own unless a name space is given.
  * use:  N left to the pack's own biome and surface rules, C rock with character (placed where it can be seen), B always placed.
  */
 public enum Mat {
@@ -18,9 +19,9 @@ public enum Mat {
     PACKED_ICE(0x8CB2F4,1,'C',"packed_ice"), BLUE_ICE(0x70A4FA,1,'C',"blue_ice"), LOG(0x685232,1,'B',"oak_log"), LOG_DARK(0x3C2C1C,1,'B',"dark_oak_log"), 
     LOG_PALE(0xD4D0C4,1,'B',"birch_log"), LOG_CHERRY(0x3E262C,1,'B',"cherry_log"), PLANKS(0xA68450,1,'B',"oak_planks"), PLANKS_DARK(0x48321C,1,'B',"dark_oak_planks"), 
     PLANKS_RED(0x763630,1,'B',"mangrove_planks"), LEAVES(0x3E7A2A,4,'B',"oak_leaves"), LEAVES_JUNGLE(0x2C861E,4,'B',"jungle_leaves"), 
-    LEAVES_PINE(0x2C5436,4,'B',"spruce_leaves"), LEAVES_CHERRY(0xF0ACCA,4,'B',"cherry_leaves"), LEAVES_AUTUMN(0xCE6C26,4,'B',"mangrove_leaves"), 
-    LEAVES_GOLD(0xDEAC34,4,'B',"birch_leaves"), LEAVES_ACACIA(0x7E8C34,4,'B',"acacia_leaves"), LEAVES_PALE(0xB2BAA8,4,'B',"azalea_leaves"), 
-    BAMBOO(0x74A032,4,'B',"bamboo_block"), FLOWERS(0xE66060,4,'B',"poppy"), WHEAT(0xD6BA54,4,'B',"short_grass"), VINE(0x3A6E24,4,'B',"vine"), 
+    LEAVES_PINE(0x2C5436,4,'B',"spruce_leaves"), LEAVES_CHERRY(0xF0ACCA,4,'B',"cherry_leaves"), LEAVES_AUTUMN(0xCE6C26,4,'B',"endlessocean:autumn_leaves"), 
+    LEAVES_GOLD(0xDEAC34,4,'B',"endlessocean:golden_leaves"), LEAVES_ACACIA(0x7E8C34,4,'B',"acacia_leaves"), LEAVES_PALE(0xB2BAA8,4,'B',"azalea_leaves"), 
+    BAMBOO(0x74A032,4,'B',"bamboo_block"), FLOWERS(0xE66060,4,'B',"poppy"), WHEAT(0xD6BA54,4,'B',"endlessocean:dry_grass"), VINE(0x3A6E24,4,'B',"vine"), 
     WATER(0x2864AA,2,'N',"water"), CORAL_PINK(0xE25C9E,1,'C',"brain_coral_block"), CORAL_BLUE(0x345CD8,1,'C',"tube_coral_block"), 
     CORAL_YELLOW(0xE8CE40,1,'C',"horn_coral_block"), CORAL_RED(0xBE2A30,1,'C',"fire_coral_block"), KELP(0x42762C,4,'B',"kelp_plant"), 
     PRISMARINE(0x62A696,1,'B',"prismarine"), PRISMARINE_DARK(0x345C4E,1,'B',"dark_prismarine"), PRISMARINE_BRICK(0x6AB4A6,1,'B',"prismarine_bricks"), 

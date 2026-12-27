@@ -11,7 +11,7 @@ import static com.raftime.endlessocean.isles.build.Grid.*;
 public final class Baked {
     /** What to do with a block. From PLACE on: this material, where it can be seen. From BUILT on: this material, and nobody may touch it. */
     public static final int AIR = 0, FLUID = 1, ROCK = 2, GUARDED = 3, DRY = 4, ROOM = 5, PLACE = 16, BUILT = 128;
-    private static final int VERSION = 5, OLDEST = 4, SHELL = 7, SKIN = 4, RING = 40;
+    private static final int VERSION = 6, OLDEST = 4, SHELL = 7, SKIN = 4, RING = 40;
 
     public final int nx, nz, ny, sea; public final String pal; public final double temp, humid, relief; public final int variant; /** Zones of a huge island, or null. */ public final Climate climate; public final List<Anchor> anchors; public final Map<Integer, String> blocks; /** By material: what it looks like here, null = as usual. */ private final String[] looks;
     private final int[] at, segAt; private final char[] runs, segs; private final double[][] boxes;
@@ -142,7 +142,10 @@ public final class Baked {
     private static char[] chars(DataInput in, int want) throws IOException { int n = in.readInt(); if (n != want) throw new IOException("damaged"); byte[] b = new byte[n * 2]; in.readFully(b); char[] a = new char[n]; for (int i = 0; i < n; i++) a[i] = (char) ((b[i] & 255) << 8 | b[i + n] & 255); return a; }
     public static Baked read(DataInput in) throws IOException {
         int version = in.readInt(); if (version < OLDEST || version > VERSION) throw new IOException("other version"); int nx = in.readInt(), nz = in.readInt(), ny = in.readInt(), sea = in.readInt(); if (nx < 1 || nz < 1 || nx > 2000 || nz > 2000) throw new IOException("damaged"); String pal = in.readUTF(); double t = in.readDouble(), h = in.readDouble(), rl = in.readDouble(); int va = in.readInt(), st = in.readInt(); Climate cl = null; if (st > 0) { int w = in.readInt(), e = in.readInt(); if (w < 1 || e < 1 || (long) w * e > 4000000) throw new IOException("damaged"); byte[][] f = new byte[3][w * e]; for (byte[] q : f) in.readFully(q); cl = new Climate(st, w, e, f[0], f[1], f[2]); } List<Anchor> an = new ArrayList<>(); for (int n = in.readInt(); n > 0; n--) an.add(new Anchor(in.readUTF(), in.readDouble(), in.readInt(), in.readDouble(), in.readUTF(), in.readDouble()));
-        Map<Integer, String> bl = new HashMap<>(); for (int n = in.readInt(); n > 0; n--) { int k = in.readInt(); bl.put(k, in.readUTF()); } double[][] bx = new double[in.readInt()][6]; for (double[] b : bx) for (int i = 0; i < 6; i++) b[i] = in.readDouble(); Map<Mat, String> lk = new EnumMap<>(Mat.class); if (version > 4) for (int n = in.readInt(); n > 0; n--) try { lk.put(Mat.valueOf(in.readUTF()), in.readUTF()); } catch (IllegalArgumentException e) { throw new IOException("damaged"); } byte[] f = new byte[nx * nz]; in.readFully(f);
+        Map<Integer, String> bl = new HashMap<>(); for (int n = in.readInt(); n > 0; n--) { int k = in.readInt(); bl.put(k, in.readUTF()); } double[][] bx = new double[in.readInt()][6]; for (double[] b : bx) for (int i = 0; i < 6; i++) b[i] = in.readDouble(); Map<Mat, String> lk = new EnumMap<>(Mat.class); if (version > 4) for (int n = in.readInt(); n > 0; n--) try { lk.put(Mat.valueOf(in.readUTF()), in.readUTF()); } catch (IllegalArgumentException e) { throw new IOException("damaged"); }
+        // up to version 5 autumn trees stood in the game's own leaves, and dry grass was green: half of such an island may be in the world already, so the other half gets the same
+        if (version < 6) { lk.putIfAbsent(Mat.LEAVES_AUTUMN, "minecraft:mangrove_leaves"); lk.putIfAbsent(Mat.LEAVES_GOLD, "minecraft:birch_leaves"); lk.putIfAbsent(Mat.WHEAT, "minecraft:short_grass"); }
+        byte[] f = new byte[nx * nz]; in.readFully(f);
         int[] at = lens(in, nx * nz); char[] r = chars(in, at[nx * nz]); int[] sa = lens(in, nx * nz); char[] s = chars(in, sa[nx * nz]); return new Baked(nx, nz, ny, sea, pal, t, h, rl, va, cl, List.copyOf(an), Map.copyOf(bl), looks(lk), at, r, sa, s, bx, f);
     }
 }
