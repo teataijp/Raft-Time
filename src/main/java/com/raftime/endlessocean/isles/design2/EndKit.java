@@ -134,5 +134,12 @@ abstract class EndKit extends NetherKit {
         for (int f = first; f < b; f++) { int k = arm[q[f]], i0 = q[f]; if (k < 2 || k > 16) continue; if (k != ring) { ring = k; from = id + 1; } if (seen[i0] >= from) continue; id++; int e = 0, cut = 0; Set<Integer> cols = new HashSet<>(); boolean keep = false; w[e++] = i0; seen[i0] = id; for (int g = 0; g < e && !keep; g++) { int i = w[g]; if (arm[i] == k) { cut++; cols.add(i / ny); } else if (i % ny <= sea || v[i + 1] != 0 && tag[i + 1] == BUILT) keep = true; if (e > 1900) keep = true; for (int d : all) { int j = i + d; if (j < 0 || j >= arm.length || arm[j] < k || seen[j] == id) continue; if (seen[j] >= from) { keep = true; break; } /* the rest of a large one already met */ seen[j] = id; w[e++] = j; } }
             int beyond = e - cut; if (keep || beyond < 60 || cut == 0 || beyond / (double) cut <= 1.5 * (5 + 2.5 * cut / cols.size())) continue; for (int g = 0; g < e; g++) if (arm[w[g]] > k) { v[w[g]] = 0; blocks.remove(w[g]); arm[w[g]] = 0; } }
     }
+    /** The same for crowns that stand on too thin a stem: from the top down to a height, whatever is above such a section goes. */
+    void crowns(int from) {
+        int[] up = new int[v.length], mass = new int[v.length], D = {1, -1, nx, -nx}; List<Integer> all = new ArrayList<>(); for (int y = ny - 2; y >= from + sea; y--) { List<Integer> l = new ArrayList<>(); for (int c = nx; c < n2 - nx; c++) { int i = c * ny + y; if (!crag(i)) continue; up[i] = i; mass[i] = 1; l.add(i); } for (int i : l) { join(up, mass, i, i + 1); for (int d : D) { int j = i + d * ny; if (up[j] != 0) join(up, mass, i, j); } } all.addAll(l);
+            Map<Integer, Integer> cut = new HashMap<>(); for (int i : l) if (crag(i - 1)) cut.merge(root(up, i), 1, Integer::sum); Set<Integer> gone = new HashSet<>(); cut.forEach((q, n) -> { if (mass[q] >= 100 && mass[q] < 900 && mass[q] / (double) n > 1.5 * (14 + 5 * Math.sqrt(n))) gone.add(q); }); if (gone.isEmpty()) continue; for (int i : all) if (up[i] != 0 && gone.contains(root(up, i))) { v[i] = 0; blocks.remove(i); } for (int i : all) if (v[i] == 0) up[i] = 0; all.removeIf(i -> v[i] == 0); }
+    }
+    private static int root(int[] up, int i) { while (up[i] != i) i = up[i]; return i; }
+    private static void join(int[] up, int[] mass, int i, int j) { if (up[j] == 0) return; int a = root(up, i), b = root(up, j); if (a == b) return; if (mass[a] < mass[b]) { int t = a; a = b; b = t; } up[b] = a; mass[a] += mass[b]; }
     void last(int k) { shed(); sweep(); hook("turn", 0, 0, 0, k); turn(k); }
 }
