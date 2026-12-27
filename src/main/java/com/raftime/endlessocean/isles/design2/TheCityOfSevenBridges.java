@@ -42,7 +42,7 @@ public final class TheCityOfSevenBridges implements Blueprint {
         void air(double u, double y, double v) { double x = A.x(u, v), z = A.z(u, v); if (!Joinery.inside(I, x, y, z)) return; int i = Joinery.index(I, x, y, z); I.v[i] = 0; I.blocks.remove(i); I.tag[i] = Volume.BUILT; }
         void box(double u0, double y0, double v0, double u1, double y1, double v1, String s) { for (double u = u0; u <= u1; u++) for (double v = v0; v <= v1; v++) for (double y = y0; y <= y1; y++) if (s == null) air(u, y, v); else set(u, y, v, s); }
         boolean solid(double u, double y, double v) { return Joinery.solid(I, A.x(u, v), y, A.z(u, v)); }
-        String brick(double u, double y, double v) { double k = hash((long) (u * 31 + v), (long) y, seed); return k < .1 ? "cracked_stone_bricks" : k < .22 ? "mossy_stone_bricks" : k < .3 ? "andesite" : "stone_bricks"; }
+        String brick(double u, double y, double v) { float k = vn3((float) u / 5, (float) y / 3, (float) v / 5, (int) seed) + (y < 2 ? .12f : 0); return k > .72f ? "mossy_stone_bricks" : k < .27f ? "cracked_stone_bricks" : "stone_bricks"; } // moss from the water up, cracks in patches
         String stair(String m, double du, double dv, boolean up) { return m + "_stairs[facing=" + A.dir(du, dv) + (up ? ",half=top" : "") + "]"; }
     }
 

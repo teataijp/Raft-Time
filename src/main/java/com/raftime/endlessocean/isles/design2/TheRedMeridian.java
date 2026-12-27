@@ -58,7 +58,7 @@ public final class TheRedMeridian implements Blueprint {
     }
     private static void put(LargeKit I, Axis A, double a, double y, double o, String s) { Joinery.set(I, A.x(a, o), y, A.z(a, o), s); }
     private static void air(LargeKit I, Axis A, double a, double y, double o) { double x = A.x(a, o), z = A.z(a, o); I.put(x, y, z, AIR); I.blocks.remove(Joinery.index(I, x, y, z)); }
-    private static String brick(int a, int y, int o) { double k = hash(a * 31 + y, o * 17 + y, 9); return k < .7 ? "polished_blackstone_bricks" : k < .85 ? "polished_blackstone" : "cracked_polished_blackstone_bricks"; }
+    private static String brick(int a, int y, int o) { float k = vn3(a / 4f, y / 3f, o / 4f, 9); return k < .3f ? "cracked_polished_blackstone_bricks" : k > .74f ? "polished_blackstone" : "polished_blackstone_bricks"; } // in patches, single blocks look like holes from afar
 
     /** Round plinth in three steps, on it a fork of copper as high as a mast; a stripe of gold runs through it to the edge of the rim and points at the other. g = -1 west, 1 east. */
     private static void fork(LargeKit I, Axis A, int g, P p) {
