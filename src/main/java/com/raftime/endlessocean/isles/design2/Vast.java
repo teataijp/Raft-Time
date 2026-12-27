@@ -77,4 +77,8 @@ final class Vast {
         for (int i = 1; i < I.v.length - 1; i++) if (I.v[i] == PATH.id && (Mat.kind(I.v[i + 1] & 255) & 1) == 1 && !I.blocks.containsKey(i)) I.v[i] = DIRT.id;
         for (Map.Entry<Integer, String> q : I.blocks.entrySet()) if (q.getValue().endsWith("dirt_path") && (Mat.kind(I.v[q.getKey() + 1] & 255) & 1) == 1) { q.setValue("minecraft:dirt"); I.v[q.getKey()] = DIRT.id; }
     }
+    /** Flat wet edges: where a bank stands one block above the sea its first row goes down to the water's level, so that whoever swims there can walk out. */
+    static void strand(LargeKit I, boolean[] where) {
+        int S = I.sea; int[] f = I.floor(), D = {1, -1, I.nx, -I.nx}; for (int c = I.nx; c < I.n2 - I.nx; c++) { if (!where[c] || f[c] != S || I.tag[c * I.ny + S] == Volume.BUILT || I.get(c, S + 1) != 0 || Mat.kind(I.get(c, S - 1)) != 1) continue; boolean wet = false; for (int d : D) wet |= f[c + d] < S && I.get(c + d, S - 1) == I.fluid.id && I.get(c + d, S) == 0; if (!wet) continue; int m = I.get(c, S); I.set(c, S, AIR); I.set(c, S - 1, Mat.of(m)); I.blocks.remove(c * I.ny + S); I.blocks.remove(c * I.ny + S - 1); }
+    }
 }
