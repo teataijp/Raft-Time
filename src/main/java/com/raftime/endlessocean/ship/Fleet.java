@@ -76,7 +76,9 @@ public final class Fleet extends SavedData {
             if (v.crew.isEmpty()) v.emptyTicks++; else v.emptyTicks = 0;
             keepLoaded(l, v, s); if (v.building) continue;
             ShipStructure.tick(l, v, s);
-            if ((l.getGameTime() + v.id.hashCode()) % 20 == 0) { var b = s.boundingBox(); v.riders = l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY() + 2, b.maxZ()), e -> !(e instanceof net.minecraft.world.entity.player.Player) && (Ships.under(e) == s || !l.isPositionEntityTicking(e.blockPosition())))/* one that stands still does not know its deck yet */.size(); }
+            if ((l.getGameTime() + v.id.hashCode()) % 20 == 0) { var b = s.boundingBox(); int n = l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY() + 2, b.maxZ()), e -> !(e instanceof net.minecraft.world.entity.player.Player) && (Ships.under(e) == s || !l.isPositionEntityTicking(e.blockPosition()))).size();
+                // one that stands still does not know its deck, nor for a moment after it wakes, so they count for five seconds more
+                if (n > 0) { v.riders = n; v.unseen = 0; } else if (++v.unseen > 5) v.riders = 0; }
             ShipPhysics.lookout(l, v, s);
             Flooding.tick(l, v, s);
             if (ships.get(v.id) != v) continue; // settled on the seabed just now
