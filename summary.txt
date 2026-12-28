@@ -1,0 +1,49 @@
+59-voyage.log exit 0 after 893 s, up after 138 s, at most 6859 MB of memory
+60-voyage-again.log exit 0 after 136 s, up after 110 s, at most 6059 MB of memory
+
+mods set aside as client only: none
+
+===== 59-voyage.log
+[XTEST] ok   as released, all 100 speed papers work: 100
+[XTEST] note SPEED 0: +0.00%  1: +2.50%  10: +25.00%  100: +250.00%  1000: +250.00%  
+[XTEST] note CANNON 0: +0.00%  1: +5.00%  10: +50.00%  100: +500.00%  1000: +5000.00%  
+[XTEST] note HULL 0: +0.00%  1: +5.00%  10: +50.00%  100: +500.00%  1000: +5000.00%  
+[XTEST] note CREW 0: +0.00%  1: +5.00%  10: +50.00%  100: +500.00%  1000: +5000.00%  
+[XTEST] ok   guns, hull and crew gain five percent a paper, without end: 
+[XTEST] ok   speed gains 2.5 percent a paper up to 100: 100 papers 250.00%
+[XTEST] ok   held back in the config, papers beyond the number are taken but add nothing: 62.50%
+[XTEST] ok   held at none, they are taken and kept but add nothing: 
+[XTEST] note after 1440 blocks: 1818 chunks held, 237 unloads pending, 636 in the queue, 0 to drop, 2739 MB, left for the next tick so far 61, 17 marks, ms a tick 28.56
+[XTEST] note after 2880 blocks: 2037 chunks held, 0 unloads pending, 0 in the queue, 0 to drop, 2711 MB, left for the next tick so far 347, 37 marks, ms a tick 17.07
+[XTEST] note after 4320 blocks: 1952 chunks held, 0 unloads pending, 0 in the queue, 0 to drop, 2940 MB, left for the next tick so far 560, 56 marks, ms a tick 11.77
+[XTEST] note after 5760 blocks: 1907 chunks held, 0 unloads pending, 0 in the queue, 0 to drop, 2932 MB, left for the next tick so far 583, 77 marks, ms a tick 25.01
+[XTEST] note after 7200 blocks: 1709 chunks held, 447 unloads pending, 447 in the queue, 0 to drop, 2960 MB, left for the next tick so far 771, 97 marks, ms a tick 16.92
+[XTEST] note after 8640 blocks: 1907 chunks held, 0 unloads pending, 0 in the queue, 0 to drop, 2970 MB, left for the next tick so far 996, 117 marks, ms a tick 17.14
+[XTEST] note after 10080 blocks: 1885 chunks held, 0 unloads pending, 527 in the queue, 0 to drop, 2975 MB, left for the next tick so far 1023, 137 marks, ms a tick 7.03
+[XTEST] note after 11520 blocks: 1957 chunks held, 0 unloads pending, 0 in the queue, 0 to drop, 2740 MB, left for the next tick so far 1084, 157 marks, ms a tick 11.76
+[XTEST] note chunks waiting to be unloaded, looked at twice a second: 185 on average, 1990 at most, more than 300 for 34.50 s at a stretch at most
+[XTEST] ok   the chunks of the voyage are let go: 157 of 157 marked chunks
+[XTEST] ok   every edit is there when the chunk comes back: 0 lost of 157 
+[XTEST] ok   chunks do not pile up: [1818, 2037, 1952, 1907, 1709, 1907, 1885, 1957]
+[XTEST] ok   memory does not grow with the way: [2739, 2711, 2940, 2932, 2960, 2970, 2975, 2740] MB
+[XTEST] note 169 marks written down for the second start
+[XTEST] DONE 9 checks, 0 failed
+islands drawn: 11, 6338 ms each, slowest (15905, 'Fjordland', 7874), 3660 KB each
+   Causeway 1 drawn, 4324 ms
+   Fjordland 3 drawn, 15112 ms
+   Mossbell 1 drawn, 89 ms
+   Sledbreaker 1 drawn, 3110 ms
+   Stormspire 1 drawn, 1494 ms
+   Terraces 2 drawn, 4220 ms
+   Turtleback 1 drawn, 364 ms
+   Volcano 1 drawn, 6558 ms
+lines of trouble that name us: 0
+
+===== 60-voyage-again.log
+[XTEST] ok   every edit is there after the restart: 0 lost of 169 
+[XTEST] DONE 1 checks, 0 failed
+lines of trouble that name us: 0
+
+===== gaps (whole list in gaps.txt)
+
+
