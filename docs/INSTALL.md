@@ -67,6 +67,7 @@ Copy the world folder before you start 2.1 for the first time. The way back is t
 ### Known limits of 2.1.0-beta.2
 * Treasure maps: each map leads to a buried chest, and each chest is given out once. After some fifteen to thirty maps found or opened at one and the same spot the search for a new chest there may take too long. The map chest then holds two nautilus shells instead of a map. A few hundred blocks farther on it works again as usual.
 * With many speed papers a ship outruns the making of new sea on slow computers. She then settles to the pace at which the sea comes. On water that has been sailed before she makes her full speed.
+* The Explorer's Compass may not find buildings that stand on islands, such as villages, the Dark Temple and most dungeons of Cataclysm. It searches where the game itself would have put them, and we place them on islands instead. Use `/locate structure` with the building's name, for example `/locate structure cataclysm:cursed_pyramid`. That command needs cheats or operator rights.
 * Ruins and wrecks of other mods stand in the open sea too. A fast ship that runs into one takes damage.
 
 ## Echoes of the sea and the Echo Warrior mod

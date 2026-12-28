@@ -134,7 +134,7 @@ public final class Isles {
         if (!a.sea.allSurface() && meteor(s)) return falls(a, cx, cz);
         Kind kind = kind(a, s); if (kind != Kind.LAND && kind != Kind.SHORE) return true; if (!a.sea.allSurface() && blocks(a, b, cx, cz)) return false; double g = a.ground(cx, cz); Isle on = a.isle(cx, cz); if (a.temple() != null && on == a.temple()) return false;
         if (!a.sea.allSurface() && on != null && g > a.sea.level() && Math.max(b.getXSpan(), b.getZSpan()) >= BIG && !wilden(s) && b.minY() < g + 24 && b.maxY() > g - 4 && !anywhere() /* a promised village may take any place of its island, no other big one is offered there */ && !main(a, on, SITE.get())) return false;
-        if (!a.sea.allSurface() && on != null && SITE.get() != null && !anywhere() && covers(a, on, start)) return false;
+        if (!a.sea.allSurface() && on != null && SITE.get() != null && (!anywhere() || CAREFUL.get() != null) && covers(a, on, start)) return false;
         if (a.sea.allSurface()) { Isle i = a.isle(cx, cz); if (i == null || g < a.sea.level() || i.group() != 7 && Math.max(b.getXSpan(), b.getZSpan()) > i.radius() * 1.05) return false; }
         if (!a.sea.allSurface()) if (b.maxY() < g - 4 || b.minY() > Math.max(g, a.sea.level()) + 24) return true;
         int dry = 0; for (int i = 0; i < 7; i++) for (int k = 0; k < 7; k++) if (a.ground(b.minX() + (b.maxX() - b.minX()) * i / 6, b.minZ() + (b.maxZ() - b.minZ()) * k / 6) > a.sea.level() - .5) dry++;
@@ -241,7 +241,7 @@ public final class Isles {
         return all.stream().map(p -> new Scored(p.entry, Math.pow(r.nextDouble(), 1 / (p.weight * Math.pow(p.spacing / 40.0, site.room() >= 40 ? .5 : site.room() >= 24 ? 0 : -.4))))).sorted(Comparator.comparingDouble((Scored q) -> -q.s)).limit(40).map(Scored::e).toList();
     }
 
-    /** How far apart two of a kind should be while others are missing: about what a player sees of a world. */ private static final int AROUND = 10000;
+    /** How far apart two of a kind should be while others are missing: about what a player sees of a world. */ static final int AROUND = 10000;
     private static double need(Holder<Structure> h, Map<String, Integer> stand) { int n = stand.getOrDefault(h.unwrapKey().map(k -> k.location().toString()).orElse(""), 0); return n == 0 ? 1 : h.is(StructureTags.VILLAGE) && kind(h.value()) == Kind.LAND ? .1 : .01 / n; }
     /** Widths of buildings as they were laid out, so that a small place does not spend its tries on castles. */ private static final Map<Structure, Integer> WIDE = new ConcurrentHashMap<>();
     private static boolean narrow(Structure s, Isle.Site site, double most) { Integer w = WIDE.get(s); return w != null && w / 2 > Math.max(most, site.room() * 1.5 + 6); }
@@ -269,7 +269,10 @@ public final class Isles {
     /** Biome rules are waived while a promised building is settled (see Gazetteer). */
     private static final ThreadLocal<Boolean> ANYWHERE = new ThreadLocal<>();
     public static boolean anywhere() { return ANYWHERE.get() != null; }
-    public static void anywhere(boolean on) { if (on) ANYWHERE.set(true); else ANYWHERE.remove(); }
+    public static void anywhere(boolean on) { if (on) ANYWHERE.set(true); else { ANYWHERE.remove(); CAREFUL.remove(); } }
+    /** Promised, but not at any price: a dungeon of Cataclysm still keeps off our houses. */
+    private static final ThreadLocal<Boolean> CAREFUL = new ThreadLocal<>();
+    public static void anywhere(Holder<Structure> h) { anywhere(true); if (dungeon(h)) CAREFUL.set(true); }
 
     /** Searches of the game itself look at thousands of places on the server thread. Until when the current one may go on; 0 = none runs. Only that thread uses it. */
     private static long until; public static void searching(boolean on) { until = on ? System.nanoTime() + 40_000_000L : 0; }
