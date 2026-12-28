@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 ffmpeg >/dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 ffmpeg xdotool pulseaudio pulseaudio-utils >/dev/null
       - run: ./gradlew classes ${{ matrix.run.versions }} --console=plain | tail -5
       - name: One server, one real client
         shell: bash
@@ -48,6 +48,9 @@ jobs:
           for i in $(seq 1 120); do grep -q 'Done (' server.log && break; sleep 3; done
           case ",${{ matrix.run.scenes }}," in *,sail,*|*,sailstill,*) for i in $(seq 1 300); do grep -q 'sea ready' server.log && break; sleep 3; done;; esac
           export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 MESA_GLSL_VERSION_OVERRIDE=460 LP_NUM_THREADS=2 ALSOFT_CONF=/tmp/alsoft.conf ALSOFT_DRIVERS=${{ matrix.run.wave && 'wave' || 'null' }}
+          if [ -n "${{ matrix.run.pulse }}" ]; then # the sound of everything that plays, two outputs at once included
+            pulseaudio --daemonize=yes --exit-idle-time=-1; sleep 2; pactl load-module module-null-sink sink_name=rec rate=48000 channels=2; pactl set-default-sink rec; export ALSOFT_DRIVERS=pulse; unset ALSOFT_CONF; date +%s%3N > /tmp/rec_start.txt; (parec --device=rec.monitor --format=s16le --rate=48000 --channels=2 > /tmp/rec.raw) &
+          fi
           xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient $V -Dclienttest=true --console=plain > client.log 2>&1 &
           for i in $(seq 1 960); do sleep 5; grep -qE 'BUILD (SUCCESSFUL|FAILED)' server.log && break; grep -q 'BUILD FAILED' client.log && { echo "the client died"; sleep 5; break; }; done
           pkill -f runClient; pkill -9 -f DevLaunch; sleep 3
@@ -58,5 +61,6 @@ jobs:
         run: |
           set +e; mkdir -p /tmp/out; cp run/client/screenshots/*.csv /tmp/out/ 2>/dev/null; cp run/client/screenshots/*.png server.log client.log /tmp/out/ 2>/dev/null; cp run/client/crash-reports/* /tmp/out/ 2>/dev/null
           [ -s /tmp/game.wav ] && timeout 200 ffmpeg -nostdin -loglevel error -y -ignore_length 1 -i /tmp/game.wav -c:a libvorbis -q:a 5 /tmp/out/game.ogg
+          [ -s /tmp/rec.raw ] && ffmpeg -nostdin -loglevel error -y -f s16le -ar 48000 -ac 2 -i /tmp/rec.raw -c:a flac /tmp/out/rec.flac; cp /tmp/rec_start.txt run/client/options.txt /tmp/out/ 2>/dev/null
           cd /tmp/out; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-client-${{ matrix.run.name }}"; [ "$GITHUB_REF_NAME" = atm10-client ] || B="out-client-$GITHUB_REF_NAME-${{ matrix.run.name }}"
           git init -q -b "$B"; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Client run of $GITHUB_SHA"; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} "$B"

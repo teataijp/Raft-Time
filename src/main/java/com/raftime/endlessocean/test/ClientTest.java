@@ -43,6 +43,7 @@ public final class ClientTest {
         switch (a[0]) {
             // shot NAME [settle seconds]: waits until the chunks in sight are built, at most that long
             case "shot", "wait", "drawn" -> { SHOTS.add(a); if (SHOTS.size() == 1) { waited = 0; asked = System.nanoTime(); } }
+            case "film" -> IntroLook.order(a);
             case "cam" -> mc.options.setCameraType(CameraType.valueOf(a[1]));
             case "hud" -> mc.options.hideGui = a[1].equals("0");
             case "far" -> mc.options.renderDistance().set(Integer.parseInt(a[1]));
@@ -184,7 +185,7 @@ public final class ClientTest {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return;
         if (KEYS.isEmpty()) { Options o = mc.options; KEYS.putAll(Map.of("use", o.keyUse, "attack", o.keyAttack, "forward", o.keyUp, "back", o.keyDown, "left", o.keyLeft, "right", o.keyRight, "jump", o.keyJump, "sneak", o.keyShift)); o.pauseOnLostFocus = false; }
         if (mc.player.isDeadOrDying()) { if (++dead == 40) { mc.player.respawn(); say("pressed Respawn"); } return; }
-        dead = 0; if (mc.screen != null && !screens && !(mc.screen instanceof PortScreen)) mc.setScreen(null);
+        dead = 0; if (mc.screen != null && !screens && !(mc.screen instanceof PortScreen) && !(mc.screen instanceof com.raftime.endlessocean.client.intro.Curtain)) mc.setScreen(null);
         var own = ClientState.mine(); var s = own == null ? null : own.sub();
         if (trace && s != null || ++t % 40 == 0) {
             Vec3 p = s == null ? null : Ships.toLocal(s.logicalPose(), mc.player.position()).subtract(Vec3.atLowerCornerOf(own.is.core()));

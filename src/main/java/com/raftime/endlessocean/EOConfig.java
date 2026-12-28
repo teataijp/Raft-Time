@@ -5,6 +5,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Gameplay tuning (server side, one file per install) and personal sound and graphics settings (client side). */
 public final class EOConfig {
     public static final ModConfigSpec COMMON, CLIENT;
+    public static final ModConfigSpec.BooleanValue INTRO_FILM, INTRO;
     // navigation
     public static final ModConfigSpec.DoubleValue RUDDER_MAX, TURN_RATE, PADDLE_POWER, PADDLE_MAX;
     public static final ModConfigSpec.DoubleValue DIG_SHARE;
@@ -121,9 +122,11 @@ public final class EOConfig {
         SERPENTS = b.comment("How many of the sea serpents of Ice and Fire Community Edition that nature would bring do appear. 0.5 is every second one, 1 leaves them as that mod has them. Counts for chunks made from now on; serpents that are there stay, and summoned, bred ones and those from eggs and spawners always come").defineInRange("seaSerpentShare", 0.5, 0, 1);
         b.pop();
         b.push("echoes"); DIG_SHARE = b.comment("Relics of our sixty Echoes under the brush at the dig sites of the Echo Warrior mod: 1 as often as the mod's own relics lie in ordinary blocks there, 0 never. The mod's own stay as likely as they are").defineInRange("digShare", 1.0, 0, 5); b.pop();
+        b.push("intro"); INTRO_FILM = b.comment("Show the opening film to every player who comes into this world for the first time. Nobody can be hurt while it runs").define("openingFilm", true); b.pop();
         COMMON = b.build();
 
         ModConfigSpec.Builder c = new ModConfigSpec.Builder();
+        INTRO = c.comment("Show the opening film the first time you come into a world. Off: such worlds begin at once, and it does not come later either").define("intro", true);
         c.push("volume");
         V_OCEAN = c.defineInRange("oceanAmbience", 1.0, 0, 1); V_WAVES = c.defineInRange("waves", 1.0, 0, 1); V_STORM = c.defineInRange("storms", 1.0, 0, 1);
         V_CREAK = c.defineInRange("shipDamage", 1.0, 0, 1); V_SAIL = c.defineInRange("sailingEquipment", 1.0, 0, 1); V_WEAPON = c.defineInRange("weapons", 1.0, 0, 1);
