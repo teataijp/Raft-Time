@@ -18,15 +18,15 @@ def pack(want):
             if n == 'META-INF/neoforge.mods.toml':
                 try: t = tomllib.loads(z.read(n).decode('utf8', 'replace'))
                 except tomllib.TOMLDecodeError as x: print('unreadable', x); continue
-                ids |= {m['modId'] for m in t.get('mods', [])}
-                for d in t.get('dependencies', {}).values(): need |= {x['modId'] for x in d if isinstance(x, dict) and str(x.get('type', 'required')).lower() == 'required' and x.get('mandatory', True)}
+                ids |= {m['modId'] for m in t.get('mods', []) if 'modId' in m}; need |= {t['modLoader']} - {'javafml', 'lowcodefml'} if t.get('modLoader') else set()
+                D = t.get('dependencies', {}); D = D if isinstance(D, list) else [x for d in D.values() if isinstance(d, list) for x in d]; need |= {x['modId'] for x in D if isinstance(x, dict) and 'modId' in x and str(x.get('type', 'required')).lower() == 'required' and x.get('mandatory', True)}
             elif n.startswith('META-INF/jarjar/') and n.endswith('.jar'): i, _ = read(z.read(n)); ids |= i
-        return ids, need
+        need -= ids; return ids, need
     J = {}
     for m in L:
         v = known.get(m['sha1']); 
         if not v or m['id'] in HERE: continue
-        f = next(f for f in v['files'] if f['hashes']['sha1'] == m['sha1']); b = get(f['url']); assert hashlib.sha1(b).hexdigest() == m['sha1']; i, n = read(b); J[m['jar']] = (i | {m['id']}, n); open(os.path.join(to, os.path.basename(m['jar'])), 'wb').write(b)
+        f = next(f for f in v['files'] if f['hashes']['sha1'] == m['sha1']); b = get(f['url']); assert hashlib.sha1(b).hexdigest() == m['sha1']; i, n = read(b); J[m['jar']] = (i | {m['id'] or m['jar'].split('-')[0].lower()}, n); open(os.path.join(to, os.path.basename(m['jar'])), 'wb').write(b)
     print(len(L), 'in the pack,', len(J), 'fetched; not on Modrinth:', ' '.join(str(m['id']) for m in L if m['sha1'] not in known))
     def drop(j, why): print('left out', j, why); os.remove(os.path.join(to, os.path.basename(j))); del J[j]
     while True:
