@@ -25,7 +25,7 @@ import static com.raftime.endlessocean.isles.Noise.mix;
 public final class Lairs {
     private Lairs() {}
     private static final String MOD = "iceandfire:";
-    /** Large and huge islands for each that may be a lair, 3,200 to 10,000 blocks out. Measured by the test "dens as rare as they should be": it grows with every large design that has a village. */ private static final double OUT_OF = 5.29;
+    /** Large and huge islands for each that may be a lair, 3,200 to 10,000 blocks out. Measured by the test "dens as rare as they should be": it grows with every large design that has a village. */ private static final double OUT_OF = 6.35;
     /** What the ground must be like. */
     enum Ground { /** Level and empty. */ LAND, /** Level, with the sea in sight. */ COAST, /** Shallow water off the shore. */ SHOAL, /** Anything dry: it lies deep below. */ BELOW }
     /** The six dragon places are one sort. */

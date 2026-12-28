@@ -21,7 +21,7 @@ import java.util.stream.*;
  */
 final class Ledger {
     private Ledger() {}
-    /** Which state of the lists in Layouts a world was charted by. 2 = 2.1.0-beta.1 and beta.1.1. */ static final int RULE = 3;
+    /** Which state of the lists in Layouts a world was charted by. 2 = 2.1.0-beta.1 and beta.1.1, 3 = beta.2: from 4 on dens are more common, and as with every rule none comes to an island known without one. */ static final int RULE = 4;
 
     /** What the file says. known = null: written by nobody, a world of 2.0 or a new one. */
     private static final class Book {

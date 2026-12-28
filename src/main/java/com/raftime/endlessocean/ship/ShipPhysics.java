@@ -140,8 +140,10 @@ public final class ShipPhysics {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(); for (int y = (int) Math.floor(keel), end = Math.min(top, (int) s.boundingBox().maxY()); y <= end; y++) if (c.getBlockState(p.set(bx, y, bz)).blocksMotion()) return true;
         return false;
     }
-    /** Pushes a ship away from another one she lies against, at a walking pace at most. */
-    public static void fend(Vessel v, Vec3 other) { double x = v.at.x - other.x, z = v.at.z - other.z, far = Math.max(.1, Math.hypot(x, z)); if ((v.motion.vx * x + v.motion.vz * z) / far < 1.5) push(v, x / far * 1.2, 0, z / far * 1.2, 0, 0, 0); }
+    /** Pushes a ship away from another one she lies against, at a walking pace at most, and turns her bow the way she wants to go. */
+    public static void fend(Vessel v, Vec3 other, double turn) {
+        double x = v.at.x - other.x, z = v.at.z - other.z, far = Math.max(.1, Math.hypot(x, z)), k = (v.motion.vx * x + v.motion.vz * z) / far < 1.5 ? 1.2 / far : 0, spin = Math.abs(v.motion.wy) < 0.25 || v.motion.wy * turn < 0 ? Math.signum(turn) * 0.06 : 0; push(v, x * k, 0, z * k, 0, spin, 0);
+    }
     /** A ship that ran aground slips back into deep water, the way she came, once somebody at the wheel has the sails taken in. */
     private static void aground(ServerLevel l, Vessel v, ServerSubLevel s, double speed) {
         if (v.kind != Vessel.Kind.CREWED || v.holding || l.getGameTime() % 5 != 0) return;

@@ -247,8 +247,8 @@ public final class Raiders {
         if (t != null && !close && far < 60) {
             // she never turns through the one she fights: a raft that comes under her bow is pressed under water. The long way round then
             double to = ShipPhysics.wrap(bearing(v.at, t.at) - v.yaw); if (to * turn > 0 && Math.abs(to) < Math.abs(turn)) turn = -turn;
-            // and where they touch all the same, she takes in her sails and is fended off
-            if (Crew.gap(l, v, t) < 1) { sails = 0; ShipPhysics.fend(v, t.at); }
+            // and where they touch all the same, she takes in her sails and is fended off, until the other one is no longer before her bow
+            double gap = Crew.gap(l, v, t); if (gap < 1 || gap < 5 && Math.abs(to) < 1.3) { sails = 0; ShipPhysics.fend(v, t.at, turn); }
         }
         v.rudder = Mth.clamp(-turn * 1.4, -1, 1); canvas(l, v, sails);
     }
