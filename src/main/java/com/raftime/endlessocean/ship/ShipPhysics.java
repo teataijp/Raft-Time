@@ -63,15 +63,17 @@ public final class ShipPhysics {
     private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> WAY = net.minecraft.server.level.TicketType.create("endlessocean_way", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 60);
     /** Switched off only by the test that shows what happens without it. */
     public static boolean waits = true;
+    /** The same for a ship whose papers were taken out at speed, see papers. */
+    public static boolean fades = true;
 
     /** Once a tick for ships under way. Keeps v.edge at how much of her speed the loaded world allows, 0 to 1. */
     static void lookout(ServerLevel l, Vessel v, ServerSubLevel s) {
-        double speed = Math.hypot(v.motion.vx, v.motion.vz); v.edge = 1; boolean fast = papers(v); double pace = fast ? Math.min(speed, v.own) : speed; v.soft = v.shore = 1e9; v.open = 1; aground(l, v, s, speed);
+        double speed = Math.hypot(v.motion.vx, v.motion.vz); v.edge = 1; v.fading = fades && papers(v) && speed > v.own + .3; boolean fast = papers(v), fading = fast && v.motion.quick <= PAPER; double pace = fast ? Math.min(speed, v.own) : speed; v.soft = v.shore = 1e9; v.open = 1; aground(l, v, s, speed);
         if (!waits || v.emptyTicks > 0 && v.riders == 0 || speed < 0.3 && v.power <= 0 && v.wasReady) return;
         // at rest under sail she is about to move the way her bow points
         double ux = speed < 0.3 ? Math.sin(v.yaw) : v.motion.vx / speed, uz = speed < 0.3 ? Math.cos(v.yaw) : v.motion.vz / speed; var b = s.boundingBox(); double hx = (b.maxX() - b.minX()) / 2, hz = (b.maxZ() - b.minZ()) / 2, cx = b.minX() + hx, cz = b.minZ() + hz, bow = Math.abs(ux) * hx + Math.abs(uz) * hz;
         // the way of the next eight seconds is asked for first, in a narrow lane: every ticket makes work around it
-        if (!fast && (l.getGameTime() + v.id.hashCode()) % 20 == 0) for (double d = 0; d <= bow + Math.max(4, speed) * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
+        if ((!fast || fading /* the ordinary rule asks for wider sea, and takes over soon */) && (l.getGameTime() + v.id.hashCode()) % 20 == 0) for (double d = 0; d <= bow + Math.max(4, speed) * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
         // the ground under the hull itself, and as far ahead as she needs to lose her way
         v.lenient = false; boolean here = true; if (fast) here = afloat(l, v, s); else for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, v, cx + hx * i, cz + hz * k);
         double free = 0, most = pace + 2; if (here) while (free < most && alive(l, v, cx + ux * (bow + free + 2), cz + uz * (bow + free + 2))) free += 2;
@@ -131,7 +133,12 @@ public final class ShipPhysics {
         v.soft = most; v.slow = slow; v.open = Math.max(0, Math.min(1, (v.shore - 4) / 40));
     }
     private static final double LAND = 2.3;
-    static boolean papers(Vessel v) { return v.kind == Vessel.Kind.CREWED && v.motion.quick > 1.02; }
+    private static final double PAPER = 1.02;
+    /**
+     * Whether the rules for speed papers hold. Also after they are taken out, until she is down to her own speed: the ordinary rule stops a ship by a quarter of her speed every tick
+     * where a corner of the sea around her is missing, which is a blow to one that is still faster than ordinary ships are.
+     */
+    static boolean papers(Vessel v) { return v.kind == Vessel.Kind.CREWED && (v.motion.quick > PAPER || v.fading); }
     private static double keel(ServerSubLevel s) { return s.boundingBox().minY() + 0.1; }
     /** Whether something solid stands between her keel and her mast heads here, in a chunk that is known to be there. What hangs in the air above her, or lies deeper, is no shore. */
     private static boolean blocked(ServerLevel l, ServerSubLevel s, double x, double z) {
