@@ -248,7 +248,7 @@ public final class Isles {
     /** Wider than this it is a village or a castle, and an island carries one of those at most: on its widest place. */ private static final int BIG = 64;
     private static final ThreadLocal<Isle.Site> SITE = new ThreadLocal<>();
     static boolean big(Structure s) { return WIDE.getOrDefault(s, 0) >= BIG && !wilden(s); }
-    private static boolean main(Atlas a, Isle i, Isle.Site s) { if (s == null || Lairs.sort(a, i) != null || a.book.den(i) != null) return false; Isle.Site best = null; for (Isle.Site q : i.sites(a)) if (best == null || q.room() > best.room()) best = q; return s.equals(best); }
+    static boolean main(Atlas a, Isle i, Isle.Site s) { if (s == null || Lairs.sort(a, i) != null || a.book.den(i) != null) return false; Isle.Site best = null; for (Isle.Site q : i.sites(a)) if (best == null || q.room() > best.room()) best = q; return s.equals(best); }
     /** Whether a building would stand on what is drawn there: houses, walls and paths of ours. A corner of one piece in ten is forgiven. */
     private static boolean covers(Atlas a, Isle i, StructureStart s) {
         com.raftime.endlessocean.isles.build.Baked d = i.baked(); if (d == null) return false; int all = 0, on = 0; for (net.minecraft.world.level.levelgen.structure.StructurePiece p : s.getPieces()) { BoundingBox b = real(s.getStructure(), p.getBoundingBox()); boolean busy = false; int nx = Math.max(2, b.getXSpan() / 6), nz = Math.max(2, b.getZSpan() / 6); for (int x = 0; !busy && x <= nx; x++) for (int z = 0; z <= nz; z++) { int c = d.col(b.minX() + (b.maxX() - b.minX()) * x / nx - i.x, b.minZ() + (b.maxZ() - b.minZ()) * z / nz - i.z); if (c >= 0 && d.busy(c)) { busy = true; break; } } all++; if (busy) on++; }
