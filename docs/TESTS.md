@@ -8,6 +8,9 @@
 `test/SalvageTest`, also started twice: leftovers of older versions, a long run without anything loose, how often crates come, what is in them, a ship at 12 blocks a second meeting one, opening, emptying, sinking, breaking, hook, nets, and whether a first ship can be made on the start island without mobs or chests.
 Not covered there: FTB Teams, storm damage, rescue and coming back aboard after a ship has moved, the Leviathan.
 
+## Version 2.x, does an enemy ship hit?
+`test/CrewTest` with `-Dt.crewtest.fights=N` (about 30 in half an hour) repeats its fight between a battleship of level 5 and a crew of three, every other time with our guns empty, and tells of every shot of hers how near it was seen to our hull. In 61 fights of 2.1.0-beta.1.1 and 63 of 2.1.0 she fired 3 to 15 shots each, 30 and 27 in a hundred were seen inside our hull (chance: p = .28), and she hurt our ship in every single one, 11 fights without such a ball included: a ball flies three blocks a tick and is seen once a tick. So the check is that our hull is hurt at any moment of the fight, not at its end, when the crew has mended it. `-Dt.crewtest.blank=true` lets her balls vanish, and that check has to fail.
+
 ## Version 2.x, a raft against the smallest pirate
 `test/RaiderTest` with `-Dt.raidertest.duel=N` fights N times a lone captain on a raft against a FIGHTER of level 1 and tells what happened to a raft that is lost. Up to 2.1.0-beta.1.1 the fighter ran into the raft in 38 of 100 fights and pressed 3 of 140 rafts under, whole as they were; since then in none of 100. `-Dt.raidertest.foe=WARSHIP` or `CARRIER` for the other two. `-Dt.raidertest.beside=true` lays all three against a raft, along and bow on, and sees them get off; and breaks a raft and a small boat, alone, with a pirate held against them and just touched by one, and sees them go down.
 
