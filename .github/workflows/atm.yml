@@ -1,5 +1,5 @@
 name: atm
-on: { push: { branches: ['atm10', 'atm10-*'], paths-ignore: ['docs/**', '*.md', 'design/**'] } }
+on: workflow_dispatch
 concurrency: { group: "atm-${{ github.ref }}", cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
