@@ -1,8 +1,8 @@
 # Change this file to start a pack run, or use ci/pack.sh.
 # JOBS: machines separated by |, each does its parts one after the other (22 minutes of testing at most).
 # Parts: base existing (in this order on one machine) isles big ships restart (a ship saved by one start and looked at by the next) loot world again (after world) chunks temples nether temple crews wheel (orders, ship menu and berths) enemy plain (no test switch, left running) serpents_SHARE_CHANCE_CHUNKS serpentrules echoes (all sixty)
-# new sea watched, run 3: an unload that comes back waits for the next tick
-JOBS="sea_1_a | sea_1_b | sea_1_c | sea_4_a | sea_4_b | sea_4_c | run_a | run_b | run_c | calm100 | cliff_230 | cliff_600 | restart | old"
+# new sea watched, run 4: an unload that comes back waits for the next tick
+JOBS="voyage | voyagegame | cliff_420 | cliff_430 | run_d"
 ISLES=volcano,the_maw,split_canyon,sundered_geode
 BIG=the_city_of_seven_bridges,the_hollow_sky
 UPGRADES=coins,strength,sailing,rocks
