@@ -64,7 +64,7 @@ public final class MapTest {
     private static void check(String n, boolean ok, Object why) { checks++; if (!ok) failed++; say((ok ? "ok   " : "FAIL ") + n + ": " + why); }
     /** What the game does in the background around a player: orders a mansion and surveys the island, until one is written down. */
     private static void ordered(ServerLevel l, BlockPos from) {
-        Atlas a = Isles.of(l); if (a == null) return; long t = now(); int isles = 0; Isle i; while ((i = a.book.order(l, from)) != null && now() - t < 150000) { isles++; Future<?> f = a.book.survey(l, i); while (!f.isDone()) if (!l.getChunkSource().pollTask()) try { Thread.sleep(1); } catch (InterruptedException e) { return; } if (!a.book.surveyed(i)) try { Thread.sleep(50); } catch (InterruptedException e) { return; } } say("a mansion around " + from.toShortString() + " was ordered on " + isles + " islands, " + (now() - t) / 1000 + " s" + (i == null ? "" : ", none yet"));
+        Atlas a = Isles.of(l); if (a == null) return; long t = now(); int isles = 0; Isle i; while ((i = a.book.orderMaps(l, from)) != null && now() - t < 150000) { isles++; Future<?> f = a.book.survey(l, i); while (!f.isDone()) if (!l.getChunkSource().pollTask()) try { Thread.sleep(1); } catch (InterruptedException e) { return; } if (!a.book.surveyed(i)) try { Thread.sleep(50); } catch (InterruptedException e) { return; } } say("a mansion around " + from.toShortString() + " was ordered on " + isles + " islands, " + (now() - t) / 1000 + " s" + (i == null ? "" : ", none yet"));
     }
 
     /** Maps out of the map chests of real shipwrecks. */
