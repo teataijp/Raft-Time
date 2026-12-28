@@ -75,13 +75,17 @@ public final class Opening {
     private static boolean leaving(Screen s) { return s instanceof DisconnectedScreen || s instanceof TitleScreen || s instanceof DeathScreen || s instanceof ErrorScreen || loading(s); }
     private static boolean covers() { return state == State.BLACK || state == State.FILM || state == State.HOLD || state == State.FADE && !back; }
 
-    /** Messages, titles and chat wait while nothing of the world can be seen: their time runs only from the fade on. */
-    public static boolean quiet() { return state == State.BLACK || state == State.FILM || state == State.HOLD; }
+    /** Messages, titles and chat wait until the world is wholly there: neither are they drawn before, nor does their time run. */
+    public static boolean quiet() { return covers(); }
+    /** The fade shows the world and the game's own bars, nothing that other mods or the chat have to say. */
+    public static void layer(RenderGuiLayerEvent.Pre e) { if (!quiet()) return; ResourceLocation n = e.getName(); if (!n.getNamespace().equals("minecraft") || n.equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CHAT) || n.equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.TITLE) || n.equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.OVERLAY_MESSAGE)) e.setCanceled(true); }
     /** Other mods greet a new player with windows of their own: they open one after the other when the world is in sight. A window that asks again takes its own old place. */
     private static void keep(Screen n) { LATER.removeIf(o -> o == n || o.getClass() == n.getClass()); if (LATER.size() < 8) LATER.add(n); LOG.info("[Intro] {} waits for the end of the film", n.getClass().getName()); }
     private static void next(Minecraft mc) { while (!LATER.isEmpty()) { Screen n = LATER.poll(); if (n instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> c && c.getMenu() != mc.player.containerMenu) continue; mc.setScreen(n); return; } }
     /** No other mod gets to see keys and mouse while the film runs. */
     public static void key(ScreenEvent.KeyPressed.Pre e) { if (e.getScreen() instanceof Curtain) { touched(); e.setCanceled(true); } }
+    /** Nor does anybody draw something of their own on it, which the fade would show. */
+    public static void drawn(ScreenEvent.Render.Pre e) { if (e.getScreen() instanceof Curtain) e.setCanceled(true); }
     public static void letter(ScreenEvent.CharacterTyped.Pre e) { if (e.getScreen() instanceof Curtain) e.setCanceled(true); }
     public static void button(ScreenEvent.MouseButtonPressed.Pre e) { if (e.getScreen() instanceof Curtain) { touched(); e.setCanceled(true); } }
     public static void wheel(ScreenEvent.MouseScrolled.Pre e) { if (e.getScreen() instanceof Curtain) e.setCanceled(true); }
