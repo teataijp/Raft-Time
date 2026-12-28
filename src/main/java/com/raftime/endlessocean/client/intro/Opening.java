@@ -84,6 +84,8 @@ public final class Opening {
     private static void next(Minecraft mc) { while (!LATER.isEmpty()) { Screen n = LATER.poll(); if (n instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> c && c.getMenu() != mc.player.containerMenu) continue; mc.setScreen(n); return; } }
     /** No other mod gets to see keys and mouse while the film runs. */
     public static void key(ScreenEvent.KeyPressed.Pre e) { if (e.getScreen() instanceof Curtain) { touched(); e.setCanceled(true); } }
+    /** Nor does anybody draw something of their own on it, which the fade would show. */
+    public static void drawn(ScreenEvent.Render.Pre e) { if (e.getScreen() instanceof Curtain) e.setCanceled(true); }
     public static void letter(ScreenEvent.CharacterTyped.Pre e) { if (e.getScreen() instanceof Curtain) e.setCanceled(true); }
     public static void button(ScreenEvent.MouseButtonPressed.Pre e) { if (e.getScreen() instanceof Curtain) { touched(); e.setCanceled(true); } }
     public static void wheel(ScreenEvent.MouseScrolled.Pre e) { if (e.getScreen() instanceof Curtain) e.setCanceled(true); }
