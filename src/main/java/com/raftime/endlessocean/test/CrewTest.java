@@ -161,10 +161,9 @@ public final class CrewTest {
     /** -Dendlessocean.crewtest.fights=N: the first fight of the script N times, each with a new ship and crew. In every other one our guns stay empty, so that her aim shows without her being shot to pieces first. */
     private static final int FIGHTS = Integer.getInteger("endlessocean.crewtest.fights", 0); private static final List<double[]> TALLY = new ArrayList<>(); private static int hits;
     private static void fights() {
-        Vec3 spot = sea.add(-40, 0, 60);
         for (int k = 0; k < FIGHTS; k++) { boolean silent = k % 2 == 1; int no = k;
-            step(1, "clear", () -> { HELM.values().remove(alice); for (Mob m : crew) m.discard(); crew.clear(); if (a != null) remove(a); a = null; alice.teleportTo(l, spot.x, 90, spot.z, 0, 0); l.getChunkSource().move(alice); });
-            for (int i = 0; i < 20; i++) step(20, "a place for her", () -> { if (a == null && l.isPositionEntityTicking(BlockPos.containing(spot))) a = hull(spot, alice); });
+            step(1, "clear", () -> { HELM.values().remove(alice); for (Mob m : crew) m.discard(); crew.clear(); if (a != null) remove(a); a = null; alice.teleportTo(l, sea.x - 40, 90, sea.z + 60, 0, 0); l.getChunkSource().move(alice); });
+            for (int i = 0; i < 20; i++) step(20, "a place for her", () -> { if (a == null && l.isPositionEntityTicking(BlockPos.containing(sea.add(-40, 0, 60)))) a = hull(sea.add(-40, 0, 60), alice); });
             step(60, "crew", () -> { for (int i = 0; i < 3; i++) crew.add(echo(a, alice.getUUID(), i % 2 == 0 ? 1 : -1, -3 + i)); }); step(20, "signed on", () -> { for (Mob m : crew) Crews.sign(alice, m); chest(a).clearContent(); if (!silent) { chest(a).setItem(0, new ItemStack(Items.OAK_PLANKS, 12)); chest(a).setItem(1, new ItemStack(ball(), 16)); } });
             call(1); step(1, "met", () -> { shots = mine = 0; SHOTS.clear(); SEEN.clear(); Raiders.LAST_WARNING = first = -1; early = -1; hits = 0; if (g != null) { n1 = Ships.profile(a.sub(l)).blocks; over = Ships.profile(g.sub(l)).blocks; } });
             during(1600, () -> { if (g != null && a.sub(l) != null) hits = Math.max(hits, a.damage.size() + n1 - Ships.profile(a.sub(l)).blocks); });
