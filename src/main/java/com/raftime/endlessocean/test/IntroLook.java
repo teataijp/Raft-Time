@@ -19,10 +19,10 @@ public final class IntroLook {
     private static void say(String s) { System.out.println("[CLIENTTEST] intro " + s); } private static void check(String n, boolean ok, Object d) { System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
     private static float heard() { return AL10.alGetListenerf(AL10.AL_GAIN); }
 
-    static void order(String[] a) throws Exception {
+    static void order(String[] a) {
         Minecraft mc = Minecraft.getInstance(); switch (a[1]) {
             case "mute" -> Opening.mute = a[2].equals("1");
-            case "space" -> { String k = a[2].equals("1") ? "keydown" : "keyup"; new ProcessBuilder("bash", "-c", "xdotool search --name 'Minecraft' windowfocus; sleep .2; xdotool " + k + " space").inheritIO().start(); }
+            case "space" -> { String k = a[2].equals("1") ? "keydown" : "keyup"; try { new ProcessBuilder("bash", "-c", "xdotool search --name 'Minecraft' windowfocus; sleep .2; xdotool " + k + " space").inheritIO().start(); } catch (java.io.IOException x) { check("a key", false, x); } }
             case "done" -> { check("the game is heard again", Math.abs(heard() - mc.options.getSoundSourceVolume(SoundSource.MASTER)) < .01 && Opening.ear() == 1, "listener " + heard() + ", setting " + mc.options.getSoundSourceVolume(SoundSource.MASTER)); Opening.mute = false; }
         }
     }
