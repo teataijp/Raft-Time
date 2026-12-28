@@ -26,7 +26,8 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libopenal1 ffmpeg xdotool pulseaudio pulseaudio-utils >/dev/null
-      - run: ./gradlew classes ${{ matrix.run.versions }} --console=plain | tail -5
+      - run: ./gradlew classes ${{ matrix.run.versions }} --console=plain 2>&1 | tail -15; exit ${PIPESTATUS[0]}
+        shell: bash
       - name: One server, one real client
         shell: bash
         run: |

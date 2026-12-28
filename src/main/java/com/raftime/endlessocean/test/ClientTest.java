@@ -181,10 +181,10 @@ public final class ClientTest {
         say(String.format(Locale.ROOT, "shot %s after %.1f s, %d frames a second, %s, at %.1f %.1f %.1f, wet %s, hold %.2f", a[1], age, mc.getFps(), mc.levelRenderer.getSectionStatistics(), mc.gameRenderer.getMainCamera().getPosition().x, mc.gameRenderer.getMainCamera().getPosition().y, mc.gameRenderer.getMainCamera().getPosition().z, mc.gameRenderer.getMainCamera().getFluidInCamera(), Ships.holdWater(mc.level, mc.gameRenderer.getMainCamera().getPosition())));
     }
 
-    private static net.minecraft.client.gui.screens.Screen asks; private static long since; private static int told;
+    private static net.minecraft.client.gui.screens.Screen asks; private static long asksFrom; private static int asksTimes;
     /** Before the world: windows of a big pack that want to be answered (warnings, a first start) are named and answered, and the world is opened if nobody has. */
     private static void waiting(Minecraft mc) {
-        long n = System.nanoTime(); if (mc.screen != asks) { asks = mc.screen; since = n; told = 0; } if (asks == null || (n - since) / 1e9 < 8 + 20 * told || told > 5) return; told++;
+        long n = System.nanoTime(); if (mc.screen != asks) { asks = mc.screen; asksFrom = n; asksTimes = 0; } if (asks == null || (n - asksFrom) / 1e9 < 8 + 20 * asksTimes || asksTimes > 5) return; asksTimes++;
         var all = asks.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.AbstractButton b && b.active && b.visible).map(c -> (net.minecraft.client.gui.components.AbstractButton) c).toList();
         say("waiting at " + asks.getClass().getName() + " \"" + asks.getTitle().getString() + "\", buttons " + all.stream().map(b -> b.getMessage().getString()).toList());
         if (asks instanceof net.minecraft.client.gui.screens.TitleScreen) { if (new File("saves/world").isDirectory()) mc.createWorldOpenFlows().openWorld("world", () -> say("the world did not open")); return; }
