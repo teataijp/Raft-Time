@@ -97,7 +97,7 @@ public final class Opening {
 
     /** At the end of every frame, before it goes to the window. */
     public static void frame(Minecraft mc) {
-        if (state == State.OFF) { if (watcher != null) watcher.run(); return; } long n = System.nanoTime(); double dt = Math.min(.25, (n - last) / 1e9); last = n; if (mc.level == null || mc.player == null) { drop(); return; }
+        if (state == State.OFF) { if (watcher != null) watcher.run(); return; } long n = System.nanoTime(); double dt = Math.min(2, (n - last) / 1e9); last = n; if (mc.level == null || mc.player == null) { drop(); return; }
         try { step(mc, dt); paint(mc); } catch (RuntimeException x) { LOG.error("[Intro] the film is given up", x); if (state == State.HOLD || state == State.FADE) drop(); else hold(); }
         if (watcher != null) watcher.run();
     }
@@ -105,7 +105,7 @@ public final class Opening {
         if (film != null) film.voice.volume = mute ? 0 : mc.options.getSoundSourceVolume(SoundSource.MASTER);
         if (state == State.LOADING) { if (loading(mc.screen)) return; turn(State.BLACK); }
         if (state == State.BLACK || state == State.FILM) {
-            boolean down = mc.isWindowActive() && InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_SPACE); if (!down) { armed = true; held = 0; } else if (armed) { touched(); held += dt; } if (held >= 1) { LOG.info("[Intro] skipped"); hold(); return; }
+            boolean down = mc.isWindowActive() && InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_SPACE); if (!down) { armed = true; held = 0; } else if (armed) { touched(); held += held == 0 ? 1e-3 : dt; } if (held >= 1) { LOG.info("[Intro] skipped"); hold(); return; }
             if (film == null || film.trouble != null || shader == null) { hold(); return; }
         }
         switch (state) {
