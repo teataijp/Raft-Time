@@ -185,7 +185,7 @@ public final class ClientTest {
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return;
         if (KEYS.isEmpty()) { Options o = mc.options; KEYS.putAll(Map.of("use", o.keyUse, "attack", o.keyAttack, "forward", o.keyUp, "back", o.keyDown, "left", o.keyLeft, "right", o.keyRight, "jump", o.keyJump, "sneak", o.keyShift)); o.pauseOnLostFocus = false; }
         if (mc.player.isDeadOrDying()) { if (++dead == 40) { mc.player.respawn(); say("pressed Respawn"); } return; }
-        dead = 0; if (mc.screen != null && !screens && !(mc.screen instanceof PortScreen) && !(mc.screen instanceof com.raftime.endlessocean.client.intro.Curtain)) mc.setScreen(null);
+        dead = 0; if (mc.screen != null && !screens && !(mc.screen instanceof PortScreen) && !IntroLook.mine(mc.screen)) mc.setScreen(null);
         var own = ClientState.mine(); var s = own == null ? null : own.sub();
         if (trace && s != null || ++t % 40 == 0) {
             Vec3 p = s == null ? null : Ships.toLocal(s.logicalPose(), mc.player.position()).subtract(Vec3.atLowerCornerOf(own.is.core()));

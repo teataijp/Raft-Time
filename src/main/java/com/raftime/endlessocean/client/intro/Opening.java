@@ -30,11 +30,11 @@ public final class Opening {
     private static final Logger LOG = LogUtils.getLogger();
     public enum State { OFF, LOADING, BLACK, FILM, HOLD, FADE }
     private static final double PICTURE = 3, SOUND = 4;
-    private static volatile State state = State.OFF; private static long since, touched, level, begun; private static int calm, waits; private static Film film; private static ShaderInstance shader; private static Screen later; private static boolean armed, back; private static double held; private static long last;
+    private static volatile State state = State.OFF; private static long since, touched, level, begun; private static int calm, waits; private static Film film; private static ShaderInstance shader; private static final java.util.ArrayDeque<Screen> LATER = new java.util.ArrayDeque<>(); private static boolean armed, back; private static double held; private static long last;
     /** Share of the game's own volume that is heard, 0 to 1. Read by the mixin of the listener. */
     private static volatile float ear = 1; private static float sent = 1;
     /** For tests: called with the finished picture. */
-    public static Runnable watcher; public static boolean mute;
+    public static Runnable watcher; public static boolean mute, broken;
 
     public static float ear() { return ear; }
     public static State state() { return state; }
@@ -52,10 +52,10 @@ public final class Opening {
     public static void receive(IntroNet.Show p) {
         if (!p.on()) { if (state != State.OFF && state != State.FADE) { LOG.info("[Intro] the server's time for it is up"); hold(); } return; } if (state != State.OFF) return;
         if (!Intro.allowed() || !EOConfig.INTRO.get()) { say(IntroNet.Said.DONE); return; }
-        Minecraft mc = Minecraft.getInstance(); LOG.info("[Intro] the opening film is due"); later = null; back = armed = false; held = 0; touched = 0; begun = last = System.nanoTime(); turn(State.LOADING); ear(0);
+        Minecraft mc = Minecraft.getInstance(); LOG.info("[Intro] the opening film is due"); LATER.clear(); back = armed = false; held = 0; touched = 0; begun = last = System.nanoTime(); turn(State.LOADING); ear(0);
         film = new Film(() -> open(mc, "film.m1v"), () -> open(mc, "film.ogg"), mc.options.soundDevice().get());
     }
-    private static java.io.InputStream open(Minecraft mc, String n) throws java.io.IOException { return mc.getResourceManager().open(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "intro/" + n)); }
+    private static java.io.InputStream open(Minecraft mc, String n) throws java.io.IOException { if (broken) throw new java.io.IOException("broken for a test"); return mc.getResourceManager().open(ResourceLocation.fromNamespaceAndPath(EndlessOcean.ID, "intro/" + n)); }
     private static void say(int what) { if (Minecraft.getInstance().getConnection() != null) PacketDistributor.sendToServer(new IntroNet.Said(what)); }
     static void touched() { touched = System.nanoTime(); }
     public static boolean touching() { return touched != 0 && System.nanoTime() - touched < 1_000_000_000L; }
@@ -66,7 +66,7 @@ public final class Opening {
         turn(State.HOLD); say(IntroNet.Said.ENDED);
     }
     /** Leaves everything as it was, at once. */
-    public static void drop() { if (film != null) film.close(); film = null; later = null; boolean was = state != State.OFF; state = State.OFF; if (was || ear != 1) ear(1); }
+    public static void drop() { if (film != null) film.close(); film = null; LATER.clear(); boolean was = state != State.OFF; state = State.OFF; if (was || ear != 1) ear(1); }
 
     /** The game's sounds go on, only nobody hears them; so nothing has piled up when they come back. */
     private static void ear(float v) { ear = v; if (Math.abs(v - sent) < .004f && v != 0 && v != 1) return; sent = v; Minecraft mc = Minecraft.getInstance(); mc.getSoundManager().updateSourceVolume(SoundSource.MASTER, mc.options.getSoundSourceVolume(SoundSource.MASTER)); }
@@ -75,11 +75,20 @@ public final class Opening {
     private static boolean leaving(Screen s) { return s instanceof DisconnectedScreen || s instanceof TitleScreen || s instanceof DeathScreen || s instanceof ErrorScreen || loading(s); }
     private static boolean covers() { return state == State.BLACK || state == State.FILM || state == State.HOLD || state == State.FADE && !back; }
 
-    /** Other mods greet a new player with windows of their own: the last of them opens when the world is in sight. */
-    public static void opening(ScreenEvent.Opening e) { Screen n = e.getNewScreen(); if (!covers() || n == null || n instanceof Curtain || leaving(n)) return; later = n; e.setCanceled(true); }
+    /** Messages, titles and chat wait while nothing of the world can be seen: their time runs only from the fade on. */
+    public static boolean quiet() { return state == State.BLACK || state == State.FILM || state == State.HOLD; }
+    /** Other mods greet a new player with windows of their own: they open one after the other when the world is in sight. A window that asks again takes its own old place. */
+    private static void keep(Screen n) { LATER.removeIf(o -> o == n || o.getClass() == n.getClass()); if (LATER.size() < 8) LATER.add(n); LOG.info("[Intro] {} waits for the end of the film", n.getClass().getName()); }
+    private static void next(Minecraft mc) { while (!LATER.isEmpty()) { Screen n = LATER.poll(); if (n instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> c && c.getMenu() != mc.player.containerMenu) continue; mc.setScreen(n); return; } }
+    /** No other mod gets to see keys and mouse while the film runs. */
+    public static void key(ScreenEvent.KeyPressed.Pre e) { if (e.getScreen() instanceof Curtain) { touched(); e.setCanceled(true); } }
+    public static void letter(ScreenEvent.CharacterTyped.Pre e) { if (e.getScreen() instanceof Curtain) e.setCanceled(true); }
+    public static void button(ScreenEvent.MouseButtonPressed.Pre e) { if (e.getScreen() instanceof Curtain) { touched(); e.setCanceled(true); } }
+    public static void wheel(ScreenEvent.MouseScrolled.Pre e) { if (e.getScreen() instanceof Curtain) e.setCanceled(true); }
+    public static void opening(ScreenEvent.Opening e) { Screen n = e.getNewScreen(); if (!covers() || n == null || n instanceof Curtain || leaving(n)) return; keep(n); e.setCanceled(true); }
     public static void tick(ClientTickEvent.Post e) {
-        if (state == State.OFF) return; Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return; if (state != State.LOADING || mc.screen != null) { if (!back) { Vec3 v = mc.player.getDeltaMovement(); mc.player.setDeltaMovement(0, Math.min(0, v.y), 0); } }
-        if (covers() && !(mc.screen instanceof Curtain) && (mc.screen == null || !leaving(mc.screen))) { if (mc.screen != null) later = mc.screen; mc.setScreen(new Curtain()); }
+        if (state == State.OFF && LATER.isEmpty()) return; Minecraft mc = Minecraft.getInstance(); if (mc.level == null || mc.player == null) return; if ((state == State.OFF || back) && mc.screen == null) next(mc); if (state == State.OFF) return; if (state != State.LOADING || mc.screen != null) { if (!back) { Vec3 v = mc.player.getDeltaMovement(); mc.player.setDeltaMovement(0, Math.min(0, v.y), 0); } }
+        if (covers() && !(mc.screen instanceof Curtain) && (mc.screen == null || !leaving(mc.screen))) { if (mc.screen != null) keep(mc.screen); mc.setScreen(new Curtain()); }
     }
     /** While the film runs the world is drawn only now and then: often enough that its pieces get built, seldom enough that the film stays smooth. */
     public static boolean hides() { if (state != State.FILM || film == null || film.dark()) return false; long n = System.nanoTime(); if (n - level > 1_000_000_000L) { level = n; return false; } return true; }
@@ -88,7 +97,7 @@ public final class Opening {
 
     /** At the end of every frame, before it goes to the window. */
     public static void frame(Minecraft mc) {
-        if (state == State.OFF) return; long n = System.nanoTime(); double dt = Math.min(.25, (n - last) / 1e9); last = n; if (mc.level == null || mc.player == null) { drop(); return; }
+        if (state == State.OFF) { if (watcher != null) watcher.run(); return; } long n = System.nanoTime(); double dt = Math.min(.25, (n - last) / 1e9); last = n; if (mc.level == null || mc.player == null) { drop(); return; }
         try { step(mc, dt); paint(mc); } catch (RuntimeException x) { LOG.error("[Intro] the film is given up", x); if (state == State.HOLD || state == State.FADE) drop(); else hold(); }
         if (watcher != null) watcher.run();
     }
@@ -104,7 +113,7 @@ public final class Opening {
             case BLACK -> { if (dt < .2) calm++; if (film.primed() && (calm >= 5 && age() > .5 || age() > 8)) { film.begin(); say(IntroNet.Said.RUNS); turn(State.FILM); LOG.info("[Intro] begins {} s after it was asked for", (System.nanoTime() - begun) / 1000000000L); } else if (age() > 40) { LOG.warn("[Intro] it does not get ready"); hold(); } }
             case FILM -> { if (film.ended()) hold(); }
             case HOLD -> { calm = mc.levelRenderer.hasRenderedAllSections() ? calm + 1 : 0; if (age() > .5 && calm > 5 || age() > 4) turn(State.FADE); }
-            case FADE -> { double s = Math.min(1, age() / SOUND); ear((float) (s * s)); if (age() >= PICTURE && !back) { back = true; say(IntroNet.Said.DONE); if (mc.screen instanceof Curtain) { Screen l = later; later = null; mc.setScreen(l); } } if (s >= 1) { state = State.OFF; ear(1); LOG.info("[Intro] the world is back"); } }
+            case FADE -> { double s = Math.min(1, age() / SOUND); ear((float) (s * s)); if (age() >= PICTURE && !back) { back = true; say(IntroNet.Said.DONE); if (mc.screen instanceof Curtain) { mc.setScreen(null); next(mc); } } if (s >= 1) { state = State.OFF; ear(1); LOG.info("[Intro] the world is back"); } }
             default -> { }
         }
     }
