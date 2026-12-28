@@ -72,7 +72,7 @@ public final class Gazetteer {
     public Isle order(ServerLevel l, BlockPos b) { Isle i = orderMaps(l, b); return i != null ? i : orderQuests(l, b); }
     /** Buildings for islands that the pack's quest book sends the player to, and how wide an island they need. Left to the draw, some stood nowhere within a voyage. The Frosted Prison is 175 blocks wide and only ever fits a huge island; those that fit elsewhere leave the huge ones to it and to towns. */
     private static final Map<String, Integer> QUESTS = new LinkedHashMap<>(); private static final int HUGE = 999; static { QUESTS.put("cataclysm:frosted_prison", HUGE); QUESTS.put("cataclysm:cursed_pyramid", 100); for (String s : List.of("abandoned_spire", "abandoned_temple", "abandoned_village", "desert_occupied_village", "desert_site", "desert_temple")) QUESTS.put("cataclysm:" + s, 70); QUESTS.put("evilcraft:dark_temple", 70); }
-    private static final int CALM = Integer.getInteger("endlessocean.quests.from", 1500), TRIES = 6;
+    private static final int CALM = Integer.getInteger("endlessocean.quests.from", 2500), TRIES = 6;
     /** The same for those of the quest book: when one stands nowhere within a voyage, an island nobody has seen is promised it, not too near the start and none with people or a trial. Where it finds no room the next one is asked, a few times. */
     public Isle orderQuests(ServerLevel l, BlockPos b) {
         if (a.sea.allSurface() || l.dimension() != net.minecraft.world.level.Level.OVERWORLD) return null; Map<String, Integer> stand = standing(b.getX(), b.getZ(), Isles.AROUND); List<Isle> isles = null;
