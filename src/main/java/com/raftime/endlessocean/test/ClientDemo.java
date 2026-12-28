@@ -176,8 +176,8 @@ public final class ClientDemo {
     private static void intro() throws Exception {
         long t0 = System.nanoTime(); check("the film is offered at the first join", get(() -> com.raftime.endlessocean.session.Intro.watching(me)), ""); while (get(() -> com.raftime.endlessocean.session.Intro.watching(me)) && System.nanoTime() - t0 < 400e9) Thread.sleep(100);
         double s = (System.nanoTime() - t0) / 1e9; check("and is over by itself", s > 80 && s < 300, String.format(Locale.ROOT, "%.0f s with loading", s)); ticks(60); shot("intro_after", 0);
-        for (int k = 0; k < 2; k++) { int n = k; order("film mute " + (n == 0 ? 1 : 0)); ticks(20); on(() -> com.raftime.endlessocean.session.Intro.show(me)); Thread.sleep(n == 0 ? 25000 : 12000); order("film space 1"); Thread.sleep(3000); order("film space 0"); t0 = System.nanoTime(); while (get(() -> com.raftime.endlessocean.session.Intro.watching(me)) && System.nanoTime() - t0 < 60e9) Thread.sleep(50); check("skipped with Space held, round " + (n + 1), (System.nanoTime() - t0) / 1e9 < 14, String.format(Locale.ROOT, "%.1f s after the key was let go", (System.nanoTime() - t0) / 1e9)); ticks(100); }
-        order("film done"); ticks(40); shot("intro_end", 0);
+        for (int k = 0; k < 2; k++) { int n = k; order("opening mute " + (n == 0 ? 1 : 0)); ticks(20); on(() -> com.raftime.endlessocean.session.Intro.show(me)); Thread.sleep(n == 0 ? 25000 : 12000); order("opening space 1"); Thread.sleep(3000); order("opening space 0"); t0 = System.nanoTime(); while (get(() -> com.raftime.endlessocean.session.Intro.watching(me)) && System.nanoTime() - t0 < 60e9) Thread.sleep(50); check("skipped with Space held, round " + (n + 1), (System.nanoTime() - t0) / 1e9 < 14, String.format(Locale.ROOT, "%.1f s after the key was let go", (System.nanoTime() - t0) / 1e9)); ticks(100); }
+        order("opening done"); ticks(40); shot("intro_end", 0);
     }
 
     /** The enemy ships: each alone, from the bow, the side and the stern, on deck and below, at two levels, in calm and in a storm; then the three together. */

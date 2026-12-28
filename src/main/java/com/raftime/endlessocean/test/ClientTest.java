@@ -43,7 +43,7 @@ public final class ClientTest {
         switch (a[0]) {
             // shot NAME [settle seconds]: waits until the chunks in sight are built, at most that long
             case "shot", "wait", "drawn" -> { SHOTS.add(a); if (SHOTS.size() == 1) { waited = 0; asked = System.nanoTime(); } }
-            case "film" -> IntroLook.order(a);
+            case "opening" -> IntroLook.order(a);
             case "cam" -> mc.options.setCameraType(CameraType.valueOf(a[1]));
             case "hud" -> mc.options.hideGui = a[1].equals("0");
             case "far" -> mc.options.renderDistance().set(Integer.parseInt(a[1]));

@@ -13,7 +13,7 @@ import java.io.File;
 import java.util.Locale;
 
 /** Watches the opening film in the automated client run: pictures at set moments, what the listener really hears of the game, odd window shapes, other windows that want to open. */
-final class IntroLook {
+public final class IntroLook {
     private IntroLook() {}
     private static final double[] AT = {2, 7, 15, 22, 26, 33, 37, 42, 53, 68, 81, 88, 91}, FADE = {.05, .75, 1.5, 2.25, 2.9}; private static int next, round, fades; private static Opening.State was = Opening.State.OFF; private static long since, frames, worst, prev; private static int act; private static float loudest;
     private static void say(String s) { System.out.println("[CLIENTTEST] intro " + s); } private static void check(String n, boolean ok, Object d) { System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
@@ -26,7 +26,7 @@ final class IntroLook {
             case "done" -> { check("the game is heard again", Math.abs(heard() - mc.options.getSoundSourceVolume(SoundSource.MASTER)) < .01 && Opening.ear() == 1, "listener " + heard() + ", setting " + mc.options.getSoundSourceVolume(SoundSource.MASTER)); Opening.mute = false; }
         }
     }
-    static void frame() {
+    public static void frame() {
         Minecraft mc = Minecraft.getInstance(); Opening.State s = Opening.state(); long n = System.nanoTime();
         if (s != was) { say(was + " to " + s + " at " + System.currentTimeMillis() + (was == Opening.State.FILM ? ", " + frames + " frames, slowest " + worst / 1000000 + " ms" : "")); if (s == Opening.State.FILM) { round++; next = act = 0; frames = worst = 0; prev = n; loudest = 0; } fades = 0; was = s; since = n; }
         if (s == Opening.State.FILM) {
