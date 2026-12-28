@@ -273,11 +273,17 @@ public final class UpgradeTest {
         }
     }
     /** The hardest slowing at any speed, also below her own, where every ship brakes as ordinary ships do. */ private static double jolt; private static String joltAt = "";
-    private static double beam, freeWas; private static int gone; private static boolean watch; private static long tickAt;
+    private static final ArrayDeque<String> LAST = new ArrayDeque<>(); private static double beam, freeWas; private static int gone; private static boolean watch; private static long tickAt;
     /** Living sea that ends all at once right ahead of her: which side of her lane is asleep, how far she has drifted, and whether the server had just stumbled. */
     private static void lane() {
-        long t = System.nanoTime(), took = (t - tickAt) / 1000000; tickAt = t; double free = v.free, lost = freeWas - free; freeWas = free; if (!watch || lost < 8 || v.speed() < 5 || v.shore < 1e8 || v.sub(l) == null) return; if (gone++ > 5) return;
+        long t = System.nanoTime(), took = (t - tickAt) / 1000000; tickAt = t; if (!watch || v.sub(l) == null) { LAST.clear(); return; }
+        double free = v.edge <= 0 ? 0 : v.free, lost = freeWas - free; freeWas = free; LAST.addLast(f(v.speed()) + "/" + f(v.free) + "/" + f(v.edge) + "/" + f(v.lead) + "/" + took + "ms/" + f(v.at.x) + "/" + f(Math.toDegrees(v.yaw))); if (LAST.size() > 25) LAST.removeFirst();
+        if (lost < 8 && !(v.edge <= 0 && v.speed() > 5) || v.speed() < 5 || v.shore < 1e8) return; if (gone++ > 3) return;
         double way = Math.atan2(v.motion.vx, v.motion.vz), ux = Math.sin(way), uz = Math.cos(way); StringBuilder b = new StringBuilder(); for (int i = -2; i <= 2; i++) { b.append(i == -2 ? "" : " | "); double o = i * (beam + 1) / 2; for (int d = -8; d <= 40; d += 8) b.append(l.isPositionEntityTicking(BlockPos.containing(v.at.x + ux * d + uz * o, 63, v.at.z + uz * d - ux * o)) ? 'T' : l.getChunkSource().getChunkNow(Mth(v.at.x + ux * d + uz * o), Mth(v.at.z + uz * d - ux * o)) != null ? 'F' : '.'); }
+        StringBuilder why = new StringBuilder(); int told = 0; Object dist = null; try { dist = field(l.getChunkSource(), "distanceManager"); var m = DistanceManager.class.getDeclaredMethod("getTicketDebugString", long.class); m.setAccessible(true); Set<Long> seen = new HashSet<>();
+            for (int d = -8; d <= 24 && told < 4; d += 4) for (int i = -1; i <= 1; i++) { BlockPos q = BlockPos.containing(v.at.x + ux * d + uz * i * (beam + 1), 63, v.at.z + uz * d - ux * i * (beam + 1)); ChunkPos c = new ChunkPos(q); if (l.isPositionEntityTicking(q) || !seen.add(c.toLong())) continue; if (told++ == 4) break; why.append("\n[XTEST] tree   asleep ").append(c).append(' ').append(l.getChunkSource().getChunkDebugData(c).replace('\n', ' ')).append("; tickets ").append(m.invoke(dist, c.toLong())); }
+        } catch (Exception x) { why.append(x); }
+        System.out.println("[XTEST] note the ticks before: speed/free/allowed/lead/ms/x/heading " + LAST + why);
         System.out.println("[XTEST] note living sea ahead fell from " + f(free + lost) + " to " + f(free) + " at " + f(v.speed()) + ", x " + f(v.at.x) + ", her lane from " + f(v.at.x - beam - 1) + " to " + f(v.at.x + beam + 1) + ", course " + f(Math.toDegrees(way)) + ", tick took " + took + " ms, papers count " + f(v.motion.quick) + ", lead " + f(v.lead) + ", from one side to the other, 8 behind to 40 ahead: " + b);
     }
     private static int Mth(double x) { return (int) Math.floor(x) >> 4; }
@@ -287,7 +293,7 @@ public final class UpgradeTest {
         Map<Boolean, List<Double>> worst = new TreeMap<>(), any = new TreeMap<>(); long t0 = System.nanoTime(); int first = Integer.getInteger("endlessocean.upgradetest.first", 0);
         try { for (int k = 0; k < 24 && System.nanoTime() - t0 < 1000e9; k++) {
             boolean even = k % 2 == 1; ShipPhysics.fades = even; Vec3 at = lane(sea.add(-3600 + k % 9 * 900, 0, 1200 + k / 9 * 1600), 900);
-            if (beam > 0) { double gap = new double[]{.1, .3, .6, 1, 2}[(k / 2 + first) % 5], x = Math.ceil((at.x + beam + 1.5) / 16) * 16 - beam - 1.5 - gap; at = new Vec3(x, at.y, at.z); note("her lane ends " + gap + " blocks from the next row of chunks"); } at(at); make(at, 4); sail(at, 100); beam = get(() -> { var b = v.sub(l).getPlot().getBoundingBox(); return (b.maxX() - b.minX() + 1) / 2.0; }); freeWas = 0; gone = 0; watch = true; on(() -> ClientDemo.sails(l, v, true)); for (int i = 0; i < 40 && v.shore > 60; i++) ticks(10);
+            at = new Vec3(Math.floor(at.x / 16) * 16 + new double[]{14, 14.9, 11.5, 0, 3}[(k / 2 + first) % 5], at.y, at.z);
             List<Vec3> p = places(); double from = v.speed(); on(() -> Upgrades.set(l, v, Kind.SPEED, 0)); fresh(); for (int i = 0; i < 40 && v.shore > 60; i++) ticks(10); watch = false; double off = moved(p); boolean land = v.shore <= 60 || v.struckTimes > 0;
             note((even ? "repaired" : "as it was") + ", living sea lost at once " + gone + " times, papers out at " + f(from) + ", " + f(v.speed()) + " after twenty seconds, hardest " + f(brake) + (land ? ", land in her way, does not count" : "") + ", moved " + f(off) + ": " + why + "; at any speed " + f(jolt) + ": " + joltAt); if (!land && from > 14) { worst.computeIfAbsent(even, q -> new ArrayList<>()).add(brake); any.computeIfAbsent(even, q -> new ArrayList<>()).add(jolt); }
             if (even && !land) check("papers taken out slow her gently, " + k, brake < 14 && off < 1, f(brake) + ", moved " + f(off)); away();
