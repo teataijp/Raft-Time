@@ -17,7 +17,7 @@ final class Film implements AutoCloseable {
     private int width, height, stride, rows; private double rate = 60; private final int[] tex = new int[3]; private boolean made, any; private float light; volatile String trouble; int shown, missed; private int last = -1;
 
     Film(Voice.Source picture, Voice.Source sound, String device) {
-        source = picture; voice = new Voice(sound, device); voice.start(); hand = new Thread(this::decode, "Endless Ocean film picture"); hand.setDaemon(true); hand.start();
+        source = picture; voice = new Voice(sound, device); voice.start(); hand = new Thread(this::decode, "Endless Ocean film picture"); hand.setDaemon(true); hand.setPriority(Thread.NORM_PRIORITY + 1); hand.start();
     }
     private void decode() {
         List<Slot> all = new ArrayList<>();
@@ -25,13 +25,15 @@ final class Film implements AutoCloseable {
             synchronized (this) { width = m.width; height = m.height; stride = m.stride; rows = m.rows; rate = m.rate; } int n = stride * rows;
             for (int i = 0; i < AHEAD; i++) { Slot s = new Slot(); s.y = MemoryUtil.memAlloc(n); s.cb = MemoryUtil.memAlloc(n / 4); s.cr = MemoryUtil.memAlloc(n / 4); all.add(s); } synchronized (this) { free.addAll(all); }
             for (int next = 0; ; ) {
-                Slot s; synchronized (this) { while (free.isEmpty() && !closed) wait(); if (closed) return; s = free.poll(); } Mpeg.Frame f = m.next(Math.max(0, (int) (voice.time() * rate) - next)); if (f == null) { synchronized (this) { over = true; free.add(s); } return; }
+                Slot s; synchronized (this) { while (!closed) { late(); if (!free.isEmpty()) break; wait(10); } if (closed) return; s = free.poll(); } Mpeg.Frame f = m.next(Math.max(0, (int) (voice.time() * rate) - next)); if (f == null) { synchronized (this) { over = true; free.add(s); } return; }
                 next = f.number + 1; s.number = f.number; s.y.clear(); s.y.put(f.y).flip(); s.cb.clear(); s.cb.put(f.cb).flip(); s.cr.clear(); s.cr.put(f.cr).flip(); long sum = 0; int k = 0; for (int i = 0; i < f.y.length; i += 997, k++) sum += f.y[i] & 255; s.light = sum / (float) k; synchronized (this) { ready.add(s); done++; }
             }
         } catch (InterruptedException | InterruptedIOException e) { /* closed */ } catch (Throwable e) { trouble = e.toString(); } finally {
             synchronized (this) { while (!closed) try { wait(); } catch (InterruptedException e) { closed = true; } ready.clear(); free.clear(); for (Slot s : all) { MemoryUtil.memFree(s.y); MemoryUtil.memFree(s.cb); MemoryUtil.memFree(s.cr); } all.clear(); }
         }
     }
+    /** Gives up pictures that are past already. Left to the drawing, a game with few frames a second would take only so many away each time, and the picture would fall further and further behind the sound. */
+    private void late() { int want = (int) (voice.time() * rate + .01); while (ready.size() > 1) { Slot a = ready.poll(); if (ready.peek().number > want) { ready.addFirst(a); return; } free.add(a); missed++; } }
     synchronized boolean primed() { return voice.ready && (done >= AHEAD - 2 || over); }
     void begin() { voice.begin(); }
     double time() { return voice.time(); }
