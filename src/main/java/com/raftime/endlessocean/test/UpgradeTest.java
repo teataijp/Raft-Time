@@ -262,11 +262,11 @@ public final class UpgradeTest {
     private static void newsea() throws Exception {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(SeaWatch.class); long all = System.nanoTime(); int first = Integer.getInteger("endlessocean.upgradetest.first", 1);
         for (int r = 0; r < 6 && System.nanoTime() - all < 900e9; r++) {
-            Vec3 at = lane(sea.add(((first + r) % 6 - 1.5) * 260, 0, r / 6 * 1600), 1300); at(at); settle(); int rows = 72, cx = (int) at.x >> 4, cz = (int) at.z >> 4, made = 0; long t0 = System.nanoTime(); boolean looked = false; StringBuilder b = new StringBuilder(); note("lane " + r + " at " + at);
+            Vec3 at = lane(sea.add(((first + r) % 6 - 1.5) * 260, 0, r / 6 * 1600), 1300); SeaWatch.guard = false; if (r % 2 == 1) for (int h = 0; h < 6; h++) { at(at.add(1200 + h * 700, 0, 900)); ticks(25 + 10 * h); } at(at); settle(); int rows = 72, cx = (int) at.x >> 4, cz = (int) at.z >> 4, made = 0; long t0 = System.nanoTime(); boolean looked = false; StringBuilder b = new StringBuilder(); note("lane " + r + " at " + at);
             try (SeaWatch w = new SeaWatch(l)) { for (int z = -3; z < rows && System.nanoTime() - t0 < 400e9; z += 4) { int q = z; long t1 = System.nanoTime(); on(() -> { for (int x = -4; x <= 4; x++) for (int i = 0; i < 4; i++) { ChunkPos c = new ChunkPos(cx + x, cz + q + i); l.getChunkSource().addRegionTicket(READY, c, 0, c); } });
                 while (!get(() -> { for (int x = -4; x <= 4; x++) for (int i = 0; i < 4; i++) if (l.getChunkSource().getChunkNow(cx + x, cz + q + i) == null) return false; return true; })) { Thread.sleep(200); if (!looked && System.nanoTime() - t1 > 12e9) { looked = true; look(new Vec3(at.x, 63, (cz + q + 1) * 16 + 8), "a row that waits, lane " + r); } if (System.nanoTime() - t0 > 400e9) break; }
                 made += 36; b.append(f((System.nanoTime() - t1) / 1e9)).append(' '); } }
-            double took = (System.nanoTime() - t0) / 1e9; note("lane " + r + ": " + made + " chunks of sea in " + f(took) + " s: " + f(made / took) + " a second; seconds for each four rows: " + b);
+            double took = (System.nanoTime() - t0) / 1e9; note("lane " + r + ": " + made + " chunks of sea in " + f(took) + " s: " + f(made / took) + " a second" + (r % 2 == 1 ? ", after six hops" : "") + SeaWatch.turned() + "; seconds for each four rows: " + b);
             on(() -> { for (int z = -3; z < rows + 4; z++) for (int x = -4; x <= 4; x++) { ChunkPos c = new ChunkPos(cx + x, cz + z); l.getChunkSource().removeRegionTicket(READY, c, 0, c); } });
         }
         check("watched", true, "");
