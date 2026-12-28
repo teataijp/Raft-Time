@@ -1,0 +1,401 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :downloadAssets
+Failed to read downloaded asset index: task ':downloadAssets' property 'assetPropertiesFile'
+Loaded 111 artifacts from /home/runner/work/Raft-Time/Raft-Time/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+
+> Task :writeServerLegacyClasspath
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[03:39:23] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --nogui]
+[03:39:23] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[03:39:23] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[03:39:23] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[03:39:23] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[03:39:23] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[03:39:23] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Curios API 9.6.1+1.21.1 (curios)
+		Echo Warrior 0.6.1 (echo_warrior)
+		Endless Ocean 2.1.0-beta.1.1 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+[03:39:24] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[03:39:24] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[03:39:24] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[03:39:24] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[03:39:24] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[03:39:24] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[03:39:24] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[03:39:24] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[03:39:25] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[03:39:27] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[03:39:34] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[03:39:34] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[03:39:34] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[03:39:34] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[03:39:34] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[03:39:34] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[03:39:34] [modloading-worker-0/INFO] [echo_warrior/]: Initializing Echo Warrior five-hero compatibility line for Minecraft 1.21.1
+[03:39:34] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[03:39:34] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[03:39:35] [modloading-sync-worker/INFO] [EndlessOcean/Echoes/]: 60 Echoes of the sea have joined Echo Warrior 0.6.1
+[03:39:36] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[03:39:36] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[03:39:36] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[03:39:37] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[03:39:37] [main/INFO] [minecraft/RecipeManager]: Loaded 1612 recipes
+[03:39:38] [main/INFO] [minecraft/AdvancementTree]: Loaded 1459 advancements
+[03:39:38] [main/INFO] [Curios API/]: Loaded 14 curio slots
+[03:39:38] [main/WARN] [minecraft/MappedRegistry]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: cataclysm:needs_black_steel_tool, cataclysm:needs_monstrosity_tool
+[03:39:38] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[03:39:38] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[03:39:38] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[03:39:38] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[03:39:38] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[03:39:38] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[03:39:38] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[03:39:38] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[03:39:38] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[03:39:38] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[03:39:38] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[03:39:38] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[03:39:38] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[03:39:38] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[03:39:38] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[03:39:38] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Raft-Time/Raft-Time/run/.sable/natives
+[2026-12-28T03:39:39.103594562Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[03:39:39] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[03:39:39] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the overworld is an ocean of islands
+[03:39:44] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crescent Bay at 0 0 (cherry slopes) in 5060 ms, 1501 KB
+[03:39:44] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] spawn on the beach at BlockPos{x=33, y=65, z=5}
+[03:39:44] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-28T03:39:44.810254067Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[03:39:44] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[03:39:44] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-28T03:39:44.851998690Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[03:39:44] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[03:39:44] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the Nether is a lava ocean
+[03:39:44] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[03:39:45] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[03:39:45] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[03:39:45] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[03:39:46] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[03:39:47] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[03:39:47] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[03:39:47] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[03:39:48] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[03:39:48] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[03:39:49] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[03:39:49] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[03:39:50] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Inverted Observatory at 2762 -3121 (pale) in 5592 ms, 2137 KB
+[03:39:50] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[03:39:50] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[03:39:52] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[03:39:52] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[03:39:52] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[03:39:53] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Soul Terraces at 0 0 (basalt tiers) in 3436 ms, 1671 KB
+[03:39:58] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew Gallows Reach at 559 489 (fen) in 6308 ms, 4147 KB
+[03:39:58] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[03:39:58] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[03:39:58] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[03:39:58] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[03:39:58] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[03:39:58] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[03:39:58] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[03:39:58] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[03:39:58] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[03:39:58] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[03:39:58] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[03:39:58] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[03:39:58] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[03:39:59] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[03:39:59] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[03:40:00] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[03:40:00] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[03:40:01] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[03:40:01] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 17081 ms
+[03:40:01] [Server thread/INFO] [minecraft/DedicatedServer]: Done (23.155s)! For help, type "help"
+[03:40:02] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[03:40:02] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[03:40:02] [Server thread/WARN] [ne.ne.ne.co.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[XTEST] ok   open water found: (-1905.0, 63.0, -1100.0) Echo Warrior present: true
+[03:40:02] [Server thread/INFO] [minecraft/PlayerList]: Alice[embedded] logged in with entity id 19 at (34.5, 65.0, 7.5)
+[03:40:02] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Alice
+[03:40:02] [Server thread/INFO] [minecraft/MinecraftServer]: Alice joined the game
+[03:40:02] [Server thread/INFO] [minecraft/PlayerList]: Bob[embedded] logged in with entity id 20 at (33.5, 65.0, 5.5)
+[03:40:02] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Bob
+[03:40:02] [Server thread/INFO] [minecraft/MinecraftServer]: Bob joined the game
+[03:40:02] [Server thread/INFO] [minecraft/PlayerList]: Carol[embedded] logged in with entity id 21 at (35.5, 65.0, 7.5)
+[03:40:02] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Carol
+[03:40:02] [Server thread/INFO] [minecraft/MinecraftServer]: Carol joined the game
+[03:40:08] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew Gallows Reach at -1477 -1670 (moor) in 4596 ms, 4300 KB
+[03:40:10] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 8282ms or 828 ticks behind
+[03:40:15] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Spine at -1349 -497 (frost) in 4547 ms, 3259 KB
+[03:40:21] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew Honeycomb Head at -2579 -1382 (honey) in 3672 ms, 3216 KB
+[03:40:32] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew Sunken Orchard at -2305 -508 (drowned garden) in 269 ms, 343 KB
+[XTEST] note 961 of 961 chunks of sea ready after 55.11 s
+[03:41:06] [Server thread/INFO] [echo_warrior/]: Generated 1.21.1 battlefield ruin at BlockPos{x=25, y=67, z=-26} with guaranteed relic block at BlockPos{x=23, y=67, z=-32}.
+[03:41:08] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Puffin Steps at -706 -1519 (black steps, white cap) in 1223 ms, 635 KB
+[XTEST] ok   a hull of 176 blocks has room for four to seven: 6
+[XTEST] ok   a click with an empty hand signs an Echo on: SUCCESS (-1902.6346074451592, 62.82896867975066, -1103.0432070276186)
+[XTEST] ok   a click with something in hand is left alone: 
+[XTEST] ok   somebody else's Echo is refused: 
+[XTEST] ok   the berths are the limit: 3 of 3
+[03:41:14] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Shattered Crown at -657 -499 (slate) in 6441 ms, 3114 KB
+[03:41:21] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Split Canyon at -2607 415 (ochre desert) in 6998 ms, 2488 KB
+[03:41:21] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1937 -927, 112 blocks from Alice's ship
+[03:41:26] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 65185ms or 6518 ticks behind
+[03:41:30] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate'/1109, l='ServerLevel[world]', x=-1920.81, y=64.94, z=-1033.44] died: Pirate was cut down by pirates
+[03:41:32] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate Captain'/1108, l='ServerLevel[world]', x=-1921.80, y=64.87, z=-1038.95] died: Pirate Captain was cut down by pirates
+[03:41:39] [Server thread/INFO] [minecraft/LivingEntity]: Named entity RomanLegionaryEchoEntity1211['Pirate'/1110, l='ServerLevel[world]', x=-1906.11, y=64.62, z=-1033.75] died: Pirate was cut down by pirates
+[XTEST] note one of ours fell to endlessocean.ghost_blade from null at tick 2199
+[03:41:41] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 3424ms or 342 ticks behind
+[03:41:41] [Server thread/INFO] [minecraft/LivingEntity]: Named entity RomanLegionaryEchoEntity1211['Pirate'/1111, l='ServerLevel[world]', x=-1894.61, y=63.32, z=-1009.14] died: Pirate was cut down by pirates
+[XTEST] note FIGHT 0 answered: her shots 9, in our box 1, within a block 5, blocks of ours worn or broken 5, hers lost 27, hands left 1, first ball 39, misses [0.0, 0.04, 0.74, 0.88, 0.99, 1.04, 1.16, 1.18, 1.2]
+[03:41:45] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Pilgrims Burden at -1375 558 (limestone pass) in 4243 ms, 2430 KB
+[03:41:55] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1923 -925, 112 blocks from Alice's ship
+[03:42:02] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew White Antlers at -3674 -311 (bone white) in 1421 ms, 1537 KB
+[03:42:04] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 12268ms or 1226 ticks behind
+[03:42:08] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate'/3612, l='ServerLevel[world]', x=-1925.64, y=66.02, z=-1028.10] died: Pirate was cut down by pirates
+[03:42:09] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Winter Garden at -3428 -2381 (warm valley) in 1367 ms, 1498 KB
+[03:42:11] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate Captain'/3611, l='ServerLevel[world]', x=-1919.50, y=62.75, z=-1028.56] died: Pirate Captain was cut down by pirates
+[03:42:25] [Server thread/INFO] [minecraft/LivingEntity]: Named entity GuandaoWarriorEchoEntity1211['Pirate'/3617, l='ServerLevel[world]', x=-1905.19, y=64.86, z=-1027.90] died: Pirate was cut down by pirates
+[03:42:27] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] inland_sea seed 261262 drawn again, blocked: [walk: swim to the temple isle]
+[03:42:29] [Server thread/INFO] [minecraft/LivingEntity]: Named entity RomanLegionaryEchoEntity1211['Pirate'/3621, l='ServerLevel[world]', x=-1903.61, y=62.99, z=-1025.66] died: Pirate was cut down by pirates
+[03:42:34] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 18690ms or 1869 ticks behind
+[03:42:36] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Inland Sea at -1913 -3110 (autumn) in 13793 ms, 5936 KB
+[XTEST] note FIGHT 1 silent: her shots 9, in our box 3, within a block 7, blocks of ours worn or broken 5, hers lost 0, hands left 1, first ball 39, misses [0.0, 0.0, 0.0, 0.31, 0.6, 0.94, 0.97, 2.01, 2.14]
+[03:42:56] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1866 -947, 112 blocks from Alice's ship
+[03:43:14] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 29439ms or 2943 ticks behind
+[03:43:33] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[03:43:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[03:43:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[03:43:50] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate'/5929, l='ServerLevel[world]', x=-1912.06, y=65.61, z=-1000.01] died: Pirate was cut down by pirates
+[03:43:50] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate'/5917, l='ServerLevel[world]', x=-1909.20, y=62.68, z=-994.44] died: Pirate was cut down by pirates
+[03:43:56] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate Captain'/5914, l='ServerLevel[world]', x=-1906.42, y=65.28, z=-977.03] died: Pirate Captain was cut down by pirates
+[XTEST] note one of ours fell to endlessocean.ghost_blade from null at tick 6615
+[03:44:01] [Server thread/INFO] [minecraft/LivingEntity]: Named entity VikingBerserkerEchoEntity1211['Pirate'/5936, l='ServerLevel[world]', x=-1913.98, y=63.10, z=-959.89] died: Pirate was cut down by pirates
+[03:44:02] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 36591ms or 3659 ticks behind
+[XTEST] note FIGHT 2 answered: her shots 10, in our box 4, within a block 8, blocks of ours worn or broken 2, hers lost 34, hands left 1, first ball 39, misses [0.0, 0.0, 0.0, 0.0, 0.26, 0.43, 0.67, 0.76, 1.1, 1.65]
+[03:44:28] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1836 -987, 112 blocks from Alice's ship
+[03:44:53] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 40319ms or 4031 ticks behind
+[03:44:57] [Server thread/INFO] [minecraft/LivingEntity]: Named entity RomanLegionaryEchoEntity1211['Pirate'/8507, l='ServerLevel[world]', x=-1930.21, y=65.31, z=-1024.90] died: Pirate was cut down by pirates
+[03:45:01] [Server thread/INFO] [minecraft/LivingEntity]: Named entity GuandaoWarriorEchoEntity1211['Pirate Captain'/8492, l='ServerLevel[world]', x=-1931.38, y=63.47, z=-1021.12] died: Pirate Captain was cut down by pirates
+[03:45:02] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/8500, l='ServerLevel[world]', x=-1930.29, y=62.76, z=-1020.28] died: Pirate was cut down by pirates
+[03:45:31] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/8515, l='ServerLevel[world]', x=-1930.46, y=64.66, z=-1004.91] died: Pirate was cut down by pirates
+[03:45:37] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Violet Fault at -400 -2509 (ashlar) in 7575 ms, 4282 KB
+[XTEST] note FIGHT 3 silent: her shots 6, in our box 1, within a block 4, blocks of ours worn or broken 4, hers lost 0, hands left 1, first ball 39, misses [0.0, 0.17, 0.33, 0.48, 1.03, 1.87]
+[03:45:46] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 42243ms or 4224 ticks behind
+[03:46:11] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -2036 -970, 112 blocks from Alice's ship
+[03:46:41] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 43429ms or 4342 ticks behind
+[03:46:41] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/11304, l='ServerLevel[world]', x=-1944.52, y=64.64, z=-1016.25] died: Pirate was cut down by pirates
+[XTEST] note one of ours fell to endlessocean.ghost_blade from null at tick 10059
+[03:46:49] [Server thread/INFO] [minecraft/LivingEntity]: Named entity RomanLegionaryEchoEntity1211['Pirate'/11303, l='ServerLevel[world]', x=-1941.31, y=62.88, z=-1015.55] died: Pirate was cut down by pirates
+[03:46:49] [Server thread/INFO] [minecraft/LivingEntity]: Named entity GuandaoWarriorEchoEntity1211['Pirate Captain'/11302, l='ServerLevel[world]', x=-1939.58, y=62.94, z=-1011.19] died: Pirate Captain was cut down by pirates
+[03:47:19] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/11305, l='ServerLevel[world]', x=-1939.68, y=64.99, z=-988.44] died: Pirate was cut down by pirates
+[03:47:28] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Gilded Exchange at -561 556 (blossom harbour) in 3277 ms, 3124 KB
+[XTEST] note FIGHT 4 answered: her shots 7, in our box 2, within a block 3, blocks of ours worn or broken 4, hers lost 30, hands left 1, first ball 39, misses [0.0, 0.0, 0.05, 1.94, 2.36, 5.98, 7.1]
+[03:47:33] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 40750ms or 4075 ticks behind
+[03:47:53] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1911 -925, 112 blocks from Alice's ship
+[03:48:24] [Server thread/INFO] [minecraft/LivingEntity]: Named entity GuandaoWarriorEchoEntity1211['Pirate'/13722, l='ServerLevel[world]', x=-1950.43, y=63.72, z=-1018.29] died: Pirate was cut down by pirates
+[03:48:24] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 40613ms or 4061 ticks behind
+[03:48:24] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate Captain'/13712, l='ServerLevel[world]', x=-1951.47, y=63.67, z=-1019.06] died: Pirate Captain was cut down by pirates
+[03:48:53] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Winter Longhouse at -3555 370 (grey stone) in 2591 ms, 2073 KB
+[03:48:54] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/13723, l='ServerLevel[world]', x=-1957.26, y=62.89, z=-1000.79] died: Pirate was cut down by pirates
+[XTEST] note one of ours fell to endlessocean.ghost_blade from null at tick 12854
+[03:48:58] [Server thread/INFO] [minecraft/LivingEntity]: Named entity GuandaoWarriorEchoEntity1211['Pirate'/13727, l='ServerLevel[world]', x=-1955.37, y=62.90, z=-996.32] died: Pirate was cut down by pirates
+[XTEST] note FIGHT 5 silent: her shots 9, in our box 2, within a block 7, blocks of ours worn or broken 6, hers lost 0, hands left 1, first ball 39, misses [0.0, 0.0, 0.4, 0.49, 0.54, 0.78, 0.79, 2.25, 2.42]
+[03:49:12] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 37231ms or 3723 ticks behind
+[03:49:31] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1962 -920, 112 blocks from Alice's ship
+[03:50:08] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 44106ms or 4410 ticks behind
+[03:50:39] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate'/16358, l='ServerLevel[world]', x=-1968.92, y=63.27, z=-992.31] died: Pirate was cut down by pirates
+[03:50:41] [Server thread/INFO] [minecraft/LivingEntity]: Named entity GuandaoWarriorEchoEntity1211['Pirate Captain'/16354, l='ServerLevel[world]', x=-1972.05, y=63.81, z=-980.17] died: Pirate Captain was cut down by pirates
+[03:50:42] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/16362, l='ServerLevel[world]', x=-1968.44, y=62.67, z=-975.60] died: Pirate was cut down by pirates
+[03:50:47] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/16365, l='ServerLevel[world]', x=-1975.44, y=63.99, z=-962.54] died: Pirate was cut down by pirates
+[XTEST] note FIGHT 6 answered: her shots 12, in our box 3, within a block 9, blocks of ours worn or broken 9, hers lost 34, hands left 1, first ball 144, misses [0.0, 0.0, 0.0, 0.29, 0.3, 0.37, 0.38, 0.56, 0.99, 1.02, 1.17, 1.21]
+[03:51:01] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 42192ms or 4219 ticks behind
+[03:51:16] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1893 -938, 112 blocks from Alice's ship
+[03:51:48] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/18954, l='ServerLevel[world]', x=-1966.56, y=64.88, z=-1015.99] died: Pirate was cut down by pirates
+[03:51:52] [Server thread/INFO] [minecraft/LivingEntity]: Named entity VikingBerserkerEchoEntity1211['Pirate'/18959, l='ServerLevel[world]', x=-1968.39, y=64.68, z=-1015.31] died: Pirate was cut down by pirates
+[03:51:57] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 44814ms or 4481 ticks behind
+[03:52:22] [Server thread/INFO] [minecraft/LivingEntity]: Named entity RomanLegionaryEchoEntity1211['Pirate Captain'/18953, l='ServerLevel[world]', x=-1977.09, y=62.81, z=-1007.54] died: Pirate Captain was cut down by pirates
+[03:52:26] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate'/18961, l='ServerLevel[world]', x=-1978.61, y=65.03, z=-1004.96] died: Pirate was cut down by pirates
+[XTEST] note FIGHT 7 silent: her shots 10, in our box 1, within a block 5, blocks of ours worn or broken 6, hers lost 0, hands left 1, first ball 39, misses [0.0, 0.14, 0.2, 0.45, 0.97, 1.03, 1.86, 1.86, 2.06, 2.54]
+[03:52:49] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 41512ms or 4151 ticks behind
+[03:53:03] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -2021 -944, 112 blocks from Alice's ship
+[03:53:46] [Server thread/INFO] [minecraft/LivingEntity]: Named entity RomanLegionaryEchoEntity1211['Pirate'/21289, l='ServerLevel[world]', x=-1968.83, y=63.68, z=-1020.20] died: Pirate was cut down by pirates
+[XTEST] note one of ours fell to endlessocean.ghost_blade from null at tick 18677
+[03:53:51] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 50757ms or 5075 ticks behind
+[03:54:15] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate Captain'/21284, l='ServerLevel[world]', x=-1982.76, y=64.93, z=-1013.05] died: Pirate Captain was cut down by pirates
+[03:54:16] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/21290, l='ServerLevel[world]', x=-1983.11, y=62.92, z=-1011.19] died: Pirate was cut down by pirates
+[03:54:21] [Server thread/INFO] [minecraft/LivingEntity]: Named entity GuandaoWarriorEchoEntity1211['Pirate'/21291, l='ServerLevel[world]', x=-1989.05, y=62.04, z=-976.36] died: Pirate was cut down by pirates
+[XTEST] note FIGHT 8 answered: her shots 10, in our box 3, within a block 6, blocks of ours worn or broken 4, hers lost 25, hands left 1, first ball 43, misses [0.0, 0.0, 0.0, 0.01, 0.41, 0.93, 1.36, 1.77, 3.04, 3.78]
+[03:54:43] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 40741ms or 4074 ticks behind
+[03:54:53] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1922 -927, 112 blocks from Alice's ship
+[03:55:22] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/23864, l='ServerLevel[world]', x=-1965.27, y=64.89, z=-1018.89] died: Pirate was cut down by pirates
+[03:55:26] [Server thread/INFO] [minecraft/LivingEntity]: Named entity RomanLegionaryEchoEntity1211['Pirate Captain'/23859, l='ServerLevel[world]', x=-1968.99, y=63.23, z=-1024.60] died: Pirate Captain was cut down by pirates
+[03:55:39] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 45204ms or 4520 ticks behind
+[03:55:57] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Long Kiln at 537 -626 (ochre hill) in 603 ms, 851 KB
+[03:55:58] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/23860, l='ServerLevel[world]', x=-1984.25, y=62.85, z=-1011.88] died: Pirate was cut down by pirates
+[03:56:03] [Server thread/INFO] [minecraft/LivingEntity]: Named entity GuandaoWarriorEchoEntity1211['Pirate'/23868, l='ServerLevel[world]', x=-1985.35, y=62.86, z=-1012.51] died: Pirate was cut down by pirates
+[XTEST] note FIGHT 9 silent: her shots 6, in our box 1, within a block 6, blocks of ours worn or broken 6, hers lost 0, hands left 1, first ball 39, misses [0.0, 0.19, 0.42, 0.57, 0.68, 0.75]
+[03:56:30] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 39968ms or 3996 ticks behind
+[03:56:37] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -2036 -957, 112 blocks from Alice's ship
+[03:57:13] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/26384, l='ServerLevel[world]', x=-1970.91, y=62.89, z=-1026.27] died: Pirate was cut down by pirates
+[03:57:16] [Server thread/INFO] [minecraft/LivingEntity]: Named entity GuandaoWarriorEchoEntity1211['Pirate Captain'/26383, l='ServerLevel[world]', x=-1972.48, y=63.23, z=-1025.85] died: Pirate Captain was cut down by pirates
+[03:57:19] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/26385, l='ServerLevel[world]', x=-1973.68, y=62.89, z=-1025.67] died: Pirate was cut down by pirates
+[03:57:25] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 44476ms or 4447 ticks behind
+[03:57:46] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate'/26393, l='ServerLevel[world]', x=-1981.96, y=63.88, z=-1004.17] died: Pirate was cut down by pirates
+[XTEST] note FIGHT 10 answered: her shots 5, in our box 1, within a block 4, blocks of ours worn or broken 1, hers lost 27, hands left 1, first ball 79, misses [0.0, 0.17, 0.46, 0.59, 1.52]
+[03:58:17] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 40574ms or 4057 ticks behind
+[03:58:22] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1970 -924, 112 blocks from Alice's ship
+[03:59:02] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/28836, l='ServerLevel[world]', x=-1968.18, y=64.86, z=-1029.28] died: Pirate was cut down by pirates
+[03:59:16] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 48352ms or 4835 ticks behind
+[03:59:29] [Server thread/INFO] [minecraft/LivingEntity]: Named entity VikingBerserkerEchoEntity1211['Pirate Captain'/28834, l='ServerLevel[world]', x=-1976.55, y=62.86, z=-1014.86] died: Pirate Captain was cut down by pirates
+[03:59:31] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/28835, l='ServerLevel[world]', x=-1974.90, y=63.26, z=-1014.59] died: Pirate was cut down by pirates
+[03:59:35] [Server thread/INFO] [minecraft/LivingEntity]: Named entity RomanLegionaryEchoEntity1211['Pirate'/28837, l='ServerLevel[world]', x=-1976.44, y=62.97, z=-1016.04] died: Pirate was cut down by pirates
+[03:59:35] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Hanging Isles at -2678 -3565 (blossom) in 7127 ms, 4379 KB
+[XTEST] note FIGHT 11 silent: her shots 10, in our box 2, within a block 6, blocks of ours worn or broken 7, hers lost 0, hands left 1, first ball 55, misses [0.0, 0.0, 0.37, 0.66, 0.69, 0.83, 1.08, 1.21, 1.23, 1.7]
+[04:00:09] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 42142ms or 4214 ticks behind
+[04:00:11] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -2053 -983, 112 blocks from Alice's ship
+[04:00:52] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/31241, l='ServerLevel[world]', x=-1965.12, y=63.58, z=-1027.51] died: Pirate was cut down by pirates
+[04:00:55] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/31233, l='ServerLevel[world]', x=-1966.15, y=64.92, z=-1027.30] died: Pirate was cut down by pirates
+[04:01:12] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 51446ms or 5144 ticks behind
+[XTEST] note one of ours fell to endlessocean.ghost_blade from null at tick 27826
+[04:01:27] [Server thread/INFO] [minecraft/LivingEntity]: Named entity RomanLegionaryEchoEntity1211['Pirate Captain'/31227, l='ServerLevel[world]', x=-1971.50, y=65.06, z=-1005.76] died: Pirate Captain was cut down by pirates
+[04:01:31] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/31249, l='ServerLevel[world]', x=-1980.14, y=64.93, z=-991.93] died: Pirate was cut down by pirates
+[XTEST] note FIGHT 12 answered: her shots 7, in our box 2, within a block 2, blocks of ours worn or broken 3, hers lost 32, hands left 1, first ball 39, misses [0.0, 0.0, 1.02, 1.13, 1.17, 1.67, 2.21]
+[04:02:04] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -2019 -946, 112 blocks from Alice's ship
+[04:02:06] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 43016ms or 4301 ticks behind
+[04:02:38] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate'/33662, l='ServerLevel[world]', x=-1961.43, y=64.85, z=-1022.00] died: Pirate was cut down by pirates
+[04:02:40] [Server thread/INFO] [minecraft/LivingEntity]: Named entity GuandaoWarriorEchoEntity1211['Pirate'/33663, l='ServerLevel[world]', x=-1958.82, y=62.82, z=-1023.32] died: Pirate was cut down by pirates
+[04:02:47] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate Captain'/33661, l='ServerLevel[world]', x=-1958.42, y=62.89, z=-1028.16] died: Pirate Captain was cut down by pirates
+[04:03:09] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 51859ms or 5185 ticks behind
+[04:03:16] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/33664, l='ServerLevel[world]', x=-1963.50, y=65.61, z=-1018.96] died: Pirate was cut down by pirates
+[XTEST] note FIGHT 13 silent: her shots 6, in our box 1, within a block 3, blocks of ours worn or broken 5, hers lost 0, hands left 1, first ball 50, misses [0.0, 0.09, 0.15, 1.11, 2.17, 2.47]
+[04:03:53] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1899 -934, 112 blocks from Alice's ship
+[04:03:57] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 37967ms or 3796 ticks behind
+[04:04:28] [Server thread/INFO] [minecraft/LivingEntity]: Named entity GuandaoWarriorEchoEntity1211['Pirate'/35961, l='ServerLevel[world]', x=-1953.07, y=62.95, z=-1025.84] died: Pirate was cut down by pirates
+[04:04:30] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate Captain'/35955, l='ServerLevel[world]', x=-1951.80, y=64.83, z=-1020.08] died: Pirate Captain was cut down by pirates
+[04:04:55] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 46048ms or 4604 ticks behind
+[04:05:01] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Sowers Stair at 680 -1353 (mangrove) in 4204 ms, 2642 KB
+[04:05:01] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/35966, l='ServerLevel[world]', x=-1958.36, y=64.83, z=-1016.55] died: Pirate was cut down by pirates
+[04:05:04] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate'/35976, l='ServerLevel[world]', x=-1956.99, y=64.86, z=-1011.79] died: Pirate was cut down by pirates
+[XTEST] note FIGHT 14 answered: her shots 10, in our box 2, within a block 6, blocks of ours worn or broken 7, hers lost 26, hands left 1, first ball 64, misses [0.0, 0.0, 0.27, 0.29, 0.76, 0.85, 1.26, 1.31, 2.19, 2.74]
+[04:05:35] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -2050 -991, 112 blocks from Alice's ship
+[04:05:42] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 36208ms or 3620 ticks behind
+[04:06:06] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/38364, l='ServerLevel[world]', x=-1950.78, y=64.92, z=-1031.99] died: Pirate was cut down by pirates
+[04:06:07] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/38369, l='ServerLevel[world]', x=-1949.80, y=62.83, z=-1030.62] died: Pirate was cut down by pirates
+[04:06:12] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate Captain'/38352, l='ServerLevel[world]', x=-1945.45, y=64.95, z=-1020.96] died: Pirate Captain was cut down by pirates
+[04:06:37] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 44473ms or 4447 ticks behind
+[04:06:40] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/38376, l='ServerLevel[world]', x=-1948.27, y=64.93, z=-1019.42] died: Pirate was cut down by pirates
+[XTEST] note FIGHT 15 silent: her shots 6, in our box 1, within a block 1, blocks of ours worn or broken 9, hers lost 0, hands left 1, first ball 169, misses [0.0, 1.28, 1.91, 2.2, 2.37, 2.6]
+[04:07:18] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -2040 -977, 112 blocks from Alice's ship
+[04:07:29] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 40733ms or 4073 ticks behind
+[04:07:54] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/40816, l='ServerLevel[world]', x=-1944.31, y=64.04, z=-1026.49] died: Pirate was cut down by pirates
+[04:07:55] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate'/40817, l='ServerLevel[world]', x=-1943.18, y=62.94, z=-1025.83] died: Pirate was cut down by pirates
+[04:08:12] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[04:08:12] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[04:08:12] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[04:08:29] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 48856ms or 4885 ticks behind
+[04:08:30] [Server thread/INFO] [minecraft/LivingEntity]: Named entity VikingBerserkerEchoEntity1211['Pirate Captain'/40814, l='ServerLevel[world]', x=-1939.68, y=64.94, z=-1018.15] died: Pirate Captain was cut down by pirates
+[04:08:35] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/40819, l='ServerLevel[world]', x=-1938.89, y=62.88, z=-1008.16] died: Pirate was cut down by pirates
+[XTEST] note FIGHT 16 answered: her shots 9, in our box 0, within a block 2, blocks of ours worn or broken 12, hers lost 24, hands left 1, first ball 39, misses [0.42, 0.9, 1.24, 1.49, 1.74, 1.79, 2.03, 2.61, 2.76]
+[04:09:11] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1888 -938, 112 blocks from Alice's ship
+[04:09:26] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 46683ms or 4668 ticks behind
+[04:10:24] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate'/43155, l='ServerLevel[world]', x=-1937.38, y=64.81, z=-1020.86] died: Pirate was cut down by pirates
+[04:10:26] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate Captain'/43154, l='ServerLevel[world]', x=-1935.43, y=62.95, z=-1022.50] died: Pirate Captain was cut down by pirates
+[04:10:26] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 48640ms or 4864 ticks behind
+[04:10:30] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/43156, l='ServerLevel[world]', x=-1932.59, y=65.23, z=-1018.30] died: Pirate was cut down by pirates
+[04:10:33] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate'/43157, l='ServerLevel[world]', x=-1923.53, y=62.81, z=-1009.67] died: Pirate was cut down by pirates
+[XTEST] note FIGHT 17 silent: her shots 15, in our box 4, within a block 11, blocks of ours worn or broken 12, hers lost 0, hands left 1, first ball 39, misses [0.0, 0.0, 0.0, 0.0, 0.12, 0.12, 0.22, 0.28, 0.29, 0.49, 0.82, 1.48, 1.55, 1.82, 19.68]
+[04:11:01] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1916 -927, 112 blocks from Alice's ship
+[04:11:17] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 39828ms or 3982 ticks behind
+[04:11:36] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate'/45323, l='ServerLevel[world]', x=-1933.55, y=63.77, z=-1031.31] died: Pirate was cut down by pirates
+[04:11:36] [Server thread/INFO] [minecraft/LivingEntity]: Named entity VikingBerserkerEchoEntity1211['Pirate Captain'/45322, l='ServerLevel[world]', x=-1935.49, y=62.93, z=-1031.35] died: Pirate Captain was cut down by pirates
+[04:12:06] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Painters Delta at -1645 1583 (bright forest) in 2780 ms, 2014 KB
+[04:12:08] [Server thread/INFO] [minecraft/LivingEntity]: Named entity GuandaoWarriorEchoEntity1211['Pirate'/45324, l='ServerLevel[world]', x=-1927.60, y=65.53, z=-1023.70] died: Pirate was cut down by pirates
+[04:12:09] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 41479ms or 4147 ticks behind
+[04:12:12] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/45330, l='ServerLevel[world]', x=-1922.71, y=64.96, z=-1018.51] died: Pirate was cut down by pirates
+[XTEST] note FIGHT 18 answered: her shots 9, in our box 5, within a block 7, blocks of ours worn or broken 4, hers lost 30, hands left 1, first ball 39, misses [0.0, 0.0, 0.0, 0.0, 0.0, 0.09, 0.95, 1.03, 1.26]
+[04:12:41] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1910 -930, 112 blocks from Alice's ship
+[04:13:00] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 40122ms or 4012 ticks behind
+[04:13:10] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/47797, l='ServerLevel[world]', x=-1935.41, y=64.67, z=-1034.44] died: Pirate was cut down by pirates
+[04:13:14] [Server thread/INFO] [minecraft/LivingEntity]: Named entity GuandaoWarriorEchoEntity1211['Pirate'/47798, l='ServerLevel[world]', x=-1931.12, y=63.01, z=-1034.72] died: Pirate was cut down by pirates
+[04:13:17] [Server thread/INFO] [minecraft/LivingEntity]: Named entity VikingBerserkerEchoEntity1211['Pirate Captain'/47796, l='ServerLevel[world]', x=-1933.30, y=64.76, z=-1036.58] died: Pirate Captain was cut down by pirates
+[04:13:45] [Server thread/INFO] [minecraft/LivingEntity]: Named entity RomanLegionaryEchoEntity1211['Pirate'/47799, l='ServerLevel[world]', x=-1922.46, y=63.29, z=-1034.10] died: Pirate was cut down by pirates
+[04:13:52] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 40594ms or 4059 ticks behind
+[XTEST] note FIGHT 19 silent: her shots 6, in our box 1, within a block 1, blocks of ours worn or broken 5, hers lost 0, hands left 1, first ball 39, misses [0.0, 1.15, 1.23, 1.69, 1.76, 2.48]
+[04:14:25] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1834 -998, 112 blocks from Alice's ship
+[04:14:51] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 48051ms or 4805 ticks behind
+[04:15:01] [Server thread/INFO] [minecraft/LivingEntity]: Named entity VikingBerserkerEchoEntity1211['Pirate Captain'/50104, l='ServerLevel[world]', x=-1929.25, y=62.92, z=-1038.96] died: Pirate Captain was cut down by pirates
+[04:15:04] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/50105, l='ServerLevel[world]', x=-1928.00, y=65.44, z=-1045.87] died: Pirate was cut down by pirates
+[04:15:42] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/50109, l='ServerLevel[world]', x=-1919.79, y=62.74, z=-1041.65] died: Pirate was cut down by pirates
+[04:15:45] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/50114, l='ServerLevel[world]', x=-1920.92, y=65.15, z=-1046.63] died: Pirate was cut down by pirates
+[04:15:48] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 45902ms or 4590 ticks behind
+[XTEST] note FIGHT 20 answered: her shots 9, in our box 0, within a block 4, blocks of ours worn or broken 6, hers lost 20, hands left 1, first ball 49, misses [0.29, 0.31, 0.69, 0.82, 1.39, 1.43, 1.52, 1.7, 2.57]
+[04:16:16] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1883 -942, 112 blocks from Alice's ship
+[04:16:43] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 44360ms or 4436 ticks behind
+[04:16:50] [Server thread/INFO] [minecraft/LivingEntity]: Named entity RomanLegionaryEchoEntity1211['Pirate'/52464, l='ServerLevel[world]', x=-1933.17, y=64.83, z=-1039.96] died: Pirate was cut down by pirates
+[04:16:53] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate Captain'/52460, l='ServerLevel[world]', x=-1927.08, y=64.85, z=-1049.12] died: Pirate Captain was cut down by pirates
+[04:17:23] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Clockmakers Bluff at -2455 1551 (golden autumn) in 2186 ms, 1809 KB
+[04:17:24] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate'/52461, l='ServerLevel[world]', x=-1919.79, y=64.80, z=-1051.50] died: Pirate was cut down by pirates
+[04:17:26] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/52466, l='ServerLevel[world]', x=-1919.57, y=65.41, z=-1051.73] died: Pirate was cut down by pirates
+[04:17:34] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 39458ms or 3945 ticks behind
+[XTEST] note FIGHT 21 silent: her shots 8, in our box 2, within a block 6, blocks of ours worn or broken 6, hers lost 0, hands left 1, first ball 59, misses [0.0, 0.0, 0.2, 0.57, 0.66, 0.67, 1.39, 2.29]
+[04:18:00] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1894 -938, 112 blocks from Alice's ship
+[04:18:32] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 46864ms or 4686 ticks behind
+[04:19:11] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/55080, l='ServerLevel[world]', x=-1916.08, y=64.84, z=-1037.93] died: Pirate was cut down by pirates
+[04:19:12] [Server thread/INFO] [minecraft/LivingEntity]: Named entity VikingBerserkerEchoEntity1211['Pirate'/55077, l='ServerLevel[world]', x=-1917.03, y=63.83, z=-1033.93] died: Pirate was cut down by pirates
+[04:19:17] [Server thread/INFO] [minecraft/LivingEntity]: Named entity VikingBerserkerEchoEntity1211['Pirate Captain'/55076, l='ServerLevel[world]', x=-1919.89, y=63.35, z=-1018.84] died: Pirate Captain was cut down by pirates
+[XTEST] note FIGHT 22 answered: her shots 11, in our box 7, within a block 9, blocks of ours worn or broken 10, hers lost 42, hands left 2, first ball 129, misses [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.19, 0.23, 1.08, 1.42]
+[04:19:25] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 42084ms or 4208 ticks behind
+[04:19:47] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1957 -932, 112 blocks from Alice's ship
+[04:20:19] [Server thread/INFO] [minecraft/LivingEntity]: Named entity RomanLegionaryEchoEntity1211['Pirate'/57260, l='ServerLevel[world]', x=-1932.25, y=65.20, z=-1044.36] died: Pirate was cut down by pirates
+[04:20:20] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 43759ms or 4375 ticks behind
+[04:20:20] [Server thread/INFO] [minecraft/LivingEntity]: Named entity EgyptianArcherEchoEntity1211['Pirate Captain'/57259, l='ServerLevel[world]', x=-1931.48, y=65.29, z=-1045.18] died: Pirate Captain was cut down by pirates
+[04:20:52] [Server thread/INFO] [minecraft/LivingEntity]: Named entity VikingBerserkerEchoEntity1211['Pirate'/57263, l='ServerLevel[world]', x=-1926.36, y=64.83, z=-1064.17] died: Pirate was cut down by pirates
+[04:20:56] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Glassfin Shoal at -4608 -1363 (sea glass) in 249 ms, 374 KB
+[04:20:57] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/57264, l='ServerLevel[world]', x=-1927.04, y=62.87, z=-1066.21] died: Pirate was cut down by pirates
+[XTEST] note FIGHT 23 silent: her shots 8, in our box 3, within a block 7, blocks of ours worn or broken 8, hers lost 0, hands left 1, first ball 264, misses [0.0, 0.0, 0.0, 0.24, 0.26, 0.32, 0.65, 1.29]
+[04:21:10] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 39383ms or 3938 ticks behind
+[04:21:30] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1904 -938, 112 blocks from Alice's ship
+[04:21:58] [Server thread/INFO] [minecraft/LivingEntity]: Named entity JapaneseSamuraiEchoEntity1211['Pirate'/59698, l='ServerLevel[world]', x=-1922.04, y=61.81, z=-1037.13] died: Pirate was blown out of the water by Alice
+[04:22:06] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 44856ms or 4485 ticks behind
+[04:22:06] [Server thread/INFO] [minecraft/LivingEntity]: Named entity VikingBerserkerEchoEntity1211['Pirate'/59693, l='ServerLevel[world]', x=-1937.76, y=64.92, z=-1061.89] died: Pirate was cut down by pirates
+[04:22:32] [Server thread/INFO] [minecraft/LivingEntity]: Named entity RomanLegionaryEchoEntity1211['Pirate Captain'/59689, l='ServerLevel[world]', x=-1938.17, y=64.87, z=-1065.71] died: Pirate Captain was cut down by pirates
+[04:22:34] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Divers Well at -572 -3496 (mangrove) in 2089 ms, 1787 KB
+[04:22:36] [Server thread/INFO] [minecraft/LivingEntity]: Named entity VikingBerserkerEchoEntity1211['Pirate'/59695, l='ServerLevel[world]', x=-1932.63, y=63.98, z=-1059.97] died: Pirate was burned to a crisp while fighting Alice
+[XTEST] note FIGHT 24 answered: her shots 6, in our box 3, within a block 4, blocks of ours worn or broken 5, hers lost 31, hands left 1, first ball 39, misses [0.0, 0.0, 0.0, 0.49, 1.09, 1.81]
+[04:22:56] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 38969ms or 3896 ticks behind
+[04:23:12] [Server thread/INFO] [co.ra.en.is.Isles/]: [Pirates] WARSHIP of level 5 at -1849 -986, 112 blocks from Alice's ship
+[04:23:46] [Server thread/INFO] [minecraft/LivingEntity]: Named entity RomanLegionaryEchoEntity1211['Pirate'/61870, l='ServerLevel[world]', x=-1949.29, y=61.73, z=-1050.17] died: Pirate was cut down by pirates
+[04:23:50] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 43443ms or 4344 ticks behind
+[04:23:51] [Server thread/INFO] [minecraft/LivingEntity]: Named entity VikingBerserkerEchoEntity1211['Pirate'/61871, l='ServerLevel[world]', x=-1943.95, y=64.91, z=-1064.85] died: Pirate was cut down by pirates
+[04:23:53] [Server thread/INFO] [minecraft/LivingEntity]: Named entity GuandaoWarriorEchoEntity1211['Pirate Captain'/61869, l='ServerLevel[world]', x=-1944.44, y=62.88, z=-1056.47] died: Pirate Captain was cut down by pirates
+[04:24:12] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Tidelands at 529 -2455 (red dunes) in 1239 ms, 1147 KB
+[04:24:18] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Opal Quarry at -4314 417 (opal in andesite) in 914 ms, 1133 KB
+[04:24:19] [Server thread/INFO] [minecraft/LivingEntity]: Named entity AztecWarriorEchoEntity1211['Pirate'/61872, l='ServerLevel[world]', x=-1947.74, y=62.88, z=-1072.85] died: Pirate was cut down by pirates
