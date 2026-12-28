@@ -95,11 +95,13 @@ public final class Residents extends SavedData {
         boolean low = part == 0 && at.getY() <= l.getSeaLevel() + 1 && bed.getY() > at.getY() + 1, wet = v.isInWater();
         boolean lost = wet || still && !v.isSleeping() && (night && !at.closerThan(bed, 2) || work && (!there || !at.closerThan(job, 12))) || !at.closerThan(bed, 150); int n = lost ? t.getInt("eoLost") + 1 : 0;
         if (!still) t.putLong("eoAt", at.asLong()); BlockPos via = t.contains("eoVia") ? BlockPos.of(t.getLong("eoVia")) : null; if (via != null && (at.closerThan(via, 3) || part == 0 && !wet && !low)) { t.remove("eoVia"); via = null; }
-        if ((low || wet) && via == null) { via = around(v, q, at); if (via != null) t.putLong("eoVia", via.asLong()); }
+        // the next bend may lie up on a terrace, with them pacing about below it: that is seen at once, not only when they stand still
+        if (part > 0 && !there && !wet && via == null && !v.isSleeping() && v.onGround()) { BlockPos to = next(q, at, night); if (to != null && !reach(v, to)) { via = around(v, q, at, night, true); if (via != null) t.putLong("eoVia", via.asLong()); else if (at.closerThan(night ? bed : job, 8)) v.addTag(CLIMBS); /* a room drawn before 2.1 whose only way leads over the counter */ } }
+        if ((low || wet) && via == null) { via = around(v, q, at, night, false); if (via != null) t.putLong("eoVia", via.asLong()); }
         if ((wet || low || night || work && (!there || !at.closerThan(job, 6))) && !v.isSleeping()) lead(v, via != null ? via : next(q, at, night), wet || low ? .8f : .5f);
         if (n > 0 && n % 4 == 0 && l.getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.DoorBlock d && d.type().canOpenByHand()) { BlockState s = l.getBlockState(at); d.setOpen(v, l, s, at, !d.isOpen(s)); } // caught between a door and its frame
-        boolean shut = false; if (n > 0 && n % (v.isInWater() ? 3 : 6) == 0) { via = around(v, q, at); if (via != null) { t.putLong("eoVia", via.asLong()); lead(v, via, wet ? .8f : .5f); } else { t.remove("eoVia"); shut = true; } } // fell off a terrace, or shut in by a fence
-        if (n > 0 && n % 3 == 0 && (via == null || v.isInWater() || n % 6 == 3)) hop(v, q, at, night, shut ? .56 : .42); // over a kerb, off a railing, out of a doorway
+        boolean shut = false; if (n > 0 && n % (wet ? 3 : 6) == 0) { via = around(v, q, at, night, !wet); if (via != null) { t.putLong("eoVia", via.asLong()); lead(v, via, wet ? .8f : .5f); } else { t.remove("eoVia"); shut = true; } } // fell off a terrace, or shut in by a fence
+        if (n > 0 && (wet || n % 3 == 0 && (via == null || n % 6 == 3))) hop(v, q, at, via, night, shut ? .56 : wet ? .5 : .42, n > 8); // over a kerb, off a railing, up a bank
         if (n >= (v.isInWater() ? 10 : 20) && !watched(l, at) && !watched(l, bed)) { n = 0; home(l, v, q, at, v.isInWater() ? "in the water" : !at.closerThan(bed, 150) ? "far away" : night ? "not in bed" : "not at work"); }
         t.putInt("eoLost", n);
     }
@@ -107,8 +109,16 @@ public final class Residents extends SavedData {
         BlockPos bed = q.pos(); BlockState s = l.getBlockState(bed); if (!(s.getBlock() instanceof BedBlock)) return; String[] a = q.arg().split("\\|");
         BedBlock.findStandUpPosition(EntityType.VILLAGER, l, bed, s.getValue(BedBlock.FACING), 0).ifPresent(p -> { v.stopRiding(); v.getNavigation().stop(); if (BROUGHT.size() < 500) BROUGHT.add(a[2] + " " + a[1] + " " + why + " at " + at.toShortString() + " standing in " + name(l, at) + " on " + name(l, at.below()) + " bed " + bed.toShortString() + " work " + job(q).toShortString() + " time " + l.getDayTime() % 24000 + ahead(v, q, at, why)); v.teleportTo(p.x, p.y, p.z); });
     }
-    /** One small jump toward the next bend: whoever is caught on an edge comes free of it, and to people looking on it is only a hop. */
-    private static void hop(Villager v, Isle.Place q, BlockPos at, boolean night, double up) { if (!v.onGround() && !v.isInWater()) return; BlockPos to = next(q, at, night); if (to == null) to = night ? q.pos() : job(q); Vec3 d = Vec3.atBottomCenterOf(to).subtract(v.position()).multiply(1, 0, 1); if (d.lengthSqr() < 1) return; d = d.normalize().yRot((v.getRandom().nextFloat() - .5f) * 1.6f).scale(.24); v.setDeltaMovement(d.x, up, d.z); v.hasImpulse = true; }
+    /** One small jump along the way they mean to go: whoever is caught on an edge comes free of it, and to people looking on it is only a hop. wild = a little to the side, when straight on did not help. */
+    private static void hop(Villager v, Isle.Place q, BlockPos at, BlockPos via, boolean night, double up, boolean wild) {
+        if (!v.onGround() && !v.isInWater()) return; BlockPos goal = via != null ? via : next(q, at, night); if (goal == null) goal = night ? q.pos() : job(q); Vec3 to = null; var w = v.getNavigation().createPath(goal, 1); // the way can begin in the opposite direction: round a post, up the bank behind
+        if (w != null) for (int i = 0; i < w.getNodeCount() && to == null; i++) { Vec3 c = Vec3.atBottomCenterOf(w.getNodePos(i)); if (c.subtract(v.position()).horizontalDistance() > .75) to = c; } if (to == null) to = Vec3.atBottomCenterOf(goal);
+        Vec3 d = to.subtract(v.position()).multiply(1, 0, 1); if (d.lengthSqr() < .1) return; d = d.normalize().yRot(wild ? (v.getRandom().nextFloat() - .5f) * 1.6f : 0).scale(v.isInWater() ? .32 : .24); v.setDeltaMovement(d.x, up, d.z); v.hasImpulse = true;
+    }
+    private static boolean reach(Villager v, BlockPos p) { var w = v.getNavigation().createPath(p, 1); return w != null && w.canReach(); }
+    /** Furniture and goods. The game takes the top of a table for floor and plans ways over it, even where a carpet and a low ceiling leave no room for a head. */
+    public static final String CLIMBS = "endlessocean.climbs"; private static final Map<net.minecraft.world.level.block.Block, Boolean> GOODS = new java.util.concurrent.ConcurrentHashMap<>(); private static final String[] NAMES = {"barrel", "chest", "composter", "cauldron", "furnace", "smoker", "_table", "lectern", "stonecutter", "grindstone", "loom", "anvil", "hay_block", "bookshelf", "brewing_stand", "bee_nest", "beehive", "decorated_pot"};
+    public static boolean furniture(BlockState s) { if (s.getBlock() instanceof net.minecraft.world.level.block.StairBlock) return s.getValue(net.minecraft.world.level.block.StairBlock.HALF) == net.minecraft.world.level.block.state.properties.Half.TOP; return GOODS.computeIfAbsent(s.getBlock(), b -> { String n = BuiltInRegistries.BLOCK.getKey(b).getPath(); for (String k : NAMES) if (n.contains(k)) return true; return false; }); }
     private static String l(Villager v, BlockPos p) { return name((ServerLevel) v.level(), p); }
     public static String ahead(Villager v, Isle.Place q, BlockPos at, String why) { BlockPos to = next(q, at, why.equals("not in bed")); if (to == null) return " at the end of the way"; var p = v.getNavigation().createPath(to, 1); return " next bend " + to.toShortString() + (p == null ? " no path" : p.canReach() ? " path" : " path only to " + p.getEndNode().asBlockPos().toShortString()) + " at " + v.position() + " beside " + l(v, at.north()) + " " + l(v, at.east()) + " " + l(v, at.south()) + " " + l(v, at.west()) + " " + v.getBlockStateOn(); }
     /** Nobody is to see it happen. */
@@ -119,10 +129,10 @@ public final class Residents extends SavedData {
     private static BlockPos job(Isle.Place q) { String[] d = q.arg().split("\\|")[3].split(","); return q.pos().offset(Integer.parseInt(d[0]), Integer.parseInt(d[1]), Integer.parseInt(d[2])); }
     /** Shows somebody on the way home or to work the next bend of their own way. The last steps the game finds by itself. */
     private static void lead(Villager v, BlockPos to, float speed) { if (to != null) { v.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE); v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new net.minecraft.world.entity.ai.memory.WalkTarget(to, speed, 1)); } }
-    /** The nearest bend of somebody's own way that can be walked to from here. The nearest of all may lie up on a terrace they fell from. Null when there is none. */
-    private static BlockPos around(Villager v, Isle.Place q, BlockPos at) {
-        String[] a = q.arg().split("\\|"); if (a.length < 6 || a[5].isEmpty()) return null; List<BlockPos> p = new ArrayList<>(); for (String w : a[5].split(";")) { String[] d = w.split(","); BlockPos b = q.pos().offset(Integer.parseInt(d[0]), Integer.parseInt(d[1]), Integer.parseInt(d[2])); if (!b.closerThan(at, 3) && b.closerThan(at, 60)) p.add(b); }
-        p.sort(Comparator.comparingDouble(b -> b.distSqr(at))); for (BlockPos b : p) { var w = v.getNavigation().createPath(b, 1); if (w != null && w.canReach()) return b; } return null;
+    /** A bend of somebody's own way that can be walked to from here: the end of it if they are bound there, else the nearest. The nearest of all may lie up on a terrace they fell from. Null when there is none. */
+    private static BlockPos around(Villager v, Isle.Place q, BlockPos at, boolean home, boolean bound) {
+        String[] a = q.arg().split("\\|"); if (a.length < 6 || a[5].isEmpty()) return null; List<BlockPos> p = new ArrayList<>(); for (String w : a[5].split(";")) { String[] d = w.split(","); BlockPos b = q.pos().offset(Integer.parseInt(d[0]), Integer.parseInt(d[1]), Integer.parseInt(d[2])); if (!b.closerThan(at, bound ? 2 : 3) && b.closerThan(at, 60)) p.add(b); }
+        BlockPos end = end(q, home); p.sort(Comparator.comparingDouble(b -> bound && b.equals(end) ? -1 : b.distSqr(at))); for (int i = 0; i < Math.min(8, p.size()); i++) if (reach(v, p.get(i))) return p.get(i); return null;
     }
     /** Where somebody's way ends: beside the bed, or at the work place. */
     private static BlockPos end(Isle.Place q, boolean home) { String[] a = q.arg().split("\\|"); if (a.length < 6 || a[5].isEmpty()) return home ? q.pos() : job(q); String[] w = a[5].split(";"), d = w[home ? 0 : w.length - 1].split(","); return q.pos().offset(Integer.parseInt(d[0]), Integer.parseInt(d[1]), Integer.parseInt(d[2])); }
