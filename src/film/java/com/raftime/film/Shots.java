@@ -183,7 +183,15 @@ Ascent() { super("clip5", 15, new double[]{0, 14, 15, -27, 0, 6, 1, 60}, new dou
         private Mob beast; private int k; private double now;
         @Override String[] cast() { return names(); } @Override void places() { put(); }
         private static Object call(Object o, String n, Object... a) { try { for (var m : o.getClass().getMethods()) if (m.getName().equals(n) && m.getParameterCount() == a.length) return m.invoke(o, a); } catch (ReflectiveOperationException e) { Stage.say("FAIL dragon " + n + ": " + e.getCause()); } Stage.say("FAIL no " + n); return null; }
+        /** A ruin with lamps lies on the sea bed just where the picture comes to rest, and shines through the water. */
+        private static void clear() {
+            Vec3 o = Stage.start; int n = 0; Map<String, Integer> what = new TreeMap<>(); var water = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(); for (BlockPos q : BlockPos.betweenClosed(BlockPos.containing(o.x - 62, 34, o.z + 58), BlockPos.containing(o.x - 2, 62, o.z + 118))) {
+                var b = Stage.l.getBlockState(q); if (b.is(net.minecraft.tags.BlockTags.SAND) || b.is(net.minecraft.tags.BlockTags.DIRT) || b.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || b.is(net.minecraft.world.level.block.Blocks.GRAVEL) || b.is(net.minecraft.world.level.block.Blocks.CLAY) || b.is(net.minecraft.world.level.block.Blocks.WATER) || b.is(net.minecraft.world.level.block.Blocks.SEAGRASS) || b.is(net.minecraft.world.level.block.Blocks.TALL_SEAGRASS) || b.is(net.minecraft.world.level.block.Blocks.KELP) || b.is(net.minecraft.world.level.block.Blocks.KELP_PLANT) || b.is(net.minecraft.world.level.block.Blocks.SANDSTONE)) continue;
+                what.merge(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b.getBlock()).getPath(), 1, Integer::sum); Stage.l.setBlock(q.immutable(), water, 2 | 16 | 32); n++; }
+            Stage.say("taken off the sea bed: " + n + " " + what);
+        }
         @Override void set() {
+            clear();
             var e = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.ResourceLocation.parse("iceandfire:fire_dragon")).map(t -> t.create(Stage.l)).orElse(null); if (!(e instanceof Mob m)) { Stage.say("FAIL no dragon here"); return; }
             beast = m; call(m, "setGender", true); call(m, "setAgeInDays", 125); call(m, "setAgeInTicks", 125 * 24000); call(m, "setVariant", "red"); m.setNoAi(true); m.setNoGravity(true); m.setInvulnerable(true); m.setPersistenceRequired(); fly(-runup); Stage.say("dragon comes: " + Stage.l.addFreshEntity(m));
         }
