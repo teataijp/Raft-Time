@@ -34,7 +34,7 @@ jobs:
         run: |
           set -o pipefail; ./gradlew build --console=plain 2>&1 | tee $O/compile.log | tail -5
           # part "old": 2.0.0-beta.5 makes a world in the pack, which this version then opens
-          case " ${{ matrix.part }} " in *" old "*) V=f6f80fcf8ff3824b4fdb0f69b490341259d98e10; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta5 $V; (cd /tmp/beta5; ./gradlew build --console=plain 2>&1 | tail -3);; *" oldshells_"*) V=fd4a4882c5bbc401eb0a5c9436805ac48a5c8701; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta11 $V; (cd /tmp/beta11; ./gradlew build --console=plain 2>&1 | grep -aE "error:|BUILD");; esac; ./gradlew --stop >/dev/null
+          case " ${{ matrix.part }} " in *" old "*) V=f6f80fcf8ff3824b4fdb0f69b490341259d98e10; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta5 $V; (cd /tmp/beta5; ./gradlew build --console=plain 2>&1 | tail -3);; *" oldshells_"*) V=fd4a4882c5bbc401eb0a5c9436805ac48a5c8701; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta11 $V; (cd /tmp/beta11; ./gradlew build --console=plain 2>&1 | grep -aE "error:|BUILD");; *" from22 "*) V=115755f330e8a026e6b81eb25125ca07d4ca093b; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta22 $V; (cd /tmp/beta22; ./gradlew build --console=plain 2>&1 | grep -aE "error:|BUILD");; esac; ./gradlew --stop >/dev/null
       - name: The pack's server side
         shell: bash
         run: |
@@ -49,7 +49,7 @@ jobs:
         timeout-minutes: 41
         run: |
           set +e; . .github/pack-run; case " ${{ matrix.part }} " in *" old "*|*" oldshells_"*) T=2300;; *) T=1480;; esac; export DEADLINE=$(( $(date +%s) + T )); R="python3 $PWD/ci/pack_run.py"; J=$(ls $PWD/build/libs/endlessocean-atm10a-*.jar | head -1); cd $S; mkdir -p dump/packreport; E=-Dendlessocean
-          boot() { log=$1; secs=$2; shift 2; printf -- '-Xms1500m -Xmx%s -XX:+UseG1GC -XX:MaxMetaspaceSize=1500m -Djava.awt.headless=true %s\n' "${HEAP:-5000m}" "$*" > user_jvm_args.txt; $R boot $S $O/$log $secs $STOP; STOP=; }
+          boot() { log=$1; secs=$2; shift 2; printf -- '-Xms1500m -Xmx%s -XX:+UseG1GC -XX:MaxMetaspaceSize=1500m -Djava.awt.headless=true -Dendlessocean.intro=false %s\n' "${HEAP:-5000m}" "$*" > user_jvm_args.txt; $R boot $S $O/$log $secs $STOP; STOP=; }
           for r in ${{ matrix.part }}; do [ $r = base ] && rm -f mods/endlessocean*.jar || cp $J mods/; case $r in again|existing) ;; *) rm -rf world;; esac; case $r in
             base) STOP=stop; boot 01-pack-alone.log 900;; # the pack alone makes a world ...
             existing) boot 02-existing-world.log 1400 $E.packreport=true; ls world > $O/existing-world-files.txt;; # ... which must be left alone, and is what the ocean is measured against
@@ -57,6 +57,8 @@ jobs:
             big) boot 04-big-isles.log 1400 $E.isletest=true $E.isletest.fly=0 $E.isletest.fluids= $E.isletest.types=$BIG;;
             ships) boot 05-ships.log 1440 $E.shiptest=true $E.pregen=15;; # all of the time for the long test; what a restart keeps is the next part
             restart) boot 22-restart.log 800 $E.shiptest=true $E.shiptest.only=restart; boot 23-restart-again.log 600 $E.shiptest=true;;
+            # a world with a ship and a config made by 2.1.0-beta.2, opened by this version
+            from22) rm -f mods/endlessocean*.jar; cp $(ls /tmp/beta22/build/libs/endlessocean-atm10a-*.jar | head -1) mods/; boot 64-beta22-made.log 700 $E.shiptest=true $E.shiptest.only=restart; rm -f mods/endlessocean*.jar; cp $J mods/; boot 65-beta22-opened.log 600 $E.shiptest=true;;
             loot) boot 07-loot.log 900 $E.loottest=true;;
             echoes) boot 25-echoes.log 1200 $E.echotest=true $E.echotest.who=all;;
             people) boot 27-people.log 1100 $E.peopletest=true;;
@@ -71,6 +73,8 @@ jobs:
             cliff_*) boot 58-$r.log 1300 $E.upgradetest=true $E.upgradetest.only=rocks $E.upgradetest.rocks=4,0,1,2,3 $E.upgradetest.hold=100 $E.upgradetest.run=${r#cliff_};;
             voyage*_game) boot 61-voyage-game.log 1000 $E.upgradetest=true $E.upgradetest.only=voyage $E.unloads.circle=true;; # the same with the unloading as the game does it, to compare
             voyage*) boot 59-voyage.log 1040 $E.upgradetest=true $E.upgradetest.only=voyage; boot 60-voyage-again.log 420 $E.upgradetest=true $E.upgradetest.only=voyage;;
+            taken_*) boot 62-$r.log 1440 $E.upgradetest=true $E.upgradetest.only=taken $E.upgradetest.first=${r#taken_};;
+            papers_*) boot 63-$r.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=25,100;;
             papers2) boot 37-papers2.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=25,100;;
             pace) boot 40-pace.log 1440 $E.upgradetest=true $E.upgradetest.only=pace;;
             pace2) boot 40-pace2.log 1440 $E.upgradetest=true $E.upgradetest.only=pace $E.upgradetest.order=100,25,75,50,25,50,75,100;;

@@ -64,8 +64,8 @@ Copy the world folder before you start 2.1 for the first time. The way back is t
 * Treasure maps drawn before 2.1.0-beta.1.2 often led to nothing. Where nobody has been yet, the chest will be there now; at places already visited the map stays without one. Old woodland maps stay as they are.
 * What was decided is written to `endlessocean/isles/<dimension>/layouts.txt` in the world folder, and what stood there before to `layouts-before-2.1.txt`. Do not edit or delete these files.
 
-### Known limits of 2.1.0-beta.2
-* Treasure maps: each map leads to a buried chest, and each chest is given out once. After some fifteen to thirty maps found or opened at one and the same spot the search for a new chest there may take too long. The map chest then holds two nautilus shells instead of a map. A few hundred blocks farther on it works again as usual.
+### Known limits of 2.1.0
+* Treasure maps: each map leads to a buried chest, and each chest is given out once. The more maps come from one and the same spot, the farther away the next chest lies. In rare cases no chest is found in time, and the map chest then holds two nautilus shells instead.
 * With many speed papers a ship outruns the making of new sea on slow computers. She then settles to the pace at which the sea comes. On water that has been sailed before she makes her full speed.
 * The Explorer's Compass may not find buildings that stand on islands, such as villages, the Dark Temple and most dungeons of Cataclysm. It searches where the game itself would have put them, and we place them on islands instead. Use `/locate structure` with the building's name, for example `/locate structure cataclysm:cursed_pyramid`. That command needs cheats or operator rights.
 * Ruins and wrecks of other mods stand in the open sea too. A fast ship that runs into one takes damage.
