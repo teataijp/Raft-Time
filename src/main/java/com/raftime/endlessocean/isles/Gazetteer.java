@@ -48,7 +48,7 @@ public final class Gazetteer {
     /** Called whenever a site's chunk has been laid out, by the game or by a survey. */
     public void note(Isle i, Isle.Site s, int y, String what) { pages.computeIfAbsent(i.id(), k -> new Page()).spots.put(key(s.x(), s.z()), new Spot(s.x(), y, s.z(), what)); }
     /** The building promised for an island, unless it stands at another of its sites already; empty = none. The site that has it is told again, so a chunk always gets what its survey wrote down. */
-    public String owed(Isle i, Isle.Site at) { String w = promised.get(i.id()); if (w == null || light.contains(i.id()) && (free.contains(i.id()) || at != null && !Isles.main(a, i, at))) return ""; Page p = pages.get(i.id()); if (p != null) for (Spot s : p.spots.values()) if (s.what.equals(w) && (at == null || s.x != at.x() || s.z != at.z())) return ""; return w; }
+    public String owed(Isle i, Isle.Site at) { String w = promised.get(i.id()); if (w == null) return ""; Page p = pages.get(i.id()); if (p != null) for (Spot s : p.spots.values()) if (s.what.equals(w) && (at == null || s.x != at.x() || s.z != at.z())) return ""; return w; }
 
     /** What a survey wrote down for a place, or null: the choice among buildings looks at what stands around by then, so it is made once. */
     public String told(Isle i, Isle.Site at) { Page p = pages.get(i.id()); Spot s = p == null ? null : p.spots.get(key(at.x(), at.z())); return s == null ? null : s.what; }
@@ -72,17 +72,14 @@ public final class Gazetteer {
     public Isle order(ServerLevel l, BlockPos b) { Isle i = orderMaps(l, b); return i != null ? i : orderQuests(l, b); }
     /** Buildings for islands that the pack's quest book sends the player to, and how wide an island they need. Left to the draw, some stood nowhere within a voyage. The Frosted Prison is 175 blocks wide and only ever fits a huge island; those that fit elsewhere leave the huge ones to it and to towns. */
     private static final Map<String, Integer> QUESTS = new LinkedHashMap<>(); private static final int HUGE = 999; static { QUESTS.put("cataclysm:frosted_prison", HUGE); QUESTS.put("cataclysm:cursed_pyramid", 100); for (String s : List.of("abandoned_spire", "abandoned_temple", "abandoned_village", "desert_occupied_village", "desert_site", "desert_temple")) QUESTS.put("cataclysm:" + s, 70); QUESTS.put("evilcraft:dark_temple", 70); }
-    /** Islands ordered for the quest book: nobody was sent there yet, so the building only gets the widest place, and where that will not do the island is let go and may have a town like any other. */
-    private final Set<String> light = ConcurrentHashMap.newKeySet(), free = ConcurrentHashMap.newKeySet();
-    public void noRoom(Isle i, String what) { if (light.contains(i.id()) && free.add(i.id())) Isles.LOG.info("[Isles] {} is let go, its widest place is not for {}", i, what); }
-    private static final int CALM = 1500, TRIES = 12;
+    private static final int CALM = 1500, TRIES = 6;
     /** The same for those of the quest book: when one stands nowhere within a voyage, an island nobody has seen is promised it, not too near the start and none with people or a trial. Where it finds no room the next one is asked, a few times. */
     public Isle orderQuests(ServerLevel l, BlockPos b) {
         if (a.sea.allSurface() || l.dimension() != net.minecraft.world.level.Level.OVERWORLD) return null; Map<String, Integer> stand = standing(b.getX(), b.getZ(), Isles.AROUND); List<Isle> isles = null;
         for (var q : QUESTS.entrySet()) { String w = q.getKey(); if (stand.containsKey(w)) continue; Holder<Structure> h = l.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolder(ResourceLocation.parse(w)).orElse(null); if (h == null || !Isles.land(a, h.value())) continue;
-            if (isles == null) isles = a.near(b.getX(), b.getZ(), REACH); Isle open = null; int full = 0; for (Isle i : isles) if (w.equals(promised.get(i.id()))) { if (surveyed(i)) full++; else open = i; } if (open != null) return open; int need = q.getValue(); if (full >= (need == HUGE ? 3 : TRIES)) continue;
+            if (isles == null) isles = a.near(b.getX(), b.getZ(), REACH); Isle open = null; int full = 0; for (Isle i : isles) if (w.equals(promised.get(i.id()))) { if (surveyed(i)) full++; else open = i; } if (open != null) return open; int need = q.getValue(); if (full >= (need == HUGE ? 2 : TRIES)) continue;
             List<Isle> may = new ArrayList<>(); for (Isle i : isles) if ((need == HUGE ? i.group() == 3 : i.radius() >= need && (need >= 100 || i.group() != 3)) && Math.hypot(i.x, i.z) - i.radius() >= CALM && !i.trial() && !i.plan().peopled()) may.add(i);
-            Pair<BlockPos, Holder<Structure>> t = promise(l, new LinkedHashMap<>(Map.of(w, h)), b, may, true); if (t != null) for (Isle i : may) if (i.x == t.getFirst().getX() && i.z == t.getFirst().getZ()) { light.add(i.id()); return i; } }
+            Pair<BlockPos, Holder<Structure>> t = promise(l, new LinkedHashMap<>(Map.of(w, h)), b, may, true); if (t != null) for (Isle i : may) if (i.x == t.getFirst().getX() && i.z == t.getFirst().getZ()) return i; }
         return null;
     }
     /** The buildings of maps only. */
