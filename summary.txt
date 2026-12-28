@@ -1,0 +1,46 @@
+54-oldshells_raft-made.log exit 0 after 394 s, up after 154 s, at most 6731 MB of memory
+55-oldshells_raft.log exit 0 after 287 s, up after 117 s, at most 6658 MB of memory
+56-oldshells_raft-again.log exit 0 after 136 s, up after 121 s, at most 6039 MB of memory
+
+mods set aside as client only: none
+
+===== 54-oldshells_raft-made.log
+[MAPTEST] OLD 2209 chunks finished around -14570, 63, 13642, 24 rings
+[MAPTEST] DONE 1 checks, 0 failed
+lines of trouble that name us: 0
+
+===== 55-oldshells_raft.log
+[MAPTEST] SHELLS 200 places: 200 maps of 200, without {}; most places asked 1, places judged in all 1544; farthest 2233 blocks; ms median 10, 95% 28, most 121
+[MAPTEST] ok   a single chest has its map: 200 places: {}
+[MAPTEST] SHELLS late, 1500 blocks around drawn (6 islands), the first 30 maps: 30 maps of 30, without {}; most places asked 1, places judged in all 347; farthest 4449 blocks; ms median 12, 95% 38, most 41
+[MAPTEST] ok   a single chest has its map: late, 1500 blocks around drawn (6 islands), the first 30 maps: {}
+[MAPTEST] SHELLS late, the next 60 maps from the same spot: 60 maps of 60, without {}; most places asked 1, places judged in all 596; farthest 7717 blocks; ms median 12, 95% 40, most 68
+[MAPTEST] ok   a single chest has its map: late, the next 60 maps from the same spot: {}
+[MAPTEST] ok   the old chunks are there: 289 of 289
+[MAPTEST] SHELLS old world, 90 maps from the middle of the old chunks (1 islands): 90 maps of 90, without {}; most places asked 1, places judged in all 829; farthest 7293 blocks; ms median 11, 95% 29, most 67
+[MAPTEST] ok   a single chest has its map: old world, 90 maps from the middle of the old chunks (1 islands): {}
+[MAPTEST] ok   maps in an old world lead to a chest: {chest=18}
+[MAPTEST] DONE 6 checks, 0 failed
+islands drawn: 5, 6086 ms each, slowest (10279, 'Fjordland', 7922), 4800 KB each
+   Causeway 1 drawn, 2163 ms
+   Fjordland 2 drawn, 10262 ms
+   Stormspire 1 drawn, 1812 ms
+   Volcano 1 drawn, 5928 ms
+lines of trouble that name us: 1
+   [01:01:54] [modloading-sync-worker/WARN] [ne.ne.fm.co.ConfigTracker/CONFIG]: Configuration file /tmp/srv/config/endlessocean-common.toml is not correct. Correcting
+
+===== 56-oldshells_raft-again.log
+[MAPTEST] SHELLS after a restart, the very first search: 1 maps of 1, without {}; most places asked 1, places judged in all 5; farthest 7304 blocks; ms median 97, 95% 97, most 97
+[MAPTEST] ok   a single chest has its map: after a restart, the very first search: {}
+[MAPTEST] SHELLS after a restart, 30 more from the middle of the old chunks: 30 maps of 30, without {}; most places asked 1, places judged in all 237; farthest 8237 blocks; ms median 13, 95% 31, most 40
+[MAPTEST] ok   a single chest has its map: after a restart, 30 more from the middle of the old chunks: {}
+[MAPTEST] SHELLS after a restart, 30 more from the late spot: 30 maps of 30, without {}; most places asked 1, places judged in all 237; farthest 8505 blocks; ms median 11, 95% 53, most 74
+[MAPTEST] ok   a single chest has its map: after a restart, 30 more from the late spot: {}
+[MAPTEST] SHELLS after a restart, 50 places: 50 maps of 50, without {}; most places asked 1, places judged in all 537; farthest 5947 blocks; ms median 11, 95% 47, most 72
+[MAPTEST] ok   a single chest has its map: after a restart, 50 places: {}
+[MAPTEST] DONE 4 checks, 0 failed
+lines of trouble that name us: 0
+
+===== gaps (whole list in gaps.txt)
+
+
