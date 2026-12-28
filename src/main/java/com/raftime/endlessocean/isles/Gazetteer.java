@@ -88,11 +88,11 @@ public final class Gazetteer {
 
     void open(Path f) {
         file = f; if (!Files.exists(f)) return;
-        try { for (String s : Files.readAllLines(f)) { String[] w = s.split(" ", -1); switch (w[0]) { case "P" -> pages.computeIfAbsent(w[1], k -> new Page()).whole = true; case "S" -> { int x = Integer.parseInt(w[2]), z = Integer.parseInt(w[4]); pages.computeIfAbsent(w[1], k -> new Page()).spots.put(key(x, z), new Spot(x, Integer.parseInt(w[3]), z, w[5])); } case "W" -> promised.put(w[1], w[2]); case "B" -> chests.add(Long.parseLong(w[1])); case "O" -> mark(new BlockPos(Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3])), w[4]); case "D" -> dens.put(w[1], w[2]); case "L" -> lairs.put(w[1], new Spot(Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4]), w[5])); case "G" -> given.add(Long.parseLong(w[1])); default -> {} } } }
+        try { for (String s : Files.readAllLines(f)) { String[] w = s.split(" ", -1); switch (w[0]) { case "P" -> pages.computeIfAbsent(w[1], k -> new Page()).whole = true; case "S" -> { int x = Integer.parseInt(w[2]), z = Integer.parseInt(w[4]); pages.computeIfAbsent(w[1], k -> new Page()).spots.put(key(x, z), new Spot(x, Integer.parseInt(w[3]), z, w[5])); } case "W" -> promised.put(w[1], w[2]); case "B" -> chests.add(Long.parseLong(w[1])); case "O" -> mark(new BlockPos(Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3])), w[4]); case "D" -> dens.put(w[1], w[2]); case "L" -> lairs.put(w[1], new Spot(Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4]), w[5])); case "G" -> given.add(Long.parseLong(w[1])); case RULE -> { for (int k = 1; k + 1 < w.length; k += 2) refused.put(Long.parseLong(w[k], 36), w[k + 1].equals("d")); } default -> {} } } }
         catch (IOException | RuntimeException e) { Isles.LOG.warn("[Isles] the book of buildings is unreadable and is written anew: {}", e.toString()); pages.clear(); }
     }
     private synchronized void save() {
-        Path f = file; if (f == null) return; StringBuilder b = new StringBuilder(); pages.forEach((i, p) -> { if (p.whole) b.append("P ").append(i).append('\n'); p.spots.values().forEach(s -> b.append("S ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); }); promised.forEach((i, w) -> b.append("W ").append(i).append(' ').append(w).append('\n')); chests.forEach(c -> b.append("B ").append(c).append('\n')); marks.values().forEach(s -> b.append("O ").append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); dens.forEach((i, w) -> b.append("D ").append(i).append(' ').append(w).append('\n')); lairs.forEach((i, s) -> b.append("L ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); given.forEach(g -> b.append("G ").append(g).append('\n'));
+        Path f = file; if (f == null) return; StringBuilder b = new StringBuilder(); pages.forEach((i, p) -> { if (p.whole) b.append("P ").append(i).append('\n'); p.spots.values().forEach(s -> b.append("S ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); }); promised.forEach((i, w) -> b.append("W ").append(i).append(' ').append(w).append('\n')); chests.forEach(c -> b.append("B ").append(c).append('\n')); marks.values().forEach(s -> b.append("O ").append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); dens.forEach((i, w) -> b.append("D ").append(i).append(' ').append(w).append('\n')); lairs.forEach((i, s) -> b.append("L ").append(i).append(' ').append(s.x).append(' ').append(s.y).append(' ').append(s.z).append(' ').append(s.what).append('\n')); given.forEach(g -> b.append("G ").append(g).append('\n')); synchronized (refused) { if (!refused.isEmpty()) { b.append(RULE); refused.forEach((c, known) -> b.append(' ').append(Long.toString(c, 36)).append(known ? " d" : " s")); b.append('\n'); } }
         try { Files.createDirectories(f.getParent()); Path t = f.resolveSibling(f.getFileName() + ".part"); Files.writeString(t, b); Files.move(t, f, StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { Isles.LOG.warn("[Isles] could not keep the book of buildings: {}", e.toString()); }
     }
 
@@ -149,34 +149,46 @@ public final class Gazetteer {
      * A chunk that was made already is looked at as it is, in memory or on the disk: older versions made many without a chest. Nothing is laid out and no island drawn for it.
      */
     private Pair<BlockPos, Holder<Structure>> treasure(ServerLevel l, Holder<Structure> h, BlockPos from, boolean unseen) {
-        int now = l.getServer().getTickCount(); if (now != tick) { tick = now; digs = 0; } tries = 0; why = ""; if (digs >= DIGS) { why = "no time left in this tick"; return null; } long t0 = System.nanoTime(), end = t0 + (digs == 0 ? FIRST : DIGS - digs);
+        int now = l.getServer().getTickCount(); if (now != tick) { tick = now; digs = 0; } tries = judged = 0; why = ""; if (digs >= DIGS) { why = "no time left in this tick"; return null; } long t0 = System.nanoTime(), end = t0 + (digs == 0 ? FIRST : DIGS - digs);
         try {
             ChunkGeneratorStructureState st = l.getChunkSource().getGeneratorState(); StructurePlacement pl = null; for (Holder<StructureSet> s : st.possibleStructureSets()) for (var e : s.value().structures()) if (e.structure().value() == h.value()) pl = s.value().placement(); if (pl == null) { why = "none in this world"; return null; }
-            record Shore(Isle i, double way) {} record Dig(ChunkPos p, BlockPos b, double way) {}
-            List<Shore> isles = new ArrayList<>(); for (Isle i : a.near(from.getX(), from.getZ(), REACH)) isles.add(new Shore(i, Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius() - 90)); isles.sort(Comparator.comparingDouble(Shore::way));
-            PriorityQueue<Dig> near = new PriorityQueue<>(Comparator.comparingDouble(Dig::way)); Set<Long> had = new HashSet<>(); int n = 0;
-            while (System.nanoTime() < end) {
-                if (n < isles.size() && (near.isEmpty() || isles.get(n).way <= near.peek().way)) { Isle i = isles.get(n++).i; int r = (int) (i.radius() + 60) >> 4;
-                    for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) { ChunkPos p = new ChunkPos((i.x >> 4) + x, (i.z >> 4) + z); if (!pl.isStructureChunk(st, p.x, p.z) || bare.contains(p.toLong()) || !had.add(p.toLong())) continue; BlockPos b = pl.getLocatePos(p); if (!unseen || !given.contains(key(b.getX(), b.getZ()))) near.add(new Dig(p, b, far(b, from))); } continue; }
-                Dig d = near.poll(); if (d == null) { why = "no place left"; return null; } if (!Isles.treasure(a, d.p)) continue; tries++; boolean fresh = chests.add(d.p.toLong()); int is = made(l, d.p, id(h));
-                if (is >= 0) { if (is > 0 && fresh) chests.remove(d.p.toLong()); else if (fresh) SCRIBE.execute(this::save); return Pair.of(d.b, h); } if (fresh) chests.remove(d.p.toLong()); if (bare.size() > 50000) bare.clear(); bare.add(d.p.toLong());
+            record Shore(Isle i, double way) {} record Dig(ChunkPos p, BlockPos b, Isle i, double way) {}
+            PriorityQueue<Dig> near = new PriorityQueue<>(Comparator.comparingDouble(Dig::way)); Set<Long> had = new HashSet<>(); Set<String> seen = new HashSet<>();
+            for (int reach = REACH; reach <= REACH * 2; reach *= 2) { // further out only when nothing is left nearer
+                List<Shore> isles = new ArrayList<>(); for (Isle i : a.near(from.getX(), from.getZ(), reach)) if (seen.add(i.id())) isles.add(new Shore(i, Math.hypot(i.x - from.getX(), i.z - from.getZ()) - i.radius() - 90)); isles.sort(Comparator.comparingDouble(Shore::way)); int n = 0;
+                while (n < isles.size() || !near.isEmpty()) {
+                    if (System.nanoTime() >= end) { why = "time ran out"; if (judged > 0) SCRIBE.execute(this::save); return null; }
+                    if (n < isles.size() && (near.isEmpty() || isles.get(n).way <= near.peek().way)) { Isle i = isles.get(n++).i; for (long c : shore(i, st, pl)) { if (bare.contains(c) || refused(c, i) || !had.add(c)) continue; ChunkPos p = new ChunkPos(c); BlockPos b = pl.getLocatePos(p); if (!unseen || !given.contains(key(b.getX(), b.getZ()))) near.add(new Dig(p, b, i, far(b, from))); } continue; }
+                    Dig d = near.poll(); long c = d.p.toLong(); boolean known = !d.i.drawn() || d.i.peek() != null; judged++; if (!Isles.treasure(a, d.p)) { refused.put(c, known); continue; } tries++; boolean fresh = chests.add(c); int is = made(l, d.p, id(h));
+                    if (is >= 0) { if (is > 0 && fresh) chests.remove(c); else if (fresh) SCRIBE.execute(this::save); return Pair.of(d.b, h); } if (fresh) chests.remove(c); if (is == -1) { if (bare.size() > 50000) bare.clear(); bare.add(c); }
+                }
             }
-            why = "time ran out"; return null;
+            why = "no place left"; return null;
         } finally { digs += System.nanoTime() - t0; }
     }
     /** Time for all treasure searches of one tick together, however many chests ask: after that there is no map. Whoever asks first may take longer, so that a single chest does not miss its map on a slow machine. */
     private static final long DIGS = 100_000_000L, FIRST = 250_000_000L; private long digs; private int tick = -1; /** Chunks that were made without a chest; none ever comes later. */ private final Set<Long> bare = new HashSet<>();
-    /** For tests: why the last search named nothing, and how many places it looked at. */ public String why = ""; public int tries; /** Tests run within a single tick: as if the next one had begun. */ public void rested() { digs = 0; }
-    /** What is known of a chunk without making it: 1 = its chest is there or on its way, 0 = nobody has made it, -1 = made without one, or the chest has been opened. */
+    /** For tests: why the last search named nothing, and how many places it looked at. */ public String why = ""; public int tries, judged; /** Tests run within a single tick: as if the next one had begun. */ public void rested() { digs = 0; }
+    /**
+     * Places the rule has turned down, so that a search goes on where the last one stopped; kept with the save. true = by the finished drawing, for good.
+     * false = by the sketch of an island that was not at hand: that one is asked again as soon as the drawing is. What the chunks hold has no say here. The longest unused go first.
+     */
+    private final Map<Long, Boolean> refused = Collections.synchronizedMap(new LinkedHashMap<>(256, .75f, true) { @Override protected boolean removeEldestEntry(Map.Entry<Long, Boolean> e) { return size() > 16000; } });
+    private static final String RULE = "N1"; // goes up when Isles.treasure changes: then all are asked again
+    private boolean refused(long c, Isle i) { Boolean b = refused.get(c); return b != null && (b || i.drawn() && i.peek() == null); }
+    /** The chunks around an island that the game's spacing allows a chest in; remembered, as asking for them all takes longest. Server thread only. */
+    private long[] shore(Isle i, ChunkGeneratorStructureState st, StructurePlacement pl) { return shores.computeIfAbsent(i.id(), k -> { int r = (int) (i.radius() + 60) >> 4; List<Long> l = new ArrayList<>(); for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (pl.isStructureChunk(st, (i.x >> 4) + x, (i.z >> 4) + z)) l.add(ChunkPos.asLong((i.x >> 4) + x, (i.z >> 4) + z)); return l.stream().mapToLong(q -> q).toArray(); }); }
+    private final Map<String, long[]> shores = new LinkedHashMap<>(256, .75f, true) { @Override protected boolean removeEldestEntry(Map.Entry<String, long[]> e) { return size() > 4000; } };
+    /** What is known of a chunk without making it: 1 = its chest is there or on its way, 0 = nobody has made it, -1 = made without one, or the chest has been opened, -2 = being made just now, or unreadable: ask again another time. */
     private static int made(ServerLevel l, ChunkPos p, String what) {
         ChunkHolder o = ((com.raftime.endlessocean.mixin.ChunkMapAccess) l.getChunkSource().chunkMap).eo$holder(p.toLong()); ChunkAccess c = o == null ? null : o.getLatestChunk();
         if (c != null) {
-            if (!c.getPersistedStatus().isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS)) return -1; boolean due = c.getAllStarts().entrySet().stream().anyMatch(s -> s.getValue().isValid() && s.getKey() instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure);
+            if (!c.getPersistedStatus().isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS)) return -2; boolean due = c.getAllStarts().entrySet().stream().anyMatch(s -> s.getValue().isValid() && s.getKey() instanceof net.minecraft.world.level.levelgen.structure.structures.BuriedTreasureStructure);
             if (!due || !c.getPersistedStatus().isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.FEATURES)) return due ? 1 : -1; for (BlockPos b : c.getBlockEntitiesPos()) { var t = c.getBlockEntityNbtForSaving(b, l.registryAccess()); if (t != null && t.toString().contains("buried_treasure")) return 1; } return -1;
         }
         var look = new net.minecraft.nbt.visitors.CollectFields(new net.minecraft.nbt.visitors.FieldSelector(net.minecraft.nbt.StringTag.TYPE, "Status"), new net.minecraft.nbt.visitors.FieldSelector("structures", net.minecraft.nbt.CompoundTag.TYPE, "starts"), new net.minecraft.nbt.visitors.FieldSelector(net.minecraft.nbt.ListTag.TYPE, "block_entities"));
-        try { l.getChunkSource().chunkScanner().scanChunk(p, look).join(); } catch (CompletionException x) { return -1; }
-        if (!(look.getResult() instanceof net.minecraft.nbt.CompoundTag t) || !t.contains("Status")) return o == null ? 0 : -1; var start = t.getCompound("structures").getCompound("starts").getCompound(what); if (start.isEmpty() || start.getString("id").equals("INVALID")) return -1;
+        try { l.getChunkSource().chunkScanner().scanChunk(p, look).join(); } catch (CompletionException x) { return -2; }
+        if (!(look.getResult() instanceof net.minecraft.nbt.CompoundTag t) || !t.contains("Status")) return o == null ? 0 : -2; var start = t.getCompound("structures").getCompound("starts").getCompound(what); if (start.isEmpty() || start.getString("id").equals("INVALID")) return -1;
         var status = net.minecraft.world.level.chunk.status.ChunkStatus.byName(t.getString("Status")); return !status.isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.FEATURES) || t.get("block_entities") != null && t.get("block_entities").toString().contains("buried_treasure") ? 1 : -1;
     }
 
