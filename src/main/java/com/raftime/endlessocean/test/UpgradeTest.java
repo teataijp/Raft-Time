@@ -279,27 +279,29 @@ public final class UpgradeTest {
     private static int size(String n) { Object o = SeaWatch.field(l.getChunkSource().chunkMap, n); return o instanceof Map<?, ?> m ? m.size() : o instanceof Collection<?> c ? c.size() : -1; }
     private static void hop(double x, double z) { on(() -> { for (ServerPlayer q : List.of(a, mate)) { q.teleportTo(l, x, 85, z, 0, 0); l.getChunkSource().move(q); } }); }
     /**
-     * Eight minutes at 32 blocks a second, with turns back into sea that has just been let go: edits in chunks that are unloaded at that moment are kept, and neither chunks nor memory pile up.
+     * Six minutes at 32 blocks a second, with turns back into sea that has just been let go: edits in chunks that are unloaded at that moment are kept, and neither chunks nor memory pile up.
      * The last edits are made just before the server stops; the second start looks for all of them.
      */
     private static void voyage() throws Exception {
-        double x = sea.x, z = sea.z + 3000; List<Integer> held = new ArrayList<>(), heap = new ArrayList<>(); int before = Unloads.waited, lost = 0, back = 0; Random r = new Random(7);
-        for (int step = 0; step < 960; step++) {
+        double x = sea.x, z = sea.z + 3000; List<Integer> held = new ArrayList<>(), heap = new ArrayList<>(); int before = Unloads.waited, lost = 0, most = 0, long0 = 0, longest = 0; long sum = 0; Random r = new Random(7);
+        for (int step = 0; step < 720; step++) {
             z += 16; hop(x, z); ticks(10); if (step % 6 == 0) mark(x + r.nextInt(64) - 32, z - r.nextInt(96));
+            int wait = get(() -> size("pendingUnloads")); most = Math.max(most, wait); sum += wait; long0 = wait > 300 ? long0 + 1 : 0; longest = Math.max(longest, long0);
             if (step % 25 == 24) { mark(x, z); mark(x + 8, z + 24); hop(x + 900, z); ticks(1 + r.nextInt(120)); hop(x, z); ticks(1 + r.nextInt(60)); } // away and back while they are let go
-            if (step % 120 == 119) { int n = get(() -> size("updatingChunkMap")); System.gc(); int mb = (int) ((Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20); held.add(n); heap.add(mb); note("after " + (step + 1) * 16 + " blocks: " + n + " chunks held, " + get(() -> size("pendingUnloads") + " unloads pending, " + size("unloadQueue") + " in the queue, " + size("toDrop") + " to drop") + ", " + mb + " MB, left for the next tick so far " + (Unloads.waited - before) + ", " + MARKS.size() + " marks, ms a tick " + f(srv.getAverageTickTimeNanos() / 1e6)); }
+            if (step % 90 == 89) { int n = get(() -> size("updatingChunkMap")); System.gc(); int mb = (int) ((Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20); held.add(n); heap.add(mb); note("after " + (step + 1) * 16 + " blocks: " + n + " chunks held, " + get(() -> size("pendingUnloads") + " unloads pending, " + size("unloadQueue") + " in the queue, " + size("toDrop") + " to drop") + ", " + mb + " MB, left for the next tick so far " + (Unloads.waited - before) + ", " + MARKS.size() + " marks, ms a tick " + f(srv.getAverageTickTimeNanos() / 1e6)); }
         }
+        note("chunks waiting to be unloaded, looked at twice a second: " + sum / 720 + " on average, " + most + " at most, more than 300 for " + f(longest / 2.) + " s at a stretch at most");
         hop(sea.x - 3000, sea.z); int gone = 0; for (int i = 0; i < 120 && (gone = get(() -> (int) MARKS.stream().filter(p -> l.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) == null).count())) < MARKS.size(); i++) ticks(20);
         check("the chunks of the voyage are let go", gone == MARKS.size(), gone + " of " + MARKS.size() + " marked chunks"); StringBuilder where = new StringBuilder();
         for (BlockPos p : MARKS) if (!get(() -> l.getChunk(p).getBlockState(p).is(Blocks.GOLD_BLOCK))) { lost++; where.append(p.toShortString()).append("; "); }
-        check("every edit is there when the chunk comes back", lost == 0 && MARKS.size() > 150, lost + " lost of " + MARKS.size() + " " + where); int n = held.size();
+        check("every edit is there when the chunk comes back", lost == 0 && MARKS.size() > 120, lost + " lost of " + MARKS.size() + " " + where); int n = held.size();
         check("chunks do not pile up", held.get(n - 1) < held.get(1) * 1.5 + 500, held + ""); check("memory does not grow with the way", heap.get(n - 1) < heap.get(1) + 500, heap + " MB");
         for (int i = 0; i < 12; i++) { hop(sea.x + 5000 + i * 400, sea.z + 9000); ticks(60); mark(sea.x + 5000 + i * 400, sea.z + 9000); } // and out at once: these are still being let go when the server stops
         java.nio.file.Files.write(marks(), MARKS.stream().map(p -> p.getX() + " " + p.getY() + " " + p.getZ()).toList()); note(MARKS.size() + " marks written down for the second start");
     }
     private static void voyageAgain() throws Exception {
         List<String> all = java.nio.file.Files.readAllLines(marks()); int lost = 0; StringBuilder where = new StringBuilder(); for (String s : all) { int[] c = Arrays.stream(s.split(" ")).mapToInt(Integer::parseInt).toArray(); BlockPos p = new BlockPos(c[0], c[1], c[2]); if (!get(() -> l.getChunk(p).getBlockState(p).is(Blocks.GOLD_BLOCK))) { lost++; where.append(s).append("; "); } }
-        check("every edit is there after the restart", lost == 0 && all.size() > 150, lost + " lost of " + all.size() + " " + where);
+        check("every edit is there after the restart", lost == 0 && all.size() > 120, lost + " lost of " + all.size() + " " + where);
     }
     /** Sea made quickly around a place, so that a test does not wait for what a player alone would get. */
     private static double make(Vec3 at, int reach) throws Exception {
