@@ -66,6 +66,7 @@ jobs:
             papers) boot 34-papers.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=25,100 $E.upgradetest.look=900,787,1100,728;;
             fast) boot 35-fast.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=50,75,100 $E.upgradetest.hold=100;;
             calm25|calm50|calm75|calm100) boot 38-$r.log 1440 $E.upgradetest=true $E.upgradetest.only=calm $E.upgradetest.speeds=${r#calm} $E.upgradetest.hold=100;;
+            sea_*) boot 56-$r.log 1440 $E.upgradetest=true $E.upgradetest.only=newsea $E.upgradetest.first=$(echo $r | cut -d_ -f2);;
             papers2) boot 37-papers2.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=25,100;;
             pace) boot 40-pace.log 1440 $E.upgradetest=true $E.upgradetest.only=pace;;
             pace2) boot 40-pace2.log 1440 $E.upgradetest=true $E.upgradetest.only=pace $E.upgradetest.order=100,25,75,50,25,50,75,100;;
