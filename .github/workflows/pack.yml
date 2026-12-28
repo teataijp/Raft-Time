@@ -72,6 +72,7 @@ jobs:
             voyage*_game) boot 61-voyage-game.log 1000 $E.upgradetest=true $E.upgradetest.only=voyage $E.unloads.circle=true;; # the same with the unloading as the game does it, to compare
             voyage*) boot 59-voyage.log 1040 $E.upgradetest=true $E.upgradetest.only=voyage; boot 60-voyage-again.log 420 $E.upgradetest=true $E.upgradetest.only=voyage;;
             taken_*) boot 62-$r.log 1440 $E.upgradetest=true $E.upgradetest.only=taken $E.upgradetest.first=${r#taken_};;
+            papers_*) boot 63-$r.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=25,100;;
             papers2) boot 37-papers2.log 1440 $E.upgradetest=true $E.upgradetest.only=sailing $E.upgradetest.speeds=25,100;;
             pace) boot 40-pace.log 1440 $E.upgradetest=true $E.upgradetest.only=pace;;
             pace2) boot 40-pace2.log 1440 $E.upgradetest=true $E.upgradetest.only=pace $E.upgradetest.order=100,25,75,50,25,50,75,100;;

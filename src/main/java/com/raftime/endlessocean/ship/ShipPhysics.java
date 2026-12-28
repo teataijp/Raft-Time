@@ -63,7 +63,7 @@ public final class ShipPhysics {
     private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> WAY = net.minecraft.server.level.TicketType.create("endlessocean_way", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 60);
     /** Switched off only by the test that shows what happens without it. */
     public static boolean waits = true;
-    /** The same for a ship whose papers were taken out at speed, see papers. */
+    /** The same for a ship whose papers were taken out at speed, see papers, and for the breadth of the lane, see haste. */
     public static boolean fades = true;
 
     /** Once a tick for ships under way. Keeps v.edge at how much of her speed the loaded world allows, 0 to 1. */
@@ -113,7 +113,8 @@ public final class ShipPhysics {
         double near = own + 4, need = near + 4 + Math.max(0, speed * speed - own * own) / (2 * EASE); long now = l.getGameTime() + v.id.hashCode();
         // the next hundred blocks beyond the living sea come first, as wide as her beam and no wider: every row of chunks more costs five. What lies further off, twelve seconds of her course, is only got ready
         if (now % 5 == 0) {
-            double first = v.lead + 96; ask(l, c.x, c.z, way, bend, -bow, bow + first, side + .5, 2); if (Math.abs(bend * need) > .2) ask(l, c.x, c.z, way, 0, bow, bow + need, side + .5, 2);
+            // broader than what is looked at: waves swing her course a little every tick, and a row of chunks nobody has asked for would end her way all at once
+            double first = v.lead + 96, broad = side + (fades ? 3 : .5); ask(l, c.x, c.z, way, bend, -bow, bow + first, broad, 2); if (Math.abs(bend * need) > .2) ask(l, c.x, c.z, way, 0, bow, bow + need, broad, 2);
             if (now % 20 == 0) ask(l, c.x, c.z, way, bend, bow + first, bow + Math.min(400, Math.max(first, Math.max(speed, v.steady) * 12)), 0, 0);
         }
         if (now % 10 == 0) settle(l, v, c, way, bend, bow, side, speed, here);

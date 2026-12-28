@@ -290,15 +290,15 @@ public final class UpgradeTest {
     private static String corners() { StringBuilder o = new StringBuilder(); if (v.sub(l) == null) return "she is gone"; var b = v.sub(l).boundingBox(); for (double x : new double[]{b.minX(), (b.minX() + b.maxX()) / 2, b.maxX()}) for (double z : new double[]{b.minZ(), (b.minZ() + b.maxZ()) / 2, b.maxZ()}) if (!l.isPositionEntityTicking(BlockPos.containing(x, 63, z))) o.append((int) x).append(' ').append((int) z).append("; "); return o.isEmpty() ? "none" : o.toString(); }
     /** All papers out at full speed in new sea, in turn with and without the change of rules waiting for her own speed, each pair in the same place across the chunks. */
     private static void taken() throws Exception {
-        Map<Boolean, List<Double>> worst = new TreeMap<>(), any = new TreeMap<>(); long t0 = System.nanoTime(); int first = Integer.getInteger("endlessocean.upgradetest.first", 0);
+        Map<Boolean, List<Double>> worst = new TreeMap<>(), any = new TreeMap<>(); Map<Boolean, Integer> ends = new TreeMap<>(); long t0 = System.nanoTime(); int first = Integer.getInteger("endlessocean.upgradetest.first", 0);
         try { for (int k = 0; k < 24 && System.nanoTime() - t0 < 1000e9; k++) {
             boolean even = k % 2 == 1; ShipPhysics.fades = even; Vec3 at = lane(sea.add(-3600 + k % 9 * 900, 0, 1200 + k / 9 * 1600), 900);
-            at = new Vec3(Math.floor(at.x / 16) * 16 + new double[]{14, 14.9, 11.5, 0, 3}[(k / 2 + first) % 5], at.y, at.z); at(at); make(at, 4); sail(at, 100); beam = get(() -> { var b = v.sub(l).getPlot().getBoundingBox(); return (b.maxX() - b.minX() + 1) / 2.0; }); freeWas = 0; gone = 0; watch = true; on(() -> ClientDemo.sails(l, v, true)); for (int i = 0; i < 40 && v.shore > 60; i++) ticks(10);
+            at = new Vec3(Math.floor(at.x / 16) * 16 + new double[]{3, 11.5, 2, 12.5, 4}[(k / 2 + first) % 5], at.y, at.z); at(at); make(at, 4); sail(at, 100); beam = get(() -> { var b = v.sub(l).getPlot().getBoundingBox(); return (b.maxX() - b.minX() + 1) / 2.0; }); freeWas = 0; gone = 0; watch = true; on(() -> ClientDemo.sails(l, v, true)); for (int i = 0; i < 40 && v.shore > 60; i++) ticks(10);
             List<Vec3> p = places(); double from = v.speed(); on(() -> Upgrades.set(l, v, Kind.SPEED, 0)); fresh(); for (int i = 0; i < 40 && v.shore > 60; i++) ticks(10); watch = false; double off = moved(p); boolean land = v.shore <= 60 || v.struckTimes > 0;
             note((even ? "repaired" : "as it was") + ", living sea lost at once " + gone + " times, papers out at " + f(from) + ", " + f(v.speed()) + " after twenty seconds, hardest " + f(brake) + (land ? ", land in her way, does not count" : "") + ", moved " + f(off) + ": " + why + "; at any speed " + f(jolt) + ": " + joltAt); if (!land && from > 14) { worst.computeIfAbsent(even, q -> new ArrayList<>()).add(brake); any.computeIfAbsent(even, q -> new ArrayList<>()).add(jolt); }
-            if (even && !land) check("papers taken out slow her gently, " + k, brake < 14 && off < 1, f(brake) + ", moved " + f(off)); away();
+            ends.merge(even, gone, Integer::sum); if (even && !land) check("papers taken out slow her gently, " + k, brake < 14 && off < 1, f(brake) + ", moved " + f(off)); away();
         } } finally { ShipPhysics.fades = true; }
-        note("hardest slowing, as it was and repaired: " + worst + "; at any speed " + any); check("measured both ways", worst.size() == 2, "");
+        note("living sea that ended at once, as it was and repaired: " + ends + "; hardest slowing " + worst + "; at any speed " + any); check("measured both ways", worst.size() == 2, "");
     }
     private static java.nio.file.Path marks() { return srv.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("upgradetest-marks.txt"); }
     private static final List<BlockPos> MARKS = new ArrayList<>();
