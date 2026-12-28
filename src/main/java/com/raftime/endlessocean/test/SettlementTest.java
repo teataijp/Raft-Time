@@ -53,6 +53,7 @@ public final class SettlementTest {
     private static void watch() {
         if (l.getGameTime() % 60 == 0) settle(); if (l.getGameTime() % 10 != 0) return; for (One o : ALL) { Villager v = who(o); if (v == null) { o.lost++; continue; } o.seen++; o.last = v.blockPosition(); if (v.blockPosition().closerThan(o.job, 2.6)) o.worked++; if (v.isSleeping()) o.slept++; if (v.isInWater()) o.wet++; }
     }
+    private static String why(One o) { Villager v = who(o); Isle.Place q = isle.places(Settlement.RESIDENT).stream().filter(b -> b.pos().equals(o.bed)).findFirst().orElse(null); return v == null || q == null ? "" : Residents.ahead(v, q, v.blockPosition(), "not at work") + " way " + q.arg() + " looks " + v.getPersistentData().getInt("eoLost") + " brain " + v.getBrain().getActiveNonCoreActivity().map(Object::toString).orElse("") + " target " + v.getBrain().getMemory(MemoryModuleType.WALK_TARGET).map(t -> t.getTarget().currentBlockPosition().toShortString()).orElse("none"); }
     private static void clear() { for (One o : ALL) o.worked = o.slept = o.wet = o.seen = o.lost = 0; }
 
     @SubscribeEvent
@@ -65,7 +66,7 @@ public final class SettlementTest {
         Setting first = Setting.MANGROVE; after(5, () -> { p = ShipTest.mock(srv, "Guest"); p.setGameMode(GameType.SPECTATOR); go(isle.x + SettlementGround.x(first), 90, isle.z + SettlementGround.z(first)); });
         await(20000, () -> ALL.stream().filter(o -> o.setting.equals(first.key())).allMatch(o -> who(o) != null)); after(0, () -> { long n = ALL.stream().filter(o -> o.setting.equals(first.key()) && who(o) != null).count(), all = ALL.stream().filter(o -> o.setting.equals(first.key())).count(); check("people move in when a player comes near", n == all && all > 4, n + " of " + all + " after " + waited + " ticks"); });
         after(0, () -> force(true)); await(6000, SettlementTest::ready); after(20, () -> { settle(); blocks(); people("at first"); ways(); clear(); l.setDayTime(500); watching = true; });
-        after(11200, () -> { int no = 0; for (One o : ALL) if (o.worked == 0) { no++; note("never at work: " + o); } check("everybody was at their work place on the first day", no == 0, no + " of " + ALL.size() + " never"); });
+        after(11200, () -> { int no = 0; for (One o : ALL) if (o.worked == 0) { no++; note("never at work: " + o + why(o)); } check("everybody was at their work place on the first day", no == 0, no + " of " + ALL.size() + " never"); });
         after(9300, () -> { int no = 0; for (One o : ALL) if (o.slept == 0) { no++; note("never slept: " + o); } check("everybody slept in the first night", no == 0, no + " of " + ALL.size() + " never"); });
         after(4000, () -> { health("after a day and a night"); watching = false; });
         after(0, () -> tide(1)); after(0, () -> { clear(); l.setDayTime(2000); watching = true; }); after(3000, () -> { dry("one block higher"); health("at high water"); tide(0); }); after(20, () -> tide(-1)); after(3000, () -> { docks(); health("at low water"); tide(0); watching = false; clear(); });
