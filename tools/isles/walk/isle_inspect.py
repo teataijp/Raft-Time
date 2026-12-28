@@ -10,7 +10,7 @@ def main():
     elif not os.path.exists(stamp) or os.path.getmtime(stamp)<new or o.get('build')=='1':
         subprocess.run(['nice','-n','15','javac','-nowarn','-d',tmp+'/classes',HERE+'/Many.java',*srcs],check=True);open(stamp,'w').close()
         with open(tmp+'/mats.txt','w') as f:
-            for m in re.finditer(r'\b([A-Z_]+)\(0x([0-9A-Fa-f]{6}),\s*(\d),\s*\'(.)\',\s*"([a-z_]+)"\)',open(J+'build/Mat.java').read()): f.write(f'{m[1]} {m[3]} {m[2]} {m[5]}\n')
+            for m in re.finditer(r'\b([A-Z_]+)\(0x([0-9A-Fa-f]{6}),\s*(\d),\s*\'(.)\',\s*"(?:\w+:)?([a-z_]+)"\)',open(J+'build/Mat.java').read()): f.write(f'{m[1]} {m[3]} {m[2]} {m[5]}\n')
     exe=HERE+'/walk'
     if not os.path.exists(exe) or os.path.getmtime(exe)<os.path.getmtime(HERE+'/walk.cpp'): t=exe+str(os.getpid());subprocess.run(['g++','-O3','-march=native','-w','-std=c++17','-o',t,HERE+'/walk.cpp'],check=True);os.replace(t,exe)
     seeds=[int(s) for s in o.get('seeds','1,2,3').split(',')];rows=[]
