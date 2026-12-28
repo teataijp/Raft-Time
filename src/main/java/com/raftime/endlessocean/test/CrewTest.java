@@ -176,10 +176,14 @@ public final class CrewTest {
             note("AIM " + (w == 1 ? "silent" : "answered") + ": " + n + " fights, " + d.length + " shots, " + Arrays.stream(d).filter(q -> q < .01).count() + " in our box, half within " + f(d[d.length / 2]) + ", nine in ten within " + f(d[d.length * 9 / 10]) + ", " + dry + " fights without one"); } });
     }
 
+    /** Writes the PvP style into the settings of Echo Warrior. */
+    private static void style(double k) throws ReflectiveOperationException { var m = Class.forName("com.yuriscat.echowarrior.config.TunerConfig").getDeclaredMethod("save", Map.class); m.setAccessible(true); m.invoke(null, Map.of("pvpStyle", k)); }
+
     private static void script() {
         step(0, "world", () -> {
             Atlas t = Isles.of(l); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); CrewConfig.ENEMY_WARNING.set(6); CrewConfig.ENEMY_SINK.set(3); CrewConfig.ENEMY_MINUTES.set(10000);
             search: for (int r = 2200; r < 9000; r += 100) for (int k = 0; k < 24; k++) { int x = (int) (Math.cos(k * .2618) * r), z = (int) (Math.sin(k * .2618) * r); if (Ocean.chart(l, x, z, 700).length > 0) continue; boolean deep = true; for (int q = -240; q <= 240 && deep; q += 24) for (int w = -240; w <= 240 && deep; w += 24) deep = t.ground(x + w, z + q) < 50; if (deep) { sea = new Vec3(x, 63, z); break search; } }
+            if (real) try { style(1); } catch (ReflectiveOperationException e) { check("style set", false, e + ""); } // its own default: the settings outlive the world, and an earlier run on this machine left its style there
             PackReport.ready(l, sea); check("open water found", sea != null, sea + " Echo Warrior present: " + real);
             alice = ShipTest.mock(srv, "Alice"); bob = ShipTest.mock(srv, "Bob"); carol = ShipTest.mock(srv, "Carol"); for (ServerPlayer p : List.of(alice, bob, carol)) { p.setNoGravity(true); p.teleportTo(l, sea.x, 90, sea.z, 0, 0); l.getChunkSource().move(p); }
         });
@@ -286,7 +290,7 @@ public final class CrewTest {
             srv.setPvpAllowed(false); Crews.point(alice, b.id); check("without PvP on the server no player's ship is marked or harmed", !Rules.mayHit(l, a, b), ""); srv.setPvpAllowed(true); check("with it they may harm each other", Rules.mayHit(l, a, b) && Rules.mayHit(l, b, a), "");
             if (real) note("PvP style of Echo Warrior: " + Echoes.pvpStyle()); else Echoes.testStyle = Echoes.PEACE; if (!real) Crews.point(alice, b.id);
         });
-        step(80, "peace", () -> { if (real) { check("the mod's own style is read", Echoes.pvpStyle() == Echoes.BRIEF, Echoes.pvpStyle() + ""); Crews.point(alice, b.id); } check(real ? "in the style 'brief retaliation' nobody boards a ship that did no harm" : "in the style 'cooperation' nobody boards", crew.stream().allMatch(m -> a.id.equals(Crews.place(m))), ""); Crews.point(alice, b.id); if (!real) Echoes.testStyle = Echoes.CONFLICT; else try { var m = Class.forName("com.yuriscat.echowarrior.config.TunerConfig").getDeclaredMethod("save", Map.class); m.setAccessible(true); m.invoke(null, Map.of("pvpStyle", 2.0)); check("the style can be changed while the server runs", Echoes.pvpStyle() == Echoes.CONFLICT, ""); } catch (ReflectiveOperationException e) { check("style set", false, e + ""); } });
+        step(80, "peace", () -> { if (real) { check("the mod's own style is read", Echoes.pvpStyle() == Echoes.BRIEF, Echoes.pvpStyle() + ""); Crews.point(alice, b.id); } check(real ? "in the style 'brief retaliation' nobody boards a ship that did no harm" : "in the style 'cooperation' nobody boards", crew.stream().allMatch(m -> a.id.equals(Crews.place(m))), ""); Crews.point(alice, b.id); if (!real) Echoes.testStyle = Echoes.CONFLICT; else try { style(2); check("the style can be changed while the server runs", Echoes.pvpStyle() == Echoes.CONFLICT, ""); } catch (ReflectiveOperationException e) { check("style set", false, e + ""); } });
         step(1, "mark", () -> { Crews.point(alice, b.id); over = 0; });
         during(600, () -> { int n = 0; for (Mob m : crew) if (b.id.equals(Crews.place(m)) && aboard(m, b)) n++; over = Math.max(over, n); });
         step(1, "fight", () -> { check("the party jumps across", over >= 2, over + " aboard her at once, gap " + f(Crew.gap(l, a, b))); check("and fights her crew", other.stream().anyMatch(m -> !m.isAlive() || m.getHealth() < m.getMaxHealth()), other.stream().map(m -> m.isAlive() ? f(m.getHealth()) : "fell").toList() + ""); Crews.point(alice, b.id); });
