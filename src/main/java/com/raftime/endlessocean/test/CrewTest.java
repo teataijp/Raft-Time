@@ -158,6 +158,23 @@ public final class CrewTest {
         step(400, "friend there", CrewTest::fresh); for (int i = 0; i < 60; i++) step(60, "friend settles", () -> { int more = l.getChunkSource().getLoadedChunksCount() - chunks; fresh(); if (more == 0) while (!STEPS.isEmpty() && STEPS.peek()[1].equals("friend settles")) STEPS.poll(); }); step(100, "friend stays", () -> { int more = l.getChunkSource().getLoadedChunksCount() - chunks; check("a friend sails 1500 blocks away", longest > 1000 && road == 0 && slowest < 1_000_000_000L, road + " chunks on the way to the friend, " + more + " more in all, slowest of " + ticks + " ticks " + slowest / 1000000 + " ms, longest line " + f(longest)); });
     }
 
+    /** -Dendlessocean.crewtest.fights=N: the first fight of the script N times, each with a new ship and crew. In every other one our guns stay empty, so that her aim shows without her being shot to pieces first. */
+    private static final int FIGHTS = Integer.getInteger("endlessocean.crewtest.fights", 0); private static final List<double[]> TALLY = new ArrayList<>(); private static int hits;
+    private static void fights() {
+        Vec3 spot = sea.add(-40, 0, 60);
+        for (int k = 0; k < FIGHTS; k++) { boolean silent = k % 2 == 1; int no = k;
+            step(1, "clear", () -> { HELM.values().remove(alice); for (Mob m : crew) m.discard(); crew.clear(); if (a != null) remove(a); a = null; alice.teleportTo(l, spot.x, 90, spot.z, 0, 0); l.getChunkSource().move(alice); });
+            for (int i = 0; i < 20; i++) step(20, "a place for her", () -> { if (a == null && l.isPositionEntityTicking(BlockPos.containing(spot))) a = hull(spot, alice); });
+            step(60, "crew", () -> { for (int i = 0; i < 3; i++) crew.add(echo(a, alice.getUUID(), i % 2 == 0 ? 1 : -1, -3 + i)); }); step(20, "signed on", () -> { for (Mob m : crew) Crews.sign(alice, m); chest(a).clearContent(); if (!silent) { chest(a).setItem(0, new ItemStack(Items.OAK_PLANKS, 12)); chest(a).setItem(1, new ItemStack(ball(), 16)); } });
+            call(1); step(1, "met", () -> { shots = mine = 0; SHOTS.clear(); SEEN.clear(); Raiders.LAST_WARNING = first = -1; early = -1; hits = 0; if (g != null) { n1 = Ships.profile(a.sub(l)).blocks; over = Ships.profile(g.sub(l)).blocks; } });
+            during(1600, () -> { if (g != null && a.sub(l) != null) hits = Math.max(hits, a.damage.size() + n1 - Ships.profile(a.sub(l)).blocks); });
+            step(1, "fought", () -> { if (g == null) { note("FIGHT " + no + ": nobody came"); return; } double[] near = SHOTS.values().stream().filter(q -> q[0].startsWith("ghost")).mapToDouble(q -> Double.parseDouble(q[1])).sorted().toArray(); for (double d : near) TALLY.add(new double[]{silent ? 1 : 0, no, d});
+                int lost = g.sub(l) == null ? over : over - Ships.profile(g.sub(l)).blocks; note("FIGHT " + no + (silent ? " silent" : " answered") + ": her shots " + near.length + ", in our box " + Arrays.stream(near).filter(d -> d < .01).count() + ", within a block " + Arrays.stream(near).filter(d -> d < 1).count() + ", blocks of ours worn or broken " + hits + ", hers lost " + lost + ", hands left " + Crews.hands(g.id).size() + ", first ball " + early + ", misses " + Arrays.toString(near)); if (Fleet.of(l).get(g.id) != null) remove(g); g = null; });
+        }
+        step(20, "tally", () -> { for (int w = 0; w < 2; w++) { int W = w; double[] d = TALLY.stream().filter(t -> t[0] == W).mapToDouble(t -> t[2]).sorted().toArray(); if (d.length == 0) continue; long n = TALLY.stream().filter(t -> t[0] == W).mapToDouble(t -> t[1]).distinct().count(), dry = TALLY.stream().filter(t -> t[0] == W).mapToDouble(t -> t[1]).distinct().filter(q -> TALLY.stream().noneMatch(t -> t[1] == q && t[2] < .01)).count();
+            note("AIM " + (w == 1 ? "silent" : "answered") + ": " + n + " fights, " + d.length + " shots, " + Arrays.stream(d).filter(q -> q < .01).count() + " in our box, half within " + f(d[d.length / 2]) + ", nine in ten within " + f(d[d.length * 9 / 10]) + ", " + dry + " fights without one"); } });
+    }
+
     private static void script() {
         step(0, "world", () -> {
             Atlas t = Isles.of(l); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); CrewConfig.ENEMY_WARNING.set(6); CrewConfig.ENEMY_SINK.set(3); CrewConfig.ENEMY_MINUTES.set(10000);
@@ -179,6 +196,8 @@ public final class CrewTest {
             check("somebody else's Echo is refused", !Crews.sign(alice, other.get(0)) && !Crews.sign(bob, crew.get(1)), ""); Crews.sign(alice, crew.get(1)); Crews.sign(alice, crew.get(2)); Crews.sign(alice, crew.get(3)); check("the berths are the limit", Crews.hands(a.id).size() == 3, Crews.hands(a.id).size() + " of 3");
             CrewConfig.BERTHS_MIN.set(2); CrewConfig.BERTHS_MAX.set(12); other.remove(0).discard(); crew.remove(3).discard();
         });
+
+        if (FIGHTS > 0) { fights(); return; }
 
         // ---- repairs
         step(5, "damage", () -> { ShipDurability.damage(l, on(a, 1, 0, -2), 30, ShipDurability.Cause.PLAYER); l.destroyBlock(on(a, -1, 0, -2), false); });
