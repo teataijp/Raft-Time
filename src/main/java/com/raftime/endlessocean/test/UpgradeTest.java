@@ -63,8 +63,9 @@ public final class UpgradeTest {
     private static void script() {
         try {
             if (Fleet.of(l).all().stream().anyMatch(v -> v.name.equals("Ledger"))) { again(); return; }
+            if (ONLY.equals("voyage") && java.nio.file.Files.exists(marks())) { voyageAgain(); return; }
             check("as released, all 100 speed papers work", EOConfig.SPEED_CALM.getDefault() == 100, EOConfig.SPEED_CALM.getDefault() + ""); EOConfig.SPEED_CALM.set(100); numbers(); part("coins", UpgradeTest::coins); on(() -> sea = ClientDemo.openSea(l)); a = get(() -> ShipTest.mock(srv, "Anna")); mate = get(() -> ShipTest.mock(srv, "Mate")); on(() -> { for (ServerPlayer p : List.of(a, mate)) { p.setGameMode(GameType.SURVIVAL); p.setInvulnerable(true); p.setNoGravity(true); } }); at(sea); settle();
-            part("menu", UpgradeTest::menu); part("strength", UpgradeTest::strength); part("lost", UpgradeTest::lost); EOConfig.SPEED_CALM.set(HOLD); if (ONLY.isEmpty() || ONLY.contains("sailing")) if (Arrays.stream(SPEEDS).anyMatch(n -> n == 25)) part("sailing", UpgradeTest::manned); part("sailing", UpgradeTest::sailing); part("sailing", UpgradeTest::look); if (ONLY.contains("calm")) part("calm", UpgradeTest::calm); if (ONLY.contains("newsea")) part("newsea", UpgradeTest::newsea); if (ONLY.contains("pace")) part("pace", UpgradeTest::pace); if (ONLY.contains("held")) part("held", UpgradeTest::held); if (ONLY.contains("echo")) part("echo", UpgradeTest::echo); part("rocks", UpgradeTest::rocks); part("saved", UpgradeTest::saved);
+            part("menu", UpgradeTest::menu); part("strength", UpgradeTest::strength); part("lost", UpgradeTest::lost); EOConfig.SPEED_CALM.set(HOLD); if (ONLY.isEmpty() || ONLY.contains("sailing")) if (Arrays.stream(SPEEDS).anyMatch(n -> n == 25)) part("sailing", UpgradeTest::manned); part("sailing", UpgradeTest::sailing); part("sailing", UpgradeTest::look); if (ONLY.contains("calm")) part("calm", UpgradeTest::calm); if (ONLY.contains("newsea")) part("newsea", UpgradeTest::newsea); if (ONLY.contains("voyage")) part("voyage", UpgradeTest::voyage); if (ONLY.contains("pace")) part("pace", UpgradeTest::pace); if (ONLY.contains("held")) part("held", UpgradeTest::held); if (ONLY.contains("echo")) part("echo", UpgradeTest::echo); part("rocks", UpgradeTest::rocks); part("saved", UpgradeTest::saved);
         } catch (Throwable t) { t.printStackTrace(); check("script", false, t + ""); }
         finally { each = null; System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); srv.execute(() -> srv.halt(false)); }
     }
@@ -270,6 +271,35 @@ public final class UpgradeTest {
             check("new sea never stands still, lane " + r, worst < 15, "four rows took " + f(worst) + " s at most");
             on(() -> { for (int z = -3; z < rows + 4; z++) for (int x = -4; x <= 4; x++) { ChunkPos c = new ChunkPos(cx + x, cz + z); l.getChunkSource().removeRegionTicket(READY, c, 0, c); } });
         }
+    }
+    private static java.nio.file.Path marks() { return srv.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("upgradetest-marks.txt"); }
+    private static final List<BlockPos> MARKS = new ArrayList<>();
+    /** A block of gold high over the sea, in a chunk that is there: whatever becomes of the chunk, it has to be there again. */
+    private static void mark(double x, double z) { on(() -> { BlockPos p = BlockPos.containing(x, 120 + MARKS.size() % 40, z); if (l.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) == null) return; l.setBlock(p, Blocks.GOLD_BLOCK.defaultBlockState(), 3); MARKS.add(p); }); }
+    private static int size(String n) { Object o = SeaWatch.field(l.getChunkSource().chunkMap, n); return o instanceof Map<?, ?> m ? m.size() : o instanceof Collection<?> c ? c.size() : -1; }
+    private static void hop(double x, double z) { on(() -> { for (ServerPlayer q : List.of(a, mate)) { q.teleportTo(l, x, 85, z, 0, 0); l.getChunkSource().move(q); } }); }
+    /**
+     * Eight minutes at 32 blocks a second, with turns back into sea that has just been let go: edits in chunks that are unloaded at that moment are kept, and neither chunks nor memory pile up.
+     * The last edits are made just before the server stops; the second start looks for all of them.
+     */
+    private static void voyage() throws Exception {
+        double x = sea.x, z = sea.z + 3000; List<Integer> held = new ArrayList<>(), heap = new ArrayList<>(); int before = Unloads.waited, lost = 0, back = 0; Random r = new Random(7);
+        for (int step = 0; step < 960; step++) {
+            z += 16; hop(x, z); ticks(10); if (step % 6 == 0) mark(x + r.nextInt(64) - 32, z - r.nextInt(96));
+            if (step % 25 == 24) { mark(x, z); mark(x + 8, z + 24); hop(x + 900, z); ticks(1 + r.nextInt(120)); hop(x, z); ticks(1 + r.nextInt(60)); } // away and back while they are let go
+            if (step % 120 == 119) { int n = get(() -> size("updatingChunkMap")); System.gc(); int mb = (int) ((Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20); held.add(n); heap.add(mb); note("after " + (step + 1) * 16 + " blocks: " + n + " chunks held, " + get(() -> size("pendingUnloads") + " unloads pending, " + size("unloadQueue") + " in the queue, " + size("toDrop") + " to drop") + ", " + mb + " MB, left for the next tick so far " + (Unloads.waited - before) + ", " + MARKS.size() + " marks, ms a tick " + f(srv.getAverageTickTimeNanos() / 1e6)); }
+        }
+        hop(sea.x - 3000, sea.z); int gone = 0; for (int i = 0; i < 120 && (gone = get(() -> (int) MARKS.stream().filter(p -> l.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) == null).count())) < MARKS.size(); i++) ticks(20);
+        check("the chunks of the voyage are let go", gone == MARKS.size(), gone + " of " + MARKS.size() + " marked chunks"); StringBuilder where = new StringBuilder();
+        for (BlockPos p : MARKS) if (!get(() -> l.getChunk(p).getBlockState(p).is(Blocks.GOLD_BLOCK))) { lost++; where.append(p.toShortString()).append("; "); }
+        check("every edit is there when the chunk comes back", lost == 0 && MARKS.size() > 150, lost + " lost of " + MARKS.size() + " " + where); int n = held.size();
+        check("chunks do not pile up", held.get(n - 1) < held.get(1) * 1.5 + 500, held + ""); check("memory does not grow with the way", heap.get(n - 1) < heap.get(1) + 500, heap + " MB");
+        for (int i = 0; i < 12; i++) { hop(sea.x + 5000 + i * 400, sea.z + 9000); ticks(60); mark(sea.x + 5000 + i * 400, sea.z + 9000); } // and out at once: these are still being let go when the server stops
+        java.nio.file.Files.write(marks(), MARKS.stream().map(p -> p.getX() + " " + p.getY() + " " + p.getZ()).toList()); note(MARKS.size() + " marks written down for the second start");
+    }
+    private static void voyageAgain() throws Exception {
+        List<String> all = java.nio.file.Files.readAllLines(marks()); int lost = 0; StringBuilder where = new StringBuilder(); for (String s : all) { int[] c = Arrays.stream(s.split(" ")).mapToInt(Integer::parseInt).toArray(); BlockPos p = new BlockPos(c[0], c[1], c[2]); if (!get(() -> l.getChunk(p).getBlockState(p).is(Blocks.GOLD_BLOCK))) { lost++; where.append(s).append("; "); } }
+        check("every edit is there after the restart", lost == 0 && all.size() > 150, lost + " lost of " + all.size() + " " + where);
     }
     /** Sea made quickly around a place, so that a test does not wait for what a player alone would get. */
     private static double make(Vec3 at, int reach) throws Exception {
