@@ -1,0 +1,263 @@
+56-sea_1_c.log exit 0 after 525 s, up after 122 s, at most 6908 MB of memory
+
+mods set aside as client only: none
+
+===== 56-sea_1_c.log
+[XTEST] ok   as released, all 100 speed papers work: 100
+[XTEST] note SPEED 0: +0.00%  1: +2.50%  10: +25.00%  100: +250.00%  1000: +250.00%  
+[XTEST] note CANNON 0: +0.00%  1: +5.00%  10: +50.00%  100: +500.00%  1000: +5000.00%  
+[XTEST] note HULL 0: +0.00%  1: +5.00%  10: +50.00%  100: +500.00%  1000: +5000.00%  
+[XTEST] note CREW 0: +0.00%  1: +5.00%  10: +50.00%  100: +500.00%  1000: +5000.00%  
+[XTEST] ok   guns, hull and crew gain five percent a paper, without end: 
+[XTEST] ok   speed gains 2.5 percent a paper up to 100: 100 papers 250.00%
+[XTEST] ok   held back in the config, papers beyond the number are taken but add nothing: 62.50%
+[XTEST] ok   held at none, they are taken and kept but add nothing: 
+[XTEST] note lane 0 at (-130.0, 63.0, 599.0)
+[XTEST] note watch 10 s: 12.4 new chunks a second, 20.2 ticks a second of 14.5 ms, processors used 3.07 of 4, collecting garbage 113 ms, load 6.0; updatingChunkMap 2705, visibleChunkMap 2705, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 168, mfix$protoChunksToDrop 1013, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 384, unloads left for the next tick so far 0
+[XTEST] note   others: [651x IO-Worker idle, 117x Worker-Main idle, 93x Endless Ocean islands idle, 89x Endless Ocean gazetteer idle, 22x Worker-Main NoiseChunk.lambda$new$0, 20x Worker-Main PerlinNoise.getValue, 9x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance, 9x Worker-Main DensityFunctions$PureTransformer.compute, 9x Worker-Main Holder$Reference.equals]
+[XTEST] note watch 20 s: 15.2 new chunks a second, 20.0 ticks a second of 18.1 ms, processors used 3.20 of 4, collecting garbage 144 ms, load 6.0; updatingChunkMap 3158, visibleChunkMap 3158, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 332, mfix$protoChunksToDrop 1262, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 0
+[XTEST] note   others: [642x IO-Worker idle, 109x Worker-Main idle, 92x Endless Ocean islands idle, 70x Endless Ocean gazetteer idle, 21x Worker-Main NoiseChunk.lambda$new$0, 18x Worker-Main PerlinNoise.getValue, 10x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance, 8x Worker-Main DensityFunctions$PureTransformer.compute, 7x Worker-Main FluidState.isEmpty]
+[XTEST] note watch 30 s: 18.4 new chunks a second, 20.0 ticks a second of 16.4 ms, processors used 2.76 of 4, collecting garbage 146 ms, load 5.7; updatingChunkMap 3750, visibleChunkMap 3750, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 517, mfix$protoChunksToDrop 1519, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 0
+[XTEST] note   others: [653x IO-Worker idle, 110x Worker-Main idle, 94x Endless Ocean islands idle, 87x Endless Ocean gazetteer idle, 25x Worker-Main PerlinNoise.getValue, 20x Worker-Main NoiseChunk.lambda$new$0, 9x Worker-Main FluidState.isEmpty, 8x Worker-Main Atlas$Tile.col, 8x Worker-Main Holder$Reference.equals]
+[XTEST] note watch 40 s: 19.8 new chunks a second, 20.1 ticks a second of 14.3 ms, processors used 2.98 of 4, collecting garbage 203 ms, load 5.8; updatingChunkMap 4347, visibleChunkMap 4347, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 710, mfix$protoChunksToDrop 1753, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 0
+[XTEST] note   others: [648x IO-Worker idle, 104x Worker-Main idle, 93x Endless Ocean islands idle, 87x Endless Ocean gazetteer idle, 19x Worker-Main NoiseChunk.lambda$new$0, 19x Worker-Main PerlinNoise.getValue, 15x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance, 10x Worker-Main DensityFunctions$PureTransformer.compute, 9x Worker-Main Holder$Reference.equals]
+[XTEST] note the whole lane, 2211 samples of the server thread:
+[XTEST] tree 100% MinecraftServer.lambda$spin$2 > MinecraftServer.runServer
+[XTEST] tree   61% MinecraftServer.waitUntilNextTick
+[XTEST] tree     56% MinecraftServer.wrapOperation$zcf000$modernfix$managedBlock > MinecraftServer.mixinextras$bridge$managedBlock$295 > MinecraftServer.managedBlock > BlockableEventLoop.managedBlock
+[XTEST] tree       51% MinecraftServer.waitForTasks > MinecraftServer.wrapOperation$zcf000$modernfix$waitLongerForTasks > LockSupport.parkNanos > Unsafe.park
+[XTEST] tree       5% MinecraftServer.pollTask > MinecraftServer.pollTaskInternal
+[XTEST] tree         5% ServerChunkCache.pollTask > ServerChunkCache$MainThreadExecutor.pollTask
+[XTEST] tree           4% BlockableEventLoop.pollTask > ServerChunkCache$MainThreadExecutor.doRunTask > BlockableEventLoop.doRunTask
+[XTEST] tree             4% CompletableFuture$Completion.run
+[XTEST] tree               4% CompletableFuture$UniApply.tryFire
+[XTEST] tree                 3% ChunkMap.lambda$prepareTickingChunk$28 > ChunkResult$Success.ifSuccess > ChunkMap.lambda$prepareTickingChunk$27 > LevelChunk.postProcessGeneration
+[XTEST] tree                   3% FluidState.tick > FlowingFluid.tick > FlowingFluid.spread
+[XTEST] tree     5% BlockableEventLoop.runAllTasks > MinecraftServer.pollTask > MinecraftServer.pollTaskInternal
+[XTEST] tree       4% ServerChunkCache.pollTask > ServerChunkCache$MainThreadExecutor.pollTask
+[XTEST] tree         4% BlockableEventLoop.pollTask > ServerChunkCache$MainThreadExecutor.doRunTask > BlockableEventLoop.doRunTask
+[XTEST] tree           4% CompletableFuture$Completion.run > CompletableFuture$UniApply.tryFire
+[XTEST] tree   38% MinecraftServer.tickServer
+[XTEST] tree     33% DedicatedServer.tickChildren > MinecraftServer.tickChildren
+[XTEST] tree       30% ServerLevel.tick
+[XTEST] tree         10% ServerLevel.handler$efb000$sable$tickPlotContainer > ServerSubLevelContainer.tick
+[XTEST] tree           10% SubLevelContainer.tick > ReferenceArrayList.forEach > SubLevelContainer.lambda$tick$0
+[XTEST] tree             10% SubLevelPhysicsSystem.tick
+[XTEST] tree               10% SubLevelPhysicsSystem.tickPipelinePhysics
+[XTEST] tree                 10% RapierPhysicsPipeline.physicsTick > Rapier3D.step
+[XTEST] tree         9% EntityTickList.forEach > ServerLevel.lambda$tick$2
+[XTEST] tree           9% Level.guardEntityTick > ServerLevel.tickNonPassenger
+[XTEST] tree             6% ServerLevel.redirect$bel000$observable$onTickNonPassenger > ServerLevel.observable$track
+[XTEST] tree               3% HippocampusEntity.tick > Mob.tick > LivingEntity.tick
+[XTEST] tree         8% ServerChunkCache.tick
+[XTEST] tree           5% ChunkMap.tick
+[XTEST] tree             5% ChunkMap.processUnloads
+[XTEST] tree     4% EventHooks.fireServerTickPost > EventBus.post
+[XTEST] tree       4% EventBus.post
+[XTEST] note lane 0: 684 chunks of sea in 47.40 s: 14.43 a second, unloads left for the next tick 0; seconds for each four rows: 0.13 0.04 2.34 2.76 2.69 3.69 3.05 3.10 2.52 2.90 3.31 2.87 3.60 2.90 2.06 2.04 3.04 2.22 2.13 
+[XTEST] ok   new sea never stands still, lane 0: four rows took 3.69 s at most
+[XTEST] note lane 1 at (130.0, 63.0, 599.0)
+[XTEST] note watch 10 s: 19.5 new chunks a second, 20.0 ticks a second of 9.3 ms, processors used 2.97 of 4, collecting garbage 156 ms, load 5.8; updatingChunkMap 2828, visibleChunkMap 2828, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 140, mfix$protoChunksToDrop 1300, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 0
+[XTEST] note   others: [1126x IO-Worker idle, 120x Worker-Main idle, 94x Endless Ocean islands idle, 62x Endless Ocean gazetteer idle, 17x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance, 17x Worker-Main PerlinNoise.getValue, 15x Worker-Main NoiseChunk.lambda$new$0, 6x Worker-Main Holder$Reference.equals, 5x Worker-Main DensityFunctions$PureTransformer.compute]
+[XTEST] note watch 20 s: 20.4 new chunks a second, 20.0 ticks a second of 9.4 ms, processors used 2.38 of 4, collecting garbage 134 ms, load 5.3; updatingChunkMap 3477, visibleChunkMap 3477, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 391, mfix$protoChunksToDrop 1741, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 0
+[XTEST] note   others: [1149x IO-Worker idle, 110x Worker-Main idle, 96x Endless Ocean islands idle, 95x Endless Ocean gazetteer idle, 29x Worker-Main NoiseChunk.lambda$new$0, 25x Worker-Main PerlinNoise.getValue, 11x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance, 8x Worker-Main DensityFunctions$PureTransformer.compute, 8x Worker-Main Holder$Direct.hashCode]
+[XTEST] note watch 30 s: 18.4 new chunks a second, 20.1 ticks a second of 9.8 ms, processors used 2.65 of 4, collecting garbage 61 ms, load 5.0; updatingChunkMap 4107, visibleChunkMap 4107, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 588, mfix$protoChunksToDrop 2022, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 0
+[XTEST] note   others: [1146x IO-Worker idle, 131x Worker-Main idle, 96x Endless Ocean islands idle, 92x Endless Ocean gazetteer idle, 25x Worker-Main NoiseChunk.lambda$new$0, 13x Worker-Main PerlinNoise.getValue, 9x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance, 9x Worker-Main Holder$Reference.equals, 7x Worker-Main Holder$Direct.hashCode]
+[XTEST] note the whole lane, 1896 samples of the server thread:
+[XTEST] tree 100% MinecraftServer.lambda$spin$2 > MinecraftServer.runServer
+[XTEST] tree   74% MinecraftServer.waitUntilNextTick
+[XTEST] tree     69% MinecraftServer.wrapOperation$zcf000$modernfix$managedBlock > MinecraftServer.mixinextras$bridge$managedBlock$295 > MinecraftServer.managedBlock > BlockableEventLoop.managedBlock
+[XTEST] tree       63% MinecraftServer.waitForTasks > MinecraftServer.wrapOperation$zcf000$modernfix$waitLongerForTasks > LockSupport.parkNanos > Unsafe.park
+[XTEST] tree       6% MinecraftServer.pollTask > MinecraftServer.pollTaskInternal
+[XTEST] tree         6% ServerChunkCache.pollTask > ServerChunkCache$MainThreadExecutor.pollTask
+[XTEST] tree           6% BlockableEventLoop.pollTask > ServerChunkCache$MainThreadExecutor.doRunTask
+[XTEST] tree             6% BlockableEventLoop.doRunTask
+[XTEST] tree               5% CompletableFuture$Completion.run > CompletableFuture$UniApply.tryFire
+[XTEST] tree                 3% ChunkMap.lambda$prepareTickingChunk$28 > ChunkResult$Success.ifSuccess > ChunkMap.lambda$prepareTickingChunk$27 > LevelChunk.postProcessGeneration
+[XTEST] tree                   3% FluidState.tick > FlowingFluid.tick > FlowingFluid.spread
+[XTEST] tree     4% BlockableEventLoop.runAllTasks > MinecraftServer.pollTask > MinecraftServer.pollTaskInternal > ServerChunkCache.pollTask > ServerChunkCache$MainThreadExecutor.pollTask
+[XTEST] tree       4% BlockableEventLoop.pollTask > ServerChunkCache$MainThreadExecutor.doRunTask > BlockableEventLoop.doRunTask
+[XTEST] tree         4% CompletableFuture$Completion.run > CompletableFuture$UniApply.tryFire
+[XTEST] tree           3% ChunkMap.lambda$prepareTickingChunk$28 > ChunkResult$Success.ifSuccess > ChunkMap.lambda$prepareTickingChunk$27 > LevelChunk.postProcessGeneration
+[XTEST] tree   25% MinecraftServer.tickServer
+[XTEST] tree     23% DedicatedServer.tickChildren > MinecraftServer.tickChildren
+[XTEST] tree       22% ServerLevel.tick
+[XTEST] tree         10% ServerLevel.handler$efb000$sable$tickPlotContainer > ServerSubLevelContainer.tick > SubLevelContainer.tick > ReferenceArrayList.forEach > SubLevelContainer.lambda$tick$0
+[XTEST] tree           10% SubLevelPhysicsSystem.tick > SubLevelPhysicsSystem.tickPipelinePhysics
+[XTEST] tree             10% RapierPhysicsPipeline.physicsTick > Rapier3D.step
+[XTEST] tree         7% ServerChunkCache.tick
+[XTEST] tree           5% ChunkMap.tick
+[XTEST] tree             5% ChunkMap.processUnloads
+[XTEST] note lane 1: 684 chunks of sea in 40.00 s: 17.10 a second, after six hops, unloads left for the next tick 0; seconds for each four rows: 0.00 0.00 1.22 2.54 3.66 2.41 2.24 2.02 2.44 2.24 2.68 2.59 2.23 2.21 2.24 3.32 2.03 2.06 1.86 
+[XTEST] ok   new sea never stands still, lane 1: four rows took 3.66 s at most
+[XTEST] note land in the lane at (390.0, 63.0, 599.0), she sails at (330.0, 63.0, 599.0)
+[XTEST] note lane 2 at (330.0, 63.0, 599.0)
+[XTEST] note watch 10 s: 19.7 new chunks a second, 20.0 ticks a second of 9.8 ms, processors used 2.98 of 4, collecting garbage 106 ms, load 5.3; updatingChunkMap 3010, visibleChunkMap 3010, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 600, mfix$protoChunksToDrop 706, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 0
+[XTEST] note   others: [910x IO-Worker idle, 108x Worker-Main idle, 94x Endless Ocean islands idle, 73x Endless Ocean gazetteer idle, 24x Worker-Main NoiseChunk.lambda$new$0, 19x Worker-Main PerlinNoise.getValue, 11x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance, 11x Worker-Main Holder$Reference.equals, 7x Worker-Main DensityFunctions$Ap2.fillArray]
+[XTEST] note watch 20 s: 16.4 new chunks a second, 20.0 ticks a second of 14.3 ms, processors used 2.86 of 4, collecting garbage 87 ms, load 5.6; updatingChunkMap 3600, visibleChunkMap 3600, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 730, mfix$protoChunksToDrop 1087, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 0
+[XTEST] note   others: [754x IO-Worker idle, 124x Worker-Main idle, 95x Endless Ocean islands idle, 73x Endless Ocean gazetteer idle, 18x Worker-Main NoiseChunk.lambda$new$0, 12x Worker-Main DensityFunctions$PureTransformer.compute, 11x Worker-Main Atlas$Tile.col, 10x Worker-Main PerlinNoise.getValue, 9x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance]
+[XTEST] note watch 30 s: 17.2 new chunks a second, 20.1 ticks a second of 24.0 ms, processors used 3.38 of 4, collecting garbage 172 ms, load 5.3; updatingChunkMap 4116, visibleChunkMap 4116, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 1099, mfix$protoChunksToDrop 1317, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 0
+[XTEST] note   others: [734x IO-Worker idle, 113x Worker-Main idle, 93x Endless Ocean islands idle, 38x Endless Ocean gazetteer idle, 20x Worker-Main NoiseChunk.lambda$new$0, 16x Worker-Main PerlinNoise.getValue, 13x Endless Ocean gazetteer PerlinNoise.getValue, 13x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance, 8x Worker-Main Atlas$Tile.col]
+[XTEST] note watch 40 s: 14.4 new chunks a second, 20.0 ticks a second of 15.9 ms, processors used 2.71 of 4, collecting garbage 131 ms, load 4.8; updatingChunkMap 4612, visibleChunkMap 4612, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 1265, mfix$protoChunksToDrop 523, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 0
+[XTEST] note   others: [752x IO-Worker idle, 101x Worker-Main idle, 95x Endless Ocean gazetteer idle, 95x Endless Ocean islands idle, 42x Worker-Main Mth.clampedMap, 14x Worker-Main Beardifier.compute$mixinextras$wrapped$35, 14x Worker-Main PerlinNoise.getValue, 11x Worker-Main Holder$Reference.equals, 9x Worker-Main NoiseChunk.lambda$new$0]
+[XTEST] note the whole lane, 1940 samples of the server thread:
+[XTEST] tree 100% MinecraftServer.lambda$spin$2 > MinecraftServer.runServer
+[XTEST] tree   66% MinecraftServer.waitUntilNextTick
+[XTEST] tree     61% MinecraftServer.wrapOperation$zcf000$modernfix$managedBlock > MinecraftServer.mixinextras$bridge$managedBlock$295 > MinecraftServer.managedBlock > BlockableEventLoop.managedBlock
+[XTEST] tree       55% MinecraftServer.waitForTasks > MinecraftServer.wrapOperation$zcf000$modernfix$waitLongerForTasks > LockSupport.parkNanos > Unsafe.park
+[XTEST] tree       6% MinecraftServer.pollTask > MinecraftServer.pollTaskInternal
+[XTEST] tree         6% ServerChunkCache.pollTask > ServerChunkCache$MainThreadExecutor.pollTask
+[XTEST] tree           6% BlockableEventLoop.pollTask > ServerChunkCache$MainThreadExecutor.doRunTask
+[XTEST] tree             6% BlockableEventLoop.doRunTask
+[XTEST] tree               5% CompletableFuture$Completion.run > CompletableFuture$UniApply.tryFire
+[XTEST] tree                 4% ChunkMap.lambda$prepareTickingChunk$28 > ChunkResult$Success.ifSuccess > ChunkMap.lambda$prepareTickingChunk$27 > LevelChunk.postProcessGeneration
+[XTEST] tree                   4% FluidState.tick > FlowingFluid.tick > FlowingFluid.spread
+[XTEST] tree                     3% FlowingFluid.spreadToSides
+[XTEST] tree     5% BlockableEventLoop.runAllTasks > MinecraftServer.pollTask > MinecraftServer.pollTaskInternal > ServerChunkCache.pollTask > ServerChunkCache$MainThreadExecutor.pollTask
+[XTEST] tree       5% BlockableEventLoop.pollTask > ServerChunkCache$MainThreadExecutor.doRunTask > BlockableEventLoop.doRunTask
+[XTEST] tree         4% CompletableFuture$Completion.run > CompletableFuture$UniApply.tryFire
+[XTEST] tree   32% MinecraftServer.tickServer
+[XTEST] tree     31% DedicatedServer.tickChildren > MinecraftServer.tickChildren
+[XTEST] tree       29% ServerLevel.tick
+[XTEST] tree         10% ServerLevel.handler$efb000$sable$tickPlotContainer > ServerSubLevelContainer.tick > SubLevelContainer.tick
+[XTEST] tree           10% ReferenceArrayList.forEach > SubLevelContainer.lambda$tick$0
+[XTEST] tree             10% SubLevelPhysicsSystem.tick
+[XTEST] tree               10% SubLevelPhysicsSystem.tickPipelinePhysics
+[XTEST] tree                 10% RapierPhysicsPipeline.physicsTick > Rapier3D.step
+[XTEST] tree         10% ServerChunkCache.tick
+[XTEST] tree           5% ChunkMap.tick
+[XTEST] tree             4% ChunkMap.processUnloads
+[XTEST] tree           4% ServerChunkCache.tickChunks
+[XTEST] tree         4% LevelTicks.tick
+[XTEST] tree           4% LevelTicks.runCollectedTicks
+[XTEST] tree             4% ServerLevel.tickFluid > ServerLevel.redirect$bel000$observable$onTickLiquid > FluidState.tick > FlowingFluid.tick > FlowingFluid.spread
+[XTEST] tree               3% FlowingFluid.spreadToSides
+[XTEST] tree         3% EntityTickList.forEach > ServerLevel.lambda$tick$2 > Level.guardEntityTick > ServerLevel.tickNonPassenger
+[XTEST] note lane 2: 684 chunks of sea in 41.09 s: 16.65 a second, unloads left for the next tick 0; seconds for each four rows: 0.01 0.04 0.86 2.20 2.24 2.46 2.21 2.74 2.43 2.24 2.92 3.00 2.52 2.48 2.36 2.03 2.86 3.63 1.83 
+[XTEST] ok   new sea never stands still, lane 2: four rows took 3.63 s at most
+[XTEST] note land in the lane at (650.0, 63.0, 599.0), she sails at (830.0, 63.0, 599.0)
+[XTEST] note lane 3 at (830.0, 63.0, 599.0)
+[XTEST] note watch 10 s: 16.0 new chunks a second, 19.2 ticks a second of 21.3 ms, processors used 3.34 of 4, collecting garbage 202 ms, load 6.1; updatingChunkMap 2597, visibleChunkMap 2597, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 61, mfix$protoChunksToDrop 1284, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 0
+[XTEST] note   others: [929x IO-Worker idle, 93x Endless Ocean islands idle, 91x Worker-Main idle, 35x Endless Ocean gazetteer idle, 21x Worker-Main PerlinNoise.getValue, 13x Worker-Main NoiseChunk.lambda$new$0, 11x Worker-Main Atlas$Tile.col, 11x Worker-Main DensityFunctions$PureTransformer.compute, 10x Endless Ocean gazetteer Check.walk]
+[XTEST] note watch 20 s: 13.3 new chunks a second, 11.4 ticks a second of 11.2 ms, processors used 3.17 of 4, collecting garbage 1422 ms, load 5.7; updatingChunkMap 3041, visibleChunkMap 3041, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 147, mfix$protoChunksToDrop 1608, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 0
+[XTEST] note   others: [769x IO-Worker idle, 85x Worker-Main idle, 77x Endless Ocean islands idle, 39x Endless Ocean gazetteer idle, 20x Worker-Main NoiseChunk.lambda$new$0, 16x Worker-Main PerlinNoise.getValue, 12x Endless Ocean gazetteer Baked.of, 10x Worker-Main NoiseChunk.updateForZ, 8x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance]
+[XTEST] note watch 30 s: 16.3 new chunks a second, 20.1 ticks a second of 14.3 ms, processors used 2.58 of 4, collecting garbage 49 ms, load 5.2; updatingChunkMap 3563, visibleChunkMap 3563, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 383, mfix$protoChunksToDrop 1957, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 1, unloads left for the next tick so far 0
+[XTEST] note   others: [956x IO-Worker idle, 111x Worker-Main idle, 96x Endless Ocean gazetteer idle, 96x Endless Ocean islands idle, 25x Worker-Main NoiseChunk.lambda$new$0, 20x Worker-Main PerlinNoise.getValue, 12x Worker-Main Atlas$Tile.col, 10x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance, 10x Worker-Main BarnaclesMultifaceGrowthFeature.placeGrowthIfPossible]
+[XTEST] note watch 40 s: 20.9 new chunks a second, 20.0 ticks a second of 12.8 ms, processors used 2.52 of 4, collecting garbage 88 ms, load 5.3; updatingChunkMap 4168, visibleChunkMap 4168, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 612, mfix$protoChunksToDrop 2330, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 0
+[XTEST] note   others: [939x IO-Worker idle, 115x Worker-Main idle, 96x Endless Ocean gazetteer idle, 96x Endless Ocean islands idle, 23x Worker-Main NoiseChunk.lambda$new$0, 15x Worker-Main PerlinNoise.getValue, 14x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance, 9x Worker-Main PalettedContainer.get, 8x Worker-Main Climate$RTree$SubTree.search]
+[XTEST] note the whole lane, 2162 samples of the server thread:
+[XTEST] tree 100% MinecraftServer.lambda$spin$2 > MinecraftServer.runServer
+[XTEST] tree   65% MinecraftServer.waitUntilNextTick
+[XTEST] tree     62% MinecraftServer.wrapOperation$zcf000$modernfix$managedBlock > MinecraftServer.mixinextras$bridge$managedBlock$295 > MinecraftServer.managedBlock > BlockableEventLoop.managedBlock
+[XTEST] tree       56% MinecraftServer.waitForTasks > MinecraftServer.wrapOperation$zcf000$modernfix$waitLongerForTasks > LockSupport.parkNanos > Unsafe.park
+[XTEST] tree       6% MinecraftServer.pollTask > MinecraftServer.pollTaskInternal
+[XTEST] tree         6% ServerChunkCache.pollTask > ServerChunkCache$MainThreadExecutor.pollTask
+[XTEST] tree           5% BlockableEventLoop.pollTask
+[XTEST] tree             5% ServerChunkCache$MainThreadExecutor.doRunTask
+[XTEST] tree               5% BlockableEventLoop.doRunTask
+[XTEST] tree                 4% CompletableFuture$Completion.run
+[XTEST] tree                   4% CompletableFuture$UniApply.tryFire
+[XTEST] tree                     4% ChunkMap.lambda$prepareTickingChunk$28 > ChunkResult$Success.ifSuccess > ChunkMap.lambda$prepareTickingChunk$27 > LevelChunk.postProcessGeneration
+[XTEST] tree                       4% FluidState.tick > FlowingFluid.tick > FlowingFluid.spread
+[XTEST] tree   34% MinecraftServer.tickServer
+[XTEST] tree     32% DedicatedServer.tickChildren > MinecraftServer.tickChildren
+[XTEST] tree       31% ServerLevel.tick
+[XTEST] tree         9% ServerLevel.handler$efb000$sable$tickPlotContainer > ServerSubLevelContainer.tick > SubLevelContainer.tick > ReferenceArrayList.forEach > SubLevelContainer.lambda$tick$0
+[XTEST] tree           9% SubLevelPhysicsSystem.tick > SubLevelPhysicsSystem.tickPipelinePhysics
+[XTEST] tree             9% RapierPhysicsPipeline.physicsTick > Rapier3D.step
+[XTEST] tree         7% Level.tickBlockEntities
+[XTEST] tree           6% Level.redirect$bek000$observable$redirectTick > LevelChunk$RebindableTickingBlockEntityWrapper.tick > LevelChunk$BoundTickingBlockEntity.tick
+[XTEST] tree             6% VaultBlock.lambda$getTicker$0 > VaultBlockEntity$Server.tick
+[XTEST] tree               6% VaultBlockEntity.access$000 > BlockEntity.setChanged > Level.updateNeighbourForOutputSignal
+[XTEST] tree                 6% Level.getBlockState > Level.getChunk > LevelReader.getChunk > Level.getChunk > ServerChunkCache.getChunk > ServerChunkCache$MainThreadExecutor.managedBlock
+[XTEST] tree                   6% BlockableEventLoop.managedBlock
+[XTEST] tree                     5% BlockableEventLoop.waitForTasks
+[XTEST] tree         6% ServerChunkCache.tick
+[XTEST] tree           4% ChunkMap.tick
+[XTEST] tree             4% ChunkMap.processUnloads
+[XTEST] tree         6% EntityTickList.forEach > ServerLevel.lambda$tick$2
+[XTEST] tree           6% Level.guardEntityTick > ServerLevel.tickNonPassenger
+[XTEST] tree             4% ServerLevel.redirect$bel000$observable$onTickNonPassenger > ServerLevel.observable$track
+[XTEST] note lane 3: 684 chunks of sea in 47.45 s: 14.41 a second, after six hops, unloads left for the next tick 0; seconds for each four rows: 0.00 0.00 2.46 2.45 4.66 4.74 2.76 2.24 2.84 2.62 2.64 3.46 2.49 2.42 2.36 2.71 2.06 2.26 2.27 
+[XTEST] ok   new sea never stands still, lane 3: four rows took 4.74 s at most
+[XTEST] note lane 4 at (910.0, 63.0, 599.0)
+[XTEST] note watch 10 s: 21.4 new chunks a second, 20.0 ticks a second of 14.9 ms, processors used 2.73 of 4, collecting garbage 112 ms, load 5.2; updatingChunkMap 3602, visibleChunkMap 3602, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 615, mfix$protoChunksToDrop 2058, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 0
+[XTEST] note   others: [953x IO-Worker idle, 133x Worker-Main idle, 95x Endless Ocean gazetteer idle, 95x Endless Ocean islands idle, 25x Worker-Main PerlinNoise.getValue, 17x Worker-Main NoiseChunk.lambda$new$0, 9x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance, 7x Worker-Main Holder$Reference.equals, 6x Worker-Main BarnaclesMultifaceGrowthFeature.placeGrowthIfPossible]
+[XTEST] note the whole lane, 920 samples of the server thread:
+[XTEST] tree 100% MinecraftServer.lambda$spin$2 > MinecraftServer.runServer
+[XTEST] tree   63% MinecraftServer.waitUntilNextTick
+[XTEST] tree     58% MinecraftServer.wrapOperation$zcf000$modernfix$managedBlock > MinecraftServer.mixinextras$bridge$managedBlock$295 > MinecraftServer.managedBlock > BlockableEventLoop.managedBlock
+[XTEST] tree       51% MinecraftServer.waitForTasks > MinecraftServer.wrapOperation$zcf000$modernfix$waitLongerForTasks > LockSupport.parkNanos > Unsafe.park
+[XTEST] tree       6% MinecraftServer.pollTask > MinecraftServer.pollTaskInternal
+[XTEST] tree         6% ServerChunkCache.pollTask > ServerChunkCache$MainThreadExecutor.pollTask
+[XTEST] tree           6% BlockableEventLoop.pollTask > ServerChunkCache$MainThreadExecutor.doRunTask > BlockableEventLoop.doRunTask
+[XTEST] tree             5% CompletableFuture$Completion.run > CompletableFuture$UniApply.tryFire
+[XTEST] tree               3% ChunkMap.lambda$prepareTickingChunk$28 > ChunkResult$Success.ifSuccess > ChunkMap.lambda$prepareTickingChunk$27 > LevelChunk.postProcessGeneration
+[XTEST] tree                 3% FluidState.tick > FlowingFluid.tick > FlowingFluid.spread
+[XTEST] tree     4% BlockableEventLoop.runAllTasks > MinecraftServer.pollTask > MinecraftServer.pollTaskInternal
+[XTEST] tree       4% ServerChunkCache.pollTask > ServerChunkCache$MainThreadExecutor.pollTask
+[XTEST] tree         4% BlockableEventLoop.pollTask > ServerChunkCache$MainThreadExecutor.doRunTask > BlockableEventLoop.doRunTask
+[XTEST] tree           3% CompletableFuture$Completion.run > CompletableFuture$UniApply.tryFire
+[XTEST] tree   36% MinecraftServer.tickServer
+[XTEST] tree     34% DedicatedServer.tickChildren > MinecraftServer.tickChildren
+[XTEST] tree       33% ServerLevel.tick
+[XTEST] tree         13% ServerChunkCache.tick
+[XTEST] tree           9% ChunkMap.tick
+[XTEST] tree             9% ChunkMap.processUnloads
+[XTEST] tree               4% ChunkMap.saveChunkIfNeeded
+[XTEST] tree                 3% ChunkMap.save > ChunkSerializer.write
+[XTEST] tree                   3% Encoder.encodeStart > Codec$2.encode > Encoder$1.encode
+[XTEST] tree               3% ChunkMap.handler$zcp000$modernfix$dropProtoChunks
+[XTEST] tree           3% ServerChunkCache.tickChunks
+[XTEST] tree         10% ServerLevel.handler$efb000$sable$tickPlotContainer > ServerSubLevelContainer.tick > SubLevelContainer.tick > ReferenceArrayList.forEach > SubLevelContainer.lambda$tick$0
+[XTEST] tree           10% SubLevelPhysicsSystem.tick > SubLevelPhysicsSystem.tickPipelinePhysics
+[XTEST] tree             9% RapierPhysicsPipeline.physicsTick > Rapier3D.step
+[XTEST] tree         6% EntityTickList.forEach > ServerLevel.lambda$tick$2 > Level.guardEntityTick > ServerLevel.tickNonPassenger
+[XTEST] tree           5% ServerLevel.redirect$bel000$observable$onTickNonPassenger > ServerLevel.observable$track
+[XTEST] note lane 4: 684 chunks of sea in 19.45 s: 35.16 a second, unloads left for the next tick 0; seconds for each four rows: 0.10 0.10 0.02 1.27 0.83 1.42 1.65 1.44 1.27 1.25 1.69 1.23 1.04 1.05 1.00 1.01 1.06 1.04 0.97 
+[XTEST] ok   new sea never stands still, lane 4: four rows took 1.69 s at most
+[XTEST] note land in the lane at (-390.0, 63.0, 599.0), she sails at (-330.0, 63.0, 599.0)
+[XTEST] note lane 5 at (-330.0, 63.0, 599.0)
+[XTEST] note watch 10 s: 23.4 new chunks a second, 20.0 ticks a second of 7.6 ms, processors used 2.70 of 4, collecting garbage 100 ms, load 4.7; updatingChunkMap 2978, visibleChunkMap 2978, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 117, mfix$protoChunksToDrop 1253, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 9
+[XTEST] note   others: [1054x IO-Worker idle, 109x Worker-Main idle, 96x Endless Ocean gazetteer idle, 96x Endless Ocean islands idle, 26x Worker-Main NoiseChunk.lambda$new$0, 21x Worker-Main PerlinNoise.getValue, 18x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance, 9x Worker-Main DensityFunctions$PureTransformer.compute, 8x Worker-Main Atlas$Tile.col]
+[XTEST] note watch 20 s: 20.0 new chunks a second, 20.0 ticks a second of 23.1 ms, processors used 2.84 of 4, collecting garbage 94 ms, load 4.2; updatingChunkMap 3731, visibleChunkMap 3731, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 546, mfix$protoChunksToDrop 1712, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 9
+[XTEST] note   others: [927x IO-Worker idle, 114x Worker-Main idle, 95x Endless Ocean islands idle, 66x Endless Ocean gazetteer idle, 21x Worker-Main NoiseChunk.lambda$new$0, 13x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance, 13x Worker-Main PerlinNoise.getValue, 11x Worker-Main Atlas$Tile.col, 9x Worker-Main DensityFunctions$PureTransformer.compute]
+[XTEST] note watch 30 s: 22.4 new chunks a second, 20.0 ticks a second of 13.1 ms, processors used 3.00 of 4, collecting garbage 161 ms, load 4.2; updatingChunkMap 4488, visibleChunkMap 4488, pendingUnloads 0, toDrop 0, unloadQueue 0, pendingGenerationTasks 0, chunkSaveCooldowns 877, mfix$protoChunksToDrop 2070, unloadQueue is a java.util.concurrent.ConcurrentLinkedDeque, waiting for the server thread 0, unloads left for the next tick so far 9
+[XTEST] note   others: [832x IO-Worker idle, 103x Worker-Main idle, 93x Endless Ocean islands idle, 59x Endless Ocean gazetteer idle, 25x Worker-Main NoiseChunk.lambda$new$0, 18x Worker-Main PerlinNoise.getValue, 10x Worker-Main Aquifer$NoiseBasedAquifer.computeSubstance, 9x Worker-Main Holder$Reference.equals, 7x Worker-Main Atlas$Tile.col]
+[XTEST] note the whole lane, 1547 samples of the server thread:
+[XTEST] tree 100% MinecraftServer.lambda$spin$2 > MinecraftServer.runServer
+[XTEST] tree   71% MinecraftServer.waitUntilNextTick
+[XTEST] tree     65% MinecraftServer.wrapOperation$zcf000$modernfix$managedBlock > MinecraftServer.mixinextras$bridge$managedBlock$295 > MinecraftServer.managedBlock > BlockableEventLoop.managedBlock
+[XTEST] tree       59% MinecraftServer.waitForTasks > MinecraftServer.wrapOperation$zcf000$modernfix$waitLongerForTasks > LockSupport.parkNanos > Unsafe.park
+[XTEST] tree       6% MinecraftServer.pollTask > MinecraftServer.pollTaskInternal
+[XTEST] tree         6% ServerChunkCache.pollTask > ServerChunkCache$MainThreadExecutor.pollTask
+[XTEST] tree           5% BlockableEventLoop.pollTask > ServerChunkCache$MainThreadExecutor.doRunTask > BlockableEventLoop.doRunTask
+[XTEST] tree             5% CompletableFuture$Completion.run > CompletableFuture$UniApply.tryFire
+[XTEST] tree               4% ChunkMap.lambda$prepareTickingChunk$28 > ChunkResult$Success.ifSuccess > ChunkMap.lambda$prepareTickingChunk$27
+[XTEST] tree                 4% LevelChunk.postProcessGeneration
+[XTEST] tree                   4% FluidState.tick > FlowingFluid.tick > FlowingFluid.spread
+[XTEST] tree     5% BlockableEventLoop.runAllTasks > MinecraftServer.pollTask > MinecraftServer.pollTaskInternal > ServerChunkCache.pollTask > ServerChunkCache$MainThreadExecutor.pollTask
+[XTEST] tree       5% BlockableEventLoop.pollTask > ServerChunkCache$MainThreadExecutor.doRunTask > BlockableEventLoop.doRunTask > CompletableFuture$Completion.run
+[XTEST] tree         5% CompletableFuture$UniApply.tryFire
+[XTEST] tree           3% ChunkMap.lambda$prepareTickingChunk$28 > ChunkResult$Success.ifSuccess > ChunkMap.lambda$prepareTickingChunk$27 > LevelChunk.postProcessGeneration
+[XTEST] tree   28% MinecraftServer.tickServer
+[XTEST] tree     27% DedicatedServer.tickChildren > MinecraftServer.tickChildren
+[XTEST] tree       26% ServerLevel.tick
+[XTEST] tree         11% ServerLevel.handler$efb000$sable$tickPlotContainer > ServerSubLevelContainer.tick > SubLevelContainer.tick > ReferenceArrayList.forEach > SubLevelContainer.lambda$tick$0
+[XTEST] tree           11% SubLevelPhysicsSystem.tick > SubLevelPhysicsSystem.tickPipelinePhysics
+[XTEST] tree             10% RapierPhysicsPipeline.physicsTick > Rapier3D.step
+[XTEST] tree         7% ServerChunkCache.tick
+[XTEST] tree           5% ChunkMap.tick
+[XTEST] tree             4% ChunkMap.processUnloads
+[XTEST] tree         4% EntityTickList.forEach > ServerLevel.lambda$tick$2 > Level.guardEntityTick > ServerLevel.tickNonPassenger
+[XTEST] note lane 5: 684 chunks of sea in 32.58 s: 20.99 a second, after six hops, unloads left for the next tick 0; seconds for each four rows: 0.00 0.00 0.80 1.63 2.07 1.87 1.80 2.02 1.82 2.04 1.82 2.09 3.29 2.85 1.61 1.83 1.65 1.70 1.65 
+[XTEST] ok   new sea never stands still, lane 5: four rows took 3.29 s at most
+[XTEST] DONE 11 checks, 0 failed
+islands drawn: 2, 6614 ms each, slowest (11787, 'Fjordland', 8065), 4631 KB each
+   Fjordland 1 drawn, 11787 ms
+   Needlewood 1 drawn, 1441 ms
+lines of trouble that name us: 0
+
+===== gaps (whole list in gaps.txt)
+
+
