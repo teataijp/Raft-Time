@@ -9,7 +9,7 @@ public class AnchorSim {
     static final Ship[] SHIPS = {new Ship("raft 15 blocks", 5, 3, 1, 7.5, 1), new Ship("sloop 180", 15, 7, 3, 90, 7), new Ship("ship 700", 27, 11, 5, 350, 18), new Ship("galleon 1500", 40, 15, 7, 750, 45), new Ship("flagship 2500", 48, 17, 8, 1250, 80), new Ship("raft, 4 sails", 5, 3, 1, 7.5, 4), new Ship("flagship, all sail", 48, 17, 8, 1250, 240)};
     /** One ship at sea, old rule or new. */
     static final class Run {
-        final boolean old; final Ship s; final Motion a = new Motion(); final MotionOld b = new MotionOld(); final Motion.Hull h; final MotionOld.Hull o; double t, quick, wave, hold = 250; int winches = 1; double wx, wz; // the winch
+        final boolean old; final Ship s; final Motion a = new Motion(); final MotionOld b = new MotionOld(); final Motion.Hull h; final MotionOld.Hull o; double t, quick, wave, hold = 250; int winches = 1; double wx, wz; /** 1: thrown to starboard of these axes, -1: to the other side. */ int flip = 1; // the winch
         double[] p = {0, 62.9, 0}, r = {1, 0, 0, 0, 1, 0, 0, 0, 1}; double vx, vy, vz, wy, tension, tilt, ironX, ironZ;
         Run(boolean old, Ship s, double quick, double at) {
             this.old = old; this.s = s; this.quick = quick; h = new Motion.Hull(); o = new MotionOld.Hull(); int n = s.len * s.wide; h.x = new float[n]; h.z = new float[n]; h.low = new float[n]; h.high = new float[n]; h.solid = new float[n];
@@ -28,7 +28,7 @@ public class AnchorSim {
         double[] winch() { return new double[]{p[0] + r[0] * wx + r[2] * wz, p[2] + r[6] * wx + r[8] * wz}; }
         /** The order is given, as in ShipControl. Gives the ticks until the iron bites. */
         int letGo() {
-            double way = speed(), fx = r[2], fz = r[8], l = Math.hypot(fx, fz), sx = r[0], sz = r[6]; fx /= l; fz /= l; double[] w = winch(); double side, lead; int fall; if (!old) { double aft = Math.max(0, -wz); w[0] += fx * aft; w[1] += fz * aft; }
+            double way = speed(), fx = r[2], fz = r[8], l = Math.hypot(fx, fz), sx = r[0] * flip, sz = r[6] * flip; fx /= l; fz /= l; double[] w = winch(); double side, lead; int fall; if (!old) { double aft = Math.max(0, -wz); w[0] += fx * aft; w[1] += fz * aft; }
             if (old) { fall = 30; side = Math.min(9, 1.5 + 1.2 * way); lead = way * (.8 + fall / 20.); b.length = Math.min(16, 6 + 1.4 * way); b.grip = hold * winches * quick * quick; } else { fall = 5; side = Cable.side(way, s.len); lead = way * fall / 20.; a.length = side; a.longest = Cable.longest(a.top(), s.len); a.hold = Cable.hold(hold, winches); }
             a.ironX = b.ironX = ironX = w[0] + sx * side + fx * lead; a.ironZ = b.ironZ = ironZ = w[1] + sz * side + fz * lead; return fall;
         }
@@ -56,8 +56,16 @@ public class AnchorSim {
     static String storm(boolean old, Ship s) {
         Run x = new Run(old, s, 1, 0); int fall = x.letGo(); for (int i = 0; i < fall * SUB; i++) x.step(); x.bite(true); x.wave = 5; for (int i = 0; i < 1200; i++) x.step(); double[] p = x.p.clone(); double far = 0; for (int i = 0; i < 40 * 3600; i++) { x.step(); if (i % SUB == 0) x.crew(); far = Math.max(far, Math.hypot(x.p[0] - p[0], x.p[2] - p[2])); } p = x.p.clone(); for (int i = 0; i < 40 * 600; i++) { if (old) x.b.vx += .5 * DT; else x.a.vx += .5 * DT; x.step(); } return f(far) + " / " + f(Math.hypot(x.p[0] - p[0], x.p[2] - p[2]));
     }
+    static void held(Run x, double cap) { double v = Math.hypot(x.a.vx, x.a.vz); if (v > cap) { x.a.vx *= cap / v; x.a.vz *= cap / v; } }
+    /** Let go, ten seconds round, raised, and let go again after six ticks: how many ticks until she feels it again, for a winch on the side she turns to and on the other. */
+    static String again(Ship s, double quick, double at, int port, double cap) { // cap: the sea ahead is not there yet and lets her go no faster
+        Run x = new Run(false, s, quick, at); x.cruise(); int fall = x.letGo(); for (int i = 0; i < 400; i++) { if (i == fall * SUB) x.bite(true); x.step(); held(x, cap); } double spin = Math.toDegrees(x.wy), v = x.speed(); x.bite(false); for (int i = 0; i < 6 * SUB; i++) x.step(); held(x, cap); if (port < 0) x.wx = -x.wx; x.flip = port; x.letGo(); int first = -1, most = 0, quiet = 0; double turned = 0, yaw = x.yaw(), hard = 0;
+        for (int i = 0; i < 400; i++) { if (i == fall * SUB) x.bite(true); x.step(); held(x, cap); turned += turn(x.yaw(), yaw); yaw = x.yaw(); if (i >= fall * SUB) { if (x.tension > 0) { if (first < 0) first = (i + 1) / SUB; quiet = 0; } else most = Math.max(most, ++quiet); hard = Math.max(hard, x.tension / s.mass); } }
+        return s.name + ", " + f((quick - 1) / .025) + " papers" + (port < 0 ? ", other side" : "") + ": " + f(v) + " blocks a second, " + f(spin) + " degrees a second; pull again after " + first + " ticks, longest without " + most / SUB + ", hardest " + f(hard) + ", turned " + f(Math.toDegrees(turned)) + " in 10 s";
+    }
     static void row(String n, String[] o, String[] w) { StringBuilder b = new StringBuilder("| " + n); for (int i = 0; i < o.length; i++) b.append(" | ").append(i == 0 ? w[i] : o[i] + " → " + w[i]); System.out.println(b + " |"); }
     public static void main(String[] a) {
+        if (a.length > 0 && a[0].equals("again")) { for (Ship s : new Ship[]{SHIPS[0], SHIPS[1], SHIPS[4], SHIPS[5], new Ship("test ship", 15, 7, 3, 75, 40)}) for (double q : new double[]{1, 3.5}) for (double at : new double[]{.3, -.9}) for (int o : new int[]{1, -1}) System.out.println((at > 0 ? "forward " : "aft     ") + again(s, q, at, o, 1e9) + (q > 1 ? "\n        where the sea holds her at 12: " + again(s, q, at, o, 12) : "")); return; }
         double[] ats = {0, .7, -.7}; String[] where = {"amidships", "at the bow", "at the stern"}; boolean all = a.length > 0;
         for (int w = 0; w < (all ? 3 : 1); w++) { System.out.println("\nSAILS FURLED, winch " + where[w] + "\n| ship, papers | speed | first felt s | at rest after s | run | run in lengths | hardest slowing | runs back | wanders | lean |"); for (Ship s : SHIPS) for (int n : new int[]{0, 100}) row(s.name + ", " + n, halt(true, s, 1 + .025 * n, ats[w], 1, 250), halt(false, s, 1 + .025 * n, ats[w], 1, 250)); }
         for (int w = 0; w < (all ? 3 : 1); w++) { System.out.println("\nSAILS OPEN, winch " + where[w] + "\n| ship, papers | speed | turned in 10 s | quarter turn after s | radius | iron slid | hardest pull | at her ends | lean | slowest | raised: speed then/3 s on | turns on by | skids |"); for (Ship s : SHIPS) for (int n : new int[]{0, 100}) row(s.name + ", " + n, swing(true, s, 1 + .025 * n, ats[w], 1), swing(false, s, 1 + .025 * n, ats[w], 1)); }
