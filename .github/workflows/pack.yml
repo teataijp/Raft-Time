@@ -66,6 +66,7 @@ jobs:
             restart) boot 22-restart.log 800 $E.shiptest=true $E.shiptest.only=restart; boot 23-restart-again.log 600 $E.shiptest=true;;
             # a world with a ship and a config made by 2.1.0-beta.2, opened by this version
             from22) rm -f mods/endlessocean*.jar; cp $(ls /tmp/beta22/build/libs/endlessocean-atm10a-*.jar | head -1) mods/; boot 64-beta22-made.log 700 $E.shiptest=true $E.shiptest.only=restart; grep -E "configVersion|seaSerpentShare|calmSpeed" config/endlessocean-common.toml > $O/from22-config-before.txt; rm -f mods/endlessocean*.jar; cp $J mods/; boot 65-beta22-opened.log 600 $E.shiptest=true; grep -E "configVersion|seaSerpentShare|calmSpeed" config/endlessocean-common.toml > $O/from22-config-after.txt;;
+            respawn) boot 66-respawn.log 900 $E.respawntest=true; boot 67-respawn-again.log 500 $E.respawntest=true;;
             loot) boot 07-loot.log 900 $E.loottest=true;;
             echoes) boot 25-echoes.log 1200 $E.echotest=true $E.echotest.who=all;;
             people) boot 27-people.log 1100 $E.peopletest=true;;
