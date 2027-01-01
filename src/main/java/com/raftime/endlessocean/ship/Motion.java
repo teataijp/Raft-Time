@@ -9,6 +9,8 @@ public final class Motion {
     public static final double G = 11, TOP = 12, BLOCK = 0.5;
     /** Share of its volume a soaked plank still carries: less than its weight, so a flooded wooden hull goes down. */
     private static final double SOAKED = 0.3;
+    /** The anchor: seconds until it holds in full, blocks a second squared it may slow a furled ship by, and pull the winch stands per weight of ship; how stiff the cable is. */
+    private static final double BITE = 0.35, HARD = 8, PULL = 12, STIFF = 12;
 
     /** The hull at rest in its own axes. Offsets are from the centre of mass. */
     public static final class Hull {
@@ -47,12 +49,16 @@ public final class Motion {
     public double thrust, dragScale = 0.1, side, sideHeight, turnRate = Math.toRadians(16), rudder, currentX, currentZ, lift = 1;
     /** Water aboard, where it lies, and how far the timbers have soaked. */
     public double water, waterX, waterZ, soak; public boolean sinking;
-    /** The cable: where it leaves the ship (hull axes), where the iron lies (world), its length and what the seabed holds. */
-    public boolean cable; public double winchX, winchY, winchZ, ironX, ironZ, length = 10, grip = 250;
+    /** The cable: where it leaves the ship (hull axes), where the iron lies (world), its length, which grows where the winch has to give way, the most there is of it, and how well it holds: 1 for one winch and the usual setting. */
+    public boolean cable; public double winchX, winchY, winchZ, ironX, ironZ, length = 10, longest = 60, hold = 1;
     // ---- state, world axes, at the centre of mass
     public double vx, vy, vz, wx, wy, wz;
     // ---- results of the last step
-    public double tension, dragged, wet, ahead, leeway, sea = Double.NaN, line, tilt;
+    public double tension, dragged, wet, ahead, leeway, sea = Double.NaN, line, tilt, slack;
+    /** Seconds since the iron bit, or since it was broken out; the way she had on when it bit or when the sails came in. */
+    private double bitten, loose = 99, from; private boolean pulled;
+    /** Where she came to rest at her anchor; not a number while she moves. */
+    private double restX = Double.NaN, restZ;
     /** Part of the last step's hull lay over ground instead of water. */
     public boolean ashore;
     private double lastMean = Double.NaN, lastSx, lastSz;
@@ -124,28 +130,43 @@ public final class Motion {
         if (thrust <= 0) drag += 0.06 * Math.abs(u); // nothing pulls: the last way comes off her in good time
         double du = thrust / total - Math.signum(u) * Math.min(drag * wet, Math.abs(u) * 0.3 / dt), beam = Math.max(3, h.beam);
         double dv = -Math.signum(v) * Math.min((v * v + Math.abs(v)) * 1.1 / Math.pow(beam / 5, 0.35) * wet, Math.abs(v) * 0.5 / dt);
-        // furled and riding to her anchor, a ship loses her way in a few seconds instead of circling
-        if (cable && thrust <= 0) { double ease = 0.4 * Math.min(1, grip / (total * 4)); du -= u * ease; dv -= v * ease; }
+        // furled, the iron ploughs her way off: evenly, in about five seconds from any speed, whatever she weighs, and without running back
+        double way = Math.hypot(vx, vz); boolean pulls = thrust > 0; if (!cable) { bitten = 0; loose += dt; } else { if (bitten == 0 || pulled && !pulls) from = way; bitten += dt; loose = 0; } pulled = pulls;
+        double bite = cable ? soft(bitten / BITE) : 0;
+        if (cable && !pulls && way > 1e-6) {
+            double most = Math.min(HARD, Math.max(1, from / 6.5) * Math.sqrt(hold)), take = Math.max(0, Math.min(Math.min(most, way * .85 * Math.min(2, Math.max(.25, hold))), way * .5 / dt) * bite - Math.abs(du));
+            ax -= vx / way * take; az -= vz / way * take;
+        }
+        // once she lies still she lies there: waves do not walk her about, and a pull from outside moves her a block or two and no further
+        if (!cable || pulls || !Double.isNaN(restX) && Math.hypot(px - restX, pz - restZ) > 4) restX = Double.NaN; else if (Double.isNaN(restX)) { if (way < .3 && bite >= 1) { restX = px; restZ = pz; } }
+        else { double gx = restX - px, gz = restZ - pz, k = .5 * Math.min(1, hold); ax += gx * k; az += gz * k; }
         ax += fx * du + cx * dv; az += fz * du + cz * dv;
         // wind on the sails heels her: side is a force to starboard, high up
         ax += cx * side * 0.15 / total; az += cz * side * 0.15 / total; tx += cz * side * sideHeight * 0.35; tz -= cx * side * sideHeight * 0.35;
 
-        // ---- the cable: slack, or a stiff spring that the seabed only holds so far
-        tension = 0; boolean taut = false;
+        // ---- the cable: slack, or a stiff spring, and a winch that gives way before the pull hurts anybody. Both go by her weight, so that a flagship feels it as a raft does
+        tension = 0; slack = 0; double round = Double.NaN; // how fast her keel would have to turn to follow the circle
         if (cable) {
-            double bx = r[0] * winchX + r[1] * winchY + r[2] * winchZ, bz = r[6] * winchX + r[7] * winchY + r[8] * winchZ, dx = ironX - px - bx, dz = ironZ - pz - bz, d = Math.hypot(dx, dz);
-            if (d > length) {
-                taut = true; dx /= d; dz /= d; double hx = vx + wy * bz, hz = vz - wy * bx, T = Math.max(0, total * 1.6 * (d - length) - total * 0.9 * (hx * dx + hz * dz));
-                if (T > grip) { double slip = Math.min((T - grip) / (total * 1.6) * 0.25, 8 * dt); ironX -= dx * slip; ironZ -= dz * slip; dragged += slip; T = grip; }
+            // a winch on the stern leads its cable over the side amidships: pulled by the tail a ship never comes round
+            double aft = Math.max(0, -(winchX * h.fx + winchZ * h.fz)), lx0 = winchX + h.fx * aft, lz0 = winchZ + h.fz * aft;
+            double bx = r[0] * lx0 + r[1] * winchY + r[2] * lz0, bz = r[6] * lx0 + r[7] * winchY + r[8] * lz0, dx = ironX - px - bx, dz = ironZ - pz - bz, d = Math.hypot(dx, dz);
+            slack = length - d; if (d > length) {
+                dx /= d; dz /= d; double hx = vx + wy * bz, hz = vz - wy * bx, arm = bz * dx - bx * dz, hangs = 1 / (1 / total + arm * arm / (h.iy * 1.6)); // what of her weight hangs on that corner of hers
+                double grip = Math.max(total * PULL * (pulls || way < 1 ? 1 : .3), 1.1 * thrust) * hold * bite, T = Math.max(0, hangs * STIFF * (d - length) - hangs * 1.8 * Math.sqrt(STIFF) * (hx * dx + hz * dz));
+                if (T > grip) {
+                    double give = Math.min((T - grip) / (hangs * STIFF), d - length), out = Math.max(0, Math.min(give, longest - length)); length += out; give -= out;
+                    if (give > 0) { double slip = Math.min(give, 14 * dt); ironX -= dx * slip; ironZ -= dz * slip; dragged += slip; } T = grip;
+                }
                 tension = T; ax += dx * T / total; az += dz * T / total; ty += bz * dx * T - bx * dz * T;
+                if (pulls) round = clamp(clamp(-(dx * cx + dz * cz) * T / total / Math.max(2, Math.abs(u)) * Math.signum(u), 16 / Math.max(1, Math.abs(u))), spry(h));
                 // part of the pull heels the ship over, as it leaves her low on one side
-                tx += dz * T * 0.4; tz -= dx * T * 0.4;
+                double heel = Math.min(T, total * 5) * .4; tx += dz * heel; tz -= dx * heel;
             }
         }
         // ---- rudder and the hull's own resistance to turning
-        double flow = Math.abs(u) < 2.5 * pivot ? pivot : clamp(u / 2.5, 1), nimble = Math.min(1.25, Math.sqrt(16 / (h.length + 6))) * Math.sqrt(quick), lag = 0.6 + h.length / 25, want = -rudder * flow * turnRate * nimble;
+        double flow = Math.abs(u) < 2.5 * pivot ? pivot : clamp(u / 2.5, 1), nimble = Math.min(1.25, Math.sqrt(16 / (h.length + 6))) * Math.sqrt(quick), lag = (0.6 + h.length / 25) * (cable || loose > 2.5 ? 1 : .4) /* let go in a turn she steadies on her new course */, want = -rudder * flow * turnRate * nimble;
         want = clamp(want, 18 / Math.max(1, Math.abs(u))); // nor so sharply that it throws people about
-        double yaw = ty / (h.iy * 1.6) + (want - wy) / lag * (taut ? 0.15 : 1);
+        double yaw = ty / (h.iy * 1.6) + (Double.isNaN(round) ? (want - wy) / lag : (round + want * .4 - wy) / (.3 + h.length / 60)) - (tension > 0 && Math.abs(wy) > spry(h) ? (wy - Math.signum(wy) * spry(h)) * 12 : 0);
 
         // ---- turn torques into motion about the hull's own axes, and keep decks under people's feet
         double lx = (r[0] * tx + r[6] * tz) / (h.ix * 1.3), ly = (r[1] * tx + r[7] * tz) / (h.iy * 1.6), lz = (r[2] * tx + r[8] * tz) / (h.iz * 1.3);
@@ -165,6 +186,9 @@ public final class Motion {
         if (!Double.isFinite(vx + vy + vz + wx + wy + wz)) vx = vy = vz = wx = wy = wz = 0;
     }
 
+    /** The fastest her ends may be whipped round without throwing people off. */
+    private static double spry(Hull h) { return Math.sqrt(28 / Math.max(4, h.length)); }
+    private static double soft(double t) { t = clamp01(t); return t * t * (3 - 2 * t); }
     static double clamp(double v, double m) { return Math.max(-m, Math.min(m, v)); }
     private static double clamp01(double v) { return Math.max(0, Math.min(1, v)); }
 }

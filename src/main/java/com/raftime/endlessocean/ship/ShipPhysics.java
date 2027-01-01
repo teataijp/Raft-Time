@@ -227,12 +227,12 @@ public final class ShipPhysics {
         m.pivot = v.kind == Vessel.Kind.CREWED && v.edge < 0.25 && v.power > 0 && !v.holding ? 0.5 : 0; m.water = v.water; m.lift = Ocean.density(level); m.sinking = v.sinking;
         double adrift = v.kind == Vessel.Kind.CREWED && v.crew.isEmpty() || v.holding ? 0 : 1; // a ship left alone stays where it was left
         m.currentX = waves ? o.state.currentX * adrift : 0; m.currentZ = waves ? o.state.currentZ * adrift : 0;
-        m.cable = v.holding && v.winch != null; m.ironX = v.ironX; m.ironZ = v.ironZ; m.length = v.cable; m.grip = EOConfig.ANCHOR_HOLD.get() * Math.max(1, Math.min(4, v.winches.size())) * m.quick * m.quick;
+        m.cable = v.holding && v.winch != null; m.ironX = v.ironX; m.ironZ = v.ironZ; m.length = v.cable; m.hold = Cable.hold(EOConfig.ANCHOR_HOLD.get(), v.winches.size()); m.longest = Cable.longest(m.top(), hull.length);
         if (m.cable) { var c = md.getCenterOfMass(); m.winchX = v.winch.getX() + 0.5 - c.x(); m.winchY = v.winch.getY() + 0.5 - c.y(); m.winchZ = v.winch.getZ() + 0.5 - c.z(); }
         m.step(hull, px, py, pz, r, (x, z) -> o.surfaceNear(level, x, py, z), Math.tan(Math.toRadians(waves ? 2 + 15 * o.state.storm : 2)), dt);
         // with papers: while she waits for the sea, neither her stronger sails nor the current push her on, out from under creatures that stand still
         if (fast && v.edge <= 0) { double n = Math.hypot(m.vx, m.vz); if (n > held) { m.vx *= held / n; m.vz *= held / n; } }
-        if (m.cable) { v.ironX = m.ironX; v.ironZ = m.ironZ; }
+        if (m.cable) { v.ironX = m.ironX; v.ironZ = m.ironZ; v.cable = m.length; }
 
         // ask for the new motion, with gravity and Sable's own water already taken back
         Vector3d dv = new Vector3d(m.vx - v.bx * dt, m.vy - v.by * dt + Motion.G * dt, m.vz - v.bz * dt).sub(lin), dw = new Vector3d(m.wx - v.bwx * dt, m.wy - v.bwy * dt, m.wz - v.bwz * dt).sub(ang);

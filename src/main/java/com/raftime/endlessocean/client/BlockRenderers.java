@@ -112,7 +112,7 @@ public final class BlockRenderers {
     public static class Winch implements BlockEntityRenderer<AnchorWinchBlockEntity> {
         public Winch(BlockEntityRendererProvider.Context c) {}
         @Override public int getViewDistance() { return 192; }
-        @Override public AABB getRenderBoundingBox(AnchorWinchBlockEntity be) { return new AABB(be.getBlockPos()).inflate(24, 72, 24); }
+        @Override public AABB getRenderBoundingBox(AnchorWinchBlockEntity be) { return new AABB(be.getBlockPos()).inflate(200, 72, 200); }
         @Override public void render(AnchorWinchBlockEntity be, float pt, PoseStack ps, MultiBufferSource b, int light, int ov) {
             ClientState.Seen seen = ClientState.at(be.getBlockPos()); float a = seen == null ? 0 : Mth.lerp(pt, seen.anchorOld, seen.anchor);
             Level level = be.getLevel(); Direction f = be.getBlockState().getValue(AnchorWinchBlock.FACING); ps.pushPose(); Parts.face(ps, f);

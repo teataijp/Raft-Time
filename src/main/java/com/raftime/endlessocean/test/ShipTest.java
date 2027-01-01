@@ -42,7 +42,7 @@ public final class ShipTest {
     private static final ArrayDeque<Object[]> STEPS = new ArrayDeque<>();
     private static MinecraftServer srv; private static ServerLevel l, hell; private static int names;
     private static final Map<Vessel, ServerPlayer> HELM = new LinkedHashMap<>(); private static final List<ServerPlayer> IDLE = new ArrayList<>();
-    private static Vec3 sea, p1; private static Vessel raft, small, mid, big, giant, grand, other; private static double n1, n2, n3; private static Mob mob; private static int bad; private static FloatingEntity find;
+    private static Vec3 sea, p1; private static Vessel raft, small, mid, big, giant, grand, other; private static double n1, n2, n3, course, round; private static Mob mob; private static int bad; private static FloatingEntity find;
 
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
     private static String left = ""; private static int aged, still;
@@ -173,13 +173,13 @@ public final class ShipTest {
 
         // ---- anchors
         step(1, "let go", () -> { ShipControl.toggleAnchor(l, mid, on(mid, -2, 1, 0)); Vec3 star = new Vec3(-Math.cos(mid.yaw), 0, Math.sin(mid.yaw)), to = new Vec3(mid.ironX - mid.at.x, 0, mid.ironZ - mid.at.z); check("the anchor flies to the side the wheel is turned to", to.dot(star) > 2, f(to.dot(star)) + " blocks to starboard"); ShipControl.leave(HELM.get(mid)); ShipControl.toggleAnchor(l, giant, on(giant, -5, 6, 0)); });
-        step(35, "holding", () -> { check("both anchors hold", mid.holding && giant.holding, ""); p1 = new Vec3(giant.ironX, 0, giant.ironZ); n1 = mid.yaw; n2 = n3 = 0; });
-        during(200, () -> { n3 += Math.abs(ShipPhysics.wrap(mid.yaw - n1)); n1 = mid.yaw; n2 = Math.max(n2, Math.hypot(mid.at.x - mid.ironX, mid.at.z - mid.ironZ)); });
-        step(1, "swung", () -> { check("a fast light ship swings round its anchor", Math.toDegrees(n3) > 70 && n2 < 26, f(Math.toDegrees(n3)) + " degrees in 10 s, never further than " + f(n2)); double slid = Math.hypot(giant.ironX - p1.x, giant.ironZ - p1.z); check("a heavy ship drags its anchor along", slid > 4, f(slid) + " blocks"); n1 = mid.motion.wy; ShipControl.toggleAnchor(l, mid, mid.winch); ShipControl.toggleAnchor(l, giant, giant.winch); sails(small, false); });
+        step(8, "holding", () -> { check("both anchors hold within half a second", mid.holding && giant.holding, ""); p1 = new Vec3(giant.ironX, 0, giant.ironZ); n1 = mid.yaw; n2 = n3 = 0; course = giant.yaw; round = 0; });
+        during(200, () -> { round += Math.abs(ShipPhysics.wrap(giant.yaw - course)); course = giant.yaw; n3 += Math.abs(ShipPhysics.wrap(mid.yaw - n1)); n1 = mid.yaw; n2 = Math.max(n2, Math.hypot(mid.at.x - mid.ironX, mid.at.z - mid.ironZ)); });
+        step(1, "swung", () -> { check("a fast light ship swings round its anchor", Math.toDegrees(n3) > 70 && n2 < 26, f(Math.toDegrees(n3)) + " degrees in 10 s, never further than " + f(n2)); double slid = Math.hypot(giant.ironX - p1.x, giant.ironZ - p1.z); check("a ship of 700 blocks comes round on hers, and the iron stays where it fell", slid < 1 && Math.toDegrees(round) > 100, f(Math.toDegrees(round)) + " degrees in 10 s, iron moved " + f(slid) + " blocks, " + f(giant.cable) + " of cable out"); n1 = mid.motion.wy; ShipControl.toggleAnchor(l, mid, mid.winch); ShipControl.toggleAnchor(l, giant, giant.winch); sails(small, false); });
         step(6, "raised", () -> check("raising it mid-swing sets the ship free at once, still turning", !mid.holding && Math.abs(mid.motion.wy) > .02, "spin " + f(Math.toDegrees(n1)) + " then " + f(Math.toDegrees(mid.motion.wy))));
         step(100, "slow", () -> { p1 = small.at; ShipControl.toggleAnchor(l, small, on(small, -1, 1, 0)); });
-        step(260, "halted", () -> { double d = small.at.subtract(p1).horizontalDistance(); check("a slow ship comes to rest at its anchor", knots(small) < .5 && d < 22, f(knots(small)) + " blocks/s after " + f(d) + " blocks"); p1 = small.at; });
-        step(200, "held", () -> check("and stays there", small.at.subtract(p1).horizontalDistance() < 6, f(small.at.subtract(p1).horizontalDistance()) + " blocks in 10 s"));
+        step(260, "halted", () -> { double d = small.at.subtract(p1).horizontalDistance(); check("a slow ship comes to rest at its anchor", knots(small) < .5 && d < 12, f(knots(small)) + " blocks/s after " + f(d) + " blocks"); p1 = small.at; });
+        step(200, "held", () -> check("and stays there", small.at.subtract(p1).horizontalDistance() < 1.5, f(small.at.subtract(p1).horizontalDistance()) + " blocks in 10 s"));
 
         // ---- lean
         step(1, "load", () -> { sails(big, false); sails(giant, false); sails(mid, false); n1 = lean(big); for (int z = -5; z <= 4; z++) set(big, 2, 1, z, Blocks.STONE.defaultBlockState()); });

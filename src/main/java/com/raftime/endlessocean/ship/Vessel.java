@@ -28,7 +28,7 @@ public final class Vessel {
     // ---- helm
     public double rudder; public boolean anchorDown, holding; public float anchorProgress;
     /** The iron on the seabed, the length of cable out, and the winch it hangs from. */
-    public double ironX, ironZ, cable; public BlockPos winch;
+    public double ironX, ironZ, cable; /** Its length when the chain was last heard. */ double heard; public BlockPos winch;
     // ---- hull
     public final Long2FloatOpenHashMap damage = new Long2FloatOpenHashMap();
     /** Hull blocks that are missing and let the sea in. */
