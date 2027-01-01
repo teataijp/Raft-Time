@@ -188,6 +188,14 @@ public final class Layouts {
             of(124, "nether_mainland", 420, 440, Kind.NETHER, Setting.NETHER, new com.raftime.endlessocean.isles.design2.NetherMainland()).withSites(3),
 
             // ---- the owner's extra islands 125-150 and the market 151
+            of(125, "the_net_menders", 146, 214, Kind.SMALL, Setting.TROPICAL, new com.raftime.endlessocean.isles.design2.TheNetMenders()),
+            of(126, "the_tea_steps", 152, 220, Kind.SMALL, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheTeaSteps()),
+            of(127, "kettle_rock", 104, 169, Kind.SMALL, Setting.REEF, new com.raftime.endlessocean.isles.design2.KettleRock()),
+            of(128, "the_overturned_hull", 142, 209, Kind.SMALL, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheOverturnedHull()),
+            of(129, "the_sugarloaf", 118, 184, Kind.SMALL, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.TheSugarloaf()),
+            of(130, "the_bird_market", 146, 214, Kind.SMALL, Setting.TROPICAL, new com.raftime.endlessocean.isles.design2.TheBirdMarket()),
+            of(131, "the_drumhead", 132, 199, Kind.SMALL, Setting.DESERT, new com.raftime.endlessocean.isles.design2.TheDrumhead()),
+            of(132, "cork_cove", 166, 235, Kind.SMALL, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.CorkCove()),
             of(133, "the_high_stilts", 264, 312, Kind.MEDIUM, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.TheHighStilts()),
             of(141, "the_ladder_city", 400, 448, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.LadderCity()),
             of(142, "canal_row", 372, 420, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CanalRow()),
