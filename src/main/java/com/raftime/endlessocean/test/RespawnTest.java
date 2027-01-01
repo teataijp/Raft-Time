@@ -40,7 +40,7 @@ public final class RespawnTest {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) {
         if (!built) { built = true; srv = e.getServer(); l = srv.overworld(); hell = srv.getLevel(Level.NETHER); srv.tickRateManager().setTickRate(100); try { if (Files.exists(memo())) again(); else script(); } catch (Throwable t) { t.printStackTrace(); check("script", false, t.toString()); } next(); return; }
-        for (ServerPlayer p : srv.getPlayerList().getPlayers()) { if (p.connection != null) p.connection.resetPosition(); if (!p.isRemoved()) p.serverLevel().getChunkSource().move(p); }
+        for (ServerPlayer p : srv.getPlayerList().getPlayers()) { if (p.connection != null) p.connection.resetPosition(); p.hasChangedDimension(); /* what a real client answers; nobody can be hurt before it */ if (!p.isRemoved()) p.serverLevel().getChunkSource().move(p); }
         // a wind that never lets go of her
         if (sailing != null && v(sailing) != null) { Vessel v = v(sailing); ShipPhysics.push(v, (5 - v.motion.vx) * .1, 0, -v.motion.vz * .1, 0, 0, 0); }
         if (until != null ? !until.getAsBoolean() && ++waited < wait : wait-- > 0) return;
@@ -83,7 +83,7 @@ public final class RespawnTest {
         step(50, "second", () -> aboard(ann(), two)); step(50, "foe", () -> aboard(ann(), foe)); step(50, "dies", () -> die(ann()));
         step(10, "on two", () -> { on("the last own ship, not the older one and not the enemy's", two); ashore(ann()); sailing = two; was = v(two).at; });
         step(60, "under way", () -> { check("  she makes way with nobody aboard", Math.hypot(v(two).motion.vx, v(two).motion.vz) > 2, v(two).motion.vx + "") ; die(ann()); });
-        step(100, "still on two", () -> { on("aboard while she is under way, and still there five seconds later", two); check("  she went on meanwhile", v(two).at.distanceTo(was) > 20, v(two).at.distanceTo(was) + " blocks"); sailing = null; });
+        step(5, "on two again", () -> check("aboard while she is under way", ann().isAlive() && Ships.under(ann()) == sub(two), ann().position() + ", ship at " + v(two).at)); /* a mock has no client that walks along with the deck */ step(60, "went on", () -> { check("  she went on meanwhile", v(two).at.distanceTo(was) > 5, v(two).at.distanceTo(was) + " blocks"); sailing = null; });
 
         // ---- two deaths at once, the switch, the End
         step(1, "twice", () -> { die(ann()); die(ann()); }); step(10, "twice on", () -> { on("after two deaths in a row", two); EOConfig.RESPAWN_ON_SHIP.set(false); die(ann()); });

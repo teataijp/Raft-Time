@@ -31,7 +31,7 @@ public final class ShipStructure {
     public static void changed(SubLevel sub, BlockPos pos, BlockState state) {
         Ships.invalidate(sub);
         Vessel v = Fleet.of(sub); if (v == null) return;
-        ServerLevel level = (ServerLevel) sub.getLevel(); if (Graves.is(v, pos) || Graves.placing(v)) { v.partsDirty = true; return; }
+        ServerLevel level = (ServerLevel) sub.getLevel(); if (Graves.is(v, pos) || Graves.placing(v, pos, state)) { v.partsDirty = true; return; }
         // broken by hand: also clear the cracks, or the next block placed here would seem damaged
         if (state.isAir() && v.damage.containsKey(pos.asLong())) { v.damage.remove(pos.asLong()); Fleet.of(level).setDirty(); ShipDurability.crack(level, pos, -1); }
         v.partsDirty = v.hullChanged = true;

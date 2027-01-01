@@ -43,8 +43,8 @@ public final class Voyage {
         Ocean o = Ocean.of(l); o.active = true; SeaData d = SeaData.get(e.getServer());
         o.state.storm = Weather.target(d); if (d.stormStart >= 0 || d.bossStorm) o.state.waveHeight = (d.bossStorm ? EOConfig.BOSS_SEA.get() : d.stormHeight) * Weather.target(d);
     }
-    private static void reset() { Ocean.clearServer(); Ships.clear(false); Fleet.clear(); ShipControl.clear(); HookEntity.clear(); Encounter.clear(); Battles.clear(); StormDanger.clear(); BOARDING.clear(); STRANDED.clear(); LAST.clear(); OFFERED.clear(); Home.clear(); }
-    @SubscribeEvent public static void stopping(ServerStoppingEvent e) { for (ServerLevel l : e.getServer().getAllLevels()) Fleet.of(l).letGo(l); }
+    private static void reset() { Ocean.clearServer(); Ships.clear(false); Fleet.clear(); ShipControl.clear(); HookEntity.clear(); Encounter.clear(); Battles.clear(); StormDanger.clear(); BOARDING.clear(); STRANDED.clear(); LAST.clear(); OFFERED.clear(); Home.clear(); Graves.clear(); }
+    @SubscribeEvent public static void stopping(ServerStoppingEvent e) { Graves.finish(); for (ServerLevel l : e.getServer().getAllLevels()) Fleet.of(l).letGo(l); }
     @SubscribeEvent public static void stopped(ServerStoppedEvent e) { reset(); Port.clear(); }
 
     // ---------------------------------------------------------------- tick

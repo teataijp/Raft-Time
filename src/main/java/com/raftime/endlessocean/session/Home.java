@@ -73,7 +73,9 @@ public final class Home extends SavedData {
     static void tick(MinecraftServer s) {
         for (UUID id : List.copyOf(WAITING.keySet())) {
             Way w = WAITING.get(id); ServerPlayer p = s.getPlayerList().getPlayer(id); if (p == null || !p.isAlive() || p.level() != w.level) { WAITING.remove(id); continue; }
-            Vessel v = Fleet.of(w.level).get(w.ship); WAITING.put(id, new Way(w.level, w.ship, w.age + 1)); p.setDeltaMovement(Vec3.ZERO); p.fallDistance = 0;
+            Vessel v = Fleet.of(w.level).get(w.ship); WAITING.put(id, new Way(w.level, w.ship, w.age + 1));
+            if (v != null && p.position().distanceTo(v.at) > (v.look == Look.NONE ? 64 : v.look.span()) + 48) { WAITING.remove(id); continue; } // something else has moved them on: it stands
+            p.setDeltaMovement(Vec3.ZERO); p.fallDistance = 0;
             if (v == null || v.sinking || w.age > 600) { WAITING.remove(id); toBed(p); continue; }
             if (v.sub(w.level) == null) {
                 // held over her until she is there
