@@ -29,7 +29,7 @@ public final class Layouts {
     static Set<Integer> retired(int rule) { return rule <= 2 ? RETIRED_2 : RETIRED; }
     /** The Gilded Exchange: one near the start of every world, then about one place in forty. */
     static final int MARKET = 151;
-    static final Set<Integer> HELD = Set.of(13, 24, 27, 30, 31, 34, 40, 42, 44, 68, 76, 84, 90, 97, 100, 115, 133, 141, 142, 143, 149);
+    static final Set<Integer> HELD = Set.of(13, 24, 27, 30, 31, 34, 40, 42, 44, 68, 76, 84, 90, 97, 100, 115, 133, 134, 135, 141, 142, 143, 149);
     /** How many kinds of islands a new Nether has: a number counts while its new or its old design is given. For tests. */
     public static int netherKinds() { return (int) game().all().stream().filter(l -> l.kind() == Layout.Kind.NETHER && !(HELD.contains(l.no()) && RETIRED.contains(l.no()))).mapToInt(Layout::no).distinct().count(); }
 
@@ -189,6 +189,8 @@ public final class Layouts {
 
             // ---- the owner's extra islands 125-150 and the market 151
             of(133, "the_high_stilts", 264, 312, Kind.MEDIUM, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.TheHighStilts()),
+            of(134, "lavender_steps", 268, 316, Kind.MEDIUM, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.LavenderSteps()),
+            of(135, "the_broken_dam", 272, 320, Kind.MEDIUM, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.TheBrokenDam()),
             of(141, "the_ladder_city", 400, 448, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.LadderCity()),
             of(142, "canal_row", 372, 420, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CanalRow()),
             of(143, "the_marble_stairs", 384, 432, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.MarbleStairs()),
