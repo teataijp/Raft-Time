@@ -150,6 +150,8 @@ public final class Motion {
             // a winch on the stern leads its cable over the side amidships: pulled by the tail a ship never comes round
             double aft = Math.max(0, -(winchX * h.fx + winchZ * h.fz)), lx0 = winchX + h.fx * aft, lz0 = winchZ + h.fz * aft;
             double bx = r[0] * lx0 + r[1] * winchY + r[2] * lz0, bz = r[6] * lx0 + r[7] * winchY + r[8] * lz0, dx = ironX - px - bx, dz = ironZ - pz - bz, d = Math.hypot(dx, dz);
+            // just let go from a ship that still swings toward the iron, the winch takes up what hangs loose, so that she feels it as soon as it can pull at all
+            if (pulls && bitten < 2 && length > d) length = Math.max(3, d);
             slack = length - d; if (d > length) {
                 dx /= d; dz /= d; double hx = vx + wy * bz, hz = vz - wy * bx, arm = bz * dx - bx * dz, hangs = 1 / (1 / total + arm * arm / (h.iy * 1.6)); // what of her weight hangs on that corner of hers
                 double grip = Math.max(total * PULL * (pulls || way < 1 ? 1 : .3), 1.1 * thrust) * hold * bite, T = Math.max(0, hangs * STIFF * (d - length) - hangs * 1.8 * Math.sqrt(STIFF) * (hx * dx + hz * dz));
