@@ -1,11 +1,11 @@
 # Real clients without a graphics card: each entry of .github/client-run starts a server with a new world and one client that joins it,
-# plays the scenes of test/ClientDemo and saves pictures, logs and (with "wave") the sound. Change that file to start a run.
-# "echo" adds the optional Echo Warrior mod, "single" plays without a server of its own. "mods" (sodium iris) and "shader" (a Modrinth shader pack) are fetched for this run only and never published. Output: branches out-client-NAME (from other branches out-client-BRANCH-NAME).
+# plays the scenes of test/ClientDemo and saves pictures, logs and (with "wave") the sound. Changing that file starts a run, nothing else does.
+# "echo" adds the optional Echo Warrior mod, "single" plays without a server of its own. "mods" (sodium iris) and "shader" (a Modrinth shader pack) are fetched for this run only and never published. Output: branch out-client, a folder for each entry, overwritten every time; pictures and sound only with "pictures": "yes".
 name: client
 on:
   workflow_dispatch:
   push: { branches: ['atm10', 'atm10-*'], paths: ['.github/client-run'] }
-concurrency: { group: "client-${{ github.ref }}", cancel-in-progress: true }
+concurrency: { group: client, cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
   plan:
@@ -44,7 +44,7 @@ jobs:
             ./gradlew runServer $V --console=plain > server.log 2>&1 & for i in $(seq 1 120); do grep -q 'Done (' server.log && break; sleep 3; done; sleep 10; pkill -TERM -f DevLaunch; sleep 25; mkdir -p run/client/saves; cp -r run/world run/client/saves/world; rm -f run/client/saves/world/session.lock
             export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 MESA_GLSL_VERSION_OVERRIDE=460 LP_NUM_THREADS=2 ALSOFT_DRIVERS=null
             xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient $V -Dclienttest=single -Dt.scenes=${{ matrix.run.scenes }} -Dt.pictures=screenshots --console=plain > client.log 2>&1 &
-            for i in $(seq 1 ${{ matrix.run.heap && 660 || 400 }}); do sleep 5; grep -qE 'XTEST\] DONE|BUILD FAILED|Mod loading has failed' client.log && break; [ $((i % 30)) = 0 ] && [ -n "${{ matrix.run.heap }}" ] && (T=$(mktemp -d); { free -m; uptime; grep -a 'CLIENTTEST\|XTEST' client.log; tail -60 client.log; } > $T/live.log; cp mods.txt $T/; cd $T; git init -q -b "out-client-$GITHUB_REF_NAME-${{ matrix.run.name }}-live"; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm live; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} "out-client-$GITHUB_REF_NAME-${{ matrix.run.name }}-live"; rm -rf $T) 2>/dev/null; done; sleep 20; pkill -9 -f DevLaunch; grep -ahE 'XTEST\] (FAIL|DONE)' client.log; exit 0
+            for i in $(seq 1 ${{ matrix.run.heap && 660 || 400 }}); do sleep 5; grep -qE 'XTEST\] DONE|BUILD FAILED|Mod loading has failed' client.log && break; done; sleep 20; pkill -9 -f DevLaunch; grep -ahE 'XTEST\] (FAIL|DONE)' client.log; exit 0
           fi
           ./gradlew runServer $V -Dt.scenes=${{ matrix.run.scenes }} --console=plain > server.log 2>&1 &
           for i in $(seq 1 120); do grep -q 'Done (' server.log && break; sleep 3; done
@@ -57,12 +57,24 @@ jobs:
           for i in $(seq 1 960); do sleep 5; grep -qE 'BUILD (SUCCESSFUL|FAILED)' server.log && break; grep -q 'BUILD FAILED' client.log && { echo "the client died"; sleep 5; break; }; done
           pkill -f runClient; pkill -9 -f DevLaunch; sleep 3
           grep -ahE 'XTEST\] (FAIL|DONE|note)' server.log client.log; ls run/client/screenshots | wc -l
-      - name: Publish pictures and logs
+      - name: Gather pictures and logs
         if: always()
         shell: bash
         run: |
           set +e; mkdir -p /tmp/out; cp run/client/screenshots/*.csv /tmp/out/ 2>/dev/null; cp run/client/screenshots/*.png server.log client.log mods.txt /tmp/out/ 2>/dev/null; cp run/client/crash-reports/* /tmp/out/ 2>/dev/null
           [ -s /tmp/game.wav ] && timeout 200 ffmpeg -nostdin -loglevel error -y -ignore_length 1 -i /tmp/game.wav -c:a libvorbis -q:a 5 /tmp/out/game.ogg
           [ -s /tmp/rec.raw ] && ffmpeg -nostdin -loglevel error -y -f s16le -ar 48000 -ac 2 -i /tmp/rec.raw -c:a flac /tmp/out/rec.flac; cp /tmp/rec_start.txt run/client/options.txt /tmp/out/ 2>/dev/null
-          cd /tmp/out; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-client-${{ matrix.run.name }}"; [ "$GITHUB_REF_NAME" = atm10-client ] || B="out-client-$GITHUB_REF_NAME-${{ matrix.run.name }}"
-          git init -q -b "$B"; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Client run of $GITHUB_SHA"; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} "$B"
+          [ "${{ matrix.run.pictures }}" = yes ] || rm -f /tmp/out/*.png /tmp/out/*.ogg /tmp/out/*.flac
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.run.name }}", path: /tmp/out, retention-days: 3 }
+  publish:
+    needs: client
+    if: always() && needs.client.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/o }
+      - run: ci/publish.sh /tmp/o out-client
+        env: { TOKEN: "${{ github.token }}", PICTURES: "yes" }

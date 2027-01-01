@@ -1,54 +1,49 @@
 name: atm
-on: { push: { branches: ['atm10', 'atm10-*'], paths-ignore: ['docs/**', '*.md', 'design/**'] } }
-concurrency: { group: "atm-${{ github.ref }}", cancel-in-progress: true }
+# Compiles and runs tests of ci/tests.txt, one server each. Starts ONLY when .github/atm-run is changed, which names the tests and the number of machines. Results: branch out-atm, overwritten every time.
+on:
+  workflow_dispatch:
+  push: { branches: ['atm10', 'atm10-*'], paths: ['.github/atm-run'] }
+concurrency: { group: atm, cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
-  atm:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 115
-    strategy: { fail-fast: false, matrix: { shard: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18'] } }
+    outputs: { machines: "${{ steps.p.outputs.machines }}" }
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+      - id: p
+        shell: bash
+        run: m=$(python3 ci/plan.py atm); echo "machines=$m" >> "$GITHUB_OUTPUT"
+  atm:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    strategy: { fail-fast: false, matrix: { m: "${{ fromJSON(needs.plan.outputs.machines) }}" } }
+    name: atm (${{ matrix.m.n }})
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile
         shell: bash
-        run: mkdir -p /tmp/o; set -o pipefail; ./gradlew build --console=plain 2>&1 | tee /tmp/o/compile.log | grep -aE "error:|went wrong|BUILD|^>" | head -40; ./gradlew musicTest --console=plain > /tmp/o/music.log 2>&1 || true
-      - name: Tests named in ci/tests.txt, one server each
-        shell: bash
         run: |
-          python3 ci/shard.py ${{ matrix.shard }} > /tmp/tests.txt; mkdir -p run; [ "${{ matrix.shard }}" = 1 ] && cp build/libs/endlessocean-atm10a-*.jar /tmp/o/ || true; grep -q "^[^#].*t.echo" /tmp/tests.txt && python3 ci/fetch_echo.py echo-warrior.jar | tee /tmp/o/echo.log || true
-          while read -r name level secs args; do [ -z "$name" ] && continue; case "$name" in \#*) continue;; esac
-            case "$args" in *introtest*) ;; *) args="$args -Dt.intro=false";; esac # players of a test are new to its world and would all be given the opening film
-            # ~name: the same with 2.0.0-beta.5, whose world the next test (+name) then opens
-            old=; case "$name" in \~*) name=${name#\~}; old=1; if [ ! -d /tmp/beta5 ]; then git fetch -q --depth 1 origin f6f80fcf8ff3824b4fdb0f69b490341259d98e10 2>/dev/null || git fetch -q --unshallow origin; git worktree add -f /tmp/beta5 f6f80fcf8ff3824b4fdb0f69b490341259d98e10; fi;; esac
-            case "$name" in +*) name=${name#+};; *) rm -rf run/world;; esac; echo eula=true > run/eula.txt
-            printf 'online-mode=false\nlevel-type=%s\nlevel-seed=raft\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nspawn-protection=0\n' "$(echo $level | sed 's/:/\\:/')" > run/server.properties
-            case "$args" in *t.view=6*) sed -i "s/-distance=8/-distance=6/" run/server.properties;; esac # a player who sees little
-            (sleep $((secs-25)); for p in $(pgrep -f "DevLaunch|nogui"); do jstack $p 2>/dev/null; done > /tmp/o/$name.jstack.log) & J=$!
-            # -Dt.from=COMMIT: this start uses that older version of the mod, so that the next one opens a really old world
-            from=$(echo "$args" | sed -n 's/.*-Dt\.from=\([0-9a-f]*\).*/\1/p')
-            if [ -n "$old" ]; then mkdir -p /tmp/beta5/run; rm -rf /tmp/beta5/run/world; [ -d run/world ] && mv run/world /tmp/beta5/run/; cp run/eula.txt run/server.properties /tmp/beta5/run/; (cd /tmp/beta5; timeout $secs ./gradlew runServer $args --console=plain) > /tmp/o/$name.log 2>&1 || echo "$name exit $?"; mv /tmp/beta5/run/world run/
-            elif [ -n "$from" ]; then rm -rf /tmp/old; git worktree prune; git worktree add -f /tmp/old $from > /dev/null 2>&1; mkdir -p /tmp/old/run; cp run/eula.txt run/server.properties /tmp/old/run/; (cd /tmp/old && timeout $secs ./gradlew runServer $args --console=plain > /tmp/o/$name.log 2>&1) || echo "$name exit $?"; rm -rf run/world; mv /tmp/old/run/world run/world
-            else timeout $secs ./gradlew runServer $args --console=plain > /tmp/o/$name.log 2>&1 || echo "$name exit $?"; fi
-            kill $J 2>/dev/null; pkill -9 -f DevLaunch || true; sleep 2
-            [ -d run/dump ] && { mkdir -p /tmp/o/dump; cp -r run/dump/. /tmp/o/dump/; }
-            grep -aE 'TEST\] (FAIL|DONE)' /tmp/o/$name.log | sed "s/^/$name: /"
-          done < /tmp/tests.txt
+          mkdir -p /tmp/o; ./gradlew build --console=plain > /tmp/o/compile-${{ matrix.m.n }}.log 2>&1; r=$?; grep -aE -A2 "error:|went wrong|BUILD" /tmp/o/compile-${{ matrix.m.n }}.log | head -150; [ $r = 0 ] || exit 1
+          if [ ${{ matrix.m.n }} = 1 ]; then cp build/libs/endlessocean-atm10a-*.jar /tmp/o/; ./gradlew musicTest --console=plain > /tmp/o/music.log 2>&1 || echo "the music test failed"; fi
+      - name: Tests
+        shell: bash
+        run: ci/atm.sh ${{ matrix.m.tests }}
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "part-${{ matrix.shard }}", path: /tmp/o, retention-days: 3 }
+        with: { name: "part-${{ matrix.m.n }}", path: /tmp/o, retention-days: 3 }
   publish:
     needs: atm
-    if: always() && !cancelled()
+    if: always() && needs.atm.result != 'skipped'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { pattern: 'part-*', path: /tmp/o, merge-multiple: true }
-      - name: Publish
+      - run: . .github/atm-run; export JAR; ci/publish.sh /tmp/o out-atm
         shell: bash
-        run: |
-          cd /tmp/o; for f in *.log; do tail -c 6000000 $f > t; mv t $f; done; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-${GITHUB_REF_NAME}"
-          git init -q -b "$B"; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Output of $GITHUB_SHA"; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} "$B"
+        env: { TOKEN: "${{ github.token }}" }

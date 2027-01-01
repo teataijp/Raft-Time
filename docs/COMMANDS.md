@@ -70,7 +70,7 @@ Tidal Heart: hold right-click to use it. It adds two hearts that survive death, 
 * Settings: `floatingCrates`, `crateMinMinutes`, `crateMaxMinutes` and `netMinutes` in `endlessocean-common.toml`.
 
 # Creatures of other mods
-* **Sea serpents** of Ice and Fire Community Edition: every second one that new ocean would bring stays away. `seaSerpentShare` in `endlessocean-common.toml` (0.5; 1 leaves them as that mod has them). It counts for chunks made from now on. Serpents that are there stay, and summoned or bred ones and those from eggs and spawners always come.
+* **Sea serpents** of Ice and Fire Community Edition: of those that new ocean would bring, one in five comes. `seaSerpentShare` in `endlessocean-common.toml` (0.2; 1 leaves them as that mod has them, 0 keeps them all away). A config file that still holds the older default of 0.5 is changed to 0.2 once; any other number stays. It counts for chunks made from now on. Serpents that are there stay, and summoned or bred ones and those from eggs and spawners always come.
 
 # Crews and pirates
 * **Signing on (needs the Echo Warrior mod):** right-click your Echo aboard your ship with an empty hand. Do it again to let it go. Room grows with the ship: 2 on a bare raft, 6 at about 180 blocks, 12 at 700.

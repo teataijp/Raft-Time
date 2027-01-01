@@ -8,7 +8,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import java.nio.file.*;
 
 /**
- * Old config files (-Dendlessocean.configtest=old25, old40, new25; each a start of its own): one as beta.1 wrote it, one with a value somebody chose, and a file of today with 25 set by hand.
+ * Old config files (-Dendlessocean.configtest=old25, old40, new25, now25; each a start of its own): one as beta.1 wrote it, one with values somebody chose, one of 2.1.0-beta.2 with 25 set by hand
+ * and the old share of sea serpents, and a file of today with both old numbers set by hand.
  */
 public final class ConfigTest {
     private ConfigTest() {}
@@ -18,16 +19,17 @@ public final class ConfigTest {
     /** Before the config is registered: the file as it would lie there. */
     public static void before() {
         try {
-            String s = Files.exists(file()) ? Files.readString(file()) : "[upgrades]\n\tcalmSpeedPapers = 25\n\tspeedPaper = 0.03\n"; boolean old = HOW.startsWith("old");
-            s = s.replaceAll("calmSpeedPapers = \\d+", "calmSpeedPapers = " + HOW.substring(3)).replaceAll("speedPaper = [0-9.]+", "speedPaper = 0.03"); s = old ? s.replaceAll("(?m)^\\s*configVersion = .*$", "") : s.replaceAll("configVersion = \\d+", "configVersion = 2");
+            String s = Files.exists(file()) ? Files.readString(file()) : "[upgrades]\n\tcalmSpeedPapers = 25\n\tspeedPaper = 0.03\n[creatures]\n\tseaSerpentShare = 0.5\n"; boolean old = HOW.startsWith("old");
+            s = s.replaceAll("calmSpeedPapers = \\d+", "calmSpeedPapers = " + HOW.substring(3)).replaceAll("speedPaper = [0-9.]+", "speedPaper = 0.03").replaceAll("seaSerpentShare = [0-9.]+", "seaSerpentShare = " + (HOW.equals("old40") ? "0.8" : "0.5")); s = old ? s.replaceAll("(?m)^\\s*configVersion = .*$", "") : s.replaceAll("configVersion = \\d+", "configVersion = " + (HOW.startsWith("now") ? 3 : 2));
             Files.createDirectories(file().getParent()); Files.writeString(file(), s); System.out.println("[XTEST] note " + HOW + ": a file of " + s.length() + " letters, with a version " + s.contains("configVersion"));
         } catch (Exception e) { throw new IllegalStateException(e); }
     }
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post e) throws Exception {
         if (over) return; over = true; int now = EOConfig.SPEED_CALM.get(), want = HOW.equals("old25") ? EOConfig.SPEED_CALM.getDefault() : HOW.equals("old40") ? 40 : 25; String s = Files.readString(file());
-        check(HOW + ": the papers that work", now == want, now + ", wanted " + want); check("the file says the same", s.contains("calmSpeedPapers = " + want) && s.contains("configVersion = 2"), "version 2 " + s.contains("configVersion = 2"));
-        check("what else was chosen stays", Math.abs(EOConfig.SPEED_PAPER.get() - .03) < 1e-9 && s.contains("speedPaper = 0.03"), EOConfig.SPEED_PAPER.get() + ""); if (HOW.equals("new25")) Files.delete(file());
+        check(HOW + ": the papers that work", now == want, now + ", wanted " + want); check("the file says the same", s.contains("calmSpeedPapers = " + want) && s.contains("configVersion = 3"), "version 3 " + s.contains("configVersion = 3"));
+        check("what else was chosen stays", Math.abs(EOConfig.SPEED_PAPER.get() - .03) < 1e-9 && s.contains("speedPaper = 0.03"), EOConfig.SPEED_PAPER.get() + ""); double share = EOConfig.SERPENTS.get(), fit = HOW.equals("old40") ? 0.8 : HOW.equals("now25") ? 0.5 : 0.2;
+        check("the share of sea serpents", Math.abs(share - fit) < 1e-9 && s.contains("seaSerpentShare = " + fit), share + ", wanted " + fit); if (HOW.equals("now25")) Files.delete(file());
         System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); e.getServer().halt(false);
     }
 }

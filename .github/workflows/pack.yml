@@ -1,8 +1,10 @@
 name: pack
-# The whole of ATM10A with our jar, on a new world and on a world that was there before. Runs when .github/pack-run changes.
+# The whole of ATM10A with our jar, on a new world and on a world that was there before. Starts ONLY when .github/pack-run is changed. Results: branch out-pack, a folder for each machine, overwritten every time.
 # Only logs and our own reports leave the machine; no file of the pack is ever published.
-on: { push: { branches: ['atm10', 'atm10-*'], paths: ['.github/pack-run'] } }
-concurrency: { group: "pack-${{ github.ref }}", cancel-in-progress: true }
+on:
+  workflow_dispatch:
+  push: { branches: ['atm10', 'atm10-*'], paths: ['.github/pack-run'] }
+concurrency: { group: pack, cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
   plan:
@@ -11,14 +13,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: p
-        run: . .github/pack-run; echo "parts=$(python3 -c 'import json,sys; print(json.dumps([" ".join(p.split()) for p in sys.argv[1].split("|") if p.strip()]))' "$JOBS")" >> $GITHUB_OUTPUT
-  # one machine for every part, side by side: each answers within about half an hour and publishes its logs whatever happens
+        run: p=$(python3 ci/plan.py pack); echo "parts=$p" >> "$GITHUB_OUTPUT"
+        shell: bash
+  # a machine costs about four minutes before its first test, so short parts share one
   pack:
     needs: plan
     strategy: { fail-fast: false, matrix: { part: "${{ fromJSON(needs.plan.outputs.parts) }}" } }
     name: ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 52
+    timeout-minutes: 80
     env: { S: /tmp/srv, O: /tmp/o }
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +29,7 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - name: Room and swap
         run: |
-          mkdir -p $O; sudo rm -rf /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          mkdir -p $O; [ $(df --output=avail -BG / | tail -1 | tr -dc 0-9) -gt 45 ] || sudo rm -rf /usr/local/lib/android /opt/hostedtoolcache/CodeQL # takes a minute or two, so only when it is needed
           sudo swapoff -a; sudo rm -f /swapfile /mnt/swapfile; sudo fallocate -l 12G /swapeo; sudo chmod 600 /swapeo; sudo mkswap /swapeo >/dev/null; sudo swapon /swapeo; { nproc; free -m; df -h /; } | tee $O/machine.txt
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile
@@ -34,7 +37,11 @@ jobs:
         run: |
           set -o pipefail; ./gradlew build --console=plain 2>&1 | tee $O/compile.log | tail -5
           # part "old": 2.0.0-beta.5 makes a world in the pack, which this version then opens
-          case " ${{ matrix.part }} " in *" old "*) V=f6f80fcf8ff3824b4fdb0f69b490341259d98e10; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta5 $V; (cd /tmp/beta5; ./gradlew build --console=plain 2>&1 | tail -3);; *" oldshells_"*) V=fd4a4882c5bbc401eb0a5c9436805ac48a5c8701; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta11 $V; (cd /tmp/beta11; ./gradlew build --console=plain 2>&1 | grep -aE "error:|BUILD");; *" from22 "*) V=115755f330e8a026e6b81eb25125ca07d4ca093b; git fetch -q --depth 1 origin $V; git worktree add -f /tmp/beta22 $V; (cd /tmp/beta22; ./gradlew build --console=plain 2>&1 | grep -aE "error:|BUILD");; esac; ./gradlew --stop >/dev/null
+          older() { git fetch -q --depth 1 origin $2; git worktree add -f /tmp/$1 $2; (cd /tmp/$1; ./gradlew build --console=plain 2>&1 | grep -aE "error:|BUILD"); }
+          case " ${{ matrix.part }} " in *" old "*) older beta5 f6f80fcf8ff3824b4fdb0f69b490341259d98e10;; esac
+          case " ${{ matrix.part }} " in *" oldshells_"*) older beta11 fd4a4882c5bbc401eb0a5c9436805ac48a5c8701;; esac
+          case " ${{ matrix.part }} " in *" from22 "*) older beta22 115755f330e8a026e6b81eb25125ca07d4ca093b;; esac
+          ./gradlew --stop >/dev/null
       - name: The pack's server side
         shell: bash
         run: |
@@ -46,11 +53,11 @@ jobs:
           df -h / | tail -1 | tee -a $O/machine.txt
       - name: Runs
         shell: bash
-        timeout-minutes: 41
+        timeout-minutes: 68
         run: |
-          set +e; . .github/pack-run; case " ${{ matrix.part }} " in *" old "*|*" oldshells_"*) T=2300;; *) T=1480;; esac; export DEADLINE=$(( $(date +%s) + T )); R="python3 $PWD/ci/pack_run.py"; J=$(ls $PWD/build/libs/endlessocean-atm10a-*.jar | head -1); cd $S; mkdir -p dump/packreport; E=-Dendlessocean
+          set +e; . .github/pack-run; T=3800; export DEADLINE=$(( $(date +%s) + T )); R="python3 $PWD/ci/pack_run.py"; J=$(ls $PWD/build/libs/endlessocean-atm10a-*.jar | head -1); cd $S; mkdir -p dump/packreport; E=-Dendlessocean
           boot() { log=$1; secs=$2; shift 2; printf -- '-Xms1500m -Xmx%s -XX:+UseG1GC -XX:MaxMetaspaceSize=1500m -Djava.awt.headless=true -Dendlessocean.intro=false %s\n' "${HEAP:-5000m}" "$*" > user_jvm_args.txt; $R boot $S $O/$log $secs $STOP; STOP=; }
-          for r in ${{ matrix.part }}; do [ $r = base ] && rm -f mods/endlessocean*.jar || cp $J mods/; case $r in again|existing) ;; *) rm -rf world;; esac; case $r in
+          for r in ${{ matrix.part }}; do [ $r = base ] && rm -f mods/endlessocean*.jar || cp $J mods/; case $r in again|existing) ;; *) rm -rf world config/endlessocean-*.toml;; esac; case $r in
             base) STOP=stop; boot 01-pack-alone.log 900;; # the pack alone makes a world ...
             existing) boot 02-existing-world.log 1400 $E.packreport=true; ls world > $O/existing-world-files.txt;; # ... which must be left alone, and is what the ocean is measured against
             isles) boot 03-isles.log 1400 $E.isletest=true $E.isletest.types=$ISLES;;
@@ -58,7 +65,7 @@ jobs:
             ships) boot 05-ships.log 1440 $E.shiptest=true $E.pregen=15;; # all of the time for the long test; what a restart keeps is the next part
             restart) boot 22-restart.log 800 $E.shiptest=true $E.shiptest.only=restart; boot 23-restart-again.log 600 $E.shiptest=true;;
             # a world with a ship and a config made by 2.1.0-beta.2, opened by this version
-            from22) rm -f mods/endlessocean*.jar; cp $(ls /tmp/beta22/build/libs/endlessocean-atm10a-*.jar | head -1) mods/; boot 64-beta22-made.log 700 $E.shiptest=true $E.shiptest.only=restart; rm -f mods/endlessocean*.jar; cp $J mods/; boot 65-beta22-opened.log 600 $E.shiptest=true;;
+            from22) rm -f mods/endlessocean*.jar; cp $(ls /tmp/beta22/build/libs/endlessocean-atm10a-*.jar | head -1) mods/; boot 64-beta22-made.log 700 $E.shiptest=true $E.shiptest.only=restart; grep -E "configVersion|seaSerpentShare|calmSpeed" config/endlessocean-common.toml > $O/from22-config-before.txt; rm -f mods/endlessocean*.jar; cp $J mods/; boot 65-beta22-opened.log 600 $E.shiptest=true; grep -E "configVersion|seaSerpentShare|calmSpeed" config/endlessocean-common.toml > $O/from22-config-after.txt;;
             loot) boot 07-loot.log 900 $E.loottest=true;;
             echoes) boot 25-echoes.log 1200 $E.echotest=true $E.echotest.who=all;;
             people) boot 27-people.log 1100 $E.peopletest=true;;
@@ -132,9 +139,16 @@ jobs:
           $R mixins $S $O/mixins.tsv; ls mods | sort > $O/mods-used.txt; ls aside > $O/mods-set-aside.txt 2>/dev/null; cp dump/packreport/* $O/; cp dump/*.vol $O/; cp crash-reports/*.txt $O/; free -m >> $O/machine.txt
           for f in $O/[0-9]*-*.log; do grep -aE '/(ERROR|WARN)\]' $f | sed -E 's/^\[[^]]*\] *//' | cut -c1-260 | sort | uniq -c | sort -rn | head -300 > $f.problems; done
           $R summary $O; head -c 60000 $O/summary.txt; ! grep -qE 'TEST\] FAIL|NO RESULT|SKIPPED' $O/summary.txt
-      - name: Publish logs and reports
-        if: always()
-        shell: bash
-        run: |
-          cd $O; for f in *.log *.jstack *.try*; do [ -f "$f" ] && { tail -c 5000000 "$f" > t; mv t "$f"; }; done; echo $GITHUB_SHA > SOURCE_COMMIT.txt; B="out-pack-${GITHUB_REF_NAME}-$(echo "${{ matrix.part }}" | tr " " "_")"
-          git init -q -b "$B"; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Pack run of $GITHUB_SHA"; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} "$B"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "pack-${{ strategy.job-index }}", path: /tmp/o, retention-days: 3 }
+  publish:
+    needs: pack
+    if: always() && needs.pack.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'pack-*', path: /tmp/o }
+      - run: ci/publish.sh /tmp/o out-pack
+        env: { TOKEN: "${{ github.token }}" }
