@@ -5,7 +5,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Gameplay tuning (server side, one file per install) and personal sound and graphics settings (client side). */
 public final class EOConfig {
     public static final ModConfigSpec COMMON, CLIENT;
-    public static final ModConfigSpec.BooleanValue RESPAWN_ON_SHIP, INTRO_FILM, INTRO;
+    public static final ModConfigSpec.BooleanValue RESPAWN_ON_SHIP, GRAVES_ABOARD, INTRO_FILM, INTRO;
     // navigation
     public static final ModConfigSpec.DoubleValue RUDDER_MAX, TURN_RATE, PADDLE_POWER, PADDLE_MAX;
     public static final ModConfigSpec.DoubleValue DIG_SHARE;
@@ -81,6 +81,7 @@ public final class EOConfig {
         b.pop().push("rescue");
         RESCUE_SECONDS = b.defineInRange("strandedSeconds", 60, 1, 3600); RESCUE_DISTANCE = b.defineInRange("strandedDistance", 50.0, 1, 1000);
         RESPAWN_ON_SHIP = b.comment("Who dies comes back on the ship of their own or their team they were last aboard. When she is stored, sunk or gone, at their bed").define("respawnOnShip", true);
+        GRAVES_ABOARD = b.comment("Graves and dropped things of those who die aboard or at sea come to the deck of their ship, or to the surface when there is none. Works with grave mods that set the grave where the player died").define("gravesOnShip", true);
         b.pop().push("port");
         PORT_REACH = b.comment("How far from a Port Bench a free berth is looked for, in blocks").defineInRange("berthReach", 400, 50, 2000);
         PORT_CALM = b.comment("Seconds after a fight before a ship can be stored or summoned").defineInRange("calmSeconds", 30, 0, 3600);

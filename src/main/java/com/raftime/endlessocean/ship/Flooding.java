@@ -71,7 +71,7 @@ public final class Flooding {
 
     /** The point of no return. */
     public static void founder(ServerLevel l, Vessel v, ServerSubLevel s) {
-        if (v.sinking) return;
+        if (v.sinking) return; Graves.abandon(l, v);
         v.sinking = true; v.sinkTicks = 0; v.motion.soak = 1; v.motion.thrust = 0; v.motion.side = 0; v.holding = v.anchorDown = false; Fleet.of(l).setDirty();
         for (BlockPos p : v.sails) if (l.getBlockEntity(p) instanceof SailBlockEntity b) b.setOpen(false);
         if (v.kind == Vessel.Kind.DERELICT) return; // an old hull is put away quietly
