@@ -64,6 +64,13 @@ Copy the world folder before you start 2.1 for the first time. The way back is t
 * Treasure maps drawn before 2.1.0-beta.1.2 often led to nothing. Where nobody has been yet, the chest will be there now; at places already visited the map stays without one. Old woodland maps stay as they are.
 * What was decided is written to `endlessocean/isles/<dimension>/layouts.txt` in the world folder, and what stood there before to `layouts-before-2.1.txt`. Do not edit or delete these files.
 
+### New rules in 2.1.0
+* **Coming back after death:** on the ship of your own or your team's you were last aboard. When she is stored, sunk or gone, at your bed. Off with `respawnOnShip`.
+* **Graves and dropped things** of those who die aboard or at sea come to the deck of their ship, or to the surface when there is none. Mods that set a grave where the player died are followed; GraveStone Mod, You're in Grave Danger and Corpse were tried. Off with `gravesOnShip`.
+* **Anchors** hold by the weight of the ship and bite a quarter of a second after the order, at any speed.
+* **Sea serpents** of Ice and Fire: one in five of those that new sea would bring. Chunks that exist keep theirs.
+* Your `config/endlessocean-common.toml` is brought up to date once: a number that is still the old default (`seaSerpentShare` 0.5, `anchorDropTicks` 30, `anchorRaiseTicks` 100) gets the new one, and everything you changed stays.
+
 ### Known limits of 2.1.0
 * Treasure maps: each map leads to a buried chest, and each chest is given out once. The more maps come from one and the same spot, the farther away the next chest lies. In rare cases no chest is found in time, and the map chest then holds two nautilus shells instead.
 * With many speed papers a ship outruns the making of new sea on slow computers. She then settles to the pace at which the sea comes. On water that has been sailed before she makes her full speed.
