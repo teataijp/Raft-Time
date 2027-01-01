@@ -166,7 +166,7 @@ public final class Port {
             boolean here = v.sub(at) != null; if (!here) { j.fetched = true; j.near = 0; }
             if (j.fetched && j.age % 40 == 0) {
                 // enough for Sable to bring the ship, not enough for creatures to move: they would fall into the sea before she is there
-                ChunkPos c = new ChunkPos(BlockPos.containing(v.at)); int r = 1 + Mth.ceil((v.look == Look.NONE ? 64 : v.look.span()) / 16); for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) { ChunkPos q = new ChunkPos(c.x + x, c.z + z); at.getChunkSource().addRegionTicket(FETCH, q, 1, q); }
+                fetch(at, v);
             }
             if (!here) { j.note = say("fetching"); return j.age > 1800 ? say("unreachable") : null; }
             if (j.near++ == 0) v.look = Look.of(at, v, v.sub(at)); if (j.fetched && j.near < 400 && (j.near < 10 || !peopled(at, v.sub(at)))) return null;
@@ -181,6 +181,9 @@ public final class Port {
         if (e == null) { if (!store(s, at, v, v.sub(at), j.bench, j.at)) return say("not_saved"); e = STORED.get(j.ship); }
         return (v = launch(s, e, j.bench, to, yaw)) != null ? arrived(j, p, v, to) : say("not_launched");
     }
+
+    /** Keeps the sea around a ship loaded for ten seconds, so that Sable brings her. */
+    public static void fetch(ServerLevel at, Vessel v) { ChunkPos c = new ChunkPos(BlockPos.containing(v.at)); int r = 1 + Mth.ceil((v.look == Look.NONE ? 64 : v.look.span()) / 16); for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) { ChunkPos q = new ChunkPos(c.x + x, c.z + z); at.getChunkSource().addRegionTicket(FETCH, q, 1, q); } }
 
     /** Whether the creatures of every chunk she lies in have been read. */
     private static boolean peopled(ServerLevel l, ServerSubLevel s) { var b = s.boundingBox(); for (int x = Mth.floor(b.minX() - 1) >> 4; x <= Mth.floor(b.maxX() + 1) >> 4; x++) for (int z = Mth.floor(b.minZ() - 1) >> 4; z <= Mth.floor(b.maxZ() + 1) >> 4; z++) if (!l.areEntitiesLoaded(ChunkPos.asLong(x, z))) return false; return true; }

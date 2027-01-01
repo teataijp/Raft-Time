@@ -43,7 +43,7 @@ public final class Voyage {
         Ocean o = Ocean.of(l); o.active = true; SeaData d = SeaData.get(e.getServer());
         o.state.storm = Weather.target(d); if (d.stormStart >= 0 || d.bossStorm) o.state.waveHeight = (d.bossStorm ? EOConfig.BOSS_SEA.get() : d.stormHeight) * Weather.target(d);
     }
-    private static void reset() { Ocean.clearServer(); Ships.clear(false); Fleet.clear(); ShipControl.clear(); HookEntity.clear(); Encounter.clear(); Battles.clear(); StormDanger.clear(); BOARDING.clear(); STRANDED.clear(); LAST.clear(); OFFERED.clear(); }
+    private static void reset() { Ocean.clearServer(); Ships.clear(false); Fleet.clear(); ShipControl.clear(); HookEntity.clear(); Encounter.clear(); Battles.clear(); StormDanger.clear(); BOARDING.clear(); STRANDED.clear(); LAST.clear(); OFFERED.clear(); Home.clear(); }
     @SubscribeEvent public static void stopping(ServerStoppingEvent e) { for (ServerLevel l : e.getServer().getAllLevels()) Fleet.of(l).letGo(l); }
     @SubscribeEvent public static void stopped(ServerStoppedEvent e) { reset(); Port.clear(); }
 
@@ -58,20 +58,20 @@ public final class Voyage {
             if (l.players().isEmpty() || f.all().isEmpty()) continue;
             standing(l, f); if (l.getGameTime() % 20 == 0) remember(l, f);
         }
-        Port.tick(server); board(server);
+        Port.tick(server); board(server); Home.tick(server);
         ServerLevel sea = server.overworld(); if (!Ocean.of(sea).active || sea.players().isEmpty()) return;
         SeaData d = SeaData.get(server); d.activeTicks++; d.setDirty();
         Weather.tick(sea, d); Salvage.tick(sea); Encounter.tick(sea, d); rescue(sea); Net.syncSea(sea);
     }
 
     private static void remember(ServerLevel l, Fleet f) {
-        for (Vessel v : f.all()) { v.lastLocal.keySet().removeIf(id -> l.getServer().getPlayerList().getPlayer(id) != null && !BOARDING.containsKey(id)); SubLevel s = v.sub(l); if (s != null) for (ServerPlayer p : v.crew) { v.lastLocal.put(p.getUUID(), Ships.toLocal(s.logicalPose(), p.position())); LAST.put(p.getUUID(), v.id); } }
+        for (Vessel v : f.all()) { v.lastLocal.keySet().removeIf(id -> l.getServer().getPlayerList().getPlayer(id) != null && !BOARDING.containsKey(id) && !Home.waiting(id)); SubLevel s = v.sub(l); if (s != null) for (ServerPlayer p : v.crew) { v.lastLocal.put(p.getUUID(), Ships.toLocal(s.logicalPose(), p.position())); LAST.put(p.getUUID(), v.id); Home.stoodOn(p, v); } }
     }
 
     /** The server cannot always see a moving deck under someone's feet, and would throw them out for flying. */
     private static void standing(ServerLevel l, Fleet f) {
         for (ServerPlayer p : l.players()) {
-            if (p.connection == null) continue; if (BOARDING.containsKey(p.getUUID())) { p.connection.clientIsFloating = false; continue; }
+            if (p.connection == null) continue; if (BOARDING.containsKey(p.getUUID()) || Home.waiting(p.getUUID())) { p.connection.clientIsFloating = false; continue; }
             if (p.connection.clientIsFloating && !l.getEntitiesOfClass(com.raftime.endlessocean.entity.FloatingEntity.class, p.getBoundingBox().inflate(0.5, 1, 0.5)).isEmpty()) { p.connection.clientIsFloating = false; continue; } // on a crate in the swell
             for (SubLevel s : dev.ryanhcode.sable.Sable.HELPER.getAllIntersecting(l, new dev.ryanhcode.sable.companion.math.BoundingBox3d(p.getX() - 3, p.getY() - 3, p.getZ() - 3, p.getX() + 3, p.getY() + 3, p.getZ() + 3))) if (f.get(s.getUniqueId()) != null) { p.connection.clientIsFloating = false; break; }
         }
@@ -111,9 +111,9 @@ public final class Voyage {
     @SubscribeEvent
     public static void respawn(PlayerEvent.PlayerRespawnEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
-        TidalHeartItem.refresh(p, !e.isEndConquered()); Encounter.freshRespawn(p); LAST.remove(p.getUUID()); Net.syncAll(p);
+        TidalHeartItem.refresh(p, !e.isEndConquered()); Encounter.freshRespawn(p); LAST.remove(p.getUUID()); Net.syncAll(p); Home.arrived(p);
     }
-    @SubscribeEvent public static void changedDimension(PlayerEvent.PlayerChangedDimensionEvent e) { if (e.getEntity() instanceof ServerPlayer p) { LAST.remove(p.getUUID()); Net.syncAll(p); } }
+    @SubscribeEvent public static void changedDimension(PlayerEvent.PlayerChangedDimensionEvent e) { if (e.getEntity() instanceof ServerPlayer p) { LAST.remove(p.getUUID()); Net.syncAll(p); Home.arrived(p); } }
 
     // ---------------------------------------------------------------- rescue
 
