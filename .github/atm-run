@@ -1,7 +1,7 @@
 # Changing this file (on a branch atm10 or atm10-*) starts the plain tests. Nothing else does.
 # TESTS: names from ci/tests.txt; "all" for all of them, -name leaves one out. A test that opens the world of another brings that one along. MACHINES: as few as do it in about an hour. See what it costs first: python3 ci/plan.py atm
 # JAR=yes puts the jar on the branch out-atm as well.
-MACHINES=2
-TESTS="config4 serpents respawnagain gravesagain gravestone yigd corpse anchor restart portagain upgradesagain"
+MACHINES=1
+TESTS="respawnagain gravesagain gravestone yigd corpse anchor"
 JAR=no
-# run 2
+# run 3
