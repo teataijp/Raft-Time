@@ -50,6 +50,9 @@ public final class Reg {
     public static final DeferredBlock<Block> ROPE_COIL = block("rope_coil", () -> new RopeCoilBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.5f).sound(SoundType.WOOL).noOcclusion()));
     /** Part of a trial: no drops, no pushing, cheap to mine. */
     public static final DeferredBlock<MirrorBlock> MIRROR = block("mirror", () -> new MirrorBlock(metal(1.5f).noLootTable().pushReaction(PushReaction.BLOCK)));
+    /** Autumn trees of the islands. */
+    public static final DeferredBlock<FoliageBlock> AUTUMN_LEAVES = block("autumn_leaves", () -> new FoliageBlock(FoliageBlock.like(MapColor.COLOR_ORANGE))), GOLDEN_LEAVES = block("golden_leaves", () -> new FoliageBlock(FoliageBlock.like(MapColor.COLOR_YELLOW)));
+    public static final DeferredBlock<DryGrassBlock> DRY_GRASS = block("dry_grass", () -> new DryGrassBlock(DryGrassBlock.tuft()));
     public static final DeferredBlock<PortBenchBlock> PORT_BENCH = block("port_bench", () -> new PortBenchBlock(wood(2.5f).noOcclusion()));
     public static final DeferredBlock<WeaponBlock> CANNON = block("cannon", () -> new WeaponBlock(metal(3), WeaponKind.CANNON));
     public static final DeferredBlock<WeaponBlock> HARPOON_LAUNCHER = block("harpoon_launcher", () -> new WeaponBlock(metal(3), WeaponKind.HARPOON));

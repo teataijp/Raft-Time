@@ -83,7 +83,7 @@ final class Cove {
     }
     /** Ends a village: name, raft beside the head of the pier, what the previews need. After it only plants may follow, where v.free(c). */
     static void moored(ShoreKit I, Settlement v, String name, double[] b, double[] sight, double sy) {
-        v.finish(name); I.raft(b[2] - b[5] * 7, b[3] + b[4] * 7); I.camera("deck", I.eye != null ? I.eye : new double[]{b[2] + b[4] * 12 - b[5] * 12, b[3] + b[5] * 12 + b[4] * 12}, 3, sight, sy);
+        v.finish(name); I.foothold(b); I.raft(b[2] - b[5] * 7, b[3] + b[4] * 7); I.camera("deck", I.eye != null ? I.eye : new double[]{b[2] + b[4] * 12 - b[5] * 12, b[3] + b[5] * 12 + b[4] * 12}, 3, sight, sy);
     }
     /** Columns nearer than d to any of these lines or points. */
     static boolean[] near(ShoreKit I, double d, List<double[][]> ways) { double[] m = full(I.n2, 1e9); for (double[][] w : ways) { double[][] q = new double[w.length][]; for (int i = 0; i < w.length; i++) q[i] = new double[]{w[i][0], w[i][w[i].length - 1]}; if (q.length == 1) q = new double[][]{q[0], {q[0][0] + .01, q[0][1]}}; double[] t = I.seg(q).d(); for (int c = 0; c < I.n2; c++) m[c] = Math.min(m[c], t[c]); } return I.mask((x, z, c) -> m[c] < d); }

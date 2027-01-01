@@ -34,6 +34,8 @@ def base(n):
     for d in sorted(DYE,key=len,reverse=True):
         if n.startswith(d+'_'):return DYE[d]
     if n.startswith('potted_') or any(w in n for w in('fern','propagule','sapling','bluet','azalea')):return '5a8a34'
+    if n in('autumn_leaves','leaves_autumn'):return 'ce6c26'
+    if n in('golden_leaves','leaves_gold'):return 'deac34'
     if n in('grass_lush','leaves') or 'leaves' in n:return '4a7a2a'
     print('no colour for',n);return 'ff00ff'
 def props(s):

@@ -224,11 +224,12 @@ public final class ShipTest {
             var slot = Fittings.slot(l, small); ItemStack off = slot.removeItem(0, 1); check("taken off, it comes back and she is wood again", off.is(Reg.NETHERITE_HULL.get()) && !Fittings.armoured(small) && Fittings.strip(l, small).isEmpty(), off + ""); slot.setItem(0, off); check("and back through the slot", Fittings.armoured(small), ""); });
 
         // ---- storm
-        step(1, "storm", () -> { ShipPhysics.waits = true; remove(small); sails(mid, true); mob = EntityType.COW.create(l); mob.goalSelector.removeAllGoals(g -> true); mob.moveTo(Crew.world(l, on(big, 0, 1, 1))); l.addFreshEntity(mob); EOConfig.STORM_DAMAGE.set(0.0); SeaData d = SeaData.get(srv); Weather.begin(d, l.random); d.stormHeight = 8; d.rogueAt = -1; d.stormStart = d.activeTicks - EOConfig.STORM_RAMP.get() * 20L; WaveState w = Ocean.of(l).state.copy(); w.storm = .8; w.waveHeight = 7; Ocean.of(l).state = w; });
+        step(1, "storm", () -> { ShipPhysics.waits = true; remove(small); sails(mid, true); cow(); EOConfig.STORM_DAMAGE.set(0.0); SeaData d = SeaData.get(srv); Weather.begin(d, l.random); d.stormHeight = 8; d.rogueAt = -1; d.stormStart = d.activeTicks - EOConfig.STORM_RAMP.get() * 20L; WaveState w = Ocean.of(l).state.copy(); w.storm = .8; w.waveHeight = 7; Ocean.of(l).state = w; });
+        step(20, "she stays", () -> { if (mob.isRemoved() || mob.tickCount == 0) { System.out.println("[XTEST] note the cow never came into the world (removed " + mob.isRemoved() + ", age " + mob.tickCount + "), there instead: " + l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(mob.position(), mob.position()).inflate(12)).stream().map(m -> m.getType().toShortString()).toList()); cow(); } });
         step(60, "settled", () -> { p1 = Ships.toLocal(sub(big).logicalPose(), mob.position()); n1 = n2 = n3 = 0; bad = 0; });
         during(400, () -> { n1 = Math.max(n1, Math.toDegrees(big.motion.tilt)); n2 = Math.max(n2, Math.toDegrees(mid.motion.tilt)); n3 = Math.max(n3, Math.abs(ride(mid))); if (!mob.onGround()) bad++; });
         step(1, "weathered", () -> { ShipPhysics.waits = false;
-            check("ships follow storm waves without standing on end", n1 < 32 && n2 < 36 && n3 < 4, "tilt " + f(n1) + " and " + f(n2) + ", off the surface " + f(n3)); double slid = Ships.toLocal(sub(big).logicalPose(), mob.position()).distanceTo(p1); check("a cow keeps its feet on the deck", slid < 4 && mob.isAlive() && bad < 60, "moved " + f(slid) + ", in the air for " + bad + " of 400 ticks");
+            check("ships follow storm waves without standing on end", n1 < 32 && n2 < 36 && n3 < 4, "tilt " + f(n1) + " and " + f(n2) + ", off the surface " + f(n3)); double slid = Ships.toLocal(sub(big).logicalPose(), mob.position()).distanceTo(p1); check("a cow keeps its feet on the deck", slid < 4 && mob.isAlive() && bad < 60, "moved " + f(slid) + ", in the air for " + bad + " of 400 ticks, age " + mob.tickCount + ", removed " + mob.isRemoved());
             mob.discard(); SeaData d = SeaData.get(srv); Weather.end(d, l.random); d.nextStorm = Long.MAX_VALUE / 2; WaveState w = Ocean.of(l).state.copy(); w.storm = 0; w.waveHeight = .4; Ocean.of(l).state = w; EOConfig.STORM_DAMAGE.set(1.0); sails(big, false); sails(mid, false);
         });
 
@@ -291,4 +292,6 @@ public final class ShipTest {
         });
         step(20, "gone", () -> {});
     }
+    /** A cow on her deck. The pack's Shiny now and then puts a creature of its own in the place of one that is about to come; ours then stands in the air for ever and looks as if the ship had lost it, so another one is asked for. */
+    private static void cow() { for (int i = 0; i < 8; i++) { mob = EntityType.COW.create(l); mob.goalSelector.removeAllGoals(g -> true); mob.moveTo(Crew.world(l, on(big, 0, 1, 1))); if (l.addFreshEntity(mob) && l.getEntity(mob.getUUID()) == mob) return; System.out.println("[XTEST] note the cow was not let into the world, another one is asked for"); mob.discard(); } }
 }

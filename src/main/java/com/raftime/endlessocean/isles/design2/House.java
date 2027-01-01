@@ -60,6 +60,22 @@ public final class House {
     /** Things that stand on an open deck. */
     private boolean yard(int u, int d) { if (".,#OWDGEo=-+".indexOf(at(g, u, d)) >= 0) return false; for (int e = 0; e < 4; e++) if (at(g, u + LU[e], d + LD[e]) == '_') return true; return false; }
 
+    private boolean[][] court;
+    /** Open to the sky, but with house on every side. */
+    boolean court(int u, int d) {
+        if (court == null) { court = new boolean[D][U]; boolean[][] seen = new boolean[D][U]; for (int a = 0; a < D; a++) for (int b = 0; b < U; b++) { if (seen[a][b] || !sky(b, a)) continue; List<int[]> q = new ArrayList<>(List.of(new int[]{b, a})); seen[a][b] = true; boolean shut = true;
+            for (int i = 0; i < q.size(); i++) for (int e = 0; e < 4; e++) { int x = q.get(i)[0] + LU[e], z = q.get(i)[1] + LD[e]; if (at(g, x, z) == ' ' || at(g, x, z) == '~') shut = false; else if (sky(x, z) && !seen[z][x]) { seen[z][x] = true; q.add(new int[]{x, z}); } }
+            if (shut) for (int[] c : q) court[c[1]][c[0]] = true; } }
+        return u >= 0 && d >= 0 && u < U && d < D && court[d][u];
+    }
+    private boolean sky(int u, int d) { return at(g, u, d) == '_' || at(g, u, d) != ' ' && yard(u, d); }
+    /** Makes the opening read as a court from above and from below: a pavement in two colours, a rim of another colour on the roof round it, and a beam over every side one walks in by. */
+    private void courts(int top) {
+        for (int d = 0; d < D; d++) for (int u = 0; u < U; u++) {
+            if (court(u, d)) { if (at(g, u, d) != 'u') put(u, y0 - 1, d, (u + d & 1) == 0 ? k.g("low") : k.g("path2")); continue; } int side = -1; boolean by = false; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) by |= court(u + a, d + b); if (!by) continue; for (int e = 0; e < 4; e++) if (court(u + LU[e], d + LD[e])) side = e;
+if (!tall(u, d) && covered(u, d)) put(u, top + 1, d, p.get("band", k.g("roof2F"))); if (side >= 0 && covered(u, d) && !wallish(at(g, u, d)) && at(g, u, d) != 'o') put(u, top - 1, d, w1("beam", (side & 1) == 0 ? "@U" : "@D")); }
+    }
+
     // ---------------------------------------------------------------- raising it
     void build() {
         int h = p.h, top = y0 + h; clear(); foundation(); boolean[][] m = new boolean[D][U]; for (int d = 0; d < D; d++) for (int u = 0; u < U; u++) m[d][u] = covered(u, d);
@@ -72,7 +88,7 @@ public final class House {
             storey(up, top + 1, p.h2); boolean[][] a = new boolean[D][U], b = new boolean[D][U]; for (int d = 0; d < D; d++) for (int u = 0; u < U; u++) { a[d][u] = up[d][u] != ' ' && up[d][u] != '_'; b[d][u] = m[d][u] && up[d][u] == ' ' && !Character.isDigit(g[d][u]); }
             new Roof(this, a, top + 1 + p.h2, p.roof, p.over).lay(); new Roof(this, b, top, p.get("low", "flat"), 0).lay();
         } else new Roof(this, m, top, p.roof, p.over).lay();
-        if (up != null) terrace(top + 1); lamps(g, y0, h, up != null && !p.loft()); if (up != null && !p.loft()) lamps(up, top + 1, p.h2, false);
+        courts(top); if (up != null) terrace(top + 1); lamps(g, y0, h, up != null && !p.loft()); if (up != null && !p.loft()) lamps(up, top + 1, p.h2, false);
         furnish(g, y0, h); if (up != null) furnish(up, top + 1, p.h2); outside(); if (wear != Wear.LIVED) decay();
     }
     /** A railing round the open part of the upper floor. */

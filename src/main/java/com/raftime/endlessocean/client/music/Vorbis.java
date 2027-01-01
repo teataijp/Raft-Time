@@ -11,10 +11,11 @@ public final class Vorbis implements Reel.Source {
     private final InputStream in; private final SyncState sync = new SyncState(); private final StreamState stream = new StreamState(); private final Page page = new Page(); private final Packet packet = new Packet(); private final Info info = new Info(); private final DspState dsp = new DspState(); private final Block block;
     private final float[][][] pcm = new float[1][][]; private final int[] index; private boolean end;
 
-    public Vorbis(InputStream in) throws IOException {
+    public Vorbis(InputStream in) throws IOException { this(in, Reel.RATE); }
+    public Vorbis(InputStream in, int rate) throws IOException {
         this.in = in; sync.init(); if (!turn()) throw new IOException("not an Ogg file"); stream.init(page.serialno()); info.init(); Comment c = new Comment(); c.init(); stream.pagein(page);
         for (int i = 0; i < 3; i++) { if (!next()) throw new IOException("the headers are cut off"); if (info.synthesis_headerin(c, packet) < 0) throw new IOException("not a Vorbis file"); }
-        if (info.channels != 2 || info.rate != Reel.RATE) throw new IOException("expected 44.1 kHz stereo"); dsp.synthesis_init(info); block = new Block(dsp); index = new int[info.channels];
+        if (info.channels != 2 || info.rate != rate) throw new IOException("expected stereo at " + rate); dsp.synthesis_init(info); block = new Block(dsp); index = new int[info.channels];
     }
     /** The next page of the file. */
     private boolean turn() throws IOException {

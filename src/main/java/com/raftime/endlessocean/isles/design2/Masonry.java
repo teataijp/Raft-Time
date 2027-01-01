@@ -32,15 +32,16 @@ public final class Masonry {
     public void fill(int c, int y, String s) { if (in(c, y) && !hard(c, y)) set(c, y, s); }
     boolean wild(int c, int y) { return in(c, y) && I.tag[i(c, y)] == Volume.WILD; }
     /** Something a foot or a post can rest on. */
-    boolean hard(int c, int y) { if (!in(c, y)) return true; int k = mat(c, y).kind; return (k == 1 || k == 3) && !wild(c, y); }
+    boolean hard(int c, int y) { return !in(c, y) || firm(i(c, y)); }
+    private boolean firm(int i) { return (Mat.kind(I.v[i] & 255) & 1) == 1 && I.tag[i] != Volume.WILD; }
     /** Ground of the island itself, not of a building. */
     boolean own(int c, int y) { return in(c, y) && hard(c, y) && !mine.get(i(c, y)); }
     boolean wet(int c, int y) { return mat(c, y) == Mat.WATER; }
     /** Level of the feet on the highest ground here, plants and water left out. */
-    public int ground(int c) { int y = I.ny - 2 - I.sea; while (y > -I.sea && !hard(c, y)) y--; return y + 1; }
+    public int ground(int c) { return under(c, I.ny - 2 - I.sea); }
 
     /** The same, looking down from a level: what lies under the eaves. */
-    public int under(int c, int y) { while (y > -I.sea && !hard(c, y)) y--; return y + 1; }
+    public int under(int c, int y) { if (!in(c, y)) return y + 1; int o = c * I.ny, k = y + I.sea; while (k > 0 && !firm(o + k)) k--; return k - I.sea + 1; }
 
     /** Stand-in material: kind 4 where one can walk through, 1 where not. */
     static Mat look(String n) {
