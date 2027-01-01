@@ -74,6 +74,7 @@ public final class RespawnTest {
     private static void script() {
         Atlas a = Isles.of(l); home = a.start(); EOConfig.WIND_SHIFT.set(0.0); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; ShipTest.mock(srv, "Ann"); ShipTest.mock(srv, "Ben");
         double out = home.radius() * 2; while (out > 0 && a.ground((int) (home.x + Math.cos(.4) * out), (int) (home.z + Math.sin(.4) * out)) < 63) out--; int x = (int) (home.x + Math.cos(.4) * (out - 3)), z = (int) (home.z + Math.sin(.4) * (out - 3)); l.getChunk(x >> 4, z >> 4); bench = new BlockPos(x, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+        List<String> off = com.raftime.endlessocean.hook.Hooks.missing(); check("all changes to the player took hold", off != null && off.isEmpty(), String.valueOf(off));
         step(1, "ashore", () -> { ashore(ann()); ashore(ben()); });
         step(200, "land", () -> {
             for (int i = -4; i <= 4; i++) for (int k = -4; k <= 4; k++) { l.setBlock(bench.offset(i, -1, k), Blocks.STONE.defaultBlockState(), 2); for (int y = 0; y < 4; y++) l.setBlock(bench.offset(i, y, k), Blocks.AIR.defaultBlockState(), 2); } l.setBlock(bench, Reg.PORT_BENCH.get().defaultBlockState(), 3);

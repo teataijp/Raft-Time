@@ -37,7 +37,7 @@ public final class Voyage {
     // ---------------------------------------------------------------- lifecycle
 
     @SubscribeEvent
-    public static void started(ServerStartedEvent e) {
+    public static void started(ServerStartedEvent e) { com.raftime.endlessocean.hook.Hooks.report();
         reset(); Port.started(e.getServer()); ServerLevel l = e.getServer().overworld();
         if (Isles.of(l) == null) return;
         Ocean o = Ocean.of(l); o.active = true; SeaData d = SeaData.get(e.getServer());
