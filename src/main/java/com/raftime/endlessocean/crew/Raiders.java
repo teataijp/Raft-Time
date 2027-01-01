@@ -243,7 +243,14 @@ public final class Raiders {
             Company their = Crews.company(t.id); if (r.type != Type.CARRIER && r.level >= 3 && CrewConfig.ENEMY_BOARDERS.get() && (now > c.holdFire || their != null && their.boarding() && their.boards(v.id)) && Crew.gap(l, v, t) < 5 && Rules.mayHit(l, v, t)) { if (!c.boarding() || !c.boards(t.id)) { c.order(l, t.id, true); for (ServerPlayer p : t.crew) Crews.say(p, "endlessocean.enemy.boarders"); } }
             else if (c.boards(t.id) && Crew.gap(l, v, t) > 12) c.recall(l);
         }
-        want = around(l, f, v, t, want, r.hostile && Crews.companyOf(v.id).boards(t == null ? null : t.id) || boarding(r, now) ? 8 : 17); v.rudder = Mth.clamp(-ShipPhysics.wrap(want - v.yaw) * 1.4, -1, 1); canvas(l, v, sails);
+        boolean close = r.hostile && Crews.companyOf(v.id).boards(t == null ? null : t.id) || boarding(r, now); want = around(l, f, v, t, want, close ? 8 : 17); double turn = ShipPhysics.wrap(want - v.yaw);
+        if (t != null && !close && far < 60) {
+            // she never turns through the one she fights: a raft that comes under her bow is pressed under water. The long way round then
+            double to = ShipPhysics.wrap(bearing(v.at, t.at) - v.yaw); if (to * turn > 0 && Math.abs(to) < Math.abs(turn)) turn = -turn;
+            // and where they touch all the same, she takes in her sails and is fended off, until the other one is no longer before her bow
+            double gap = Crew.gap(l, v, t); if (gap < 1 || gap < 5 && Math.abs(to) < 1.3) { sails = 0; ShipPhysics.fend(v, t.at, turn); }
+        }
+        v.rudder = Mth.clamp(-turn * 1.4, -1, 1); canvas(l, v, sails);
     }
     /** Battleships spend a part of the fight trying to come alongside. */
     private static boolean boarding(Raider r, long now) { return r.type == Type.WARSHIP && r.level >= 3 && r.hostile && CrewConfig.ENEMY_BOARDERS.get() && (now - r.born) % 1600 > 1100; }

@@ -23,6 +23,8 @@ import java.util.*;
 public abstract class LegendLootMixin {
     @WrapMethod(method = "modifyLoot(Lnet/minecraft/resources/ResourceLocation;Lit/unimi/dsi/fastutil/objects/ObjectArrayList;Lnet/minecraft/world/level/storage/loot/LootContext;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;")
     private static ObjectArrayList<ItemStack> eo$keepLegends(ResourceLocation table, ObjectArrayList<ItemStack> loot, LootContext c, Operation<ObjectArrayList<ItemStack>> op) {
+        // a treasure map that found no treasure is an empty map with a grand name: in our ocean the sea left something else there
+        if (com.raftime.endlessocean.isles.Isles.of(c.getLevel()) != null) loot.replaceAll(i -> i.is(net.minecraft.world.item.Items.MAP) && i.get(DataComponents.ITEM_NAME) != null && i.get(DataComponents.ITEM_NAME).getContents() instanceof TranslatableContents t && t.getKey().startsWith("filled_map.") ? new ItemStack(net.minecraft.world.item.Items.NAUTILUS_SHELL, 2) : i);
         if (table == null || !table.getNamespace().equals(EndlessOcean.ID)) return op.call(table, loot, c); boolean temple = table.getPath().startsWith("chests/temple/");
         List<ItemStack> ours = loot.stream().filter(i -> eo$legend(i) != null || temple && i.isDamageableItem() && i.isEnchanted()).map(ItemStack::copy).toList(); ObjectArrayList<ItemStack> out = op.call(table, loot, c); if (ours.isEmpty()) return out;
         List<ItemStack> left = new ArrayList<>(ours); boolean[] taken = new boolean[out.size()];
