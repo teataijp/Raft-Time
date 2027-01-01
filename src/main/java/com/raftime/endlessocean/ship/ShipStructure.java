@@ -31,7 +31,7 @@ public final class ShipStructure {
     public static void changed(SubLevel sub, BlockPos pos, BlockState state) {
         Ships.invalidate(sub);
         Vessel v = Fleet.of(sub); if (v == null) return;
-        ServerLevel level = (ServerLevel) sub.getLevel();
+        ServerLevel level = (ServerLevel) sub.getLevel(); if (Graves.is(v, pos) || Graves.placing(v)) { v.partsDirty = true; return; }
         // broken by hand: also clear the cracks, or the next block placed here would seem damaged
         if (state.isAir() && v.damage.containsKey(pos.asLong())) { v.damage.remove(pos.asLong()); Fleet.of(level).setDirty(); ShipDurability.crack(level, pos, -1); }
         v.partsDirty = v.hullChanged = true;
@@ -49,7 +49,7 @@ public final class ShipStructure {
             if (gone.length > 0 && v.core != null) split(level, v, gone);
             Flooding.hullChanged(level, v, ship, gone);
         }
-        if (v.partsDirty) { v.partsDirty = false; scan(v, ship); }
+        if (v.partsDirty) { v.partsDirty = false; scan(v, ship); Graves.tidy(level, v); }
     }
     /** Finds sails, winches and the rest right now instead of on the next tick. */
     static void survey(Vessel v, ServerSubLevel ship) { v.partsDirty = false; scan(v, ship); }
@@ -84,6 +84,7 @@ public final class ShipStructure {
         LongOpenHashSet kept = flood(level, v.core.asLong(), null);
         LongOpenHashSet lost = new LongOpenHashSet();
         for (long s : seeds) if (!kept.contains(s) && !lost.contains(s)) lost.addAll(flood(level, s, kept));
+        List<Graves.Stone> graves = Graves.rescue(level, v, lost);
         for (long l : lost.toLongArray()) v.chests.remove(BlockPos.of(l));
         for (long l : lost.toLongArray()) { BlockPos p = BlockPos.of(l); if (!level.getBlockState(p).isAir()) {
             // what lay in a chest of a pirate's piece that breaks off is found in those that are left
@@ -92,6 +93,7 @@ public final class ShipStructure {
         } }
         // every drop above also reported a removal; those positions are already accounted for
         for (long l : lost.toLongArray()) v.removed.remove(l);
+        if (!graves.isEmpty()) Graves.rest(level, v, graves);
     }
 
     /** If the neighbours of a removed block still touch each other, the ship cannot have split there. */

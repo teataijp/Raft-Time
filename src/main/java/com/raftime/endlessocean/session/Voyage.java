@@ -58,7 +58,7 @@ public final class Voyage {
             if (l.players().isEmpty() || f.all().isEmpty()) continue;
             standing(l, f); if (l.getGameTime() % 20 == 0) remember(l, f);
         }
-        Port.tick(server); board(server); Home.tick(server);
+        Port.tick(server); board(server); Home.tick(server); Graves.tick(server);
         ServerLevel sea = server.overworld(); if (!Ocean.of(sea).active || sea.players().isEmpty()) return;
         SeaData d = SeaData.get(server); d.activeTicks++; d.setDirty();
         Weather.tick(sea, d); Salvage.tick(sea); Encounter.tick(sea, d); rescue(sea); Net.syncSea(sea);
@@ -164,6 +164,6 @@ public final class Voyage {
     public static void exploded(ExplosionEvent.Detonate e) {
         if (!(e.getLevel() instanceof ServerLevel l) || Fleet.of(l).all().isEmpty()) return;
         LivingEntity by = e.getExplosion().getIndirectSourceEntity(); boolean player = by instanceof net.minecraft.world.entity.player.Player;
-        e.getAffectedBlocks().removeIf(p -> { if (l.getBlockState(p).is(Reg.RAFT_CORE.get())) return true; Vessel v = Fleet.at(l, p); return v != null && !ShipDurability.mayHarm(v, player ? ShipDurability.Cause.PLAYER : ShipDurability.Cause.CREATURE); });
+        e.getAffectedBlocks().removeIf(p -> { if (l.getBlockState(p).is(Reg.RAFT_CORE.get())) return true; Vessel v = Fleet.at(l, p); return v != null && (Graves.is(v, p) || !ShipDurability.mayHarm(v, player ? ShipDurability.Cause.PLAYER : ShipDurability.Cause.CREATURE)); });
     }
 }

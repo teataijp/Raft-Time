@@ -25,7 +25,7 @@ public final class EndlessOcean {
         bus.addListener(ConfigUpkeep::loaded); mod.registerConfig(ModConfig.Type.COMMON, EOConfig.COMMON);
         mod.registerConfig(ModConfig.Type.CLIENT, EOConfig.CLIENT);
         mod.registerConfig(ModConfig.Type.COMMON, CrewConfig.SPEC, "endlessocean-crews.toml");
-        NeoForge.EVENT_BUS.register(Voyage.class); NeoForge.EVENT_BUS.register(Serpents.class);
+        NeoForge.EVENT_BUS.register(Voyage.class); Graves.init(); NeoForge.EVENT_BUS.register(Graves.class); NeoForge.EVENT_BUS.register(Serpents.class);
         NeoForge.EVENT_BUS.register(Crews.class); NeoForge.EVENT_BUS.register(Berths.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.skill.Skills.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.skill.Events.class);
         NeoForge.EVENT_BUS.register(RaftCommand.class);
         NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.IsleEvents.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.IsleCommand.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.Lamplighter.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.isles.effects.IsleEffects.class); NeoForge.EVENT_BUS.register(com.raftime.endlessocean.temple.Temples.class);
@@ -44,6 +44,7 @@ public final class EndlessOcean {
         if (Boolean.getBoolean("endlessocean.trialtest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.TrialTest.class);
         if (Boolean.getBoolean("endlessocean.loottest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.LootTest.class);
         if (Boolean.getBoolean("endlessocean.respawntest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.RespawnTest.class);
+        if (System.getProperty("endlessocean.gravetest") != null) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.GraveTest.class);
         if (Boolean.getBoolean("endlessocean.porttest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.PortTest.class);
         if (Boolean.getBoolean("endlessocean.shiptest")) NeoForge.EVENT_BUS.register(ShipTest.class);
         if (Boolean.getBoolean("endlessocean.grappletest")) NeoForge.EVENT_BUS.register(com.raftime.endlessocean.test.GrappleTest.class);

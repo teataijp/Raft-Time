@@ -52,7 +52,7 @@ public final class ShipDurability {
     public static boolean damage(ServerLevel level, BlockPos pos, float amount, Cause cause) {
         BlockState s = level.getBlockState(pos);
         if (s.isAir() || amount <= 0 || Float.isInfinite(maxHp(s))) return false;
-        Vessel v = Fleet.at(level, pos); if (v == null || v.sinking || !mayHarm(v, cause) || (cause == Cause.WEATHER || cause == Cause.IMPACT) && Fittings.armoured(v)) return false;
+        Vessel v = Fleet.at(level, pos); if (v == null || v.sinking || Graves.is(v, pos) || !mayHarm(v, cause) || (cause == Cause.WEATHER || cause == Cause.IMPACT) && Fittings.armoured(v)) return false;
         // the loot of a pirate is what the fight is about: her chests go down with her instead of spilling into the sea
         if (v.kind == Vessel.Kind.GHOST && s.hasBlockEntity() && level.getBlockEntity(pos) instanceof net.minecraft.world.RandomizableContainer) return false;
         if (cause == Cause.PLAYER || cause == Cause.CREATURE) v.foughtAt = level.getGameTime();

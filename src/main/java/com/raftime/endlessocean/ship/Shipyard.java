@@ -100,7 +100,7 @@ public final class Shipyard {
 
     /** Takes a ship of no more than nine blocks out of the water again and hands back its core. */
     public static boolean packUp(ServerLevel l, Vessel v, ServerPlayer p) {
-        ServerSubLevel s = v.sub(l); if (s == null || v.core == null || Ships.profile(s).blocks > 9) return false;
+        ServerSubLevel s = v.sub(l); if (s == null || v.core == null || Ships.profile(s).blocks - v.graves.size() > 9) return false; Graves.abandon(l, v);
         Vec3 w = v.at; List<BlockPos> all = blocks(l, s); Fleet.of(l).close(l, v);
         for (BlockPos b : all) { if (!b.equals(v.core)) Block.dropResources(l.getBlockState(b), l, BlockPos.containing(w), l.getBlockEntity(b)); }
         for (BlockPos b : all) { net.minecraft.world.Clearable.tryClear(l.getBlockEntity(b)); l.setBlock(b, Blocks.AIR.defaultBlockState(), 2); }
@@ -126,7 +126,7 @@ public final class Shipyard {
 
     /** Takes a whole ship out of the world without a sound and without dropping anything. */
     public static void dissolve(ServerLevel l, Vessel v) {
-        ServerSubLevel s = v.sub(l); if (s == null) return; List<BlockPos> all = blocks(l, s); Fleet.of(l).close(l, v);
+        ServerSubLevel s = v.sub(l); if (s == null) return; Graves.abandon(l, v); List<BlockPos> all = blocks(l, s); Fleet.of(l).close(l, v);
         // a chest nobody has opened would otherwise roll its treasure while it is taken away, and drop it
         for (BlockPos p : all) { var be = l.getBlockEntity(p); if (be instanceof net.minecraft.world.RandomizableContainer c) c.setLootTable(null); net.minecraft.world.Clearable.tryClear(be); l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16 | 32); }
         discard(l, s);
@@ -140,6 +140,7 @@ public final class Shipyard {
 
     /** A sunk ship becomes part of the seabed: its blocks go into the world where it lies, chests and all, and its record ends. */
     public static void settle(ServerLevel l, Vessel v, ServerSubLevel s) {
+        Graves.abandon(l, v);
         List<BlockPos> all = blocks(l, s); if (all.isEmpty()) { BlockPos at = BlockPos.containing(v.at); Fleet.of(l).close(l, v); discard(l, s); Fittings.salvage(l, v, List.of(), at); Upgrades.salvage(l, v, List.of(), at); return; }
         if (v.core != null) l.setBlock(v.core, (Ocean.hot(l) ? Blocks.OBSIDIAN : Reg.FOUNDATION.get()).defaultBlockState(), 2);
         BlockPos heart = v.heart(s); Vec3 w = Ships.toWorld(s.logicalPose(), heart.getCenter());

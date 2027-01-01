@@ -33,6 +33,8 @@ public final class Vessel {
     public final Long2FloatOpenHashMap damage = new Long2FloatOpenHashMap();
     /** Hull blocks that are missing and let the sea in. */
     public final LongOpenHashSet holes = new LongOpenHashSet();
+    /** Graves of her people on deck: no part of the hull. See Graves. */
+    public final LongOpenHashSet graves = new LongOpenHashSet();
     /** What the whole ship is fitted with; see Fittings. */
     net.minecraft.world.item.ItemStack fitting = net.minecraft.world.item.ItemStack.EMPTY;
     /** Upgrade papers aboard, by Upgrades.Kind. */
@@ -97,7 +99,7 @@ public final class Vessel {
     /** Her blocks lie elsewhere now: everything that names one of them moves along. */
     void move(int dx, int dz) {
         if (core != null) core = core.offset(dx, 0, dz); if (winch != null) winch = winch.offset(dx, 0, dz);
-        var old = new Long2FloatOpenHashMap(damage); damage.clear(); old.forEach((k, d) -> damage.put(BlockPos.offset(k, dx, 0, dz), (float) d)); long[] h = holes.toLongArray(); holes.clear(); for (long k : h) holes.add(BlockPos.offset(k, dx, 0, dz)); lastLocal.replaceAll((u, p) -> p.add(dx, 0, dz));
+        var old = new Long2FloatOpenHashMap(damage); damage.clear(); old.forEach((k, d) -> damage.put(BlockPos.offset(k, dx, 0, dz), (float) d)); long[] h = holes.toLongArray(); holes.clear(); for (long k : h) holes.add(BlockPos.offset(k, dx, 0, dz)); h = graves.toLongArray(); graves.clear(); for (long k : h) graves.add(BlockPos.offset(k, dx, 0, dz)); lastLocal.replaceAll((u, p) -> p.add(dx, 0, dz));
     }
 
     CompoundTag save(HolderLookup.Provider r) {
@@ -107,7 +109,7 @@ public final class Vessel {
         t.putDouble("ironX", ironX); t.putDouble("ironZ", ironZ); t.putDouble("cable", cable); if (winch != null) t.putLong("winch", winch.asLong());
         vec(t, "way", new Vec3(motion.vx, motion.vy, motion.vz)); t.putDouble("spin", motion.wy);
         long[] k = damage.keySet().toLongArray(); int[] v = new int[k.length]; for (int i = 0; i < k.length; i++) v[i] = Float.floatToIntBits(damage.get(k[i]));
-        t.putLongArray("damagePos", k); t.putIntArray("damageVal", v); t.putLongArray("holes", holes.toLongArray()); t.putDouble("water", water); t.putDouble("lost", lost); t.putBoolean("sinking", sinking); t.putInt("sinkTicks", sinkTicks); t.putInt("sailed", sailed); t.putInt("crateAt", crateAt);
+        t.putLongArray("damagePos", k); t.putIntArray("damageVal", v); t.putLongArray("holes", holes.toLongArray()); if (!graves.isEmpty()) t.putLongArray("graves", graves.toLongArray()); t.putDouble("water", water); t.putDouble("lost", lost); t.putBoolean("sinking", sinking); t.putInt("sinkTicks", sinkTicks); t.putInt("sailed", sailed); t.putInt("crateAt", crateAt);
         if (toughness != 1) t.putFloat("toughness", toughness);
         if (!fitting.isEmpty()) t.put("fitting", fitting.save(r));
         if (java.util.Arrays.stream(papers).anyMatch(n -> n > 0)) t.putIntArray("papers", papers.clone());
@@ -125,7 +127,7 @@ public final class Vessel {
         s.ironX = t.getDouble("ironX"); s.ironZ = t.getDouble("ironZ"); s.cable = t.getDouble("cable"); if (t.contains("winch")) s.winch = BlockPos.of(t.getLong("winch"));
         Vec3 way = vec(t, "way"); s.motion.vx = way.x; s.motion.vy = way.y; s.motion.vz = way.z; s.motion.wy = t.getDouble("spin");
         long[] p = t.getLongArray("damagePos"); int[] v = t.getIntArray("damageVal"); for (int i = 0; i < Math.min(p.length, v.length); i++) s.damage.put(p[i], Float.intBitsToFloat(v[i]));
-        for (long h : t.getLongArray("holes")) s.holes.add(h); s.water = t.getDouble("water"); s.lost = t.getDouble("lost"); s.sinking = t.getBoolean("sinking"); s.sinkTicks = t.getInt("sinkTicks"); s.sailed = t.getInt("sailed"); s.crateAt = t.contains("crateAt") ? t.getInt("crateAt") : -1;
+        for (long h : t.getLongArray("holes")) s.holes.add(h); for (long h : t.getLongArray("graves")) s.graves.add(h); s.water = t.getDouble("water"); s.lost = t.getDouble("lost"); s.sinking = t.getBoolean("sinking"); s.sinkTicks = t.getInt("sinkTicks"); s.sailed = t.getInt("sailed"); s.crateAt = t.contains("crateAt") ? t.getInt("crateAt") : -1;
         if (t.contains("toughness")) s.toughness = t.getFloat("toughness");
         if (t.contains("fitting")) s.fitting = net.minecraft.world.item.ItemStack.parseOptional(r, t.getCompound("fitting"));
         int[] w = t.getIntArray("papers"); for (int i = 0; i < Math.min(w.length, s.papers.length); i++) s.papers[i] = Math.max(0, w[i]); s.motion.quick = Upgrades.factor(s, Upgrades.Kind.SPEED);
