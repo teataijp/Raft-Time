@@ -157,28 +157,35 @@ public final class ShipControl {
         float before = v.anchorProgress;
         v.anchorProgress = v.anchorDown ? Math.min(1, before + 1f / EOConfig.ANCHOR_DROP.get()) : Math.max(0, before - 1f / EOConfig.ANCHOR_RAISE.get());
         if (v.anchorDown && !v.holding && v.anchorProgress >= 1) {
-            v.holding = true; v.motion.dragged = 0;
-            level.sendParticles(ParticleTypes.BUBBLE, v.ironX, v.at.y - 2, v.ironZ, 30, 0.5, 1, 0.5, 0.05);
+            v.holding = true; v.motion.dragged = 0; double sea = Ocean.rest(level);
+            level.sendParticles(ParticleTypes.SPLASH, v.ironX, sea + 0.3, v.ironZ, 40, 0.6, 0.3, 0.6, 0.3); level.sendParticles(ParticleTypes.BUBBLE, v.ironX, sea - 2, v.ironZ, 30, 0.5, 1, 0.5, 0.05);
+            level.playSound(null, v.ironX, sea, v.ironZ, net.minecraft.sounds.SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.BLOCKS, 1.2f, 0.7f);
         }
         if (!v.holding) return;
         // ploughing through the seabed is seen and felt
         if (v.motion.dragged > 1) { v.motion.dragged = 0; level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, v.ironX, Ocean.rest(level) - 1, v.ironZ, 16, 0.6, 0.4, 0.6, 0.1); Vec3 w = Ships.worldCenter(level, v.winch); level.playSound(null, w.x, w.y, w.z, Reg.SOUND_CHAIN.get(), SoundSource.BLOCKS, 0.7f, 0.6f); }
-        // lying quietly, the crew takes in the slack
-        if (Math.abs(v.motion.ahead) < 0.8 && v.motion.tension < 40 && v.cable > 6) v.cable -= 0.04;
+        // the chain runs out over the winch
+        if (v.cable - v.heard > 5) { v.heard = v.cable; Vec3 w = Ships.worldCenter(level, v.winch); level.playSound(null, w.x, w.y, w.z, Reg.SOUND_CHAIN.get(), SoundSource.BLOCKS, 0.8f, 1.25f); }
+        // lying quietly, the crew takes in what hangs loose, and no more: she is not hauled back to her iron
+        if (Math.abs(v.speed()) < 0.8 && v.motion.slack > 0.3) { v.cable -= Math.min(0.1, v.motion.slack); v.heard = Math.min(v.heard, v.cable); }
     }
 
-    /** Lets go or takes in the anchor. It is thrown to the side the wheel is turned to, out ahead of a ship that is moving. */
+    /** Lets go or takes in the anchor. It is thrown to the side the wheel is turned to, so near that it takes hold at once. Raised, it lets go at once as well, and can be let go again without waiting. */
     public static void toggleAnchor(ServerLevel level, Vessel v, BlockPos winch) {
         SubLevel ship = v.sub(level); if (ship == null || v.sinking) return;
         v.anchorDown = !v.anchorDown; v.holding = false; Fleet.of(level).setDirty();
         Vec3 w = Ships.worldCenter(level, winch);
         if (v.anchorDown) {
-            v.winch = winch.immutable(); double way = Math.max(0, v.motion.ahead), yaw = v.yaw; Vec3 f = new Vec3(Math.sin(yaw), 0, Math.cos(yaw)), starboard = new Vec3(-f.z, 0, f.x);
+            v.winch = winch.immutable(); double way = Math.max(0, v.speed()), yaw = v.yaw; Vec3 f = new Vec3(Math.sin(yaw), 0, Math.cos(yaw)), starboard = new Vec3(-f.z, 0, f.x);
             BlockState st = level.getBlockState(winch); Direction out = st.hasProperty(AnchorWinchBlock.FACING) ? st.getValue(AnchorWinchBlock.FACING) : Direction.NORTH;
-            Vec3 side = Math.abs(v.rudder) > 0.1 ? starboard.scale(Math.signum(v.rudder)) : Ships.dirToWorld(ship.logicalPose(), new Vec3(out.getStepX(), 0, out.getStepZ())).multiply(1, 0, 1).normalize();
             double fall = EOConfig.ANCHOR_DROP.get() / 20.0; // the ship sails on while the iron sinks
-            Vec3 at = w.add(side.scale(Math.min(9, 1.5 + 1.2 * way))).add(f.scale(way * (0.8 + fall)));
-            v.ironX = at.x; v.ironZ = at.z; v.cable = Math.min(16, 6 + 1.4 * way); v.motion.dragged = 0;
+            // abeam of where the cable leaves her: of the winch, or amidships where that stands further aft (see Motion)
+            HullProfile p = Ships.profile(ship); double length = v.hull != null ? v.hull.length : Math.max(p.sizeX, p.sizeZ), beam = v.hull != null ? v.hull.beam : Math.min(p.sizeX, p.sizeZ); var c = ship.logicalPose().position(); Vec3 mid = new Vec3(c.x(), w.y, c.z());
+            // to the side the wheel is turned to, or the one the winch looks over, or, if it looks over bow or stern, the one it stands on: never under her keel
+            double looks = Ships.dirToWorld(ship.logicalPose(), new Vec3(out.getStepX(), 0, out.getStepZ())).dot(starboard), stands = w.subtract(mid).dot(starboard); Vec3 side = starboard.scale(Math.abs(v.rudder) > 0.1 ? Math.signum(v.rudder) : Math.abs(looks) > 0.5 ? Math.signum(looks) : stands < -0.3 ? -1 : 1);
+            Vec3 from = w.add(f.scale(Math.max(0, mid.subtract(w).dot(f))));
+            Vec3 at = mid.add(f.scale(from.subtract(mid).dot(f) + way * fall)).add(side.scale(beam / 2 + Cable.side(way, length)));
+            v.ironX = at.x; v.ironZ = at.z; v.cable = v.heard = Math.hypot(at.x - from.x - f.x * way * fall, at.z - from.z - f.z * way * fall); v.motion.dragged = 0; v.anchorProgress = 0;
         }
         level.playSound(null, w.x, w.y, w.z, Reg.SOUND_CHAIN.get(), SoundSource.BLOCKS, 1.4f, v.anchorDown ? 1f : 0.85f);
     }

@@ -15,7 +15,7 @@ final class ConfigUpkeep {
     /** From this version on the key has another default than the one named here. To change one more, raise NOW and add a line. */
     private record Changed(int version, ModConfigSpec.ConfigValue<?> key, Object was) {}
     static final int NOW = 3;
-    private static final List<Changed> CHANGED = List.of(new Changed(2, EOConfig.SPEED_CALM, 25), new Changed(3, EOConfig.SERPENTS, 0.5));
+    private static final List<Changed> CHANGED = List.of(new Changed(2, EOConfig.SPEED_CALM, 25), new Changed(3, EOConfig.SERPENTS, 0.5), new Changed(3, EOConfig.ANCHOR_DROP, 30), new Changed(3, EOConfig.ANCHOR_RAISE, 100));
 
     static void loaded(ModConfigEvent.Loading e) {
         if (e.getConfig().getSpec() != EOConfig.COMMON || EOConfig.CONFIG_VERSION.get() >= NOW) return;

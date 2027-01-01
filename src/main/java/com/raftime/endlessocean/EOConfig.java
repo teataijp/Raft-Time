@@ -49,8 +49,8 @@ public final class EOConfig {
         TURN_RATE = b.comment("Turn rate in degrees per second at full rudder and speed").defineInRange("turnRate", 16.0, 1, 90);
         PADDLE_POWER = b.comment("Speed a stroke adds to a small raft, blocks per second. Heavier ships gain less").defineInRange("paddlePower", 0.75, 0, 10);
         PADDLE_MAX = b.comment("Fastest speed paddles alone can reach").defineInRange("paddleMaxSpeed", 3.6, 0, 20);
-        ANCHOR_DROP = b.defineInRange("anchorDropTicks", 30, 1, 1200); ANCHOR_RAISE = b.defineInRange("anchorRaiseTicks", 100, 1, 1200);
-        ANCHOR_HOLD = b.comment("Pull one anchor withstands before it drags. A raft of 15 planks weighs 7.5 and sails with a pull of about 12 per small sail").defineInRange("anchorHold", 250.0, 1, 100000);
+        ANCHOR_DROP = b.comment("Ticks from the order until the iron bites. The ship sails on for so long").defineInRange("anchorDropTicks", 5, 1, 1200); ANCHOR_RAISE = b.comment("Ticks until the iron is back aboard. It lets go of the ship at once").defineInRange("anchorRaiseTicks", 30, 1, 1200);
+        ANCHOR_HOLD = b.comment("How well an anchor holds. The pull goes by the weight of the ship, so that 250 does for a raft and for a flagship; 500 stops a ship about a third sooner, 125 lets her run on. Every further winch, up to four, adds as much again").defineInRange("anchorHold", 250.0, 1, 100000);
         WIND_SHIFT = b.comment("How much the shifting wind helps or hinders the sails, as a share of their pull. 0 keeps speeds steady").defineInRange("windShift", 0.15, 0, 0.9);
         IMPACT_SPEED = b.comment("Collisions that cost less speed than this do no damage, unless the ship is very heavy").defineInRange("impactDamageSpeed", 2.4, 0, 40);
         SOFT_TOUCH = b.comment("A player's ship that touches ground, a wreck or a pillar no faster than this, in blocks per second, is only scratched and never holed. 0: every blow counts in full").defineInRange("softTouchSpeed", 3.0, 0, 20);
