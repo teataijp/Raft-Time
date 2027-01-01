@@ -24,6 +24,23 @@ abstract class HellKit extends EndKit {
     double col(double[] f, int c) { return samp(f, hex.x()[c], hex.z()[c]); }
     /** A climb always arrives at the height it was asked for. */
     @Override public double[][] climb(double[] h, double[][] pts, double y0, double y1, double grade) { double[][] p = super.climb(h, pts, y0, y1, grade); int n = p.length; p[n - 1][2] = y1; for (int i = n - 2; i > 0; i--) p[i][2] = Math.max(p[i][2], p[i + 1][2] - grade * hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1])); return p; }
+    /**
+     * Ground one gets down to but not back from: every stretch of at least so many columns that no walk leads out of is joined to the ground round home by a real path, cut and banked into the heights.
+     * shut = where no path may go. Call with the finished heights, before ground(); gives the paths for trail().
+     */
+    List<double[][]> join(double[] h, double[] home, int least, double half, Volume.Test shut) {
+        List<double[][]> out = new ArrayList<>(); int[] D = {1, -1, nx, -nx}; boolean[] no = mask(shut), tried = new boolean[n2];
+        for (int turn = 0; turn < 9; turn++) {
+            int[] L = new int[n2], q = new int[n2]; for (int c = 0; c < n2; c++) L[c] = (int) Math.rint(h[c]); boolean[] good = new boolean[n2]; int a = 0, b = 0, s0 = cell(home[0], home[1]); good[s0] = true; q[b++] = s0; // backwards: from where one gets home
+            while (a < b) { int c = q[a++], x = c % nx, z = c / nx; for (int d = 0; d < 4; d++) { if (d == 0 && x == nx - 1 || d == 1 && x == 0 || d == 2 && z == nz - 1 || d == 3 && z == 0) continue; int e = c + D[d]; if (good[e] || L[e] < 1 || L[c] - L[e] > 1 || L[e] - L[c] > 3) continue; good[e] = true; q[b++] = e; } }
+            boolean[] seen = good.clone(); int[] most = new int[0]; for (int s = nx; s < n2 - nx; s++) { if (seen[s] || L[s] < 1) continue; a = b = 0; q[b++] = s; seen[s] = true; while (a < b) { int c = q[a++], x = c % nx; for (int d = 0; d < 4; d++) { int e = c + D[d]; if (e < nx || e >= n2 - nx || d == 0 && x == nx - 1 || d == 1 && x == 0 || seen[e] || L[e] < 1 || Math.abs(L[e] - L[c]) > 1) continue; seen[e] = true; q[b++] = e; } } if (b >= least && b > most.length && !tried[s]) most = Arrays.copyOf(q, b); }
+            if (most.length == 0) return out; tried[most[0]] = true; for (int c : most) tried[c] = true; boolean[] own = new boolean[n2]; double mx = 0, mz = 0; for (int c : most) { own[c] = true; mx += X[c] / most.length; mz += Z[c] / most.length; } int from = most[0]; for (int c : most) if (hypot(X[c] - mx, Z[c] - mz) < hypot(X[from] - mx, Z[from] - mz)) from = c;
+            float[] H = new float[n2], ex = new float[n2]; for (int c = 0; c < n2; c++) { H[c] = (float) Math.max(h[c], 1); ex[c] = no[c] ? 4000 : h[c] < 1 ? 5 : own[c] || good[c] ? 0 : .5f; } int[] p = Terrain.walk(nx, nz, H, ex, 2.4f, from, s0);
+            int i = 0, j; for (int k = 0; k < p.length; k++) if (own[p[k]]) i = k; for (j = i + 1; j < p.length - 1 && !good[p[j]]; j++) { } i = Math.max(0, i - 4); j = Math.min(p.length - 1, j + 4); while (Math.abs(H[p[i]] - H[p[j]]) > .45 * (j - i) && (i > 0 || j < p.length - 1)) { i = Math.max(0, i - 2); j = Math.min(p.length - 1, j + 2); }
+            List<double[]> t = new ArrayList<>(); for (int k = i; k < j; k += 7) t.add(new double[]{X[p[k]], Z[p[k]]}); if (t.size() > 1 && hypot(t.get(t.size() - 1)[0] - X[p[j]], t.get(t.size() - 1)[1] - Z[p[j]]) < 4) t.remove(t.size() - 1); t.add(new double[]{X[p[j]], Z[p[j]]}); if (t.size() < 2) continue; boolean down = H[p[i]] > H[p[j]]; if (down) Collections.reverse(t); double[][] w = climb(h, t.toArray(double[][]::new), Math.min(H[p[i]], H[p[j]]), Math.max(H[p[i]], H[p[j]]), .5); /* from low to high */ road1(h, w, 2 * half + 1.4, 4); out.add(w);
+        }
+        return out;
+    }
     /** The last word on a height: deep lava at the rim of the grid, never through its floor. */
     double rim(double v, double x, double z) { double o = nx / 2. - 4; return Math.max(DEEP, Math.min(v, DEEP + 110 * sm(o, o - 22, hypot(x, z)))); }
 
