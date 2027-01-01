@@ -113,7 +113,7 @@ public final class RespawnTest {
         step(40, "two again", () -> aboard(ann(), two)); step(50, "founder", () -> { Flooding.founder(l, v(two), sub(two)); die(ann()); }); step(10, "sinking", () -> { atBed("sinking: in bed"); Shipyard.dissolve(l, v(two)); die(ann()); });
         step(10, "no ship", () -> { atBed("gone: in bed, not on the older ship"); l.setBlock(bed, Blocks.AIR.defaultBlockState(), 18); l.setBlock(bed.relative(Direction.NORTH), Blocks.AIR.defaultBlockState(), 18); die(ann()); });
         step(10, "no bed", () -> { check("ship and bed gone: at the start of the world", ann().level() == l && ann().position().multiply(1, 0, 1).distanceTo(Vec3.atLowerCornerOf(l.getSharedSpawnPos()).multiply(1, 0, 1)) < 40, ann().position() + ", start " + l.getSharedSpawnPos()); aboard(ann(), one); });
-        step(50, "keep", () -> { ashore(ann()); CompoundTag t = new CompoundTag(); t.putUUID("one", one); t.putLong("bench", bench.asLong()); try { NbtIo.writeCompressed(t, memo()); } catch (java.io.IOException x) { check("memo", false, x + ""); } }); step(5, "end", () -> {});
+        step(50, "keep", () -> { ashore(ann()); CompoundTag t = new CompoundTag(); t.putUUID("one", one); t.putLong("bench", bench.asLong()); try { NbtIo.writeCompressed(t, memo()); } catch (java.io.IOException io) { check("memo", false, io + ""); } }); step(5, "end", () -> {});
     }
 
     /** The second start: nobody has been aboard since. */

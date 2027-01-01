@@ -13,7 +13,17 @@ jobs:
       - uses: actions/checkout@v4
       - id: p
         shell: bash
-        run: m=$(python3 ci/plan.py atm); echo "machines=$m" >> "$GITHUB_OUTPUT"
+        run: |
+          m=$(python3 ci/plan.py atm); echo "machines=$m" >> "$GITHUB_OUTPUT"; case "$m" in *'"n": 2'*) echo more=yes >> "$GITHUB_OUTPUT";; esac
+      # with more than one machine it is compiled here first, so that an error costs two minutes and not two minutes on each
+      - if: steps.p.outputs.more == 'yes'
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - if: steps.p.outputs.more == 'yes'
+        uses: gradle/actions/setup-gradle@v4
+      - if: steps.p.outputs.more == 'yes'
+        shell: bash
+        run: r=0; ./gradlew classes --console=plain > /tmp/c.log 2>&1 || r=$?; grep -aE -A3 "error:|went wrong|BUILD" /tmp/c.log | head -300; exit $r
   atm:
     needs: plan
     runs-on: ubuntu-latest
@@ -28,7 +38,7 @@ jobs:
       - name: Compile
         shell: bash
         run: |
-          mkdir -p /tmp/o; ./gradlew build --console=plain > /tmp/o/compile-${{ matrix.m.n }}.log 2>&1; r=$?; grep -aE -A2 "error:|went wrong|BUILD" /tmp/o/compile-${{ matrix.m.n }}.log | head -150; [ $r = 0 ] || exit 1
+          mkdir -p /tmp/o; r=0; ./gradlew build --console=plain > /tmp/o/compile-${{ matrix.m.n }}.log 2>&1 || r=$?; grep -aE -A2 "error:|went wrong|BUILD" /tmp/o/compile-${{ matrix.m.n }}.log | head -150; [ $r = 0 ] || exit 1
           if [ ${{ matrix.m.n }} = 1 ]; then cp build/libs/endlessocean-atm10a-*.jar /tmp/o/; ./gradlew musicTest --console=plain > /tmp/o/music.log 2>&1 || echo "the music test failed"; fi
       - name: Tests
         shell: bash

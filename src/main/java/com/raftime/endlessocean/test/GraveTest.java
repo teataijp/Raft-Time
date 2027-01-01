@@ -150,7 +150,7 @@ public final class GraveTest {
         // ---- far from the ship, which is not loaded
         step(200, "last ship", () -> build(sea(.9, 60))); step(60, "on her", () -> aboard(3, 3)); step(50, "off", () -> { Vec3 f = new Vec3(home.x + 2600, 63, home.z + 900); for (int i = -4; i <= 4; i++) for (int k = -4; k <= 4; k++) l.getChunk(((int) f.x >> 4) + i, ((int) f.z >> 4) + k); Vec3 w = sea(.7, 40); ann().teleportTo(l, w.x, 55, w.z, 0, 0); Shipyard.afloat(l, v(), f); });
         when(4000, () -> sub() == null, "asleep", () -> { check("  she is not loaded", sub() == null, ""); fill(ann()); kill(ann()); check("her ship sleeps far away: kept for her", all().waiting() > 0 && all().floating() == 0, all().waiting() + " waiting"); });
-        if (MOD.equals("none")) step(5, "night", () -> { CompoundTag t = new CompoundTag(); t.putUUID("ship", ship); t.putInt("run", run); t.putLong("bench", bench.asLong()); try { NbtIo.writeCompressed(t, memo()); } catch (java.io.IOException x) { check("memo", false, x + ""); } });
+        if (MOD.equals("none")) step(5, "night", () -> { CompoundTag t = new CompoundTag(); t.putUUID("ship", ship); t.putInt("run", run); t.putLong("bench", bench.asLong()); try { NbtIo.writeCompressed(t, memo()); } catch (java.io.IOException io) { check("memo", false, io + ""); } });
         else { step(1, "back", () -> back("Ann")); when(900, () -> all().waiting() == 0, "woken", () -> {}); step(40, "delivered", () -> { deck("set on her deck once she is there", 1); clear("from afar", run); }); } step(5, "end", () -> {});
     }
     /** Afloat beside where it happened: a grave on its float, or the things themselves. */
