@@ -97,10 +97,22 @@ public final class ShipDurability {
         if (cause == Cause.PLAYER) Diplomacy.wrong(level, v, other);
         // pirates handle their ships badly enough to bump into people, which should cost those a plank and not the ship
         if (other != null && other.kind == Vessel.Kind.GHOST && v.kind == Vessel.Kind.CREWED) blow *= 0.15;
+        // a player's ship that touches ground gently is scratched, whatever she weighs: only the blow of another hull, or of some speed, breaks timber
+        double soft = other == null && v.kind == Vessel.Kind.CREWED ? EOConfig.SOFT_TOUCH.get() : 0, full = soft <= 0 ? 1 : Math.max(0, Math.min(1, (speed - soft) / 2));
+        if (full <= 0) { if (!Fittings.armoured(v)) scrape(level, v, ship, at, (float) (4 + 3 * speed)); level.playSound(null, at.x, at.y, at.z, Reg.SOUND_CRASH.get(), SoundSource.BLOCKS, 0.5f, 1.2f); return; }
         double radius = Math.min(4.5, 2 + Math.sqrt(blow) / 25);
         // netherite plates: the other side takes the blow, whoever it is
-        if (!Fittings.armoured(v)) blast(level, ship, at, radius, (float) ((8 + 6 * Math.sqrt(blow)) * EOConfig.RAM_DAMAGE.get()), (int) Math.min(40, 5 + blow / 60), cause);
+        if (!Fittings.armoured(v)) blast(level, ship, at, radius, (float) ((8 + 6 * Math.sqrt(blow)) * full * EOConfig.RAM_DAMAGE.get()), (int) Math.min(40, 5 + blow / 60), cause);
         level.playSound(null, at.x, at.y, at.z, Reg.SOUND_CRASH.get(), SoundSource.BLOCKS, 2f, 0.9f);
+    }
+
+    /** Wears the few blocks nearest to a point, but none beyond half of what it can bear, however often it happens. */
+    private static void scrape(ServerLevel level, Vessel v, SubLevel ship, Vec3 world, float amount) {
+        if (!mayHarm(v, Cause.IMPACT)) return; Vec3 l = Ships.toLocal(ship.logicalPose(), world);
+        for (BlockPos q : BlockPos.betweenClosed(BlockPos.containing(l).offset(-1, -1, -1), BlockPos.containing(l).offset(1, 1, 1))) {
+            BlockState s = level.getBlockState(q); if (s.isAir() || q.getCenter().distanceTo(l) > 1.2) continue; float max = maxHp(v, s), had = v.worn(q), now = Math.min(max / 2, had + amount * EOConfig.RAM_DAMAGE.get().floatValue());
+            if (Float.isInfinite(max) || now <= had) continue; BlockPos p = q.immutable(); v.damage.put(p.asLong(), now); crack(level, p, stage(now, max)); Fleet.of(level).setDirty();
+        }
     }
 
     /** The outermost hull block in a local direction, near the ship's centre line. */

@@ -14,12 +14,12 @@ public final class MarbleStairs implements Blueprint {
     private static final String PLAN = "46.253463 35.3646 47.2434 26.73 x1.4454"; private static final int P0 = 6, RISE = 8; // feet on the yard, height of a step
     private record P(String n, String rock, Mat g, Mat g2, Mat vein, Mat patch, String[] trees, double temp, double humid, String light) {}
     private static final P[] PAL = {
-        new P("snow", "grey", GRASS, GRASS_LUSH, ANDESITE, QUARTZ, new String[]{"pine", "birch"}, .1, .3, "day"),
-        new P("rose", "umber", GRASS_DRY, GRASS, TERRACOTTA_WHITE, QUARTZ, new String[]{"pine", "autumn"}, .3, 0, "sunset"),
+        new P("snow", "grey", GRASS, GRASS_LUSH, ANDESITE, END_STONE, new String[]{"pine", "birch"}, .1, .3, "day"),
+        new P("rose", "umber", GRASS_DRY, GRASS, TERRACOTTA_WHITE, END_STONE, new String[]{"pine", "autumn"}, .3, 0, "sunset"),
         new P("cloud", "slate", GRASS_COLD, MOSS, TUFF, BONE, new String[]{"pine"}, -.1, .5, "storm")};
 
     @Override public Volume build(long seed) {
-        final int n = 432; LargeKit I = new LargeKit(n, 24 + 122, seed, 24); Rng r = I.r; P p = PAL[mod((int) seed, 3)]; I.pal = p.n; I.temp = p.temp; I.humid = p.humid; I.look(QUARTZ, "smooth_quartz");
+        final int n = 432; LargeKit I = new LargeKit(n, 24 + 122, seed, 24); Rng r = I.r; P p = PAL[mod((int) seed, 3)]; I.pal = p.n; I.temp = p.temp; I.humid = p.humid; I.look(QUARTZ, "smooth_quartz"); I.look(END_STONE, "smooth_quartz");
         final Sketch K = new Sketch(PLAN, 378, seed, .05, r.random() < .5, r.integers(4) * Math.PI / 2); double[] f0 = K.spot("44"), l0 = K.spot("76"); final int d = Joinery.face(l0[0] - f0[0], l0[1] - f0[1]), g = r.choice(-1, 1); final double bx = Joinery.DX[d], bz = Joinery.DZ[d], ou = -r.uniform(40, 50), ow = r.uniform(-14, 14), ox = Joinery.mid(bx * ou - bz * ow), oz = Joinery.mid(bz * ou + bx * ow); // foot of the first step; u runs into the mountain
         java.util.function.BiFunction<Double, Double, double[]> at = (u, w) -> v(ox + bx * u - bz * g * w, oz + bz * u + bx * g * w); double[] U = I.field((x, z, c) -> (x - ox) * bx + (z - oz) * bz), W = I.field((x, z, c) -> g * (-(x - ox) * bz + (z - oz) * bx)), rel = K.field(I);
         // the cut: how many steps, how deep each lies, how wide it still is on either side
@@ -46,7 +46,7 @@ public final class MarbleStairs implements Blueprint {
         for (int c = 0; c < I.n2; c++) { double u = U[c], w = W[c]; if (u < -66 || u > from[N] + 17 || w > 76 || w < -76) continue; int f = I.floor(c), near = 0; double x = I.X[c], z = I.Z[c]; boolean yard = u < 0; if (yard && (w >= half[0][0] || w <= -half[0][1])) continue; if (!yard) { boolean in = false; for (int k = 1; k <= N; k++) if (u >= from[k] - 1.6 && w < half[k][0] + 1.6 && w > -half[k][1] - 1.6) in = true; if (!in) continue; }
             for (int y = f; y > f - (yard ? 3 : 22) && y > I.sea - 3; y--) { int i = c * I.ny + y; if (Mat.kind(I.v[i]) != 1) continue; int h = y - I.sea; double v = Math.abs(fbm(x / 26 + h / 31., z / 26 - h / 23., seed + 20, 3)), cl = fbm(x / 13, z / 13 + h / 9., seed + 21, 3); int bed = Math.floorMod(h - P0, RISE); Mat m = v < .016 ? p.vein : yard && y == f && cl > .22 ? GRAVEL : cl > .16 ? p.patch : CALCITE; if (!yard && y < f && (bed == 0 || (Math.floorMod((int) Math.floor(w + 300), 4) == 0 && Math.floorMod((int) Math.floor(u + 300), 4) != 1 && bed > 1 && bed < 7 && hash((long) w / 9, h / 8, seed) < .6))) m = v < .03 ? p.vein : DIORITE(p); I.v[i] = m.id; } if (I.keep == null) I.keep = new boolean[I.n2]; I.keep[c] = true; }
     }
-    private static Mat DIORITE(P p) { return p.patch == BONE ? QUARTZ : BONE; }
+    private static Mat DIORITE(P p) { return p.patch == BONE ? END_STONE : BONE; }
     /** A narrow flight cut into the face of a step, two wide, eight up in sixteen. */
     private static List<double[]> flight(LargeKit I, java.util.function.BiFunction<Double, Double, double[]> at, int u, double w0, double w1, int y) {
         List<double[]> l = new ArrayList<>(); int s = w1 > w0 ? 1 : -1; for (int i = 0; i <= 32; i++) { double[] o = at.apply(u + 1.2, w0 + s * i * .5); l.add(v(o[0], y + RISE * clip((i - 1) / 31., 0, 1), o[1])); } double[] a = at.apply(u - 2., w0 - s * .5), b = at.apply(u + 4., w1 + s * .5); l.add(0, v(a[0], y, a[1])); l.add(1, v((a[0] + l.get(1)[0]) / 2, y, (a[1] + l.get(1)[2]) / 2)); l.add(v((b[0] + l.get(l.size() - 1)[0]) / 2, y + RISE, (b[1] + l.get(l.size() - 1)[2]) / 2)); l.add(v(b[0], y + RISE, b[1]));

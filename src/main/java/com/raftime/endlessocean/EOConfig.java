@@ -5,11 +5,12 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Gameplay tuning (server side, one file per install) and personal sound and graphics settings (client side). */
 public final class EOConfig {
     public static final ModConfigSpec COMMON, CLIENT;
+    public static final ModConfigSpec.BooleanValue INTRO_FILM, INTRO;
     // navigation
     public static final ModConfigSpec.DoubleValue RUDDER_MAX, TURN_RATE, PADDLE_POWER, PADDLE_MAX;
     public static final ModConfigSpec.DoubleValue DIG_SHARE;
     public static final ModConfigSpec.IntValue ANCHOR_DROP, ANCHOR_RAISE;
-    public static final ModConfigSpec.DoubleValue IMPACT_SPEED, RAM_DAMAGE, RECOIL, WIND_SHIFT, ANCHOR_HOLD, FLOOD_RATE, DRAIN_RATE; public static final ModConfigSpec.BooleanValue FLOODING;
+    public static final ModConfigSpec.DoubleValue IMPACT_SPEED, SOFT_TOUCH, RAM_DAMAGE, RECOIL, WIND_SHIFT, ANCHOR_HOLD, FLOOD_RATE, DRAIN_RATE; public static final ModConfigSpec.BooleanValue FLOODING;
     // weather
     public static final ModConfigSpec.IntValue STORM_MIN, STORM_MAX, PEAK_MIN, PEAK_MAX, STORM_RAMP;
     public static final ModConfigSpec.DoubleValue CALM_MIN, CALM_MAX, STORM_SEA_MIN, STORM_SEA_MAX, BOSS_SEA, ROGUE_CHANCE, ROGUE_MIN, ROGUE_MAX;
@@ -23,7 +24,7 @@ public final class EOConfig {
     // hooks
     public static final ModConfigSpec.BooleanValue HOOK_GRAPPLE, HOOK_HINT; public static final ModConfigSpec.DoubleValue HOOK_REACH, HOOK_REEL, HOOK_SWING;
     // upgrades and coins
-    public static final ModConfigSpec.DoubleValue SPEED_PAPER, CANNON_PAPER, HULL_PAPER, CREW_PAPER, COIN_CHANCE, COIN_TRADER; public static final ModConfigSpec.IntValue SPEED_MOST, SPEED_CALM, COIN_MIN, COIN_MAX;
+    public static final ModConfigSpec.DoubleValue SPEED_PAPER, CANNON_PAPER, HULL_PAPER, CREW_PAPER, COIN_CHANCE, COIN_TRADER; public static final ModConfigSpec.IntValue SPEED_MOST, SPEED_CALM, CONFIG_VERSION, COIN_MIN, COIN_MAX;
     // weapons
     public static final ModConfigSpec.DoubleValue CANNON_DMG, HARPOON_DMG, BALLISTA_DMG;
     public static final ModConfigSpec.IntValue CANNON_RELOAD, HARPOON_RELOAD, BALLISTA_RELOAD;
@@ -42,6 +43,7 @@ public final class EOConfig {
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+        CONFIG_VERSION = b.comment("Written by the game: which changes of defaults this file has been through. Leave it as it is").defineInRange("configVersion", 1, 1, 1000);
         b.push("navigation");
         RUDDER_MAX = b.comment("How far the rudder blade is drawn swinging. Looks only, read by each player's own game; turnRate sets how fast the ship turns").defineInRange("rudderDegrees", 40.0, 1, 80);
         TURN_RATE = b.comment("Turn rate in degrees per second at full rudder and speed").defineInRange("turnRate", 16.0, 1, 90);
@@ -51,6 +53,7 @@ public final class EOConfig {
         ANCHOR_HOLD = b.comment("Pull one anchor withstands before it drags. A raft of 15 planks weighs 7.5 and sails with a pull of about 12 per small sail").defineInRange("anchorHold", 250.0, 1, 100000);
         WIND_SHIFT = b.comment("How much the shifting wind helps or hinders the sails, as a share of their pull. 0 keeps speeds steady").defineInRange("windShift", 0.15, 0, 0.9);
         IMPACT_SPEED = b.comment("Collisions that cost less speed than this do no damage, unless the ship is very heavy").defineInRange("impactDamageSpeed", 2.4, 0, 40);
+        SOFT_TOUCH = b.comment("A player's ship that touches ground, a wreck or a pillar no faster than this, in blocks per second, is only scratched and never holed. 0: every blow counts in full").defineInRange("softTouchSpeed", 3.0, 0, 20);
         RAM_DAMAGE = b.comment("Multiplies damage from ramming and running aground").defineInRange("ramDamage", 1.0, 0, 10);
         RECOIL = b.comment("How hard a ship feels its own weapons").defineInRange("recoil", 1.0, 0, 10);
         b.pop().push("flooding");
@@ -91,7 +94,7 @@ public final class EOConfig {
         HOOK_SWING = b.comment("Multiplies how much leaning adds to a swing").defineInRange("hookSwing", 1.0, 0, 4);
         b.pop().push("upgrades");
         SPEED_PAPER = b.comment("What each speed paper adds to a ship's normal speed, as a share. 100 of them at 0.025 make her three and a half times as fast, and the world has to load ahead of the bow: more than that is not tested").defineInRange("speedPaper", 0.025, 0, 0.05);
-        SPEED_CALM = b.comment("How many of a ship's speed papers work at most, for now no more than 25; 0 lets none work. All others are kept aboard and shown in the menu, but add nothing").defineInRange("calmSpeedPapers", 25, 0, 25);
+        SPEED_CALM = b.comment("How many of a ship's speed papers work at most, 0 lets none work. All others are kept aboard and shown in the menu, but add nothing").defineInRange("calmSpeedPapers", 100, 0, 100);
         SPEED_MOST = b.comment("Most speed papers one ship takes. The other kinds have no limit").defineInRange("speedPapersMost", 100, 0, 100);
         CANNON_PAPER = b.comment("What each paper adds to the damage of the ship's guns, without end").defineInRange("cannonPaper", 0.05, 0, 10);
         HULL_PAPER = b.comment("What each paper adds to the damage every block of the ship bears, without end").defineInRange("hullPaper", 0.05, 0, 10);
@@ -119,9 +122,11 @@ public final class EOConfig {
         SERPENTS = b.comment("How many of the sea serpents of Ice and Fire Community Edition that nature would bring do appear. 0.5 is every second one, 1 leaves them as that mod has them. Counts for chunks made from now on; serpents that are there stay, and summoned, bred ones and those from eggs and spawners always come").defineInRange("seaSerpentShare", 0.5, 0, 1);
         b.pop();
         b.push("echoes"); DIG_SHARE = b.comment("Relics of our sixty Echoes under the brush at the dig sites of the Echo Warrior mod: 1 as often as the mod's own relics lie in ordinary blocks there, 0 never. The mod's own stay as likely as they are").defineInRange("digShare", 1.0, 0, 5); b.pop();
+        b.push("intro"); INTRO_FILM = b.comment("Show the opening film to every player who comes into this world for the first time. Nobody can be hurt while it runs").define("openingFilm", true); b.pop();
         COMMON = b.build();
 
         ModConfigSpec.Builder c = new ModConfigSpec.Builder();
+        INTRO = c.comment("Show the opening film the first time you come into a world. Off: such worlds begin at once, and it does not come later either").define("intro", true);
         c.push("volume");
         V_OCEAN = c.defineInRange("oceanAmbience", 1.0, 0, 1); V_WAVES = c.defineInRange("waves", 1.0, 0, 1); V_STORM = c.defineInRange("storms", 1.0, 0, 1);
         V_CREAK = c.defineInRange("shipDamage", 1.0, 0, 1); V_SAIL = c.defineInRange("sailingEquipment", 1.0, 0, 1); V_WEAPON = c.defineInRange("weapons", 1.0, 0, 1);

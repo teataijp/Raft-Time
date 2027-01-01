@@ -8,6 +8,7 @@ import java.util.*;
  *   . floor  , veranda floor   _ open deck   o veranda post   = railing   ~ slipway toward the back   1 2 3 .. stair
  *   B head and b foot of a bed   J K Q work places of job=   C chest with loot   r barrel   R stacked barrels   t table   T side table   c chair   s books   m workbench
  *   w cauldron   p pot   v plant   f counter   F counter with goods top=   x raw goods   y work in hand   z finished goods   - + carpets   l ladder   L lamp   a hay   g bed for plants   u basin   e bell
+ *   An open yard with walls or a roof on all sides is a court: at least 3 x 3, with a basin (u) in the middle. House paves it, sets a coloured rim round the opening and a lintel over its open sides.
  *   / is an empty row
  * Options: h, h2 room heights; roof= gable gable-u steep steep-u hip low lean vault flat terrace cloth; low= the same for what the upper floor leaves open; over= eaves; open= rows at the lane without a roof;
  * piles, stone (stone veranda posts), tall (windows of two panes), shore (back to the water), loft (the upper drawing lies under the roof, counted from the lane); feat= shade boxes buttress bank jars; band= a course under the eaves.
@@ -381,13 +382,13 @@ O#W#GG#W#O
 * glacial stall furs roof=lean over=1 stone job=leatherworker:furrier top=brown_carpet;white_carpet
 O###O
 #z.J#
-#...o
-OFfF.
+#....
+OFfFo
 * glacial stall hot_soup roof=gable over=1 stone job=butcher:cook top=brown_carpet;pumpkin
 O#h#O
 #r.J#
 #...D
-OFfFO
+OFf.O
 * glacial store cold_store roof=steep over=1 feat=bank z=packed_ice;snow_block
 O#####O
 #z.z.z#
@@ -449,8 +450,8 @@ O#W#O#W#O
 #BB.#htc#
 #bb.D...#
 O##DO##DO
-#g__D,,,o
-#___#mr.#
+#v.+D,,,o
+#p..#mr.#
 O#D#O#W#O
 * volcanic work forge h=5 roof=vault stone tall feat=buttress job=armorer:armorer fire=blast_furnace[facing=@F,lit=true] y=anvil[facing=@F] z=iron_bars
 O#H#O#H#O
@@ -522,8 +523,8 @@ O#W#O#W#O
 #b..#..tcW
 O#D#O#D#O
 #_____,,o
-W_g___,,D
-#p____,,o
+W__u__,,D
+#_____,,o
 O##D##W#O
 * desert home stepped roof=flat feat=shade band=light_blue_terracotta h=4
 O#W##W#O
@@ -559,7 +560,7 @@ W..y...x#
 #z.....x#
 O#D#GGG#O
 #z____x_#
-#_y_y_y_#
+#_y_u_y_#
 #z______#
 O###D###O
 * desert work glasshouse h=4 roof=flat tall feat=shade band=cyan_terracotta job=cleric:glassworker x=sand z=cyan_stained_glass;light_blue_stained_glass;orange_stained_glass fire=blast_furnace[facing=@F,lit=true]

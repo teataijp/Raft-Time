@@ -134,7 +134,7 @@ public class NetherKit extends Volume {
     public void turn(int k) {
         for (; k > 0; k--) {
             for (byte[] a : new byte[][]{v, tag}) { byte[] o = a.clone(); for (int i = 0; i < nz; i++) for (int j = 0; j < nx; j++) System.arraycopy(o, (j * nx + nx1 - i) * ny, a, (i * nx + j) * ny, ny); }
-            anchors.replaceAll(q -> new Anchor(q.kind(), q.z(), q.y(), -q.x(), q.arg(), q.r())); needs.replaceAll(q -> new Need(q.sail(), q.az(), -q.ax(), q.bz(), q.by(), -q.bx(), q.r(), q.name())); boxes.replaceAll(b -> new double[]{b[2], b[1], -b[3], b[5], b[4], -b[0]});
+            anchors.replaceAll(q -> new Anchor(q.kind(), q.z(), q.y(), -q.x(), q.arg(), q.r())); needs.replaceAll(q -> new Need(q.sail(), q.az(), -q.ax(), q.bz(), q.by(), -q.bx(), q.r(), q.name())); boxes.replaceAll(b -> new double[]{b[2], b[1], -b[3], b[5], b[4], -b[0]}); legs.replaceAll(g -> new Leg(g.name(), g.wide(), Arrays.stream(g.at()).map(q -> new double[]{q[2], q[1], -q[0]}).toArray(double[][]::new)));
             face -= Math.PI / 2; turned++;
         }
         yaw = Math.toDegrees(Math.atan2(-Math.cos(face), Math.sin(face)));

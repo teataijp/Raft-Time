@@ -62,8 +62,11 @@ public final class RaftCommand {
             .then(Commands.literal("boss").executes(sea((c, l, d) -> c.getSource().getPlayer() != null && com.raftime.endlessocean.boss.Temple.wake(l, d, c.getSource().getPlayer()) ? ok(c, "It wakes.") : no(c, "Only the guardian of the End temple can be woken, by somebody in the sea around it, and only once it sleeps.")))
                 .then(Commands.literal("end").executes(sea((c, l, d) -> Encounter.dismiss(l, d) ? ok(c, "It is gone.") : no(c, "It is not here.")))))
             .then(Commands.literal("crate").executes(sea((c, l, d) -> { Vec3 p = c.getSource().getPosition(); return Salvage.crate(l, p.add(Vec3.directionFromRotation(0, c.getSource().getRotation().y).scale(14))) != null ? ok(c, "A crate drifts ahead of you.") : no(c, "There is no open sea 14 blocks ahead of you."); })))
+            .then(Commands.literal("intro").executes(c -> intro(c, c.getSource().getPlayerOrException())).then(Commands.argument("player", EntityArgument.player()).executes(c -> intro(c, EntityArgument.getPlayer(c, "player")))))
             .then(Commands.literal("debug").executes(sea(RaftCommand::debug))));
     }
+
+    private static int intro(CommandContext<CommandSourceStack> c, ServerPlayer p) { if (!Intro.allowed()) return no(c, "The film is switched off for this run."); Intro.show(p); return ok(c, "The opening film plays for " + p.getScoreboardName() + "."); }
 
     /** Gives an order at the nearest Port Bench within reach. */
     private static int bench(CommandContext<CommandSourceStack> c, Vessel v, boolean summon) throws CommandSyntaxException {

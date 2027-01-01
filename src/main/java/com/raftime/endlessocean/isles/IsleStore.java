@@ -46,7 +46,7 @@ final class IsleStore {
         Path f = dir == null ? null : dir.resolve(i.id() + ".isle");
         if (f != null && Files.exists(f)) try (DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(f))))) { Baked b = Baked.read(in); b.loose(); return b; } catch (IOException e) { Isles.LOG.warn("[Isles] {} is unreadable ({}), the island is drawn again", f, e.toString()); }
         Baked b = build(i); b.loose();
-        if (f != null) try { Files.createDirectories(dir); Path t = Files.createTempFile(dir, i.id(), ".part"); try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(t))))) { b.write(o); } Files.move(t, f, StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { Isles.LOG.warn("[Isles] could not keep {}: {}", f, e.toString()); }
+        if (f != null) try { Files.createDirectories(dir); Path t = Files.createTempFile(dir, i.id(), ".part"); try (DataOutputStream o = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(t))))) { b.write(o); } Files.move(t, f, StandardCopyOption.REPLACE_EXISTING); Ledger.keep(dir, i.id(), i.plan().key()); } catch (IOException e) { Isles.LOG.warn("[Isles] could not keep {}: {}", f, e.toString()); }
         return b;
     }
     /** How often an island of 2.1 is drawn again for something that is not held up. */
@@ -74,7 +74,7 @@ final class IsleStore {
             }
             if (best < 0 && spare(i) != null) return fallBack(i, bad.toString()); if (best >= 0) { bad = List.of(); if (best != drawn) { v = null; v = i.plan().design().build(i.drawing(best)); if (i.plan().gen() == 1) Lamps.mend(v); else { Rim.fade(v); Escape.free(v); Support.mend(v); } } }
             if (!bad.isEmpty()) Isles.LOG.warn("[Isles] {} keeps a blocked route after {} tries: {}", i, TRIES, bad);
-            Baked b = Baked.of(v); if (b.leaks > 0) Isles.LOG.warn("[Isles] {}: {} blocks of built dry air touch still water and will flood", i, b.leaks); if (Thread.currentThread().getName().startsWith("Endless Ocean")) EARLY.incrementAndGet(); else LATE.incrementAndGet(); Isles.LOG.info("[Isles] drew {} ({}) in {} ms, {} KB", i, v.pal, (System.nanoTime() - t) / 1000000, b.weight() / 1024); return b;
+            Baked b = Baked.of(v); if (b.leaks > 0) Isles.LOG.warn("[Isles] {}: {} blocks of built dry air touch still water and will flood", i, b.leaks); if (Thread.currentThread().getName().startsWith("Endless Ocean")) EARLY.incrementAndGet(); else LATE.incrementAndGet(); Isles.LOG.info("[Isles] drew {} ({}) in {} ms, {} KB", i, v.pal, (System.nanoTime() - t) / 1000000, b.weight() / 1024); if (b.trees != null) Isles.LOG.info("[Isles] {}: {} autumn trees planted, {} left out, {} ms", i, b.trees[0], b.trees[1], b.trees[2]); return b;
         } catch (RuntimeException | OutOfMemoryError e) {
             if (spare(i) != null) return fallBack(i, e.toString()); // a design that fails must not take the world with it: a low green island stands in
             Isles.LOG.error("[Isles] {} could not be drawn", i, e); Volume v = new Volume(120, 60, 1, 24); v.ground(v.field((x, z, c) -> 7 - .22 * Math.sqrt(x * x + z * z))); v.flood(); return Baked.of(v);

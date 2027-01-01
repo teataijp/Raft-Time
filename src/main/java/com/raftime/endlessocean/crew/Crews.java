@@ -33,6 +33,10 @@ public final class Crews {
     static Company companyOf(UUID ship) { return COMPANIES.computeIfAbsent(ship, Company::new); }
     /** Whether somebody is a hand of a ship and has work there. */
     public static boolean onDuty(Entity e) { Sailor s = HANDS.get(e.getUUID()); return s != null && s.onDuty(); }
+    /** Switched off only by the test that shows what happens without it. */
+    public static boolean giveWay = true;
+    /** Whether an Echo that walks about on a deck would push somebody else on it out of their place. Asked on both sides: a player is moved by their own game. */
+    public static boolean shoves(Entity walker, Entity other) { if (!giveWay || !Echoes.is(walker) || Echoes.is(other)) return false; var s = Ships.under(walker); return s != null && s == Ships.under(other); }
     static Sailor sailor(Entity e) { return HANDS.get(e.getUUID()); }
     public static boolean ghostly(Entity e) { Sailor s = HANDS.get(e.getUUID()); return s != null && s.ghost; }
     static Collection<Company> companies() { return COMPANIES.values(); }

@@ -17,6 +17,10 @@ public final class TheGildedExchange implements Blueprint {
     /** Who lives here; the wares are in echo.trade, by title. The most important first, in case there is less room. */
     private static final String[] MASTERS = {"librarian|grand_librarian", "weaponsmith|master_swordsmith", "armorer|master_armourer", "toolsmith|master_toolmaker", "cartographer|far_trader", "weaponsmith|powder_master", "armorer|netherite_factor", "cleric|apothecary", "shepherd|sail_loft", "fisherman|hook_maker", "fletcher|master_bowyer", "librarian|book_captain", "cartographer|sea_scribe", "butcher|victualler"},
         COINS = {"librarian|coin_speed", "weaponsmith|coin_guns", "mason|coin_hull", "armorer|coin_crew"};
+    /** Who of the sixty they are: everybody sells what their own story is about. */
+    private static final Map<String, String> WHO = Map.ofEntries(Map.entry("grand_librarian", "harlan_deepwell"), Map.entry("master_swordsmith", "fennimore_reef"), Map.entry("master_armourer", "octavia_sterne"), Map.entry("master_toolmaker", "rusk_calder"), Map.entry("far_trader", "wilder_moss"), Map.entry("powder_master", "nim_saltwhistle"), Map.entry("netherite_factor", "tansy_rivet"),
+        Map.entry("apothecary", "thea_brine"), Map.entry("sail_loft", "mab_thistledown"), Map.entry("hook_maker", "posy_grimm"), Map.entry("master_bowyer", "tam_fray"), Map.entry("book_captain", "maelis_quill"), Map.entry("sea_scribe", "jory_flint"), Map.entry("victualler", "tobin_reyl"),
+        Map.entry("coin_speed", "kellan_wray"), Map.entry("coin_guns", "lucerne_hale"), Map.entry("coin_hull", "briony_hask"), Map.entry("coin_crew", "garrick_bolt"));
     private static final int PL = 7; // level of the town
 
     @Override public Volume build(long seed) {
@@ -35,7 +39,7 @@ public final class TheGildedExchange implements Blueprint {
         for (int s = -1; s <= 1; s += 2) { double hx = s * (mole + 3 + 3 * Math.sin(35 / 30.)); beacon(I, hx, hz + 34); }
         hall(I, hub); vault(I, hub, r); 
         // ---- the town
-        com.raftime.endlessocean.isles.design2.Settlement v = new com.raftime.endlessocean.isles.design2.Settlement(I, p.k, seed).turf(p.g).people(MASTERS, COINS); v.reserve(ox, oz, 17.4);
+        com.raftime.endlessocean.isles.design2.Settlement v = new com.raftime.endlessocean.isles.design2.Settlement(I, p.k, seed).turf(p.g).people(MASTERS, COINS).persons(WHO); v.reserve(ox, oz, 17.4);
         int side = r.choice(-1, 1); double[] mint = {ox + side * 33.5, oz - 33.5}; v.reserve(mint[0], mint[1], 8.5); double[] zs = new double[3]; int[] qx = {-27, 27, 0}; for (int i = 0; i < 3; i++) { double z = oz + 24; while (z < hz && I.samp(out, qx[i], z) < -1) z++; zs[i] = z; }
         for (int i = 0; i < 3; i++) v.quay(qx[i], zs[i] - 4, 0, 1, i == 2 ? 24 : 30); // the middle pier last: it is the landing
         double[][] ring = new double[33][]; for (int i = 0; i <= 32; i++) ring[i] = off(O, Math.PI / 2 + TAU * i / 32, 20); v.lane(new double[][]{{0, zs[2] - 4}, {0, (zs[2] + oz + 20) / 2}, ring[0]}, 5); v.lane(ring, 4.6); double w1 = r.uniform(-5, 5), w2 = r.uniform(-5, 5);

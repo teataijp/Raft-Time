@@ -18,6 +18,9 @@ public class Volume {
     public interface VoxMat { Mat at(int c, int y, int m); }
     /** Solid where negative; x, z centred, y above the sea. */
     public interface Sdf { double at(double x, double y, double z); }
+    /** A way that has to be this one: walked from point to point (x, y over the sea, z) without straying farther than wide from the line between them. */
+    public record Leg(String name, double wide, double[][] at) {}
+    public final List<Leg> legs = new ArrayList<>();
     public record Need(boolean sail, double ax, double az, double bx, double by, double bz, double r, String name) {}
 
     public final int nx, nz, ny, sea, n2; public final long seed; public final byte[] v; public final Mat fluid; public final Rng r;
@@ -46,8 +49,10 @@ public class Volume {
     /** Camera of the approved picture, for the previewer. */
     public double yaw, pitch = 28, zoom = 1, atX, atY = Double.NaN, atZ; public String light = "day";
 
-    /** Who owns a block: 0 decide by material, 1 built (always placed), 2 wild (ordinary plants and props: seen in previews, left out of the game). */
-    public static final int AUTO = 0, BUILT = 1, WILD = 2;
+    /** Who owns a block: 0 decide by material, 1 built (always placed), 2 wild (ordinary plants and props: seen in previews, left out of the game), 3 grown (trees and tufts of ours: placed, but buildings of the pack may take their place). */
+    public static final int AUTO = 0, BUILT = 1, WILD = 2, GROWN = 3;
+    /** Columns whose trees are ours alone, set by Grove; null = none. */
+    boolean[] grove;
     public final byte[] tag; private int mode = AUTO;
 
     public Volume(int n, int ny, long seed, int sea) { this(n, n, ny, seed, sea, WATER, SAND); }
@@ -132,6 +137,8 @@ public class Volume {
     /** Raw level of the highest solid block of every column (fluid and leaves do not count). */
     public int[] floor() { int[] f = new int[n2]; for (int c = 0; c < n2; c++) f[c] = floor(c); return f; }
     public int floor(int c) { int y = ny - 1; while (y > 0) { int k = KIND[v[c * ny + y]]; if (k == 1 || k == 3) break; y--; } return y; }
+    /** The same without woods and other things that are only drawn. */
+    int[] floorOfOurs() { int[] f = new int[n2]; for (int c = 0; c < n2; c++) { int y = ny - 1; while (y > 0) { int i = c * ny + y, k = KIND[v[i]]; if ((k == 1 || k == 3) && tag[i] != WILD) break; y--; } f[c] = y; } return f; }
     /** Material on top of the ground of every column. */
     public int[] surf(int[] f) { int[] t = new int[n2]; for (int c = 0; c < n2; c++) t[c] = v[c * ny + f[c]]; return t; }
     /** Covers exposed ground: top on gentle slopes, beach near the sea, bed under water. top holds one material id per column. */
@@ -309,6 +316,8 @@ public class Volume {
     public void mustWalk(String name, double ax, double az, double bx, double bz, double r) { needs.add(new Need(false, ax, az, bx, Double.NaN, bz, r, name)); }
     /** The same for a goal inside something: standing within 3 blocks of height by. */
     public void mustWalk(String name, double ax, double az, double bx, double by, double bz, double r) { needs.add(new Need(false, ax, az, bx, by, bz, r, name)); }
+    /** The stair in the trunk, the bridge, the tunnel: a way that must work by itself, however else one gets there. mustWalk is content with any road. */
+    public void mustPass(String name, double wide, double[]... at) { legs.add(new Leg(name, wide, at)); }
     /** A 7 wide raft with a 9 high mast gets from the open sea to within r of the place. */
     public void mustSail(String name, double bx, double bz, double r) { needs.add(new Need(true, 0, 0, bx, 0, bz, r, name)); }
 }

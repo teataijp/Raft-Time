@@ -8,10 +8,20 @@
 `test/SalvageTest`, also started twice: leftovers of older versions, a long run without anything loose, how often crates come, what is in them, a ship at 12 blocks a second meeting one, opening, emptying, sinking, breaking, hook, nets, and whether a first ship can be made on the start island without mobs or chests.
 Not covered there: FTB Teams, storm damage, rescue and coming back aboard after a ship has moved, the Leviathan.
 
+## Version 2.x, does an enemy ship hit?
+`test/CrewTest` with `-Dt.crewtest.fights=N` (about 30 in half an hour) repeats its fight between a battleship of level 5 and a crew of three, every other time with our guns empty, and tells of every shot of hers how near it was seen to our hull. In 61 fights of 2.1.0-beta.1.1 and 63 of 2.1.0 she fired 3 to 15 shots each, 30 and 27 in a hundred were seen inside our hull (chance: p = .28), and she hurt our ship in every single one, 11 fights without such a ball included: a ball flies three blocks a tick and is seen once a tick. So the check is that our hull is hurt at any moment of the fight, not at its end, when the crew has mended it. `-Dt.crewtest.blank=true` lets her balls vanish, and that check has to fail.
+
+## Version 2.x, a raft against the smallest pirate
+`test/RaiderTest` with `-Dt.raidertest.duel=N` fights N times a lone captain on a raft against a FIGHTER of level 1 and tells what happened to a raft that is lost. Up to 2.1.0-beta.1.1 the fighter ran into the raft in 38 of 100 fights and pressed 3 of 140 rafts under, whole as they were; since then in none of 100. `-Dt.raidertest.foe=WARSHIP` or `CARRIER` for the other two. `-Dt.raidertest.beside=true` lays all three against a raft, along and bow on, and sees them get off; and breaks a raft and a small boat, alone, with a pirate held against them and just touched by one, and sees them go down.
+
+## Version 2.x, autumn woods
+Where a design draws orange or golden trees, `build/Grove` plants the whole wood round them as drawn (elsewhere drawn woods are only pictures, the biome grows its own), and `mixin/GroveMixin` keeps the trees of the pack out of there while the world is made. Islands already drawn keep their look.
+`test/LeafTest` (`-Dt.leaftest=true`) covers the two leaves and the dry grass as blocks and drawings of older versions. `test/GroveTest` (`-Dt.grovetest=true` with `-Dt.layout`) makes such islands to the end: trees as drawn, on ground, no leaf that can decay, no other trees among them, saplings grow; `-Dt.nogrove=true` makes the same islands without our trees, to compare places taken by buildings and lairs. Pack parts `grove` and `grovenone`. Drawings without a world: `tools/isles/gloom.sh grove`.
+
 ## Version 2.x, coins, papers and the tab "Ship upgrades"
-`tools/ships/SpeedSim.java` tries the speeds without the game. `test/UpgradeTest` (`-Dt.upgradetest=true`, started twice; `-Dt.upgradetest.only=sailing` for a part) covers coins in chests, the recipe, every way of putting papers in and taking them out with thousands of wild clicks, what each paper does, papers in the wreck, saving, and ships at 0, 25 and 100 speed papers, held at 25 as released (`-Dt.upgradetest.hold=100` lets all work): straight on, hard over, a jump, a storm, a cliff, a wall, a shoal, a beach, with cows, a signed-on hand and a stand-in player on deck.
+`tools/ships/SpeedSim.java` tries the speeds without the game. `test/UpgradeTest` (`-Dt.upgradetest=true`, started twice; `-Dt.upgradetest.only=sailing` for a part) covers coins in chests, the recipe, every way of putting papers in and taking them out with thousands of wild clicks, what each paper does, papers in the wreck, saving, and ships at 0, 25 and 100 speed papers (`-Dt.upgradetest.hold=25` lets only 25 work): straight on, hard over, a jump, a storm, a cliff, a wall, a shoal, a beach, with cows, a signed-on hand and a stand-in player on deck.
 Pack parts `upgrades`, `papers`, `fast`, `aground`; `calm25` to `calm100` make the sea first and so measure the ship and not how fast the machine makes chunks. The pack's test machine has two cores: in new sea it stops ships with and without papers. Client scene `upgrades`: the tab with real clicks at interface sizes 1 to 4 in windows of 1280x720 and 854x480.
-Known: animals on deck sometimes wander a few blocks (up to 7.6 seen), most often with a signed-on hand about, at any speed and without papers too. In the pack it also happened twice without a hand. The cause is not found.
+Animals used to wander on deck up to 6 blocks: hands of the crew pushed them out of their way. On a deck an Echo now steps aside and moves nobody (`GiveWayMixin`); the test runs with and without it. In the pack a sea serpent beside the ship, and cows the pack never lets into the world, looked like animals lost by the ship.
 Not covered: boarding at speed, two real clients on one fast ship, a real graphics card. On the slow test client an island came into sight only after the ship had run onto it at 30 blocks a second.
 
 ## Version 2.x, grappling hooks
@@ -129,3 +139,9 @@ None on the tested jar.
 ## Reproducing
 `./gradlew runServer -Dselftest=true` runs the checks (a second run on the same world runs the restart checks). (Both belong to 1.x and are gone.)
 If something goes wrong in play, keep `logs/latest.log` and the world folder, and note the last `/raft` command used.
+
+## Soft grounding
+
+`groundtest`, pack part `ground`: hulls of 9, 15 and 28 blocks without papers run onto a shoal, a pillar and a cliff at 2.5 blocks a second, in the pack onto its own ocean pillar and wreck instead, and are pressed against it for 15 seconds more. No block may be lost and no hole made. At 9 blocks a second a cliff must break timber. The limit is `softTouchSpeed` in the config (3 blocks a second, 0 switches it off); between it and 2 blocks a second more the damage grows to the full blow. Blows of other ships, shots and beasts are not touched by it.
+
+Not covered: lava ships in the Nether, a ship that is already worn or holed, seas in a storm.

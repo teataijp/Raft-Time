@@ -21,12 +21,12 @@ import java.util.stream.*;
  */
 final class Ledger {
     private Ledger() {}
-    private static final int RULE = 2;
+    /** Which state of the lists in Layouts a world was charted by. 2 = 2.1.0-beta.1 and beta.1.1, 3 = beta.2: from 4 on dens are more common, and as with every rule none comes to an island known without one. */ static final int RULE = 4;
 
     /** What the file says. known = null: written by nobody, a world of 2.0 or a new one. */
     private static final class Book {
-        int grid = 1; Set<String> known; final Map<String, String> pins = new TreeMap<>(); final Set<String> old = new TreeSet<>(), none = new TreeSet<>();
-        void read(Path f) throws IOException { known = new LinkedHashSet<>(); for (String s : Files.readAllLines(f)) { String[] w = s.split(" "); switch (w[0]) { case "grid" -> grid = Integer.parseInt(w[1]); case "knows" -> known.addAll(Arrays.asList(w).subList(1, w.length)); case "keep" -> pins.put(w[1], w[2]); case "old" -> old.add(w[1]); case "none" -> none.add(w[1]); default -> {} } } }
+        int grid = 1, rule = 2; Set<String> known; final Map<String, String> pins = new TreeMap<>(); final Set<String> old = new TreeSet<>(), none = new TreeSet<>();
+        void read(Path f) throws IOException { known = new LinkedHashSet<>(); for (String s : Files.readAllLines(f)) { String[] w = s.split(" "); switch (w[0]) { case "grid" -> grid = Integer.parseInt(w[1]); case "rule" -> rule = Integer.parseInt(w[1]); case "knows" -> known.addAll(Arrays.asList(w).subList(1, w.length)); case "keep" -> pins.put(w[1], w[2]); case "old" -> old.add(w[1]); case "none" -> none.add(w[1]); default -> {} } } }
         void write(Path dir, List<String> now) throws IOException {
             StringBuilder b = new StringBuilder("# which islands this world was charted with; do not edit\nrule " + RULE + "\ngrid " + grid + "\nknows " + String.join(" ", now) + "\n"); old.forEach(i -> b.append("old ").append(i).append('\n')); none.forEach(i -> b.append("none ").append(i).append('\n')); pins.forEach((i, k) -> b.append("keep ").append(i).append(' ').append(k).append('\n'));
             Files.createDirectories(dir); Path p = dir.resolve("layouts.txt.part"); Files.writeString(p, b); Files.move(p, dir.resolve("layouts.txt"), StandardCopyOption.REPLACE_EXISTING); Files.writeString(dir.resolve("layouts-copy.txt"), b);
@@ -37,22 +37,22 @@ final class Ledger {
     static void open(Atlas a, Path dir, Path regions, Collection<String> named, Collection<int[]> spots) {
         Layouts all = Layouts.game(); List<String> now = all.keys(); Path f = dir.resolve("layouts.txt"); Book b = new Book(); long t = System.nanoTime(); Sea first = a.grid();
         if (Files.exists(f)) try { b.read(f); } catch (IOException | RuntimeException bad) { b = new Book(); try { b.read(dir.resolve("layouts-copy.txt")); Isles.LOG.warn("[Isles] {} is damaged; its copy is used", f); } catch (IOException | RuntimeException e) { Isles.LOG.error("[Isles] {} is unreadable; the islands of this world stay as they were in 2.0 for now", f, bad); a.plan(new Planner(a, all, null, Map.of())); return; } }
-        Map<Long, BitSet> made; try { made = started(regions); for (int[] q : spots) mark(made, q[0] >> 4, q[1] >> 4); } catch (IOException e) { Isles.LOG.error("[Isles] could not tell which islands were seen; this world stays as it was for now", e); a.plan(new Planner(a, all, b.known, b.pins)); return; }
+        Map<Long, BitSet> made; try { made = started(regions); for (int[] q : spots) mark(made, q[0] >> 4, q[1] >> 4); } catch (IOException e) { Isles.LOG.error("[Isles] could not tell which islands were seen; this world stays as it was for now", e); a.plan(new Planner(a, all, b.known, b.pins, b.rule)); return; }
         try {
             if (b.grid < 2 && b.known == null && made.isEmpty() && !drawn(dir)) { a.chart(first.dense()); b.grid = 2; b.write(dir, now); } // a new world
             else if (b.grid < 2) { if (Files.exists(f)) Files.copy(f, dir.resolve("layouts-before-2.1.txt"), StandardCopyOption.REPLACE_EXISTING); denser(a, b, dir, made, named, all); b.write(dir, now); Isles.LOG.info("[Isles] this world began on the wider chart of 2.0: {} of its islands stay, {} new places stay empty beside them, the rest of the ocean gets the new chart; sorted out in {} ms", b.old.size(), b.none.size(), (System.nanoTime() - t) / 1000000); }
             else {
-                merge(a, b); if (!b.known.equals(new HashSet<>(now))) { a.plan(new Planner(a, all, b.known, b.pins)); int had = b.pins.size(); for (Isle i : touched(a, dir, made, named)) b.pins.putIfAbsent(i.id(), i.plan().key()); b.write(dir, now); Isles.LOG.info("[Isles] {} islands that somebody has seen keep their design ({} new to the list), the rest of the ocean gets the new ones", b.pins.size(), b.pins.size() - had); }
+                merge(a, b); if (b.rule != RULE || !b.known.equals(new HashSet<>(now))) { a.plan(new Planner(a, all, b.known, b.pins, b.rule)); int had = b.pins.size(); for (Isle i : touched(a, dir, made, named)) b.pins.putIfAbsent(i.id(), i.plan().key()); b.write(dir, now); Isles.LOG.info("[Isles] {} islands that somebody has seen keep their design ({} new to the list), the rest of the ocean gets the new ones", b.pins.size(), b.pins.size() - had); }
             }
         } catch (IOException | RuntimeException e) {
             Isles.LOG.error("[Isles] could not sort out the islands of this world or write {}; it stays as it was for now", f, e); Book was = new Book(); try { if (Files.exists(f)) was.read(f); } catch (IOException | RuntimeException x) { was = new Book(); }
-            a.chart(first); if (was.grid > 1) merge(a, was); a.plan(new Planner(a, all, was.known, was.pins)); return;
+            a.chart(first); if (was.grid > 1) merge(a, was); a.plan(new Planner(a, all, was.known, was.pins, was.rule)); return;
         }
-        a.plan(new Planner(a, all, now, b.pins)); a.seen = seen(a, dir, made, named);
+        a.plan(new Planner(a, all, now, b.pins)); a.seen = seen(a, dir, made, named, b.rule != RULE);
     }
     /** Islands somebody knew when this save first met a version with dens: written once, so that none turns up where people have been. */
-    private static Set<String> seen(Atlas a, Path dir, Map<Long, BitSet> made, Collection<String> named) {
-        Path f = dir.resolve("no-dens.txt"); try { if (Files.exists(f)) return Set.copyOf(Files.readAllLines(f)); List<String> l = new ArrayList<>(); if (!made.isEmpty() || drawn(dir)) for (Isle i : touched(a, dir, made, named)) l.add(i.id()); Files.createDirectories(dir); Files.write(f, l); return Set.copyOf(l); }
+    private static Set<String> seen(Atlas a, Path dir, Map<Long, BitSet> made, Collection<String> named, boolean older) {
+        Path f = dir.resolve("no-dens.txt"); try { if (Files.exists(f)) { Set<String> had = new TreeSet<>(Files.readAllLines(f)); if (older) { for (Isle i : touched(a, dir, made, named)) if (a.book.lairOf(i) == null) had.add(i.id()); Files.write(f, had); } return Set.copyOf(had); } /* the lots change with a rule: no den comes to an island known without one */ List<String> l = new ArrayList<>(); if (!made.isEmpty() || drawn(dir)) for (Isle i : touched(a, dir, made, named)) l.add(i.id()); Files.createDirectories(dir); Files.write(f, l); return Set.copyOf(l); }
         catch (IOException | RuntimeException e) { Isles.LOG.error("[Isles] could not tell which islands were seen; no dens in this world for now", e); return null; }
     }
     /** Whether this save is on the chart of 2.1 already. */
@@ -62,7 +62,7 @@ final class Ledger {
 
     /** The one time: chooses what stays of the old chart and what the new one leaves out. */
     private static void denser(Atlas a, Book b, Path dir, Map<Long, BitSet> made, Collection<String> named, Layouts all) {
-        a.plan(new Planner(a, all, b.known, b.pins)); Set<Isle> stay = touched(a, dir, made, named); for (String id : b.pins.keySet()) { Isle i = byId(a, id); if (i != null) stay.add(i); } if (a.start() != null) stay.add(a.start()); if (a.temple() != null) stay.add(a.temple());
+        a.plan(new Planner(a, all, b.known, b.pins, b.rule)); Set<Isle> stay = touched(a, dir, made, named); for (String id : b.pins.keySet()) { Isle i = byId(a, id); if (i != null) stay.add(i); } if (a.start() != null) stay.add(a.start()); if (a.temple() != null) stay.add(a.temple());
         for (Isle i : stay) { b.pins.putIfAbsent(i.id(), i.plan().key()); b.old.add(i.id()); } a.chart(a.grid().dense()); a.merge(stay, Set.of()); List<Isle> old = new ArrayList<>(); for (String id : b.old) { Isle i = byId(a, id); if (i != null) old.add(i); }
         // the great ones first, because the small ones make room for them
         for (boolean great : new boolean[]{true, false}) {
@@ -90,9 +90,9 @@ final class Ledger {
         for (int rx = x0 >> 5; rx <= x1 >> 5; rx++) for (int rz = z0 >> 5; rz <= z1 >> 5; rz++) { BitSet b = made.get((long) rx << 32 | rz & 0xffffffffL); if (b == null) continue; for (int z = Math.max(z0, rz * 32); z <= Math.min(z1, rz * 32 + 31); z++) for (int x = Math.max(x0, rx * 32); x <= Math.min(x1, rx * 32 + 31); x++) if (b.get((z & 31) * 32 + (x & 31))) return true; }
         return false;
     }
-    /** Writes down that an island carries another layout than the chart would give it. A later line outweighs an earlier one. */
+    /** Writes down which layout an island carries: when it is drawn, so that no later version has to work it out, and when it gets another one than the chart gave it. A later line outweighs an earlier one. */
     static synchronized void keep(Path dir, String id, String key) {
-        if (dir == null) return; try { Files.createDirectories(dir); Files.writeString(dir.resolve("layouts.txt"), "keep " + id + " " + key + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND); } catch (IOException e) { Isles.LOG.error("[Isles] could not note that {} is {}", id, key, e); }
+        if (dir == null || !Files.exists(dir.resolve("layouts.txt"))) return; try { Files.writeString(dir.resolve("layouts.txt"), "keep " + id + " " + key + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND); } catch (IOException e) { Isles.LOG.error("[Isles] could not note that {} is {}", id, key, e); }
     }
     /** Half the width of all a place can ever change: the widest layout on it, its slope and the sea that takes its climate. */
     static int belt(Atlas a, Isle i) { return i.place.size / 2 + Planner.SLACK + Planner.SLOPE / 2 + a.around() + 8; }

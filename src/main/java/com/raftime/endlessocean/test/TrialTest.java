@@ -69,7 +69,7 @@ public final class TrialTest {
         void build() {
             double[] b = box(); int n = 0, odd = 0; BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
             for (int c = 0; c < v.n2; c++) { if (v.X[c] < b[0] || v.X[c] > b[3] || v.Z[c] < b[2] || v.Z[c] > b[5]) continue; for (int k = Math.max(1, v.sea - 6); k < v.ny; k++) {
-                int i = c * v.ny + k; if (v.v[i] == 0) continue; String t = v.blocks.get(i); BlockState s; Mat m = Mat.of(v.v[i] & 255); if (t == null) s = BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(m.block)).defaultBlockState(); else try { s = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), t, false).blockState(); } catch (Exception e) { odd++; System.out.println("[TRIALTEST] no such block: " + t); continue; }
+                int i = c * v.ny + k; if (v.v[i] == 0) continue; String t = v.blocks.get(i); BlockState s; Mat m = Mat.of(v.v[i] & 255); if (t == null) s = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(m.block)).defaultBlockState(); else try { s = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), t, false).blockState(); } catch (Exception e) { odd++; System.out.println("[TRIALTEST] no such block: " + t); continue; }
                 l.setBlock(q.set(x + (int) Math.floor(v.X[c]), y + k - v.sea, z + (int) Math.floor(v.Z[c])), s, 2 | 16); n++; } }
             check(id + " is built of real blocks", odd == 0, n + " blocks, " + odd + " unknown states");
         }

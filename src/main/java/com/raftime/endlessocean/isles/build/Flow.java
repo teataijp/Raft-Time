@@ -1,6 +1,7 @@
 package com.raftime.endlessocean.isles.build;
 
 import java.util.Arrays;
+import java.util.BitSet;
 
 /**
  * Lets an island's water and lava run until they rest, by the game's own rules, before the island is ever placed. What stands in the world afterwards is
@@ -18,7 +19,7 @@ final class Flow {
     /** surface: material a low bank is made of, per column. Returns how many running blocks there are beyond the drawing. */
     static int settle(byte[] code, int nx, int ny, int sea, Mat fluid, Mat[] surface) {
         boolean hot = fluid == Mat.LAVA; Flow w = new Flow(code, nx, ny, sea, Baked.FLUID, Baked.BUILT + fluid.ordinal(), STREAM, 1, 4, !hot); w.run(surface); if (hot) return w.added;
-        int lava = Baked.BUILT + Mat.LAVA.ordinal(); w.touch(lava); Flow l = new Flow(code, nx, ny, sea, lava, lava, LAVA, 2, 2, false); l.run(surface); w.touch(-1); l.pour(); w.touch(-1); return w.added + l.added;
+        int lava = Baked.BUILT + Mat.LAVA.ordinal(); Flow l = new Flow(code, nx, ny, sea, lava, lava, LAVA, 2, 2, false); if (!l.bounds()) return w.added; w.touch(l, lava); l.run(surface); w.touch(l, -1); l.pour(); w.touch(l, -1); return w.added + l.added;
     }
 
     private int at(int i) { return code[i] & 255; }
@@ -31,22 +32,36 @@ final class Flow {
     private int amount(int i) { return still(i) ? 8 : runs(i) ? at(i) == flow + 8 ? 8 : 8 - (at(i) - flow) : 0; }
     private void push(int i) { if (b == q.length) { if (a > q.length / 2) { System.arraycopy(q, a, q, 0, b - a); b -= a; a = 0; } else q = Arrays.copyOf(q, b * 2); } q[b++] = i; }
 
+    /** Per column: the lowest open block, the lowest running one and the highest of this fluid. They only ever widen, so the scans below can leave out the open sea and solid ground. */
+    private int[] gap, low, top;
+    /** Returns whether there is any of this fluid. */
+    private boolean bounds() {
+        gap = new int[n2]; low = new int[n2]; top = new int[n2]; boolean any = false;
+        for (int c = 0, o = 0; c < n2; c++, o += ny) { int g = ny, l = ny, t = -1; for (int y = 0; y < ny; y++) { int k = code[o + y] & 255; if (k == source || k == other) t = y; else if (k > flow && k <= flow + 8) { t = y; if (l == ny) l = y; } else if (g == ny && gap(k)) g = y; } gap[c] = g; low[c] = l; top[c] = t; any |= t >= 0; }
+        return any;
+    }
+    /** Every change goes through here while the bounds are in use. */
+    private void write(int i, int k) { code[i] = (byte) k; if (gap == null) return; int c = i / ny, y = i - c * ny; if (gap(k)) { if (y < gap[c]) gap[c] = y; return; } boolean run = k > flow && k <= flow + 8; if (run && y < low[c]) low[c] = y; if ((run || k == source || k == other) && y > top[c]) top[c] = y; }
+    /** Lowest open block in the four columns around. */
+    private int beside(int c) { int x = c % nx, m = ny; if (x < nx - 1) m = gap[c + 1]; if (x > 0) m = Math.min(m, gap[c - 1]); if (c + nx < n2) m = Math.min(m, gap[c + nx]); if (c >= nx) m = Math.min(m, gap[c - nx]); return m; }
+
     private void run(Mat[] surface) {
+        if (gap == null) bounds();
         // hanging sheets of the drawing are not springs: they are taken away and fall again by themselves
-        int hung = 0; boolean[] was = null; for (int i = 0; i < code.length; i++) { int y = i % ny; if (y < sea && flow == STREAM || y == 0 || y == ny - 1 || !still(i) || !mine(i - 1)) continue; boolean o = false; for (int d = 0; d < 4; d++) { int j = side(i, d); if (j >= 0 && open(j)) o = true; } if (o) { if (was == null) was = new boolean[code.length]; was[i] = true; hung++; } }
-        if (was != null) for (int i = 0; i < code.length; i++) if (was[i]) code[i] = Baked.AIR;
+        int hung = 0; BitSet was = null; for (int c = 0; c < n2; c++) for (int y = Math.max(flow == STREAM ? Math.max(1, sea) : 1, beside(c)), end = Math.min(ny - 2, top[c]); y <= end; y++) { int i = c * ny + y; if (!still(i) || !mine(i - 1)) continue; boolean o = false; for (int d = 0; d < 4; d++) { int j = side(i, d); if (j >= 0 && open(j)) o = true; } if (o) { if (was == null) was = new BitSet(code.length); was.set(i); hung++; } }
+        if (was != null) for (int i = was.nextSetBit(0); i >= 0; i = was.nextSetBit(i + 1)) write(i, Baked.AIR);
         // a dry cave that breaks into the sea at a few blocks is walled up there; through a wide opening the sea comes in
-        int doors = 0; if (flow == STREAM) for (int i = 0; i < code.length; i++) if (at(i) == Baked.DRY && i % ny < sea && drinks(i)) doors++; Mat wall = other == Baked.BUILT + Mat.LAVA.ordinal() ? Mat.BLACKSTONE : Mat.STONE;
-        if (doors > 0 && doors <= 48) for (int i = 0; i < code.length; i++) if (at(i) == Baked.DRY && i % ny < sea && drinks(i)) code[i] = (byte) (Baked.BUILT + wall.ordinal());
+        int doors = 0; if (flow == STREAM) for (int c = 0; c < n2; c++) for (int y = gap[c], i = c * ny + y; y < sea; y++, i++) if (at(i) == Baked.DRY && drinks(i)) doors++; Mat wall = other == Baked.BUILT + Mat.LAVA.ordinal() ? Mat.BLACKSTONE : Mat.STONE;
+        if (doors > 0 && doors <= 48) for (int c = 0; c < n2; c++) for (int y = gap[c], i = c * ny + y; y < sea; y++, i++) if (at(i) == Baked.DRY && drinks(i)) code[i] = (byte) (Baked.BUILT + wall.ordinal());
         // where still water would run out over firm ground it gets a bank one block high
-        for (int i = 0; i < code.length; i++) { int y = i % ny; if (y == 0 || !still(i)) continue; for (int d = 0; d < 4; d++) { int j = side(i, d); if (j < 0 || !open(j) || was != null && was[j]) continue; int u = at(j - 1); if (y < sea && flow == STREAM) { code[j] = (byte) source; push(j); } else if (!gap(u) && !mine(j - 1) && u != Baked.FLUID) { Mat m = surface[j / ny]; code[j] = (byte) (Baked.BUILT + m.ordinal()); } } }
-        pour(); int n = 0; for (int i = 0; i < code.length; i++) if (runs(i)) n++; added = Math.max(0, n - hung);
+        for (int c = 0; c < n2; c++) for (int y = Math.max(1, beside(c)); y <= top[c]; y++) { int i = c * ny + y; if (!still(i)) continue; for (int d = 0; d < 4; d++) { int j = side(i, d); if (j < 0 || !open(j) || was != null && was.get(j)) continue; int u = at(j - 1); if (y < sea && flow == STREAM) { write(j, source); push(j); } else if (!gap(u) && !mine(j - 1) && u != Baked.FLUID) { Mat m = surface[j / ny]; code[j] = (byte) (Baked.BUILT + m.ordinal()); } } }
+        pour(); int n = 0; for (int c = 0; c < n2; c++) for (int y = low[c]; y <= top[c]; y++) if (runs(c * ny + y)) n++; added = Math.max(0, n - hung);
     }
     /** Everything that could move. */
-    private void wake() { for (int i = 0; i < code.length; i++) if (runs(i)) push(i); else if (still(i)) { boolean o = i % ny > 0 && open(i - 1); for (int d = 0; d < 4 && !o; d++) { int j = side(i, d); o = j >= 0 && open(j); } if (o) push(i); } }
+    private void wake() { for (int c = 0; c < n2; c++) for (int y = Math.max(0, Math.min(low[c], Math.min(gap[c], beside(c)))), i = c * ny + y; y <= top[c]; y++, i++) if (runs(i)) push(i); else if (still(i)) { boolean o = y > 0 && open(i - 1); for (int d = 0; d < 4 && !o; d++) { int j = side(i, d); o = j >= 0 && open(j); } if (o) push(i); } }
     private void pour() {
         wake(); long left = 40_000_000; for (int turn = 0; turn < 8; turn++) { // a filled hole can send water another way, so everything that runs is asked again until nothing moves
-            boolean moved = turn == 0; while (a < b && left-- > 0) { int i = q[a++]; if (runs(i)) { int n = next(i); if (n != at(i)) { code[i] = (byte) n; around(i); moved = true; } } if (mine(i) && spread(i)) moved = true; } if (!moved) break;
+            boolean moved = turn == 0; while (a < b && left-- > 0) { int i = q[a++]; if (runs(i)) { int n = next(i); if (n != at(i)) { write(i, n); around(i); moved = true; } } if (mine(i) && spread(i)) moved = true; } if (!moved) break;
             wake();
         }
     }
@@ -58,7 +73,7 @@ final class Flow {
         int most = 0, springs = 0; for (int d = 0; d < 4; d++) { int j = side(i, d); if (j < 0) continue; if (still(j)) springs++; most = Math.max(most, amount(j)); }
         int y = i % ny; if (endless && springs >= 2 && y > 0) { int u = at(i - 1); if (still(i - 1) || !gap(u) && !runs(i - 1)) return source; } if (y + 1 < ny && mine(i + 1)) return flow + 8; int k = most - drop; return k <= 0 ? 0 : flow + 8 - k;
     }
-    private boolean put(int i, int k) { if (k == 0 || !open(i)) return false; code[i] = (byte) k; push(i); around(i); return true; }
+    private boolean put(int i, int k) { if (k == 0 || !open(i)) return false; write(i, k); push(i); around(i); return true; }
     private boolean hole(int i) { return i % ny == 0 || mine(i - 1) || open(i - 1); }
     private boolean spread(int i) {
         boolean m = false; if (i % ny == 0) return false; if (open(i - 1)) { m = put(i - 1, next(i - 1) == source ? source : flow + 8); int s = 0; for (int d = 0; d < 4; d++) { int j = side(i, d); if (j >= 0 && still(j)) s++; } if (s < 3) return m; } else if (!still(i) && hole(i)) return false;
@@ -70,8 +85,8 @@ final class Flow {
     private int slope(int i, int depth, int from) { int best = 1000; for (int d = 0; d < 4; d++) { if (d == from) continue; int j = side(i, d); if (j < 0 || still(j) || !open(j) && !runs(j)) continue; if (hole(j)) return depth; if (depth < reach) best = Math.min(best, slope(j, depth + 1, d ^ 1)); } return best; }
 
     /** Lava beside water would turn to stone at the first touch: it already has. lava below 0 checks running lava too. */
-    private void touch(int lava) {
-        for (int i = 0; i < code.length; i++) { int k = at(i); if (k != Baked.BUILT + Mat.LAVA.ordinal() && !(lava < 0 && k >= LAVA && k <= LAVA + 8)) continue; boolean wet = i % ny < ny - 1 && mine(i + 1) || i % ny > 0 && mine(i - 1); for (int d = 0; d < 4; d++) { int j = side(i, d); wet |= j >= 0 && mine(j); } if (wet) code[i] = (byte) (Baked.BUILT + Mat.MAGMA.ordinal()); }
+    private void touch(Flow l, int lava) {
+        for (int c = 0; c < n2; c++) for (int y = 0, i = c * ny; y <= l.top[c]; y++, i++) { int k = at(i); if (k != Baked.BUILT + Mat.LAVA.ordinal() && !(lava < 0 && k >= LAVA && k <= LAVA + 8)) continue; boolean wet = i % ny < ny - 1 && mine(i + 1) || i % ny > 0 && mine(i - 1); for (int d = 0; d < 4; d++) { int j = side(i, d); wet |= j >= 0 && mine(j); } if (wet) code[i] = (byte) (Baked.BUILT + Mat.MAGMA.ordinal()); }
     }
     /** Built rooms with still fluid beside or above their air: they flood at the first block update. */
     static int leaks(byte[] code, int nx, int ny, int sea, Mat fluid) { Flow w = new Flow(code, nx, ny, sea, Baked.FLUID, Baked.BUILT + fluid.ordinal(), STREAM, 1, 4, true); int n = 0; for (int i = 0; i < code.length; i++) if (w.at(i) == Baked.ROOM && w.drinks(i)) n++; return n; }
