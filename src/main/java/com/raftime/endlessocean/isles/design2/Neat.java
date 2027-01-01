@@ -88,6 +88,12 @@ final class Neat {
                 if (small && fore && aft) for (int a = 0; a < n; a++) for (int d : round) { int e = q[a] + d; if (Mat.kind(I.v[e]) != 1) { fill.add(e); fill.add((int) I.v[i]); } } } } }
         for (int k = 0; k < fill.size(); k += 2) I.v[fill.get(k)] = (byte) (int) fill.get(k + 1);
     }
+    /** Fills puddles of sea water of up to so many columns that lie in natural ground beside the shore: a hole one falls into, too small to look like a pond. Call before draft(). */
+    static void puddles(LargeKit I, int most) {
+        int ny = I.ny, nx = I.nx; BitSet seen = new BitSet(I.n2); int[] D = {1, -1, nx, -nx}; for (int c0 = nx; c0 < I.n2 - nx; c0++) { if (seen.get(c0) || I.v[c0 * ny + I.sea - 1] != I.fluid.id || Mat.kind(I.v[c0 * ny + I.sea]) == 1) continue; List<Integer> q = new ArrayList<>(List.of(c0)); seen.set(c0); boolean wide = false, made = false; int rim = -1;
+            for (int a = 0; a < q.size(); a++) { int c = q.get(a); if (I.blocks.containsKey(c * ny + I.sea - 1)) made = true; if (c < nx || c >= I.n2 - nx) { wide = true; continue; } for (int d : D) { int e = c + d; if (I.v[e * ny + I.sea - 1] == I.fluid.id) { if (!seen.get(e)) { seen.set(e); q.add(e); } } else if (I.tag[e * ny + I.sea] == Volume.AUTO && Mat.kind(I.v[e * ny + I.sea]) == 1) rim = e; } }
+            if (wide || made || rim < 0 || q.size() > most) continue; for (int c : q) for (int y = I.sea; y > 0 && (y == I.sea || Mat.kind(I.v[c * ny + y]) != 1); y--) { int i = c * ny + y; I.v[i] = y == I.sea ? I.v[rim * ny + I.sea] : Mat.STONE.id; I.tag[i] = Volume.AUTO; I.blocks.remove(i); } }
+    }
     /** Routes are walked from the top of the column they start in: where a limb hangs over a landing, start beside it instead. */
     static void origins(LargeKit I) {
         for (int j = 0; j < I.needs.size(); j++) { Volume.Need n = I.needs.get(j); if (n.sail() || I.at(n.ax(), n.az()) < 5) continue; double[] best = null; double d = 12; for (int a = -11; a <= 11; a++) for (int b = -11; b <= 11; b++) { double x = n.ax() + a, z = n.az() + b, q = Math.hypot(a, b); int y = I.inside(x, z) ? I.at(x, z) : -9; if (q < d && y > 0 && y < 5 && I.blocks.containsKey(Joinery.index(I, x, y - 1, z)) | I.tag[Joinery.index(I, x, y - 1, z)] == Volume.BUILT && Joinery.mat(I, x, y - 1, z) != Mat.LOG.id && Joinery.mat(I, x, y - 1, z) != Mat.LOG_CHERRY.id) { d = q; best = new double[]{x, z}; } } if (best != null) I.needs.set(j, new Volume.Need(false, best[0], best[1], n.bx(), n.by(), n.bz(), n.r(), n.name())); }
