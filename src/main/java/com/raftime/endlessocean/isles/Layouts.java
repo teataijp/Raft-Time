@@ -29,7 +29,7 @@ public final class Layouts {
     static Set<Integer> retired(int rule) { return rule <= 2 ? RETIRED_2 : RETIRED; }
     /** The Gilded Exchange: one near the start of every world, then about one place in forty. */
     static final int MARKET = 151;
-    static final Set<Integer> HELD = Set.of(24, 27, 30, 34, 40, 42, 44, 68, 90, 97, 100, 115, 125, 126, 127, 128, 129, 130, 131, 132, 134, 135, 141, 149);
+    static final Set<Integer> HELD = Set.of(24, 68, 90, 97, 100, 115, 134, 135, 141, 149);
     /** How many kinds of islands a new Nether has: a number counts while its new or its old design is given. For tests. */
     public static int netherKinds() { return (int) game().all().stream().filter(l -> l.kind() == Layout.Kind.NETHER && !(HELD.contains(l.no()) && RETIRED.contains(l.no()))).mapToInt(Layout::no).distinct().count(); }
 
