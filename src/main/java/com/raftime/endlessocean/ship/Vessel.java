@@ -56,6 +56,8 @@ public final class Vessel {
     public final Motion motion = new Motion(); Motion.Hull hull; HullProfile hullOf; final org.joml.Vector3d hullAt = new org.joml.Vector3d(); double hullMass;
     /** Share of the top speed the loaded world allows right now, whether the ground under the hull was alive at the last look, and creatures aboard. */
     public double edge = 1; /** With speed papers: the speed she would have without them, the most she may do now, the free way ahead, and how fast she slows. */ /** How far the living sea reaches ahead, how fast its end moves on in blocks a second, and the pace she has settled to. */ public double lead, rate = 12, steady = Motion.TOP; boolean endless; Vec3 leadAt = Vec3.ZERO; public double own = Motion.TOP, soft = 1e9, free; double slow, cap; /** Open water before her bow, and whether papers may pull there: 1 at sea, 0 with a shore under her bow. */ public double shore = 1e9, open = 1; boolean steered; public boolean aground; Vec3 came; int slips, stuck; boolean wasReady = true, lenient, fading; int riders, waiting;
+    /** Creatures on her deck where the world does not live yet, and where on her they stand, see ShipPhysics.sleepers. */
+    public final java.util.Map<net.minecraft.world.entity.LivingEntity, Vec3> asleep = new java.util.IdentityHashMap<>();
     boolean stirred; long steppedAt = -1, struckAt = -100; public int struckTimes;
     /** Sable's own flat-water push of this tick, straight and turning, and how the body moved right after the last step. */
     double bx, by, bz, bwx, bwy, bwz; final org.joml.Vector3d after = new org.joml.Vector3d(), afterSpin = new org.joml.Vector3d();

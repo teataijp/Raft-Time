@@ -111,6 +111,12 @@ public final class ShipTest {
     private static void remove(Vessel v) { ServerPlayer p = HELM.remove(v); if (p != null) IDLE.add(p); ServerSubLevel s = v.sub(l); Fleet.of(l).close(l, v); if (s != null) { s.getPlot().destroyAllBlocks(); Shipyard.discard(l, s); } }
     /** Lean toward the ship's east side, in degrees. */
     private static double lean(Vessel v) { return -Math.toDegrees(Math.asin(Ships.dirToWorld(sub(v).logicalPose(), new Vec3(1, 0, 0)).y)); }
+    private static int slept, waited, held; private static Vec3 from;
+    /** How the cow of the storm is, and the sea under it. */
+    private static String lies() {
+        BlockPos p = mob.blockPosition(); var c = l.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4); double near = 1e9; for (ServerPlayer q : l.players()) near = Math.min(near, q.position().subtract(mob.position()).horizontalDistance());
+        return "cow at " + mob.position() + ", age " + mob.tickCount + ", removed " + mob.isRemoved() + ", its chunk " + (c == null ? "not there" : c.getFullStatus() + "") + (l.isPositionEntityTicking(p) ? ", alive" : ", asleep") + ", nearest player " + f(near) + ", over her deck " + (Ships.under(mob) == sub(big)) + "; ship at " + big.at + ", speed " + f(knots(big)) + ", allowed " + f(big.edge) + ", held to her deck " + big.asleep.size();
+    }
     /** How far the middle of her floor lies under the surface. */
     private static double depth(Vessel v) { Vec3 w = Crew.world(l, v.core); return Ocean.of(l).surface(l, w.x, w.z, 0) - w.y; }
     private static double ride(Vessel v) { return Crew.world(l, v.core).y - Ocean.of(l).surface(l, v.at.x, v.at.z, 0); }
@@ -225,11 +231,11 @@ public final class ShipTest {
 
         // ---- storm
         step(1, "storm", () -> { ShipPhysics.waits = true; remove(small); sails(mid, true); cow(); EOConfig.STORM_DAMAGE.set(0.0); SeaData d = SeaData.get(srv); Weather.begin(d, l.random); d.stormHeight = 8; d.rogueAt = -1; d.stormStart = d.activeTicks - EOConfig.STORM_RAMP.get() * 20L; WaveState w = Ocean.of(l).state.copy(); w.storm = .8; w.waveHeight = 7; Ocean.of(l).state = w; });
-        step(20, "she stays", () -> { if (mob.isRemoved() || mob.tickCount == 0) { System.out.println("[XTEST] note the cow never came into the world (removed " + mob.isRemoved() + ", age " + mob.tickCount + "), there instead: " + l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(mob.position(), mob.position()).inflate(12)).stream().map(m -> m.getType().toShortString()).toList()); cow(); } });
-        step(60, "settled", () -> { p1 = Ships.toLocal(sub(big).logicalPose(), mob.position()); n1 = n2 = n3 = 0; bad = 0; });
-        during(400, () -> { n1 = Math.max(n1, Math.toDegrees(big.motion.tilt)); n2 = Math.max(n2, Math.toDegrees(mid.motion.tilt)); n3 = Math.max(n3, Math.abs(ride(mid))); if (!mob.onGround()) bad++; });
+        step(20, "she stays", () -> { if (mob.isRemoved() || l.getEntity(mob.getUUID()) != mob) { System.out.println("[XTEST] note the cow never came into the world (removed " + mob.isRemoved() + ", age " + mob.tickCount + "), there instead: " + l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(mob.position(), mob.position()).inflate(12)).stream().map(m -> m.getType().toShortString()).toList()); cow(); } });
+        step(60, "settled", () -> { p1 = Ships.toLocal(sub(big).logicalPose(), mob.position()); n1 = n2 = n3 = 0; bad = 0; slept = waited = held = 0; from = big.at; System.out.println("[XTEST] note the cow and the sea when it starts: " + lies()); });
+        during(400, () -> { n1 = Math.max(n1, Math.toDegrees(big.motion.tilt)); n2 = Math.max(n2, Math.toDegrees(mid.motion.tilt)); n3 = Math.max(n3, Math.abs(ride(mid))); boolean awake = l.isPositionEntityTicking(mob.blockPosition()); if (!awake) slept++; else if (!mob.onGround()) bad++; if (big.edge <= 0) waited++; if (!big.asleep.isEmpty()) held++; if (l.getGameTime() % 100 == 0) System.out.println("[XTEST] note " + lies()); });
         step(1, "weathered", () -> { ShipPhysics.waits = false;
-            check("ships follow storm waves without standing on end", n1 < 32 && n2 < 36 && n3 < 4, "tilt " + f(n1) + " and " + f(n2) + ", off the surface " + f(n3)); double slid = Ships.toLocal(sub(big).logicalPose(), mob.position()).distanceTo(p1); check("a cow keeps its feet on the deck", slid < 4 && mob.isAlive() && bad < 60, "moved " + f(slid) + ", in the air for " + bad + " of 400 ticks, age " + mob.tickCount + ", removed " + mob.isRemoved());
+            check("ships follow storm waves without standing on end", n1 < 32 && n2 < 36 && n3 < 4, "tilt " + f(n1) + " and " + f(n2) + ", off the surface " + f(n3)); double slid = Ships.toLocal(sub(big).logicalPose(), mob.position()).distanceTo(p1); check("a cow keeps its feet on the deck", slid < 4 && mob.isAlive() && bad < 60, "moved " + f(slid) + ", in the air for " + bad + " of 400 ticks awake, asleep for " + slept + ", held to the deck for " + held + ", she waited for " + waited + " and made " + f(big.at.subtract(from).horizontalDistance()) + " blocks, " + lies());
             mob.discard(); SeaData d = SeaData.get(srv); Weather.end(d, l.random); d.nextStorm = Long.MAX_VALUE / 2; WaveState w = Ocean.of(l).state.copy(); w.storm = 0; w.waveHeight = .4; Ocean.of(l).state = w; EOConfig.STORM_DAMAGE.set(1.0); sails(big, false); sails(mid, false);
         });
 
