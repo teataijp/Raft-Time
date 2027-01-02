@@ -19,7 +19,7 @@ public final class KingdomOfTheLastRain implements Blueprint {
     /** Feet level of the terraces, and where (blocks inland from the quay) each begins. */
     private static final int[] Y = {4, 12, 20, 28, 36}; private static final int[] RISE = {0, 57, 91, 131, 163}; private static final int AQ = 176, TOP = 46, HALF = 82;
     /** The capital's own directions: u along the shore, v inland. */
-    private record Ax(double ox, double oz, double ux, double uz, double vx, double vz) {
+    record Ax(double ox, double oz, double ux, double uz, double vx, double vz) {
         double x(double u, double v) { return ox + u * ux + v * vx; } double z(double u, double v) { return oz + u * uz + v * vz; } double u(double x, double z) { return (x - ox) * ux + (z - oz) * uz; } double v(double x, double z) { return (x - ox) * vx + (z - oz) * vz; }
         double[] p(double u, double v) { return new double[]{x(u, v), z(u, v)}; } int front(double du, double dv) { int d = Joinery.face(du * ux + dv * vx, du * uz + dv * vz); return new int[]{1, 2, 3, 0}[d]; } String face(double du, double dv) { return Joinery.FACE[Joinery.face(du * ux + dv * vx, du * uz + dv * vz)]; }
     }
@@ -76,12 +76,12 @@ public final class KingdomOfTheLastRain implements Blueprint {
         I.view(Math.toDegrees(Math.atan2(port.qz, port.qx)) + 90, 34, p.light, .95); sites(I, 14, 14, flats); I.mustSail("up the bay to the port", pr[0], pr[1], 12); go(I, A, pr, "up the water stair to the lion", uc + 9, Y[2], 118, 2); go(I, A, pr, "into the archive", ar[0], ar[1], ar[2], 1); go(I, A, pr, "to the forsaken quarter", lost[0], lost[1], lost[2], 4); go(I, A, pr, "along the aqueduct to the spring", sp[0], TOP, sp[1] + 2, 3); go(I, A, pr, "down into the royal cistern", cis[0], cis[1], cis[2], 2); go(I, A, pr, "to the clay yard", uc - 24, Y[1], 73, 3); go(I, A, pr, "to the melon beds", uc + 24, Y[1], 73, 3); Vast.walks(I, homes, pr); Tidy.origins(I);
         if (Boolean.getBoolean("faults")) System.out.println("axis " + A + " uc " + uc + " wet " + wet + " houses " + port.s.houses.size() + "+" + s2.houses.size() + " " + port.s.faults + s2.faults + " pot " + (pot != null) + " stall " + (stall != null)); return I;
     }
-    private static void go(LargeKit I, Ax A, double[] pr, String n, double u, double y, double v, double q) { double[] a = A.p(u, v); I.mustWalk(n, pr[0], pr[1], a[0], y, a[1], q); }
-    private static void eye(LargeKit I, Ax A, String n, double u, double v, double y, double au, double av, double ay) { double[] a = A.p(u, v), b = A.p(au, av); cam(I, n, v(a[0], y, a[1]), v(b[0], ay, b[1])); }
-    private static void put(LargeKit I, Ax A, double u, double y, double v, String b) { Joinery.set(I, A.x(u, v), y, A.z(u, v), b); }
-    private static void air(LargeKit I, Ax A, double u, double y, double v) { Spans.clear(I, A.x(u, v), y, A.z(u, v)); }
-    private static boolean hard(LargeKit I, Ax A, double u, double y, double v) { return Joinery.solid(I, A.x(u, v), y, A.z(u, v)); }
-    private static void water(LargeKit I, Ax A, double u, double y, double v) { int c = I.cell(A.x(u, v), A.z(u, v)); if (c < 0) return; I.blocks.remove(c * I.ny + (int) y + I.sea); I.set(c, (int) y + I.sea, WATER); }
+    static void go(LargeKit I, Ax A, double[] pr, String n, double u, double y, double v, double q) { double[] a = A.p(u, v); I.mustWalk(n, pr[0], pr[1], a[0], y, a[1], q); }
+    static void eye(LargeKit I, Ax A, String n, double u, double v, double y, double au, double av, double ay) { double[] a = A.p(u, v), b = A.p(au, av); cam(I, n, v(a[0], y, a[1]), v(b[0], ay, b[1])); }
+    static void put(LargeKit I, Ax A, double u, double y, double v, String b) { Joinery.set(I, A.x(u, v), y, A.z(u, v), b); }
+    static void air(LargeKit I, Ax A, double u, double y, double v) { Spans.clear(I, A.x(u, v), y, A.z(u, v)); }
+    static boolean hard(LargeKit I, Ax A, double u, double y, double v) { return Joinery.solid(I, A.x(u, v), y, A.z(u, v)); }
+    static void water(LargeKit I, Ax A, double u, double y, double v) { int c = I.cell(A.x(u, v), A.z(u, v)); if (c < 0) return; I.blocks.remove(c * I.ny + (int) y + I.sea); I.set(c, (int) y + I.sea, WATER); }
     private static String tile(double u, double v) { int k = mod((int) Math.floor(u) + 2 * (int) Math.floor(v), 4); return k == 0 ? "cyan_glazed_terracotta" : k == 2 ? "light_blue_terracotta" : "cyan_terracotta"; }
     /** Retaining wall under a terrace: cut stone, one course of turquoise below the coping, a pilaster every eleven blocks. */
     private static void wall(LargeKit I, Ax A, int v, int lo, int hi) {
