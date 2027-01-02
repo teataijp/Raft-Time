@@ -5,6 +5,7 @@ import java.util.*;
 /**
  * Do ladders and bridges lead somewhere? A ladder needs a place to step on or off at its foot and at its head; a bridge (a built deck, narrower than long, over three blocks or more of air or water)
  * must not run into a wall with nothing beside it. Decks that end over water are jetties, and one that is open on neither end but in the middle is a balcony: both are left alone. Only for the audit.
+ * A flight of three stairs or more that one can climb must end where one can walk on.
  * hook("hidden", x, y, z, r) keeps it quiet, as in Access.
  */
 public final class Ends {
@@ -14,7 +15,7 @@ public final class Ends {
     private static boolean rung(Volume v, int i) { String s = v.blocks.get(i); return s != null && s.contains(":ladder"); }
     private static boolean clear(Volume v, int i) { return v.v[i] == 0 || v.v[i] == v.fluid.id; }
 
-    static List<Support.Finding> check(Volume v, List<Support.Finding> out) { ladders(v, out); bridges(v, out); return out; }
+    static List<Support.Finding> check(Volume v, List<Support.Finding> out) { ladders(v, out); stairs(v, out); bridges(v, out); return out; }
 
     private static void add(Volume v, List<Support.Finding> out, boolean must, String kind, int i, int n, String what) {
         double x = v.X[i / v.ny], z = v.Z[i / v.ny]; int y = i % v.ny - v.sea; for (Anchor a : v.anchors) if (a.kind().equals(Anchor.HOOK) && a.arg().equals("hidden") && Math.hypot(a.x() - x, a.z() - z) <= a.r() + 2 && Math.abs(a.y() - y) <= Math.max(6, a.r())) return;
@@ -27,13 +28,26 @@ public final class Ends {
             if (!foot) add(v, out, true, "ladder hangs", k, top - k + 1, "its foot is " + gap + " blocks above " + (v.v[k - 1 - gap] == v.fluid.id ? "the water" : "the ground")); if (!head) add(v, out, true, "ladder leads nowhere", top, top - k + 1, "no place to step off at its head");
         }
     }
+    private static final String[] WAY = {"facing=east", "facing=west", "facing=south", "facing=north"};
+    /** Side a flight climbs to if this block is a step of it, else -1. */
+    private static int step(Volume v, int i) { String s = i < 1 || i >= v.v.length ? null : v.blocks.get(i); if (s == null || !s.contains("_stairs[") || s.contains("half=top")) return -1; for (int d = 0; d < 4; d++) if (s.contains(WAY[d])) return d; return -1; }
+    private static void stairs(Volume v, List<Support.Finding> out) {
+        int ny = v.ny; int[] D = {ny, -ny, ny * v.nx, -ny * v.nx}; BitSet w = Check.afoot(v), told = new BitSet();
+        for (int t : new TreeSet<>(v.blocks.keySet())) {
+            int f = step(v, t); if (f < 0 || step(v, t + D[f] + 1) == f || !w.get(t + 1) || told.get(t)) continue; int n = 1, b = t; while (step(v, b - D[f] - 1) == f && w.get(b - D[f])) { b -= D[f] + 1; n++; } if (n < 3) continue;
+            // the whole width of the top step, then what one gets to from it without going down the flight again
+            BitSet seen = new BitSet(); ArrayDeque<Integer> q = new ArrayDeque<>(); int side = D[(f + 2) % 4 < 2 ? 0 : 2]; for (int o = -1; o < 2; o += 2) for (int j = t; step(v, j) == f && w.get(j + 1) && !seen.get(j + 1) | j == t; j += o * side) { told.set(j); if (!seen.get(j + 1)) { seen.set(j + 1); q.add(j + 1); } } int free = 0;
+            while (!q.isEmpty() && free < 3) { int i = q.poll(); for (int d = 0; d < 4; d++) for (int y = -1; y < 2; y++) { int j = i + D[d] + y; if (j < 1 || j >= v.v.length || !w.get(j) || seen.get(j) || step(v, j - 1) == f && y < 0 || !Check.steps(v, i, (i + D[d]) / ny, i % ny, y)) continue; seen.set(j); q.add(j); free++; } }
+            if (free < 2) add(v, out, false, "stair leads nowhere", t + 1, n, "no floor to step on at its top");
+        }
+    }
     /** A place to stand beside the ladder, or on its own column above it, between two heights. */
     private static boolean off(Volume v, int k, int from, int to) {
         int c = k / v.ny, x = c % v.nx, z = c / v.nx; for (int y = from % v.ny; y <= to % v.ny; y++) { if (y < 1 || y > v.ny - 3) continue; for (int d = 0; d < 5; d++) { int X = x + (d == 0 ? 1 : d == 1 ? -1 : 0), Z = z + (d == 2 ? 1 : d == 3 ? -1 : 0); if (X < 0 || Z < 0 || X >= v.nx || Z >= v.nz) continue; int i = (Z * v.nx + X) * v.ny + y; if (!rung(v, i) && Check.stands(v, i)) return true; } } return false;
     }
 
     private static void bridges(Volume v, List<Support.Finding> out) {
-        int ny = v.ny; BitSet w = new BitSet(); for (Anchor a : v.anchors) if (a.kind().equals(Anchor.LANDING)) w.or(Check.strict(v, a.x(), a.z(), 6)); BitSet deck = new BitSet();
+        int ny = v.ny; BitSet w = Check.afoot(v), deck = new BitSet();
         for (int i = w.nextSetBit(0); i >= 0; i = w.nextSetBit(i + 1)) { if (i % ny < 6 || v.tag[i - 1] != Volume.BUILT || !hard(v, i - 1)) continue; int b = i - 2; if (hard(v, b)) b--; if (hard(v, b)) b--; boolean free = true; for (int q = 0; q < 3 && free; q++) free = (b - q) % ny > 0 && clear(v, b - q); for (int q = 2; q < 8 && free; q++) free = i % ny + q >= ny || !hard(v, i + q); if (free) deck.set(i); } // under a ceiling it is the floor of a room
         int[] D = {ny, -ny, ny * v.nx, -ny * v.nx}; BitSet left = (BitSet) deck.clone();
         for (int s = left.nextSetBit(0); s >= 0; s = left.nextSetBit(s + 1)) {

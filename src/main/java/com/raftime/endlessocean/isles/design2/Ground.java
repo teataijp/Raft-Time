@@ -128,6 +128,11 @@ final class Ground {
         int[] d = new int[I.n2], q = new int[I.n2]; Arrays.fill(d, 99); int b = 0; int s = I.sea, ny = I.ny; for (int c = 0; c < I.n2; c++) if (hypot(I.X[c] - x, I.Z[c] - z) < R && I.v[c * ny + s - 1] == I.fluid.id && Mat.kind(I.v[c * ny + s]) != 1) { d[c] = 0; q[b++] = c; }
         for (int a = 0; a < b; a++) { int c = q[a]; if (d[c] >= 4) continue; for (int e : new int[]{c + 1, c - 1, c + I.nx, c - I.nx}) { if (e < 0 || e >= I.n2 || d[e] < 99 || hypot(I.X[e] - x, I.Z[e] - z) >= R || Mat.kind(I.v[e * ny + s + 4]) == 1) continue; int k = e * ny + s + d[c]; d[e] = d[c] + 1; q[b++] = e; for (int y = 0; y < 4; y++) { int i = k + y; if (I.v[i] != 0 && Mat.kind(I.v[i]) == 1 && !I.blocks.containsKey(i) && I.v[i] != CHEST.id && Mat.kind(I.v[i + 4 - y]) != 1) I.v[i] = 0; } } }
     }
+    /** Rungs by which a swimmer comes up a wall: from (x, z) the wall is looked for in direction f; hi = feet on top of it. */
+    static boolean rungs(LargeKit I, double x, double z, int f, int hi) {
+        double fx = Joinery.DX[f], fz = Joinery.DZ[f]; x = Joinery.mid(x); z = Joinery.mid(z); for (int n = 0; n < 12 && !Joinery.solid(I, x + fx, -1, z + fz); n++) { x += fx; z += fz; } for (int y = -2; y < hi; y++) if (!Joinery.solid(I, x + fx, y, z + fz) || Joinery.solid(I, x, y, z)) return false; for (int y = hi; y < hi + 2; y++) if (Joinery.solid(I, x, y, z) || Joinery.solid(I, x + fx, y, z + fz) && !I.blocks.getOrDefault(Joinery.index(I, x + fx, y, z + fz), "").contains("_wall")) return false; if (Joinery.mat(I, x, -1, z) != I.fluid.id) return false;
+        for (int y = -2; y < hi; y++) Joinery.set(I, x, y, z, "ladder[facing=" + Joinery.FACE[f + 2 & 3] + (y < 0 ? ",waterlogged=true]" : "]")); for (int y = hi; y < hi + 2; y++) Spans.clear(I, x + fx, y, z + fz); return true;
+    }
     /** Declares level ground for the pack's structures, widest first; wanted places are asked first. Returns how many were found. */
     static int sites(LargeKit I, int most, int least, List<double[]> wanted) {
         final int[] f = I.floor(); boolean[] bad = I.mask((x, z, c) -> f[c] < I.sea || I.keep != null && I.keep[c]);
