@@ -1,22 +1,26 @@
 # Small islands: open points
 
-State of `atm10-small` when island work was paused. Everything here is newer than 2.1.0-beta.1 and not reviewed.
+State of `atm10-small` on 2027-01-01, drawing code as of efb812d6. Newer than 2.1.0 and not in it.
 
-## 001-046
-- 013, 027, 030, 031, 034, 040, 042, 044: 32 of 32 in the local audit on seeds 1-32 and 1001-1032, each at the commit of its repair. Reviewer B has not looked again.
-- The kit (`ShoreKit`: pits, ponds, foothold, crowns, edge, moor) changed after those runs. All 46 need one more audit on both ranges at the head, the pier rule in `moor` above all.
-- 004 seed 1016: 11 leaves without a branch.
-- 021, 025, 029, 033, 035, 038: the failing seeds were mended and tested one by one, not the whole range again.
-- 026: the creek is still shut in on some seeds (1, 2, 5, 7, 1005-1007 in the stricter walk). 026 seed 1004: side chest not reached in the stricter walk.
-- 041: dry hollows in the snow on some seeds.
+## Reviewed and accepted
+- At efb812d6: 004, 034, 041. At bc235cda: 027, 044, 128, 129, 130, 131, 132. At c8dd644c: 013, 031, 040. At a91ef9b5 or c8dd644c: 026, 030, 042, 125, 126, 127.
+- 125-132 are registered here without HELD; the engine lead holds them in his branch. His HELD list counts.
+
+## Checks still to run, after the merge of the common base
+- The kit changed after the last clean audit of every island (puddles filled, steps in hollows, half beds taken away, no tree on another's crown; new escape rule 180f88a8). Seeds 1-8 and 1001-1008 of every design whose drawing changed.
+- Passed since all of that: 004, 034, 041 (1-8, 1001-1008). Passed before the last change only: 027, 028, 040, 046, 001, 002 (1-8, 1001-1008).
+- 125-132 passed 64 of 64 at a91ef9b5, before the new escape rule and the tree rule.
+- All other designs: last clean audit at 6a1a1a37 or earlier.
+- `tools/isles/savecheck.sh 79ee8c3f` has not been run on this state.
+- Nothing here was seen in the game itself.
+
+## Known faults, not blocking
+- 041: hollows in the snow without a way out, seed 13 (47..57 9..12 -57..-45), 16 (61..67 5..6 -44..-38), 1006 (-64..-51 10..14 9..23), two small ones on seed 8.
+- 127 seed 1008: a shaft one wide under water (0 -4..-1 17).
+- 132: bee house with a gap beside its door (seeds 2, 5, 1013); the house kit, with the medium lead.
+- 026 seed 1008: side chest on a one-block pillar of earth (20 8 -9).
+- 126: stair railings on logs that hang beside the step.
+- "Bridge ends at a wall" remarks of 027, 030, 034, 042, 126, 130: nobody has looked at them.
 - 033 seed 3: narrow strip between quarry wall and hill.
-- 035, 045: small ledges one can drop to but not leave.
-- Rows of severity 3 in the review list: 019, 023, 024, 036, 042 (notch at the hut), 044 (islet cut at the grid).
-
-## 125-132 (not registered in Layouts, not in the game)
-- 32 of 32 on both ranges: 125, 127, 128, 129, 131. 125 got a new camera afterwards.
-- 126: 31 of 32 on 1001-1032 (seed 1024: summit, drying house and store not reached). The free strip toward the raft came after that run and is untested.
-- 130: the roof beds of sand were mended; the full range was stopped before a result.
-- 132: seed 3 has half a bed at 23 5 -15.
-- Villages are drawn again when a house has a fault (`Cove.sound`); four faults in 160 drawings before that.
-- Still to do: register, look at the second sheet (129-132), review by B.
+- 031, 035, 045: small ledges; 031 was found harmless.
+- Severity 3 in the review list: 019, 023, 024, 036, 042 (notch at the hut), 044 (islet cut at the grid).
