@@ -13,7 +13,7 @@ import static com.raftime.endlessocean.isles.design2.MidKit.*;
  */
 public final class TheSaltCaravan implements Blueprint {
     private record P(String n, Mat crust, Mat vein, Mat dune, Mat under, String dyke, String[] brine, String[] cloth, double temp, double humid) {}
-    private static final P[] PAL = {new P("white noon", CALCITE, QUARTZ, SAND, SANDSTONE, "packed_mud", new String[]{"light_blue_terracotta", "cyan_terracotta", "prismarine"}, new String[]{"orange", "white", "blue"}, .9, -.8),
+    private static final P[] PAL = {new P("white noon", CALCITE, BONE, SAND, SANDSTONE, "packed_mud", new String[]{"light_blue_terracotta", "cyan_terracotta", "prismarine"}, new String[]{"orange", "white", "blue"}, .9, -.8),
         new P("rose salt", TERRACOTTA_WHITE, CALCITE, RED_SAND, TERRACOTTA, "brown_terracotta", new String[]{"pink_terracotta", "magenta_terracotta", "light_blue_terracotta"}, new String[]{"red", "yellow", "white"}, .9, -.8),
         new P("grey flats", CALCITE, CLAY, GRAVEL, STONE, "mud_bricks", new String[]{"cyan_terracotta", "light_blue_terracotta", "warped_planks"}, new String[]{"green", "light_gray", "yellow"}, .6, -.5)};
     private static final int G = 3, TOP = 33; // feet on the flat, feet on the heap

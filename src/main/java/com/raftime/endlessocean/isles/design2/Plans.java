@@ -285,7 +285,7 @@ _________
 O#W#D#W#O
 #J.....z#
 Wrtc...zW
-O##.D##WO
+O###D##WO
   o,,,o  
 * mangrove stall smoke_fish roof=hip over=1 piles job=butcher:smoker top=barrel[facing=up];brown_carpet
 O##J#
