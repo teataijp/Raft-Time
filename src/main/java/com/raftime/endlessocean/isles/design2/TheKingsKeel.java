@@ -99,6 +99,7 @@ public final class TheKingsKeel implements Blueprint {
             if (w > 4 && w < 5 && Math.floorMod((int) Math.floor(z), 7) == 3) I.block(c, y, I.lamp.light(), I.lamp.mat()); // lights sunk into the keel from end to end
             for (int k = 1; k < 20; k++) if (I.tag[c * I.ny + y + k] != Volume.BUILT) I.set(c, y + k, AIR); // no rock of the ridge inside the hull
             double heap = w > 11 ? 2.6 * fbm(x / 5, z / 7, I.seed + 55, 2) + (w - 13) * .28 : 0; if (aft) for (int k = 1; k <= heap; k++) if (I.get(c, y + k) == 0) I.set(c, y + k, k == (int) heap ? GRAVEL : TUFF); }
+        for (int c = 0; c < I.n2; c++) { double z = I.Z[c], w = Math.abs(I.X[c]); if (z < AFT || z > AFT + 3.9 || w > side(1, z) - 1) continue; for (int k = 0; k > -14; k--) { int y = F + S + k; if (y < 1 || Mat.kind(I.get(c, y)) == 1 && k < -4) break; if (Mat.kind(I.get(c, y)) != 1) I.set(c, y, k == 0 ? BRICK_DEEP : DRIPSTONE); } } // the floor reaches the bulkhead, no slot before it
         for (int i = 0; i < ribs.size(); i++) { double z = ribs.get(i)[0]; if (z < AFT + 9 || z > STERN - 8) continue; for (int s = -1; s < 2; s += 2) { double x = s * 9.5; I.box(x, F + 1, z, x, F + 2, z, BRICK_END); I.block(x, F + 3, Math.floor(z) + .5, I.lamp.light(), I.lamp.mat()); } }
     }
     private static void chamber(Kit I) {
