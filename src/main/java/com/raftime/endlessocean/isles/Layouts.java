@@ -25,7 +25,9 @@ public final class Layouts {
     static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 84, 85, 87, 88, 89, 90, 91, 92, 93, 96, 97, 98, 99, 100, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 150, 151);
     /** The same two lists as 2.1.0-beta.1 had them. Never to be changed: they tell which design an island had that somebody saw then. When either list changes after a release, its state goes here the same way, with a new Ledger.RULE. */
     private static final Set<Integer> PEOPLED_2 = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 85, 87, 89, 90, 91, 97, 98, 99, 100, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151), RETIRED_2 = Set.of(24, 91, 94, 119, 121);
-    static Set<Integer> peopled(int rule) { return rule <= 2 ? PEOPLED_2 : PEOPLED; }
+    /** As 2.1.0 had it, with the rule 4. */
+    private static final Set<Integer> PEOPLED_4 = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 84, 85, 87, 88, 89, 90, 91, 92, 97, 98, 99, 100, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151);
+    static Set<Integer> peopled(int rule) { return rule <= 2 ? PEOPLED_2 : rule <= 4 ? PEOPLED_4 : PEOPLED; }
     static Set<Integer> retired(int rule) { return rule <= 2 ? RETIRED_2 : RETIRED; }
     /** The Gilded Exchange: one near the start of every world, then about one place in forty. */
     static final int MARKET = 151;
