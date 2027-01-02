@@ -22,7 +22,7 @@ public final class Layouts {
     /** Designs of 2.0 that no longer come up, though their successor is not there yet: islands somebody has seen keep them. 94 Dragon Mountains: loose ice, pits, chests out of reach. 24, 91, 119, 121: loose blocks, decks without a way ashore or chests out of reach. */
     static final Set<Integer> RETIRED = Set.of(24, 91, 94, 119, 121);
     /** Designs with a village of their own, those of the briefs for 125 to 150 included. */
-    static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 84, 85, 87, 88, 89, 90, 91, 92, 93, 96, 97, 98, 99, 100, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 150, 151);
+    static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 96, 97, 98, 99, 100, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 150, 151);
     /** The same two lists as 2.1.0-beta.1 had them. Never to be changed: they tell which design an island had that somebody saw then. When either list changes after a release, its state goes here the same way, with a new Ledger.RULE. */
     private static final Set<Integer> PEOPLED_2 = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 85, 87, 89, 90, 91, 97, 98, 99, 100, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151), RETIRED_2 = Set.of(24, 91, 94, 119, 121);
     /** As 2.1.0 had it, with the rule 4. */
