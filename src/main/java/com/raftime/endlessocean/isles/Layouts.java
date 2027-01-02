@@ -22,14 +22,14 @@ public final class Layouts {
     /** Designs of 2.0 that no longer come up, though their successor is not there yet: islands somebody has seen keep them. 94 Dragon Mountains: loose ice, pits, chests out of reach. 24, 91, 119, 121: loose blocks, decks without a way ashore or chests out of reach. */
     static final Set<Integer> RETIRED = Set.of(24, 91, 94, 119, 121);
     /** Designs with a village of their own, those of the briefs for 125 to 150 included. */
-    static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 84, 85, 87, 88, 89, 90, 91, 92, 97, 98, 99, 100, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151);
+    static final Set<Integer> PEOPLED = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 84, 85, 87, 88, 89, 90, 91, 92, 93, 96, 97, 98, 99, 100, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 150, 151);
     /** The same two lists as 2.1.0-beta.1 had them. Never to be changed: they tell which design an island had that somebody saw then. When either list changes after a release, its state goes here the same way, with a new Ledger.RULE. */
     private static final Set<Integer> PEOPLED_2 = Set.of(71, 72, 73, 74, 75, 76, 77, 78, 81, 82, 85, 87, 89, 90, 91, 97, 98, 99, 100, 125, 126, 128, 130, 132, 133, 134, 136, 138, 140, 141, 142, 144, 146, 148, 149, 151), RETIRED_2 = Set.of(24, 91, 94, 119, 121);
     static Set<Integer> peopled(int rule) { return rule <= 2 ? PEOPLED_2 : PEOPLED; }
     static Set<Integer> retired(int rule) { return rule <= 2 ? RETIRED_2 : RETIRED; }
     /** The Gilded Exchange: one near the start of every world, then about one place in forty. */
     static final int MARKET = 151;
-    static final Set<Integer> HELD = Set.of(24, 68, 90, 97, 100, 115, 134, 135, 141, 149);
+    static final Set<Integer> HELD = Set.of(24, 68, 90, 93, 95, 96, 97, 100, 134, 135, 141, 148, 149, 150);
     /** How many kinds of islands a new Nether has: a number counts while its new or its old design is given. For tests. */
     public static int netherKinds() { return (int) game().all().stream().filter(l -> l.kind() == Layout.Kind.NETHER && !(HELD.contains(l.no()) && RETIRED.contains(l.no()))).mapToInt(Layout::no).distinct().count(); }
 
@@ -153,7 +153,10 @@ public final class Layouts {
             of(90, "the_flooded_theatre", 392, 440, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheFloodedTheatre()),
             of(91, "continent", 704, 752, Kind.GRAND, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.Continent()),
             of(92, "fjordland", 600, 648, Kind.GRAND, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.Fjordland()),
+            of(93, "inland_sea", 600, 648, Kind.GRAND, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.InlandSea()),
             of(94, "dragon_mountains", 510, 558, Kind.GRAND, Setting.GLACIAL, new com.raftime.endlessocean.isles.design2.DragonMountains()),
+            of(95, "the_leviathans_wake", 656, 704, Kind.GRAND, Setting.REEF, new com.raftime.endlessocean.isles.design2.LeviathansWake()),
+            of(96, "kingdom_of_the_last_rain", 704, 752, Kind.GRAND, Setting.DESERT, new com.raftime.endlessocean.isles.design2.KingdomOfTheLastRain()),
             of(97, "the_walking_forest", 664, 712, Kind.GRAND, Setting.MANGROVE, new com.raftime.endlessocean.isles.design2.WalkingForest()).withRare(),
             of(98, "the_red_meridian", 704, 752, Kind.GRAND, Setting.ASH, new com.raftime.endlessocean.isles.design2.TheRedMeridian()),
             of(99, "the_hollow_sky", 580, 656, Kind.GRAND, Setting.CRYSTAL, new com.raftime.endlessocean.isles.design2.TheHollowSky()),
@@ -202,7 +205,9 @@ public final class Layouts {
             of(141, "the_ladder_city", 400, 448, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.LadderCity()),
             of(142, "canal_row", 372, 420, Kind.LARGE, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CanalRow()),
             of(143, "the_marble_stairs", 384, 432, Kind.LARGE, Setting.HIGHLAND, new com.raftime.endlessocean.isles.design2.MarbleStairs()),
+            of(148, "the_crown_harbour", 704, 752, Kind.GRAND, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.CrownHarbour()),
             of(149, "the_great_meander", 704, 752, Kind.GRAND, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheGreatMeander()),
+            of(150, "the_fire_arc", 704, 752, Kind.GRAND, Setting.ASH, new com.raftime.endlessocean.isles.design2.FireArc()),
             of(151, "the_gilded_exchange", 256, 304, Kind.MEDIUM, Setting.TEMPERATE, new com.raftime.endlessocean.isles.design2.TheGildedExchange())
         );
     }
