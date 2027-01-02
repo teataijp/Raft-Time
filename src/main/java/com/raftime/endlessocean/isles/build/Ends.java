@@ -5,6 +5,7 @@ import java.util.*;
 /**
  * Do ladders and bridges lead somewhere? A ladder needs a place to step on or off at its foot and at its head; a bridge (a built deck, narrower than long, over three blocks or more of air or water)
  * must not run into a wall with nothing beside it. Decks that end over water are jetties, and one that is open on neither end but in the middle is a balcony: both are left alone. Only for the audit.
+ * A flight of three stairs or more that one can climb must end where one can walk on.
  * hook("hidden", x, y, z, r) keeps it quiet, as in Access.
  */
 public final class Ends {
@@ -14,7 +15,7 @@ public final class Ends {
     private static boolean rung(Volume v, int i) { String s = v.blocks.get(i); return s != null && s.contains(":ladder"); }
     private static boolean clear(Volume v, int i) { return v.v[i] == 0 || v.v[i] == v.fluid.id; }
 
-    static List<Support.Finding> check(Volume v, List<Support.Finding> out) { ladders(v, out); bridges(v, out); return out; }
+    static List<Support.Finding> check(Volume v, List<Support.Finding> out) { ladders(v, out); stairs(v, out); bridges(v, out); return out; }
 
     private static void add(Volume v, List<Support.Finding> out, boolean must, String kind, int i, int n, String what) {
         double x = v.X[i / v.ny], z = v.Z[i / v.ny]; int y = i % v.ny - v.sea; for (Anchor a : v.anchors) if (a.kind().equals(Anchor.HOOK) && a.arg().equals("hidden") && Math.hypot(a.x() - x, a.z() - z) <= a.r() + 2 && Math.abs(a.y() - y) <= Math.max(6, a.r())) return;
@@ -25,6 +26,19 @@ public final class Ends {
             if (!rung(v, k) || k % ny == 0 || rung(v, k - 1)) continue; int top = k; while (top + 1 < v.v.length && rung(v, top + 1)) top++; if (top - k < 2) continue; // two rungs are a decoration or a step
             int gap = 0; while (gap < 12 && (k - 1 - gap) % ny > 0 && v.v[k - 1 - gap] == 0) gap++; boolean foot = gap <= 1 || off(v, k, k - 1, k + 1), head = off(v, k, top - 1, top + 2);
             if (!foot) add(v, out, true, "ladder hangs", k, top - k + 1, "its foot is " + gap + " blocks above " + (v.v[k - 1 - gap] == v.fluid.id ? "the water" : "the ground")); if (!head) add(v, out, true, "ladder leads nowhere", top, top - k + 1, "no place to step off at its head");
+        }
+    }
+    private static final String[] WAY = {"facing=east", "facing=west", "facing=south", "facing=north"};
+    /** Side a flight climbs to if this block is a step of it, else -1. */
+    private static int step(Volume v, int i) { String s = i < 1 || i >= v.v.length ? null : v.blocks.get(i); if (s == null || !s.contains("_stairs[") || s.contains("half=top")) return -1; for (int d = 0; d < 4; d++) if (s.contains(WAY[d])) return d; return -1; }
+    private static void stairs(Volume v, List<Support.Finding> out) {
+        int ny = v.ny; int[] D = {ny, -ny, ny * v.nx, -ny * v.nx}; BitSet w = Check.afoot(v), told = new BitSet();
+        for (int t : new TreeSet<>(v.blocks.keySet())) {
+            int f = step(v, t); if (f < 0 || step(v, t + D[f] + 1) == f || !w.get(t + 1) || told.get(t)) continue; int n = 1, b = t; while (step(v, b - D[f] - 1) == f && w.get(b - D[f])) { b -= D[f] + 1; n++; } if (n < 3) continue;
+            // the whole width of the top step, then what one gets to from it without going down the flight again
+            BitSet seen = new BitSet(); ArrayDeque<Integer> q = new ArrayDeque<>(); int side = D[(f + 2) % 4 < 2 ? 0 : 2]; for (int o = -1; o < 2; o += 2) for (int j = t; step(v, j) == f && w.get(j + 1) && !seen.get(j + 1) | j == t; j += o * side) { told.set(j); if (!seen.get(j + 1)) { seen.set(j + 1); q.add(j + 1); } } int free = 0;
+            while (!q.isEmpty() && free < 3) { int i = q.poll(); for (int d = 0; d < 4; d++) for (int y = -1; y < 2; y++) { int j = i + D[d] + y; if (j < 1 || j >= v.v.length || !w.get(j) || seen.get(j) || step(v, j - 1) == f && y < 0 || !Check.steps(v, i, (i + D[d]) / ny, i % ny, y)) continue; seen.set(j); q.add(j); free++; } }
+            if (free < 2) add(v, out, false, "stair leads nowhere", t + 1, n, "no floor to step on at its top");
         }
     }
     /** A place to stand beside the ladder, or on its own column above it, between two heights. */

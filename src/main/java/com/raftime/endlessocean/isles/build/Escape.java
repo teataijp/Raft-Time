@@ -16,7 +16,19 @@ public final class Escape {
     private static boolean water(Volume v, int i) { if (v.v[i] == v.fluid.id || v.v[i] == Mat.KELP.id) return true; String s = v.blocks.get(i); return s != null && (s.contains("waterlogged=true") || s.contains("kelp") || s.contains("seagrass") || s.contains("sea_pickle")); }
     private static boolean landed(Volume v) { for (Anchor a : v.anchors) if (a.kind().equals(Anchor.LANDING)) return true; return false; }
     /** What one gets to from any landing, and from where one gets back to any of them: like Access. */
-    private static BitSet in(Volume v, boolean dry) { BitSet o = new BitSet(); if (dry) o = Check.afoot(v); else for (Anchor a : v.anchors) if (a.kind().equals(Anchor.LANDING)) o.or(Check.loose(v, a.x(), a.z(), 6)); overboard(v, o, dry); return o; }
+    private static BitSet in(Volume v, boolean dry) { BitSet o = new BitSet(); if (dry) o = Check.afoot(v); else for (Anchor a : v.anchors) if (a.kind().equals(Anchor.LANDING)) o.or(Check.loose(v, a.x(), a.z(), 6)); overboard(v, o, dry); falls(v, o, dry); return o; }
+    /** So many blocks one falls on to hard ground and lives (damage 17 of 20); into water from any height; into lava nobody does. */ private static final int FALL = 20;
+    private static boolean firm(Volume v, int i) { return shut(v, i) && v.tag[i] != Volume.WILD; }
+    /** Adds every place somebody drops into who walks, runs or is pushed off an edge anywhere, up to three blocks out from it, and all one walks to from there. */
+    private static void falls(Volume v, BitSet o, boolean dry) {
+        int ny = v.ny, nx = v.nx, b = 0; int[] D = {1, -1, nx, -nx}, q = new int[Math.max(1 << 14, o.cardinality() + 64)]; for (int i = o.nextSetBit(0); i >= 0; i = o.nextSetBit(i + 1)) q[b++] = i; BitSet air = new BitSet(v.v.length);
+        while (b > 0) { int i = q[--b], c = i / ny, y0 = i % ny, x = c % nx, z = c / nx; for (int d = 0; d < 4; d++) for (int r = 1; r < 4; r++) {
+            int X = x + (d == 0 ? r : d == 1 ? -r : 0), Z = z + (d == 2 ? r : d == 3 ? -r : 0); if (X < 0 || Z < 0 || X >= nx || Z >= v.nz) break; int e = c + D[d] * r, to = -1;
+            if (r == 1) for (int k = 1; k >= -3; k--) { int y = y0 + k, j = e * ny + y; if (y < 1 || y >= ny - 1 || o.get(j) || !Check.stands(v, j, dry) || !Check.steps(v, i, e, y0, k)) continue; o.set(j); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = j; }
+            int j = e * ny + y0; if (y0 + 1 >= ny || firm(v, j) || firm(v, j + 1)) break; if (water(v, j) || firm(v, j - 1)) { if (r > 1 || firm(v, j - 1)) break; continue; }
+            int k = j; while (k % ny > 1 && !firm(v, k - 1) && !water(v, k - 1) && v.v[k - 1] != v.fluid.id && v.v[k - 1] != Mat.LAVA.id && !air.get(k - 1)) k--; if (k % ny <= 1 || air.get(k - 1) || v.v[k - 1] == Mat.LAVA.id) continue; boolean wet = !firm(v, k - 1); if (!wet && j - k > FALL) continue;
+            for (int a = k; a <= j; a++) air.set(a); if (o.get(k) || !Check.stands(v, k, dry)) continue; o.set(k); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = k; } }
+    }
     /** Adds where a swimmer gets to who fell off a ship beside the island: the quay may be too high to have been walked down from. */
     private static void overboard(Volume v, BitSet o, boolean dry) {
         if (v.fluid == Mat.LAVA) return; int ny = v.ny; int[] D = {1, -1, v.nx, -v.nx}, q = new int[1 << 14]; int a = 0, b = 0;
@@ -38,7 +50,7 @@ public final class Escape {
                 int k = q[a++], c = k / ny; if (v.v[k - 1] == v.fluid.id) wet++; free |= good.get(k);
                 if (water(v, k)) { int y = k; while (y % ny < ny - 2 && water(v, y)) y++; if (!shut(v, y)) exits.add(y); } // one swims up
                 for (int d = -1; d < 4; d++) for (int y = -1; y < 3; y++) { int e = k + y + (d < 0 ? 0 : D[d]); if (e < 1 || e >= n || !climb(v, e)) continue; int t = e; while (t % ny < ny - 3 && climb(v, t + 1)) t++; for (int h = 0; h < 3; h++) for (int f = -1; f < 4; f++) { int j = t + h + (f < 0 ? 0 : D[f]); if (j > 0 && j + 1 < n && j != k && Check.stands(v, j, dry)) exits.add(j); } }
-                for (int d : D) { int e = k + d; if (e < 4 || e + 1 >= n || shut(v, e) || shut(v, e + 1)) continue; int y = 1; while (y < e % ny && !shut(v, e - y) && v.v[e - y] != v.fluid.id) y++; if (y >= 5 && !(dry && v.v[e - y] == Mat.LAVA.id) && (y < 23 || v.v[e - y] == v.fluid.id)) exits.add(e - y + 1); }
+                for (int d : D) { int e = k + d; if (e < 4 || e + 1 >= n || shut(v, e) || shut(v, e + 1)) continue; int y = 1; while (y < e % ny && !shut(v, e - y) && v.v[e - y] != v.fluid.id) y++; if (y >= 5 && !(dry && v.v[e - y] == Mat.LAVA.id) && (y - 1 <= FALL || v.v[e - y] == v.fluid.id)) exits.add(e - y + 1); }
                 for (Anchor s : spare) if (Math.hypot(v.X[c] - s.x(), v.Z[c] - s.z()) <= s.r() + 2) free = true;
                 for (int d : D) for (int dy = -3; dy <= 3; dy++) { int e = k + d + dy; if (e >= 0 && e < n && trap.get(e)) { trap.clear(e); if (b == q.length) q = Arrays.copyOf(q, b * 2); q[b++] = e; } }
             }
@@ -59,8 +71,8 @@ public final class Escape {
     public static int free(Volume v) {
         if (!landed(v)) return 0; int done = 0, ny = v.ny; int[] D = {ny, -ny, ny * v.nx, -ny * v.nx};
         for (int pass = 0; pass < 4; pass++) { // one way out can open the next pool, seldom twice
-            BitSet in = in(v, false), home = home(v, in, false); int now = 0;
-            for (Trap t : traps(v, in, home, false)) { if (!t.wet) { if (scree(v, home, t, D) || rungs(v, home, t, D)) now++; continue; } int best = -1, side = 0, most = -1;
+            BitSet in = in(v, true), home = home(v, in, true); int now = 0;
+            for (Trap t : traps(v, in, home, true)) { if (!t.wet) { if (scree(v, home, t, D) || rungs(v, home, t, D)) now++; continue; } int best = -1, side = 0, most = -1;
                 for (int k : t.cells) { if (v.v[k - 1] != v.fluid.id) continue; for (int d = 0; d < 4; d++) { int e = k + D[d]; if (!bank(v, home, e, D)) continue; int s = D[(d + 2) % 4], wide = (bank(v, home, e + s, D) ? 1 : 0) + (bank(v, home, e - s, D) ? 1 : 0); if (wide > most) { most = wide; best = e; side = s; } } }
                 if (best < 0) { if (scree(v, home, t, D) || rungs(v, home, t, D)) now++; continue; } boolean l = bank(v, home, best + side, D), r = bank(v, home, best - side, D); lower(v, best); if (l) lower(v, best + side); if (r) lower(v, best - side); now++; }
             if (pass == 0 && v.fluid != Mat.LAVA && shore(v, in, home, D)) now++;
@@ -85,7 +97,8 @@ public final class Escape {
     private static boolean rungs(Volume v, BitSet home, Trap t, int[] D) {
         int ny = v.ny, foot = -1, side = 0, rise = 25; for (int k : t.cells) for (int d = 0; d < 4; d++) for (int up = 1; up < rise; up++) { int e = k + D[d] + up; if (e < 0 || e + 2 >= v.v.length || k % ny + up + 2 >= ny || !whole(v, e - 1) || v.v[k + up - 1] != 0 || v.blocks.containsKey(k + up - 1)) break; if (up > 1 && home.get(e) && v.v[k + up] == 0 && v.v[k + up + 1] == 0) { rise = up; foot = k; side = d; break; } }
         if (foot < 0) return false; int from = foot; if (v.v[foot - 1] == v.fluid.id && whole(v, foot - 1 + D[side])) from--; Mat m = Mat.VINE; String[] away = {"west", "east", "north", "south"}; // D: east, west, south, north
-        for (int i = from; i < foot + rise; i++) v.block(i / ny, i % ny, "minecraft:ladder[facing=" + away[side] + ",waterlogged=" + (i < foot) + "]", m); return true;
+        // on bare rock only the first rungs are made by hand, above them vines hang down the cliff; by lava they would burn
+        boolean bare = v.fluid != Mat.LAVA; for (int i = foot; i < foot + rise - 1 && bare; i++) bare = v.tag[i + D[side]] == Volume.AUTO && !v.blocks.containsKey(i + D[side]); for (int i = from; i < foot + rise; i++) if (bare && i > foot) { v.v[i] = Mat.VINE.id; v.tag[i] = Volume.BUILT; } else v.block(i / ny, i % ny, "minecraft:ladder[facing=" + away[side] + ",waterlogged=" + (i < foot) + "]", m); return true;
     }
     private static boolean whole(Volume v, int i) { if (!shut(v, i) || (Mat.kind(v.v[i] & 255)) != 1) return false; String s = v.blocks.get(i); return s == null || !s.matches(".*(slab|stairs|_wall|fence|pane|bars|door|lantern|chain|chest|barrel|cauldron|campfire|carpet|candle|pot|bed|sign|banner|leaves|ice|glass|shulker|rod|anvil|bell|lectern|end_portal).*"); }
     /** Air over a place, so many blocks high: under an overhang a ramp leads the head against the rock. */
@@ -100,6 +113,9 @@ public final class Escape {
     }
     private static void lower(Volume v, int e) { byte top = v.v[e]; v.v[e] = 0; v.v[e - 1] = top; if (!shut(v, e + 1)) v.v[e + 1] = 0; }
 
+    /** For trials: every place with no way back, and how big its piece is; and every place looked at. */
+    static Map<Integer, Integer> trapped(Volume v) { Map<Integer, Integer> m = new HashMap<>(); BitSet in = in(v, true); for (Trap t : traps(v, in, home(v, in, true), true)) for (int k : t.cells) m.put(k, t.cells.length); return m; }
+    static BitSet reach(Volume v) { return in(v, true); }
     public static List<Support.Finding> check(Volume v, List<Support.Finding> out) {
         if (!landed(v)) return out; BitSet in = in(v, true); int ny = v.ny, small = 0;
         for (Trap t : traps(v, in, home(v, in, true), true)) {
