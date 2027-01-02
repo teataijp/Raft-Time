@@ -1,0 +1,321 @@
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :downloadAssets UP-TO-DATE
+> Task :writeServerLegacyClasspath UP-TO-DATE
+> Task :prepareServerRun
+
+> Task :runServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[01:19:52] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.267, --fml.neoFormVersion, 20240808.144430, --nogui]
+[01:19:52] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[01:19:52] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[01:19:52] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[01:19:52] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[01:19:52] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 7 dependencies adding them to mods collection
+[01:19:52] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Ben's Sharks 1.2.6 (benssharks)
+		Cloth Config v15 API 15.0.166 (cloth_config)
+		Curios API 9.6.1+1.21.1 (curios)
+		Endless Ocean 2.1.0 (endlessocean)
+		GeckoLib 4 4.9.6 (geckolib)
+		L_Ender's Cataclysm 1.21.1 3.33 (cataclysm)
+		lionfishapi 3.1 (lionfishapi)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.267 (neoforge)
+		Sable 2.0.7 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Veil 4.6.0 (veil)
+		You're in Grave Danger 2.0.13 (yigd)
+[01:19:53] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[01:19:53] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, ., --nogui]
+[01:19:53] [main/WARN] [mixin/]: Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:19:53] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[01:19:53] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[01:19:53] [main/WARN] [mixin/]: Reference map 'lionfishapi.refmap.json' for lionfishapi.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:19:53] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:19:53] [main/WARN] [mixin/]: Reference map 'curios.refmap.json' for curios.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:19:53] [main/WARN] [mixin/]: Reference map 'cataclysm.refmap.json' for cataclysm.mixins.json could not be read. If this is a development environment you can ignore this message
+[01:19:54] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/EgyptianArcherEchoEntity1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.EgyptianArcherEchoEntity1211)
+[01:19:54] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/AztecWarriorEchoEntity1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.AztecWarriorEchoEntity1211)
+[01:19:54] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/RomanLegionaryEchoEntity1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.RomanLegionaryEchoEntity1211)
+[01:19:54] [main/WARN] [mixin/]: Error loading class: com/yuriscat/echowarrior/compat/entity/GuandaoVisualBehavior1211 (java.lang.ClassNotFoundException: com.yuriscat.echowarrior.compat.entity.GuandaoVisualBehavior1211)
+[01:19:55] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[01:20:00] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[01:20:00] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[01:20:00] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[01:20:00] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[01:20:00] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[01:20:00] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[01:20:00] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[01:20:00] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.267, for MC 1.21.1
+[01:20:02] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[01:20:02] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23127!/assets/.mcassetsroot' uses unexpected schema
+[01:20:02] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Raft-Time/Raft-Time/build/moddev/artifacts/neoforge-21.1.267.jar%23127!/data/.mcassetsroot' uses unexpected schema
+[01:20:02] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[01:20:03] [main/INFO] [minecraft/RecipeManager]: Loaded 1576 recipes
+[01:20:03] [main/INFO] [minecraft/AdvancementTree]: Loaded 1459 advancements
+[01:20:03] [main/INFO] [Curios API/]: Loaded 14 curio slots
+[01:20:03] [main/INFO] [co.b1.yi.Yigd/]: Reloading grave shape (server)
+[01:20:03] [main/INFO] [co.b1.yi.Yigd/]: Grave model and shape reload successful (server)
+[01:20:03] [main/INFO] [co.b1.yi.Yigd/]: Reloading YIGD graveyard data (server)
+[01:20:03] [main/INFO] [co.b1.yi.Yigd/]: Graveyard data successfully reloaded (server)
+[01:20:03] [main/INFO] [co.b1.yi.Yigd/]: Reloading YIGD grave area overrides (server)
+[01:20:03] [main/INFO] [co.b1.yi.Yigd/]: Grave area overrides successfully reloaded (server)
+[01:20:03] [main/WARN] [minecraft/MappedRegistry]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: cataclysm:needs_black_steel_tool, cataclysm:needs_monstrosity_tool
+[01:20:03] [main/INFO] [Curios API/]: Loaded 1 curio entities
+[01:20:03] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.21.1
+[01:20:03] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[01:20:03] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[01:20:03] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[01:20:03] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[01:20:03] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[01:20:03] [Netty Epoll Server IO #0/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[01:20:03] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[01:20:03] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[01:20:03] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[01:20:03] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[01:20:03] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[01:20:04] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[01:20:04] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[01:20:04] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Raft-Time/Raft-Time/run/.sable/natives
+[2027-01-02T01:20:04.207384297Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[01:20:04] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[01:20:04] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the overworld is an ocean of islands
+[01:20:08] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crescent Bay at 0 0 (cherry slopes) in 4222 ms, 1501 KB
+[01:20:08] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] spawn on the beach at BlockPos{x=33, y=65, z=5}
+[01:20:08] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2027-01-02T01:20:08.923965567Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[01:20:08] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[01:20:08] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2027-01-02T01:20:08.955284362Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[01:20:08] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: create:flywheel
+[01:20:08] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] the Nether is a lava ocean
+[01:20:08] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[01:20:09] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:20:09] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:20:10] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:20:10] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:20:10] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:20:11] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[01:20:11] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[01:20:12] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[01:20:12] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Inverted Observatory at 2762 -3121 (pale) in 3789 ms, 2137 KB
+[01:20:12] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[01:20:13] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[01:20:13] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[01:20:16] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Soul Terraces at 0 0 (basalt tiers) in 3280 ms, 1671 KB
+[01:20:19] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew Gallows Reach at 559 489 (fen) in 5136 ms, 4147 KB
+[01:20:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[01:20:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[01:20:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[01:20:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[01:20:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[01:20:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[01:20:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[01:20:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[01:20:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[01:20:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 16%
+[01:20:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[01:20:19] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[01:20:20] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[01:20:20] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[01:20:21] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 12368 ms
+[01:20:21] [Server thread/INFO] [minecraft/DedicatedServer]: Done (17.366s)! For help, type "help"
+[01:20:21] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[01:20:21] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[01:20:21] [Server thread/WARN] [ne.ne.ne.co.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[01:20:21] [Server thread/INFO] [Endless Ocean/]: Respawn on ships and graves on deck are in place
+[XTEST] ok   the grave mod under test is there: yigd
+[01:20:21] [Server thread/INFO] [minecraft/PlayerList]: Ann[embedded] logged in with entity id 18 at (32.5, 65.0, 5.5)
+[01:20:21] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Ann
+[01:20:21] [Server thread/INFO] [minecraft/MinecraftServer]: Ann joined the game
+[01:20:21] [Server thread/INFO] [minecraft/PlayerList]: Ben[embedded] logged in with entity id 19 at (34.5, 65.0, 4.5)
+[01:20:21] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Ben
+[01:20:21] [Server thread/INFO] [minecraft/MinecraftServer]: Ben joined the game
+[01:20:23] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1215ms or 121 ticks behind
+[01:20:27] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] Gallows Reach at -1477 -1670 is promised to minecraft:mansion
+[01:20:27] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Gilded Exchange at -561 556 (blossom harbour) in 3786 ms, 3124 KB
+[01:20:29] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Long Kiln at 537 -626 (ochre hill) in 1527 ms, 851 KB
+[01:20:34] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Gallows Reach at -1477 -1670 (moor) in 7325 ms, 4300 KB
+[01:20:34] [Server thread/INFO] [minecraft/MinecraftServer]: Ann has made the advancement [Suit Up]
+[01:20:36] [Server thread/INFO] [minecraft/MinecraftServer]: Ann was killed
+[01:20:36] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Shattered Crown at -657 -499 (slate) in 6599 ms, 3114 KB
+[XTEST] ok     dead: 0.0
+[XTEST] ok     put back where they really died: (227.73631723403878, 63.33091137827494, 97.9679740970376) was (227.73631723403878, 63.33091137827494, 97.9679740970376)
+[XTEST] note she weighed 45.75
+[XTEST] ok   died aboard: 1 on deck: 1 graves, 0 floats, 0 waiting
+[XTEST] ok     on free planks, not beside chest or ladder: []
+[XTEST] ok     no damage, no hole: 0 holes
+[XTEST] note with what lies on her: 46.75
+[XTEST] ok   the compass shows the place in the world, not in the ship's own blocks: Optional[ResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x=228, y=63, z=97}], ship at (225.91775512695312, 63.11705780029297, 95.09394836425781)
+[01:20:38] [Server thread/INFO] [co.b1.yi.Yigd/]: Ann claimed a grave belonging to Ann at 20481035, 129, 20481035, minecraft:overworld
+[XTEST] ok     it opens and is gone: Block{minecraft:air}
+[XTEST] ok   died aboard: nothing lost, nothing doubled: 0 missing, 0 more than once, of 41
+[XTEST] ok     an opened grave leaves nothing behind: 0
+[01:20:39] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Crooked Library at 617 1306 (oak wood, slate roofs) in 3032 ms, 1430 KB
+[XTEST] ok     she makes way: 3.4200612650530404
+[01:20:41] [Server thread/INFO] [minecraft/MinecraftServer]: Ann was killed
+[XTEST] ok     dead: 0.0
+[XTEST] ok     put back where they really died: (223.15665233445495, 63.474386308622485, 97.98669954849017) was (223.15665233445495, 63.474386308622485, 97.98669954849017)
+[01:20:43] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Spine at 1567 615 (frost) in 4496 ms, 3276 KB
+[XTEST] ok   died under way: 1 on deck: 1 graves, 0 floats, 0 waiting
+[XTEST] ok     on free planks, not beside chest or ladder: []
+[XTEST] ok     no damage, no hole: 0 holes
+[01:20:46] [Server thread/INFO] [co.b1.yi.Yigd/]: Ann claimed a grave belonging to Ann at 20481028, 129, 20481035, minecraft:overworld
+[XTEST] ok     it opens and is gone: Block{minecraft:air}
+[XTEST] ok   died under way: nothing lost, nothing doubled: 0 missing, 0 more than once, of 41
+[01:20:47] [Server thread/INFO] [minecraft/MinecraftServer]: Ann was killed
+[XTEST] ok     dead: 0.0
+[XTEST] ok     put back where they really died: (289.4754333496094, 55.0, 103.81222534179688) was (289.4754333496094, 55.0, 103.81222534179688)
+[01:20:47] [Server thread/INFO] [minecraft/MinecraftServer]: Ann was killed
+[XTEST] ok     dead: 0.0
+[XTEST] ok     put back where they really died: (249.47543334960938, 58.0, 95.81222534179688) was (249.47543334960938, 58.0, 95.81222534179688)
+[XTEST] ok   overboard, two deaths in a row: 2 on deck: 2 graves, 0 floats, 0 waiting
+[XTEST] ok     on free planks, not beside chest or ladder: []
+[XTEST] ok     no damage, no hole: 0 holes
+[XTEST] ok     neither floats nor waits: 
+[01:20:48] [Server thread/INFO] [co.b1.yi.Yigd/]: Ann claimed a grave belonging to Ann at 20481028, 129, 20481032, minecraft:overworld
+[XTEST] ok     it opens and is gone: Block{minecraft:air}
+[01:20:48] [Server thread/INFO] [co.b1.yi.Yigd/]: Ann claimed a grave belonging to Ann at 20481036, 129, 20481036, minecraft:overworld
+[XTEST] ok     it opens and is gone: Block{minecraft:air}
+[XTEST] ok   two deaths: nothing lost, nothing doubled: 0 missing, 0 more than once, of 41
+[XTEST] ok   two deaths: nothing lost, nothing doubled: 0 missing, 0 more than once, of 41
+[01:20:48] [Server thread/INFO] [minecraft/MinecraftServer]: Ann was killed
+[XTEST] ok     dead: 0.0
+[XTEST] ok     put back where they really died: (278.15869140625, -84.0, 95.97024536132812) was (278.15869140625, -84.0, 95.97024536132812)
+[XTEST] ok   in the void under the ship: 1 on deck: 1 graves, 0 floats, 0 waiting
+[XTEST] ok     on free planks, not beside chest or ladder: []
+[XTEST] ok     no damage, no hole: 0 holes
+[01:20:49] [Server thread/INFO] [co.b1.yi.Yigd/]: Ann claimed a grave belonging to Ann at 20481036, 129, 20481032, minecraft:overworld
+[XTEST] ok     it opens and is gone: Block{minecraft:air}
+[XTEST] ok   the void: nothing lost, nothing doubled: 0 missing, 0 more than once, of 41
+[01:20:49] [Server thread/INFO] [minecraft/MinecraftServer]: Ann was killed
+[01:20:49] [Server thread/ERROR] [co.b1.yi.Yigd/]: Did not find cached death handler for Ann. Can't generate player loot
+[XTEST] ok     dead: 0.0
+[XTEST] ok     put back where they really died: (289.17230224609375, 55.0, 96.12332916259766) was (289.17230224609375, 55.0, 96.12332916259766)
+[XTEST] ok   with keepInventory: no grave, no float: 
+[XTEST] ok   keepInventory: 0 missing, 0 more than once, of 41
+[XTEST] ok   a totem: alive, in place, no grave: 20.0 at (272.8706075559924, 63.392082069724474, 99.1192318058296) was (272.8706075559924, 63.392082069724474, 99.1192318058296)
+[01:20:50] [Server thread/INFO] [minecraft/MinecraftServer]: Ann was killed
+[XTEST] ok     dead: 0.0
+[XTEST] ok     put back where they really died: (273.00446484668356, 63.38348788488765, 99.13787080555002) was (273.00446484668356, 63.38348788488765, 99.13787080555002)
+[XTEST] ok   the planks under it are gone: it stands on others, or on a float: 1 aboard, 0 afloat
+[01:20:50] [Server thread/INFO] [co.b1.yi.Yigd/]: Ann claimed a grave belonging to Ann at 20481032, 129, 20481031, minecraft:overworld
+[XTEST] ok     it opens and is gone: Block{minecraft:air}
+[XTEST] ok   broken planks: nothing lost, nothing doubled: 0 missing, 0 more than once, of 41
+[01:20:53] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Sowers Stair at 680 -1353 (mangrove) in 4974 ms, 2642 KB
+[01:20:57] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Spine at -1349 -497 (frost) in 4134 ms, 3259 KB
+[01:20:58] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] Dragon Mountains at 2939 1481 is promised to cataclysm:frosted_prison
+[01:21:00] [Server thread/INFO] [minecraft/MinecraftServer]: Ann was killed
+[XTEST] ok     dead: 0.0
+[XTEST] ok     put back where they really died: (211.02083998270257, 63.30832615106901, 130.49098375591) was (211.02083998270257, 63.30832615106901, 130.49098375591)
+[01:21:00] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 26643ms or 2664 ticks behind
+[01:21:01] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Pilgrims Burden at -1375 558 (limestone pass) in 3616 ms, 2430 KB
+[01:21:05] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Dragon Mountains at 2939 1481 (grey winter) in 6903 ms, 5891 KB
+[XTEST] ok     she is stored with it aboard: 
+[01:21:07] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[01:21:07] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[01:21:07] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[01:21:07] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[01:21:07] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] stored ca351833-a8ac-4f43-8432-9691b25a3a14 (89 blocks) in 91 ms
+[XTEST] ok     stored: 
+[01:21:07] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[01:21:07] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[01:21:07] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[01:21:07] [Server thread/INFO] [co.ra.en.sh.Port/]: [Port] launched ca351833-a8ac-4f43-8432-9691b25a3a14 at (133.5, 63.0, 41.5) in 52 ms
+[XTEST] ok   stored and called back: 1 on deck: 1 graves, 0 floats, 0 waiting
+[XTEST] ok     on free planks, not beside chest or ladder: []
+[XTEST] ok     no damage, no hole: 0 holes
+[01:21:08] [Server thread/INFO] [co.b1.yi.Yigd/]: Ann claimed a grave belonging to Ann at 20481035, 129, 20483083, minecraft:overworld
+[XTEST] ok     it opens and is gone: Block{minecraft:air}
+[XTEST] ok   stored and called back: nothing lost, nothing doubled: 0 missing, 0 more than once, of 41
+[01:21:08] [Server thread/INFO] [minecraft/MinecraftServer]: Ann was killed
+[XTEST] ok     dead: 0.0
+[XTEST] ok     put back where they really died: (131.37725749240002, 63.420073783496015, 37.82868476002444) was (131.37725749240002, 63.420073783496015, 37.82868476002444)
+[XTEST] ok   she goes down: a grave at the surface: BlockPos{x=127, y=63, z=33}, 1 floats
+[01:21:09] [Server thread/INFO] [co.b1.yi.Yigd/]: Ann claimed a grave belonging to Ann at 127, 63, 33, minecraft:overworld
+[XTEST] ok     it opens and is gone: Block{minecraft:air}
+[XTEST] ok   she goes down: nothing lost, nothing doubled: 0 missing, 0 more than once, of 41
+[XTEST] ok     the float goes when the grave is open: 0 left
+[01:21:11] [Server thread/INFO] [minecraft/MinecraftServer]: Ben was killed
+[XTEST] ok     dead: 0.0
+[XTEST] ok     put back where they really died: (171.32464995172543, 52.0, 144.3047619412428) was (171.32464995172543, 52.0, 144.3047619412428)
+[XTEST] ok   without any ship: a grave at the surface: BlockPos{x=171, y=63, z=144}, 1 floats
+[01:21:11] [Server thread/INFO] [co.b1.yi.Yigd/]: Ben claimed a grave belonging to Ben at 171, 63, 144, minecraft:overworld
+[XTEST] ok     it opens and is gone: Block{minecraft:air}
+[XTEST] ok   without any ship: nothing lost, nothing doubled: 0 missing, 0 more than once, of 41
+[01:21:11] [Server thread/INFO] [minecraft/MinecraftServer]: Ben has made the advancement [Suit Up]
+[XTEST] ok     and again the float goes: 0 left
+[01:21:13] [Server thread/INFO] [minecraft/MinecraftServer]: Ben was killed
+[XTEST] ok     dead: 0.0
+[XTEST] ok     put back where they really died: (98.5, 65.0, 44.5) was (98.5, 65.0, 44.5)
+[XTEST] ok   on land nothing of ours: 1 graves there
+[01:21:14] [Server thread/INFO] [minecraft/MinecraftServer]: Ben has made the advancement [We Need to Go Deeper]
+[01:21:14] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 1204ms or 120 ticks behind
+[01:21:17] [Server thread/INFO] [co.ra.en.is.Isles/]: [Isles] Crimson Bay at -204 798 is promised to minecraft:mansion
+[01:21:17] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Sand Organ at -619 1476 (saltmesa) in 6521 ms, 4936 KB
+[01:21:19] [Endless Ocean gazetteer/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crimson Bay at -204 798 (blackstone ridge) in 2387 ms, 1318 KB
+[XTEST] ok     open lava: BlockPos{x=-96, y=31, z=-96}
+[01:21:21] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Warped Crown at 828 -324 (basalt slabs) in 1622 ms, 1787 KB
+[01:21:21] [Server thread/INFO] [minecraft/MinecraftServer]: Ben was killed
+[XTEST] ok     dead: 0.0
+[XTEST] ok     put back where they really died: (-95.5, 30.5, -95.5) was (-95.5, 30.5, -95.5)
+[XTEST] ok   in the lava sea: a grave at the surface: BlockPos{x=-96, y=32, z=-96}, 1 floats
+[01:21:22] [Server thread/INFO] [co.b1.yi.Yigd/]: Ben claimed a grave belonging to Ben at -96, 32, -96, minecraft:the_nether
+[XTEST] ok     it opens and is gone: Block{minecraft:air}
+[01:21:22] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crimson Bay at 831 347 (basalt ridge) in 1042 ms, 1315 KB
+[XTEST] ok   in the lava sea: nothing lost, nothing doubled: 0 missing, 0 more than once, of 41
+[01:21:23] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Stilled Wave at 258 -933 (blackstone, broken at the mouth) in 1318 ms, 1339 KB
+[01:21:24] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Rift at -939 -344 (basalt wall) in 1395 ms, 1631 KB
+[01:21:25] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crimson Bay at 372 937 (blackstone ridge) in 724 ms, 1318 KB
+[01:21:26] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crimson Bay at -960 336 (blackstone ridge) in 882 ms, 1316 KB
+[01:21:27] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crimson Bay at -884 805 (basalt ridge) in 731 ms, 1316 KB
+[01:21:28] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Crimson Bay at 975 979 (blackstone ridge) in 743 ms, 1312 KB
+[01:21:28] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Puffin Steps at -706 -1519 (black steps, white cap) in 686 ms, 635 KB
+[01:21:29] [worldgen/INFO] [co.ra.en.is.Isles/]: [Isles] drew Hanging Isles at 2633 347 (blossom) in 5653 ms, 4353 KB
+[01:21:29] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Stilled Wave at 1422 -254 (basalt, broken at the mouth) in 1120 ms, 1342 KB
+[01:21:31] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Stilled Wave at -1398 336 (blackstone, broken at the mouth) in 1302 ms, 1338 KB
+[01:21:32] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Soul Terraces at 239 1477 (tuff tiers) in 1245 ms, 1671 KB
+[XTEST] ok     she is not loaded: 
+[01:21:38] [Server thread/INFO] [minecraft/MinecraftServer]: Ann was killed
+[XTEST] ok     dead: 0.0
+[XTEST] ok     put back where they really died: (171.32464995172543, 55.0, 144.3047619412428) was (171.32464995172543, 55.0, 144.3047619412428)
+[XTEST] ok   her ship sleeps far away: kept for her: 1 waiting, floats 1 then 1
+[XTEST] ok   set on her deck once she is there: 1 on deck: 1 graves, 1 floats, 0 waiting
+[XTEST] ok     on free planks, not beside chest or ladder: []
+[XTEST] ok     no damage, no hole: 0 holes
+[01:21:39] [Server thread/INFO] [co.b1.yi.Yigd/]: Ann claimed a grave belonging to Ann at 20481032, 129, 20483079, minecraft:overworld
+[XTEST] ok     it opens and is gone: Block{minecraft:air}
+[XTEST] ok   from afar: nothing lost, nothing doubled: 0 missing, 0 more than once, of 41
+[XTEST] DONE 86 checks, 0 failed
+[01:21:40] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[01:21:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[01:21:40] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Ben lost connection: Server closed
+[01:21:40] [Server thread/INFO] [minecraft/MinecraftServer]: Ben left the game
+[01:21:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[01:21:40] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew The Brass Ear at 3708 712 (red desert rock) in 365 ms, 215 KB
+[01:21:41] [Endless Ocean islands/INFO] [co.ra.en.is.Isles/]: [Isles] drew Mooncalf Cove at 1625 1599 (shell sandstone) in 764 ms, 969 KB
+[01:21:45] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[01:21:45] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
+[01:21:46] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[01:21:46] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[01:21:46] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[01:21:46] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[01:21:46] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[01:21:46] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[01:21:46] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[01:21:46] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798852790783.json
+
+BUILD SUCCESSFUL in 1m 57s
+7 actionable tasks: 2 executed, 5 up-to-date
