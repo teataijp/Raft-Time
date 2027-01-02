@@ -53,7 +53,7 @@ public final class EOConfig {
         ANCHOR_HOLD = b.comment("How well an anchor holds. The pull goes by the weight of the ship, so that 250 does for a raft and for a flagship; 500 stops a ship about a third sooner, 125 lets her run on. Every further winch, up to four, adds as much again").defineInRange("anchorHold", 250.0, 1, 100000);
         WIND_SHIFT = b.comment("How much the shifting wind helps or hinders the sails, as a share of their pull. 0 keeps speeds steady").defineInRange("windShift", 0.15, 0, 0.9);
         IMPACT_SPEED = b.comment("Collisions that cost less speed than this do no damage, unless the ship is very heavy").defineInRange("impactDamageSpeed", 2.4, 0, 40);
-        SOFT_TOUCH = b.comment("A player's ship that touches ground, a wreck or a pillar no faster than this, in blocks per second, is only scratched and never holed. Above it a blow costs more with the speed, one block at first and all it can from 8 on; knocks within ten seconds of each other count as one. 0: every blow counts in full").defineInRange("softTouchSpeed", 3.0, 0, 20);
+        SOFT_TOUCH = b.comment("A player's ship that touches ground, a wreck or a pillar no faster than this, in blocks per second, is only scratched and never holed. Above it a blow costs more with the speed, one block at first and all it can from 8 on, or from 2 above this if that is more; knocks within ten seconds of each other count as one. 0: every blow counts in full").defineInRange("softTouchSpeed", 3.0, 0, 20);
         RAM_DAMAGE = b.comment("Multiplies damage from ramming and running aground").defineInRange("ramDamage", 1.0, 0, 10);
         RECOIL = b.comment("How hard a ship feels its own weapons").defineInRange("recoil", 1.0, 0, 10);
         b.pop().push("flooding");

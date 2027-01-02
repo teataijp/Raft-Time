@@ -75,7 +75,8 @@ Copy the world folder before you start 2.1 for the first time. The way back is t
 * Treasure maps: each map leads to a buried chest, and each chest is given out once. The more maps come from one and the same spot, the farther away the next chest lies. In rare cases no chest is found in time, and the map chest then holds two nautilus shells instead.
 * With many speed papers a ship outruns the making of new sea on slow computers. She then settles to the pace at which the sea comes. On water that has been sailed before she makes her full speed.
 * The Explorer's Compass may not find buildings that stand on islands, such as villages, the Dark Temple and most dungeons of Cataclysm. It searches where the game itself would have put them, and we place them on islands instead. Use `/locate structure` with the building's name, for example `/locate structure cataclysm:cursed_pyramid`. That command needs cheats or operator rights.
-* Ruins and wrecks of other mods stand in the open sea too. A fast ship that runs into one takes damage.
+* Ruins and wrecks of other mods stand in the open sea too. A fast ship that runs into one takes damage. Now and then a blow there opens her below the water, and without repair she sinks.
+* On a server that is more than three seconds behind, in a storm and in sea that is only just being made, an animal on deck can stand frozen and be left behind when the ship sails on. This was so before 2.1.0 too. Lead animals ashore, or wait out the storm.
 
 ## Echoes of the sea and the Echo Warrior mod
 Sixty Echoes of our own join the Echo Warrior mod, version 0.6.x. Without that mod, or with a version they do not know, they sleep: the log says so in one line, operators are told when they join, and everything else in Endless Ocean works as usual.

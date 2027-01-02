@@ -78,7 +78,8 @@ public final class GroundTest {
                 srv = e.getServer(); l = srv.overworld(); SeaData.get(srv).nextStorm = Long.MAX_VALUE / 2; EOConfig.WIND_SHIFT.set(0.0); CrewConfig.ENEMIES.set(false); srv.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, srv);
                 p = ShipTest.mock(srv, "Anna"); p.setInvulnerable(true); p.setNoGravity(true); boolean pack = known(PILLAR) && known(WRECK); note("the pack's pillar and wreck are " + (pack ? "there" : "not there, its cases are left out"));
                 for (Hull h : HULLS) { for (String w : pack ? List.of(PILLAR, WRECK) : List.of("a shoal", "a pillar", "a cliff")) CASES.add(new Case(h, w, 2.5)); if (!pack) CASES.add(new Case(h, "a cliff", 9)); }
-                for (Hull h : List.of(HULLS[1], HULLS[2])) { if (pack) CASES.add(new Case(h, WRECK, 4)); else for (double s : new double[]{4, 5, 8}) { CASES.add(new Case(h, "a cliff", s)); CASES.add(new Case(h, REEF, s)); } }
+                for (Hull h : List.of(HULLS[1], HULLS[2])) { if (pack) CASES.add(new Case(h, WRECK, 4)); else for (double s : new double[]{4, 5, 8}) { CASES.add(new Case(h, "a cliff", s)); CASES.add(new Case(h, REEF, s)); }
+                    if (!pack) for (double s : new double[]{4, 5, 9}) CASES.add(new Case(h, "a pillar", s)); }
             }
             p.connection.resetPosition(); ticks++;
             switch (stage) {
@@ -93,11 +94,11 @@ public final class GroundTest {
                     // held at the wanted pace until she has touched, and at a slow one for good: wind and current go on pressing her against it
                     double s = v.motion.vz; if (v.struckTimes > 0 && touched < 0) touched = ticks; if (touched < 0) most = Math.max(most, s); lean = Math.max(lean, Math.toDegrees(v.motion.tilt));
                     boolean reef = now.what.equals(REEF), past = reef && v.at.z > spot.z + 50; // along a reef she is driven on to its end, and may slide off to the side
-                    if (!past && (touched < 0 || now.speed < 5 || reef)) ShipPhysics.push(v, reef && touched >= 0 ? 0 : -v.motion.vx * .2, 0, Math.max(-.4, Math.min(.4, now.speed - s)) * .5, 0, -v.motion.wy * .3, 0);
-                    if (touched >= 0 && ticks > touched + 300 || ticks > 1200) verdict(false);
+                    if (!past && (touched < 0 || now.speed < 3 || reef)) ShipPhysics.push(v, reef && touched >= 0 ? 0 : -v.motion.vx * .2, 0, Math.max(-.4, Math.min(.4, now.speed - s)) * .5, 0, -v.motion.wy * .3, 0);
+                    if (touched >= 0 ? ticks > touched + (now.speed == 4 && !reef ? 1800 : 300) : ticks > 1200) verdict(false);
                 }
             }
-        } catch (Throwable t) { t.printStackTrace(); check(now + "", false, t + ""); if (next >= CASES.size() || checks > 60) done(); else { clear(); stage = 0; ticks = 0; } }
+        } catch (Throwable t) { t.printStackTrace(); check(now + "", false, t + ""); if (next >= CASES.size() || checks > 90) done(); else { clear(); stage = 0; ticks = 0; } }
     }
     private static void go() { stage++; ticks = 0; }
     /** Every blow as it comes: what it came at and how many blocks it broke. */
