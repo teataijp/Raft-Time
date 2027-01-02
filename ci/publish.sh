@@ -8,5 +8,7 @@ find . -type f \( -name '*.vol' -o -name '*.problems' -o -name '*.raw' -o -name 
 [ "$PICTURES" = yes ] || find . -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.ogg' -o -name '*.flac' \) -delete
 [ "$JAR" = yes ] || find . -type f -name '*.jar' -delete
 find . -type f ! -name '*.jar' ! -name '*.png' ! -name '*.ogg' ! -name '*.flac' ! -name results.txt -size +2M -delete; find . -type f -empty -delete
+# GitHub takes no file of 100 MB or more: put such a jar together again with cat NAME.part* > NAME
+find . -type f -name '*.jar' | while read -r f; do sha256sum "$f" >> SHA256.txt; [ $(stat -c %s "$f") -lt 95000000 ] || { split -b 50M -d "$f" "$f.part"; rm "$f"; }; done
 echo "$GITHUB_SHA" > SOURCE_COMMIT.txt; echo "$GITHUB_RUN_ID" > RUN.txt; du -sh .; git init -q -b "$B"; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Output of $GITHUB_SHA"
 git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "$B"
