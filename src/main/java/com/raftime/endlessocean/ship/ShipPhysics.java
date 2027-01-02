@@ -69,17 +69,28 @@ public final class ShipPhysics {
     /** Once a tick for ships under way. Keeps v.edge at how much of her speed the loaded world allows, 0 to 1. */
     static void lookout(ServerLevel l, Vessel v, ServerSubLevel s) {
         double speed = Math.hypot(v.motion.vx, v.motion.vz); v.edge = 1; v.fading = fades && papers(v) && speed > v.own + .3; boolean fast = papers(v), fading = fast && v.motion.quick <= PAPER; double pace = fast ? Math.min(speed, v.own) : speed; v.soft = v.shore = 1e9; v.open = 1; aground(l, v, s, speed);
-        if (!waits || v.emptyTicks > 0 && v.riders == 0 || speed < 0.3 && v.power <= 0 && v.wasReady) return;
+        if (!v.asleep.isEmpty()) { sleepers(l, v, s, true); v.riders = Math.max(v.riders, v.asleep.size()); } if (!waits || v.emptyTicks > 0 && v.riders == 0 || speed < 0.3 && v.power <= 0 && v.wasReady) return;
         // at rest under sail she is about to move the way her bow points
         double ux = speed < 0.3 ? Math.sin(v.yaw) : v.motion.vx / speed, uz = speed < 0.3 ? Math.cos(v.yaw) : v.motion.vz / speed; var b = s.boundingBox(); double hx = (b.maxX() - b.minX()) / 2, hz = (b.maxZ() - b.minZ()) / 2, cx = b.minX() + hx, cz = b.minZ() + hz, bow = Math.abs(ux) * hx + Math.abs(uz) * hz;
         // the way of the next eight seconds is asked for first, in a narrow lane: every ticket makes work around it
         if ((!fast || fading /* the ordinary rule asks for wider sea, and takes over soon */) && (l.getGameTime() + v.id.hashCode()) % 20 == 0) for (double d = 0; d <= bow + Math.max(4, speed) * 8; d += 32) { var c = new net.minecraft.world.level.ChunkPos(BlockPos.containing(cx + ux * d, 0, cz + uz * d)); l.getChunkSource().addRegionTicket(WAY, c, 3, c); }
         // the ground under the hull itself, and as far ahead as she needs to lose her way
         v.lenient = false; boolean here = true; if (fast) here = afloat(l, v, s); else for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) here &= alive(l, v, cx + hx * i, cz + hz * k);
-        double free = 0, most = pace + 2; if (here) while (free < most && alive(l, v, cx + ux * (bow + free + 2), cz + uz * (bow + free + 2))) free += 2;
+        sleepers(l, v, s, here); double free = 0, most = pace + 2; if (here) while (free < most && alive(l, v, cx + ux * (bow + free + 2), cz + uz * (bow + free + 2))) free += 2;
         v.wasReady = here; v.edge = here ? Math.min(1, free / most) : 0;
         v.waiting = v.edge <= 0 ? v.waiting + 1 : v.lenient ? 60 : 0; if (v.waiting % 60 == 40) for (var p : v.crew) p.displayClientMessage(net.minecraft.network.chat.Component.translatable("endlessocean.ship.waiting"), true);
         if (fast) haste(l, v, s, speed, here);
+    }
+    /**
+     * Where the world under her is there but not yet awake, a ship waits for the creatures on her deck. They hang where they were, though, and she goes on rising and falling: after one high wave they were no longer over
+     * her deck, nobody was counted aboard, and she sailed off without them. So whoever sleeps on her deck goes up and down with it, and is counted until awake again.
+     */
+    private static void sleepers(ServerLevel l, Vessel v, ServerSubLevel s, boolean here) {
+        if (v.kind != Vessel.Kind.CREWED || here && v.asleep.isEmpty()) return; var pose = s.logicalPose();
+        v.asleep.entrySet().removeIf(e -> { var m = e.getKey(); if (m.isRemoved() || m.level() != l || m.isPassenger()) return true; Vec3 w = Ships.toWorld(pose, e.getValue()); m.setPos(w.x, w.y, w.z); m.setDeltaMovement(Vec3.ZERO); m.fallDistance = 0; return l.isPositionEntityTicking(m.blockPosition()); });
+        if (here) return; var b = s.boundingBox();
+        for (var m : l.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY() + 2, b.maxZ()), m -> !(m instanceof net.minecraft.world.entity.player.Player) && !m.isPassenger() && !v.asleep.containsKey(m) && !l.isPositionEntityTicking(m.blockPosition()) && Ships.under(m) == s)) v.asleep.put(m, Ships.toLocal(pose, m.position()));
+        v.riders = Math.max(v.riders, v.asleep.size());
     }
     /** For the test: why a ship with papers found no living ground under her. */
     public static String gap = "";
