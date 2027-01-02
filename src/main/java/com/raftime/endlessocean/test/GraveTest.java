@@ -37,7 +37,7 @@ import java.util.function.BooleanSupplier;
 public final class GraveTest {
     private GraveTest() {}
     private static final String MOD = System.getProperty("endlessocean.gravetest", "none"); private static final boolean BLOCK = MOD.equals("gravestone") || MOD.equals("yigd"), BODY = MOD.equals("corpse");
-    private static int checks, failed, wait = 60, waited, run; private static boolean built, boom; private static BooleanSupplier until; private static final ArrayDeque<Object[]> STEPS = new ArrayDeque<>();
+    private static int floats, checks, failed, wait = 60, waited, run; private static boolean built, boom; private static BooleanSupplier until; private static final ArrayDeque<Object[]> STEPS = new ArrayDeque<>();
     private static MinecraftServer srv; private static ServerLevel l, hell; private static BlockPos bench, land; private static Isle home; private static UUID ship, sailing; private static Vec3 fell;
 
     private static void check(String n, boolean ok, String d) { checks++; if (!ok) failed++; System.out.println("[XTEST] " + (ok ? "ok   " : "FAIL ") + n + ": " + d); }
@@ -51,7 +51,7 @@ public final class GraveTest {
     public static void tick(ServerTickEvent.Post e) {
         if (!built) { built = true; srv = e.getServer(); l = srv.overworld(); hell = srv.getLevel(Level.NETHER); srv.tickRateManager().setTickRate(100); try { if (Files.exists(memo())) again(); else script(); } catch (Throwable t) { t.printStackTrace(); check("script", false, t.toString()); } next(); return; }
         for (ServerPlayer p : srv.getPlayerList().getPlayers()) { if (p.connection != null) p.connection.resetPosition(); p.hasChangedDimension(); /* what a real client answers; nobody can be hurt before it */ if (!p.isRemoved()) p.serverLevel().getChunkSource().move(p); }
-        if (sailing != null && v() != null) ShipPhysics.push(v(), (5 - v().motion.vx) * .1, 0, -v().motion.vz * .1, 0, 0, 0);
+        if (sailing != null && v() != null) ShipPhysics.push(v(), (9 - v().motion.vx) * .1, 0, -v().motion.vz * .1, 0, 0, 0);
         if (until != null ? !until.getAsBoolean() && ++waited < wait : wait-- > 0) return;
         if (STEPS.isEmpty()) { if (wait != Integer.MAX_VALUE) { System.out.println("[XTEST] DONE " + checks + " checks, " + failed + " failed"); wait = Integer.MAX_VALUE; srv.halt(false); } return; }
         Object[] s = STEPS.poll(); try { ((Runnable) s[2]).run(); } catch (Throwable t) { check((String) s[1], false, "threw " + t); t.printStackTrace(); } next();
@@ -107,6 +107,7 @@ public final class GraveTest {
             check("  no damage, no hole", v.holes.isEmpty() && v.damage.isEmpty() && l.getBlockState(v.core.offset(2, 1, 0)).is(Blocks.CHEST), v.holes.size() + " holes");
         } else { int on = 0, off = 0; String where = ""; for (Entity e : l.getAllEntities()) if (e.isAlive() && (BODY ? EntityType.getKey(e.getType()).getPath().contains("corpse") : e instanceof ItemEntity i && i.getItem().getHoverName().getString().startsWith("mark"))) { if (Ships.under(e) == sub()) on++; else { off++; where = e.position() + ""; } } check(n + ": on deck", off == 0 && on == many * (BODY ? 1 : 41), on + " aboard, " + off + " elsewhere " + where); }
     }
+    private static List<Entity> theirs() { List<Entity> out = new ArrayList<>(); for (Entity e : l.getAllEntities()) if (e.isAlive() && (BODY ? EntityType.getKey(e.getType()).getPath().contains("corpse") : e instanceof ItemEntity i && i.getItem().getHoverName().getString().startsWith("mark"))) out.add(e); return out; }
     /** Opens all graves aboard and clears the deck. */
     private static void clear(String n, int... runs) { if (BLOCK) for (BlockPos p : graves()) { ServerPlayer a = ann(); open(a, l, p); } for (int r : runs) whole(n + ": nothing lost, nothing doubled", r); }
     private static void sweep() { List<Entity> all = new ArrayList<>(); for (ServerLevel w : srv.getAllLevels()) for (Entity e : w.getAllEntities()) if (e instanceof ItemEntity || EntityType.getKey(e.getType()).getPath().contains("corpse")) all.add(e); for (Entity e : all) e.setRemoved(Entity.RemovalReason.UNLOADED_WITH_PLAYER); ann().getInventory().clearContent(); }
@@ -128,6 +129,10 @@ public final class GraveTest {
         step(80, "overboard", () -> { Vec3 w = v().at; ann().teleportTo(l, w.x + 22, 55, w.z + 8, 0, 0); fill(ann()); die(ann()); fill(ann()); Vec3 q = v().at; ann().teleportTo(l, q.x - 18, 58, q.z, 0, 0); die(ann()); });
         step(40, "both", () -> { deck("overboard, two deaths in a row", 2); check("  neither floats nor waits", all().floating() == 0 && all().waiting() == 0, ""); clear("two deaths", run - 1, run); sweep(); });
         step(5, "void", () -> { Vec3 w = v().at; fill(ann()); ann().teleportTo(l, w.x + 10, l.getMinBuildHeight() - 20, w.z, 0, 0); die(ann()); }); step(40, "from the void", () -> { deck("in the void under the ship", 1); clear("the void", run); sweep(); });
+
+        // ---- the net: things that go over the side all the same, and a body too
+        if (!BLOCK) { step(5, "side", () -> { aboard(3, 3); fill(ann()); die(ann()); }); step(20, "over", () -> { int n = 0; for (Entity e : theirs()) { Vec3 w = v().at; if (n++ < 20) e.setPos(w.x + 14, 52, w.z); else e.setPos(w.x, w.y, w.z + 9); e.setDeltaMovement(0, -.2, 0); } check("  things thrown into the sea", n == (BODY ? 1 : 41), n + ""); });
+            step(40, "back", () -> { deck("what went over the side is back", 1); whole("over the side: nothing lost, nothing doubled", run); sweep(); }); }
 
         // ---- deaths that leave nothing
         step(5, "keep", () -> { l.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY).set(true, srv); Vec3 w = v().at; fill(ann()); ann().teleportTo(l, w.x + 20, 55, w.z, 0, 0); die(ann()); }); step(20, "kept", () -> { check("with keepInventory: no grave, no float", v().graves.isEmpty() && all().floating() == 0 && all().waiting() == 0, ""); whole("keepInventory", run); l.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY).set(false, srv); sweep(); });
@@ -151,7 +156,7 @@ public final class GraveTest {
 
         // ---- far from the ship, which is not loaded
         step(200, "last ship", () -> build(sea(.9, 60))); step(1, "near her", () -> { Vec3 w = sea(.9, 60); ann().setNoGravity(true); ann().teleportTo(l, w.x, 90, w.z, 0, 0); }); when(600, () -> sub() != null, "on her", () -> { ann().setNoGravity(false); aboard(3, 3); }); step(50, "off", () -> { Vec3 f = new Vec3(home.x + 2600, 63, home.z + 900); for (int i = -4; i <= 4; i++) for (int k = -4; k <= 4; k++) l.getChunk(((int) f.x >> 4) + i, ((int) f.z >> 4) + k); Vec3 w = sea(.7, 40); ann().teleportTo(l, w.x, 55, w.z, 0, 0); Shipyard.afloat(l, v(), f); });
-        when(4000, () -> sub() == null, "asleep", () -> { check("  she is not loaded", sub() == null, ""); fill(ann()); kill(ann()); }); step(10, "kept", () -> { check("her ship sleeps far away: kept for her", all().waiting() > 0 && all().floating() == 0, all().waiting() + " waiting"); });
+        when(4000, () -> sub() == null, "asleep", () -> { check("  she is not loaded", sub() == null, ""); fill(ann()); floats = all().floating(); /* one in the Nether stays until somebody comes by */ kill(ann()); }); step(10, "kept", () -> { check("her ship sleeps far away: kept for her", all().waiting() > 0 && all().floating() == floats, all().waiting() + " waiting, floats " + floats + " then " + all().floating()); });
         if (MOD.equals("none")) step(5, "night", () -> { CompoundTag t = new CompoundTag(); t.putUUID("ship", ship); t.putInt("run", run); t.putLong("bench", bench.asLong()); try { NbtIo.writeCompressed(t, memo()); } catch (java.io.IOException io) { check("memo", false, io + ""); } });
         else { step(1, "back", () -> back("Ann")); when(900, () -> all().waiting() == 0, "woken", () -> {}); step(40, "delivered", () -> { deck("set on her deck once she is there", 1); clear("from afar", run); }); } step(5, "end", () -> {});
     }

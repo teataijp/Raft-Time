@@ -66,7 +66,7 @@ public final class RespawnTest {
     /** Dies and presses the button, the way the game does it. */
     private static void die(ServerPlayer p) { p.kill(); check("  he is dead", p.isDeadOrDying(), p.getHealth() + ""); ServerPlayer q = srv.getPlayerList().respawn(p, false, Entity.RemovalReason.KILLED); q.connection.player = q; q.setInvulnerable(true); }
     private static void on(String n, UUID id) {
-        ServerPlayer p = ann(); ServerSubLevel s = sub(id); if (s == null) { check(n, false, "ship not loaded, player at " + p.position()); return; } Vec3 at = Ships.toLocal(s.logicalPose(), p.position()); BlockPos f = BlockPos.containing(at.add(0, .2, 0)); ServerLevel w = (ServerLevel) s.getLevel();
+        ServerPlayer p = ann(); ServerSubLevel s = sub(id); if (s == null) { check(n, false, "ship not loaded, player at " + p.position()); return; } Vec3 at = Ships.toLocal(s.logicalPose(), p.position()); BlockPos f = BlockPos.containing(at.add(0, .5, 0)); /* a mock has no client and is not lifted when the deck rises in the swell */ ServerLevel w = (ServerLevel) s.getLevel();
         check(n, p.level() == w && Ships.under(p) == s && ShipSpots.standable(w, f) && p.isAlive(), "at " + at + ", core " + v(id).core + ", standable " + ShipSpots.standable(w, f)); check("  dry, near the core", !p.isInWater() && !p.isInLava() && f.distManhattan(v(id).core) <= 5, "");
     }
     private static void atBed(String n) { ServerPlayer p = ann(); check(n, p.level() == l && p.position().distanceTo(bed.getCenter()) < 5, p.position() + ", bed " + bed); }

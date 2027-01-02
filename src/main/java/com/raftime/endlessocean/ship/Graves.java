@@ -54,7 +54,9 @@ public final class Graves extends SavedData {
     /** Deaths of the last three ticks. Some mods decide on the place at once but set the block only at the end of the tick. */
     private static final List<Case> PENDING = new ArrayList<>(); private static final int SOON = 3;
     /** Marks dropped things of the dead, so that a sinking ship does not take them along. */
-    private static final String MARK = "endlessocean_of_the_dead";
+    private static final String MARK = "endlessocean_of_the_dead", HERS = "endlessocean_of_ship";
+    /** Those things and corpses, as long as they lie about in the loaded world; see watch. */
+    private static final Set<Entity> LOOSE = Collections.newSetFromMap(new IdentityHashMap<>());
 
     /** A grave, or things without one, waiting for its ship; without a ship, for a place at the surface. */
     private record Kept(UUID ship, ResourceKey<Level> in, Vec3 at, CompoundTag state, CompoundTag data, ListTag things) {}
@@ -76,7 +78,7 @@ public final class Graves extends SavedData {
     /** Wraps all the game does when a player dies. */
     public static void around(ServerPlayer p, Runnable dying) {
         Case before = now, c = null; try { c = choose(p); } catch (RuntimeException x) { LOG.error("[Graves] no place for {}", p.getScoreboardName(), x); }
-        now = c; try { dying.run(); } finally { if (c != null) { stand(p); now = before; if (p.isDeadOrDying()) PENDING.add(c); else if (c.kind != Kind.ABOARD) scuttle(c.l, c.cell.below(), c.under); } else now = before; }
+        now = c; try { dying.run(); } finally { if (c != null) { stand(p); now = before; if (p.isDeadOrDying()) { PENDING.add(c); if (!c.things.isEmpty()) { Graves g = of(c.l.getServer()); g.kept.add(new Kept(c.ship.id, c.l.dimension(), c.ship.at, null, null, c.things)); g.setDirty(); } } else if (c.kind != Kind.ABOARD) scuttle(c.l, c.cell.below(), c.under); } else now = before; }
     }
     /** To the chosen spot. Before the grave mods, which all look last, and after everything that wants to know where it really happened. Not reached when the death was called off. */
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -88,10 +90,12 @@ public final class Graves extends SavedData {
     /** What appears while they lie there is theirs: the things they drop, or a corpse. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void appears(EntityJoinLevelEvent e) {
-        Case c = now; Entity x = e.getEntity(); if (c == null || !c.lying || e.getLevel() != c.l || x instanceof LivingEntity || x instanceof Projectile || x instanceof LightningBolt || x.position().distanceTo(c.cell.getCenter()) > 8 && x.position().distanceTo(c.world) > 8) return; // Sable may have put it on the real deck already
-        if (!(x instanceof ExperienceOrb)) c.count++; if (x instanceof ItemEntity) x.getPersistentData().putBoolean(MARK, true);
+        Case c = now; Entity x = e.getEntity(); if (e.getLevel() instanceof ServerLevel && x.getPersistentData().getBoolean(MARK)) LOOSE.add(x);
+        if (c == null || !c.lying || e.getLevel() != c.l || x instanceof LivingEntity || x instanceof Projectile || x instanceof LightningBolt || x.position().distanceTo(c.cell.getCenter()) > 8 && x.position().distanceTo(c.world) > 8) return; // Sable may have put it on the real deck already
+        if (!(x instanceof ExperienceOrb)) c.count++; if (!(x instanceof ExperienceOrb)) { CompoundTag own = x.getPersistentData(); own.putBoolean(MARK, true); if (c.ship != null) own.putUUID(HERS, c.ship.id); }
         if (c.kind == Kind.KEEP) { CompoundTag t = new CompoundTag(); if (x.save(t)) { c.things.add(t); e.setCanceled(true); } return; }
-        if (x instanceof ItemEntity) { x.setDeltaMovement(Vec3.ZERO); if (c.kind == Kind.AFLOAT && Ocean.hot(c.l)) x.setInvulnerable(true); }
+        if (x instanceof ItemEntity) { x.setDeltaMovement(Vec3.ZERO); if (Ocean.hot(c.l)) x.setInvulnerable(true); }
+        if (!(x instanceof ExperienceOrb)) LOOSE.add(x); if (c.kind == Kind.ABOARD) deck(x, c.ship, c.l, c.cell);
         if (c.kind == Kind.AFLOAT && (x instanceof ItemEntity || x instanceof ExperienceOrb)) c.loose.add(x);
     }
 
@@ -119,7 +123,7 @@ public final class Graves extends SavedData {
         Graves g = of(l.getServer());
         switch (c.kind) {
             case ABOARD -> { for (BlockPos q : graves) c.ship.graves.add(q.asLong()); if (!graves.isEmpty()) Fleet.of(l).setDirty(); if (c.ship.sinking) abandon(l, c.ship); }
-            case KEEP -> { for (BlockPos q : graves) { Stone s = lift(l, q); if (s != null) g.kept.add(new Kept(c.ship.id, l.dimension(), c.ship.at, s.state, s.data, new ListTag())); } if (!c.things.isEmpty()) g.kept.add(new Kept(c.ship.id, l.dimension(), c.ship.at, null, null, c.things)); Port.fetch(l, c.ship); scuttle(l, c.cell.below(), c.under); g.setDirty(); }
+            case KEEP -> { for (BlockPos q : graves) { Stone s = lift(l, q); if (s != null) g.kept.add(new Kept(c.ship.id, l.dimension(), c.ship.at, s.state, s.data, new ListTag())); } Port.fetch(l, c.ship); scuttle(l, c.cell.below(), c.under); g.setDirty(); }
             case AFLOAT -> { boolean used = !graves.isEmpty() || !corpses(l, new AABB(c.cell).inflate(2), null).isEmpty(); if (used) g.raft(l, c.cell.below()); else { scuttle(l, c.cell.below(), c.under); for (Entity e : c.loose) if (e.isAlive()) bob(e, c.cell); } }
         }
         if (graves.isEmpty() && c.count == 0) return; ServerPlayer p = l.getServer().getPlayerList().getPlayer(c.p.getUUID()); if (p == null) return;
@@ -130,9 +134,25 @@ public final class Graves extends SavedData {
 
     /** Into the water rather than onto it: what falls in from above goes down twelve blocks before it rises again, and may come to lie on the sea bed. */
     private static void bob(Entity e, BlockPos cell) { e.setPos(cell.getX() + .5, cell.getY() - .5, cell.getZ() + .5); e.setDeltaMovement(Vec3.ZERO); e.hurtMarked = true; }
+    /** Onto the planks and not into the air over them: a deck under way carries only what touches it, and would be gone before a thing has fallen from the height of a chest. */
+    private static void deck(Entity e, Vessel v, ServerLevel l, BlockPos cell) {
+        var s = v.sub(l); if (s == null) return; Vec3 w = Ships.toWorld(s.logicalPose(), cell.getBottomCenter()); e.setPos(w.x, w.y + .03, w.z); e.setDeltaMovement(Vec3.ZERO); e.fallDistance = 0; e.hurtMarked = true;
+        if (e instanceof dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension m) m.sable$setTrackingSubLevel(s);
+    }
+    /** A net under it all, as long as somebody's things lie about: what has gone over the side comes back on deck, and without a ship to the surface. What somebody has picked up and throws away is no longer theirs. */
+    private static void watch(MinecraftServer server) {
+        LOOSE.removeIf(e -> e.isRemoved() || !(e.level() instanceof ServerLevel));
+        Map<Vessel, BlockPos> cells = new HashMap<>(); // one search for all that fell together
+        for (Entity e : List.copyOf(LOOSE)) {
+            ServerLevel l = (ServerLevel) e.level(); CompoundTag t = e.getPersistentData(); Vessel v = t.hasUUID(HERS) ? Fleet.of(l).get(t.getUUID(HERS)) : null; if (v != null && (v.sinking || v.sub(l) == null)) v = null;
+            boolean fell = e.getY() < l.getMinBuildHeight(), wet = !l.getFluidState(e.blockPosition()).isEmpty(); if (!fell && !wet || v != null && Fleet.under(e) == v && !fell) continue;
+            BlockPos c = v == null ? null : cells.computeIfAbsent(v, q -> spot(l, q, e.position())); if (c != null) { deck(e, v, l, c); continue; }
+            if (!fell && e.getY() > Ocean.seaLevel(l) - 2.5) continue; c = surface(l, e.position()); if (c == null) continue; if (e instanceof ItemEntity) bob(e, c); else { launch(l, c.below()); of(server).raft(l, c.below()); e.setPos(c.getX() + .5, c.getY() + .05, c.getZ() + .5); e.setDeltaMovement(Vec3.ZERO); }
+        }
+    }
     /** The server stops: what is still being looked after is settled now. */
     public static void finish() { for (Case c : List.copyOf(PENDING)) settle(c); }
-    public static void clear() { PENDING.clear(); now = null; }
+    public static void clear() { PENDING.clear(); LOOSE.clear(); now = null; }
     private static void settle(Case c) { try { close(c); } catch (RuntimeException x) { LOG.error("[Graves] after the death of {}", c.p.getScoreboardName(), x); } PENDING.remove(c); }
 
     // ---------------------------------------------------------------- places
@@ -205,21 +225,22 @@ public final class Graves extends SavedData {
 
     public static void tick(MinecraftServer s) {
         for (Case c : List.copyOf(PENDING)) if (++c.age >= SOON) settle(c);
+        if (s.getTickCount() % 5 == 0 && !LOOSE.isEmpty()) watch(s);
         if (s.getTickCount() % 20 != 0) return; Graves g = of(s);
         for (Kept k : List.copyOf(g.kept)) try { if (g.deliver(s, k)) { g.kept.remove(k); g.setDirty(); } } catch (RuntimeException x) { LOG.error("[Graves] could not be set down yet", x); }
         if (s.getTickCount() % 100 == 0) g.rafts.removeIf(r -> { boolean gone = idle(s.getLevel(r.in), r.at); if (gone) g.setDirty(); return gone; });
     }
     /** True once all of it is in the world again. */
     private boolean deliver(MinecraftServer s, Kept k) {
-        if (k.ship != null && Port.stored(k.ship)) return false; Vessel v = k.ship == null ? null : Fleet.find(s, k.ship); ServerLevel l = v != null ? Fleet.where(s, v.id) : s.getLevel(k.in); if (l == null) return true;
-        if (v != null && !v.sinking) { if (v.sub(l) == null || Ships.profile(v.sub(l)).blocks < 1) return false; if (k.state != null) return aboard(l, v, core(l, v), k.state, k.data) || afloat(l, v.at, k.state, k.data); BlockPos p = spot(l, v, core(l, v)); if (p != null) return spill(l, k, Ships.toWorld(v.sub(l).logicalPose(), p.getBottomCenter()), null); p = surface(l, v.at); return p != null && spill(l, k, null, p); }
+        if (k.ship != null && Port.stored(k.ship)) return false; Vessel v = k.ship == null ? null : Fleet.find(s, k.ship); ServerLevel l = v != null ? Fleet.where(s, v.id) : s.getLevel(k.in); if (l == null) return false;
+        if (v != null && !v.sinking) { if (v.sub(l) == null || Ships.profile(v.sub(l)).blocks < 1) return false; if (k.state != null) return aboard(l, v, core(l, v), k.state, k.data) || afloat(l, v.at, k.state, k.data); BlockPos p = spot(l, v, core(l, v)); if (p != null) return spill(l, k, Ships.toWorld(v.sub(l).logicalPose(), p.getBottomCenter()), null, v, p); p = surface(l, v.at); return p != null && spill(l, k, null, p, null, null); }
         // she is gone: where she was last seen, and on land or under a roof if there is no open sea
         Vec3 at = v != null ? v.at : k.at; BlockPos q = BlockPos.containing(at); l.getChunk(q.getX() >> 4, q.getZ() >> 4); if (k.state != null && afloat(l, at, k.state, k.data)) return true; BlockPos p = surface(l, at), open = p; if (p == null) p = new BlockPos(q.getX(), l.getHeight(Heightmap.Types.MOTION_BLOCKING, q.getX(), q.getZ()), q.getZ());
-        return k.state == null ? spill(l, k, p.getBottomCenter(), open) : l.getBlockState(p).isAir() && set(l, p, k.state, k.data);
+        return k.state == null ? spill(l, k, p.getBottomCenter(), open, null, null) : l.getBlockState(p).isAir() && set(l, p, k.state, k.data);
     }
     private static Vec3 core(ServerLevel l, Vessel v) { return Ships.toWorld(v.sub(l).logicalPose(), v.heart(v.sub(l)).getCenter()); }
-    /** Puts down things and corpses: at a point, or in the open sea, where a corpse gets a float of its own. */
-    private boolean spill(ServerLevel l, Kept k, Vec3 on, BlockPos sea) { for (Tag t : k.things) EntityType.create((CompoundTag) t, l).ifPresent(e -> { boolean body = sea != null && !(e instanceof ItemEntity) && !(e instanceof ExperienceOrb); if (body) { launch(l, sea.below()); raft(l, sea.below()); } Vec3 at = sea == null ? on : body ? sea.getBottomCenter() : sea.getBottomCenter().add(0, -.6, 0); e.moveTo(at.x, at.y + .1, at.z, e.getYRot(), e.getXRot()); e.setDeltaMovement(Vec3.ZERO); if (Ocean.hot(l) && e instanceof ItemEntity) e.setInvulnerable(true); if (!l.addFreshEntity(e)) LOG.warn("[Graves] the world would not take {}", e); }); return true; }
+    /** Puts down things and corpses: on a deck, at a point, or in the open sea, where a corpse gets a float of its own. What the world does not take stays and is tried again. True when nothing is left. */
+    private boolean spill(ServerLevel l, Kept k, Vec3 on, BlockPos sea, Vessel v, BlockPos cell) { k.things.removeIf(t -> EntityType.create((CompoundTag) t, l).map(e -> { boolean body = sea != null && !(e instanceof ItemEntity) && !(e instanceof ExperienceOrb); if (body) { launch(l, sea.below()); raft(l, sea.below()); } Vec3 at = sea == null ? on : body ? sea.getBottomCenter() : sea.getBottomCenter().add(0, -.6, 0); e.moveTo(at.x, at.y + .1, at.z, e.getYRot(), e.getXRot()); e.setDeltaMovement(Vec3.ZERO); if (Ocean.hot(l) && e instanceof ItemEntity) e.setInvulnerable(true); if (v != null) deck(e, v, l, cell); return l.addFreshEntity(e); }).orElse(false)); setDirty(); return k.things.isEmpty(); }
     /** A float nobody needs any more goes. */
     private static boolean idle(ServerLevel l, BlockPos p) {
         if (l == null) return true; if (!l.isLoaded(p) || !l.areEntitiesLoaded(ChunkPos.asLong(p))) return false;
